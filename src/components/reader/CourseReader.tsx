@@ -4,6 +4,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ShareAchievementButton } from '@/components/share/ShareAchievementButton';
+import { StudyNotesReview } from '@/components/notes/StudyNotesReview';
 import { StudyNotesAction } from '@/components/notes/StudyNotesAction';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { useCommunityProgress } from '@/features/courses/queries/useCommunityProgress';
@@ -153,5 +154,6 @@ export default function CourseReader({ course, editions }: { course: LearningObj
           </nav>
         </div>
       </div>}
+    {modules.length > 0 && <div className="mt-8"><StudyNotesReview kind="course" resources={modules.map((module, index) => ({ id: module.id, title: module.title, path: readerPath(course.slug, index + 1), scope: 'module' }))} /></div>}
   </article>;
 }
