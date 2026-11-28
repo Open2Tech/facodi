@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
     await route.fulfill({ json: [], headers: { 'content-range': '0-0/0', 'access-control-expose-headers': 'content-range' } });
   });
   // Read-only side panels call these on every visit; tests that need rows route them themselves.
-  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_course_creator_video_study_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_resource_topics_v1']) {
+  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_course_creator_video_study_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequences_v2', 'list_public_resource_topics_v1']) {
     await page.route(`**/rest/v1/rpc/${rpc}`, async route => {
       expect(route.request().headers()['content-profile']).toBe('facodi');
       await route.fulfill({ json: [] });
@@ -666,7 +666,7 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
     await route.fulfill({ json: units, headers });
   });
   const sequenceUnits: unknown[] = [];
-  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v1', route => {
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v2', route => {
     expect(route.request().headers()['content-profile']).toBe('facodi');
     sequenceUnits.push(route.request().postDataJSON());
     return route.fulfill({ json: [{ playlist_id: 'p1', playlist_slug: 'logic-path', playlist_title: 'Logic in practice', playlist_description: null,
@@ -688,7 +688,7 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   await expect(unitCatalogue).toHaveAttribute('href', '/units?course=test-course&year=1');
   await expect(page.getByRole('link', { name: /Next unit/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Logic in practice/ })).toHaveAttribute('href', '/sequences/logic-path?course=test-course&unit=u-1');
-  expect(sequenceUnits).toEqual([{ p_unit_code: '1001' }]);
+  expect(sequenceUnits).toEqual([{ p_unit_id: 'u1' }]);
   await unitCatalogue.click();
   await expect(page).toHaveURL('/units?course=test-course&year=1');
   await page.getByRole('link', { name: 'Logic I', exact: true }).click();

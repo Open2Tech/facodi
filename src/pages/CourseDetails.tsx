@@ -127,6 +127,10 @@ export default function CourseDetails() {
           {studyPlanLabel}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink>
+        {(units.length > 0 || course.learning_object_id) && <SectionLink hash="#course-materials"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {t('courseMaterials.browseMaterials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </SectionLink>}
       </div>
     </header>
     <section aria-labelledby="units" className="border-t border-foreground pt-8">
