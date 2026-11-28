@@ -119,6 +119,10 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/dashboard');
+  const dashboard = page.getByRole('region', { name: 'Community pathways' });
+  await expect(dashboard.getByRole('link', { name: new RegExp(course.title) })).toHaveAttribute('href', '/resources/' + course.slug + '?lesson=2');
+  await expect(dashboard.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
   await page.goto('/courses');
   const card = page.getByRole('region', { name: 'Community pathways' });
   await expect(card.getByRole('progressbar')).toHaveAttribute('value', '1');
