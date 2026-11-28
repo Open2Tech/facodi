@@ -348,7 +348,9 @@ export function resultPayload(args: {
 // Only strong matches, in the AI's order, are eligible for automatic publication.
 // Units of the chosen course where the catalog already lists the resource: an earlier editorial or consensus
 // decision the pipeline reuses instead of asking the models again.
-export function listedUnitIds(linked: string[], candidates: Candidate[], chosenUnit: string | null): string[] {
+export function listedUnitIds(linked: string[], candidates: Candidate[], chosenUnit: string | null, independentAudit = false): string[] {
+  // An existing association is not independent evidence of its own correctness.
+  if (independentAudit) return [];
   const inCourse = new Set(candidates.map((c) => c.id));
   return linked.filter((id) => inCourse.has(id) && (!chosenUnit || id === chosenUnit));
 }
