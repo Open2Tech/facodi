@@ -1,0 +1,17 @@
+--- action-1185-before.py
++++ action-1185-after.py
+@@ -124,3 +124,3 @@
+             mid,oid,qids = p.get('mission_id'),p.get('order_id'),p.get('passed_qc_ids')
+-            uid,rid,jid,receipt,rel,uv = [p.get(k) for k in ['unit_id','resource_id','job_id','receipt_id','relation_id','unit_video_id']]
++            uid,rid,jid,receipt,rel = [p.get(k) for k in ['unit_id','resource_id','job_id','receipt_id','relation_id']]
+             digest = p.get('manifest_digest')
+@@ -128,3 +128,3 @@
+                 continue
+-            if any(not isinstance(v,str) or len(v)!=36 or any(ch not in '0123456789abcdef-' for ch in v) for v in [uid,rid,jid,receipt,rel,uv]) or not isinstance(digest,str) or len(digest)!=64 or any(ch not in '0123456789abcdef' for ch in digest):
++            if any(not isinstance(v,str) or len(v)!=36 or any(ch not in '0123456789abcdef-' for ch in v) for v in [uid,rid,jid,receipt,rel]) or not isinstance(digest,str) or len(digest)!=64 or any(ch not in '0123456789abcdef' for ch in digest):
+                 continue
+@@ -156,3 +156,3 @@
+             if q.quality_state=='none' and works[4].state in ['ready','progress'] and all(w.state=='done' for w in works[4].blocked_by_workorder_ids):
+-                q.write({'note':str(q.note or '')+'<p>'+tag+' · manifesto '+digest+' · relação '+rel+' · unit_video '+uv+'. Recibo Supabase aplicado, autorização vinculada ao payload e associação pública reconciliada. Quatro inspeções anteriores aprovadas nativamente.</p>'})
++                q.write({'note':str(q.note or '')+'<p>'+tag+' · manifesto '+digest+' · relação '+rel+'. Recibo Supabase aplicado, autorização vinculada ao payload e associação pública reconciliada. Quatro inspeções anteriores aprovadas nativamente.</p>'})
+                 q.do_pass()
