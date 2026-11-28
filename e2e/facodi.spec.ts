@@ -1390,6 +1390,27 @@ test('sign-in keeps the first visible lesson when the account has saved progress
   await expect(page.getByRole('button', { name: 'Continue: Functions' })).toBeVisible();
 });
 
+test('sequence navigation carries playback consent between lessons until reload', async ({ page }) => {
+  await mockSequenceJourney(page);
+  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '' }));
+  await page.goto('/sequences/python-basics?v=v1&t=45');
+  const frame = page.locator('iframe[src*="youtube-nocookie.com"]');
+  await page.getByRole('button', { name: 'Next lesson', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Play video: Functions' })).toBeVisible();
+  await expect(frame).toHaveCount(0);
+  await page.getByRole('button', { name: 'Play video: Functions' }).click();
+  await expect(frame).toHaveAttribute('title', 'Functions');
+  await page.getByRole('button', { name: 'Previous lesson' }).click();
+  await expect(page).toHaveURL('/sequences/python-basics?v=v1');
+  await expect(frame).toHaveAttribute('title', 'Variables');
+  await expect(frame).not.toHaveAttribute('src', /start=45/);
+  await page.getByRole('button', { name: 'Next lesson', exact: true }).click();
+  await expect(frame).toHaveAttribute('title', 'Functions');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Play video: Functions' })).toBeVisible();
+  await expect(frame).toHaveCount(0);
+});
+
 test('a progress lookup failure leaves sequence playback available', async ({ page }) => {
   await mockSequenceJourney(page);
   await page.route('**/rest/v1/editorial_playlist_progress**', route =>

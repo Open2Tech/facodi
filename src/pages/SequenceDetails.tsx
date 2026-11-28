@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { PageSeo, NoIndex } from '@/components/layout/PageSeo';
 import { sequenceMeta } from '@/shared/seo/seo';
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, LogIn, RotateCcw } from 'lucide-react';
@@ -52,6 +52,7 @@ export default function SequenceDetails() {
   const readings = useLinkedCatalogAssets(query.data?.id, 'external_resource');
   const progress = useSequenceProgress(query.data?.id);
   const [params, setParams] = useContextSearchParams();
+  const [playback, setPlayback] = useState<{ slug: string; videoId: string } | null>(null);
   const saved = useRef(new Map<string, number>());
   const notebook = useNotebook();
 
@@ -86,6 +87,7 @@ export default function SequenceDetails() {
   const done = completedCount(items, rows);
   const resumeItem = nextItem(items, rows);
   const selected = items.find(item => item.videoId === params.get('v')) ?? resumeItem;
+  const keepPlaying = playback?.slug === slug && playback.videoId === selected?.videoId;
   const selectedIndex = selected ? items.indexOf(selected) : -1;
   const previous = selectedIndex > 0 ? items[selectedIndex - 1] : null;
   const following = selectedIndex >= 0 ? items[selectedIndex + 1] ?? null : null;
@@ -104,9 +106,18 @@ export default function SequenceDetails() {
     scope: 'open', timed: true,
   }));
 
+  function startPlayback(videoId: string) {
+    setPlayback({ slug, videoId });
+    void progress.start(videoId);
+  }
+
   function select(videoId: string) {
+    if (selected?.videoId !== videoId) {
+      if (keepPlaying && items.some(item => item.videoId === videoId && item.youtubeId)) startPlayback(videoId);
+      else setPlayback(null);
+    }
     setParams(next => {
-      if (next.get('v') !== videoId) next.delete('t');
+      if (selected?.videoId !== videoId) next.delete('t');
       next.set('v', videoId);
       return next;
     });
@@ -201,9 +212,9 @@ export default function SequenceDetails() {
               ? selected.slug
                 ? <StudyVideo key={selected.videoId} resource={{ id: selected.videoId, slug: selected.slug, title: selected.title, type: 'video' }}
                   videoId={selected.youtubeId} info={infoOf(selected)} start={resumeAt} signInReturn={sequenceReturn}
-                  onPlay={() => void progress.start(selected.videoId)} onTime={seconds => trackTime(selected.videoId, seconds)} />
+                  autoPlay={keepPlaying} onPlay={() => startPlayback(selected.videoId)} onTime={seconds => trackTime(selected.videoId, seconds)} />
                 : <YouTubePlayer key={selected.videoId} videoId={selected.youtubeId} title={selected.title} thumbnail={selected.thumbnail}
-                  start={resumeAt} onPlay={() => void progress.start(selected.videoId)} onTime={seconds => trackTime(selected.videoId, seconds)} />
+                  start={resumeAt} autoPlay={keepPlaying} onPlay={() => startPlayback(selected.videoId)} onTime={seconds => trackTime(selected.videoId, seconds)} />
               : <div className="border border-foreground"><VideoThumbnail info={infoOf(selected)} /></div>}
           </div>
           <p role="status" className="mt-4 font-mono text-xs tabular-nums text-muted-foreground">{t('sequences.position', { current: selectedIndex + 1, total: items.length })}</p>
