@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, CircleDot, ExternalLink, LogIn 
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { ShareAchievementButton } from '@/components/share/ShareAchievementButton';
+import { StudyNotesAction } from '@/components/notes/StudyNotesAction';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { useCommunityProgress } from '@/features/courses/queries/useCommunityProgress';
 import { PageState } from '@/components/layout/PageState';
@@ -116,6 +118,7 @@ export default function CourseReader({ course, editions }: { course: LearningObj
           <SequenceProgress className="min-w-48 flex-1" completed={progress.completed} total={modules.length} label={t('sequences.progressLabel', { title: course.title })} />
           {progress.nextLesson !== null && progress.nextLesson !== number && <Link className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4" to={readerPath(course.slug, progress.nextLesson)}>{t('sequences.continue', { title: shortTitle(modules[progress.nextLesson - 1].title) })}<ArrowRight size={16} aria-hidden="true" /></Link>}
           <p className="basis-full text-xs text-muted-foreground">{t('sequences.selfReported')}</p>
+          {progress.completed === modules.length && <ShareAchievementButton title={course.title} path={`/resources/${encodeURIComponent(course.slug)}`} lessons={modules.length} kind="community" />}
           {progress.start.isError && !hasStarted && <p role="alert" className="basis-full text-xs">{t('sequences.saveFailed')} <button type="button" className="underline" onClick={() => activeId && start(activeId)}>{t('common.retry')}</button></p>}
         </div>}
     </section>}
@@ -135,6 +138,7 @@ export default function CourseReader({ course, editions }: { course: LearningObj
             </select></label>
           <p className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">{t('reader.position',{number,total:modules.length})}</p>
           <h2 ref={titleRef} tabIndex={-1} className="mb-4 scroll-mt-20 text-3xl font-bold leading-tight tracking-tight md:text-4xl">{shortTitle(active.title)}</h2>
+          {lesson.data?.module.id === active.id && <div className="mb-5"><StudyNotesAction key={active.id} scope="module" resource={{ id: active.id, slug: active.slug, title: active.title, type: 'module', href: readerPath(course.slug, number) }} /></div>}
           {lesson.isError ? <PageState title={t('common.error')} retry={()=>void lesson.refetch()} /> : lesson.isPending ? <PageState loading /> : lesson.data ? <Lesson key={lesson.data.module.id} detail={lesson.data} /> : <PageState title={t('common.notFound')} />}
           {progress.signedIn && progress.isSuccess && lesson.data?.module.id === active.id && <div className="mt-6 flex items-center gap-3">
             <button type="button" aria-pressed={completed} disabled={progress.toggle.isPending}
