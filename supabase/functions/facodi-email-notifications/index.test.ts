@@ -107,6 +107,23 @@ describe('contributor notification handler', () => {
     await handler(request());
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+  it('delivers operational alerts only through the worker and to the private configured recipient', async () => {
+    rows.email_outbox[0] = {
+      ...rows.email_outbox[0], recipient_user_id: null, suggestion_id: null,
+      event_payload: {}, template_name: 'kf_curation_access_required',
+    };
+    rows.suggestion_pipeline_settings = [{
+      id: true, notification_email_enabled: true, notification_recipient: 'operations@example.test',
+    }];
+    await handler(request({ playlist_id: playlistId }, { Authorization: 'Bearer valid-owner' }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    const result = await handler(request({ to: 'ignored@example.test' }));
+    expect(await result.json()).toEqual({ sent: 1, skipped: 0, failed: 0 });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).to).toEqual(['operations@example.test']);
+    expect(recipientLookup).not.toHaveBeenCalled();
+    await handler(request());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
   it('allows only one concurrent worker to send an event', async () => {
     await Promise.all([handler(request()), handler(request())]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
