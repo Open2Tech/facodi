@@ -62,8 +62,7 @@ export function useCommunityProgressOverview(courseIds: string[]) {
         const [modules, progress] = await Promise.all([
           supabase.from('learning_objects').select('id').in('id', batch)
             .eq('object_type', 'module').eq('published', true).eq('status', 'active').abortSignal(signal),
-          supabase.from('study_module_progress').select('module_id,status,completed_at,updated_at')
-            .eq('user_id', userId).in('module_id', batch).abortSignal(signal),
+          supabase.rpc('get_my_community_progress_v1', { p_module_ids: batch }).abortSignal(signal),
         ]);
         if (modules.error) throw new Error(getSupabaseErrorMessage(modules.error));
         if (progress.error) throw new Error(getSupabaseErrorMessage(progress.error));
