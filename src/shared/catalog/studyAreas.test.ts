@@ -8,7 +8,7 @@ const sequence = (id: string, title: string, description = '', language = 'pt-BR
 
 describe('FACODI thematic study areas', () => {
   it('accepts only supported shareable area IDs', () => {
-    expect(STUDY_AREAS).toHaveLength(7);
+    expect(STUDY_AREAS).toHaveLength(12);
     expect(isStudyArea('mathematics')).toBe(true);
     expect(isStudyArea('psychology')).toBe(true);
     expect(isStudyArea('fictional-area')).toBe(false);
@@ -27,6 +27,13 @@ describe('FACODI thematic study areas', () => {
     expect(matchesStudyArea('Fundamentos de Cálculo', 'psychology')).toBe(false);
     expect(matchesStudyArea('Álgebra', 'unknown')).toBe(false);
     expect(matchesStudyArea('No matching topic', 'mathematics')).toBe(false);
+    expect(matchesStudyArea('Biotecnologia vegetal', 'science')).toBe(true);
+    expect(matchesStudyArea('Engenharia Civil — estruturas', 'engineering')).toBe(true);
+    expect(matchesStudyArea('Fisiologia e saúde', 'health')).toBe(true);
+    expect(matchesStudyArea('Direito Fiscal e SNC-AP', 'law')).toBe(true);
+    expect(matchesStudyArea('História da Educação', 'humanities')).toBe(true);
+    expect(matchesStudyArea('Odoo 20 — Planning e Field Service', 'erp')).toBe(true);
+    expect(matchesStudyArea('Interpretação de texto', 'erp')).toBe(false);
   });
 
   it('combines areas with accent-insensitive search and language filters before pagination', () => {
