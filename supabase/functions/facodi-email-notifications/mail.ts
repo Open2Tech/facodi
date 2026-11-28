@@ -1,8 +1,8 @@
 import { renderEmailLayout, emailButton } from "../_shared/email-layout.ts";
 export type MailKind = 'playlist_received' | 'playlist_approved' | 'playlist_rejected'
-  | 'suggestion_received' | 'suggestion_approved' | 'suggestion_rejected';
+  | 'suggestion_received' | 'suggestion_approved' | 'suggestion_rejected' | 'kf_curation_access_required';
 export type MailEvent = {
-  id: string; event_key: string; recipient_user_id: string;
+  id: string; event_key: string; recipient_user_id: string | null;
   playlist_id: string | null; suggestion_id: string | null;
   template_name: MailKind; event_payload: Record<string, unknown>;
   attempts: number; created_at: string; first_attempt_at: string | null;
@@ -82,6 +82,20 @@ const escape = (text: unknown) => String(text ?? '').replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
 export function buildMail(event: MailEvent, locale: unknown = 'pt', publicSlug?: string) {
+  if (event.template_name === 'kf_curation_access_required') {
+    const title = 'Ação necessária na curadoria editorial';
+    const detail = 'Prioridade P1. Uma associação curricular aguarda revisão. A publicação desta associação exige autorização de um administrador distinto do revisor e a FACODI não tem uma conta com esse papel. A atribuição de privilégios requer uma decisão do responsável pela plataforma.';
+    const action = 'Designa um administrador existente ou cria uma conta administrativa pelo processo autorizado. Na área editorial, confirma a revisão independente e só autoriza a associação quando a evidência estiver completa. A fila automática pode retomar o processo após a autorização.';
+    const url = 'https://facodi.com/editor/knowledge-factory';
+    return {
+      subject: `FACODI · ${title}`,
+      text: `${title}\n\n${detail}\n\n${action}\n\n${url}`,
+      html: renderEmailLayout({
+        language: 'pt', title, preheader: detail, category: 'Knowledge Factory', tone: 'orange',
+        contentHtml: `<p>${escape(detail)}</p><p>${escape(action)}</p>${emailButton('Abrir a área editorial', url)}`,
+      }),
+    };
+  }
   const language = typeof locale === 'string' ? locale.toLowerCase().split(/[-_]/)[0] : 'pt';
   const lang = language in copy ? language as keyof typeof copy : 'pt';
   const c = copy[lang];

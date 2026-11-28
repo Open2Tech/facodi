@@ -716,7 +716,7 @@ export type Database = {
           next_attempt_at: string
           playlist_id: string | null
           provider_message_id: string | null
-          recipient_user_id: string
+          recipient_user_id: string | null
           sent_at: string | null
           state: string
           suggestion_id: string | null
@@ -735,7 +735,7 @@ export type Database = {
           next_attempt_at?: string
           playlist_id?: string | null
           provider_message_id?: string | null
-          recipient_user_id: string
+          recipient_user_id?: string | null
           sent_at?: string | null
           state?: string
           suggestion_id?: string | null
@@ -754,7 +754,7 @@ export type Database = {
           next_attempt_at?: string
           playlist_id?: string | null
           provider_message_id?: string | null
-          recipient_user_id?: string
+          recipient_user_id?: string | null
           sent_at?: string | null
           state?: string
           suggestion_id?: string | null
@@ -2607,6 +2607,7 @@ export type Database = {
       }
       dispatch_contributor_email: { Args: { p_dry_run?: boolean }; Returns: number }
       dispatch_resource_suggestion_analysis: { Args: never; Returns: number }
+      enqueue_kf_curation_access_alert: { Args: never; Returns: boolean }
       enrich_auto_published_object: {
         Args: { p_evidence: Json; p_job_id: string; p_object: string }
         Returns: boolean
