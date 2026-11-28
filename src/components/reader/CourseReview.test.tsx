@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CourseReview, courseReviewQuestions } from './CourseReview';
 import type { LinkedCatalogAsset } from '@/features/courses/queries/useLinkedCatalogAssets';
 
@@ -21,7 +21,8 @@ describe('course review', () => {
     expect(courseReviewQuestions(modules).map(q => [q.id, q.lesson])).toEqual([['one', 1], ['three', 3]]);
   });
   it('tracks first attempts, supports retry, links missed lessons and resets on restart', () => {
-    renderWithProviders(<CourseReview modules={modules} courseSlug="example" language="en" />);
+    const onFinished = vi.fn();
+    renderWithProviders(<CourseReview modules={modules} courseSlug="example" language="en" onFinished={onFinished} />);
     const region = screen.getByRole('region', { name: 'Review your knowledge' });
     const view = within(region);
     expect(view.queryByText('First question')).not.toBeInTheDocument();
@@ -42,6 +43,8 @@ describe('course review', () => {
     fireEvent.click(view.getByRole('button', { name: 'Check answer' }));
     fireEvent.click(view.getByRole('button', { name: 'View results' }));
     expect(view.getByText('1/2')).toBeVisible();
+    expect(onFinished).toHaveBeenCalledTimes(1);
+    expect(onFinished).toHaveBeenCalledWith({ question_count: 2, correct_count: 1, missed_module_ids: ['one'] });
     expect(view.getByRole('link', { name: 'Opening' })).toHaveAttribute('href', '/resources/example?lesson=1');
     fireEvent.click(view.getByRole('button', { name: 'Restart review' }));
     expect(view.getByText('First question')).toBeVisible();
