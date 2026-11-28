@@ -1,4 +1,5 @@
-import { ArrowUpRight, BookOpen, Calculator, ClipboardCheck, Factory, Route, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Calculator, ClipboardCheck, Factory, Route, Users } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { readerEditions } from '@/entities/course/lessonReader';
@@ -9,10 +10,10 @@ const baseLanguage = (value: string) => value.toLowerCase().split('-')[0];
 
 function pathwayVisual(edition: Edition) {
   const text = [edition.title, ...(edition.tags ?? [])].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  if (/account|contab|comptab/.test(text)) return { Icon: Calculator, accent: 'bg-brand-pink text-brand-ink' };
-  if (/manufactur|fabric|mrp|produc/.test(text)) return { Icon: Factory, accent: 'bg-brand-cyan text-brand-ink' };
-  if (/quality|qualidade|qualite|calidad/.test(text)) return { Icon: ClipboardCheck, accent: 'bg-brand-mint text-brand-ink' };
-  return { Icon: Route, accent: 'bg-primary text-primary-foreground' };
+  if (/account|contab|comptab/.test(text)) return { Icon: Calculator, accent: 'bg-brand-pink/15 text-brand-pink' };
+  if (/manufactur|fabric|mrp|produc/.test(text)) return { Icon: Factory, accent: 'bg-brand-cyan/15 text-brand-cyan' };
+  if (/quality|qualidade|qualite|calidad/.test(text)) return { Icon: ClipboardCheck, accent: 'bg-brand-mint/15 text-brand-mint' };
+  return { Icon: Route, accent: 'bg-primary/15 text-foreground' };
 }
 
 export function CommunityPathways({ editions }: { editions: Edition[] }) {
@@ -27,53 +28,84 @@ export function CommunityPathways({ editions }: { editions: Edition[] }) {
     group.push(edition);
     groups.set(key, group);
   }
-  if (!groups.size) return null;
+  const viewport = useRef<HTMLUListElement>(null);
+  const [navigation, setNavigation] = useState({ previous: false, next: false });
+  const count = groups.size;
+
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    const update = () => {
+      const previous = element.scrollLeft > 1;
+      const next = element.scrollLeft + element.clientWidth < element.scrollWidth - 1;
+      setNavigation(current => current.previous === previous && current.next === next ? current : { previous, next });
+    };
+    update();
+    element.addEventListener('scroll', update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => {
+      element.removeEventListener('scroll', update);
+      observer.disconnect();
+    };
+  }, [count]);
+
+  const move = (direction: number) => {
+    const element = viewport.current;
+    if (element) element.scrollBy({ left: direction * element.clientWidth });
+  };
+
+  if (!count) return null;
   return (
-    <section aria-labelledby="community-pathways-heading" className="mb-8 border border-input bg-card">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-input bg-primary/5 p-5 sm:p-6">
-        <div className="flex min-w-0 items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-primary text-primary-foreground">
-            <Users className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="mb-1 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('reader.communityKicker')}</p>
-            <h2 id="community-pathways-heading" className="text-2xl font-bold tracking-tight sm:text-3xl">{t('reader.communityPathways')}</h2>
-            <p className="mt-1 max-w-xl text-sm text-muted-foreground">{t('reader.communityDescription')}</p>
-          </div>
+    <section aria-labelledby="community-pathways-heading" className="mb-6 min-w-0 border-y border-input py-3 sm:py-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 id="community-pathways-heading" className="flex items-center gap-2 text-base font-semibold sm:text-lg">
+            <Users className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {t('reader.communityPathways')}
+          </h2>
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">{t('catalog.count', { count })}</span>
         </div>
-        <span className="border border-input bg-background px-3 py-1.5 font-mono text-xs font-semibold tabular-nums">{t('catalog.count', { count: groups.size })}</span>
+        {count > 1 && <div className="flex items-center gap-1">
+          <button type="button" aria-label={t('catalog.previous')} aria-controls="community-pathways-track"
+            disabled={!navigation.previous} onClick={() => move(-1)}
+            className="inline-flex h-10 w-10 items-center justify-center border border-input bg-background transition-colors hover:border-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-30 disabled:hover:bg-background">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button type="button" aria-label={t('catalog.next')} aria-controls="community-pathways-track"
+            disabled={!navigation.next} onClick={() => move(1)}
+            className="inline-flex h-10 w-10 items-center justify-center border border-input bg-background transition-colors hover:border-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-30 disabled:hover:bg-background">
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>}
       </div>
-      <ul className="grid gap-4 p-4 sm:grid-cols-2 sm:p-6 xl:grid-cols-3">
+      <ul id="community-pathways-track" ref={viewport} aria-label={t('reader.communityPathways')}
+        className="grid min-w-0 grid-flow-col auto-cols-[85%] snap-x snap-mandatory gap-3 overflow-x-auto pb-2 motion-safe:scroll-smooth sm:auto-cols-[calc((100%_-_0.75rem)/2)] lg:auto-cols-[calc((100%_-_1.5rem)/3)]">
         {[...groups.entries()].map(([key, group]) => {
           const ordered = [...group].sort((a, b) => a.language.localeCompare(b.language));
           const edition = ordered.find(item => baseLanguage(item.language) === preferredLanguage) ?? ordered[0];
           const { Icon, accent } = pathwayVisual(edition);
-          const description = edition.description?.trim();
           const route = `/resources/${encodeURIComponent(edition.slug)}`;
           return (
-            <li key={key} className="flex min-w-0 flex-col border border-input bg-background transition-colors hover:border-foreground">
-              <div className={`relative flex min-h-24 items-center justify-between overflow-hidden px-5 py-4 ${accent}`}>
-                <Icon className="h-12 w-12 stroke-[1.5]" aria-hidden="true" />
-                <div className="pointer-events-none absolute -right-5 -top-10 h-40 w-40 rotate-12 border-[20px] border-current opacity-10" aria-hidden="true" />
-                <BookOpen className="relative h-5 w-5" aria-hidden="true" />
-              </div>
-              <div className="flex flex-1 flex-col gap-3 p-4">
-                <h3 className="text-lg font-bold leading-snug" lang={edition.language}>
-                  <Link className="underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring" to={route}>{edition.title}</Link>
-                </h3>
-                {description && description !== edition.title.trim() && <p lang={edition.language} className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{description}</p>}
-                <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
-                  <span className="text-xs text-muted-foreground">{t('common.language')}:</span>
-                  {ordered.map(item => <Link key={item.id} to={`/resources/${encodeURIComponent(item.slug)}`}
+            <li key={key} className="flex min-w-0 snap-start flex-col justify-between gap-2 border border-input bg-card p-3 transition-colors hover:border-foreground">
+              <h3 lang={edition.language} className="text-sm font-semibold leading-snug">
+                <Link to={route} aria-label={`${t('reader.startPathway')}: ${edition.title}`}
+                  className="group flex min-h-11 items-start gap-3 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${accent}`}>
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1 self-center break-words">{edition.title}</span>
+                  <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
+                </Link>
+              </h3>
+              <div className="flex flex-wrap items-center gap-1 pl-[3.25rem]">
+                {ordered.map(item => item.id === edition.id
+                  ? <span key={item.id} lang={item.language} className="inline-flex min-h-8 items-center border border-input bg-muted px-2 font-mono text-xs font-semibold">{item.language.toUpperCase()}</span>
+                  : <Link key={item.id} to={`/resources/${encodeURIComponent(item.slug)}`}
                     lang={item.language} aria-label={`${t('reader.editions')}: ${item.language.toUpperCase()} — ${item.title}`}
-                    className={`inline-flex min-h-11 items-center border px-2.5 font-mono text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${item.id === edition.id ? 'border-foreground bg-muted text-foreground' : 'border-input hover:border-foreground hover:bg-muted'}`}>
+                    className="inline-flex min-h-8 items-center border border-transparent px-2 font-mono text-xs text-muted-foreground underline-offset-4 hover:border-input hover:text-foreground hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
                     {item.language.toUpperCase()}
                   </Link>)}
-                </div>
-                <Link to={route} aria-label={`${t('reader.startPathway')}: ${edition.title}`}
-                  className="flex min-h-11 items-center justify-between gap-2 border border-foreground bg-card px-3 py-2 text-sm font-semibold transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-                  {t('reader.startPathway')}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </Link>
               </div>
             </li>
           );
