@@ -86,3 +86,8 @@ export function readDocumentationScreens(metadata: Json): DocumentationScreen[] 
 export function documentationScreenUrl(screen: DocumentationScreen) {
   return `https://www.odoo.com/documentation/${screen.version}/_images/${screen.original}`;
 }
+
+/** Optional practice question tied to the lesson's existing documentation images. */
+export function readVisualCheckpoint(metadata: Json) {
+  return z.object({ visual_checkpoint: checkpoint }).safeParse(metadata).data?.visual_checkpoint;
+}
