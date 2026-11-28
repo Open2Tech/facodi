@@ -45,3 +45,93 @@ for (const width of [375, 768, 1440]) {
     await page.screenshot({ path: `test-results/community-pathways-${width}.png`, fullPage: true });
   });
 }
+
+test('signed-in community learner starts, completes, reloads and resumes a lesson', async ({ page }) => {
+  const user = { id: '11111111-1111-4111-8111-111111111111', email: 'learner@example.test', aud: 'authenticated', role: 'authenticated', created_at: '2026-01-01T00:00:00Z', app_metadata: {}, user_metadata: { full_name: 'Test Learner' }, identities: [] };
+  const now = Math.floor(Date.now() / 1000);
+  const payload = { sub: user.id, aud: 'authenticated', role: 'authenticated', exp: now + 3600, iat: now, app_metadata: {} };
+  const token = `${Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')}.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.test-signature`;
+  const session = { access_token: token, refresh_token: 'test-refresh-token', token_type: 'bearer', expires_in: 3600, expires_at: now + 3600, user };
+  await page.route('**/auth/v1/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    return route.fulfill({ json: path.endsWith('/user') ? user : path.endsWith('/logout') ? {} : session });
+  });
+  const course = { ...editions[0], object_type: 'collection', published: true, status: 'active', source_type: 'manual', source_url: null, objectives: [], keywords: [] };
+  const modules = ['Introduction', 'Practice'].map((title, i) => ({
+    id: `module-${i}`, slug: `pathway-module-${i}`, title, description: `Lesson content ${i + 1}`,
+    object_type: 'module', language: 'en', status: 'active', published: true, tags: [], objectives: [], metadata: {}, source_url: null,
+  }));
+  const relations = modules.map((module, index) => ({ parent_object_id: course.id, child_object_id: module.id, position: index + 1 }));
+  const progress = new Map<string, { module_id: string; status: string; completed_at: string | null; updated_at: string }>();
+  await page.route('**/rest/v1/learning_objects*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    const slug = params.get('slug')?.replace(/^eq\./, '');
+    if (slug) {
+      const item = [course, ...modules].find(row => row.slug === slug);
+      return route.fulfill({ json: item ? [item] : [] });
+    }
+    if (params.has('metadata')) return route.fulfill({ json: [course] });
+    if (params.get('object_type') === 'eq.module') return route.fulfill({ json: modules });
+    return route.fulfill({ json: [] });
+  });
+  await page.route('**/rest/v1/learning_object_relations*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    const parent = params.get('parent_object_id') ?? '';
+    const child = params.get('child_object_id') ?? '';
+    return route.fulfill({ json: relations.filter(row => parent ? parent.includes(row.parent_object_id) : child ? child === 'eq.' + row.child_object_id : false) });
+  });
+  await page.route('**/rest/v1/study_module_progress*', async route => {
+    const request = route.request();
+    const params = new URL(request.url()).searchParams;
+    if (request.method() === 'GET') {
+      expect(params.get('user_id')).toBe('eq.' + user.id);
+      return route.fulfill({ json: [...progress.values()].filter(row => (params.get('module_id') ?? '').includes(row.module_id)) });
+    }
+    if (request.method() === 'POST') {
+      const value = request.postDataJSON();
+      expect(value.user_id).toBe(user.id);
+      if (!progress.has(value.module_id)) progress.set(value.module_id, {
+        module_id: value.module_id, status: value.status, completed_at: value.completed_at ?? null, updated_at: new Date().toISOString(),
+      });
+      return route.fulfill({ status: 201, body: '' });
+    }
+    if (request.method() === 'PATCH') {
+      expect(params.get('user_id')).toBe('eq.' + user.id);
+      const id = params.get('module_id')!.replace(/^eq\./, '');
+      const previous = progress.get(id);
+      if (!previous) return route.fulfill({ json: [] });
+      progress.set(id, { ...previous, ...request.postDataJSON(), updated_at: new Date().toISOString() });
+      return route.fulfill({ json: [{ module_id: id }] });
+    }
+    throw new Error('Unexpected progress request: ' + request.method());
+  });
+  await page.goto('/resources/' + course.slug);
+  await expect(page.getByText('Lesson content 1')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in to save progress' })).toBeVisible();
+  expect(progress.size).toBe(0);
+  await page.getByRole('link', { name: 'Sign in to save progress' }).click();
+  await page.getByLabel('Email', { exact: true }).fill(user.email);
+  await page.getByLabel('Password', { exact: true }).fill('test-password-123');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL('/resources/' + course.slug);
+  await expect.poll(() => progress.get(modules[0].id)?.status).toBe('in_progress');
+  await page.getByRole('button', { name: 'Mark as done', exact: true }).click();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/dashboard');
+  const dashboard = page.getByRole('region', { name: 'Community pathways' });
+  await expect(dashboard.getByRole('link', { name: new RegExp(course.title) })).toHaveAttribute('href', '/resources/' + course.slug + '?lesson=2');
+  await expect(dashboard.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+  await page.goto('/courses');
+  const card = page.getByRole('region', { name: 'Community pathways' });
+  await expect(card.getByRole('progressbar')).toHaveAttribute('value', '1');
+  await card.getByRole('link', { name: 'Continue: ' + course.title }).click();
+  await expect(page).toHaveURL('/resources/' + course.slug + '?lesson=2');
+  await expect(page.getByText('Lesson content 2')).toBeVisible();
+  await expect.poll(() => progress.get(modules[1].id)?.status).toBe('in_progress');
+  await page.getByRole('button', { name: 'Mark as done', exact: true }).click();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2');
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+});
