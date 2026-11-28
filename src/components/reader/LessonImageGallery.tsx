@@ -63,6 +63,7 @@ export function LessonImageGallery({ images, language }: { images: LessonImage[]
         </div>
         {controls()}
         <p className="text-sm">{image.caption}</p>
+        <div className="text-xs text-muted-foreground">{image.attribution}</div>
         <a href={image.originalUrl} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-1 text-sm underline">{t.original}<ExternalLink size={14} aria-hidden="true" /></a>
       </DialogContent>
     </Dialog>
