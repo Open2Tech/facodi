@@ -1585,6 +1585,7 @@
     "noMatchesText": "Try different words or another language. Search ignores accents and also matches unit codes."
   },
   "shareCard": {
+    "communityEyebrow": "Pathway completed",
     "button": "Share achievement",
     "eyebrow": "Sequence completed",
     "text": "I finished “{{title}}” on FACODI.",
