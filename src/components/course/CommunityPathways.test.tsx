@@ -8,7 +8,7 @@ const metadata = {
   presentation: { kind: 'community_course', layout: 'lesson_reader' },
   edition_slugs: { pt: 'contabilidade', en: 'accounting' },
 };
-const editions = [
+const editions: Parameters<typeof CommunityPathways>[0]['editions'] = [
   { id: 'en', slug: 'accounting', title: 'Accounting', language: 'en', description: 'Learn accounting', tags: [], metadata },
   { id: 'pt', slug: 'contabilidade', title: 'Contabilidade', language: 'pt', description: 'Aprende contabilidade', tags: [], metadata },
 ];
