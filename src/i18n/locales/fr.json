@@ -1585,6 +1585,7 @@
     "noMatchesText": "Essaie d’autres mots ou une autre langue. La recherche ignore les accents et trouve aussi les codes d’UE."
   },
   "shareCard": {
+    "communityEyebrow": "Parcours terminé",
     "button": "Partager ma réussite",
     "eyebrow": "Séquence terminée",
     "text": "J’ai terminé « {{title}} » sur FACODI.",
