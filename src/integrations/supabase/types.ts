@@ -1877,6 +1877,41 @@ export type Database = {
           },
         ]
       }
+      community_review_results: {
+        Row: {
+          correct_count: number
+          course_id: string
+          missed_module_ids: string[]
+          question_count: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          correct_count: number
+          course_id: string
+          missed_module_ids?: string[]
+          question_count: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          correct_count?: number
+          course_id?: string
+          missed_module_ids?: string[]
+          question_count?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_review_results_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       study_module_progress: {
         Row: {
           completed_at: string | null
