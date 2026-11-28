@@ -22,7 +22,6 @@ import { VideoCard } from '@/components/resource/VideoCard';
 import { CreatorLearningPanel } from '@/components/resource/CreatorLearningPanel';
 import { VideoSequences } from '@/components/sequence/VideoSequences';
 import { YouTubePlayer, type YouTubePlayerHandle } from '@/components/resource/YouTubePlayer';
-import { YouTubePlaylistPlayer } from '@/components/resource/YouTubePlaylistPlayer';
 import { NoteTimeline } from '@/components/notes/NoteTimeline';
 import { StudyNotebook } from '@/components/notes/StudyNotebook';
 import { formatTimestamp, parseStartParam } from '@/entities/notes/notes';
@@ -214,7 +213,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
 
       {playlistId && <section aria-label={t('video.player')} className="min-w-0 lg:col-start-1 lg:row-start-1">
         <div className="border border-foreground">
-          <YouTubePlaylistPlayer key={resource.id} playlistId={playlistId} title={resource.title} />
+          <YouTubePlayer key={resource.id} playlistId={playlistId} title={resource.title} thumbnail={info.thumbnail} />
           <div className="flex items-center justify-between gap-4 bg-ink px-4 py-3 font-mono text-xs text-ink-foreground/80">
             <span>YouTube</span>
             {source && <a href={source} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center gap-1 text-primary underline-offset-4 hover:underline">YouTube<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></a>}
@@ -287,7 +286,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         {isVideo && <VideoSequences videoId={resource.id} />}
       </aside>
 
-      <div className={cn('min-w-0 space-y-12 lg:col-start-1', player ? 'lg:row-start-2' : 'lg:row-start-1')}>
+      <div className={cn('min-w-0 space-y-12 lg:col-start-1', hasPlayer ? 'lg:row-start-2' : 'lg:row-start-1')}>
         {(previous || next) && <nav aria-label={t('video.sequence')} className="grid gap-4 sm:grid-cols-2">
           {previous ? <Link to={`/resources/${previous.slug}`} state={location.state} className="group flex flex-col gap-1 border border-input p-4 transition-colors hover:border-foreground">
             <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('video.previous')}</span>

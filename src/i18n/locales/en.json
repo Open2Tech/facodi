@@ -885,6 +885,7 @@
   },
   "video": {
     "play": "Play video: {{title}}",
+    "playPlaylist": "Play playlist: {{title}}",
     "privacyNote": "YouTube only loads when you press play; from then on, YouTube's privacy policy applies.",
     "player": "Video player",
     "context": "Curricular context",
@@ -1562,6 +1563,7 @@
     "completed": "Done",
     "markComplete": "Mark as done",
     "started": "Started",
+    "previous": "Previous lesson",
     "next": "Next lesson",
     "markItem": "Mark “{{title}}” as done",
     "unmarkItem": "Mark “{{title}}” as not done",

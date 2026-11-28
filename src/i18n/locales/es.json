@@ -885,6 +885,7 @@
   },
   "video": {
     "play": "Reproducir vídeo: {{title}}",
+    "playPlaylist": "Reproducir lista: {{title}}",
     "privacyNote": "YouTube solo se carga cuando pulsas reproducir; a partir de ahí se aplica la política de privacidad de YouTube.",
     "player": "Reproductor de vídeo",
     "context": "Contexto curricular",
@@ -1562,6 +1563,7 @@
     "completed": "Completada",
     "markComplete": "Marcar como completada",
     "started": "Iniciada",
+    "previous": "Lección anterior",
     "next": "Clase siguiente",
     "markItem": "Marcar «{{title}}» como completada",
     "unmarkItem": "Desmarcar «{{title}}» como completada",

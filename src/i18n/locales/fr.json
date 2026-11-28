@@ -885,6 +885,7 @@
   },
   "video": {
     "play": "Lire la vidéo : {{title}}",
+    "playPlaylist": "Lire la playlist : {{title}}",
     "privacyNote": "YouTube n’est chargé que lorsque vous lancez la lecture ; la politique de confidentialité de YouTube s’applique alors.",
     "player": "Lecteur vidéo",
     "context": "Contexte curriculaire",
@@ -1562,6 +1563,7 @@
     "completed": "Terminé",
     "markComplete": "Marquer comme terminé",
     "started": "Commencé",
+    "previous": "Leçon précédente",
     "next": "Cours suivant",
     "markItem": "Marquer « {{title}} » comme terminé",
     "unmarkItem": "Marquer « {{title}} » comme non terminé",

@@ -27,6 +27,7 @@ function run(url, key = 'test-key') {
 
 async function serveSequences(rows, contentRange, resources = [], catalogue = {}) {
   const tables = { courses: catalogue.courses ?? [], curricular_units: catalogue.units ?? [], learning_object_relations: catalogue.relations ?? [] };
+  let sequenceTimeouts = catalogue.sequenceTimeouts ?? 0;
   server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1');
     const pathname = url.pathname;
@@ -35,6 +36,11 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
       let body = '';
       for await (const chunk of request) body += chunk;
       const slug = JSON.parse(body).p_slug;
+      if (sequenceTimeouts > 0) {
+        sequenceTimeouts--;
+        response.writeHead(500).end(JSON.stringify({ code: '57014', message: 'statement timeout' }));
+        return;
+      }
       response.end(JSON.stringify(catalogue.playlists?.[slug] ? [{ playlist_slug: slug, items: catalogue.playlists[slug] }] : []));
       return;
     }
@@ -88,7 +94,7 @@ describe('SEO snapshot build', () => {
     const url = await serveSequences([{
       playlist_slug: 'história', playlist_title: 'História', playlist_description: 'Sequência pública',
       language: 'pt', item_count: 1, cover_youtube_id: null,
-    }], '0-0/1');
+    }], '0-0/1', [], { sequenceTimeouts: 1 });
     await run(url);
     const html = await readFile(path.join(directory, 'dist', 'sequences', 'história.html'), 'utf8');
     const sitemap = await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8');
