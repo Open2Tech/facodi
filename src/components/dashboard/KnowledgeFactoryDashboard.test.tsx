@@ -20,6 +20,7 @@ describe('Knowledge Factory operations dashboard',()=>{
      catalog:{courses:2,units:2,covered:1,with_playlist:1,materials:[]},
      courses:[{course_slug:'one',course_title:'Curso A',total:1,covered:0,with_playlist:0},{course_slug:'two',course_title:'Curso B',total:1,covered:1,with_playlist:1}],
      jobs:[],migrations:[],receipts:[],demand:[],mirror:[],manufacturing:[],
+     native_production:{observed_at:'2026-11-28T11:50:00Z',fetched_at:'2026-11-28T11:51:00Z',scope:'odoo_native_non_cancelled_latest_50',orders:[{id:6,state:'progress',operations:5,operations_done:2,checks:5,passed:2,failed:0,next_operation_id:28}]},
    }}));
    const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
    const view=render(<QueryClientProvider client={client}><MemoryRouter><KnowledgeFactoryDashboard/></MemoryRouter></QueryClientProvider>);
@@ -32,6 +33,9 @@ describe('Knowledge Factory operations dashboard',()=>{
    fireEvent.click(screen.getByRole('button',{name:'30 dias'}));
    await screen.findByRole('link',{name:'Curso A'});
    expect(rpc).toHaveBeenCalledWith('kf_dashboard_v1',{p_days:30});
+   fireEvent.mouseDown(screen.getByRole('tab',{name:'Produção'}),{button:0,ctrlKey:false});
+   expect(await screen.findByRole('link',{name:'OF · 6'})).toHaveAttribute('href','https://edu-facodi.odoo.com/web#id=6&model=mrp.production&view_type=form');
+   expect(screen.getByRole('link',{name:'Próxima operação'})).toHaveAttribute('href','https://edu-facodi.odoo.com/web#id=28&model=mrp.workorder&view_type=form');
    view.unmount();client.clear();
  });
 });
