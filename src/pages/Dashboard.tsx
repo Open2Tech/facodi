@@ -1,3 +1,4 @@
+import { CommunityReviewOverview } from '@/components/dashboard/CommunityReviewOverview';
 import { CommunityProgressOverview } from '@/components/dashboard/CommunityProgressOverview';
 import { DiscoveryAlbum } from '@/components/discoveries/DiscoveryAlbum';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -49,6 +50,7 @@ export default function Dashboard() {
     </Link>}
     <ContinueLearning className="mt-8" />
     <CommunityProgressOverview />
+    <CommunityReviewOverview />
     <MonthlyChallenge className="mt-8" />
     <MyCourse className="mt-8" />
     <DiscoveryAlbum className="mt-8" />
