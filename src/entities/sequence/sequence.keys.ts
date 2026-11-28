@@ -1,5 +1,6 @@
 export const sequenceKeys = {
   list: (unitCode: string | null) => ['facodi', 'sequences', 'public', unitCode ?? 'all'] as const,
+  forUnit: (unitId: string) => ['facodi', 'sequences', 'public', 'unit', unitId] as const,
   detail: (slug: string) => ['facodi', 'sequence', slug] as const,
   forVideo: (videoId: string) => ['facodi', 'sequences', 'public', 'video', videoId] as const,
   videoCompletion: (userId: string, videoId: string) => ['facodi', 'private', userId, 'sequence-progress', 'video', videoId] as const,

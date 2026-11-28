@@ -7,7 +7,6 @@ import { IfesStudyProgressPanel } from '@/components/course/IfesStudyProgressPan
 import { publicLearningRows } from '@/features/learning/publicLearningRpc';
 import { unitPath } from '@/entities/course/course.paths';
 
-const COURSE_CODE = 'IFES-CAR-ADM-INT-2026';
 
 const unitSchema = z.object({
   unit_code: z.string().nullable().optional(),
@@ -39,19 +38,19 @@ const playlistSchema = z.object({
   connected_curricular_units: z.array(z.object({ year: z.number() })),
 });
 
-export function IfesLearningJourney({ courseSlug }: { courseSlug: string }) {
+export function IfesLearningJourney({ courseSlug, courseCode }: { courseSlug: string; courseCode: string }) {
   const [selectedYear, setSelectedYear] = useState(1);
   const years = useQuery({
-    queryKey: ['facodi', 'ifes-admin-2026', 'study-years'],
+    queryKey: ['facodi', courseCode, 'study-years'],
     queryFn: () => publicLearningRows('get_public_course_year_journey_v1', {
-      p_course_code: COURSE_CODE, p_school_year: null,
+      p_course_code: courseCode, p_school_year: null,
     }, yearSchema),
     staleTime: 5 * 60_000,
   });
   const playlists = useQuery({
-    queryKey: ['facodi', 'ifes-admin-2026', 'creator-playlists'],
+    queryKey: ['facodi', courseCode, 'creator-playlists'],
     queryFn: () => publicLearningRows('list_public_course_creator_playlists_v1', {
-      p_course_code: COURSE_CODE, p_year: null, p_creator_handle: null,
+      p_course_code: courseCode, p_year: null, p_creator_handle: null,
     }, playlistSchema),
     staleTime: 5 * 60_000,
   });

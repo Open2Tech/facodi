@@ -157,7 +157,7 @@ export async function getCourse(slug: string, signal?: AbortSignal) {
 
 /** A public unit inside its public course, plus the course's unit outline for navigation. */
 export async function getUnit(courseSlug: string, unitSlug: string, signal?: AbortSignal) {
-  const { data: course, error } = await supabase.from('courses').select('id, slug, code, title, institution, school, degree_type')
+  const { data: course, error } = await supabase.from('courses').select('id, slug, code, title, institution, school, degree_type, metadata')
     .eq('slug', courseSlug).eq('published', true).eq('status', 'active').abortSignal(signal).maybeSingle();
   if (error) throw new Error(getSupabaseErrorMessage(error));
   if (!course) return null;
