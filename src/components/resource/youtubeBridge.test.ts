@@ -16,7 +16,7 @@ describe('YouTube bridge', () => {
   });
 
   it('builds the privacy-enhanced embed with the JS API and optional start', () => {
-    expect(embedUrl('abc', 'https://app.test', 90)).toBe('https://www.youtube-nocookie.com/embed/abc?autoplay=1&rel=0&enablejsapi=1&origin=https%3A%2F%2Fapp.test&start=90');
+    expect(embedUrl('abc', 'https://app.test', 90)).toBe('https://www.youtube-nocookie.com/embed/abc?autoplay=1&rel=0&enablejsapi=1&origin=https%3A%2F%2Fapp.test&playsinline=1&start=90');
     expect(embedUrl('abc', 'https://app.test', null)).not.toContain('start=');
   });
 });

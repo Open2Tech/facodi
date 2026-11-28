@@ -1340,6 +1340,12 @@ async function verifySequenceJourney(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: 'Python from scratch' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
   await expect(page.getByText('Lesson 1 of 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Previous lesson' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Next lesson', exact: true }).click();
+  await expect(page.getByText('Lesson 2 of 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next lesson', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Previous lesson' }).click();
+  await expect(page.getByText('Lesson 1 of 2')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Sign in to save progress' }))
     .toHaveAttribute('href', `/login?next=${encodeURIComponent('/sequences/python-basics?v=v1')}`);
   await page.getByRole('list', { name: 'Lessons in this sequence' }).getByRole('button', { name: /Functions/ }).click();
@@ -1382,6 +1388,19 @@ test('sign-in keeps the first visible lesson when the account has saved progress
   await expect(page).toHaveURL('/sequences/python-basics?v=v1');
   await expect(page.getByText('Lesson 1 of 2')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continue: Functions' })).toBeVisible();
+});
+
+test('a progress lookup failure leaves sequence playback available', async ({ page }) => {
+  await mockSequenceJourney(page);
+  await page.route('**/rest/v1/editorial_playlist_progress**', route =>
+    route.fulfill({ status: 400, json: { message: 'Progress unavailable' } }));
+  await page.goto('/sequences/python-basics');
+  await page.getByRole('link', { name: 'Sign in to save progress' }).click();
+  await page.getByLabel('Email', { exact: true }).fill('learner@example.test');
+  await page.getByLabel('Password', { exact: true }).fill('test-password-123');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByText('Could not load your progress.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play video: Variables' })).toBeEnabled();
 });
 
 test('notebook sign-in keeps the visible lesson and playback context with saved progress', async ({ page }) => {
@@ -1644,7 +1663,33 @@ test('a legacy Odoo link opens the public YouTube playlist player', async ({ pag
       }] })
       : route.fulfill({ json: [] });
   });
+  await page.route('https://www.youtube-nocookie.com/embed/videoseries?**', route => route.fulfill({
+    contentType: 'text/html',
+    body: `<script>
+      let index = 0;
+      function update() {
+        parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { playlistIndex: index, playlist: ['one', 'two'] } }), '*');
+      }
+      addEventListener('message', event => {
+        const message = JSON.parse(event.data);
+        if (message.func === 'nextVideo') index++;
+        if (message.func === 'previousVideo') index--;
+        update();
+      });
+    </script>`,
+  }));
   await page.goto(`/sequences/${slug}?course=web&unit=intro`);
   await expect(page).toHaveURL(`/resources/${slug}?course=web&unit=intro`);
   await expect(page.getByRole('heading', { level: 1, name: 'Public web lessons' })).toBeVisible();
+  await expect(page.locator('iframe[src*="youtube-nocookie"]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Next video', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Play playlist: Public web lessons' }).click();
+  await expect(page.getByText('Video 1 of 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Previous video' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Next video', exact: true }).click();
+  await expect(page.getByText('Video 2 of 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next video', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Previous video' }).click();
+  await expect(page.getByText('Video 1 of 2')).toBeVisible();
+
 });

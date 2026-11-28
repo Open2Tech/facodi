@@ -19,6 +19,7 @@ import { useLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCata
 import { TypeBadge } from '@/components/catalog/TypeBadge';
 import { VideoThumbnail } from '@/components/resource/VideoCard';
 import { YouTubePlayer } from '@/components/resource/YouTubePlayer';
+import { PlaybackNavigation } from '@/components/resource/PlaybackNavigation';
 import { StudyVideo } from '@/components/resource/StudyVideo';
 import { StudyNotesReview } from '@/components/notes/StudyNotesReview';
 import { useNotebook } from '@/features/notes/useNotebook';
@@ -86,6 +87,7 @@ export default function SequenceDetails() {
   const resumeItem = nextItem(items, rows);
   const selected = items.find(item => item.videoId === params.get('v')) ?? resumeItem;
   const selectedIndex = selected ? items.indexOf(selected) : -1;
+  const previous = selectedIndex > 0 ? items[selectedIndex - 1] : null;
   const following = selectedIndex >= 0 ? items[selectedIndex + 1] ?? null : null;
   const selectedRow = selected ? rows.get(selected.videoId) : undefined;
   const resumeAt = selectedRow && !selectedRow.completedAt && selectedRow.lastPosition >= RESUME_MIN_SECONDS ? selectedRow.lastPosition : null;
@@ -195,7 +197,7 @@ export default function SequenceDetails() {
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <div>
-            {selected.youtubeId && progressReady
+            {selected.youtubeId && (progressReady || progress.isError)
               ? selected.slug
                 ? <StudyVideo key={selected.videoId} resource={{ id: selected.videoId, slug: selected.slug, title: selected.title, type: 'video' }}
                   videoId={selected.youtubeId} info={infoOf(selected)} start={resumeAt} signInReturn={sequenceReturn}
@@ -204,12 +206,17 @@ export default function SequenceDetails() {
                   start={resumeAt} onPlay={() => void progress.start(selected.videoId)} onTime={seconds => trackTime(selected.videoId, seconds)} />
               : <div className="border border-foreground"><VideoThumbnail info={infoOf(selected)} /></div>}
           </div>
-          <p className="mt-4 font-mono text-xs tabular-nums text-muted-foreground">{t('sequences.position', { current: selectedIndex + 1, total: items.length })}</p>
+          <p role="status" className="mt-4 font-mono text-xs tabular-nums text-muted-foreground">{t('sequences.position', { current: selectedIndex + 1, total: items.length })}</p>
           <h3 className="mt-1 text-xl font-semibold leading-snug">{selected.title}</h3>
           <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
             {selected.channel && <span>{selected.channel}</span>}
             {resumeAt != null && <span>{t('sequences.resumeAt', { time: formatDuration(resumeAt) })}</span>}
           </p>
+          {items.length > 1 && <div className="mt-4">
+            <PlaybackNavigation kind="sequences"
+              previous={previous ? () => select(previous.videoId) : undefined}
+              next={following ? () => select(following.videoId) : undefined} />
+          </div>}
           {selected.activity && <section className="mt-6 border border-foreground border-t-4 border-t-brand-cyan bg-card p-5 sm:p-6" aria-labelledby="sequence-mission-heading">
             <p className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('studyMissions.eyebrow')}</p>
             <h4 id="sequence-mission-heading" className="mt-2 text-lg font-semibold">{t('studyMissions.title')}</h4>
@@ -226,7 +233,6 @@ export default function SequenceDetails() {
                 <Check aria-hidden="true" />{t(complete ? 'sequences.completed' : 'sequences.markComplete')}
               </Button>;
             })()}
-            {following && <Button type="button" variant="outline" onClick={() => select(following.videoId)}>{t('sequences.next')}<ArrowRight aria-hidden="true" /></Button>}
             {!following && activeUnit && <Button asChild variant="outline"><Link to={unitPath(activeUnit.courseSlug, activeUnit.unitSlug) + '#unit-study-path'}>{activeUnit.unitTitle}<ArrowRight aria-hidden="true" /></Link></Button>}
           </div>
           <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
