@@ -66,21 +66,21 @@ export function CommunityPathways({ editions }: { editions: Edition[] }) {
           </h2>
           <span className="font-mono text-xs tabular-nums text-muted-foreground">{t('catalog.count', { count })}</span>
         </div>
-        {count > 1 && <div className="flex items-center gap-1">
+        {(navigation.previous || navigation.next) && <div className="flex items-center gap-1">
           <button type="button" aria-label={t('catalog.previous')} aria-controls="community-pathways-track"
             disabled={!navigation.previous} onClick={() => move(-1)}
-            className="inline-flex h-10 w-10 items-center justify-center border border-input bg-background transition-colors hover:border-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-30 disabled:hover:bg-background">
+            className="inline-flex h-11 w-11 items-center justify-center border border-input bg-background transition-colors hover:border-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-30 disabled:hover:bg-background">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </button>
           <button type="button" aria-label={t('catalog.next')} aria-controls="community-pathways-track"
             disabled={!navigation.next} onClick={() => move(1)}
-            className="inline-flex h-10 w-10 items-center justify-center border border-input bg-background transition-colors hover:border-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-30 disabled:hover:bg-background">
+            className="inline-flex h-11 w-11 items-center justify-center border border-input bg-background transition-colors hover:border-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-30 disabled:hover:bg-background">
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>}
       </div>
       <ul id="community-pathways-track" ref={viewport} aria-label={t('reader.communityPathways')}
-        className="grid min-w-0 grid-flow-col auto-cols-[85%] snap-x snap-mandatory gap-3 overflow-x-auto pb-2 motion-safe:scroll-smooth sm:auto-cols-[calc((100%_-_0.75rem)/2)] lg:auto-cols-[calc((100%_-_1.5rem)/3)]">
+        className="grid min-w-0 grid-flow-col auto-cols-[85%] snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:thin] motion-safe:scroll-smooth sm:auto-cols-[calc((100%_-_0.75rem)/2)] lg:auto-cols-[calc((100%_-_1.5rem)/3)]">
         {[...groups.entries()].map(([key, group]) => {
           const ordered = [...group].sort((a, b) => a.language.localeCompare(b.language));
           const edition = ordered.find(item => baseLanguage(item.language) === preferredLanguage) ?? ordered[0];
