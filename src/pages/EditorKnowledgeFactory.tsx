@@ -147,7 +147,7 @@ export default function EditorKnowledgeFactory() {
   const refresh = async () => { await client.invalidateQueries({ queryKey: key }); };
   const items = query.data ?? [];
   return <div className="space-y-7">
-    <Link to="/editor" className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4"><ArrowLeft className="h-4 w-4" /> Voltar à equipa editorial</Link>
+    <div className="flex flex-wrap items-center justify-between gap-3"><Link to="/editor" className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4"><ArrowLeft className="h-4 w-4" /> Voltar à equipa editorial</Link><Button variant="outline" asChild><Link to="/dashboard?view=knowledge-factory">Control Tower · Indicadores</Link></Button></div>
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="max-w-3xl"><p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">FACODI · Knowledge Factory · VERITAS / NOVA</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Revisão de curadoria</h1>
