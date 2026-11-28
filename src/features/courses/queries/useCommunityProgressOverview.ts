@@ -22,7 +22,7 @@ export function summarizeCommunityProgress(relations: Relation[], activeModules:
     const own = ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : []);
     if (!own.length) continue;
     const { completed, started, nextLesson } = pathwayProgressSummary(ids, own);
-    const updatedAt = own.map(row => row.updated_at).sort().at(-1) ?? '';
+    const updatedAt = own.reduce((latest, row) => row.updated_at > latest ? row.updated_at : latest, '');
     result.set(courseId, { total: ids.length, completed, started, nextLesson, updatedAt });
   }
   return result;
