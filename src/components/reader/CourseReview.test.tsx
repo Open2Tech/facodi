@@ -1,0 +1,54 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
+import { CourseReview, courseReviewQuestions } from './CourseReview';
+import type { LinkedCatalogAsset } from '@/features/courses/queries/useLinkedCatalogAssets';
+
+const checkpoint = (question: string) => ({ question, choices: [
+  { label: 'Correct option', correct: true, explanation: 'Correct reasoning.' },
+  { label: 'Wrong option', correct: false, explanation: 'Review this topic.' },
+] });
+const module = (id: string, title: string, metadata: LinkedCatalogAsset['metadata']): LinkedCatalogAsset => ({
+  id, slug: id, title, description: '', sourceUrl: null, metadata,
+});
+const modules = [
+  module('one', '01 · Opening', { checkpoint: checkpoint('First question') }),
+  module('skip', '02 · No checkpoint', { visual_checkpoint: checkpoint('Visual only') }),
+  module('three', '03 · Closing', { checkpoint: checkpoint('Last question') }),
+];
+describe('course review', () => {
+  it('uses valid ordinary checkpoints in lesson order and keeps real lesson numbers', () => {
+    expect(courseReviewQuestions(modules).map(q => [q.id, q.lesson])).toEqual([['one', 1], ['three', 3]]);
+  });
+  it('tracks first attempts, supports retry, links missed lessons and resets on restart', () => {
+    render(<MemoryRouter><CourseReview modules={modules} courseSlug="example" language="en" /></MemoryRouter>);
+    const region = screen.getByRole('region', { name: 'Review your knowledge' });
+    const view = within(region);
+    expect(view.queryByText('First question')).not.toBeInTheDocument();
+    fireEvent.click(view.getByRole('button', { name: 'Start review' }));
+    expect(view.getByRole('button', { name: 'Next question' })).toBeDisabled();
+    fireEvent.click(view.getByLabelText('Wrong option'));
+    fireEvent.click(view.getByRole('button', { name: 'Check answer' }));
+    expect(view.getByText('Review this topic.')).toBeVisible();
+    fireEvent.click(view.getByLabelText('Correct option'));
+    fireEvent.click(view.getByRole('button', { name: 'Check answer' }));
+    fireEvent.click(view.getByRole('button', { name: 'Hide review' }));
+    expect(view.queryByRole('button', { name: 'Next question' })).not.toBeInTheDocument();
+    fireEvent.click(view.getByRole('button', { name: 'Resume review' }));
+    fireEvent.click(view.getByRole('button', { name: 'Next question' }));
+    expect(view.getByText('Last question')).toBeVisible();
+    expect(view.getByRole('link', { name: 'Revisit lesson' })).toHaveAttribute('href', '/resources/example?lesson=3');
+    fireEvent.click(view.getByLabelText('Correct option'));
+    fireEvent.click(view.getByRole('button', { name: 'Check answer' }));
+    fireEvent.click(view.getByRole('button', { name: 'View results' }));
+    expect(view.getByText('1/2')).toBeVisible();
+    expect(view.getByRole('link', { name: 'Opening' })).toHaveAttribute('href', '/resources/example?lesson=1');
+    fireEvent.click(view.getByRole('button', { name: 'Restart review' }));
+    expect(view.getByText('First question')).toBeVisible();
+    expect(view.getByRole('button', { name: 'Next question' })).toBeDisabled();
+  });
+  it('does not render an empty review panel', () => {
+    render(<MemoryRouter><CourseReview modules={[modules[1]]} courseSlug="example" language="en" /></MemoryRouter>);
+    expect(screen.queryByRole('region', { name: 'Review your knowledge' })).not.toBeInTheDocument();
+  });
+});
