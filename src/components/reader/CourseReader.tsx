@@ -17,7 +17,7 @@ import { TeachingFigure } from './TeachingFigure';
 import { useLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { useModule } from '@/features/modules/useModules';
 import type { LearningObject } from '@/entities/course/course.types';
-import { lessonNumber, readerPath, readFigure, readCheckpoint, readOdooScreen } from '@/entities/course/lessonReader';
+import { lessonNumber, readerPath, readFigure, readCheckpoint, readOdooScreen, readerReferences } from '@/entities/course/lessonReader';
 import { youtubeIdFromUrl } from '@/entities/course/video';
 import type { StudyModuleDetail } from '@/entities/module/module.api';
 import { stringList } from '@/shared/lib/text';
@@ -37,7 +37,7 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
   const figure = readFigure(module.metadata);
   const checkpoint = readCheckpoint(module.metadata);
   const screen = readOdooScreen(module.metadata);
-  const doc = safeExternalUrl(module.source_url);
+  const references = readerReferences(module.metadata, module.source_url);
   return <div className="space-y-7">
     <p className="max-w-prose text-lg leading-relaxed">{module.description}</p>
     {figure && <TeachingFigure figure={figure} language={module.language} />}
@@ -57,7 +57,14 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
       {typeof metadata.self_review_criteria === 'string' && <details className="border-t border-input pt-3"><summary className="cursor-pointer py-1 font-semibold">{t('reader.answer')}</summary><p className="mt-3">{metadata.self_review_criteria}</p></details>}
     </section>}
     {checkpoint && <LessonCheckpoint key={module.id} checkpoint={checkpoint} language={module.language} />}
-    {doc && <a href={doc} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('reader.source')}<ExternalLink size={15} aria-hidden="true" /></a>}
+    {references.length > 0 && <section className="border-t border-input pt-4">
+      <h3 className="mb-2 text-sm font-semibold">{t('reader.source')}</h3>
+      <ul className="space-y-2">
+        {references.map(url => <li key={url}><a href={url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-start gap-2 text-sm underline underline-offset-4">
+          <span className="min-w-0 break-all">{new URL(url).hostname + new URL(url).pathname}</span><ExternalLink size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+        </a></li>)}
+      </ul>
+    </section>}
   </div>;
 }
 
