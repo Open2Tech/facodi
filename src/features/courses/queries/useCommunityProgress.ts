@@ -23,9 +23,7 @@ export function useCommunityProgress(courseId: string, ids: string[]) {
     queryKey: key,
     enabled: !!userId && ids.length > 0,
     queryFn: async ({ signal }) => {
-      const { data, error } = await supabase.from('study_module_progress')
-        .select('module_id,status,completed_at,updated_at')
-        .eq('user_id', userId).in('module_id', ids).abortSignal(signal);
+      const { data, error } = await supabase.rpc('get_my_community_progress_v1', { p_module_ids: ids }).abortSignal(signal);
       if (error) throw new Error(getSupabaseErrorMessage(error));
       return data;
     },
@@ -34,9 +32,7 @@ export function useCommunityProgress(courseId: string, ids: string[]) {
   const start = useMutation({
     mutationFn: async (moduleId: string) => {
       if (!userId || !ids.includes(moduleId)) return;
-      const { error } = await supabase.from('study_module_progress')
-        .upsert({ user_id: userId, module_id: moduleId, status: 'in_progress', completion_source: 'self_reported' },
-          { onConflict: 'user_id,module_id', ignoreDuplicates: true });
+      const { error } = await supabase.rpc('set_my_community_progress_v1', { p_module_id: moduleId });
       if (error) throw new Error(getSupabaseErrorMessage(error));
     },
     onSuccess: refresh,
@@ -44,22 +40,8 @@ export function useCommunityProgress(courseId: string, ids: string[]) {
   const toggle = useMutation({
     mutationFn: async ({ moduleId, completed }: { moduleId: string; completed: boolean }) => {
       if (!userId || !ids.includes(moduleId)) throw new Error('progress_not_saved');
-      const patch = { status: completed ? 'completed' : 'in_progress', completed_at: completed ? new Date().toISOString() : null };
-      // Only status and completed_at are writable on existing rows.
-      const update = () => supabase.from('study_module_progress').update(patch)
-        .eq('user_id', userId).eq('module_id', moduleId).select('module_id');
-      const result = await update();
-      if (result.error) throw new Error(getSupabaseErrorMessage(result.error));
-      if (result.data.length) return;
-      const inserted = await supabase.from('study_module_progress')
-        .insert({ user_id: userId, module_id: moduleId, completion_source: 'self_reported', ...patch });
-      if (inserted.error?.code === '23505') {
-        const retry = await update();
-        if (retry.error) throw new Error(getSupabaseErrorMessage(retry.error));
-        if (retry.data.length) return;
-        throw new Error('progress_not_saved');
-      }
-      if (inserted.error) throw new Error(getSupabaseErrorMessage(inserted.error));
+      const { error } = await supabase.rpc('set_my_community_progress_v1', { p_module_id: moduleId, p_completed: completed });
+      if (error) throw new Error(getSupabaseErrorMessage(error));
     },
     onSuccess: refresh,
   });

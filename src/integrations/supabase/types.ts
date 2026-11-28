@@ -2702,6 +2702,18 @@ export type Database = {
           relation_type: string
         }[]
       }
+      community_module_equivalents_v1: {
+        Args: { p_module_ids: string[] }
+        Returns: { module_id: string; equivalent_id: string }[]
+      }
+      get_my_community_progress_v1: {
+        Args: { p_module_ids: string[] }
+        Returns: { module_id: string; status: string; completed_at: string | null; updated_at: string }[]
+      }
+      set_my_community_progress_v1: {
+        Args: { p_module_id: string; p_completed?: boolean }
+        Returns: undefined
+      }
       get_my_course_study_modules_v1: {
         Args: { p_course_code: string }
         Returns: {
