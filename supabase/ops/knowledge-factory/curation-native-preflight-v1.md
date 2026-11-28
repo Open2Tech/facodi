@@ -1,0 +1,11 @@
+# VERITAS — native curation release preflight
+
+The existing restricted Odoo integration account cannot read `mrp.production` directly (HTTP 403). Its authorized Control Tower task 109 read remains available. No rights were broadened. The existing trusted Odoo snapshot consumer (action 1185) emits a bounded pass/blocked assertion for a single receipt, mission and order, not raw manufacturing records. The private Supabase release function requests a fresh random nonce and binds it to the receipt payload SHA-256; reads the exact assertion back through the authenticated Control Tower channel. Odoo checks the actual mission/receipt/manifest identifiers, digital recipe, cost and stock conditions, the four native QC IDs in pass state, their completed work orders, and the fifth check still pending and ready. A missing, stale, blocked or malformed response refuses release. The queue retains the reviewed receipt for retry on native gate failure. A successful assertion is retained in the applied receipt; only receipts with matching preflight audit evidence are projected back to Odoo. Existing admin authorization and current syllabus/independent review remain mandatory.
+
+## Verification 2026-11-28
+
+- Actual mission 128 / OF 6 with only two of five inspections passed: live preflight returned `odoo_preflight_quality_blocked`.
+- A rollback-only simulated administrative review and valid authorization hash exercised the full queue; live native gate still refused, receipt remained reviewed inside the transaction, and no association was created. All simulated review/authorization data rolled back. The Odoo probe itself exported only a blocked assertion based on actual records. Normal snapshot restored HTTP 200.
+- All four function names (including snapshot overload) retain postgres-only execution. No new grants, cron jobs or tables. Positive live path awaits four genuine passed inspections and review/authorization; no fabricated approval.
+
+Trust boundary: the assertion relies on the integrity of the existing Odoo snapshot automation and read-only integration account, not on a cryptographic signature from a separate key. The random challenge reduces stale-response risk; cross-system checks and database release are not a distributed atomic transaction. Reconciliation checks again after release.
