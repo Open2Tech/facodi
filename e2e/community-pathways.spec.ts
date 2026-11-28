@@ -80,30 +80,18 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
     const child = params.get('child_object_id') ?? '';
     return route.fulfill({ json: relations.filter(row => parent ? parent.includes(row.parent_object_id) : child ? child === 'eq.' + row.child_object_id : false) });
   });
-  await page.route('**/rest/v1/study_module_progress*', async route => {
-    const request = route.request();
-    const params = new URL(request.url()).searchParams;
-    if (request.method() === 'GET') {
-      expect(params.get('user_id')).toBe('eq.' + user.id);
-      return route.fulfill({ json: [...progress.values()].filter(row => (params.get('module_id') ?? '').includes(row.module_id)) });
-    }
-    if (request.method() === 'POST') {
-      const value = request.postDataJSON();
-      expect(value.user_id).toBe(user.id);
-      if (!progress.has(value.module_id)) progress.set(value.module_id, {
-        module_id: value.module_id, status: value.status, completed_at: value.completed_at ?? null, updated_at: new Date().toISOString(),
-      });
-      return route.fulfill({ status: 201, body: '' });
-    }
-    if (request.method() === 'PATCH') {
-      expect(params.get('user_id')).toBe('eq.' + user.id);
-      const id = params.get('module_id')!.replace(/^eq\./, '');
-      const previous = progress.get(id);
-      if (!previous) return route.fulfill({ json: [] });
-      progress.set(id, { ...previous, ...request.postDataJSON(), updated_at: new Date().toISOString() });
-      return route.fulfill({ json: [{ module_id: id }] });
-    }
-    throw new Error('Unexpected progress request: ' + request.method());
+  await page.route('**/rest/v1/rpc/get_my_community_progress_v1', route => {
+    const { p_module_ids } = route.request().postDataJSON();
+    return route.fulfill({ json: [...progress.values()].filter(row => p_module_ids.includes(row.module_id)) });
+  });
+  await page.route('**/rest/v1/rpc/set_my_community_progress_v1', route => {
+    const { p_module_id, p_completed } = route.request().postDataJSON();
+    const previous = progress.get(p_module_id);
+    if (p_completed !== undefined || !previous) progress.set(p_module_id, {
+      module_id: p_module_id, status: p_completed ? 'completed' : 'in_progress',
+      completed_at: p_completed ? new Date().toISOString() : null, updated_at: new Date().toISOString(),
+    });
+    return route.fulfill({ status: 204, body: '' });
   });
   await page.goto('/resources/' + course.slug);
   await expect(page.getByText('Lesson content 1')).toBeVisible();
