@@ -24,7 +24,7 @@ export async function listPublicCourses(signal?: AbortSignal): Promise<PublicCou
 const PUBLIC_RESOURCE_STATES = ['active', 'published'];
 
 export async function listCommunityCourses(signal?: AbortSignal) {
-  const { data, error } = await supabase.from('learning_objects').select('id,slug,title,language')
+  const { data, error } = await supabase.from('learning_objects').select('id,slug,title,language,description,metadata,tags')
     .eq('published', true).in('status', PUBLIC_RESOURCE_STATES).eq('object_type', 'collection')
     .contains('metadata', { presentation: { kind: 'community_course', layout: 'lesson_reader' } })
     .order('title').abortSignal(signal);
