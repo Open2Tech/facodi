@@ -11,6 +11,17 @@ Fast-start guide for AI coding agents in this repository. Keep changes small, fo
 - Source of truth: [README.md](README.md), [AI_RULES.md](AI_RULES.md), [docs/CODEBASE.md](docs/CODEBASE.md), and scoped rules in [.github/instructions](.github/instructions).
 - Supabase project ref: `wvkjainfwsyiyfcmbtid`. No Odoo integration, no `public` schema data. FACODI Edge Functions: `facodi-submit-playlist` and `facodi-email-notifications` (invoked from `src/entities/contribution`); `facodi-email-notifications` also drains the private contributor outbox every minute via authenticated cron, independently of the cron-driven analysis worker `facodi-suggestion-analysis`; never call legacy Tube O2 functions.
 
+## Continuous engineering — Knowledge Factory
+
+When the task is the autonomous evolution of FACODI, a progress report is not a stopping condition. Start with [the operational checkpoint](supabase/ops/knowledge-factory/autonomous-engineering-checkpoint.md) and [KF operations](supabase/ops/knowledge-factory/README.md); verify the current branch, open PRs, actual production state and scoped instructions. The existing frontend prohibition on Odoo calls remains in force: Odoo is a server-side operational integration only.
+
+- Run repeated bounded cycles: inspect → prioritize → implement → test → integrate when gates pass → verify → checkpoint → select and begin the next executable task. Choose the next task yourself; no routine confirmation is needed within the authorized scope.
+- Treat waiting for CI, provider evidence, independent editorial review, qualifying feedback or a single unavailable connector as a dependency of that task, not of the entire mission. Move to an independent safe task, then recheck the dependency. Use native auto-merge only if enabled and all required gates are respected; otherwise verify checks and reviews before merging.
+- Default to existing architecture, least privilege, reversible changes, small PRs, bounded retries, idempotency and existing budgets. Never fabricate evidence, feedback, independent review or QC approval; never self-assign protected roles or bypass controls. Keep unresolved items explicitly pending and continue unrelated work.
+- Prioritize native MRP reconciliation, real second-lot admission, recovery of inconclusive audiovisual evidence, first legitimate end-to-end release, semantic observability, and autonomous work scheduling, subject to current checkpoint evidence. Preserve PULSE safeguards and independent editorial review.
+- Transfer repeatable operations to existing approved schedulers, queues and workers. Do not claim that a chat agent continues after the session ends; durable application jobs and a separate authorized engineering runner are distinct. Do not add an unbounded runner or silently expand budget, credentials or permissions.
+- Before a session limit, stabilize operations, update the existing checkpoint with evidence, PR/CI state, unresolved blockers and the exact next executable action. Stop only at a real session/resource limit, safety boundary, explicit stop request, or when no justified safe task remains. A report, open PR or partial milestone alone is not a reason to stop.
+
 ## Dependency Notes
 
 - `tailwindcss@3.4.19` and `lucide-react@0.462.0` are intentional pins.
