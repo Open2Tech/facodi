@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { describe, expect, it } from 'vitest';
 import { CourseReview, courseReviewQuestions } from './CourseReview';
 import type { LinkedCatalogAsset } from '@/features/courses/queries/useLinkedCatalogAssets';
@@ -21,7 +21,7 @@ describe('course review', () => {
     expect(courseReviewQuestions(modules).map(q => [q.id, q.lesson])).toEqual([['one', 1], ['three', 3]]);
   });
   it('tracks first attempts, supports retry, links missed lessons and resets on restart', () => {
-    render(<MemoryRouter><CourseReview modules={modules} courseSlug="example" language="en" /></MemoryRouter>);
+    renderWithProviders(<CourseReview modules={modules} courseSlug="example" language="en" />);
     const region = screen.getByRole('region', { name: 'Review your knowledge' });
     const view = within(region);
     expect(view.queryByText('First question')).not.toBeInTheDocument();
@@ -48,7 +48,7 @@ describe('course review', () => {
     expect(view.getByRole('button', { name: 'Next question' })).toBeDisabled();
   });
   it('does not render an empty review panel', () => {
-    render(<MemoryRouter><CourseReview modules={[modules[1]]} courseSlug="example" language="en" /></MemoryRouter>);
+    renderWithProviders(<CourseReview modules={[modules[1]]} courseSlug="example" language="en" />);
     expect(screen.queryByRole('region', { name: 'Review your knowledge' })).not.toBeInTheDocument();
   });
 });
