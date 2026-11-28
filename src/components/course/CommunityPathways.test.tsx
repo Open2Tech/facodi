@@ -45,8 +45,7 @@ describe('CommunityPathways', () => {
       metadata: {},
     })} />);
     const track = screen.getByRole('list', { name: 'Caminhos da Comunidade' });
-    const previous = screen.getByRole('button', { name: 'Anterior' });
-    const next = screen.getByRole('button', { name: 'Seguinte' });
+    expect(screen.queryByRole('button', { name: 'Seguinte' })).not.toBeInTheDocument();
     const scrollBy = vi.fn();
     Object.defineProperties(track, {
       clientWidth: { configurable: true, value: 300 },
@@ -55,6 +54,8 @@ describe('CommunityPathways', () => {
       scrollBy: { configurable: true, value: scrollBy },
     });
     fireEvent.scroll(track);
+    const previous = screen.getByRole('button', { name: 'Anterior' });
+    const next = screen.getByRole('button', { name: 'Seguinte' });
     expect(previous).toBeDisabled();
     expect(next).toBeEnabled();
     fireEvent.click(next);
