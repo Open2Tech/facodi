@@ -9,7 +9,7 @@ Fast-start guide for AI coding agents in this repository. Keep changes small, fo
 - Stack: React, TypeScript, Vite, Tailwind, shadcn/ui, Supabase (Auth + `facodi` schema), TanStack Query.
 - Package manager: Bun only (`bun install`, `bun run <script>`, `bunx <tool>`). If missing from PATH: `export PATH="$HOME/.bun/bin:$PATH"`.
 - Source of truth: [README.md](README.md), [AI_RULES.md](AI_RULES.md), [docs/CODEBASE.md](docs/CODEBASE.md), and scoped rules in [.github/instructions](.github/instructions).
-- Supabase project ref: `wvkjainfwsyiyfcmbtid`. No Odoo integration, no `public` schema data. FACODI Edge Functions: `facodi-submit-playlist` and `facodi-email-notifications` (invoked from `src/entities/contribution`); `facodi-email-notifications` also drains the private contributor outbox every minute via authenticated cron, independently of the cron-driven analysis worker `facodi-suggestion-analysis`; never call legacy Tube O2 functions.
+- Supabase project ref: `wvkjainfwsyiyfcmbtid`. Odoo is integrated operationally through the Knowledge Factory (not as a frontend dependency); no `public` schema data. FACODI Edge Functions: `facodi-submit-playlist` and `facodi-email-notifications` (invoked from `src/entities/contribution`); `facodi-email-notifications` also drains the private contributor outbox every minute via authenticated cron, independently of the cron-driven analysis worker `facodi-suggestion-analysis`; never call legacy Tube O2 functions.
 
 ## Dependency Notes
 
@@ -92,3 +92,17 @@ Static SPA: `bun run build` → `dist/`. Cloudflare uses [wrangler.jsonc](wrangl
 
 - Do not edit `dist/` by hand.
 - [src/integrations/supabase/types.ts](src/integrations/supabase/types.ts) is generated from the remote `facodi` schema.
+
+
+## Knowledge Factory — Autonomous continuation
+
+The founder delegates ordinary, reversible technical and operational decisions within existing permissions, budgets, quality gates and repository policy. The goal is durable self-operation, not an endless chat loop. Read [the persistent checkpoint](supabase/ops/knowledge-factory/autonomous-engineering-checkpoint.md) before making changes, then verify current GitHub, Supabase and Odoo state. Treat its observations as dated evidence, not guaranteed current truth.
+
+- Work in bounded iterations: inspect → select highest-impact executable item → implement → test → deliver → verify actual outcome → automate recurring work → persist evidence → select next item.
+- A report, PR opened, completed task, waiting CI, inconclusive analysis or blocked mission is not a global stop condition. Work on independent eligible items while dependencies wait. Do not busy-wait or run unbounded retries. Recheck pending work at the next safe opportunity.
+- Resolve normal design choices without asking the founder. Prefer existing native Odoo MRP/Quality, existing Supabase/Cloudflare jobs and simple reversible changes. Use existing schedules rather than duplicate schedulers.
+- Prioritize P0 incidents, then P1 first real curation release and native reconciliation, recovery of inconclusive AV evidence, generalized evidence-bound batch admission, semantic observability, and student journey validation. Re-evaluate ordering against live evidence. Do not fabricate positive feedback, consensus, quality checks, independent approvals or editorial authorization. Maintain independent reviewer/admin separation and existing branch protections.
+- Inconclusive audiovisual evidence is not proof of validity: route to bounded recovery/review, preserving attempt history and global caps. Exhausted budget means defer to the existing reset, not raise limits or change accounts to bypass quotas.
+- Persist checkpoint, PR/commit identifiers, tests, actual outputs, blocked dependencies, next executable task, retry timing and rollback instructions. Update existing Control Tower task 117 when appropriate; avoid duplicate tasks and stale writes. Keep one engineering owner/lease where supported; if another execution is actively modifying the same scope, defer that scope.
+- Before ending an execution, verify whether another safe, material task is available. If yes, execute it within remaining runtime. End only for actual runtime/tool limits, absence of eligible useful work, or a blocker that affects all remaining work. Never claim an assistant is running continuously unless an actual scheduler is configured. Scheduled sessions are bounded, resumable and may not have all connectors.
+- Never modify credentials, roles, access controls, branch protections, billing caps, external communication policies, independent approval gates, or destructive data policy merely to continue. If a necessary action requires authority beyond this scope, record a precise escalation and continue other work.
