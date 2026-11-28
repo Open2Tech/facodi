@@ -586,17 +586,26 @@ async function kfCurricularReuseReview() {
       };
       evidence.level = evidenceLevel(evidence);
       const settings = await loadSettings();
-      const provider = aiProviders((name) => Deno.env.get(name), { fallbackEnabled: settings.ai_fallback_enabled })[0];
-      if (!provider) throw new JobFailure("not_configured", "No AI provider configured", false);
-      const ai = await askAi(provider, input, evidence, [candidate]);
-      // Only an existing FACODI sequence is eligible for automated supplementary reuse.
-      // At most two model calls per reserved job; keep the first opinion if confirmation fails.
+      const prior = claim.prior_assessment as AiResult | null;
+      let ai: AiResult;
+      if (prior) {
+        // Retain the original opinion; do not pay for or invent a replacement primary assessment.
+        ai = { ...prior, fallbackFrom: null };
+      } else {
+        const provider = aiProviders((name) => Deno.env.get(name), { fallbackEnabled: settings.ai_fallback_enabled })[0];
+        if (!provider) throw new JobFailure("not_configured", "No AI provider configured", false);
+        ai = await askAi(provider, input, evidence, [candidate]);
+      }
+      const needsConfirmation = item.object_type === "playlist" && item.resource_url == null && strongUnitIds(ai.matches).includes(candidate.id);
       let confirmation: Confirmation | null = null;
-      if (item.object_type === "playlist" && item.resource_url == null && strongUnitIds(ai.matches).includes(candidate.id)) {
+      if (needsConfirmation && claim.confirmation_allowed !== false) {
         const checked = await secondOpinion(ai, input, evidence, [candidate], () => Promise.resolve("reserved"));
         confirmation = typeof checked === "string" ? null : checked;
       }
-      result = { provider: ai.provider, model: ai.model, matches: ai.matches, topics: ai.topics, usage: ai.usage, confirmation };
+      result = { provider: ai.provider, model: ai.model, matches: ai.matches, topics: ai.topics,
+        usage: prior ? null : ai.usage, confirmation,
+        confirmation_deferred: needsConfirmation && claim.confirmation_allowed === false,
+        prior_assessment_job_id: claim.prior_assessment_job_id ?? null };
     } catch (e) {
       result = { error: e instanceof JobFailure ? e.code : "internal_error" };
     }
