@@ -7,7 +7,7 @@ import { createAchievementImage } from '@/features/share/achievementCard';
 import { canonicalUrl } from '@/shared/seo/seo';
 
 /** After a finished sequence: a story-format image to share (phones) or save (desktop). */
-export function ShareAchievementButton({ title, path, lessons }: { title: string; path: string; lessons: number }) {
+export function ShareAchievementButton({ title, path, lessons, kind = 'sequence' }: { title: string; path: string; lessons: number; kind?: 'sequence' | 'community' }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   async function share() {
@@ -15,12 +15,12 @@ export function ShareAchievementButton({ title, path, lessons }: { title: string
     try {
       const url = canonicalUrl(path);
       const blob = await createAchievementImage({
-        eyebrow: t('shareCard.eyebrow'),
+        eyebrow: t(kind === 'community' ? 'shareCard.communityEyebrow' : 'shareCard.eyebrow'),
         title,
         detail: t('sequences.lessons', { count: lessons }),
         site: new URL(url).host,
       });
-      const file = new File([blob], 'facodi-sequencia-concluida.png', { type: 'image/png' });
+      const file = new File([blob], kind === 'community' ? 'facodi-caminho-concluido.png' : 'facodi-sequencia-concluida.png', { type: 'image/png' });
       const text = t('shareCard.text', { title });
       if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
         try {
