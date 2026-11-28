@@ -14,8 +14,8 @@ export const STUDY_AREAS = [
   { key: 'engineering', matcher: /engenhari|engineering|mecanic|mechanic|eletrotecn|electrical|estrutur|structures|construc|construction|hidraulic|hydraulic|termofluid/ },
   { key: 'health', matcher: /saude|health|medicin|biomedic|enfermag|nursing|fisiolog|physiolog|anatomi|anatomy|nutric|nutrition|farmacol|pharmacol|toxicolog|desporto|sport/ },
   { key: 'law', matcher: /direito|juridic|juridical|legislac|legislation|(^|[^a-z0-9])law($|[^a-z0-9])|fiscalidade|snc-ap|administracao publica/ },
-  { key: 'humanities', matcher: /histor|arqueolog|archaeolog|patrimonio|heritage|filosof|philosoph|sociolog|antropolog|anthropolog|mitolog|mytholog|cultura/ },
-  { key: 'erp', matcher: /odoo|(^|[^a-z0-9])erp($|[^a-z0-9])|sistemas de gestao|enterprise resource planning|field service|ptplus|snc-ap/ },
+  { key: 'humanities', matcher: /histor|arqueolog|archaeolog|patrimonio|heritage|filosof|philosoph|sociolog|antropolog|anthropolog|mitolog|mytholog|patrimonio cultural|cultural heritage/ },
+  { key: 'erp', matcher: /odoo|(^|[^a-z0-9])erp($|[^a-z0-9])|sistemas de gestao|enterprise resource planning|field service|ptplus/ },
 ] as const;
 
 export type StudyAreaKey = (typeof STUDY_AREAS)[number]['key'];
