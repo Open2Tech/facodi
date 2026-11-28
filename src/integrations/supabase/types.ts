@@ -3151,6 +3151,19 @@ export type Database = {
           unit_codes: string[]
         }[]
       }
+      list_public_editorial_sequences_v2: {
+        Args: { p_unit_code?: string; p_unit_id?: string }
+        Returns: {
+          cover_youtube_id: string
+          item_count: number
+          language: string
+          playlist_description: string
+          playlist_id: string
+          playlist_slug: string
+          playlist_title: string
+          unit_codes: string[]
+        }[]
+      }
       list_public_resource_topics_v1: {
         Args: {
           p_area?: string

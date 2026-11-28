@@ -1,3 +1,4 @@
+import { readCoursePresentation } from '@/entities/course/coursePresentation';
 import { CourseEmblem } from '@/components/course/CourseEmblem';
 import { useEffect } from 'react';
 import { CommunicationNewsroomChallenge } from '@/components/course/CommunicationNewsroomChallenge';
@@ -83,9 +84,11 @@ export default function CourseDetails() {
   if (query.error) return <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />;
   if (!query.data) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
   const { course, units, resource } = query.data;
-  const isEditorialStudyPath = course.code === 'FACODI-GACS-ASTRO-2018';
+  const presentation = readCoursePresentation(course.metadata);
+  const isEditorialStudyPath = presentation.unitLabels === 'editorial_steps';
+  const hasElectives = presentation.unitLabels === 'electives';
   const studyPlanLabel = isEditorialStudyPath ? t('course.editorialPath') : t('course.studyPlan');
-  const otherLabel = isEditorialStudyPath ? t('course.editorialSteps') : course.code === 'UFES-LETRAS-ING-83-2019' ? t('course.availableElectives') : t('course.otherUnits');
+  const otherLabel = isEditorialStudyPath ? t('course.editorialSteps') : hasElectives ? t('course.availableElectives') : t('course.otherUnits');
   const plan = safeExternalUrl(course.plan_url);
   const facts = [
     ['code', course.code], ['degree', course.degree_type ? t(`course.degreeTypes.${course.degree_type}`, { defaultValue: course.degree_type }) : null],
@@ -139,7 +142,7 @@ export default function CourseDetails() {
       </p>}
       {map.ready && !!units.length && <CourseMapSummary explored={countExplored(units, map.explored)} total={units.length} />}
       {!units.length && <PageState level="h3" title={t('catalog.noUnits')} description={t('catalog.noUnitsDescription')} />}
-      {(course.code === 'LPSI' || course.code === 'MNCN' || hasCurriculumPlacements(units)) ? (
+      {(presentation.curriculum === 'placements' || hasCurriculumPlacements(units)) ? (
         <UalgCurriculum program={course.code} courseSlug={course.slug} units={units} coverage={enrichedCoverage} coverageReady={!coverageLoading && !coverageError} explored={map.explored} />
       ) : <>
       {years.length > 1 && <nav aria-label={t('course.jumpToYear')} className="mt-6 flex flex-wrap gap-2">
@@ -149,10 +152,10 @@ export default function CourseDetails() {
       </nav>}
       {years.map(year => <section key={year.key} id={`year-${year.key}`} aria-labelledby={`year-${year.key}-title`} className="mt-12 scroll-mt-28">
         <h3 id={`year-${year.key}-title`} className="text-2xl font-semibold">{year.year != null ? t('catalog.year', { value: year.year }) : otherLabel}</h3>
-        {year.year == null && course.code === 'UFES-LETRAS-ING-83-2019' && <p className="mt-3 max-w-prose text-sm text-muted-foreground">{t('course.ufesElectiveNotice')}</p>}
+        {year.year == null && hasElectives && <p className="mt-3 max-w-prose text-sm text-muted-foreground">{t('course.ufesElectiveNotice')}</p>}
         <div className="mt-5 grid gap-8 xl:grid-cols-2">
           {year.groups.map(group => {
-            const groupLabel = group.electiveGroup && course.code === 'UFES-LETRAS-ING-83-2019'
+            const groupLabel = group.electiveGroup && hasElectives
               ? t(`course.electiveGroups.${group.electiveGroup}`)
               : group.semester != null ? t('catalog.semester', { value: group.semester }) : otherLabel;
             return <section key={`${group.year}:${group.semester}:${group.electiveGroup ?? ''}`} aria-label={groupLabel} className="min-w-0">
@@ -200,12 +203,12 @@ export default function CourseDetails() {
         {plan && <a href={plan} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-2 border-t border-input px-5 py-3 text-sm font-semibold transition-colors hover:bg-primary hover:text-brand-ink">{isEditorialStudyPath ? t('course.sourceMaterials') : t('course.plan')}<ArrowUpRight className="h-4 w-4" /></a>}
       </aside>
     </div>
-    {course.code === 'LCC' && <CommunicationMediaLab unitCodes={units.flatMap(unit => unit.code ? [unit.code] : [])} />}
-    {course.code === 'LCC' && <CommunicationNewsroomChallenge />}
+    {presentation.sections.includes('media_lab') && <CommunicationMediaLab unitCodes={units.flatMap(unit => unit.code ? [unit.code] : [])} />}
+    {presentation.sections.includes('newsroom_challenge') && <CommunicationNewsroomChallenge />}
     <div className="mb-12"><StudyNotesReview kind="course" resources={noteResources} /></div>
     {!!videos.data?.length && <VideoMosaic id="course-videos" className="mb-12" title={t('course.videosTitle')} description={t('course.videosText', { count: units.length })} videos={videos.data}
       action={<SectionLink hash="#units" className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4">{studyPlanLabel}<ArrowRight className="h-4 w-4" aria-hidden="true" /></SectionLink>} />}
-    {course.code === 'IFES-CAR-ADM-INT-2026' && <IfesLearningJourney courseSlug={course.slug} />}
+    {presentation.sections.includes('year_journey') && <IfesLearningJourney courseSlug={course.slug} courseCode={course.code} />}
     {!!collections.data?.length && <section aria-labelledby="course-collections" className="mb-12 border-t border-foreground pt-9">
       <h2 id="course-collections" className="text-2xl font-semibold tracking-[-0.02em]">{t('courseCollections.title')}</h2>
       <p className="mt-3 max-w-prose text-sm text-muted-foreground">{t('courseCollections.notice')}</p>
@@ -221,6 +224,6 @@ export default function CourseDetails() {
     </section>}
     <CourseLearningMaterials key={course.slug} courseSlug={course.slug} courseObjectId={course.learning_object_id}
       units={units.map(unit => ({ learningObjectId: unit.learning_object_id, title: unit.title, code: unit.code, slug: unit.slug }))} />
-    {['LGEST', 'UFES-LETRAS-ING-83-2019', 'LCC'].includes(course.code) && <CurriculumArchive courseId={course.id} />}
+    {presentation.sections.includes('curriculum_archive') && <CurriculumArchive courseId={course.id} />}
   </article>;
 }

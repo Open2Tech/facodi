@@ -16,7 +16,17 @@ const toProgress = (row: ProgressRow): VideoProgress => ({
 export async function listSequences(unitCode: string | null, signal?: AbortSignal): Promise<SequenceSummary[]> {
   const { data, error } = await supabase.rpc('list_public_editorial_sequences_v1', unitCode ? { p_unit_code: unitCode } : {}).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
-  return (data ?? []).map(row => ({
+  return mapSequenceSummaries(data ?? []);
+}
+
+export async function listSequencesForUnit(unitId: string, signal?: AbortSignal): Promise<SequenceSummary[]> {
+  const { data, error } = await supabase.rpc('list_public_editorial_sequences_v2', { p_unit_id: unitId }).abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return mapSequenceSummaries(data ?? []);
+}
+
+function mapSequenceSummaries(data: import('@/integrations/supabase/types').Database['facodi']['Functions']['list_public_editorial_sequences_v1']['Returns']): SequenceSummary[] {
+  return data.map(row => ({
     id: row.playlist_id, slug: row.playlist_slug, title: row.playlist_title, description: row.playlist_description ?? '',
     language: row.language || null, itemCount: row.item_count, unitCodes: row.unit_codes ?? [], cover: youtubeThumbnail(row.cover_youtube_id),
   }));

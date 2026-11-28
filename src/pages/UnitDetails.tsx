@@ -1,3 +1,4 @@
+import { readCoursePresentation } from '@/entities/course/coursePresentation';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Building2, Calendar, CalendarRange, ChevronRight, Clock, ExternalLink, Hash, Languages, PlayCircle, type LucideIcon } from 'lucide-react';
 import { Link, useLocation, useParams } from 'react-router-dom';
@@ -16,7 +17,7 @@ import type { StudyNoteContextResource } from '@/entities/notes/studyNoteContext
 import { useUnitOutcomes } from '@/features/courses/queries/useUnitOutcomes';
 import { useUnitReadings } from '@/features/courses/queries/useUnitReadings';
 import { useLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
-import { useSequences } from '@/features/sequences/useSequences';
+import { useUnitSequences } from '@/features/sequences/useSequences';
 import { SuggestResourceCallout } from '@/components/suggestion/SuggestResourceCallout';
 import { SafeHtml } from '@/components/course/SafeHtml';
 import { PageState } from '@/components/layout/PageState';
@@ -49,10 +50,10 @@ export default function UnitDetails() {
   const readingsQuery = useUnitReadings(query.data?.unit.learning_object_id);
   const playlistsQuery = useLinkedCatalogAssets(query.data?.unit.learning_object_id, 'playlist');
   const modulesQuery = useLinkedCatalogAssets(query.data?.unit.learning_object_id, 'module');
-  const unitCode = query.data?.unit.code ?? null;
-  const sequences = useSequences(unitCode, !!unitCode);
-  const unitSequences = unitCode ? sequences.data ?? [] : [];
-  const sequencesPending = Boolean(unitCode && sequences.isPending);
+  const unitId = query.data?.unit.id;
+  const sequences = useUnitSequences(unitId);
+  const unitSequences = sequences.data ?? [];
+  const sequencesPending = Boolean(unitId && sequences.isPending);
   const linkedAssetsPending = Boolean(query.data?.unit.learning_object_id
     && (playlistsQuery.isPending || modulesQuery.isPending));
   const studyPath = parseStudyPath(query.data?.unit.metadata ?? null);
@@ -72,6 +73,7 @@ export default function UnitDetails() {
   if (query.error) return <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />;
   if (!query.data) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
   const { course, unit, outline } = query.data;
+  const presentation = readCoursePresentation(course.metadata);
   const composedCandidate = !studyPath ? parseComposedStudyPath(unit.metadata) : null;
   const composedPath = !studyPath && !composedPending
     ? resolveClassroomPath(composedCandidate, unitSequences, playlistsQuery.data ?? [], modulesQuery.data ?? [])
@@ -113,8 +115,8 @@ export default function UnitDetails() {
     ['code', unit.code],
     ['ects', ectsVerificationPending(unit.metadata) ? t('ualgCurriculum.ectsPending') : unit.ects != null ? `${unit.ects} ECTS` : null],
     ['hours', unit.ects == null && unitHours(unit.metadata) != null ? `${unitHours(unit.metadata)} h` : null],
-    ['brazilianCredits', course.code === 'UFES-LETRAS-ING-83-2019' && brazilianCredits(unit.metadata) != null ? String(brazilianCredits(unit.metadata)) : null],
-    ['electiveGroup', course.code === 'UFES-LETRAS-ING-83-2019' && ufesElectiveGroup(unit.metadata) ? t(`course.electiveGroups.${ufesElectiveGroup(unit.metadata)}`) : null],
+    ['brazilianCredits', presentation.unitLabels === 'electives' && brazilianCredits(unit.metadata) != null ? String(brazilianCredits(unit.metadata)) : null],
+    ['electiveGroup', presentation.unitLabels === 'electives' && ufesElectiveGroup(unit.metadata) ? t(`course.electiveGroups.${ufesElectiveGroup(unit.metadata)}`) : null],
     ['yearLabel', unit.year != null ? String(unit.year) : null],
     ['semesterLabel', unit.semester != null ? String(unit.semester) : null],
     ['language', unit.language?.toUpperCase()],
@@ -133,7 +135,7 @@ export default function UnitDetails() {
     </nav>
     <header className="border-b border-foreground border-t-4 border-t-brand-orange pb-10 pt-6">
       <p className="mb-5 flex flex-wrap items-center gap-2">
-        <TypeBadge type="curricular_unit" label={course.code === 'FACODI-GACS-ASTRO-2018' ? t('unit.editorialStudyStep') : t('objectTypes.curricular_unit')} className="border border-foreground" />
+        <TypeBadge type="curricular_unit" label={presentation.unitLabels === 'editorial_steps' ? t('unit.editorialStudyStep') : t('objectTypes.curricular_unit')} className="border border-foreground" />
         {(hasPath || !!videoList.length) && <SectionLink hash={hasPath ? "#unit-study-path" : "#unit-resources"} className="inline-flex items-center gap-1.5 border border-foreground bg-card px-2.5 py-1 font-mono text-xs uppercase transition-colors hover:bg-brand-pink hover:text-brand-ink">
           <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />{hasPath ? t('sequences.forUnit') : t('unit.videoChip', { count: videoList.length })}
         </SectionLink>}
@@ -161,7 +163,7 @@ export default function UnitDetails() {
           <p role="status" className="mt-3 text-sm text-muted-foreground">{t('common.loading')}</p>
           <Skeleton className="mt-5 h-24 w-full" />
         </section>}
-        {unitCode && sequences.isError && <div role="alert" className="border border-input p-4 text-sm">
+        {sequences.isError && <div role="alert" className="border border-input p-4 text-sm">
           <p>{t('common.error')}</p>
           <button type="button" onClick={() => void sequences.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
         </div>}
@@ -256,7 +258,7 @@ export default function UnitDetails() {
         </section></UnitVideoLibraryFrame>}
         <ExamRevision institution={course.institution} semester={unit.semester} lessons={videoList.length}
           href={hasPath ? '#unit-study-path' : '#unit-resources'} />
-        {course.code === 'LCC' && <OfficialFucStudyGuide metadata={unit.metadata} courseSlug={course.slug} unitSlug={unit.slug} unitCode={unit.code} />}
+        {presentation.sections.includes('official_fuc') && <OfficialFucStudyGuide metadata={unit.metadata} courseSlug={course.slug} unitSlug={unit.slug} unitCode={unit.code} />}
         {unit.description_html && <SafeHtml html={unit.description_html} />}
         <StudyNotesReview kind="unit" resources={noteResources} />
         <section aria-labelledby="unit-outcomes" className="border-t border-input pt-9">

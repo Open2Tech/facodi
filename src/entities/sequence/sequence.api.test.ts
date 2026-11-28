@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
-import { getSequence, listMyCompletedSequencesForVideo, listSequences, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
+import { getSequence, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
 import { completionPercent, filterSequences, nextItem, type SequenceItem, type SequenceSummary, type VideoProgress } from '@/entities/sequence/sequence';
 
 const base = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
@@ -58,6 +58,14 @@ describe('FACODI editorial sequences', () => {
     ]);
     await listSequences('U1');
     expect(bodies).toEqual([{}, { p_unit_code: 'U1' }]);
+  });
+
+  it('requests the exact curricular unit without relying on its optional code', async () => {
+    server.use(http.post(`${base}/rpc/list_public_editorial_sequences_v2`, async ({ request }) => {
+      expect(await request.json()).toEqual({ p_unit_id: 'unit-uuid' });
+      return HttpResponse.json([]);
+    }));
+    expect(await listSequencesForUnit('unit-uuid')).toEqual([]);
   });
 
   it('drops malformed lessons and links only the video pages the catalogue exposes', async () => {

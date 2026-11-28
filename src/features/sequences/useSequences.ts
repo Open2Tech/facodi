@@ -1,11 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { sequenceKeys } from '@/entities/sequence/sequence.keys';
-import { getSequence, listMyCompletedSequencesForVideo, listMyProgress, listMySequences, listSequences, listSequencesForVideo, markStarted, resetProgress, saveProgress } from '@/entities/sequence/sequence.api';
+import { getSequence, listMyCompletedSequencesForVideo, listMyProgress, listMySequences, listSequences, listSequencesForUnit, listSequencesForVideo, markStarted, resetProgress, saveProgress } from '@/entities/sequence/sequence.api';
 import type { VideoProgress } from '@/entities/sequence/sequence';
 import { useAuth } from '@/features/auth/useAuth';
 
 export function useSequences(unitCode: string | null = null, enabled = true) {
   return useQuery({ queryKey: sequenceKeys.list(unitCode), queryFn: ({ signal }) => listSequences(unitCode, signal), enabled, staleTime: 5 * 60_000 });
+}
+
+export function useUnitSequences(unitId: string | undefined) {
+  return useQuery({
+    queryKey: sequenceKeys.forUnit(unitId ?? ''),
+    queryFn: ({ signal }) => listSequencesForUnit(unitId!, signal),
+    enabled: !!unitId,
+    staleTime: 5 * 60_000,
+  });
 }
 
 export function useSequence(slug: string, enabled = true) {
