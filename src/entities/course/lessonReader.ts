@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { safeExternalUrl } from '@/shared/lib/navigation';
 import type { Json } from '@/integrations/supabase/types';
 
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
@@ -50,4 +51,15 @@ export function readCheckpoint(metadata: Json) {
 }
 export function readOdooScreen(metadata: Json) {
   return z.object({ odoo_screen: odooScreen }).safeParse(metadata).data?.odoo_screen;
+}
+
+/** Accept legacy URL arrays, preserve editorial order, and ignore unsafe or duplicate links. */
+export function readerReferences(metadata: Json, primary?: string | null): string[] {
+  const values = metadata && typeof metadata === 'object' && !Array.isArray(metadata) && Array.isArray(metadata.references)
+    ? metadata.references : [];
+  const links = [primary, ...values].flatMap(value => {
+    const safe = typeof value === 'string' ? safeExternalUrl(value) : undefined;
+    return safe ? [safe] : [];
+  });
+  return [...new Set(links)];
 }
