@@ -485,7 +485,7 @@ async function processJob(job: Job, dailyLimit: number, settings: PipelineSettin
 
 // Authenticated rehearsal with synthetic metadata: ranking, AI and validation without any writes or budget use.
 // force_provider tests one provider (for example the OpenAI fallback) in isolation.
-async function dryRun(body: NonNullable<DryRunBody["dry_run"]>) {
+async function dryRun(body: NonNullable<DryRunBody["dry_run"]>, independentAudit = false) {
   const input: SuggestionInput = {
     title: typeof body.title === "string" ? body.title.slice(0, 200) : "",
     canonical_url: typeof body.canonical_url === "string" ? body.canonical_url : "",
@@ -501,7 +501,7 @@ async function dryRun(body: NonNullable<DryRunBody["dry_run"]>) {
   const force = body.force_provider === "gemini" || body.force_provider === "openai" ? body.force_provider : null;
   const { evidence, linkedUnitIds } = await collectEvidence(input);
   const candidates = await shortlist(input, evidence, course, include);
-  const listed = course || include ? listedUnitIds(linkedUnitIds, candidates, include) : [];
+  const listed = course || include ? listedUnitIds(linkedUnitIds, candidates, include, independentAudit) : [];
   if (listed.length) {
     return json(200, { ...resultPayload({ evidence, model: null, outcome: "catalog_listed",
       shortlistSize: candidates.length }), strong_unit_ids: listed });
@@ -544,7 +544,7 @@ async function kfPrivateAv() {
       const response = await dryRun({
         title: claim.title, canonical_url: claim.canonical_url, provider: "youtube",
         object_type: "video", language: "pt", course_id: claim.course_id,
-      });
+      }, true);
       status = response.status;
       result = await response.json();
     } catch { status = 502; }
