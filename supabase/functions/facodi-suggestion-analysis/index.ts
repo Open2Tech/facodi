@@ -596,7 +596,9 @@ async function kfCurricularReuseReview() {
         if (!provider) throw new JobFailure("not_configured", "No AI provider configured", false);
         ai = await askAi(provider, input, evidence, [candidate]);
       }
-      const needsConfirmation = item.object_type === "playlist" && item.resource_url == null && strongUnitIds(ai.matches).includes(candidate.id);
+      const eligibleForConfirmation = (item.object_type === "playlist" && item.resource_url == null) ||
+        (item.object_type === "external_resource" && typeof item.resource_url === "string" && /^https:\/\/[A-Za-z0-9.-]+\/[^\s<>"]+$/.test(item.resource_url));
+      const needsConfirmation = eligibleForConfirmation && strongUnitIds(ai.matches).includes(candidate.id);
       let confirmation: Confirmation | null = null;
       if (needsConfirmation && claim.confirmation_allowed !== false) {
         const checked = await secondOpinion(ai, input, evidence, [candidate], () => Promise.resolve("reserved"));
