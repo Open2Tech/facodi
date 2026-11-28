@@ -12,6 +12,8 @@ import { PageState } from '@/components/layout/PageState';
 import { PageSeo } from '@/components/layout/PageSeo';
 import { YouTubePlayer } from '@/components/resource/YouTubePlayer';
 import { LessonCheckpoint } from './LessonCheckpoint';
+import { ExoDocumentationGallery } from './ExoDocumentationGallery';
+import { readExoDocumentationScreens } from '@/entities/course/exoDocumentationScreens';
 import { DocumentationScreens } from './DocumentationScreens';
 import { OdooScreenFigure } from './OdooScreenFigure';
 import { TeachingFigure } from './TeachingFigure';
@@ -40,6 +42,7 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
   const screen = readOdooScreen(module.metadata);
   const documentationScreens = readDocumentationScreens(module.metadata);
   const references = readerReferences(module.metadata, module.source_url);
+  const exoScreens = readExoDocumentationScreens(module.metadata, module.language);
   return <div className="space-y-7">
     <p className="max-w-prose text-lg leading-relaxed">{module.description}</p>
     {figure && <TeachingFigure figure={figure} language={module.language} />}
@@ -47,6 +50,7 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
       {screen && <OdooScreenFigure screen={screen} language={module.language} />}
     </section>}
     <DocumentationScreens screens={documentationScreens} language={module.language} />
+    <ExoDocumentationGallery key={module.id} screens={exoScreens} language={module.language} />
     {video && videoId && <section className="space-y-3">
       <h3 className="text-xl font-bold">{t('reader.watch')}</h3>
       {videos.length > 1 && <select aria-label={t('reader.watch')} value={videoIndex} onChange={e => setVideoIndex(Number(e.target.value))} className="min-h-11 w-full rounded border border-input bg-background px-3">
