@@ -57,21 +57,29 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
     return route.fulfill({ json: path.endsWith('/user') ? user : path.endsWith('/logout') ? {} : session });
   });
   const course = { ...editions[0], object_type: 'collection', published: true, status: 'active', source_type: 'manual', source_url: null, objectives: [], keywords: [] };
+  const portuguese = { ...course, ...editions[1] };
   const modules = ['Introduction', 'Practice'].map((title, i) => ({
     id: `module-${i}`, slug: `pathway-module-${i}`, title, description: `Lesson content ${i + 1}`,
-    object_type: 'module', language: 'en', status: 'active', published: true, tags: [], objectives: [], metadata: {}, source_url: null,
+    object_type: 'module', language: 'en', status: 'active', published: true, tags: [], objectives: [], metadata: { course_reader: { slug: course.slug, lesson: i + 1 }, translation_group: 'test-lesson-' + i }, source_url: null,
   }));
-  const relations = modules.map((module, index) => ({ parent_object_id: course.id, child_object_id: module.id, position: index + 1 }));
+  const translated = modules.map((module, index) => ({ ...module, id: 'pt-' + module.id, slug: 'pt-' + module.slug,
+    title: ['Introdução', 'Prática'][index], description: 'Conteúdo da aula ' + (index + 1), language: 'pt',
+    metadata: { ...module.metadata, course_reader: { slug: portuguese.slug, lesson: index + 1 } },
+  }));
+  const allModules = [...modules, ...translated];
+  const relations = [course, portuguese].flatMap((edition, index) => (index ? translated : modules).map((module, i) => ({
+    parent_object_id: edition.id, child_object_id: module.id, position: i + 1,
+  })));
   const progress = new Map<string, { module_id: string; status: string; completed_at: string | null; updated_at: string }>();
   await page.route('**/rest/v1/learning_objects*', route => {
     const params = new URL(route.request().url()).searchParams;
     const slug = params.get('slug')?.replace(/^eq\./, '');
     if (slug) {
-      const item = [course, ...modules].find(row => row.slug === slug);
+      const item = [course, portuguese, ...allModules].find(row => row.slug === slug);
       return route.fulfill({ json: item ? [item] : [] });
     }
-    if (params.has('metadata')) return route.fulfill({ json: [course] });
-    if (params.get('object_type') === 'eq.module') return route.fulfill({ json: modules });
+    if (params.has('metadata')) return route.fulfill({ json: [course, portuguese] });
+    if (params.get('object_type') === 'eq.module') return route.fulfill({ json: allModules.filter(module => (params.get('id') ?? '').includes(module.id) && (params.get('id') ?? '').replace(/^in\.\(/, '').replace(/\)$/, '').split(',').map(id => id.replace(/"/g, '')).includes(module.id)) });
     return route.fulfill({ json: [] });
   });
   await page.route('**/rest/v1/learning_object_relations*', route => {
@@ -86,11 +94,15 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
   });
   await page.route('**/rest/v1/rpc/set_my_community_progress_v1', route => {
     const { p_module_id, p_completed } = route.request().postDataJSON();
-    const previous = progress.get(p_module_id);
-    if (p_completed !== undefined || !previous) progress.set(p_module_id, {
-      module_id: p_module_id, status: p_completed ? 'completed' : 'in_progress',
-      completed_at: p_completed ? new Date().toISOString() : null, updated_at: new Date().toISOString(),
-    });
+    const selected = allModules.find(module => module.id === p_module_id);
+    if (!selected) throw new Error('Unknown module');
+    for (const equivalent of allModules.filter(module => module.metadata.translation_group === selected.metadata.translation_group)) {
+      const previous = progress.get(equivalent.id);
+      if (p_completed !== undefined || !previous) progress.set(equivalent.id, {
+        module_id: equivalent.id, status: p_completed ? 'completed' : 'in_progress',
+        completed_at: p_completed ? new Date().toISOString() : null, updated_at: new Date().toISOString(),
+      });
+    }
     return route.fulfill({ status: 204, body: '' });
   });
   await page.goto('/resources/' + course.slug);
@@ -107,9 +119,17 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // The language switch must preserve lesson position and completion.
+  await page.locator('a[lang="pt"][href="/resources/' + portuguese.slug + '?lesson=1"]').click();
+  await expect(page).toHaveURL('/resources/' + portuguese.slug + '?lesson=1');
+  await expect(page.getByRole('button', { name: 'Concluída', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+  await page.locator('a[lang="en"][href="/resources/' + course.slug + '?lesson=1"]').click();
+  await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/dashboard');
   const dashboard = page.getByRole('region', { name: 'Community pathways' });
   await expect(dashboard.getByRole('link', { name: new RegExp(course.title) })).toHaveAttribute('href', '/resources/' + course.slug + '?lesson=2');
+  await expect(dashboard.getByRole('progressbar')).toHaveCount(1);
   await expect(dashboard.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
   await page.goto('/courses');
   const card = page.getByRole('region', { name: 'Community pathways' });
@@ -120,6 +140,11 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
   await expect.poll(() => progress.get(modules[1].id)?.status).toBe('in_progress');
   await page.getByRole('button', { name: 'Mark as done', exact: true }).click();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2');
+  await expect(page.getByRole('button', { name: 'Share achievement', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+  await expect(page.getByRole('button', { name: 'Share achievement', exact: true })).toHaveCount(0);
+  await page.goto('/modules/' + modules[1].slug + '?notes=module');
+  await expect(page).toHaveURL('/resources/' + course.slug + '?lesson=2&notes=module');
+  await expect(page.getByRole('dialog')).toBeVisible();
 });
