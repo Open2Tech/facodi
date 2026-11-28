@@ -7,6 +7,7 @@ import { ShareAchievementButton } from '@/components/share/ShareAchievementButto
 import { StudyNotesReview } from '@/components/notes/StudyNotesReview';
 import { StudyNotesAction } from '@/components/notes/StudyNotesAction';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
+import { useSaveCommunityReview } from '@/features/courses/queries/useCommunityReviewResults';
 import { useCommunityProgress } from '@/features/courses/queries/useCommunityProgress';
 import { PageState } from '@/components/layout/PageState';
 import { PageSeo } from '@/components/layout/PageSeo';
@@ -91,6 +92,7 @@ export default function CourseReader({ course, editions }: { course: LearningObj
   const modules = outline.data ?? [];
   const location = useLocation();
   const progress = useCommunityProgress(course.id, modules.map(module => module.id));
+  const reviewSave = useSaveCommunityReview(progress.userId, course.id);
   const number = lessonNumber(params.get('lesson'), modules.length);
   const active = modules[number - 1];
   const lesson = useModule(active?.slug ?? '');
@@ -144,7 +146,7 @@ export default function CourseReader({ course, editions }: { course: LearningObj
           {progress.start.isError && !hasStarted && <p role="alert" className="basis-full text-xs">{t('sequences.saveFailed')} <button type="button" className="underline" onClick={() => activeId && start(activeId)}>{t('common.retry')}</button></p>}
         </div>}
     </section>}
-    {modules.length > 0 && <CourseReview key={course.id} modules={modules} courseSlug={course.slug} language={course.language} />}
+    {modules.length > 0 && <CourseReview key={course.id + ':' + progress.userId} modules={modules} courseSlug={course.slug} language={course.language} onFinished={progress.signedIn ? summary => reviewSave.mutate(summary) : undefined} saveStatus={reviewSave.status} onReset={reviewSave.reset} />}
     {outline.isError ? <PageState title={t('common.error')} retry={() => void outline.refetch()} />
       : outline.isPending ? <PageState loading /> : !active ? <PageState title={t('common.notFound')} /> : <div className="grid items-start gap-6 lg:grid-cols-[minmax(13rem,18rem)_minmax(0,1fr)] lg:gap-10">
         <aside className="hidden rounded-lg border border-input bg-card lg:block">
