@@ -564,6 +564,49 @@ async function kfPrivateAv() {
 }
 // KF_ASYNC_AV_V2_END
 
+// One bounded advisory attempt. Only private server-side catalog data; no auto-publication or emails.
+async function kfCurricularReuseReview() {
+  const { data: claim, error } = await db.rpc("kf_claim_curricular_reuse_review_v1");
+  if (error) return json(500, { error: "kf_reuse_claim_failed" });
+  if (!claim || claim.reason !== "claimed") return json(200, { reason: claim?.reason ?? "empty" });
+  const run = async () => {
+    let result: Record<string, unknown>;
+    try {
+      const item = claim.item;
+      const candidate = claim.candidate as Candidate;
+      const input: SuggestionInput = {
+        title: String(item.resource_title).slice(0, 200),
+        canonical_url: item.resource_url ?? "",
+        provider: "facodi_catalog", object_type: item.object_type, language: null, tags: [],
+      };
+      const evidence: Evidence = {
+        level: "metadata_rich", sources: ["facodi_catalog"],
+        title: input.title, author: null,
+        description: String(item.resource_description ?? "").slice(0, LIMITS.description),
+      };
+      evidence.level = evidenceLevel(evidence);
+      const settings = await loadSettings();
+      const provider = aiProviders((name) => Deno.env.get(name), { fallbackEnabled: settings.ai_fallback_enabled })[0];
+      if (!provider) throw new JobFailure("not_configured", "No AI provider configured", false);
+      const ai = await askAi(provider, input, evidence, [candidate]);
+      result = { provider: ai.provider, model: ai.model, matches: ai.matches, topics: ai.topics, usage: ai.usage };
+    } catch (e) {
+      result = { error: e instanceof JobFailure ? e.code : "internal_error" };
+    }
+    const { data, error } = await db.rpc("kf_finish_curricular_reuse_review_v1", {
+      p_job: claim.job_id, p_token: claim.lease_token, p_result: result,
+    });
+    console.log(JSON.stringify({ step: "kf_reuse_finish", status: error ? "persist_failed" : data?.reason ?? "unknown" }));
+  };
+  const runtime = (globalThis as unknown as { EdgeRuntime?: { waitUntil(p: Promise<void>): void } }).EdgeRuntime;
+  if (runtime?.waitUntil) {
+    runtime.waitUntil(run().catch(() => console.error("kf_reuse_unhandled")));
+    return json(202, { reason: "claimed", job_id: claim.job_id });
+  }
+  await run();
+  return json(200, { reason: "completed", job_id: claim.job_id });
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
   const secret = Deno.env.get("FACODI_SUGGESTION_WORKER_SECRET") ?? "";
@@ -571,6 +614,9 @@ Deno.serve(async (req) => {
     return json(401, { error: "unauthorized" });
   }
   const body = await req.json().catch(() => ({})) as DryRunBody;
+  if (body && typeof body === "object" && (body as DryRunBody & { kf_curricular_reuse_review?: boolean }).kf_curricular_reuse_review === true) {
+    return kfCurricularReuseReview();
+  }
   if (body && typeof body === "object" && (body as DryRunBody & { kf_private_av?: boolean }).kf_private_av === true) {
     return kfPrivateAv();
   }
