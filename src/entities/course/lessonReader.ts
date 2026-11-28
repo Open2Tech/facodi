@@ -63,3 +63,26 @@ export function readerReferences(metadata: Json, primary?: string | null): strin
   });
   return [...new Set(links)];
 }
+
+const documentationScreen = z.object({
+  version: z.enum(['19.0', '20.0']),
+  original: z.string().regex(/^[a-zA-Z0-9_-]+\.png$/),
+  alt: z.string().min(1),
+  caption: z.string().min(1),
+});
+export type DocumentationScreen = z.infer<typeof documentationScreen>;
+export function readDocumentationScreens(metadata: Json): DocumentationScreen[] {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata) || !Array.isArray(metadata.documentation_screens)) return [];
+  const seen = new Set<string>();
+  return metadata.documentation_screens.flatMap(value => {
+    const screen = documentationScreen.safeParse(value).data;
+    if (!screen) return [];
+    const key = screen.version + '/' + screen.original;
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [screen];
+  }).slice(0, 4);
+}
+export function documentationScreenUrl(screen: DocumentationScreen) {
+  return `https://www.odoo.com/documentation/${screen.version}/_images/${screen.original}`;
+}
