@@ -302,6 +302,10 @@
     "videosCta": "See all videos"
   },
   "reader": {
+    "communityKicker": "Learning beyond the classroom",
+    "communityPathways": "Community pathways",
+    "communityDescription": "Practical learning paths to explore tools, build skills and learn at your own pace.",
+    "startPathway": "Start pathway",
     "verify": "Check answer",
     "correct": "Correct.",
     "revisit": "Revisit your choice.",

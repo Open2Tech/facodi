@@ -302,6 +302,10 @@
     "videosCta": "Voir toutes les vidéos"
   },
   "reader": {
+    "communityKicker": "Apprendre au-delà de la salle de classe",
+    "communityPathways": "Parcours de la communauté",
+    "communityDescription": "Des parcours pratiques pour explorer des outils, développer tes compétences et apprendre à ton rythme.",
+    "startPathway": "Commencer le parcours",
     "verify": "Vérifier la réponse",
     "correct": "Bonne réponse.",
     "revisit": "Revois ton choix.",
