@@ -146,5 +146,10 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
   await expect(page.getByRole('button', { name: 'Share achievement', exact: true })).toHaveCount(0);
   await page.goto('/modules/' + modules[1].slug + '?notes=module');
   await expect(page).toHaveURL('/resources/' + course.slug + '?lesson=2&notes=module');
-  await expect(page.getByRole('dialog')).toBeVisible();
+  const notebook = page.getByRole('dialog');
+  await expect(notebook).toBeVisible();
+  await expect(notebook.getByText('Practice', { exact: true })).toBeVisible();
+  await notebook.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page).toHaveURL('/resources/' + course.slug + '?lesson=2');
+  await expect(notebook).not.toBeVisible();
 });
