@@ -43,6 +43,7 @@ const CRUMB = 'inline-flex min-h-6 items-center underline underline-offset-4 hov
 
 export default function ResourceDetails() {
   const { slug = '' } = useParams();
+  const location = useLocation();
   const { t } = useTranslation();
   const query = useResource(slug);
   if (query.isPending) return <PageState loading />;
@@ -52,7 +53,7 @@ export default function ResourceDetails() {
   const editions = resource.object_type === 'collection' && readerEditions(resource.metadata);
   if (editions) return <CourseReader course={resource} editions={editions} />;
   const alias = ['document','module'].includes(resource.object_type) && readerAlias(resource.metadata);
-  if (alias) return <Navigate replace to={alias} />;
+  if (alias) return <Navigate replace to={alias + (resource.object_type === 'module' && new URLSearchParams(location.search).get('notes') === 'module' ? '&notes=module' : '')} />;
   return <ResourceContent resource={resource} slug={slug} />;
 }
 
