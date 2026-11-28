@@ -11,6 +11,7 @@ import { useCommunityProgress } from '@/features/courses/queries/useCommunityPro
 import { PageState } from '@/components/layout/PageState';
 import { PageSeo } from '@/components/layout/PageSeo';
 import { YouTubePlayer } from '@/components/resource/YouTubePlayer';
+import { CourseReview } from './CourseReview';
 import { LessonCheckpoint } from './LessonCheckpoint';
 import { ExoDocumentationGallery } from './ExoDocumentationGallery';
 import { readExoDocumentationScreens } from '@/entities/course/exoDocumentationScreens';
@@ -143,6 +144,7 @@ export default function CourseReader({ course, editions }: { course: LearningObj
           {progress.start.isError && !hasStarted && <p role="alert" className="basis-full text-xs">{t('sequences.saveFailed')} <button type="button" className="underline" onClick={() => activeId && start(activeId)}>{t('common.retry')}</button></p>}
         </div>}
     </section>}
+    {modules.length > 0 && <CourseReview key={course.id} modules={modules} courseSlug={course.slug} language={course.language} />}
     {outline.isError ? <PageState title={t('common.error')} retry={() => void outline.refetch()} />
       : outline.isPending ? <PageState loading /> : !active ? <PageState title={t('common.notFound')} /> : <div className="grid items-start gap-6 lg:grid-cols-[minmax(13rem,18rem)_minmax(0,1fr)] lg:gap-10">
         <aside className="hidden rounded-lg border border-input bg-card lg:block">

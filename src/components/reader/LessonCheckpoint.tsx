@@ -4,7 +4,7 @@ import { CheckCircle2, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { LessonCheckpoint as Checkpoint } from '@/entities/course/lessonReader';
 
-export function LessonCheckpoint({ checkpoint, language }: { checkpoint: Checkpoint; language: string }) {
+export function LessonCheckpoint({ checkpoint, language, onChecked }: { checkpoint: Checkpoint; language: string; onChecked?: (correct: boolean) => void }) {
   const { t } = useTranslation(undefined, { lng: language });
   const group = useId();
   const [selected, setSelected] = useState<number | null>(null);
@@ -12,7 +12,9 @@ export function LessonCheckpoint({ checkpoint, language }: { checkpoint: Checkpo
   const result = checked === null ? null : checkpoint.choices[checked];
   return <form className="rounded-lg border border-input bg-card p-5" onSubmit={event => {
     event.preventDefault();
+    if (selected === null || checked === selected) return;
     setChecked(selected);
+    onChecked?.(checkpoint.choices[selected].correct);
   }}>
     <fieldset>
       <legend className="mb-3 max-w-prose text-lg font-bold">{checkpoint.question}</legend>
