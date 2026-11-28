@@ -38,7 +38,7 @@ export default function ModuleDetails() {
   const catalog = catalogReturnPath(location.state, '/resources?type=module');
   const catalogType = new URL(catalog, 'https://internal.invalid').searchParams.get('type');
   const alias = readerAlias(module.metadata);
-  if (alias) return <Navigate replace to={alias} />;
+  if (alias) return <Navigate replace to={alias + (new URLSearchParams(location.search).get('notes') === 'module' ? '&notes=module' : '')} />;
   const activity = metaText(module.metadata,'activity_prompt');
   const deliverable = metaText(module.metadata,'suggested_deliverable');
   const selfReview = metaText(module.metadata,'self_review_criteria');
