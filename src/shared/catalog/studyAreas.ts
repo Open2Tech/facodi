@@ -4,13 +4,18 @@
  * A resource or sequence can be relevant to more than one area.
  */
 export const STUDY_AREAS = [
-  { key: 'mathematics', matcher: /matemat|calculo|algebra|estatistic|probabil|trigonometri|geometri/ },
+  { key: 'mathematics', matcher: /matemat|calculo|algebra|estatistic|probabil|trigonometri|geometri|equacoes|equations|recorrenc/ },
   { key: 'technology', matcher: /program|software|dados|python|git|linux|sql|excel|web|informat|tecnolog|comput|algorit|react|javascript|cloud/ },
-  { key: 'science', matcher: /fisic|physics|chemistr|quimic|astro|biolog|cienc/ },
+  { key: 'science', matcher: /fisic|physics|chemistr|quimic|astro|biolog|cienc|biotec|genetic|botanic|ecolog|microbiolog/ },
   { key: 'psychology', matcher: /psicolog|psychol|psicoterap|psiquiatr|psychiatr|neuro|cerebr|brain|cognit|sinaps|synaps|farmacol|pharmacol|dopamin|tdah|\bmental\b/ },
-  { key: 'management', matcher: /gestao|gestion|administra|contab|financ|empreend|marketing|negoci|econom/ },
-  { key: 'languages', matcher: /lingu|idiom|ingles|english|literat|teaching|gramatic/ },
+  { key: 'management', matcher: /gestao|gestion|administra|contab|financ|empreend|marketing|negoci|econom|qualidade|quality|fiscal|snc-ap|pdca/ },
+  { key: 'languages', matcher: /lingu|idiom|ingles|english|literat|teaching|gramatic|comunicac|communication|jornalism|journalism/ },
   { key: 'education', matcher: /educa|pedagog|ensino|didatic/ },
+  { key: 'engineering', matcher: /engenhari|engineering|mecanic|mechanic|eletrotecn|electrical|estrutur|structures|construc|construction|hidraulic|hydraulic|termofluid/ },
+  { key: 'health', matcher: /saude|health|medicin|biomedic|enfermag|nursing|fisiolog|physiolog|anatomi|anatomy|nutric|nutrition|farmacol|pharmacol|toxicolog|desporto|sport/ },
+  { key: 'law', matcher: /direito|juridic|juridical|legislac|legislation|(^|[^a-z0-9])law($|[^a-z0-9])|fiscalidade|snc-ap|administracao publica/ },
+  { key: 'humanities', matcher: /histor|arqueolog|archaeolog|patrimonio|heritage|filosof|philosoph|sociolog|antropolog|anthropolog|mitolog|mytholog|patrimonio cultural|cultural heritage/ },
+  { key: 'erp', matcher: /odoo|(^|[^a-z0-9])erp($|[^a-z0-9])|sistemas de gestao|enterprise resource planning|field service|ptplus/ },
 ] as const;
 
 export type StudyAreaKey = (typeof STUDY_AREAS)[number]['key'];
