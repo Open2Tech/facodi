@@ -24,6 +24,7 @@ const receiptSchema = z.object({
   order_id: z.string().nullable(), qc_ids: z.array(z.number()).nullable(),
   own_review: z.boolean(), authorized: z.boolean(), expires_at: z.string().nullable(),
   can_authorize: z.boolean(), distinct_reviewer: z.boolean(),
+  can_reopen: z.boolean(), review_history_count: z.number().int().nonnegative(),
 });
 type Receipt = z.infer<typeof receiptSchema>;
 type Decision = 'pass' | 'revision_required' | 'reject';
@@ -44,6 +45,7 @@ function ReceiptCard({ item, refresh }: { item: Receipt; refresh: () => Promise<
   const [qualityIds, setQualityIds] = useState('');
   const [attested, setAttested] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [reopening, setReopening] = useState(false);
   const [message, setMessage] = useState('');
   const parsedIds = qualityIds.split(',').map(v => v.trim());
   const validIds = parsedIds.length === 4 && parsedIds.every(v => /^[1-9][0-9]{0,8}$/.test(v)) && new Set(parsedIds).size === 4;
@@ -94,12 +96,14 @@ function ReceiptCard({ item, refresh }: { item: Receipt; refresh: () => Promise<
         {syllabusLink && <a href={syllabusLink} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Ficha curricular consultada</a>}
         {item.order_id && <p>OF {item.order_id} · QC {item.qc_ids?.join(', ')}</p>}
       </div>}
-      {item.status === 'received' && <form className="space-y-4" onSubmit={e => { e.preventDefault(); if (validReview && !mutation.isPending) mutation.mutate('review'); }}>
+      {item.review_history_count > 0 && <p className="text-xs text-muted-foreground">Revisões anteriores preservadas: {item.review_history_count}</p>}
+      {item.can_reopen && !reopening && <Button variant="outline" onClick={() => { setDecision('revision_required'); setNote(''); setReopening(true); }}>Reabrir revisão</Button>}
+      {(item.status === 'received' || (item.can_reopen && reopening)) && <form className="space-y-4" onSubmit={e => { e.preventDefault(); if (validReview && !mutation.isPending) mutation.mutate('review'); }}>
         <label className="block space-y-2 text-sm font-medium">Decisão
           <select className="block w-full rounded-md border border-input bg-background px-3 py-2" value={decision} onChange={e => setDecision(e.target.value as Decision)} disabled={mutation.isPending}>
             <option value="revision_required">Requer revisão ou evidência adicional</option>
-            <option value="pass">Revisão complementar favorável</option>
-            <option value="reject">Recusar associação</option>
+            {!reopening && <><option value="pass">Revisão complementar favorável</option>
+            <option value="reject">Recusar associação</option></>}
           </select>
         </label>
         <label className="block space-y-2 text-sm font-medium">Evidência da revisão (80–4000 caracteres)
@@ -118,7 +122,7 @@ function ReceiptCard({ item, refresh }: { item: Receipt; refresh: () => Promise<
         </fieldset>}
         <Button type="submit" disabled={!validReview || mutation.isPending}><ClipboardCheck className="h-4 w-4" />{mutation.isPending ? 'A registar…' : 'Registar revisão'}</Button>
       </form>}
-      {item.status === 'reviewed' && <div className="space-y-3 rounded-md border border-input p-4 text-sm">
+      {item.status === 'reviewed' && !reopening && <div className="space-y-3 rounded-md border border-input p-4 text-sm">
         <p className="font-semibold">Autorização editorial</p>
         {item.authorized ? <><p>Autorizada até {item.expires_at ? new Date(item.expires_at).toLocaleString() : 'data não indicada'}. Aguarda a fila e a verificação nativa.</p>
           {item.can_authorize && <Button variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate('revoke')}>Revogar autorização</Button>}</> :
