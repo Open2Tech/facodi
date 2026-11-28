@@ -20,7 +20,7 @@ import { TeachingFigure } from './TeachingFigure';
 import { useLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { useModule } from '@/features/modules/useModules';
 import type { LearningObject } from '@/entities/course/course.types';
-import { lessonNumber, readerPath, readFigure, readCheckpoint, readOdooScreen, readerReferences, readDocumentationScreens } from '@/entities/course/lessonReader';
+import { lessonNumber, readerPath, readFigure, readCheckpoint, readOdooScreen, readerReferences, readDocumentationScreens, readVisualCheckpoint } from '@/entities/course/lessonReader';
 import { youtubeIdFromUrl } from '@/entities/course/video';
 import type { StudyModuleDetail } from '@/entities/module/module.api';
 import { stringList } from '@/shared/lib/text';
@@ -39,6 +39,7 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
   const metadata = module.metadata && typeof module.metadata === 'object' && !Array.isArray(module.metadata) ? module.metadata : {};
   const figure = readFigure(module.metadata);
   const checkpoint = readCheckpoint(module.metadata);
+  const visualCheckpoint = readVisualCheckpoint(module.metadata);
   const screen = readOdooScreen(module.metadata);
   const documentationScreens = readDocumentationScreens(module.metadata);
   const references = readerReferences(module.metadata, module.source_url);
@@ -51,6 +52,11 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
     </section>}
     <DocumentationScreens key={module.id} screens={documentationScreens} language={module.language} />
     <ExoDocumentationGallery key={module.id} screens={exoScreens} language={module.language} />
+    {visualCheckpoint && (screen || documentationScreens.length > 0 || exoScreens.length > 0) && <section className="space-y-2">
+      <h3 className="text-lg font-semibold">{module.language === 'pt' ? 'Desafio visual' : 'Visual challenge'}</h3>
+      <p className="text-sm text-muted-foreground">{module.language === 'pt' ? 'Consulta as capturas e as respetivas legendas antes de responder.' : 'Review the screenshots and their captions before answering.'}</p>
+      <LessonCheckpoint key={module.id + '-visual'} checkpoint={visualCheckpoint} language={module.language} />
+    </section>}
     {video && videoId && <section className="space-y-3">
       <h3 className="text-xl font-bold">{t('reader.watch')}</h3>
       {videos.length > 1 && <select aria-label={t('reader.watch')} value={videoIndex} onChange={e => setVideoIndex(Number(e.target.value))} className="min-h-11 w-full rounded border border-input bg-background px-3">
