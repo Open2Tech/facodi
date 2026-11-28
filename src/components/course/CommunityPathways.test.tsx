@@ -4,6 +4,11 @@ import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import i18n from '@/i18n/config';
 import { CommunityPathways } from './CommunityPathways';
 
+const overview = vi.hoisted(() => ({ data: undefined as Map<string, { total: number; completed: number; started: number; nextLesson: number | null; updatedAt: string }> | undefined }));
+vi.mock('@/features/courses/queries/useCommunityProgressOverview', () => ({
+  useCommunityProgressOverview: () => overview,
+}));
+
 const metadata = {
   presentation: { kind: 'community_course', layout: 'lesson_reader' },
   edition_slugs: { pt: 'contabilidade', en: 'accounting' },
@@ -13,7 +18,7 @@ const editions: Parameters<typeof CommunityPathways>[0]['editions'] = [
   { id: 'pt', slug: 'contabilidade', title: 'Contabilidade', language: 'pt', description: 'Aprende contabilidade', tags: [], metadata },
 ];
 
-beforeEach(async () => { await i18n.changeLanguage('pt'); });
+beforeEach(async () => { overview.data = undefined; await i18n.changeLanguage('pt'); });
 
 describe('CommunityPathways', () => {
   it('groups explicit translations and prefers the interface language', () => {
@@ -66,6 +71,15 @@ describe('CommunityPathways', () => {
     expect(next).toBeDisabled();
     fireEvent.click(previous);
     expect(scrollBy).toHaveBeenCalledWith({ left: -300 });
+  });
+
+  it('shows only the selected edition progress and resumes the first unfinished lesson', () => {
+    overview.data = new Map([['pt', { total: 12, completed: 3, started: 4, nextLesson: 4, updatedAt: '2026-11-28' }]]);
+    renderWithProviders(<CommunityPathways editions={editions} />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('value', '3');
+    expect(screen.getByText('3/12')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Continuar: Contabilidade' })).toHaveAttribute('href', '/resources/contabilidade?lesson=4');
+    expect(screen.getByRole('link', { name: /EN — Accounting/ })).toHaveAttribute('href', '/resources/accounting');
   });
 
   it('does not show an empty section', () => {

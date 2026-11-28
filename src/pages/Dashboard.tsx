@@ -1,3 +1,4 @@
+import { CommunityProgressOverview } from '@/components/dashboard/CommunityProgressOverview';
 import { DiscoveryAlbum } from '@/components/discoveries/DiscoveryAlbum';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +36,7 @@ export default function Dashboard() {
       </dl>
     </header>
     <ContinueLearning className="mt-8" />
+    <CommunityProgressOverview />
     <MonthlyChallenge className="mt-8" />
     <MyCourse className="mt-8" />
     <DiscoveryAlbum className="mt-8" />
