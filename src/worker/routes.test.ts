@@ -23,6 +23,7 @@ describe('isAppRoute', () => {
   it('marks the private areas like public/_headers does', () => {
     expect(isPrivateRoute('/dashboard')).toBe(true);
     expect(isPrivateRoute('/editor/playlists')).toBe(true);
+    expect(isPrivateRoute('/editor/knowledge-factory')).toBe(true);
     expect(isPrivateRoute('/courses/gestao')).toBe(false);
   });
 });
@@ -80,6 +81,9 @@ describe('worker', () => {
     const dashboard = await get('/dashboard');
     expect(dashboard.status).toBe(200);
     expect(dashboard.headers.get('X-Robots-Tag')).toContain('noindex');
+    const workbench = await get('/editor/knowledge-factory');
+    expect(workbench.status).toBe(200);
+    expect(workbench.headers.get('X-Robots-Tag')).toContain('noindex');
   });
   it('answers unknown paths with a real 404 and noindex', async () => {
     const response = await get('/pagina-que-nao-existe');
