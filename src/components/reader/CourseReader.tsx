@@ -49,7 +49,7 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
     {typeof metadata.suggested_deliverable === 'string' && <section><h3 className="mb-2 text-xl font-bold">{t('reader.workflow')}</h3><p className="max-w-prose leading-relaxed">{metadata.suggested_deliverable}</p>
       {screen && <OdooScreenFigure screen={screen} language={module.language} />}
     </section>}
-    <DocumentationScreens screens={documentationScreens} language={module.language} />
+    <DocumentationScreens key={module.id} screens={documentationScreens} language={module.language} />
     <ExoDocumentationGallery key={module.id} screens={exoScreens} language={module.language} />
     {video && videoId && <section className="space-y-3">
       <h3 className="text-xl font-bold">{t('reader.watch')}</h3>
