@@ -12,12 +12,13 @@ import { PageState } from '@/components/layout/PageState';
 import { PageSeo } from '@/components/layout/PageSeo';
 import { YouTubePlayer } from '@/components/resource/YouTubePlayer';
 import { LessonCheckpoint } from './LessonCheckpoint';
+import { DocumentationScreens } from './DocumentationScreens';
 import { OdooScreenFigure } from './OdooScreenFigure';
 import { TeachingFigure } from './TeachingFigure';
 import { useLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { useModule } from '@/features/modules/useModules';
 import type { LearningObject } from '@/entities/course/course.types';
-import { lessonNumber, readerPath, readFigure, readCheckpoint, readOdooScreen, readerReferences } from '@/entities/course/lessonReader';
+import { lessonNumber, readerPath, readFigure, readCheckpoint, readOdooScreen, readerReferences, readDocumentationScreens } from '@/entities/course/lessonReader';
 import { youtubeIdFromUrl } from '@/entities/course/video';
 import type { StudyModuleDetail } from '@/entities/module/module.api';
 import { stringList } from '@/shared/lib/text';
@@ -37,6 +38,7 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
   const figure = readFigure(module.metadata);
   const checkpoint = readCheckpoint(module.metadata);
   const screen = readOdooScreen(module.metadata);
+  const documentationScreens = readDocumentationScreens(module.metadata);
   const references = readerReferences(module.metadata, module.source_url);
   return <div className="space-y-7">
     <p className="max-w-prose text-lg leading-relaxed">{module.description}</p>
@@ -44,6 +46,7 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
     {typeof metadata.suggested_deliverable === 'string' && <section><h3 className="mb-2 text-xl font-bold">{t('reader.workflow')}</h3><p className="max-w-prose leading-relaxed">{metadata.suggested_deliverable}</p>
       {screen && <OdooScreenFigure screen={screen} language={module.language} />}
     </section>}
+    <DocumentationScreens screens={documentationScreens} language={module.language} />
     {video && videoId && <section className="space-y-3">
       <h3 className="text-xl font-bold">{t('reader.watch')}</h3>
       {videos.length > 1 && <select aria-label={t('reader.watch')} value={videoIndex} onChange={e => setVideoIndex(Number(e.target.value))} className="min-h-11 w-full rounded border border-input bg-background px-3">
