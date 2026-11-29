@@ -541,13 +541,38 @@ async function kfPrivateAv() {
     let status = 502;
     let result: Record<string, unknown> = {};
     try {
-      const response = await dryRun({
-        title: claim.title, canonical_url: claim.canonical_url, provider: "youtube",
-        object_type: "video", language: "pt", course_id: claim.course_id,
-      }, true);
-      status = response.status;
-      result = await response.json();
-    } catch { status = 502; }
+      if (claim.mode === "confirmation_only") {
+        // Use the exact stored audiovisual summary; never collect or re-rate it with the primary provider.
+        const prior = claim.prior_assessment;
+        const evidence = prior.evidence as Evidence;
+        const input: SuggestionInput = {
+          title: claim.title, canonical_url: claim.canonical_url, provider: "youtube",
+          object_type: "video", language: claim.language ?? null, tags: [],
+        };
+        const candidates = await shortlist(input, evidence, claim.course_id, null);
+        const provider = aiProviders((name) => Deno.env.get(name), { fallbackEnabled: true, force: "openai" })[0];
+        if (!provider || prior.matching.provider !== "gemini" || evidence.level !== "content_video" ||
+            !candidates.some((c) => c.id === claim.target_unit_id)) {
+          result = { error: "confirmation_scope_unavailable" };
+        } else {
+          const check = await askAi(provider, input, evidence, candidates);
+          result = { confirmation: { provider: check.provider, model: check.model, matches: check.matches,
+            agreed_unit_ids: agreedUnitIds(prior.matching.matches, check.matches), error: null },
+            usage: check.usage };
+          status = 200;
+        }
+      } else {
+        const response = await dryRun({
+          title: claim.title, canonical_url: claim.canonical_url, provider: "youtube",
+          object_type: "video", language: claim.language ?? "pt", course_id: claim.course_id,
+        }, true);
+        status = response.status;
+        result = await response.json();
+      }
+    } catch (e) {
+      status = 502;
+      result = { error: e instanceof JobFailure ? e.code : "internal_error" };
+    }
     const { data, error } = await db.rpc("kf_finish_private_av_v2", {
       p_job: claim.job_id, p_token: claim.lease_token, p_status: status, p_result: result,
     });
