@@ -1,76 +1,31 @@
 import { useQuery } from '@tanstack/react-query';
-import type { Json } from '@/integrations/supabase/types';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 
-export interface LinkedCatalogAsset {
-  id: string;
-  slug: string;
-  title: string;
-  description: string | null;
-  sourceUrl: string | null;
-  language?: string | null;
-  metadata?: Json | null;
-  objectives?: Json | null;
-}
-
-type LinkedAssetType = 'playlist' | 'collection' | 'video' | 'module' | 'document' | 'external_resource';
-
-/** Lists only public linked resources visible under the caller's RLS policies.
- * We do not infer playlist ownership or membership from a YouTube link. */
-async function loadLinkedCatalogAssets(parentId: string, type: LinkedAssetType, signal?: AbortSignal): Promise<LinkedCatalogAsset[]> {
-  const { data: relations, error } = await supabase.from('learning_object_relations')
-    .select('child_object_id, position')
-    .eq('parent_object_id', parentId)
-    .eq('relation_type', 'contains')
-    .order('position', { nullsFirst: false })
-    .limit(600)
-    .abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-
-  const ids = [...new Set((relations ?? []).map(row => row.child_object_id))];
-  if (!ids.length) return [];
-
-  const chunks: string[][] = [];
-  for (let start = 0; start < ids.length; start += 60) chunks.push(ids.slice(start, start + 60));
-  const replies = await Promise.all(chunks.map(chunk => supabase.from('learning_objects')
-    .select('id, slug, title, description, source_url, language, metadata, objectives')
-    .in('id', chunk)
-    .eq('object_type', type)
-    .eq('published', true)
-    .eq('status', 'active')
-    .abortSignal(signal)));
-  for (const reply of replies) if (reply.error) throw new Error(getSupabaseErrorMessage(reply.error));
-
-  const assets = new Map<string, LinkedCatalogAsset>();
-  for (const reply of replies) for (const object of reply.data ?? []) {
-    assets.set(object.id, {
-      id: object.id,
-      slug: object.slug,
-      title: object.title,
-      description: object.description,
-      sourceUrl: object.source_url,
-      language: object.language,
-      metadata: object.metadata,
-      objectives: object.objectives,
-    });
-  }
-  const seen = new Set<string>();
-  return (relations ?? []).flatMap(relation => {
-    const asset = assets.get(relation.child_object_id);
-    if (!asset || seen.has(asset.id)) return [];
-    seen.add(asset.id);
-    return [asset];
-  });
-}
+import { listLinkedCatalogAssetGroups, type LinkedCatalogAsset, type LinkedAssetType } from '@/entities/course/linkedCatalogAssets.api';
+export type { LinkedCatalogAsset } from '@/entities/course/linkedCatalogAssets.api';
 
 export function useLinkedCatalogAssets(parentId: string | null | undefined, type: LinkedAssetType) {
   return useQuery({
     queryKey: ['facodi', 'linked-catalog-assets', type, parentId ?? ''],
-    queryFn: ({ signal }) => loadLinkedCatalogAssets(parentId!, type, signal),
+    queryFn: async ({ signal }) => (await listLinkedCatalogAssetGroups(parentId!, [type], signal))[type] ?? [],
     enabled: !!parentId,
     staleTime: 10 * 60_000,
   });
+}
+
+/** Both UC sections share a request and cache entry. */
+export function useUnitLinkedCatalogAssets(parentId: string | null | undefined) {
+  const query = useQuery({
+    queryKey: ['facodi', 'linked-catalog-assets', 'unit-playlists-and-modules', parentId ?? ''],
+    queryFn: ({ signal }) => listLinkedCatalogAssetGroups(parentId!, ['playlist', 'module'], signal),
+    enabled: !!parentId,
+    staleTime: 10 * 60_000,
+  });
+  return {
+    playlistsQuery: { ...query, data: query.data?.playlist },
+    modulesQuery: { ...query, data: query.data?.module },
+  };
 }
 
 /** Conceptual study progression only: authored, published module-to-module edges.

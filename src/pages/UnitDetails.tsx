@@ -16,7 +16,7 @@ import { StudyNotesReview } from '@/components/notes/StudyNotesReview';
 import type { StudyNoteContextResource } from '@/entities/notes/studyNoteContext';
 import { useUnitOutcomes } from '@/features/courses/queries/useUnitOutcomes';
 import { useUnitReadings } from '@/features/courses/queries/useUnitReadings';
-import { useLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
+import { useUnitLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { useUnitSequences } from '@/features/sequences/useSequences';
 import { SuggestResourceCallout } from '@/components/suggestion/SuggestResourceCallout';
 import { SafeHtml } from '@/components/course/SafeHtml';
@@ -48,8 +48,7 @@ export default function UnitDetails() {
   const videos = useUnitVideos(query.data?.unit.learning_object_id);
   const outcomesQuery = useUnitOutcomes(query.data?.unit.learning_object_id);
   const readingsQuery = useUnitReadings(query.data?.unit.learning_object_id);
-  const playlistsQuery = useLinkedCatalogAssets(query.data?.unit.learning_object_id, 'playlist');
-  const modulesQuery = useLinkedCatalogAssets(query.data?.unit.learning_object_id, 'module');
+  const { playlistsQuery, modulesQuery } = useUnitLinkedCatalogAssets(query.data?.unit.learning_object_id);
   const unitId = query.data?.unit.id;
   const sequences = useUnitSequences(unitId);
   const unitSequences = sequences.data ?? [];
