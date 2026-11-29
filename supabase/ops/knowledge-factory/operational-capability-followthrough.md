@@ -24,3 +24,10 @@ Rollback-only SQL verifies two synthetic users under authenticated role with JWT
 ## Remaining boundaries
 
 Odoo1 connector daily quota 50/50, private Odoo API connector still available for scoped actions. Native closure for task135, real successful AV confirmation, strict editorial release, authenticated browser and isolated full restore not claimed. No separate scheduler or quota increase.
+
+
+## Pending mission visibility and curation revision — 01:48 UTC
+
+Action 1185 patched via SHA-guarded connector from c4447ed100819a3fb34fd8626103d7acbfce2b26a1f55c9c5d116c910931b9ab to b9b0d943414a560519d12b6a99407161e7e146e5c651cb4570ca6b56de04cf34. Only in the existing reference delivery consumer, before its existing "len(orders)!=1" continue, populate the existing read-only backend trace for stage16 with receipt, source, context, exact reason (duplicate native orders, daily/open capacity, or waiting dispatcher), and actual counts; write only if trace changes. Normal successful native order handling unchanged. Snapshot HTTP200, task135 readback shows 2/2 new MOs today, 5/6 open, waiting capacity. No new order, scheduler, provider call or approval.
+
+QC23 on MO6 now has a concrete proposed sequence (facodi-toxicologia-molecular-toxicocinetica, three existing Portuguese lessons; English Ninja Nerd drug metabolism as complementary item), existing object reused from Biology UC14881211, no direct Bioquímica relation or sequence membership, original chapters confirm phases I/II. Current FUC link catalogued and historically verified by code/year/title; fresh full FUC read failed. Note marker KF-CURATION-SEQUENCE-PROPOSAL-v1 readback; quality_state still none, existing revision_required receipt unchanged, no publication or authorization bypass. Independent review and release remain pending.
