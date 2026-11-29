@@ -153,17 +153,18 @@ export async function listTopics(limit = 6, signal?: AbortSignal) {
 }
 
 export async function getCourse(slug: string, signal?: AbortSignal) {
-  const { data: course, error } = await supabase.from('courses').select('*')
-    .eq('slug', slug).eq('published', true).eq('status', 'active').abortSignal(signal).maybeSingle();
+  // Independent left embeds preserve optional resource visibility and active-unit semantics.
+  const { data, error } = await supabase.from('courses')
+    .select('*, units:curricular_units(*, learning_objects(id, slug, title, published, status)), resource:learning_objects!courses_learning_object_id_fkey(*)')
+    .eq('slug', slug).eq('published', true).eq('status', 'active')
+    .eq('units.status', 'active')
+    .eq('resource.published', true).in('resource.status', PUBLIC_RESOURCE_STATES)
+    .order('position', { referencedTable: 'units', nullsFirst: false })
+    .order('title', { referencedTable: 'units' }).order('id', { referencedTable: 'units' })
+    .abortSignal(signal).maybeSingle();
   if (error) throw new Error(getSupabaseErrorMessage(error));
-  if (!course) return null;
-  // Unit visibility follows the parent course, not the unit's published flag.
-  const { data: units, error: unitError } = await supabase.from('curricular_units')
-    .select('*, learning_objects(id, slug, title, published, status)')
-    .eq('course_id', course.id).eq('status', 'active')
-    .order('position', { nullsFirst: false }).order('title').order('id').abortSignal(signal);
-  if (unitError) throw new Error(getSupabaseErrorMessage(unitError));
-  const resource = course.learning_object_id ? await getPublishedResourceById(course.learning_object_id, signal) : null;
+  if (!data) return null;
+  const { units, resource, ...course } = data;
   return { course, units, resource };
 }
 
@@ -190,13 +191,6 @@ export async function getUnit(courseSlug: string, unitSlug: string, signal?: Abo
   const unit = match ? selected.find(item => item.id === match.id) : undefined;
   if (!unit) return null;
   return { course, unit, outline };
-}
-
-async function getPublishedResourceById(id: string, signal?: AbortSignal) {
-  const { data, error } = await supabase.from('learning_objects').select('*').eq('id', id)
-    .eq('published', true).in('status', PUBLIC_RESOURCE_STATES).abortSignal(signal).maybeSingle();
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  return data;
 }
 
 export async function getResource(slug: string, signal?: AbortSignal) {
