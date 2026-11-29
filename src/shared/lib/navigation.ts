@@ -52,3 +52,15 @@ export function safeExternalUrl(value: string | null | undefined): string | unde
     return undefined;
   }
 }
+
+/** Keep editorial links in the visitor's supported Odoo language; do not rewrite other sources. */
+export function projectSourceUrl(value: string | null | undefined, language: string): string | undefined {
+  const href = safeExternalUrl(value);
+  if (!href) return undefined;
+  const url = new URL(href);
+  if (url.origin !== 'https://edu-facodi.odoo.com' || !/^\/(?:pt_PT\/|en\/)?noticias(?:\/[a-z0-9-]+)?\/?$/.test(url.pathname)) return href;
+  const locale = language.split(/[-_]/)[0].toLowerCase();
+  if (locale !== 'pt' && locale !== 'en') return href;
+  url.pathname = (locale === 'en' ? '/en' : '/pt_PT') + url.pathname.replace(/^\/(?:pt_PT|en)(?=\/)/, '');
+  return url.href;
+}
