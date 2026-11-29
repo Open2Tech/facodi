@@ -1,7 +1,8 @@
 import { CampusDiscovery } from '@/components/discoveries/CampusDiscovery';
 import { DiscoveryAlbum } from '@/components/discoveries/DiscoveryAlbum';
 import { ArrowRight, ArrowUpRight, BookOpen, CircleHelp, Compass, HandHeart, Layers, Link2, PlayCircle, Shapes, type LucideIcon } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { useNearViewport } from '@/shared/hooks/useNearViewport';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { PageSeo } from '@/components/layout/PageSeo';
@@ -40,8 +41,11 @@ export default function Home() {
   const { t, i18n } = useTranslation();
   const courses = usePublicCourses();
   const counts = useCatalogCounts();
-  const topics = useTopics();
-  const videos = useFeaturedVideos(6);
+  const { hash } = useLocation();
+  const videoSection = useNearViewport(hash === '#featured-videos');
+  const topicSection = useNearViewport(hash === '#topics');
+  const topics = useTopics(topicSection.enabled);
+  const videos = useFeaturedVideos(6, [], videoSection.enabled);
   const paths = [
     { to: '/courses', key: 'courses', count: counts.data?.courses, icon: BookOpen, tone: 'bg-primary' },
     { to: '/units', key: 'units', count: counts.data?.units, icon: Layers, tone: 'bg-brand-orange' },
@@ -76,8 +80,11 @@ export default function Home() {
 
     <div className="mt-14 sm:mt-20"><LearningPathGuide compact /></div>
 
-    {!!videos.data?.length && <VideoMosaic id="featured-videos" className="mt-14 sm:mt-20" title={t('home.videosTitle')} description={t('home.videosText')} videos={videos.data}
-      action={<Button size="lg" asChild><Link to="/resources?type=video">{t('home.videosCta')}<ArrowUpRight /></Link></Button>} />}
+    <div ref={videoSection.ref}>
+      {!videos.data && !videos.isError && <div aria-hidden="true" className="mt-14 min-h-80 sm:mt-20" />}
+      {!!videos.data?.length && <VideoMosaic id="featured-videos" className="mt-14 sm:mt-20" title={t('home.videosTitle')} description={t('home.videosText')} videos={videos.data}
+        action={<Button size="lg" asChild><Link to="/resources?type=video">{t('home.videosCta')}<ArrowUpRight /></Link></Button>} />}
+    </div>
 
     <section aria-labelledby="featured" className="py-14 sm:py-20">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
@@ -115,20 +122,23 @@ export default function Home() {
       </div>
     </section>
 
-    {!!topics.data?.length && <section aria-labelledby="topics" className="mt-14 border border-foreground bg-brand-mint px-6 py-10 text-brand-ink sm:mt-20 sm:px-10 sm:py-12">
-      <h2 id="topics" className="text-3xl font-semibold tracking-[-0.02em]">{t('home.topicsTitle')}</h2>
-      <p className="mt-3 max-w-prose text-brand-ink/85">{t('home.topicsDescription')}</p>
-      <ul className="mt-7 flex flex-wrap gap-2.5">
-        {topics.data.map(({ tag, count }, index) => <li key={tag}>
-          <Link to={`/resources?tag=${encodeURIComponent(tag)}`} className={cn(
-            'inline-flex items-center gap-3 border border-brand-ink bg-brand-paper px-4 py-2 text-sm font-semibold text-brand-ink transition-colors',
-            TOPIC_HOVER_TONES[index % TOPIC_HOVER_TONES.length],
-          )}>
-            {tag}<span className="bg-brand-ink/10 px-1.5 py-0.5 font-mono text-xs tabular-nums text-brand-ink">{count}</span>
-          </Link>
-        </li>)}
-      </ul>
-    </section>}
+    <div ref={topicSection.ref}>
+      {!topics.data && !topics.isError && <div aria-hidden="true" className="mt-14 min-h-48 sm:mt-20" />}
+      {!!topics.data?.length && <section aria-labelledby="topics" className="mt-14 border border-foreground bg-brand-mint px-6 py-10 text-brand-ink sm:mt-20 sm:px-10 sm:py-12">
+        <h2 id="topics" className="text-3xl font-semibold tracking-[-0.02em]">{t('home.topicsTitle')}</h2>
+        <p className="mt-3 max-w-prose text-brand-ink/85">{t('home.topicsDescription')}</p>
+        <ul className="mt-7 flex flex-wrap gap-2.5">
+          {topics.data.map(({ tag, count }, index) => <li key={tag}>
+            <Link to={`/resources?tag=${encodeURIComponent(tag)}`} className={cn(
+              'inline-flex items-center gap-3 border border-brand-ink bg-brand-paper px-4 py-2 text-sm font-semibold text-brand-ink transition-colors',
+              TOPIC_HOVER_TONES[index % TOPIC_HOVER_TONES.length],
+            )}>
+              {tag}<span className="bg-brand-ink/10 px-1.5 py-0.5 font-mono text-xs tabular-nums text-brand-ink">{count}</span>
+            </Link>
+          </li>)}
+        </ul>
+      </section>}
+    </div>
 
     <section aria-labelledby="community" className="grid gap-8 py-14 sm:py-20 lg:grid-cols-[1fr_1.2fr] lg:gap-12">
       <div className="flex flex-col justify-between gap-8 border border-foreground bg-brand-coral p-6 text-brand-ink sm:p-8">
