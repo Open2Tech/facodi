@@ -30,7 +30,7 @@ export function VideoMosaic({ id, title, description, videos, action, headingLev
           const info = videoInfo(video.metadata, video.source_url);
           return <li key={video.id} className="min-w-0">
             <Link to={`/resources/${video.slug}`} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-ink">
-              <span className="block ring-1 ring-ink-foreground/15 transition-shadow group-hover:ring-2 group-hover:ring-primary"><VideoThumbnail info={info} zoom /></span>
+              <span className="block ring-1 ring-ink-foreground/15 transition-shadow group-hover:ring-2 group-hover:ring-primary"><VideoThumbnail info={info} zoom sizes="auto, (max-width: 639px) 42vw, (max-width: 1023px) 28vw, 260px" /></span>
               <span className="mt-2 line-clamp-2 text-sm font-medium leading-snug decoration-primary decoration-2 underline-offset-4 group-hover:underline">{video.title}</span>
               {info.channel && <span className="mt-1 block truncate text-xs text-ink-foreground/70">{info.channel}</span>}
             </Link>
