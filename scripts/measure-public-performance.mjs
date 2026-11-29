@@ -4,24 +4,55 @@ import { mkdir, writeFile } from 'node:fs/promises';
 const origin = 'https://facodi.com';
 const routes = ['/', '/courses/lesti', '/courses/engenharia-civil/units/14491074', '/sequences/facodi-playlist-ifes-aladim-historia-brasil'];
 const profiles = [
-  ['desktop', devices['Desktop Chrome']],
-  ['mobile', devices['Pixel 7']],
+  { name: 'desktop', device: devices['Desktop Chrome'], samples: 1 },
+  { name: 'mobile', device: devices['Pixel 7'], samples: 1 },
+  { name: 'mobile-limited', device: devices['Pixel 7'], samples: 3,
+    network: { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 93_750, connectionType: 'cellular4g' },
+    cpuRate: 4 },
 ];
+async function buildRevision() {
+  try {
+    const response = await fetch(origin + '/build-revision.txt', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    const revision = (await response.text()).trim();
+    return response.ok && /^[a-f0-9]{40}$/i.test(revision) ? revision : null;
+  } catch { return null; }
+}
+const revisionBefore = await buildRevision();
 const results = [];
 const browser = await chromium.launch({ headless: true });
 try {
   // Fresh context per route: no cookies, stored credentials or previous service worker cache.
-  for (const [profile, device] of profiles) {
-    for (const path of routes) {
+  for (const { name: profile, device, samples, network, cpuRate } of profiles) {
+    for (const path of routes) for (let sample = 1; sample <= samples; sample++) {
       const context = await browser.newContext({ ...device, locale: 'pt-PT', serviceWorkers: 'block' });
       try {
         const page = await context.newPage();
-        const api = { requests: 0, failures: 0 };
+        if (network) {
+          const cdp = await context.newCDPSession(page);
+          await cdp.send('Network.enable');
+          await cdp.send('Network.emulateNetworkConditions', network);
+          await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
+        }
+        const api = { requests: 0, failures: 0, networkFailures: 0, completed: 0, responseBodyBytes: 0, sizeFailures: 0, endpoints: {} };
+        const sizes = [];
+        const isApi = url => new URL(url).hostname === 'wvkjainfwsyiyfcmbtid.supabase.co';
         page.on('request', request => {
-          if (new URL(request.url()).hostname === 'wvkjainfwsyiyfcmbtid.supabase.co') api.requests++;
+          if (!isApi(request.url())) return;
+          api.requests++;
+          // Record only known API path shapes, never query parameters, headers or body contents.
+          const pathname = new URL(request.url()).pathname;
+          const safePath = /^\/rest\/v1\/(?:rpc\/)?[a-z_][a-z_0-9]*$/.test(pathname) ? pathname : 'other';
+          const key = request.method() + ' ' + safePath;
+          api.endpoints[key] = (api.endpoints[key] ?? 0) + 1;
         });
         page.on('response', response => {
-          if (new URL(response.url()).hostname === 'wvkjainfwsyiyfcmbtid.supabase.co' && response.status() >= 400) api.failures++;
+          if (isApi(response.url()) && response.status() >= 400) api.failures++;
+        });
+        page.on('requestfailed', request => { if (isApi(request.url())) api.networkFailures++; });
+        page.on('requestfinished', request => {
+          if (!isApi(request.url())) return;
+          api.completed++;
+          sizes.push(request.sizes().then(value => { api.responseBodyBytes += value.responseBodySize; }, () => { api.sizeFailures++; }));
         });
         await page.addInitScript(() => {
           window.__facodiPerf = { lcp: null, cls: 0, session: 0, firstShift: 0, lastShift: 0 };
@@ -42,13 +73,13 @@ try {
           } catch { /* unsupported observer: leave LCP null */ }
         });
         const start = Date.now();
-        const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded', timeout: 25000 });
+        const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded', timeout: network ? 60000 : 25000 });
         if (!response?.ok()) throw new Error('HTTP ' + response?.status());
         // The HTML snapshot can contain a heading before React mounts. Wait for the
         // actual app layout and its heading, rather than accepting the snapshot alone.
-        await page.locator('main#main h1').first().waitFor({ state: 'visible', timeout: 20000 });
+        await page.locator('main#main h1').first().waitFor({ state: 'visible', timeout: network ? 60000 : 20000 });
         const headingMs = Date.now() - start;
-        await page.waitForTimeout(3000);
+        await page.waitForTimeout(network ? 8000 : 3000);
         const metrics = await page.evaluate(() => {
           const nav = performance.getEntriesByType('navigation')[0];
           const resources = performance.getEntriesByType('resource');
@@ -65,9 +96,10 @@ try {
             resourceRequests: resources.length,
           };
         });
-        results.push({ profile, path, status: response.status(), headingMs, ...metrics, api });
+        await Promise.all(sizes);
+        results.push({ profile, path, sample, status: response.status(), headingMs, ...metrics, api });
       } catch (error) {
-        results.push({ profile, path, error: String(error) });
+        results.push({ profile, path, sample, error: String(error) });
       } finally {
         await context.close();
       }
@@ -76,11 +108,14 @@ try {
 } finally {
   await browser.close();
 }
+const revisionAfter = await buildRevision();
 await mkdir('test-results/performance', { recursive: true });
 await writeFile('test-results/performance/public-baseline.json', JSON.stringify({
-  measuredAt: new Date().toISOString(), origin, samplesPerRoute: 1,
-  methodology: 'Chromium cold context, device emulation, no network/CPU throttling, service worker blocked, 3s observation after visible heading; LCP/CLS provisional, no INP interaction.',
+  measuredAt: new Date().toISOString(), origin, revisionBefore, revisionAfter,
+  revisionStable: Boolean(revisionBefore && revisionBefore === revisionAfter),
+  profiles: profiles.map(({ name, samples, network, cpuRate }) => ({ name, samples, network, cpuRate })),
+  methodology: 'Chromium cold contexts, SW blocked. Desktop/mobile unthrottled with 3s observation; mobile-limited 1.6 Mbps down, 0.75 Mbps up, 150 ms added latency, 4x CPU slowdown and 8s observation. LCP/CLS provisional, no INP. API bytes cover completed response bodies within the observation window.',
   results,
 }, null, 2));
-console.log(JSON.stringify(results, null, 2));
-if (results.some(result => result.error)) process.exitCode = 1;
+console.log(JSON.stringify({ revisionBefore, revisionAfter, results }, null, 2));
+if (results.some(result => result.error) || (revisionBefore && revisionAfter && revisionBefore !== revisionAfter)) process.exitCode = 1;
