@@ -1,0 +1,41 @@
+-- Correct the existing publication contract after verifying publisher page descriptions.
+-- No RLS changes; direct live playback still unverified.
+do $fix$
+declare n integer;
+begin
+ perform pg_advisory_xact_lock(hashtext('kf_biochemistry_separation_20261129'));
+ update facodi.learning_object_relations r set metadata=r.metadata||jsonb_build_object('review_scope','external_landing_page','verification_scope','publisher_page_cached_description','source_page_identity_verified',true,'source_page_checked_at',now(),'live_access_verified',false)
+ from facodi.learning_objects o
+ where o.id=r.child_object_id and o.id in ('34bb7c48-7649-490d-91fa-ee601c5b1db6','babd6d1b-1ecb-4640-89e0-3dfa9ed63a91','4f1bc4ec-e6cb-4469-82d2-14d55a2d933b') and o.object_type='external_resource' and o.published and o.status='active' and r.relation_type='contains' and r.created_by_mechanism='verified_external_reading_curation' and r.metadata->>'batch'='kf_biochemistry_separation_20261129' and r.metadata->>'review_scope'='indexed_publisher_description' and r.metadata->>'review_status'='approved';
+ get diagnostics n=row_count;
+ if n<>5 then raise exception 'Expected five scoped references, got %',n;end if;
+ update facodi.learning_objects set metadata=metadata||jsonb_build_object('review_scope','external_landing_page','verification_scope','publisher_page_cached_description','source_page_identity_verified',true,'source_page_checked_at',now(),'live_access_verified',false)
+ where id in ('34bb7c48-7649-490d-91fa-ee601c5b1db6','babd6d1b-1ecb-4640-89e0-3dfa9ed63a91','4f1bc4ec-e6cb-4469-82d2-14d55a2d933b') and metadata->>'curation_batch'='kf_biochemistry_separation_20261129' and object_type='external_resource' and published and status='active';
+ get diagnostics n=row_count;
+ if n<>3 then raise exception 'Expected three scoped objects';end if;
+end $fix$;
+-- Add original low-risk urban mobility sources to the road engineering UC.
+do $batch$
+declare target uuid; obj uuid; v record; response extensions.http_response; evidence jsonb; b constant text:='kf_urban_mobility_20261129';
+begin
+ select u.learning_object_id into strict target from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects p on p.id=u.learning_object_id where c.slug='engenharia-civil' and u.code='14491092' and u.published and u.status='active' and c.published and c.status='active' and p.published and p.status='active';
+ perform pg_advisory_xact_lock(hashtext('Qm4aLAkwVM4'));
+ if exists(select 1 from facodi.learning_objects where source_id='Qm4aLAkwVM4' or source_url='https://www.youtube.com/watch?v=Qm4aLAkwVM4') or exists(select 1 from facodi.youtube_videos where youtube_video_id='Qm4aLAkwVM4') then raise exception 'Existing canonical source';end if;
+ select * into response from extensions.http_get('https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DQm4aLAkwVM4&format=json');
+ if response.status<>200 then raise exception 'Source unavailable';end if;
+ if response.content::jsonb->>'title' is distinct from 'Acessibilidade, Inclusão e Mobilidade nos Espaços Urbanos.' or response.content::jsonb->>'author_name' is distinct from 'Ordem dos Arquitectos' then raise exception 'Identity changed';end if;
+ evidence:=jsonb_build_object('title',response.content::jsonb->>'title','author','Ordem dos Arquitectos','method','youtube_oembed','status',200,'checked_at',now(),'event_source','https://www.ordemdosarquitectos.org/noticias/noticia-255');
+ insert into facodi.learning_objects(object_type,title,slug,description,language,status,published,source_type,source_id,source_url,keywords,metadata)
+ values('video','Acessibilidade, Inclusão e Mobilidade nos Espaços Urbanos.','youtube-qm4alakwvm4','Sessão da Ordem dos Arquitectos e AccessibleEU de setembro de 2026 sobre acessibilidade, mobilidade ativa e inclusão no espaço urbano. Complemento de planeamento; não substitui normas de projeto rodoviário.','pt-PT','active',true,'youtube','Qm4aLAkwVM4','https://www.youtube.com/watch?v=Qm4aLAkwVM4',array['mobilidade urbana','acessibilidade'],jsonb_build_object('channel','Ordem dos Arquitectos','source_evidence',evidence,'publication_basis','user_authorized_metadata_based_public_reference','publication_scope','original_youtube_reference','curation_batch',b,'full_video_reviewed',false,'metadata_review_only',true,'video_playback_verified',false,'academic_approval_claimed',false,'youtube_platform_policy',jsonb_build_object('use','youtube_watch_or_original_embed_when_enabled','license_verified',false,'rehosting_allowed',false))) returning id into obj;
+ insert into facodi.youtube_videos(learning_object_id,youtube_video_id,canonical_url,title,channel_title,language,status,metadata) values(obj,'Qm4aLAkwVM4','https://www.youtube.com/watch?v=Qm4aLAkwVM4','Acessibilidade, Inclusão e Mobilidade nos Espaços Urbanos.','Ordem dos Arquitectos','pt-PT','published',jsonb_build_object('source_evidence',evidence,'metadata_review_only',true,'full_video_reviewed',false,'video_playback_verified',false));
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(target,obj,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=target and relation_type='contains'),0)+1,'metadata_based_educational_curation',jsonb_build_object('review_scope','title_and_channel_only','review_status','approved','source_metadata_verified','youtube_oembed','match_rationale','Acessibilidade e mobilidade sustentável integram o programa de Estradas e Arruamentos; sessão institucional portuguesa de enquadramento.','full_video_reviewed',false,'curation_batch',b,'source_evidence_url','https://www.youtube.com/watch?v=Qm4aLAkwVM4'));
+ for v in select * from (values
+ ('https://www.imt-ip.pt/mobilidade-sustentavel/pmus-planos-de-mobilidade-urbana-sustentavel/','IMT — Planos de Mobilidade Urbana Sustentável','Página institucional de enquadramento dos PMUS, com orientações de planeamento, segurança, acessibilidade e sustentabilidade. A versão indexada foi consultada; pedido direto encontrou proteção do sítio. Consultar a fonte original.'),
+ ('https://www.imt-ip.pt/noticias/glossario-de-mobilidade-e-transportes-uma-referencia-para-todos/','IMT — Glossário de Mobilidade e Transportes','Referência terminológica institucional sobre transportes, acessibilidades e mobilidade ativa, útil para interpretar documentos de planeamento. Conteúdo identificado na página indexada; não constitui norma de dimensionamento.')) x(url,title,description)
+ loop
+ perform pg_advisory_xact_lock(hashtext(v.url));
+ if exists(select 1 from facodi.learning_objects where source_url=v.url) then raise exception 'Existing external source';end if;
+ insert into facodi.learning_objects(object_type,title,slug,description,language,status,published,source_type,source_url,keywords,metadata) values('external_resource',v.title,'kf-reference-'||substr(md5(v.url),1,20),v.description,'pt-PT','active',true,'external',v.url,array['mobilidade urbana','planeamento'],jsonb_build_object('source_kind','institutional','review_scope','external_landing_page','publication_type','external_link_only','official_uc_material',false,'source_content_copied',false,'curation_batch',b,'verification_scope','publisher_page_cached_description','live_access_verified',false)) returning id into obj;
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(target,obj,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=target and relation_type='contains'),0)+1,'verified_external_reading_curation',jsonb_build_object('kind','institutional','review_scope','external_landing_page','review_status','approved','copyright_mode','external_link_only','official_uc_approval_claimed',false,'batch',b,'scope','supplementary_reference','review_note',v.description,'verification_scope','publisher_page_cached_description','live_access_verified',false));
+ end loop;
+end $batch$;
