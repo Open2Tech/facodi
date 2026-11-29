@@ -44,6 +44,17 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
       response.end(JSON.stringify(catalogue.playlists?.[slug] ? [{ playlist_slug: slug, items: catalogue.playlists[slug] }] : []));
       return;
     }
+    if (pathname === '/rest/v1/learning_object_relations') {
+      // Simulate UUID keyset pagination and a server cap smaller than requested.
+      const list = tables.learning_object_relations.map((relation, index) => ({
+        ...relation, id: '00000000-0000-0000-0000-' + String(index + 1).padStart(12, '0'),
+      }));
+      const after = url.searchParams.get('id')?.slice(3);
+      const page = list.filter(relation => !after || relation.id > after).slice(0, 1);
+      if (request.headers.prefer === 'count=exact') response.setHeader('content-range', list.length ? '0-0/' + list.length : '*/0');
+      response.end(JSON.stringify(page));
+      return;
+    }
     if (request.headers.prefer !== 'count=exact') {
       response.writeHead(400).end(JSON.stringify({ error: 'Exact count required' }));
       return;
