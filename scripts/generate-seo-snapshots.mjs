@@ -8,6 +8,7 @@ import {
   sequencePath, staticPageMeta, unitMeta, unitPagePath,
 } from '../src/shared/seo/seo.ts';
 import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
+import { fetchSnapshotResources } from './seo-catalog-pagination.mjs';
 import { writeCommunicationCover } from './generate-facodi-social-covers.mjs';
 import {
   assertCompleteSequenceSnapshot, exactSnapshotCount, renderLlmsTxt, renderSitemap, renderSnapshotHtml, snapshotFilePath,
@@ -158,10 +159,7 @@ if (isBuildPlaceholder) {
       select: 'slug,title,summary,description_html,code,language,ects,learning_object_id,courses!inner(slug,title,institution,published,status)',
       slug: 'not.is.null', status: 'eq.active', 'courses.published': 'eq.true', 'courses.status': 'eq.active', order: 'slug.asc',
     }),
-    fetchRows('learning_objects', {
-      select: 'id,slug,title,description,object_type,language,tags,metadata,source_url',
-      published: 'eq.true', status: 'in.(active,published)', order: 'slug.asc',
-    }),
+    fetchSnapshotResources(request, exactSnapshotCount),
     request('rpc/list_public_editorial_sequences_v1', { method: 'POST', body: {}, count: true }),
     // Same public rows the SPA reads: unit trails use only approved links, module materials use every visible one.
     fetchRows('learning_object_relations', {
