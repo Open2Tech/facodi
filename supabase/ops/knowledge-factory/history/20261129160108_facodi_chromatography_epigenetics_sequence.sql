@@ -1,0 +1,45 @@
+-- FACODI: conceptual chromatography sequence shared across two UCs.
+-- Original sources only; no validated experimental protocols or clinical advice.
+do $batch$
+declare target uuid; targets uuid[]; v record; obj uuid; seq uuid; old_obj uuid; response extensions.http_response; evidence jsonb; item record; b constant text:='kf_chromatography_epigenetics_20261129';
+begin
+ select array_agg(u.learning_object_id order by u.code) into targets from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects p on p.id=u.learning_object_id where c.slug='bioquimica' and u.code in ('14921077','15301103') and u.published and u.status='active' and c.published and c.status='active' and p.published and p.status='active';
+ if cardinality(targets) is distinct from 2 then raise exception 'Unexpected UC targets';end if;
+ select o.id into strict old_obj from facodi.learning_objects o join facodi.youtube_videos y on y.learning_object_id=o.id and y.youtube_video_id='rPsJo0jHJ7g' and y.status='published' where o.id='ca4a428b-0320-4b96-8123-ffd03abe09f2' and o.published and o.status='active' and o.source_id='rPsJo0jHJ7g';
+ for v in select * from (values
+ ('TuodvWFL6Gk','Cromatografía de exclusión por tamaño','Facultad de Ciencias Uniandes','es','Exemplo universitário colombiano sobre separação de moléculas de diferentes dimensões, no contexto da investigação em hidratos de carbono. Contrasta conceptualmente tamanho e carga; não constitui protocolo laboratorial.','bioquimica',array['14921077','15301103']),
+ ('GvN6YrFPU8U','Expressão Gênica - Regulação da Cromatina - Acetilação, Deacetilação e Metilação - Aula 1 de 3.','Momento Genética','pt-BR','Aula de divulgação pedagógica sobre cromatina e regulação da expressão génica, com referência a manuais de genética e biologia celular. Complemento conceptual; não aborda recomendações clínicas ou validação de métodos.','ciencias-biomedicas',array['14241156'])
+ ) x(vid,title,author,lang,description,course_slug,codes) loop
+ perform pg_advisory_xact_lock(hashtext(v.vid));
+ select id into obj from facodi.learning_objects where source_id=v.vid and metadata->>'curation_batch'=b and published and status='active';
+ if obj is null then
+ if exists(select 1 from facodi.learning_objects where source_id=v.vid or source_url='https://www.youtube.com/watch?v='||v.vid) or exists(select 1 from facodi.youtube_videos where youtube_video_id=v.vid) then raise exception 'Existing canonical identity';end if;
+ select * into response from extensions.http_get('https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D'||v.vid||'&format=json');
+ if response.status<>200 then raise exception 'Source unavailable';end if;
+ if response.content::jsonb->>'title' is distinct from v.title or response.content::jsonb->>'author_name' is distinct from v.author then raise exception 'Source identity changed';end if;
+ evidence:=jsonb_build_object('title',v.title,'author',v.author,'method','youtube_oembed','status',200,'checked_at',now());
+ insert into facodi.learning_objects(object_type,title,slug,description,language,status,published,source_type,source_id,source_url,keywords,metadata) values('video',v.title,'youtube-'||lower(v.vid),v.description,v.lang,'active',true,'youtube',v.vid,'https://www.youtube.com/watch?v='||v.vid,array[case when v.course_slug='bioquimica' then 'cromatografia' else 'epigenética' end],jsonb_build_object('channel',v.author,'source_evidence',evidence,'publication_basis','user_authorized_metadata_based_public_reference','publication_scope','original_youtube_reference','curation_batch',b,'full_video_reviewed',false,'metadata_review_only',true,'video_playback_verified',false,'academic_approval_claimed',false,'youtube_platform_policy',jsonb_build_object('use','youtube_watch_or_original_embed_when_enabled','license_verified',false,'rehosting_allowed',false))) returning id into obj;
+ insert into facodi.youtube_videos(learning_object_id,youtube_video_id,canonical_url,title,channel_title,language,status,metadata) values(obj,v.vid,'https://www.youtube.com/watch?v='||v.vid,v.title,v.author,v.lang,'published',jsonb_build_object('source_evidence',evidence,'metadata_review_only',true,'full_video_reviewed',false,'video_playback_verified',false));
+ end if;
+ for target in select u.learning_object_id from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects p on p.id=u.learning_object_id where c.slug=v.course_slug and u.code=any(v.codes) and u.published and u.status='active' and c.published and c.status='active' and p.published and p.status='active' loop
+ if not exists(select 1 from facodi.learning_object_relations where parent_object_id=target and child_object_id=obj and relation_type='contains') then
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(target,obj,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=target and relation_type='contains'),0)+1,'metadata_based_educational_curation',jsonb_build_object('review_scope','title_and_channel_only','review_status','approved','source_metadata_verified','youtube_oembed','match_rationale',v.description,'full_video_reviewed',false,'curation_batch',b,'source_evidence_url','https://www.youtube.com/watch?v='||v.vid));
+ end if;
+ end loop;
+ end loop;
+ perform pg_advisory_xact_lock(hashtext('facodi-cromatografia-tamanho-carga'));
+ select id into seq from facodi.learning_objects where slug='facodi-cromatografia-tamanho-carga' and metadata->>'curation_batch'=b||'_sequence' and published and status='active';
+ if seq is null then
+ if exists(select 1 from facodi.learning_objects where slug='facodi-cromatografia-tamanho-carga') or exists(select 1 from facodi.learning_objects p where p.object_type='playlist' and p.published and p.status='active' and p.metadata->>'playlist_type'='facodi_owned_editorial_sequence' and (select array_agg(o.source_id order by o.source_id) from facodi.learning_object_relations r join facodi.learning_objects o on o.id=r.child_object_id where r.parent_object_id=p.id and r.relation_type='contains')=(select array_agg(z order by z) from unnest(array['TuodvWFL6Gk','rPsJo0jHJ7g']) z)) then raise exception 'Existing sequence';end if;
+ insert into facodi.learning_objects(object_type,title,slug,description,language,status,published,source_type,keywords,metadata) values('playlist','Cromatografia — separação por tamanho e por carga','facodi-cromatografia-tamanho-carga','Comparar o princípio de exclusão por tamanho, ilustrado pela Universidad de los Andes (espanhol), com o princípio de troca iónica, apresentado pela Cytiva (inglês). Sequência conceptual bilingue; complementar com as referências USP em português já associadas às UCs. Não constitui protocolo nem revisão científica integral.','pt','active',true,'manual',array['cromatografia','separação','bioquímica'],jsonb_build_object('playlist_type','facodi_owned_editorial_sequence','video_count',2,'review_status','metadata_curated_pending_pedagogical_review','curation_batch',b||'_sequence','metadata_review_only',true,'full_video_review_completed',false,'video_playback_verified',false,'academic_approval_claimed',false,'teacher_approved',false,'copyright_rehosting_allowed',false,'is_youtube_native_playlist',false)) returning id into seq;
+ for item in select * from unnest(array['TuodvWFL6Gk','rPsJo0jHJ7g']) with ordinality x(vid,pos) loop
+ select o.id into strict obj from facodi.learning_objects o join facodi.youtube_videos y on y.learning_object_id=o.id and y.youtube_video_id=item.vid and y.status='published' where o.source_id=item.vid and o.published and o.status='active' and (o.id=old_obj or o.metadata->>'curation_batch'=b);
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(seq,obj,'contains',item.pos::integer,'metadata_based_educational_curation',jsonb_build_object('review_scope','title_and_channel_only','review_status','approved','curation_batch',b||'_sequence','full_video_reviewed',false,'editorial_approval_only',true));
+ end loop;
+ end if;
+ foreach target in array targets loop
+ if not exists(select 1 from facodi.learning_object_relations where parent_object_id=target and child_object_id=seq and relation_type='contains') then
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(target,seq,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=target and relation_type='contains'),0)+1,'structured_catalog_import',jsonb_build_object('review_scope','title_and_channel_only','review_status','approved','correspondence','topic_level_not_official_syllabus','curation_batch',b||'_sequence','teacher_approved',false,'institutional_approval',false));
+ end if;
+ end loop;
+end $batch$;
