@@ -93,6 +93,7 @@ export function buildMail(event: MailEvent, locale: unknown = 'pt', publicSlug?:
       html: renderEmailLayout({
         language: 'pt', title, preheader: detail, category: 'Knowledge Factory', tone: 'orange',
         contentHtml: `<p>${escape(detail)}</p><p>${escape(action)}</p>${emailButton('Abrir a área editorial', url)}`,
+        footerHtml: 'Notificação operacional da Knowledge Factory da FACODI.',
       }),
     };
   }
