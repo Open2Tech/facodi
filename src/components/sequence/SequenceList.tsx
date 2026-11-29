@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { VideoThumbnail } from '@/components/resource/VideoCard';
-import { Link, useLocation } from 'react-router-dom';
+import { SequenceLink } from './SequenceLink';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { SequenceSummary } from '@/entities/sequence/sequence';
 import { plainText } from '@/shared/lib/text';
@@ -14,7 +15,7 @@ export function SequenceList({ sequences, headingLevel = 2, showUnits = true }: 
   const Heading = headingLevel === 2 ? 'h2' : headingLevel === 3 ? 'h3' : 'h4';
   return <ul className="divide-y divide-input border-y border-input">
     {sequences.map(sequence => <li key={sequence.id}>
-      <Link to={`/sequences/${encodeURIComponent(sequence.slug)}`} state={state}
+      <SequenceLink sequenceSlug={sequence.slug} to={`/sequences/${encodeURIComponent(sequence.slug)}`} state={state}
         className="group grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-5 transition-colors hover:bg-brand-pink/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:grid-cols-[10rem_minmax(0,1fr)_auto] sm:gap-x-6 sm:px-3">
         <span className="self-start border border-input"><VideoThumbnail info={{ youtubeId: null, thumbnail: sequence.cover, durationSeconds: null, uploadDate: null, channel: null, reviewScope: null, fullReviewed: false, licenseVerified: false }} /></span>
         <span className="min-w-0">
@@ -26,7 +27,7 @@ export function SequenceList({ sequences, headingLevel = 2, showUnits = true }: 
           {showUnits && !!sequence.unitCodes.length && <span className="font-mono text-xs text-muted-foreground">{t('sequences.unitCount', { count: sequence.unitCodes.length })}</span>}
           <ArrowRight className="hidden h-4 w-4 transition-transform group-hover:translate-x-0.5 sm:block" aria-hidden="true" />
         </span>
-      </Link>
+      </SequenceLink>
     </li>)}
   </ul>;
 }

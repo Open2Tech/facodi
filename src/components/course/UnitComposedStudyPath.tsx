@@ -1,3 +1,4 @@
+import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { ArrowRight, BookOpenCheck, ListVideo, PlayCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -29,18 +30,18 @@ export function UnitComposedStudyPath({
     {authored && <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{t('composedPath.eyebrow')}</p>}
     <h2 id="unit-composed-heading" className="mt-2 text-2xl font-semibold tracking-tight">{t(authored ? 'composedPath.title' : 'sequences.forUnit')}</h2>
     <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted-foreground">{t(authored ? 'composedPath.description' : 'composedPath.progressNotice')}</p>
-    {authored && first && <Link to={href(first)}
+    {authored && first && <SequenceLink sequenceSlug={first} to={href(first)}
       className="mt-6 inline-flex items-center gap-2 border border-foreground bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">
       <PlayCircle className="h-4 w-4" aria-hidden="true" />{t('composedPath.start')}
       <ArrowRight className="h-4 w-4" aria-hidden="true" />
-    </Link>}
+    </SequenceLink>}
     <ol className="mt-7 space-y-5">
       {config.sections.map((section, index) => !authored && section.sequenceSlugs.length === 1 ? <li key={section.id}>
-        <Link to={href(section.sequenceSlugs[0])} className="group flex min-h-16 items-center gap-4 border border-input border-l-4 border-l-brand-cyan bg-card p-4 hover:border-foreground hover:bg-brand-cyan/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <SequenceLink sequenceSlug={section.sequenceSlugs[0]} to={href(section.sequenceSlugs[0])} className="group flex min-h-16 items-center gap-4 border border-input border-l-4 border-l-brand-cyan bg-card p-4 hover:border-foreground hover:bg-brand-cyan/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <ListVideo className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span className="min-w-0 flex-1"><span className="block font-semibold group-hover:underline group-hover:underline-offset-4">{section.labels[locale]}</span><span className="mt-1 block text-xs text-muted-foreground">{t('composedPath.lessonCount', { count: bySlug.get(section.sequenceSlugs[0])?.itemCount ?? 0 })}</span></span>
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-        </Link>
+        </SequenceLink>
       </li> : <li key={section.id} className="border border-input border-l-4 border-l-brand-cyan bg-card">
         <details open={index === 0} className="group/chapter">
         <summary className="flex cursor-pointer list-none items-start gap-3 p-5 [&::-webkit-details-marker]:hidden">
@@ -56,13 +57,13 @@ export function UnitComposedStudyPath({
             const sequence = bySlug.get(slug);
             if (!sequence) return null;
             return <li key={slug}>
-              <Link to={href(slug)} className="group flex items-center justify-between gap-4 py-3 text-sm hover:bg-muted/40">
+              <SequenceLink sequenceSlug={slug} to={href(slug)} className="group flex items-center justify-between gap-4 py-3 text-sm hover:bg-muted/40">
                 <span className="min-w-0">
                   <span className="block font-semibold group-hover:underline group-hover:underline-offset-4">{sequence.title}</span>
                   <span className="mt-1 block text-xs text-muted-foreground">{t('composedPath.lessonCount', { count: sequence.itemCount })}</span>
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Link>
+              </SequenceLink>
             </li>;
           })}
         </ul>
@@ -93,10 +94,10 @@ export function UnitComposedStudyPath({
         {config.supplementarySequenceSlugs.map(slug => {
           const sequence = bySlug.get(slug);
           return sequence && <li key={slug}>
-            <Link to={href(slug)}
+            <SequenceLink sequenceSlug={slug} to={href(slug)}
               className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
               {sequence.title}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </Link>
+            </SequenceLink>
           </li>;
         })}
       </ul>
