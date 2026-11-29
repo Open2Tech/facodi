@@ -17,7 +17,7 @@ function ThumbnailImage({ info, zoom, sizes }: { info: VideoInfo; zoom: boolean;
   const [attempt, setAttempt] = useState(0);
   const original = info.thumbnail;
   // Only derive variants from the canonical, validated YouTube image URL.
-  const responsive = Boolean(sizes && info.youtubeId && /^[\\w-]{11}$/.test(info.youtubeId)
+  const responsive = Boolean(sizes && info.youtubeId && /^[A-Za-z0-9_-]{11}$/.test(info.youtubeId)
     && original === `https://i.ytimg.com/vi/${info.youtubeId}/hqdefault.jpg`);
   const srcSet = responsive && attempt === 0
     ? `https://i.ytimg.com/vi/${info.youtubeId}/mqdefault.jpg 320w, ${original} 480w`
