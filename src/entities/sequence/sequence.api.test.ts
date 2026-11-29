@@ -88,6 +88,22 @@ describe('FACODI editorial sequences', () => {
     expect(sequence?.items[1].activity).toBeNull();
   });
 
+  it('loads reviewed lessons and metadata in one RPC without additional requests', async () => {
+    let extraRequests = 0;
+    server.use(
+      http.post(`${base}/rpc/get_public_editorial_playlist_v2`, () => HttpResponse.json([{
+        playlist_id: 'p1', playlist_slug: 'a', playlist_title: 'A', playlist_description: '', language: 'pt', item_count: 2, verified_metadata_count: 2,
+        items: [{ position: 1, video_id: 'v1', title: 'One', slug: 'one', activity: 'Read and reflect.' }, { position: 2, video_id: 'v2', title: 'Two', slug: 'two', activity: null }],
+        curricular_units: [],
+      }])),
+      http.get(`${base}/learning_objects`, () => { extraRequests++; return HttpResponse.json([]); }),
+      http.get(`${base}/learning_object_relations`, () => { extraRequests++; return HttpResponse.json([]); }),
+    );
+    const sequence = await getSequence('a');
+    expect(sequence?.items.map(lesson => [lesson.slug, lesson.activity])).toEqual([['one', 'Read and reflect.'], ['two', null]]);
+    expect(extraRequests).toBe(0);
+  });
+
   it('updates existing progress without rewriting the key columns', async () => {
     server.use(
       http.patch(`${base}/editorial_playlist_progress`, async ({ request }) => {
