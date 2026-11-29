@@ -1,0 +1,20 @@
+-- Reuse canonical editorial sequences with explicit topic-level rationale.
+do $batch$
+declare v record; target uuid; donor uuid; seq uuid; b constant text:='kf_transversal_physics_media_20261129';
+begin
+ for v in select * from (values
+ ('desporto','15381202','lesti','19411004','69e6d42a-1bf7-728d-1041-133f229d5005'::uuid,5,'A UC inclui trabalho, energia e potência. Revisão de física geral com exemplos introdutórios; gravitação é um complemento e o percurso não substitui análise biomecânica do gesto.'),
+ ('desporto','15381183','desporto','15381175','07ad8c3e-4b50-4b25-822d-3811b6b963de'::uuid,2,'A análise cinesiológica da musculação beneficia da revisão de tecido muscular e fisiologia da contração. Apenas fundamentos teóricos, sem prescrição de exercício, avaliação clínica ou recomendações para casos especiais.'),
+ ('economia','14401007','ctesp-sti','18121003','09862d22-4ff7-4b25-b849-0088dfcadb97'::uuid,5,'A UC inclui Excel e tratamento de dados empresariais. Dicas de produtividade e organização complementam a aprendizagem; não cobrem integralmente tabelas dinâmicas nem Power BI.'),
+ ('ldcom','14541194','ciencias-da-comunicacao','14561505','277644f3-b8b1-467e-a537-8fc5839045da'::uuid,3,'O registo de imagens em movimento beneficia da compreensão de planos, ângulos e movimentos de câmara. Complemento à narrativa audiovisual, não curso completo de edição.')
+ ) x(course_slug,code,donor_course,donor_code,seq_id,items,rationale) loop
+ select u.learning_object_id into strict target from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects p on p.id=u.learning_object_id where c.slug=v.course_slug and u.code=v.code and u.published and u.status='active' and c.published and c.status='active' and p.published and p.status='active';
+ select u.learning_object_id into strict donor from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects p on p.id=u.learning_object_id where c.slug=v.donor_course and u.code=v.donor_code and u.published and u.status='active' and c.published and c.status='active' and p.published and p.status='active';
+ perform pg_advisory_xact_lock(hashtext(target::text||':'||v.seq_id::text));
+ select o.id into strict seq from facodi.learning_objects o where o.id=v.seq_id and o.object_type='playlist' and o.published and o.status='active' and o.metadata->>'playlist_type'='facodi_owned_editorial_sequence' and exists(select 1 from facodi.learning_object_relations r where r.parent_object_id=donor and r.child_object_id=o.id and r.relation_type='contains' and r.metadata->>'review_status'='approved' and r.metadata->>'review_scope'='title_and_channel_only');
+ if (select count(*) from facodi.learning_object_relations r join facodi.learning_objects o on o.id=r.child_object_id where r.parent_object_id=seq and r.relation_type='contains' and o.published and o.status='active' and o.object_type='video' and r.metadata->>'review_status'='approved')<>v.items then raise exception 'Unexpected sequence size: %',seq;end if;
+ if not exists(select 1 from facodi.learning_object_relations where parent_object_id=target and child_object_id=seq and relation_type='contains') then
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(target,seq,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=target and relation_type='contains'),0)+1,'structured_catalog_import',jsonb_build_object('review_scope','title_and_channel_only','review_status','approved','correspondence','topic_level_not_official_syllabus','curation_batch',b,'match_rationale',v.rationale,'donor_unit_code',v.donor_code,'donor_course',v.donor_course,'donor_object_id',donor,'teacher_approved',false,'institutional_approval',false,'full_video_reviewed',false));
+ end if;
+ end loop;
+end $batch$;
