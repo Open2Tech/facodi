@@ -1,0 +1,5 @@
+# Competition and regional literature — 2026-11-29
+
+Migration 20261129090853 applied. Three original references: AdC KZKPSQtdX-Y in Economics 14401013 and Século Diário BpSt8is0qc0, TVE Espírito Santo E96v4fBVLMQ in UFES LET13974. Search descriptions and exact title/author oEmbed HTTP 200; all identities new, 3/3 active/public and anon visible. Economics 2→3 materials, 0→1 AV; UFES 2→4 materials, 0→2 AV. AdC introduction does not replace legislation; literature references contextualize regional identity and authors, not official syllabus endorsement. Metadata review only, no full playback or rehosting, no new model calls, permissions, schedules or learner integration. Existing mirror and reference intake reconcile independently; no remote per-object assertion. Rollback: withdraw only exact batch-tagged associations after checking downstream receipts and progress, preserve canonical objects and learner history. Do not reapply historical SQL.
+
+Live depth after batch: {"no_av":55,"editorial":589,"with_materials":878,"total":881}. PR282 integrated 95108ce8, CI 3/3.
