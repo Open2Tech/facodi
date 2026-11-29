@@ -92,7 +92,7 @@ export function filterSequences(sequences: SequenceSummary[], search: string, la
   });
 }
 
-export function parseSequenceItems(value: Json): Omit<SequenceItem, 'slug' | 'activity'>[] {
+export function parseSequenceItems(value: Json): SequenceItem[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap(entry => {
     const item = record(entry);
@@ -103,6 +103,8 @@ export function parseSequenceItems(value: Json): Omit<SequenceItem, 'slug' | 'ac
     return [{
       position: typeof item.position === 'number' ? item.position : 0,
       videoId,
+      slug: text(item.slug),
+      activity: text(item.activity),
       youtubeId,
       title,
       channel: text(item.channel),
