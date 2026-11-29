@@ -11,7 +11,6 @@ export interface CourseUnitAssetParent {
 }
 
 const PARENT_BATCH = 20;
-const OBJECT_BATCH = 60;
 // Keep the JSON-path projection as a string rather than a TS literal: the generated
 // Supabase SelectQueryError parser otherwise hits its recursive type-instantiation limit.
 const COURSE_ASSET_COLUMNS: string = 'id, slug, title, description, source_url, object_type, source_type, playlist_type:metadata->>playlist_type, youtube_video_id:metadata->>youtube_video_id, duration_seconds:metadata->duration_seconds';
@@ -19,6 +18,8 @@ const COURSE_ASSET_COLUMNS: string = 'id, slug, title, description, source_url, 
 /** Resolve the course and its units in curriculum order, rather than requiring
  * editors to duplicate every reference as a direct course-level relation.
  * Every relation and object is still filtered by the caller's Supabase RLS. */
+type CourseAssetRow = CourseAssetRelation & { child: CourseAssetObject | null };
+
 export async function getCourseLearningAssets(
   courseObjectId: string | null,
   units: readonly CourseUnitAssetParent[],
@@ -30,36 +31,25 @@ export async function getCourseLearningAssets(
   const parentIds = [...labels.keys()];
   if (!parentIds.length) return emptyCourseLearningAssets();
 
-  // Batch parent IDs so even large programmes do not hit PostgREST URL limits.
-  const relationQueries = [];
+  // Keep the relation cap and parent batches. A left embed preserves the original
+  // relation selection even if the child is hidden by RLS or publication filters.
+  const queries = [];
   for (let start = 0; start < parentIds.length; start += PARENT_BATCH) {
-    relationQueries.push(supabase.from('learning_object_relations')
-      .select('parent_object_id, child_object_id, position')
+    queries.push(supabase.from('learning_object_relations')
+      .select(`parent_object_id, child_object_id, position, child:learning_objects!learning_object_relations_child_object_id_fkey(${COURSE_ASSET_COLUMNS})`)
       .in('parent_object_id', parentIds.slice(start, start + PARENT_BATCH))
       .eq('relation_type', 'contains')
+      .in('child.object_type', ['video', 'playlist', 'external_resource', 'document'])
+      .eq('child.published', true)
+      .in('child.status', ['active', 'published'])
       .order('position', { nullsFirst: false })
       .limit(1000)
-      .abortSignal(signal));
+      .abortSignal(signal)
+      .overrideTypes<CourseAssetRow[], { merge: false }>());
   }
-  const relationReplies = await Promise.all(relationQueries);
-  for (const reply of relationReplies) if (reply.error) throw new Error(getSupabaseErrorMessage(reply.error));
-  const relations: CourseAssetRelation[] = relationReplies.flatMap(reply => reply.data ?? []);
-  const childIds = [...new Set(relations.map(relation => relation.child_object_id))];
-  if (!childIds.length) return emptyCourseLearningAssets();
-
-  const objectQueries = [];
-  for (let start = 0; start < childIds.length; start += OBJECT_BATCH) {
-    objectQueries.push(supabase.from('learning_objects')
-      // Request only the two video facts used in cards; complete metadata on large courses exceeds 1 MB.
-      .select(COURSE_ASSET_COLUMNS)
-      .in('id', childIds.slice(start, start + OBJECT_BATCH))
-      .in('object_type', ['video', 'playlist', 'external_resource', 'document'])
-      .eq('published', true)
-      .in('status', ['active', 'published'])
-      .abortSignal(signal));
-  }
-  const replies = await Promise.all(objectQueries);
+  const replies = await Promise.all(queries);
   for (const reply of replies) if (reply.error) throw new Error(getSupabaseErrorMessage(reply.error));
-  const objects: CourseAssetObject[] = replies.flatMap(reply => reply.data ?? []);
-  return composeCourseLearningAssets(parentIds, labels, relations, objects);
+  const rows = replies.flatMap(reply => reply.data ?? []);
+  const objects = rows.flatMap(row => row.child ? [row.child] : []);
+  return composeCourseLearningAssets(parentIds, labels, rows, objects);
 }
