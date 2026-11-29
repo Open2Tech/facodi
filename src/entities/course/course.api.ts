@@ -115,6 +115,18 @@ export async function listResources({ search, language, page, tag, area, objectT
 }
 
 export async function getCatalogCounts(signal?: AbortSignal) {
+  const { data, error } = await supabase.rpc('get_public_catalog_counts_v1').abortSignal(signal);
+  if (!error) {
+    const row = data?.[0];
+    if (!row) throw new Error('Missing public catalogue counts');
+    return { courses: Number(row.courses), units: Number(row.units), resources: Number(row.resources), videos: Number(row.videos) };
+  }
+  // Keep older database deployments compatible without hiding permission failures.
+  if (error.code !== 'PGRST202') throw new Error(getSupabaseErrorMessage(error));
+  return getCatalogCountsLegacy(signal);
+}
+
+async function getCatalogCountsLegacy(signal?: AbortSignal) {
   const [courses, units, resources, videos] = await Promise.all([
     supabase.from('courses').select('id', { count: 'exact', head: true })
       .eq('published', true).eq('status', 'active').abortSignal(signal),
