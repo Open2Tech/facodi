@@ -1,0 +1,35 @@
+{
+  "scope": "Website 2: observed concurrent accessibility and metadata changes after v5; captured, not reapplied",
+  "views": [
+    {
+      "id": 2477,
+      "key": "codoo.facodi_online.header",
+      "name": "FACODI Online Header",
+      "arch_db": "<data><xpath expr=\"//header\" position=\"replace\">\n<header id=\"top\" data-name=\"FACODI Header\" class=\"o_header_standard facodi-header\">\n<nav t-att-aria-label=\"'Main navigation' if lang.startswith('en') else 'Navegação principal'\" class=\"navbar navbar-expand-lg\"><div id=\"o_main_nav\" class=\"container facodi-nav-shell\">\n<a href=\"/\" class=\"navbar-brand facodi-wordmark\" t-att-aria-label=\"'FACODI — home' if lang.startswith('en') else 'FACODI — início'\"><span class=\"facodi-brand-mark\" aria-hidden=\"true\">F.</span> FACODI</a>\n<button class=\"navbar-toggler facodi-icon-button\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#top_menu_collapse\" aria-controls=\"top_menu_collapse\" aria-expanded=\"false\" t-att-aria-label=\"'Toggle navigation' if lang.startswith('en') else 'Alternar navegação'\"><i class=\"fa fa-bars\" aria-hidden=\"true\"/></button>\n<div id=\"top_menu_collapse\" class=\"collapse navbar-collapse\"><ul class=\"navbar-nav top_menu ms-auto align-items-lg-center gap-lg-1\">\n<t t-foreach=\"website.menu_id.child_id\" t-as=\"submenu\">\n<li t-if=\"submenu.is_visible and submenu.child_id\" class=\"nav-item dropdown facodi-menu-item\"><a href=\"#\" class=\"nav-link dropdown-toggle\" role=\"button\" data-bs-toggle=\"dropdown\" aria-expanded=\"false\"><span t-field=\"submenu.name\"/></a><ul class=\"dropdown-menu facodi-dropdown-menu\"><t t-foreach=\"submenu.child_id\" t-as=\"child\"><li t-if=\"child.is_visible\"><a t-att-href=\"child._clean_url()\" class=\"dropdown-item\" t-att-aria-current=\"'page' if request.httprequest.path == child._clean_url() else None\"><span t-field=\"child.name\"/></a></li></t></ul></li>\n<li t-elif=\"submenu.is_visible\" class=\"nav-item facodi-menu-item\"><a t-att-href=\"submenu._clean_url()\" class=\"nav-link\" t-att-aria-current=\"'page' if request.httprequest.path == submenu._clean_url() else None\"><span t-field=\"submenu.name\"/></a></li>\n</t>\n<li class=\"nav-item ms-lg-2\"><a href=\"https://facodi.com\" class=\"btn facodi-button facodi-button-secondary\"><t t-if=\"lang.startswith('en')\">Digital campus</t><t t-else=\"\">Campus digital</t> <i class=\"fa fa-external-link\" aria-hidden=\"true\"/></a></li>\n<li class=\"nav-item\"><t t-call=\"portal.language_selector\" _div_classes.f=\"dropdown\" _btn_class.f=\"btn btn-sm facodi-button facodi-button-secondary\" _dropdown_menu_class.f=\"dropdown-menu-end\"/></li><li class=\"nav-item ms-lg-1\"><t t-call=\"portal.placeholder_user_sign_in\" _link_class.f=\"btn facodi-button facodi-button-primary\"/><t t-call=\"portal.user_dropdown\" _item_class.f=\"nav-item dropdown\" _link_class.f=\"btn facodi-button facodi-button-primary\" _dropdown_menu_class.f=\"dropdown-menu-end\"/></li>\n</ul></div></div></nav></header></xpath></data>",
+      "active": true,
+      "inherit_id": [
+        1274,
+        "Main layout"
+      ],
+      "website_id": [
+        2,
+        "FACODI"
+      ]
+    },
+    {
+      "id": 4022,
+      "key": "facodi.frontend_elearning_v2",
+      "name": "FACODI · eLearning frontend v2",
+      "arch_db": "<data><xpath expr=\"//t[@t-call='website.layout']\" position=\"before\"><t t-set=\"additional_title\" t-value=\"'Courses and learning paths' if lang.startswith('en') else 'Cursos e percursos de aprendizagem'\"/><t t-set=\"website_meta_description\" t-value=\"'Explore the FACODI eLearning catalogue, discover courses and learning paths, and learn at your own pace.' if lang.startswith('en') else 'Explora o catálogo eLearning da FACODI, descobre cursos e percursos de aprendizagem e aprende ao teu ritmo.'\"/></xpath><xpath expr=\"//t[@t-call='website_slides.courses_search_bar']\" position=\"before\"><section class=\"facodi-elearning-intro py-4 py-lg-5\"><p class=\"facodi-kicker\">FACODI · eLearning</p><h1><t t-if=\"lang.startswith('en')\">Learn at your own pace.</t><t t-else=\"\">Aprende ao teu ritmo.</t></h1><p class=\"facodi-lead\"><t t-if=\"lang.startswith('en')\">Explore courses and collections published here. Visit the digital campus for full curricula and resources by curricular unit.</t><t t-else=\"\">Explora as formações e coleções publicadas neste ambiente. Para consultar os planos curriculares completos e os recursos por unidade curricular, visita o campus digital.</t></p><a class=\"btn facodi-button facodi-button-secondary\" href=\"https://facodi.com/courses\"><t t-if=\"lang.startswith('en')\">FACODI curriculum catalogue </t><t t-else=\"\">Catálogo curricular FACODI </t><i class=\"fa fa-external-link\" aria-hidden=\"true\"/></a></section></xpath></data>",
+      "active": true,
+      "inherit_id": [
+        2367,
+        "Odoo Courses Homepage"
+      ],
+      "website_id": [
+        2,
+        "FACODI"
+      ]
+    }
+  ]
+}
