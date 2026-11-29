@@ -1,0 +1,20 @@
+-- Reuse reviewed canonical sequences; topic-level coverage only.
+do $batch$
+declare v record; target uuid; donor uuid; seq uuid; n integer;
+begin
+ for v in select * from (values
+('biologia','14241053','ciencias-biomedicas','14241053','facodi-mncn-sequencia-neuronios-sinapses',9,'Mesmo código curricular UAlg; fundamentos de excitabilidade neuronal, sinapses e plasticidade complementam o sistema nervoso, sem abranger sentidos especiais ou formação clínica.'),
+('ufes-letras-ingles','LET13946','ufes-letras-ingles','LET13945','facodi-ingles-ensino-pronuncia-multilingue',2,'Pronúncia e prioridades de ensino em contextos multilingues como apoio parcial à comunicação oral; não implica equivalência das UCs I e II.'),
+('ufes-letras-ingles','LET09456','ufes-letras-ingles','LET13937','facodi-linguistica-introducao-mudanca',2,'Introdução à linguística e à mudança histórica das línguas, útil como enquadramento complementar; não cobre a história das escolas e teorias linguísticas.'),
+('ufes-letras-ingles','LET05151','ufes-letras-ingles','LET13917','facodi-ufes-linguistica-fundamentos',7,'Percurso introdutório que inclui semântica e contextualização da disciplina; complemento parcial, sem pretender cobrir integralmente a semântica.')) x(target_course,target_code,donor_course,donor_code,slug,expected,rationale) loop
+ select u.learning_object_id into strict target from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects o on o.id=u.learning_object_id where c.slug=v.target_course and u.code=v.target_code and c.published and u.published and o.published and c.status='active' and u.status='active' and o.status='active';
+ select u.learning_object_id into strict donor from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects o on o.id=u.learning_object_id where c.slug=v.donor_course and u.code=v.donor_code and c.published and u.published and o.published and c.status='active' and u.status='active' and o.status='active';
+ perform pg_advisory_xact_lock(hashtext(target::text));
+ select p.id into strict seq from facodi.learning_objects p where p.slug=v.slug and p.object_type='playlist' and p.published and p.status='active' and p.metadata->>'playlist_type'='facodi_owned_editorial_sequence' and nullif(p.metadata->>'canonical_playlist_slug','') is null and exists(select 1 from facodi.learning_object_relations r where r.parent_object_id=donor and r.child_object_id=p.id and r.relation_type='contains' and r.metadata->>'review_status'='approved');
+ select count(*) into n from facodi.learning_object_relations r where r.parent_object_id=seq and r.relation_type='contains';
+ if n<>v.expected or exists(select 1 from facodi.learning_object_relations r join facodi.learning_objects o on o.id=r.child_object_id where r.parent_object_id=seq and r.relation_type='contains' and (not o.published or o.status<>'active' or r.metadata->>'review_status' is distinct from 'approved' or exists(select 1 from facodi.kf_youtube_source_health h where h.learning_object_id=o.id and h.consecutive_unavailable_days>=2))) then raise exception 'Sequence eligibility changed: %',v.slug;end if;
+ if exists(select 1 from facodi.learning_object_relations where parent_object_id=target and child_object_id=seq and relation_type='contains') then continue;end if;
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata)
+ values(target,seq,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=target and relation_type='contains'),0)+1,'existing_public_playlist_mapping',jsonb_build_object('review_status','approved','review_scope','title_and_channel_only','editorial_match_rationale',v.rationale,'curation_batch','kf_reuse_four_units_20261129_1300','teacher_approved',false,'full_video_reviewed',false,'reuses_canonical_sequence',true,'coverage_claim','partial_only','academic_equivalence_claimed',false,'source_course_slug',v.donor_course,'source_unit_code',v.donor_code));
+ end loop;
+end $batch$;
