@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import type { Completion } from './milestones';
@@ -7,6 +8,10 @@ const PROGRESS_FIELDS = 'video_id, completed_at, last_position_seconds, updated_
 // Keep metadata JSON path selection dynamic to avoid recursive Supabase TS query type expansion.
 const SEQUENCE_ACTIVITY_FIELDS = 'child_object_id, metadata';
 const MAX_POSITION = 10_000_000;
+const sequenceOverviewSchema = z.array(z.object({
+  slug: z.string(), title: z.string(), total: z.number(), started: z.number(),
+  completed: z.number(), updatedAt: z.string(),
+}));
 
 type ProgressRow = { video_id: string; completed_at: string | null; last_position_seconds: number; updated_at: string };
 const toProgress = (row: ProgressRow): VideoProgress => ({
@@ -134,6 +139,17 @@ export async function resetProgress(userId: string, playlistId: string) {
 
 /** Sequences the learner has started, most recent activity first, with server-computed totals. */
 export async function listMySequences(userId: string, limit: number, signal?: AbortSignal): Promise<{ items: SequenceProgressSummary[]; total: number }> {
+  const { data, error } = await supabase.rpc('list_my_editorial_sequences_v1', { p_user_id: userId, p_limit: limit }).abortSignal(signal);
+  if (!error) {
+    const row = data?.[0];
+    return { total: Number(row?.total ?? 0), items: sequenceOverviewSchema.parse(row?.items ?? []) };
+  }
+  // A rolling deployment may still serve the previous database revision.
+  if (error.code !== 'PGRST202') throw new Error(getSupabaseErrorMessage(error));
+  return listMySequencesLegacy(userId, limit, signal);
+}
+
+async function listMySequencesLegacy(userId: string, limit: number, signal?: AbortSignal): Promise<{ items: SequenceProgressSummary[]; total: number }> {
   const { data, error } = await supabase.from('editorial_playlist_progress').select('playlist_id, updated_at')
     .eq('user_id', userId).order('updated_at', { ascending: false }).limit(1000).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
