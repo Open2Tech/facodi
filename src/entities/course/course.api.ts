@@ -169,22 +169,25 @@ export async function getCourse(slug: string, signal?: AbortSignal) {
 
 /** A public unit inside its public course, plus the course's unit outline for navigation. */
 export async function getUnit(courseSlug: string, unitSlug: string, signal?: AbortSignal) {
-  const { data: course, error } = await supabase.from('courses').select('id, slug, code, title, institution, school, degree_type, metadata')
-    .eq('slug', courseSlug).eq('published', true).eq('status', 'active').abortSignal(signal).maybeSingle();
+  // Embed the narrow navigation outline and the selected full unit separately.
+  // Both embeds use the same parent and caller RLS; no other full unit is transferred.
+  const { data, error } = await supabase.from('courses')
+    .select('id, slug, code, title, institution, school, degree_type, metadata, outline:curricular_units(id, slug, title, code, ects, metadata, year, semester, position), selected:curricular_units(*, learning_objects(id, slug, title, published, status))')
+    .eq('slug', courseSlug).eq('published', true).eq('status', 'active')
+    .eq('outline.status', 'active')
+    .eq('selected.status', 'active').eq('selected.slug', unitSlug)
+    .order('year', { referencedTable: 'outline', nullsFirst: false })
+    .order('semester', { referencedTable: 'outline', nullsFirst: false })
+    .order('position', { referencedTable: 'outline', nullsFirst: false })
+    .order('title', { referencedTable: 'outline' })
+    .order('id', { referencedTable: 'outline' })
+    .abortSignal(signal).maybeSingle();
   if (error) throw new Error(getSupabaseErrorMessage(error));
-  if (!course) return null;
-  const { data: outline, error: outlineError } = await supabase.from('curricular_units')
-    .select('id, slug, title, code, ects, metadata, year, semester, position')
-    .eq('course_id', course.id).eq('status', 'active')
-    .order('year', { nullsFirst: false }).order('semester', { nullsFirst: false }).order('position', { nullsFirst: false }).order('title').order('id')
-    .abortSignal(signal);
-  if (outlineError) throw new Error(getSupabaseErrorMessage(outlineError));
+  if (!data) return null;
+  const { outline, selected, ...course } = data;
+  // Keep the original outline-based selection, including deterministic duplicate handling.
   const match = outline.find(item => item.slug === unitSlug);
-  if (!match) return null;
-  const { data: unit, error: unitError } = await supabase.from('curricular_units')
-    .select('*, learning_objects(id, slug, title, published, status)')
-    .eq('id', match.id).eq('status', 'active').abortSignal(signal).maybeSingle();
-  if (unitError) throw new Error(getSupabaseErrorMessage(unitError));
+  const unit = match ? selected.find(item => item.id === match.id) : undefined;
   if (!unit) return null;
   return { course, unit, outline };
 }
