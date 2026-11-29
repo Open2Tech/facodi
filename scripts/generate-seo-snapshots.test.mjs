@@ -105,7 +105,7 @@ describe('SEO snapshot build', () => {
     const url = await serveSequences([{
       playlist_slug: 'história', playlist_title: 'História', playlist_description: 'Sequência pública',
       language: 'pt', item_count: 1, cover_youtube_id: null,
-    }], '0-0/1', [], { sequenceTimeouts: 1 });
+    }], '0-0/1', [], { sequenceTimeouts: 2 });
     await run(url);
     const html = await readFile(path.join(directory, 'dist', 'sequences', 'história.html'), 'utf8');
     const sitemap = await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8');
@@ -118,6 +118,15 @@ describe('SEO snapshot build', () => {
     expect(llms).toMatch(/^# FACODI\n/);
     expect(llms).toContain('- [História](https://facodi.com/sequences/hist%C3%B3ria): Sequência pública');
   });
+
+  it('fails the build after bounded retries of persistent sequence timeouts', async () => {
+    await prepare();
+    const url = await serveSequences([{
+      playlist_slug: 'timeout', playlist_title: 'Timeout', language: 'pt', item_count: 1,
+    }], '0-0/1', [], { sequenceTimeouts: 3 });
+    await expect(run(url)).rejects.toMatchObject({ stderr: expect.stringContaining('57014') });
+    await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  }, 10_000);
 
   it('links units, videos and sequences to each other in plain HTML, in curated order', async () => {
     await prepare();
