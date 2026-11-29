@@ -1,4 +1,4 @@
-import { renderEmailLayout, emailButton } from "../_shared/email-layout.ts";
+import { renderEmailLayout, emailButton, EMAIL_COLORS, escapeEmailHtml } from "../_shared/email-layout.ts";
 export type MailKind = 'playlist_received' | 'playlist_approved' | 'playlist_rejected'
   | 'suggestion_received' | 'suggestion_approved' | 'suggestion_rejected' | 'kf_curation_access_required';
 export type MailEvent = {
@@ -78,8 +78,7 @@ const copy = {
     open: 'Explorer la ressource', footer: 'Tu reçois ce message parce que tu as envoyé une suggestion sur FACODI.',
   },
 };
-const escape = (text: unknown) => String(text ?? '').replaceAll('&', '&amp;')
-  .replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+const escape = escapeEmailHtml;
 
 export function buildMail(event: MailEvent, locale: unknown = 'pt', publicSlug?: string) {
   if (event.template_name === 'kf_curation_access_required') {
@@ -92,13 +91,13 @@ export function buildMail(event: MailEvent, locale: unknown = 'pt', publicSlug?:
       text: `${title}\n\n${detail}\n\n${action}\n\n${url}`,
       html: renderEmailLayout({
         language: 'pt', title, preheader: detail, category: 'Knowledge Factory', tone: 'orange',
-        contentHtml: `<p>${escape(detail)}</p><p>${escape(action)}</p>${emailButton('Abrir a área editorial', url)}`,
+        contentHtml: `<p style="font-size:16px;line-height:1.75;margin:0 0 20px">${escape(detail)}</p><p style="font-size:15px;line-height:1.7;padding:16px;border-left:4px solid ${EMAIL_COLORS.orange};background:${EMAIL_COLORS.paper}">${escape(action)}</p>${emailButton('Abrir a área editorial', url)}`,
         footerHtml: 'Notificação operacional da Knowledge Factory da FACODI.',
       }),
     };
   }
   const language = typeof locale === 'string' ? locale.toLowerCase().split(/[-_]/)[0] : 'pt';
-  const lang = language in copy ? language as keyof typeof copy : 'pt';
+  const lang = Object.prototype.hasOwnProperty.call(copy, language) ? language as keyof typeof copy : 'pt';
   const c = copy[lang];
   const received = event.template_name.endsWith('_received');
   const approved = event.template_name.endsWith('_approved');
@@ -111,15 +110,15 @@ export function buildMail(event: MailEvent, locale: unknown = 'pt', publicSlug?:
   const statusUrl = playlist ? 'https://facodi.com/playlists/submit' : 'https://facodi.com/suggest';
   const label = playlist ? c.playlist : c.resource;
   const html = renderEmailLayout({
-    language: lang, title: heading, preheader: received ? c.pending : approved ? c.accepted : c.declined,
+    language: lang, title: heading, preheader: detail,
     category: { pt: 'Contribuir para o campus', en: 'Campus contributions', es: 'Contribuir al campus', fr: 'Contribuer au campus' }[lang],
     tone: received ? 'cyan' : approved ? 'mint' : 'orange',
     contentHtml: `<p style="font-size:16px;line-height:1.75;margin:0 0 20px">${escape(detail)}</p>
-<p style="font-size:16px;line-height:1.65;padding:16px;border-left:4px solid #37bdd2;background:#fdfcf7"><strong>${escape(playlist ? c.playlist : c.resource)}:</strong> ${escape(title)}</p>
+<p style="font-size:16px;line-height:1.65;padding:16px;border-left:4px solid ${received ? EMAIL_COLORS.cyan : approved ? EMAIL_COLORS.mint : EMAIL_COLORS.orange};background:${EMAIL_COLORS.paper}"><strong>${escape(playlist ? c.playlist : c.resource)}:</strong> ${escape(title)}</p>
 ${note && !received ? `<p style="font-size:16px;line-height:1.75"><strong>${escape(c.note)}:</strong><br>${escape(note)}</p>` : ''}
 <p style="font-size:16px;line-height:1.75">${escape(c.thanks)}</p>
 ${emailButton(resourceUrl ? c.open : c.status, resourceUrl ?? statusUrl)}
-${resourceUrl ? `<p><a href="${statusUrl}" style="color:#142948;text-decoration:underline">${escape(c.status)}</a></p>` : ''}`,
+${resourceUrl ? `<p><a href="${statusUrl}" style="color:${EMAIL_COLORS.ink};text-decoration:underline">${escape(c.status)}</a></p>` : ''}`,
     footerHtml: escape(c.footer),
   });
   return {
