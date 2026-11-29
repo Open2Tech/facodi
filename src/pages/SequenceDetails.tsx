@@ -26,6 +26,7 @@ import { useNotebook } from '@/features/notes/useNotebook';
 import { noteCountsByResource, type StudyNoteContextResource } from '@/entities/notes/studyNoteContext';
 import { CreatorLearningPanel } from '@/components/resource/CreatorLearningPanel';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
+import { ConceptDiagram } from '@/components/sequence/ConceptDiagram';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { plainText } from '@/shared/lib/text';
@@ -146,6 +147,8 @@ export default function SequenceDetails() {
   const guideStrings = (value: unknown): string[] => Array.isArray(value)
     ? value.filter((item): item is string => typeof item === 'string').map(item => item.trim()).filter(Boolean)
     : [];
+  const diagram = resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata)
+    ? resourceMetadata.concept_diagram_v1 : null;
   const goals = guideStrings(guide?.goals);
   const topics = guideStrings(guide?.topics);
   return <article>
@@ -224,6 +227,7 @@ export default function SequenceDetails() {
         </ol>
       </div>}
     </section>}
+    <ConceptDiagram value={diagram} />
     {!activeUnit && <LearningContext focus="sequence" />}
 
     <div className="pt-8"><CreatorLearningPanel kind="playlist" slug={sequence.slug} youtubeId={null} inlineSequence /></div>
