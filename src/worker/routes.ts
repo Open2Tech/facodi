@@ -21,6 +21,15 @@ const LEGACY_PUBLIC_REDIRECTS: Readonly<Record<string, string>> = {
   '/explore': '/resources',
   '/infrastructure': '/about',
   '/academic-model': '/how-it-works',
+  // Recovered public editorial archive; exact historical paths only.
+  '/blog': 'https://edu-facodi.odoo.com/en/noticias',
+  '/pt/blog': 'https://edu-facodi.odoo.com/pt_PT/noticias',
+  '/blog/our-blog-1': 'https://edu-facodi.odoo.com/en/noticias',
+  '/blog/viagem-1': 'https://edu-facodi.odoo.com/en/noticias',
+  '/blog/our-blog-1/do-youtube-ao-facodi-3': 'https://edu-facodi.odoo.com/pt_PT/noticias/do-youtube-ao-facodi',
+  '/blog/our-blog-1/from-studying-on-youtube-to-an-open-education-platform-facodi-presented-in-gdansk-4': 'https://edu-facodi.odoo.com/en/noticias/facodi-apresentada-em-gdansk',
+  '/blog/viagem-1/from-studying-on-youtube-to-an-open-learning-platform-facodi-presented-in-gdansk-1': 'https://edu-facodi.odoo.com/en/noticias/facodi-apresentada-em-gdansk',
+  '/pt/blog/viagem-1/monynha-softwares-e-facodi-o-que-as-liga-e-o-que-continua-separado-2': 'https://edu-facodi.odoo.com/pt_PT/noticias/monynha-softwares-e-facodi',
 };
 
 export function legacyPublicRedirect(pathname: string): string | null {
