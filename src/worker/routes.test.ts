@@ -61,6 +61,26 @@ describe('worker', () => {
     expect(head.headers.get('Location')).toBe('https://facodi.com/about');
   });
 
+  it('redirects historical editorial bookmarks to the recovered archive without leaking query data', async () => {
+    const destinations = {
+      "/blog": "https://edu-facodi.odoo.com/en/noticias",
+      "/pt/blog": "https://edu-facodi.odoo.com/pt_PT/noticias",
+      "/blog/our-blog-1": "https://edu-facodi.odoo.com/en/noticias",
+      "/blog/viagem-1": "https://edu-facodi.odoo.com/en/noticias",
+      "/blog/our-blog-1/do-youtube-ao-facodi-3": "https://edu-facodi.odoo.com/pt_PT/noticias/do-youtube-ao-facodi",
+      "/blog/our-blog-1/from-studying-on-youtube-to-an-open-education-platform-facodi-presented-in-gdansk-4": "https://edu-facodi.odoo.com/en/noticias/facodi-apresentada-em-gdansk",
+      "/blog/viagem-1/from-studying-on-youtube-to-an-open-learning-platform-facodi-presented-in-gdansk-1": "https://edu-facodi.odoo.com/en/noticias/facodi-apresentada-em-gdansk",
+      "/pt/blog/viagem-1/monynha-softwares-e-facodi-o-que-as-liga-e-o-que-continua-separado-2": "https://edu-facodi.odoo.com/pt_PT/noticias/monynha-softwares-e-facodi"
+    };
+    for (const [path, destination] of Object.entries(destinations)) {
+      const response = await get(path + '?legacy=example');
+      expect(response.status, path).toBe(301);
+      expect(response.headers.get('Location'), path).toBe(destination);
+      expect(response.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+    }
+    expect((await get('/blog/unknown-article')).status).toBe(404);
+  });
+
   it('serves the home snapshot for "/"', async () => {
     const response = await get('/');
     expect(response.status).toBe(200);
