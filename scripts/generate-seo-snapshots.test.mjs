@@ -44,6 +44,31 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
       response.end(JSON.stringify(catalogue.playlists?.[slug] ? [{ playlist_slug: slug, items: catalogue.playlists[slug] }] : []));
       return;
     }
+    if (pathname === '/rest/v1/learning_objects') {
+      const count = request.headers.prefer === 'count=exact';
+      if (url.searchParams.get('select') === 'id') {
+        if (!count) {
+          response.writeHead(400).end(JSON.stringify({ error: 'Final exact count required' }));
+          return;
+        }
+        response.setHeader('content-range', resources.length ? `0-0/${resources.length}` : '*/0');
+        response.end(JSON.stringify(resources.slice(0, 1).map(({ id }) => ({ id }))));
+        return;
+      }
+      const cursor = url.searchParams.get('id');
+      if (url.searchParams.get('order') !== 'id.asc' || url.searchParams.has('offset') ||
+          (cursor ? !cursor.startsWith('gt.') || count : !count)) {
+        response.writeHead(400).end(JSON.stringify({ error: 'Invalid cursor pagination request' }));
+        return;
+      }
+      const ordered = [...resources].sort((a, b) => a.id.localeCompare(b.id));
+      const remaining = ordered.filter(row => !cursor || row.id > cursor.slice(3));
+      // Deliberately enforce an API cap of one row, below the requested limit.
+      const page = remaining.slice(0, 1);
+      if (count) response.setHeader('content-range', page.length ? `0-0/${resources.length}` : '*/0');
+      response.end(JSON.stringify(page));
+      return;
+    }
     if (request.headers.prefer !== 'count=exact') {
       response.writeHead(400).end(JSON.stringify({ error: 'Exact count required' }));
       return;
@@ -53,15 +78,8 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
       response.end(JSON.stringify(rows));
       return;
     }
-    if (pathname === '/rest/v1/learning_objects' && resources.length) {
-      const offset = Number(url.searchParams.get('offset'));
-      const page = resources.slice(offset, offset + 1);
-      response.setHeader('content-range', `${offset}-${offset + page.length - 1}/${resources.length}`);
-      response.end(JSON.stringify(page));
-      return;
-    }
     const table = pathname.replace('/rest/v1/', '');
-    if (table in tables || table === 'learning_objects') {
+    if (table in tables) {
       const list = tables[table] ?? [];
       response.setHeader('content-range', list.length ? `0-${list.length - 1}/${list.length}` : '*/0');
       response.end(JSON.stringify(list));
@@ -114,20 +132,20 @@ describe('SEO snapshot build', () => {
       playlist_slug: 'calculo-derivadas', playlist_title: 'Cálculo — derivadas', playlist_description: 'Vídeos externos ordenados por tema.',
       language: 'pt', item_count: 2, unit_codes: ['101'], cover_youtube_id: null,
     }], '0-0/1', [
-      { id: 'v1', slug: 'limites', title: 'Limites', object_type: 'video', description: 'Vídeo externo do canal X.', metadata: { youtube_video_id: 'aaaaaaaaaaa' } },
-      { id: 'v2', slug: 'derivadas', title: 'Derivadas', object_type: 'video', description: 'Vídeo externo do canal X.', metadata: { youtube_video_id: 'bbbbbbbbbbb' } },
-      { id: 'draft-link', slug: 'pendente', title: 'Pendente', object_type: 'video', metadata: {} },
+      { id: '00000000-0000-4000-8000-000000000001', slug: 'limites', title: 'Limites', object_type: 'video', description: 'Vídeo externo do canal X.', metadata: { youtube_video_id: 'aaaaaaaaaaa' } },
+      { id: '00000000-0000-4000-8000-000000000002', slug: 'derivadas', title: 'Derivadas', object_type: 'video', description: 'Vídeo externo do canal X.', metadata: { youtube_video_id: 'bbbbbbbbbbb' } },
+      { id: '00000000-0000-4000-8000-000000000003', slug: 'pendente', title: 'Pendente', object_type: 'video', metadata: {} },
     ], {
       courses: [{ slug: 'lesti', title: 'LESTI', learning_object_id: 'course-lo' }],
       units: [{ slug: '101', code: '101', title: 'Análise I', learning_object_id: 'unit-lo', courses: { slug: 'lesti', title: 'LESTI' } }],
       relations: [
-        { parent_object_id: 'unit-lo', child_object_id: 'v2', position: 2, review_status: 'approved' },
-        { parent_object_id: 'unit-lo', child_object_id: 'v1', position: 1, review_status: 'approved' },
-        { parent_object_id: 'unit-lo', child_object_id: 'draft-link', position: 3, review_status: 'pending' },
+        { parent_object_id: 'unit-lo', child_object_id: '00000000-0000-4000-8000-000000000002', position: 2, review_status: 'approved' },
+        { parent_object_id: 'unit-lo', child_object_id: '00000000-0000-4000-8000-000000000001', position: 1, review_status: 'approved' },
+        { parent_object_id: 'unit-lo', child_object_id: '00000000-0000-4000-8000-000000000003', position: 3, review_status: 'pending' },
       ],
       playlists: { 'calculo-derivadas': [
-        { position: 2, video_id: 'v2', title: 'Derivadas', youtube_id: 'bbbbbbbbbbb' },
-        { position: 1, video_id: 'v1', title: 'Limites', youtube_id: 'aaaaaaaaaaa' },
+        { position: 2, video_id: '00000000-0000-4000-8000-000000000002', title: 'Derivadas', youtube_id: 'bbbbbbbbbbb' },
+        { position: 1, video_id: '00000000-0000-4000-8000-000000000001', title: 'Limites', youtube_id: 'aaaaaaaaaaa' },
       ] },
     });
     await run(url);
@@ -152,8 +170,8 @@ describe('SEO snapshot build', () => {
   it('continues pagination when the API returns fewer rows than requested', async () => {
     await prepare();
     const url = await serveSequences([], '*/0', [
-      { id: 'one', slug: 'primeiro', title: 'Primeiro', object_type: 'article' },
-      { id: 'two', slug: 'segundo', title: 'Segundo', object_type: 'article' },
+      { id: '00000000-0000-4000-8000-000000000004', slug: 'primeiro', title: 'Primeiro', object_type: 'article' },
+      { id: '00000000-0000-4000-8000-000000000005', slug: 'segundo', title: 'Segundo', object_type: 'article' },
     ]);
     await run(url);
     const sitemap = await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8');
