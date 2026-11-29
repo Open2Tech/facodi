@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogReturnPath, safeExternalUrl, safeReturnPath } from '@/shared/lib/navigation';
+import { catalogReturnPath, projectSourceUrl, safeExternalUrl, safeReturnPath } from '@/shared/lib/navigation';
 
 describe('safe navigation', () => {
   it.each(['//evil.test', '/\\evil.test', 'https://evil.test', '/auth/callback', '/%2f%2fevil.test', '/admin\n', '/videos', '/login?next=/admin', '/sequences/a/b', '/resources/%2f%2fevil.test', '/resources/', '/modules/a/b', '/modules/%2f%2fevil.test'])('rejects unsafe or obsolete return destination %s', value => {
@@ -34,5 +34,21 @@ describe('safe navigation', () => {
       { catalogReturn: '/resources/other' }, { catalogReturn: '/courses?search=algebra' }]) {
       expect(catalogReturnPath(state, fallback)).toBe(fallback);
     }
+  });
+});
+
+describe('projectSourceUrl', () => {
+  it('localises only the public FACODI editorial archive', () => {
+    const pt = 'https://edu-facodi.odoo.com/pt_PT/noticias/facodi-apresentada-em-gdansk';
+    const en = 'https://edu-facodi.odoo.com/en/noticias/facodi-apresentada-em-gdansk';
+    expect(projectSourceUrl(pt, 'en-GB')).toBe(en);
+    expect(projectSourceUrl(en, 'pt-PT')).toBe(pt);
+    expect(projectSourceUrl(pt, 'es')).toBe(pt);
+    expect(projectSourceUrl(pt, 'fr')).toBe(pt);
+    expect(projectSourceUrl('https://edu-facodi.odoo.com/noticias', 'en')).toBe('https://edu-facodi.odoo.com/en/noticias');
+    expect(projectSourceUrl('https://github.com/Open2Tech/facodi', 'en')).toBe('https://github.com/Open2Tech/facodi');
+    expect(projectSourceUrl('https://edu-facodi.odoo.com/my/home', 'en')).toBe('https://edu-facodi.odoo.com/my/home');
+    expect(projectSourceUrl('https://edu-facodi.odoo.com.example.test/pt_PT/noticias', 'en')).toBe('https://edu-facodi.odoo.com.example.test/pt_PT/noticias');
+    expect(projectSourceUrl('javascript:alert(1)', 'en')).toBeUndefined();
   });
 });

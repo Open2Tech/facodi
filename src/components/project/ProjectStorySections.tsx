@@ -3,7 +3,7 @@ import { ArrowUpRight, Compass, Globe2, HeartHandshake, Linkedin, Sparkles, type
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useProjectDirectory, projectText, type ProjectProfilePublic } from '@/entities/project/project.api';
-import { safeExternalUrl } from '@/shared/lib/navigation';
+import { projectSourceUrl } from '@/shared/lib/navigation';
 
 const relationship: Record<string, { icon: LucideIcon; tone: string }> = {
   academic_reference: { icon: Compass, tone: 'bg-brand-cyan' },
@@ -21,7 +21,8 @@ const groups = [
 ] as const;
 
 function ExternalSource({ url, label }: { url: string | null; label: string }) {
-  const href = safeExternalUrl(url);
+  const { i18n } = useTranslation();
+  const href = projectSourceUrl(url, i18n.language);
   if (!href) return null;
   return <a href={href} target="_blank" rel="noopener noreferrer"
     className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 transition-colors hover:text-foreground">
