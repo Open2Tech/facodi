@@ -19,24 +19,35 @@ describe('FACODI Data API contract', () => {
     }));
     expect(await listPublicCourses()).toEqual([{ id: 'c1', slug: 'lesti', unit_count: 43 }, { id: 'c2', slug: 'new', unit_count: 0 }]);
   });
-  it('requires an active public parent but does not misrepresent the unit published flag', async () => {
-    server.use(
-      http.get(`${endpoint}/courses`, ({ request }) => {
-        expect(new URL(request.url).searchParams.get('published')).toBe('eq.true');
-        return HttpResponse.json({ id: 'course-id', title: 'Math', learning_object_id: null });
-      }),
-      http.get(`${endpoint}/curricular_units`, ({ request }) => {
-        const url = new URL(request.url);
-        expect(request.headers.get('Accept-Profile')).toBe('facodi');
-        expect(url.searchParams.get('course_id')).toBe('eq.course-id');
-        expect(url.searchParams.get('status')).toBe('eq.active');
-        expect(url.searchParams.has('published')).toBe(false);
-        expect(url.searchParams.get('select')).not.toContain('learning_object_relations');
-        return HttpResponse.json([{ id: 'unit', published: false, status: 'active' }]);
-      }),
-    );
+  it('loads an active public course, ordered active units and optional published mirror in one request', async () => {
+    let requests = 0;
+    server.use(http.get(`${endpoint}/courses`, ({ request }) => {
+      requests++;
+      const params = new URL(request.url).searchParams;
+      expect(request.headers.get('Accept-Profile')).toBe('facodi');
+      expect(params.get('published')).toBe('eq.true');
+      expect(params.get('status')).toBe('eq.active');
+      expect(params.get('units.status')).toBe('eq.active');
+      expect(params.has('units.published')).toBe(false);
+      expect(params.get('resource.published')).toBe('eq.true');
+      expect(params.get('resource.status')).toBe('in.(active,published)');
+      expect(params.get('units.order')).toBe('position.asc.nullslast,title.asc,id.asc');
+      expect(params.get('select')).toContain('resource:learning_objects!courses_learning_object_id_fkey(*)');
+      expect(params.get('select')).not.toContain('!inner');
+      if (params.get('slug') === 'eq.missing') return HttpResponse.json(null);
+      return HttpResponse.json({
+        id: 'course-id', title: 'Math', learning_object_id: 'mirror',
+        units: [{ id: 'unit', published: false, status: 'active' }],
+        resource: params.get('slug') === 'eq.hidden' ? null : { id: 'mirror', title: 'Mirror', published: true },
+      });
+    }));
     const result = await getCourse('math');
-    expect(result.units[0].published).toBe(false);
+    expect(result?.units[0].published).toBe(false);
+    expect(result?.course).toEqual({ id: 'course-id', title: 'Math', learning_object_id: 'mirror' });
+    expect(result?.resource).toMatchObject({ id: 'mirror' });
+    expect((await getCourse('hidden'))?.resource).toBeNull();
+    expect(await getCourse('missing')).toBeNull();
+    expect(requests).toBe(3);
   });
   it('filters resources to published objects in active or published states', async () => {
     server.use(http.get(`${endpoint}/learning_objects`, ({ request }) => {
