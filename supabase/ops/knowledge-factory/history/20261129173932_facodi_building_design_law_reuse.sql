@@ -1,0 +1,21 @@
+-- Share existing sequences with explicitly bounded curricular correspondence.
+do $batch$
+declare v record; target uuid; donor uuid; seq uuid; b constant text:='kf_building_design_law_reuse_20261129';
+begin
+ for v in select * from (values
+ ('engenharia-civil','14491097','engenharia-civil','14491094','81e5ebbe-7c95-40ad-8aaa-2e28c2e3d0e9'::uuid,2,'Revisão prévia dos fundamentos da flexão de vigas, útil antes do estudo de lajes e fundações. Enquadramento brasileiro; não substitui Eurocódigo 2, dimensionamento de lajes nem verificação profissional.'),
+ ('engenharia-civil','14491084','patrimonio-cultural-arqueologia','16851123','6524e376-9da5-4e66-89d0-c030436a244c'::uuid,4,'Casos de paredes e materiais tradicionais em terra e argamassas, úteis para contextualizar soluções construtivas e conservação. Não cobre soluções modernas nem requisitos regulamentares.'),
+ ('ctesp-desenho-modelacao-digital','18431005','patrimonio-cultural-arqueologia','16851123','6524e376-9da5-4e66-89d0-c030436a244c'::uuid,4,'Exemplos de técnicas construtivas de paredes em terra e conservação, complementares ao estudo de edifícios. Não substitui projeto, dimensionamento ou regulamentação.'),
+ ('ldcom','14541144','ldcom','14541155','ea741f21-19a0-9043-753d-518ed9ab5da9'::uuid,10,'Aplicações de tipografia e preparação editorial, incluindo ferramentas de InDesign e gestão de fontes, complementam a componente de produção digital. Não constituem um curso completo de Photoshop ou InDesign.'),
+ ('marketing','15161007','economia','14401013','ee9a46f3-da5c-4f78-a8b0-45a999b83172'::uuid,3,'Concorrência, práticas de mercado e regulação digital complementam o estudo do direito da empresa e do marketing. Referências conceptuais e comparativas; consultar legislação portuguesa e europeia vigente.')
+ ) x(course_slug,code,donor_course,donor_code,seq_id,items,rationale) loop
+ select u.learning_object_id into strict target from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects p on p.id=u.learning_object_id where c.slug=v.course_slug and u.code=v.code and u.published and u.status='active' and c.published and c.status='active' and p.published and p.status='active';
+ select u.learning_object_id into strict donor from facodi.curricular_units u join facodi.courses c on c.id=u.course_id where c.slug=v.donor_course and u.code=v.donor_code and u.published and u.status='active' and c.published and c.status='active';
+ perform pg_advisory_xact_lock(hashtext(target::text||':'||v.seq_id::text));
+ select o.id into strict seq from facodi.learning_objects o where o.id=v.seq_id and o.object_type='playlist' and o.published and o.status='active' and o.metadata->>'playlist_type'='facodi_owned_editorial_sequence' and exists(select 1 from facodi.learning_object_relations r where r.parent_object_id=donor and r.child_object_id=o.id and r.relation_type='contains' and r.metadata->>'review_status'='approved' and r.metadata->>'review_scope'='title_and_channel_only');
+ if (select count(*) from facodi.learning_object_relations r join facodi.learning_objects o on o.id=r.child_object_id where r.parent_object_id=seq and r.relation_type='contains' and o.published and o.status='active' and o.object_type='video' and r.metadata->>'review_status'='approved')<>v.items then raise exception 'Unexpected sequence size: %',seq;end if;
+ if not exists(select 1 from facodi.learning_object_relations where parent_object_id=target and child_object_id=seq and relation_type='contains') then
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(target,seq,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=target and relation_type='contains'),0)+1,'structured_catalog_import',jsonb_build_object('review_scope','title_and_channel_only','review_status','approved','correspondence','topic_level_not_official_syllabus','curation_batch',b,'match_rationale',v.rationale,'donor_unit_code',v.donor_code,'donor_course',v.donor_course,'donor_object_id',donor,'teacher_approved',false,'institutional_approval',false,'full_video_reviewed',false));
+ end if;
+ end loop;
+end $batch$;
