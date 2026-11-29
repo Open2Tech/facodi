@@ -1,0 +1,58 @@
+-- Supplementary marketing psychology and service-learning resources; original links only.
+do $batch$
+declare v record; target uuid; obj uuid; seq uuid; resp extensions.http_response; evidence jsonb; item record; b constant text:='kf_consumer_service_learning_20261129';
+begin
+ for v in select * from (values
+ ('3ReNYj7Pt2w','O que é a Aprendizagem-Serviço?','Universidade Católica Portuguesa - Porto','pt-PT','Apresentação da metodologia de aprendizagem-serviço através de testemunhos de estudantes, docentes e parceiros comunitários da UCP. Complemento aos conceitos e à reflexão sobre a prática.',array['14481127','14481122']),
+ ('8-KZbwmQ4So','Aula 02 – Comportamento em contexto: influência, grupo e responsabilidade na Psicologia Social','Lídia Brelaz','pt-BR','Aula sobre influência social, conformidade e mudança de atitudes. Complemento conceptual, a confrontar com a bibliografia e a ética da comunicação comercial.',array['15161085']),
+ ('5UKSqXmvJP0','Consumer Markets and Consumer Buyer Behavior - Principles of Marketing Chapter 5','KeepUp Education','en','Introdução ao comportamento do consumidor, à decisão de compra e aos fatores psicológicos. Comparar os modelos apresentados com a bibliografia académica; não pressupor comportamento uniforme entre consumidores.',array['15161085'])
+ ) x(vid,title,author,lang,description,codes) loop
+ perform pg_advisory_xact_lock(hashtext(v.vid));
+ select id into obj from facodi.learning_objects where source_id=v.vid and metadata->>'curation_batch'=b and published and status='active';
+ if obj is null then
+ if exists(select 1 from facodi.learning_objects where source_id=v.vid or source_url='https://www.youtube.com/watch?v='||v.vid) or exists(select 1 from facodi.youtube_videos where youtube_video_id=v.vid) then raise exception 'Existing source identity';end if;
+ select * into resp from extensions.http_get('https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D'||v.vid||'&format=json');
+ if resp.status<>200 then raise exception 'Unavailable source';end if;
+ if resp.content::jsonb->>'title' is distinct from v.title or resp.content::jsonb->>'author_name' is distinct from v.author then raise exception 'Identity changed';end if;
+ evidence:=jsonb_build_object('title',v.title,'author',v.author,'method','youtube_oembed','status',200,'checked_at',now());
+ insert into facodi.learning_objects(object_type,title,slug,description,language,status,published,source_type,source_id,source_url,keywords,metadata) values('video',v.title,'youtube-'||lower(v.vid),v.description,v.lang,'active',true,'youtube',v.vid,'https://www.youtube.com/watch?v='||v.vid,array[case when v.vid='3ReNYj7Pt2w' then 'aprendizagem-serviço' else 'psicologia social' end],jsonb_build_object('channel',v.author,'source_evidence',evidence,'publication_basis','user_authorized_metadata_based_public_reference','publication_scope','original_youtube_reference','curation_batch',b,'full_video_reviewed',false,'metadata_review_only',true,'video_playback_verified',false,'academic_approval_claimed',false,'youtube_platform_policy',jsonb_build_object('use','youtube_watch_or_original_embed_when_enabled','license_verified',false,'rehosting_allowed',false))) returning id into obj;
+ insert into facodi.youtube_videos(learning_object_id,youtube_video_id,canonical_url,title,channel_title,language,status,metadata) values(obj,v.vid,'https://www.youtube.com/watch?v='||v.vid,v.title,v.author,v.lang,'published',jsonb_build_object('source_evidence',evidence,'metadata_review_only',true,'full_video_reviewed',false,'video_playback_verified',false));
+ end if;
+ for target in select u.learning_object_id from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects p on p.id=u.learning_object_id where c.slug=case when v.vid='3ReNYj7Pt2w' then 'ciencias-educacao-formacao' else 'marketing' end and u.code=any(v.codes) and u.published and u.status='active' and c.published and c.status='active' and p.published and p.status='active' loop
+ if not exists(select 1 from facodi.learning_object_relations where parent_object_id=target and child_object_id=obj and relation_type='contains') then
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(target,obj,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=target and relation_type='contains'),0)+1,'metadata_based_educational_curation',jsonb_build_object('review_scope','title_and_channel_only','review_status','approved','source_metadata_verified','youtube_oembed','match_rationale',v.description,'full_video_reviewed',false,'curation_batch',b,'source_evidence_url','https://www.youtube.com/watch?v='||v.vid));
+ end if;
+ end loop;
+ end loop;
+ select u.learning_object_id into strict target from facodi.curricular_units u join facodi.courses c on c.id=u.course_id where c.slug='marketing' and u.code='15161085' and u.published and u.status='active' and c.published and c.status='active';
+ perform pg_advisory_xact_lock(hashtext('facodi-psicologia-consumidor-influencia-decisao'));
+ select id into seq from facodi.learning_objects where slug='facodi-psicologia-consumidor-influencia-decisao' and metadata->>'curation_batch'=b||'_sequence' and published and status='active';
+ if seq is null then
+ if exists(select 1 from facodi.learning_objects where slug='facodi-psicologia-consumidor-influencia-decisao') or exists(select 1 from facodi.learning_objects p where p.object_type='playlist' and p.published and p.status='active' and p.metadata->>'playlist_type'='facodi_owned_editorial_sequence' and (select array_agg(o.source_id order by o.source_id) from facodi.learning_object_relations r join facodi.learning_objects o on o.id=r.child_object_id where r.parent_object_id=p.id and r.relation_type='contains')=(select array_agg(z order by z) from unnest(array['8-KZbwmQ4So','5UKSqXmvJP0']) z)) then raise exception 'Existing sequence';end if;
+ insert into facodi.learning_objects(object_type,title,slug,description,language,status,published,source_type,keywords,metadata) values('playlist','Psicologia do consumidor — influência social e decisão de compra','facodi-psicologia-consumidor-influencia-decisao','Da influência social e mudança de atitudes à decisão de compra, em português e inglês. Comparar as explicações com a leitura OpenStax e respeitar a autonomia dos consumidores. Cobertura parcial.','pt','active',true,'manual',array['psicologia social','consumidor'],jsonb_build_object('playlist_type','facodi_owned_editorial_sequence','video_count',2,'review_status','metadata_curated_pending_pedagogical_review','curation_batch',b||'_sequence','metadata_review_only',true,'full_video_review_completed',false,'video_playback_verified',false,'academic_approval_claimed',false,'teacher_approved',false,'copyright_rehosting_allowed',false,'is_youtube_native_playlist',false)) returning id into seq;
+ for item in select * from unnest(array['8-KZbwmQ4So','5UKSqXmvJP0']) with ordinality x(vid,pos) loop
+ select o.id into strict obj from facodi.learning_objects o join facodi.youtube_videos y on y.learning_object_id=o.id and y.youtube_video_id=item.vid and y.status='published' where o.source_id=item.vid and o.published and o.status='active' and o.metadata->>'curation_batch'=b;
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(seq,obj,'contains',item.pos::integer,'metadata_based_educational_curation',jsonb_build_object('review_scope','title_and_channel_only','review_status','approved','curation_batch',b||'_sequence','full_video_reviewed',false,'editorial_approval_only',true));
+ end loop;
+ end if;
+ if not exists(select 1 from facodi.learning_object_relations where parent_object_id=target and child_object_id=seq and relation_type='contains') then
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(target,seq,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=target and relation_type='contains'),0)+1,'structured_catalog_import',jsonb_build_object('review_scope','title_and_channel_only','review_status','approved','correspondence','topic_level_not_official_syllabus','curation_batch',b||'_sequence','teacher_approved',false,'institutional_approval',false));
+ end if;
+ for v in select * from (values
+ ('https://openstax.org/books/principles-marketing/pages/3-2-factors-that-influence-consumer-buying-behavior','OpenStax — Fatores que influenciam o comportamento do consumidor','Capítulo de Principles of Marketing sobre fatores sociais, culturais, pessoais e psicológicos da decisão de compra. Leitura em inglês no editor original.','en','marketing',array['15161085']),
+ ('https://inovacaopedagogica.porto.ucp.pt/metodologias-pedagogicas/aprendizagem-servico/','UCP — Aprendizagem-Serviço: metodologia pedagógica','Página institucional sobre objetivos, parcerias comunitárias, implementação, avaliação e reflexão; distingue aprendizagem-serviço de voluntariado.','pt-PT','ciencias-educacao-formacao',array['14481127','14481122']),
+ ('https://openbooks.ucp.pt/ucp/catalog/book/163','UCP — Aprendizagem-serviço: metodologia de ensino-aprendizagem','Manual de revisão de literatura sobre aprendizagem-serviço, disponibilizado no catálogo editorial da UCP. Consultar a publicação original.','pt-PT','ciencias-educacao-formacao',array['14481127'])
+ ) x(url,title,description,lang,course_slug,codes) loop
+ perform pg_advisory_xact_lock(hashtext(v.url));
+ select id into obj from facodi.learning_objects where source_url=v.url and metadata->>'curation_batch'=b and published and status='active';
+ if obj is null then
+ if exists(select 1 from facodi.learning_objects where source_url=v.url) then raise exception 'Existing external resource';end if;
+ insert into facodi.learning_objects(object_type,title,slug,description,language,status,published,source_type,source_url,keywords,metadata) values('external_resource',v.title,'kf-reference-'||substr(md5(v.url),1,20),v.description,v.lang,'active',true,'external',v.url,array[v.course_slug],jsonb_build_object('source_kind','institutional','review_scope','external_landing_page','publication_type','external_link_only','official_uc_material',false,'source_content_copied',false,'curation_batch',b,'verification_scope','publisher_page_index','live_access_verified',false)) returning id into obj;
+ end if;
+ for target in select u.learning_object_id from facodi.curricular_units u join facodi.courses c on c.id=u.course_id where c.slug=v.course_slug and u.code=any(v.codes) and u.published and u.status='active' and c.published and c.status='active' loop
+ if not exists(select 1 from facodi.learning_object_relations where parent_object_id=target and child_object_id=obj and relation_type='contains') then
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(target,obj,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=target and relation_type='contains'),0)+1,'verified_external_reading_curation',jsonb_build_object('kind','institutional','review_scope','external_landing_page','review_status','approved','copyright_mode','external_link_only','official_uc_approval_claimed',false,'batch',b,'scope','supplementary_reference','review_note',v.description,'verification_scope','publisher_page_index','live_access_verified',false));
+ end if;
+ end loop;
+ end loop;
+end $batch$;
