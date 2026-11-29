@@ -29,6 +29,7 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
   const tables = { courses: catalogue.courses ?? [], curricular_units: catalogue.units ?? [], learning_object_relations: catalogue.relations ?? [] };
   let sequenceTimeouts = catalogue.sequenceTimeouts ?? 0;
   let relationScans = 0;
+  let relationTimeouts = catalogue.relationTimeouts ?? 0;
   server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1');
     const pathname = url.pathname;
@@ -47,6 +48,15 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
     }
     if (pathname === '/rest/v1/learning_objects' || pathname === '/rest/v1/learning_object_relations') {
       const isRelation = pathname.endsWith('/learning_object_relations');
+      if (isRelation && relationTimeouts > 0) {
+        relationTimeouts--;
+        response.writeHead(500).end(JSON.stringify({ code: '57014', message: 'statement timeout' }));
+        return;
+      }
+      if (isRelation && catalogue.relationForbidden) {
+        response.writeHead(403).end(JSON.stringify({ code: '42501', message: 'permission denied' }));
+        return;
+      }
       const sourceRows = isRelation ? tables.learning_object_relations.map((row, index) => ({
         ...row, id: `00000000-0000-4000-9000-${String(index + 1).padStart(12, '0')}`,
       })) : resources;
@@ -176,6 +186,34 @@ describe('SEO snapshot build', () => {
     expect(sequence).toContain('"itemListElement":[{"@type":"ListItem","position":1,"name":"Limites","url":"https://facodi.com/resources/limites"}');
     const course = await read('courses/lesti.html');
     expect(course).toContain('<h2>Unidades curriculares</h2><ul><li><a href="/courses/lesti/units/101">Análise I</a></li></ul>');
+  });
+
+  it('retries a timed-out public relation read without dropping rows', async () => {
+    await prepare();
+    const url = await serveSequences([{
+      playlist_slug: 'historia', playlist_title: 'História',
+      language: 'pt', item_count: 1, cover_youtube_id: null,
+    }], '0-0/1', [], { relationTimeouts: 2 });
+    const result = await run(url);
+    expect(result.stderr).toContain('learning_object_relations; retrying (1/2)');
+    expect(result.stderr).toContain('learning_object_relations; retrying (2/2)');
+    expect(await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).toContain('/sequences/historia');
+  }, 15000);
+
+  it('fails closed after two retries of a persistent SQL statement timeout', async () => {
+    await prepare();
+    const url = await serveSequences([], '*/0', [], { relationTimeouts: 3 });
+    await expect(run(url)).rejects.toMatchObject({ stderr: expect.stringContaining('statement timeout') });
+    await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  }, 15000);
+
+  it('does not retry denied relation reads', async () => {
+    await prepare();
+    const url = await serveSequences([], '*/0', [], { relationForbidden: true });
+    const error = await run(url).catch(e => e);
+    expect(error.stderr).toContain('permission denied');
+    expect(error.stderr).not.toContain('retrying');
+    await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('restarts a relation scan after concurrent count drift', async () => {
