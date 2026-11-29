@@ -49,7 +49,7 @@ jobs:
 
       - name: Check build performance budgets
         run: |
-          node --test scripts/check-build-performance.test.mjs
+          node --test scripts/check-build-performance.node-tests.mjs
           node scripts/check-build-performance.mjs
 
       - name: Upload build artifacts
