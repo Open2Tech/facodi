@@ -124,8 +124,35 @@ describe('FACODI Data API contract', () => {
     await expect(listResources({ search: '', language: '', page: 1 })).rejects.toThrow('inválido');
     expect(body).toEqual({ p_search: '', p_page: 1, p_page_size: 12 });
   });
-  it('counts public content with the same visibility rules and no RPC', async () => {
+  it('loads all four catalogue counts in one RPC', async () => {
+    let requests = 0;
+    let extraRequests = 0;
+    server.use(
+      http.post(`${endpoint}/rpc/get_public_catalog_counts_v1`, ({ request }) => {
+        requests++;
+        expect(request.headers.get('Content-Profile')).toBe('facodi');
+        return HttpResponse.json([{ courses: 2, units: 5, resources: 9, videos: 4 }]);
+      }),
+      http.head(`${endpoint}/:table`, () => { extraRequests++; return new HttpResponse(null); }),
+    );
+    expect(await getCatalogCounts()).toEqual({ courses: 2, units: 5, resources: 9, videos: 4 });
+    expect(requests).toBe(1);
+    expect(extraRequests).toBe(0);
+  });
+
+  it('does not fall back after a catalogue permission failure', async () => {
+    let extraRequests = 0;
+    server.use(
+      http.post(`${endpoint}/rpc/get_public_catalog_counts_v1`, () => HttpResponse.json({ code: '42501', message: 'Permission denied' }, { status: 403 })),
+      http.head(`${endpoint}/:table`, () => { extraRequests++; return new HttpResponse(null); }),
+    );
+    await expect(getCatalogCounts()).rejects.toThrow();
+    expect(extraRequests).toBe(0);
+  });
+
+  it('falls back to the four legacy counts only when the RPC is absent', async () => {
     const seen: string[] = [];
+    server.use(http.post(`${endpoint}/rpc/get_public_catalog_counts_v1`, () => HttpResponse.json({ code: 'PGRST202', message: 'Function not found' }, { status: 404 })));
     server.use(http.head(`${endpoint}/:table`, ({ request, params }) => {
       const url = new URL(request.url);
       seen.push(String(params.table));

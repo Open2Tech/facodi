@@ -2780,6 +2780,15 @@ export type Database = {
           total_items: number
         }[]
       }
+      get_public_catalog_counts_v1: {
+        Args: never
+        Returns: {
+          courses: number
+          resources: number
+          units: number
+          videos: number
+        }[]
+      }
       get_public_course_creator_video_study_v1: {
         Args: { p_youtube_id: string }
         Returns: {

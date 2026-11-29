@@ -54,10 +54,10 @@ export function useFeaturedVideos(limit = 8, parentObjectIds: string[] = [], ena
   });
 }
 export function useCatalogCounts() {
-  return useQuery({ queryKey: courseKeys.counts(), queryFn: ({ signal }) => getCatalogCounts(signal) });
+  return useQuery({ queryKey: courseKeys.counts(), queryFn: ({ signal }) => getCatalogCounts(signal), staleTime: 5 * 60_000 });
 }
 export function useTopics() {
-  return useQuery({ queryKey: courseKeys.topics(), queryFn: ({ signal }) => listTopics(6, signal) });
+  return useQuery({ queryKey: courseKeys.topics(), queryFn: ({ signal }) => listTopics(6, signal), staleTime: 5 * 60_000 });
 }
 export function useCourse(slug: string) {
   return useQuery({ queryKey: courseKeys.detail(slug), queryFn: ({ signal }) => getCourse(slug, signal) });
