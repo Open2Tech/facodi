@@ -77,7 +77,27 @@ async function request(pathname, { method = 'GET', query = {}, body, count = fal
   return { data: await response.json(), contentRange: response.headers.get('content-range') };
 }
 
+// Catalog writes may overlap a live SEO build. Retry only explicit count drift,
+// never publish a partial scan or silently suppress transport/permission failures.
+async function retryCatalogScan(label, scan) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await scan();
+    } catch (error) {
+      if (!(error instanceof Error) ||
+          error.message !== `Public ${label} changed during snapshot generation; retry the build.` ||
+          attempt >= 3) throw error;
+      console.warn(`Public ${label} changed during snapshot generation; restarting scan (${attempt}/2).`);
+      await delay(750 * attempt);
+    }
+  }
+}
+
 async function fetchRows(table, filters) {
+  return retryCatalogScan(table, () => fetchRowsOnce(table, filters));
+}
+
+async function fetchRowsOnce(table, filters) {
   const pageSize = 500;
   const rows = [];
   let expectedTotal;
@@ -159,7 +179,7 @@ if (isBuildPlaceholder) {
       select: 'slug,title,summary,description_html,code,language,ects,learning_object_id,courses!inner(slug,title,institution,published,status)',
       slug: 'not.is.null', status: 'eq.active', 'courses.published': 'eq.true', 'courses.status': 'eq.active', order: 'slug.asc',
     }),
-    fetchSnapshotResources(request, exactSnapshotCount),
+    retryCatalogScan('learning_objects', () => fetchSnapshotResources(request, exactSnapshotCount)),
     request('rpc/list_public_editorial_sequences_v1', { method: 'POST', body: {}, count: true }),
     // Same public rows the SPA reads: unit trails use only approved links, module materials use every visible one.
     fetchRows('learning_object_relations', {
