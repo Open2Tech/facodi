@@ -212,7 +212,7 @@ export default function UnitDetails() {
                       })}
                         className={cn('flex w-full gap-3 px-3 py-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                         <span className="w-6 shrink-0 pt-0.5 font-mono text-xs tabular-nums">{String(position + 1).padStart(2, '0')}</span>
-                        <span className="w-24 shrink-0"><VideoThumbnail info={info} /></span>
+                        <span className="w-24 shrink-0"><VideoThumbnail info={info} sizes="96px" /></span>
                         <span className="min-w-0 flex-1">
                           <span className="line-clamp-2 font-medium leading-snug">{video.title}</span>
                           {info.channel && <span className={cn('mt-1 block truncate text-xs', active ? 'text-primary-foreground' : 'text-muted-foreground')}>{info.channel}</span>}
