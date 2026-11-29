@@ -48,7 +48,7 @@ if (!['http:', 'https:'].includes(projectUrl.protocol)) {
 
 const isBuildPlaceholder = projectUrl.hostname.endsWith('.invalid');
 
-async function request(pathname, { method = 'GET', query = {}, body, count = false, retryStatementTimeout = false } = {}) {
+async function request(pathname, { method = 'GET', query = {}, body, count = false, retryStatementTimeout = false, attempt = 0 } = {}) {
   const url = new URL(`/rest/v1/${pathname}`, projectUrl);
   for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
   const headers = {
@@ -64,12 +64,12 @@ async function request(pathname, { method = 'GET', query = {}, body, count = fal
   const response = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   if (!response.ok) {
     const detail = await response.text();
-    if (retryStatementTimeout && response.status === 500) {
+    if (retryStatementTimeout && attempt < 2 && response.status === 500) {
       let code;
       try { code = JSON.parse(detail)?.code; } catch { /* Preserve the original response error. */ }
       if (code === '57014') {
-        await delay(750);
-        return request(pathname, { method, query, body, count });
+        await delay(750 * 2 ** attempt);
+        return request(pathname, { method, query, body, count, retryStatementTimeout, attempt: attempt + 1 });
       }
     }
     throw new Error(`SEO snapshot request ${method} ${url.pathname} failed (${response.status}): ${detail.slice(0, 500)}`);
@@ -255,7 +255,8 @@ if (isBuildPlaceholder) {
   for (const [videoPage, list] of videoUnits) addSection(videoPage, { title: pt.video.unit, links: unique(list) });
 
   // Each public sequence with its lessons in order, so the ItemList and the plain HTML match what people see.
-  const sequenceDetails = await mapLimit(sequences, 6, async sequence => {
+  // Avoid saturating the small database while the knowledge factory is publishing.
+  const sequenceDetails = await mapLimit(sequences, 2, async sequence => {
     const { data } = await request('rpc/get_public_editorial_playlist_v2', { method: 'POST', body: { p_slug: sequence.playlist_slug }, retryStatementTimeout: true });
     const row = Array.isArray(data) ? data[0] : null;
     return Array.isArray(row?.items) ? [...row.items].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)) : [];
