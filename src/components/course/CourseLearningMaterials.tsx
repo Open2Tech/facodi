@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { SearchInput } from '@/components/catalog/SearchInput';
 import { useCourseLearningAssets } from '@/features/courses/queries/useCourseLearningAssets';
 import { useSequences } from '@/features/sequences/useSequences';
+import { useNearViewport } from '@/shared/hooks/useNearViewport';
 import { SequenceList } from '@/components/sequence/SequenceList';
 import { VideoThumbnail } from '@/components/resource/VideoCard';
 import { videoInfo } from '@/entities/course/video';
@@ -33,12 +34,17 @@ export function CourseLearningMaterials({
   const location = useLocation();
   const navigate = useNavigate();
   const assets = useCourseLearningAssets(courseObjectId, units);
-  const sequences = useSequences(null, units.some(unit => !!unit.code));
   const [visibleCounts, setVisibleCounts] = useState<Record<string, number>>({});
   const [searchReset, setSearchReset] = useState(0);
   const query = new URLSearchParams(location.search);
   const searchTerm = query.get('materialsSearch') ?? '';
   const requestedSlug = query.get('materialsUnit');
+  const materialHash = ['#course-materials', '#course-editorial-sequences', '#course-video-lessons', '#course-playlists', '#course-references', '#course-guides'].includes(location.hash);
+  const section = useNearViewport(materialHash || query.has('materialsUnit') || query.has('materialsSearch'));
+  const hasUnitCodes = units.some(unit => !!unit.code);
+  const sequences = useSequences(null, hasUnitCodes && section.enabled);
+  const sequencesPending = hasUnitCodes && sequences.isPending;
+  const assetsPending = Boolean(courseObjectId || units.some(unit => unit.learningObjectId)) && assets.isPending;
   const selectedUnit = units.find(unit => unit.slug === requestedSlug && !!unit.learningObjectId);
   const selectedUnitId = selectedUnit?.learningObjectId ?? '';
   /** Keep the UC and search in the same shareable URL without touching unrelated params. */
@@ -60,10 +66,10 @@ export function CourseLearningMaterials({
     updateMaterialFilters(unit?.slug ?? null, searchTerm);
   }
   useEffect(() => {
-    if (location.hash !== '#course-materials') return;
-    const frame = requestAnimationFrame(() => document.getElementById('course-materials')?.scrollIntoView());
+    if (!materialHash) return;
+    const frame = requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView?.());
     return () => cancelAnimationFrame(frame);
-  }, [location.hash, assets.isPending, sequences.isPending]);
+  }, [location.hash, materialHash, assetsPending, sequencesPending]);
   const search = normalizeCourseMaterialTerm(searchTerm);
   const codes = new Set(units.flatMap(unit => unit.code ? [unit.code] : []));
   const allEditorial = (sequences.data ?? []).filter(sequence =>
@@ -114,7 +120,7 @@ export function CourseLearningMaterials({
         {shown.map(asset => {
           const external = key === 'references' ? safeExternalUrl(asset.sourceUrl) : undefined;
           const content = <>
-            {key === 'videos' && <VideoThumbnail info={videoInfo(asset.metadata, asset.sourceUrl)} zoom />}
+            {key === 'videos' && <VideoThumbnail info={videoInfo(asset.metadata, asset.sourceUrl)} zoom sizes="auto, (max-width: 639px) 90vw, (max-width: 1279px) 45vw, 320px" />}
             <span className={key === 'videos' ? 'px-4 pt-3 font-semibold leading-snug group-hover:underline group-hover:underline-offset-4 sm:px-5' : 'font-semibold leading-snug group-hover:underline group-hover:underline-offset-4'}>{asset.title}</span>
             {asset.description && <span className={key === 'videos' ? 'line-clamp-2 px-4 text-sm leading-relaxed text-muted-foreground sm:px-5' : 'line-clamp-2 text-sm leading-relaxed text-muted-foreground'}>{plainText(asset.description)}</span>}
             {!!asset.unitTitles.length && <span className={key === 'videos' ? 'mt-auto px-4 pt-2 text-xs leading-relaxed text-muted-foreground sm:px-5' : 'mt-auto pt-2 text-xs leading-relaxed text-muted-foreground'}>
@@ -137,7 +143,7 @@ export function CourseLearningMaterials({
     </>;
   }
 
-  return <section id="course-materials" aria-labelledby="course-materials-title" className="mb-12 scroll-mt-28 border-t border-foreground pt-9">
+  return <div ref={section.ref}><section id="course-materials" aria-labelledby="course-materials-title" className="mb-12 scroll-mt-28 border-t border-foreground pt-9">
     <div className="flex flex-wrap items-center gap-3">
       <div className="grid h-10 w-10 place-items-center border border-foreground bg-brand-mint text-brand-ink" aria-hidden="true"><BookOpen className="h-5 w-5" /></div>
       <h2 id="course-materials-title" className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">{t('courseMaterials.title')}</h2>
@@ -169,18 +175,18 @@ export function CourseLearningMaterials({
       </div>}
     </div>}
 
-    {!hasContent && !assets.isPending && !sequences.isPending && !assets.error && !sequences.error && <div className="mt-6 border border-input bg-card p-5 sm:p-6">
+    {!hasContent && !assetsPending && !sequencesPending && !assets.error && !sequences.error && <div className="mt-6 border border-input bg-card p-5 sm:p-6">
       <p className="text-sm leading-relaxed text-muted-foreground">{t('courseMaterials.emptyCourse')}</p>
       <Link to="/resources" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         {t('courseMaterials.browseLibrary')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </div>}
-    {assets.isPending && <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>}
+    {(assetsPending || sequencesPending) && <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>}
     {assets.error && <div role="alert" className="mt-5 border border-input p-5 text-sm">
       <p>{t('courseMaterials.loadFailed')}</p>
       <button type="button" onClick={() => void assets.refetch()} className="mt-3 min-h-11 font-semibold underline underline-offset-4">{t('common.retry')}</button>
     </div>}
-    {hasContent && hasFilters && !hasMatches && !assets.isPending && !sequences.isPending && <p role="status" className="mt-6 border border-input p-5 text-sm text-muted-foreground">{t('courseMaterials.noMatches')}</p>}
+    {hasContent && hasFilters && !hasMatches && !assetsPending && !sequencesPending && <p role="status" className="mt-6 border border-input p-5 text-sm text-muted-foreground">{t('courseMaterials.noMatches')}</p>}
     {!!editorial.length && <section aria-labelledby="course-editorial-sequences" className="mt-8">
       <h3 id="course-editorial-sequences" className="flex items-center gap-2 text-xl font-semibold"><ListVideo className="h-5 w-5" aria-hidden="true" />{t('courseMaterials.editorialSequences')} <span className="font-mono text-sm text-muted-foreground">({editorial.length})</span></h3>
       <div className="mt-4"><SequenceList sequences={editorial.slice(0, visibleCounts.editorial ?? COURSE_MATERIAL_PREVIEW)} headingLevel={4} showUnits={false} /></div>
@@ -211,5 +217,5 @@ export function CourseLearningMaterials({
       {assetList('guides', guides)}
     </section>}
     {hasContent && <p className="mt-6 text-xs leading-relaxed text-muted-foreground">{t('courseMaterials.notice')}</p>}
-  </section>;
+  </section></div>;
 }
