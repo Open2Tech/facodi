@@ -46,7 +46,7 @@ try {
         if (!response?.ok()) throw new Error('HTTP ' + response?.status());
         // The HTML snapshot can contain a heading before React mounts. Wait for the
         // actual app layout and its heading, rather than accepting the snapshot alone.
-        await page.locator('main h1').first().waitFor({ state: 'visible', timeout: 20000 });
+        await page.locator('main#main h1').first().waitFor({ state: 'visible', timeout: 20000 });
         const headingMs = Date.now() - start;
         await page.waitForTimeout(3000);
         const metrics = await page.evaluate(() => {
@@ -54,7 +54,7 @@ try {
           const resources = performance.getEntriesByType('resource');
           const scripts = resources.filter(e => e.initiatorType === 'script' || new URL(e.name).pathname.endsWith('.js'));
           return {
-            title: document.querySelector('main h1')?.textContent?.trim().slice(0, 150),
+            title: document.querySelector('main#main h1')?.textContent?.trim().slice(0, 150),
             ttfbMs: Math.round(nav.responseStart),
             domContentLoadedMs: Math.round(nav.domContentLoadedEventEnd),
             fcpMs: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0) || null,
