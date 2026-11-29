@@ -48,7 +48,8 @@ export default function SequenceDetails() {
   const location = useLocation();
   const query = useSequence(slug);
   const missingSequence = query.isSuccess && query.data === null;
-  const legacyPlaylist = useResource(slug, missingSequence);
+  // Reuse the public resource lookup for optional editorial guides. Do not block the player on it.
+  const legacyPlaylist = useResource(slug, missingSequence || (query.isSuccess && query.data?.slug === slug));
   const readings = useLinkedCatalogAssets(query.data?.id, 'external_resource');
   const progress = useSequenceProgress(query.data?.id);
   const [params, setParams] = useContextSearchParams();
@@ -138,6 +139,15 @@ export default function SequenceDetails() {
   }
 
   const description = plainText(sequence.description);
+  const resourceMetadata = legacyPlaylist.data?.id === sequence.id ? legacyPlaylist.data.metadata : null;
+  const rawGuide = resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata)
+    ? resourceMetadata.editorial_study_guide_v1 : null;
+  const guide = rawGuide && typeof rawGuide === 'object' && !Array.isArray(rawGuide) ? rawGuide : null;
+  const guideStrings = (value: unknown): string[] => Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string').map(item => item.trim()).filter(Boolean)
+    : [];
+  const goals = guideStrings(guide?.goals);
+  const topics = guideStrings(guide?.topics);
   return <article>
     <PageSeo {...sequenceMeta(sequence, { sequences: t('sequences.title') })} />
     <nav aria-label={t('unit.breadcrumb')} className="mb-8 text-sm">
@@ -200,6 +210,20 @@ export default function SequenceDetails() {
         </>}
       </section>
     </header>
+    {(goals.length > 0 || topics.length > 0) && <section className="grid gap-6 border-b border-input py-6 sm:grid-cols-2">
+      {goals.length > 0 && <div className="min-w-0">
+        <h2 className="mb-3 text-sm font-semibold">{t('resource.objectives')}</h2>
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+          {goals.map((goal, index) => <li key={index}>{goal}</li>)}
+        </ul>
+      </div>}
+      {topics.length > 0 && <div className="min-w-0">
+        <h2 className="mb-3 text-sm font-semibold">{t('objectTypes.topic')}</h2>
+        <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+          {topics.map((topic, index) => <li key={index}>{topic}</li>)}
+        </ol>
+      </div>}
+    </section>}
     {!activeUnit && <LearningContext focus="sequence" />}
 
     <div className="pt-8"><CreatorLearningPanel kind="playlist" slug={sequence.slug} youtubeId={null} inlineSequence /></div>
