@@ -1,9 +1,9 @@
+import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import { SectionLink } from '@/components/layout/SectionLink';
-import { unitPath } from '@/entities/course/course.paths';
 import { countExplored } from '@/entities/sequence/courseMap';
 import { ExploredMark } from './CourseMap';
 import { buildUalgSections, completionTrack, curriculumBranches, ectsVerificationPending, type UalgCurricularUnit, type UalgProgram, type UalgSpecialization } from '@/entities/course/ualgCurriculum';
@@ -121,7 +121,7 @@ export function UalgCurriculum({
                 const media = coverageById.get(unit.id);
                 const hasMedia = coverageReady && !!media && (media.video_count > 0 || media.reading_count > 0 || (media.playlist_count ?? 0) > 0 || (media.guide_count ?? 0) > 0);
                 return <li key={unit.id}>
-                  <Link to={unitPath(courseSlug, unit.slug)} state={state} className="group flex items-start justify-between gap-4 py-3 hover:bg-muted/30">
+                  <CurricularUnitLink courseSlug={courseSlug} unitSlug={unit.slug} state={state} className="group flex items-start justify-between gap-4 py-3 hover:bg-muted/30">
                     <span className="min-w-0 flex-1">
                       <span className="font-medium group-hover:underline group-hover:underline-offset-4">
                         {unit.title}
@@ -149,7 +149,7 @@ export function UalgCurriculum({
                         : unit.ects !== null && <span className="block font-mono text-xs tabular-nums text-muted-foreground">{unit.ects} ECTS</span>}
                       <ArrowRight className="ml-auto mt-1 h-4 w-4 text-muted-foreground" aria-hidden="true" />
                     </span>
-                  </Link>
+                  </CurricularUnitLink>
                 </li>;
               })}
             </ol>
