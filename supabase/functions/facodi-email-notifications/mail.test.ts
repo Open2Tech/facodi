@@ -8,6 +8,21 @@ export function mailEvent(kind: MailKind = 'suggestion_received'): MailEvent {
 }
 
 describe('contributor emails', () => {
+  it('uses the status palette and accurate preheader after publication', () => {
+    const received = buildMail(mailEvent('suggestion_received'));
+    const approved = buildMail(mailEvent('suggestion_approved'), 'pt', 'vetores-1');
+    const rejected = buildMail(mailEvent('suggestion_rejected'));
+    expect(received.html).toContain('border-left:4px solid #37bdd2');
+    expect(approved.html).toContain('border-left:4px solid #a6e8bd');
+    expect(rejected.html).toContain('border-left:4px solid #ffad33');
+    expect(approved.html).not.toContain('A publicação pode ainda estar em preparação.');
+    expect(approved.html).toContain('já está disponível na FACODI.');
+  });
+  it('falls back to Portuguese for inherited object properties', () => {
+    for (const locale of ['constructor', 'toString', '__proto__']) {
+      expect(buildMail(mailEvent(), locale).subject).toContain('Obrigado');
+    }
+  });
   it('renders the operational curation alert without an undefined footer', () => {
     const mail = buildMail(mailEvent('kf_curation_access_required'));
     expect(mail.html).toContain('Notificação operacional da Knowledge Factory da FACODI.');
