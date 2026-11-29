@@ -8,6 +8,13 @@ export function mailEvent(kind: MailKind = 'suggestion_received'): MailEvent {
 }
 
 describe('contributor emails', () => {
+  it('renders the operational curation alert without an undefined footer', () => {
+    const mail = buildMail(mailEvent('kf_curation_access_required'));
+    expect(mail.html).toContain('Notificação operacional da Knowledge Factory da FACODI.');
+    expect(mail.html).not.toContain('undefined');
+    expect(mail.html).toContain('/editor/knowledge-factory');
+    expect(mail.text).toContain('administrador distinto do revisor');
+  });
   it('thanks contributors and promises a second message for suggestions and playlists', () => {
     for (const kind of ['suggestion_received', 'playlist_received'] as const) {
       const mail = buildMail(mailEvent(kind));
