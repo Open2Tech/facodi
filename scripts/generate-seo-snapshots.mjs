@@ -8,7 +8,7 @@ import {
   sequencePath, staticPageMeta, unitMeta, unitPagePath,
 } from '../src/shared/seo/seo.ts';
 import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
-import { fetchSnapshotResources } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, fetchSnapshotRelations } from './seo-catalog-pagination.mjs';
 import { writeCommunicationCover } from './generate-facodi-social-covers.mjs';
 import {
   assertCompleteSequenceSnapshot, exactSnapshotCount, renderLlmsTxt, renderSitemap, renderSnapshotHtml, snapshotFilePath,
@@ -182,10 +182,7 @@ if (isBuildPlaceholder) {
     retryCatalogScan('learning_objects', () => fetchSnapshotResources(request, exactSnapshotCount)),
     request('rpc/list_public_editorial_sequences_v1', { method: 'POST', body: {}, count: true }),
     // Same public rows the SPA reads: unit trails use only approved links, module materials use every visible one.
-    fetchRows('learning_object_relations', {
-      select: 'parent_object_id,child_object_id,position,review_status:metadata->>review_status',
-      relation_type: 'eq.contains', order: 'parent_object_id.asc,position.asc.nullslast,child_object_id.asc',
-    }),
+    retryCatalogScan('learning_object_relations', () => fetchSnapshotRelations(request, exactSnapshotCount)),
   ]);
 
   const { data: sequences, contentRange } = sequenceResponse;
