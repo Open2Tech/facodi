@@ -3,6 +3,12 @@
 ## Original charter
 Odoo plans and supervises, Supabase is source of truth and executes data workflows, Cloudflare serves the learner experience, GitHub versions engineering. ATLAS operations, SCOUT discovery, SCRIBE ingestion/AV, SOPHIA curriculum, DIDACT pedagogy, VERITAS quality, NOVA publication, PULSE maintenance, NEXUS architecture and ECHO community are responsibilities, not a requirement to create ten new agents or queues. Native MRP/Quality and persistent schedulers replace chat-loop operations. Preserve learner progress, original links, rights and truthful evidence.
 
+## Learner-platform boundary (founder decision, 2026-11-29)
+
+Learner identity, authentication, profiles, enrolment, personal progress/history, resume-learning and learner dashboards belong exclusively to FACODI/Supabase. Odoo is the internal Knowledge Factory (MRP, Quality, Projects and operational reporting) and a public eLearning content mirror, not a second learner platform. Do not implement learner identity or progress synchronization with Odoo, or extend its student-facing account features. Public content/navigation improvements and aggregated non-identifying operational metrics remain in scope. Preserve existing records and customizations; this scope decision does not authorize deleting user data.
+
+All remaining authenticated learner acceptance and progress parity in this plan refer to facodi.com/Supabase, not Odoo. No Odoo student-facing backlog remains. The remaining priorities are production capacity, actual reference intake/closure, independent evidence where required, public mirror integrity and incident recovery.
+
 ## Round 1 — scope and consolidation (implemented 2026-11-29)
 - Eight native BoMs, 42 operations; actual diagnosis MO5 done and diagnosis receipt reconciled. Four resource MOs in progress, curation MO6 in progress. Four source manifests eligible and all 14 delivered reference scopes verified. No fabricated approval, no retrospective redefinition of existing QC. Native strong-review recipe remains intact.
 - PR251 merged, confirmation-only migration 20261129002811 deployed in concurrent work, PR254 records activation; actual positive independent provider confirmation not claimed. PR253 merged after CI3/3. PR252 conflict superseded by this branch carrying its unique docs and exact migration history plus subsequent telemetry changes.
