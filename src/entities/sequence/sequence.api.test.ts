@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
-import { getSequence, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
+import { getSequence, listMySequences, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
 import { completionPercent, filterSequences, nextItem, type SequenceItem, type SequenceSummary, type VideoProgress } from '@/entities/sequence/sequence';
 
 const base = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
@@ -86,6 +86,40 @@ describe('FACODI editorial sequences', () => {
     expect(sequence?.units).toHaveLength(1);
     expect(sequence?.items[0].activity).toBe('Draft an original headline and check two sources.');
     expect(sequence?.items[1].activity).toBeNull();
+  });
+
+  it('loads the private recent sequence overview in a single owner-scoped RPC', async () => {
+    let extraRequests = 0;
+    const items = [{ slug: 'a', title: 'A', total: 3, started: 2, completed: 1, updatedAt: '2026-11-29T10:00:00Z' }];
+    server.use(
+      http.post(`${base}/rpc/list_my_editorial_sequences_v1`, async ({ request }) => {
+        expect(await request.json()).toEqual({ p_user_id: 'u1', p_limit: 4 });
+        return HttpResponse.json([{ total: 7, items }]);
+      }),
+      http.get(`${base}/editorial_playlist_progress`, () => { extraRequests++; return HttpResponse.json([]); }),
+      http.get(`${base}/learning_objects`, () => { extraRequests++; return HttpResponse.json([]); }),
+      http.post(`${base}/rpc/get_my_editorial_playlist_progress_v1`, () => { extraRequests++; return HttpResponse.json([]); }),
+    );
+    expect(await listMySequences('u1', 4)).toEqual({ total: 7, items });
+    expect(extraRequests).toBe(0);
+  });
+
+  it('falls back only when the batch RPC is absent during deployment', async () => {
+    server.use(
+      http.post(`${base}/rpc/list_my_editorial_sequences_v1`, () => HttpResponse.json({ code: 'PGRST202', message: 'Function not found' }, { status: 404 })),
+      http.get(`${base}/editorial_playlist_progress`, () => HttpResponse.json([])),
+    );
+    expect(await listMySequences('u1', 4)).toEqual({ total: 0, items: [] });
+  });
+
+  it('does not fall back after a permission failure', async () => {
+    let extraRequests = 0;
+    server.use(
+      http.post(`${base}/rpc/list_my_editorial_sequences_v1`, () => HttpResponse.json({ code: '42501', message: 'Permission denied' }, { status: 403 })),
+      http.get(`${base}/editorial_playlist_progress`, () => { extraRequests++; return HttpResponse.json([]); }),
+    );
+    await expect(listMySequences('u1', 4)).rejects.toThrow();
+    expect(extraRequests).toBe(0);
   });
 
   it('updates existing progress without rewriting the key columns', async () => {
