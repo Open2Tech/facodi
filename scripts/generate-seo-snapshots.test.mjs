@@ -28,6 +28,7 @@ function run(url, key = 'test-key') {
 async function serveSequences(rows, contentRange, resources = [], catalogue = {}) {
   const tables = { courses: catalogue.courses ?? [], curricular_units: catalogue.units ?? [], learning_object_relations: catalogue.relations ?? [] };
   let sequenceTimeouts = catalogue.sequenceTimeouts ?? 0;
+  let relationScans = 0;
   server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1');
     const pathname = url.pathname;
@@ -79,6 +80,17 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
       return;
     }
     const table = pathname.replace('/rest/v1/', '');
+    if (table === 'learning_object_relations' && catalogue.relationDrift) {
+      const offset = Number(url.searchParams.get('offset'));
+      if (offset === 0) relationScans++;
+      const drifting = relationScans <= catalogue.relationDrift;
+      const list = tables[table];
+      const page = list.slice(offset, offset + 1);
+      const total = list.length + (drifting && offset > 0 ? 1 : 0);
+      response.setHeader('content-range', page.length ? `${offset}-${offset + page.length - 1}/${total}` : `*/${total}`);
+      response.end(JSON.stringify(page));
+      return;
+    }
     if (table in tables) {
       const list = tables[table] ?? [];
       response.setHeader('content-range', list.length ? `0-${list.length - 1}/${list.length}` : '*/0');
@@ -165,6 +177,36 @@ describe('SEO snapshot build', () => {
     expect(sequence).toContain('"itemListElement":[{"@type":"ListItem","position":1,"name":"Limites","url":"https://facodi.com/resources/limites"}');
     const course = await read('courses/lesti.html');
     expect(course).toContain('<h2>Unidades curriculares</h2><ul><li><a href="/courses/lesti/units/101">Análise I</a></li></ul>');
+  });
+
+  it('restarts a relation scan after concurrent count drift', async () => {
+    await prepare();
+    const url = await serveSequences([{
+      playlist_slug: 'historia', playlist_title: 'História',
+      language: 'pt', item_count: 1, cover_youtube_id: null,
+    }], '0-0/1', [], {
+      relationDrift: 1,
+      relations: [
+        { parent_object_id: 'parent-1', child_object_id: 'child-1', position: 1, review_status: 'approved' },
+        { parent_object_id: 'parent-1', child_object_id: 'child-2', position: 2, review_status: 'approved' },
+      ],
+    });
+    const result = await run(url);
+    expect(result.stderr).toContain('restarting scan (1/2)');
+    expect(await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).toContain('/sequences/historia');
+  });
+
+  it('fails closed when relation count drift persists across all three scans', async () => {
+    await prepare();
+    const url = await serveSequences([], '*/0', [], {
+      relationDrift: 3,
+      relations: [
+        { parent_object_id: 'parent-1', child_object_id: 'child-1', position: 1, review_status: 'approved' },
+        { parent_object_id: 'parent-1', child_object_id: 'child-2', position: 2, review_status: 'approved' },
+      ],
+    });
+    await expect(run(url)).rejects.toMatchObject({ stderr: expect.stringContaining('Public learning_object_relations changed during snapshot generation; retry the build.') });
+    await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('continues pagination when the API returns fewer rows than requested', async () => {
