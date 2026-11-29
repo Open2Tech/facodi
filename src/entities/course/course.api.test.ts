@@ -85,25 +85,38 @@ describe('FACODI Data API contract', () => {
     expect(facets.years.map(option => [option.value, option.count])).toEqual([[1, 2], [2, 1]]);
     expect(facets.semesterYears).toEqual({ 1: [1], 2: [1], 3: [2] });
   });
-  it('resolves a unit only inside its public course', async () => {
+  it('resolves a unit and ordered course outline in a single public request', async () => {
+    let requests = 0;
     server.use(
       http.get(`${endpoint}/courses`, ({ request }) => {
-        const url = new URL(request.url);
-        expect(url.searchParams.get('published')).toBe('eq.true');
-        expect(url.searchParams.get('status')).toBe('eq.active');
-        return HttpResponse.json(url.searchParams.get('slug') === 'eq.lesti' ? { id: 'c1', slug: 'lesti' } : null);
-      }),
-      http.get(`${endpoint}/curricular_units`, ({ request }) => {
-        const url = new URL(request.url);
-        expect(url.searchParams.get('status')).toBe('eq.active');
-        if (url.searchParams.get('id')) return HttpResponse.json({ id: 'u2', slug: 'b', title: 'B' });
-        expect(url.searchParams.get('course_id')).toBe('eq.c1');
-        return HttpResponse.json([{ id: 'u1', slug: 'a' }, { id: 'u2', slug: 'b' }]);
+        requests++;
+        const params = new URL(request.url).searchParams;
+        expect(params.get('published')).toBe('eq.true');
+        expect(params.get('status')).toBe('eq.active');
+        expect(params.get('outline.status')).toBe('eq.active');
+        expect(params.get('selected.status')).toBe('eq.active');
+        expect(params.has('outline.published')).toBe(false);
+        expect(params.has('selected.published')).toBe(false);
+        expect(params.get('outline.order')).toBe('year.asc.nullslast,semester.asc.nullslast,position.asc.nullslast,title.asc,id.asc');
+        expect(params.get('select')).toContain('outline:curricular_units(');
+        expect(params.get('select')).toContain('selected:curricular_units(*,learning_objects(');
+        if (params.get('slug') !== 'eq.lesti') return HttpResponse.json(null);
+        return HttpResponse.json({
+          id: 'c1', slug: 'lesti',
+          outline: [{ id: 'u1', slug: 'a' }, { id: 'u2', slug: 'b' }, { id: 'u3', slug: 'b' }],
+          selected: params.get('selected.slug') === 'eq.b'
+            ? [{ id: 'u3', slug: 'b', title: 'Duplicate' }, { id: 'u2', slug: 'b', title: 'B', published: false }]
+            : [],
+        });
       }),
     );
     expect(await getUnit('other', 'b')).toBeNull();
     expect(await getUnit('lesti', 'missing')).toBeNull();
-    expect((await getUnit('lesti', 'b'))?.unit.title).toBe('B');
+    const result = await getUnit('lesti', 'b');
+    expect(result?.course).toEqual({ id: 'c1', slug: 'lesti' });
+    expect(result?.unit).toMatchObject({ id: 'u2', title: 'B', published: false });
+    expect(result?.outline.map(item => item.id)).toEqual(['u1', 'u2', 'u3']);
+    expect(requests).toBe(3);
   });
   it('searches public resources through the v4 RPC with area, search, type and tag', async () => {
     let body: Record<string, unknown> = {};
