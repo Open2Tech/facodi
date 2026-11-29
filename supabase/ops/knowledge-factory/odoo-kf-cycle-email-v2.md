@@ -1,0 +1,7 @@
+# Native cycle email v2 — deployed
+
+2026-11-29 17:55:24 UTC, edu-facodi.odoo.com, server action 1211 (Manufacturing Order). Gmail raw HTML from recent cycle reports demonstrated that the email is composed directly as mail.mail body_html, not through general QWeb notifications. Existing FACODI suggestion emails established the visual reference: 600px editorial card, paper #FDFCF7, Ink #142948, Sun #EEFF00, Cyan #37BDD2, mint #A6E8BD, colored strip and dark footer. No Gmail message contents or personal recipient addresses are stored here.
+
+The exact action before and after is in odoo-kf-cycle-email-v2.json. Updated via supported Odoo connector after checking correct tenant and re-reading unchanged code/write_date. Readback exact match, prefix/suffix (eligibility, sender/recipient parameters, Mail.create, duplicate prevention, order record linkage) unchanged. Only report HTML composition replaced. Dynamic content escaped; wrapped trace uses line breaks rather than pre. No messages were sent or requeued by this edit. Odoo Education disclaimer remains provider-managed. New actual delivery/rendering still needs confirmation in Gmail, including 320px viewport and Outlook.
+
+Other inherited QWeb layouts remain proposals; no deployment claimed. Rollback: restore exact before code of 1211 only if current code still matches after, then read back. Never reset sent-mail markers or resend previous reports.
