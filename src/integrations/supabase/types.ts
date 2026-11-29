@@ -3186,6 +3186,13 @@ export type Database = {
           unit_code: string
         }[]
       }
+      list_my_editorial_sequences_v1: {
+        Args: { p_limit?: number; p_user_id: string }
+        Returns: {
+          items: Json
+          total: number
+        }[]
+      }
       list_public_editorial_sequences_v1: {
         Args: { p_unit_code?: string }
         Returns: {
