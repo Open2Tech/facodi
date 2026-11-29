@@ -26,13 +26,26 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,svg,woff2}'],
           globIgnores: [
             'stats.html',
+            'assets/es-*.js',
+            'assets/fr-*.js',
             'courses/**/*.html',
             'resources/**/*.html',
             'modules/**/*.html',
             'sequences/**/*.html',
           ],
-          // Auth and database responses must never be persisted in an HTTP cache.
-          runtimeCaching: [],
+          // Only immutable, same-origin locale chunks may enter runtime cache.
+          // Never cache authentication, database responses or arbitrary requests.
+          runtimeCaching: [{
+            urlPattern: ({ sameOrigin, url, request }) => sameOrigin
+              && request.destination === 'script'
+              && /^\/assets\/(?:es|fr)-[A-Za-z0-9_-]+\.js$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'facodi-secondary-locales-v1',
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 6, maxAgeSeconds: 30 * 24 * 60 * 60 },
+            },
+          }],
         },
       }),
     ],
