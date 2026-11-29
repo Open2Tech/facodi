@@ -45,15 +45,24 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
       response.end(JSON.stringify(catalogue.playlists?.[slug] ? [{ playlist_slug: slug, items: catalogue.playlists[slug] }] : []));
       return;
     }
-    if (pathname === '/rest/v1/learning_objects') {
+    if (pathname === '/rest/v1/learning_objects' || pathname === '/rest/v1/learning_object_relations') {
+      const isRelation = pathname.endsWith('/learning_object_relations');
+      const sourceRows = isRelation ? tables.learning_object_relations.map((row, index) => ({
+        ...row, id: `00000000-0000-4000-9000-${String(index + 1).padStart(12, '0')}`,
+      })) : resources;
       const count = request.headers.prefer === 'count=exact';
+      if (isRelation && url.searchParams.get('relation_type') !== 'eq.contains') {
+        response.writeHead(400).end(JSON.stringify({ error: 'Relation type filter required' }));
+        return;
+      }
       if (url.searchParams.get('select') === 'id') {
         if (!count) {
           response.writeHead(400).end(JSON.stringify({ error: 'Final exact count required' }));
           return;
         }
-        response.setHeader('content-range', resources.length ? `0-0/${resources.length}` : '*/0');
-        response.end(JSON.stringify(resources.slice(0, 1).map(({ id }) => ({ id }))));
+        const total = sourceRows.length + (isRelation && relationScans <= (catalogue.relationDrift ?? 0) ? 1 : 0);
+        response.setHeader('content-range', total ? `0-0/${total}` : '*/0');
+        response.end(JSON.stringify(sourceRows.slice(0, 1).map(({ id }) => ({ id }))));
         return;
       }
       const cursor = url.searchParams.get('id');
@@ -62,11 +71,12 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
         response.writeHead(400).end(JSON.stringify({ error: 'Invalid cursor pagination request' }));
         return;
       }
-      const ordered = [...resources].sort((a, b) => a.id.localeCompare(b.id));
+      if (isRelation && !cursor) relationScans++;
+      const ordered = [...sourceRows].sort((a, b) => a.id.localeCompare(b.id));
       const remaining = ordered.filter(row => !cursor || row.id > cursor.slice(3));
       // Deliberately enforce an API cap of one row, below the requested limit.
       const page = remaining.slice(0, 1);
-      if (count) response.setHeader('content-range', page.length ? `0-0/${resources.length}` : '*/0');
+      if (count) response.setHeader('content-range', page.length ? `0-0/${sourceRows.length}` : '*/0');
       response.end(JSON.stringify(page));
       return;
     }
@@ -80,17 +90,6 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
       return;
     }
     const table = pathname.replace('/rest/v1/', '');
-    if (table === 'learning_object_relations' && catalogue.relationDrift) {
-      const offset = Number(url.searchParams.get('offset'));
-      if (offset === 0) relationScans++;
-      const drifting = relationScans <= catalogue.relationDrift;
-      const list = tables[table];
-      const page = list.slice(offset, offset + 1);
-      const total = list.length + (drifting && offset > 0 ? 1 : 0);
-      response.setHeader('content-range', page.length ? `${offset}-${offset + page.length - 1}/${total}` : `*/${total}`);
-      response.end(JSON.stringify(page));
-      return;
-    }
     if (table in tables) {
       const list = tables[table] ?? [];
       response.setHeader('content-range', list.length ? `0-${list.length - 1}/${list.length}` : '*/0');
