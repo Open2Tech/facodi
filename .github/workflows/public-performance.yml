@@ -1,0 +1,29 @@
+name: FACODI public browser baseline
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [facodi]
+    paths:
+      - 'scripts/measure-public-performance.mjs'
+      - '.github/workflows/public-performance.yml'
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - name: Measure anonymous production routes
+        run: node scripts/measure-public-performance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-browser-baseline
+          path: test-results/performance/public-baseline.json
+          retention-days: 14
