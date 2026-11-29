@@ -1,0 +1,55 @@
+-- Add original fluorescence references and verified bioinorganic readings.
+do $batch$
+declare v record; t uuid; o uuid; s uuid; resp extensions.http_response; ev jsonb; b constant text:='kf_fluorescence_metals_20261129';
+begin
+ select u.learning_object_id into strict t from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects p on p.id=u.learning_object_id where c.slug='bioquimica' and u.code='14921078' and u.published and u.status='active' and c.published and c.status='active' and p.published and p.status='active';
+ for v in select * from (values
+ ('5ZlRk6vurv8','Espectroscopia Eletrônica Aula 8: Introdução à Fluorescência e Fosforescência/Diagrama de Jablonski','Químico Universitário','Introdução aos fenómenos de fluorescência e fosforescência pelo diagrama de Jablonski. A descrição do autor refere transições entre estados eletrónicos e luminescência.',1),
+ ('6vNzLXEW1G8','Espectroscopia VII - Emissão de fluorescência','Iniciação Científica','Aula conceptual de espectroscopia de emissão. A descrição do autor indica processos radiativos e não radiativos, desvio de Stokes e rendimento quântico.',2)
+ ) x(vid,title,author,descr,pos) loop
+ perform pg_advisory_xact_lock(hashtext(v.vid));
+ select id into o from facodi.learning_objects where source_id=v.vid and metadata->>'curation_batch'=b and published and status='active';
+ if o is null then
+ if exists(select 1 from facodi.learning_objects where source_id=v.vid or source_url='https://www.youtube.com/watch?v='||v.vid) or exists(select 1 from facodi.youtube_videos where youtube_video_id=v.vid) then raise exception 'Existing source';end if;
+ select * into resp from extensions.http_get('https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D'||v.vid||'&format=json');
+ if resp.status<>200 or resp.content::jsonb->>'title' is distinct from v.title or resp.content::jsonb->>'author_name' is distinct from v.author then raise exception 'Identity changed';end if;
+ ev:=jsonb_build_object('title',v.title,'author',v.author,'method','youtube_oembed','status',200,'checked_at',now(),'publisher_description_reviewed',true);
+ insert into facodi.learning_objects(object_type,title,slug,description,language,status,published,source_type,source_id,source_url,keywords,metadata) values('video',v.title,'youtube-'||lower(v.vid),v.descr,'pt-BR','active',true,'youtube',v.vid,'https://www.youtube.com/watch?v='||v.vid,array['espectroscopia','fluorescência','fosforescência'],jsonb_build_object('channel',v.author,'source_evidence',ev,'publication_basis','user_authorized_metadata_based_public_reference','publication_scope','original_youtube_reference','curation_batch',b,'full_video_reviewed',false,'metadata_review_only',true,'video_playback_verified',false,'academic_approval_claimed',false,'youtube_platform_policy',jsonb_build_object('use','youtube_watch_or_original_embed_when_enabled','license_verified',false,'rehosting_allowed',false))) returning id into o;
+ insert into facodi.youtube_videos(learning_object_id,youtube_video_id,canonical_url,title,channel_title,language,status,metadata) values(o,v.vid,'https://www.youtube.com/watch?v='||v.vid,v.title,v.author,'pt-BR','published',jsonb_build_object('source_evidence',ev,'metadata_review_only',true,'full_video_reviewed',false,'video_playback_verified',false));
+ end if;
+ if not exists(select 1 from facodi.learning_object_relations where parent_object_id=t and child_object_id=o and relation_type='contains') then
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(t,o,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=t and relation_type='contains'),0)+1,'metadata_based_educational_curation',jsonb_build_object('review_scope','title_and_channel_only','review_status','approved','source_metadata_verified','youtube_oembed','match_rationale',v.descr,'full_video_reviewed',false,'curation_batch',b,'source_evidence_url','https://www.youtube.com/watch?v='||v.vid));
+ end if;
+ end loop;
+ perform pg_advisory_xact_lock(hashtext('facodi-espectroscopia-fluorescencia-fosforescencia'));
+ select id into s from facodi.learning_objects where slug='facodi-espectroscopia-fluorescencia-fosforescencia' and metadata->>'curation_batch'=b||'_sequence' and published and status='active';
+ if s is null then
+ if exists(select 1 from facodi.learning_objects where slug='facodi-espectroscopia-fluorescencia-fosforescencia') or exists(select 1 from facodi.learning_objects p where p.object_type='playlist' and p.published and p.status='active' and p.metadata->>'playlist_type'='facodi_owned_editorial_sequence' and (select array_agg(x.source_id order by x.source_id) from facodi.learning_object_relations r join facodi.learning_objects x on x.id=r.child_object_id where r.parent_object_id=p.id and r.relation_type='contains')=(select array_agg(z order by z) from unnest(array['5ZlRk6vurv8','6vNzLXEW1G8']) z)) then raise exception 'Existing sequence';end if;
+ insert into facodi.learning_objects(object_type,title,slug,description,language,status,published,source_type,keywords,metadata) values('playlist','Espectroscopia — fluorescência e fosforescência','facodi-espectroscopia-fluorescencia-fosforescencia','Do diagrama de Jablonski à emissão de fluorescência. Duas referências conceptuais complementares à sequência de UV-Vis, infravermelho e RMN; consultar bibliografia universitária.','pt','active',true,'manual',array['espectroscopia','fluorescência','fosforescência'],jsonb_build_object('playlist_type','facodi_owned_editorial_sequence','video_count',2,'review_status','metadata_curated_pending_pedagogical_review','curation_batch',b||'_sequence','metadata_review_only',true,'full_video_review_completed',false,'video_playback_verified',false,'academic_approval_claimed',false,'teacher_approved',false,'copyright_rehosting_allowed',false,'is_youtube_native_playlist',false)) returning id into s;
+ for v in select * from unnest(array['5ZlRk6vurv8','6vNzLXEW1G8']) with ordinality x(vid,pos) loop
+ select id into strict o from facodi.learning_objects where source_id=v.vid and published and status='active' and metadata->>'curation_batch'=b;
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(s,o,'contains',v.pos::integer,'metadata_based_educational_curation',jsonb_build_object('review_scope','title_and_channel_only','review_status','approved','curation_batch',b||'_sequence','full_video_reviewed',false,'editorial_approval_only',true));
+ end loop;
+ end if;
+ if not exists(select 1 from facodi.learning_object_relations where parent_object_id=t and child_object_id=s and relation_type='contains') then
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(t,s,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=t and relation_type='contains'),0)+1,'structured_catalog_import',jsonb_build_object('review_scope','title_and_channel_only','review_status','approved','correspondence','topic_level_not_official_syllabus','curation_batch',b||'_sequence','teacher_approved',false,'institutional_approval',false));
+ end if;
+ select u.learning_object_id into strict t from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects p on p.id=u.learning_object_id where c.slug='bioquimica' and u.code='14921115' and u.published and u.status='active' and c.published and c.status='active' and p.published and p.status='active';
+ for v in select * from (values
+ ('https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Inorganic_Chemistry_%28Saito%29/08%3A_Reaction_and_Physical_Properties/8.02%3A_Bioinorganic_chemistry','8.2: Bioinorganic chemistry - Chemistry LibreTexts','LibreTexts — Química bioinorgânica','Capítulo introdutório em inglês sobre funções biológicas de metais, metaloproteínas e catálise. Referência conceptual, não orientação clínica.'),
+ ('https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Book3A_Bioinorganic_Chemistry_%28Bertini_et_al.%29/01%3A_Transition-Metal_Storage_Transport_and_Biomineralization','1: Transition-Metal Storage, Transport, and Biomineralization - Chemistry LibreTexts','LibreTexts — Armazenamento, transporte e biomineralização de metais','Capítulo em inglês de Bioinorganic Chemistry (Bertini et al.) sobre transporte e armazenamento de metais em sistemas biológicos. Complemento à bibliografia da UC.')
+ ) x(url,page_title,title,descr) loop
+ perform pg_advisory_xact_lock(hashtext(v.url));
+ select id into o from facodi.learning_objects where source_url=v.url and metadata->>'curation_batch'=b and published and status='active';
+ if o is null then
+ if exists(select 1 from facodi.learning_objects where source_url=v.url) then raise exception 'Existing reference';end if;
+ select * into resp from extensions.http_get(v.url);
+ if resp.status<>200 or substring(resp.content from '(?is)<title[^>]*>(.*?)</title>') is distinct from v.page_title then raise exception 'External identity changed';end if;
+ ev:=jsonb_build_object('method','direct_http_get','status',200,'page_title',v.page_title,'checked_at',now());
+ insert into facodi.learning_objects(object_type,title,slug,description,language,status,published,source_type,source_url,keywords,metadata) values('external_resource',v.title,'kf-reference-'||substr(md5(v.url),1,20),v.descr,'en','active',true,'external',v.url,array['bioinorgânica','metaloproteínas'],jsonb_build_object('source_kind','institutional','review_scope','external_landing_page','publication_type','external_link_only','official_uc_material',false,'source_content_copied',false,'curation_batch',b,'verification_scope','http_landing_identity','live_access_verified',true,'http_evidence',ev,'full_text_reviewed',false)) returning id into o;
+ end if;
+ if not exists(select 1 from facodi.learning_object_relations where parent_object_id=t and child_object_id=o and relation_type='contains') then
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) values(t,o,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=t and relation_type='contains'),0)+1,'verified_external_reading_curation',jsonb_build_object('kind','institutional','review_scope','external_landing_page','review_status','approved','copyright_mode','external_link_only','official_uc_approval_claimed',false,'batch',b,'scope','supplementary_reference','review_note',v.descr,'verification_scope','http_landing_identity','live_access_verified',true,'full_text_reviewed',false));
+ end if;
+ end loop;
+end $batch$;
