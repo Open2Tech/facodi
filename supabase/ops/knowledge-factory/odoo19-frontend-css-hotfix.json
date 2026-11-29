@@ -1,0 +1,28 @@
+{
+  "scope": "Odoo website 2, applied CSS MIME regression hotfix; attachment content unchanged",
+  "attachment": {
+    "id": 431,
+    "name": "facodi-online.css",
+    "mimetype": "text/css",
+    "public": true,
+    "checksum": "e8e8b7030cbd363e79dadb9659342ddaffb54342",
+    "file_size": 31843
+  },
+  "views": [
+    {
+      "id": 2479,
+      "name": "FACODI Online Assets",
+      "key": "codoo.facodi_online.assets",
+      "arch_db": "<data><xpath expr=\"//head\" position=\"inside\"><link rel=\"stylesheet\" href=\"/web/content/431?v=20261129-facodi-cssfix1\"/><script type=\"text/javascript\">\n(function () {\n    function prepareYouTubeFrame(frame) {\n        var source = frame.getAttribute('src') || '';\n        if (!/youtube(?:-nocookie)?\\.com\\/embed\\//i.test(source) || frame.dataset.facodiReferrerPolicyApplied) {\n            return;\n        }\n        var embedUrl = new URL(source, window.location.href);\n        if (!embedUrl.searchParams.has('widget_referrer')) {\n            embedUrl.searchParams.set('widget_referrer', window.location.origin);\n            frame.setAttribute('src', embedUrl.toString());\n        }\n        frame.dataset.facodiReferrerPolicyApplied = '1';\n        frame.setAttribute('referrerpolicy', 'origin');\n    }\n\n    function prepareYouTubeNode(root) {\n        if (!root || root.nodeType !== 1) {\n            return;\n        }\n        if (root.matches('iframe')) {\n            prepareYouTubeFrame(root);\n        }\n        root.querySelectorAll('iframe').forEach(prepareYouTubeFrame);\n    }\n\n    var appendChild = Node.prototype.appendChild;\n    Node.prototype.appendChild = function (node) {\n        prepareYouTubeNode(node);\n        return appendChild.call(this, node);\n    };\n\n    var insertBefore = Node.prototype.insertBefore;\n    Node.prototype.insertBefore = function (node, referenceNode) {\n        prepareYouTubeNode(node);\n        return insertBefore.call(this, node, referenceNode);\n    };\n\n    function installJQueryHook() {\n        if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.appendTo || window.jQuery.fn.facodiYouTubeHook) {\n            return;\n        }\n        var appendTo = window.jQuery.fn.appendTo;\n        window.jQuery.fn.appendTo = function (target) {\n            this.each(function () {\n                prepareYouTubeNode(this);\n            });\n            return appendTo.apply(this, arguments);\n        };\n        window.jQuery.fn.facodiYouTubeHook = true;\n    }\n\n    document.addEventListener('DOMContentLoaded', installJQueryHook);\n    installJQueryHook();\n\n    new MutationObserver(function (mutations) {\n        mutations.forEach(function (mutation) {\n            mutation.addedNodes.forEach(prepareYouTubeNode);\n        });\n    }).observe(document.documentElement, {childList: true, subtree: true});\n}());\n            </script>\n        </xpath></data>",
+      "active": true,
+      "website_id": [
+        2,
+        "FACODI"
+      ],
+      "inherit_id": [
+        1274,
+        "Main layout"
+      ]
+    }
+  ]
+}
