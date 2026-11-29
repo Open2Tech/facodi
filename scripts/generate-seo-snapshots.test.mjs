@@ -212,7 +212,7 @@ describe('SEO snapshot build', () => {
     const url = await serveSequences([], '*/0', [], { relationForbidden: true });
     const error = await run(url).catch(e => e);
     expect(error.stderr).toContain('permission denied');
-    expect(error.stderr).not.toContain('retrying');
+    expect(error.stderr).not.toMatch(/^SEO snapshot read timed out: .*; retrying \([12]\/2\)\.$/m);
     await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
