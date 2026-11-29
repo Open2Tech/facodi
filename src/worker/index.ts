@@ -33,7 +33,8 @@ export default {
     const redirect = legacyPublicRedirect(url.pathname);
     if (redirect) {
       const target = new URL(redirect, url.origin);
-      target.search = url.search;
+      // Preserve same-origin filters, but do not forward arbitrary query data to another origin.
+      if (target.origin === url.origin) target.search = url.search;
       return new Response(null, {
         status: 301, headers: {
           Location: target.toString(), 'Cache-Control': 'public, max-age=3600', ...SECURITY_HEADERS,
