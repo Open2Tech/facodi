@@ -70,6 +70,9 @@ export default function ProjectStorySections() {
         <h2 id="story-title" className="max-w-xl text-4xl font-semibold leading-[1.1] tracking-[-0.04em] sm:text-5xl">
           {t('projectStory.title')}
         </h2>
+        <div className="mt-5">
+          <ExternalSource url="https://edu-facodi.odoo.com/pt_PT/noticias" label={t('projectStory.allNews')} />
+        </div>
       </div>
       <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-muted-foreground">
         <p>{t('projectStory.origin')}</p>
