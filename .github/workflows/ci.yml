@@ -47,25 +47,10 @@ jobs:
       - name: Build
         run: bun run build
 
-      - name: Analyze Bundle Size
+      - name: Check build performance budgets
         run: |
-          if [ -f dist/stats.html ]; then
-            echo "Bundle size analysis generated at dist/stats.html"
-            # Check if main bundle is reasonable size (adjust threshold as needed)
-            if [ -f dist/index.html ]; then
-              echo "Build completed successfully"
-            fi
-          fi
-
-      - name: Check Bundle Size
-        run: |
-          # Get approximate bundle size from dist
-          if [ -d dist ]; then
-            total_size=$(du -sh dist | cut -f1)
-            echo "Total build size: $total_size"
-            # Optional: Fail if bundle exceeds threshold (e.g., 500KB)
-            # This is a soft check for awareness
-          fi
+          node --test scripts/check-build-performance.test.mjs
+          node scripts/check-build-performance.mjs
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
