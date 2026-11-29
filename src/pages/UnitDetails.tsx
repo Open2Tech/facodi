@@ -1,3 +1,4 @@
+import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
 import { readCoursePresentation } from '@/entities/course/coursePresentation';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Building2, Calendar, CalendarRange, ChevronRight, Clock, ExternalLink, Hash, Languages, PlayCircle, type LucideIcon } from 'lucide-react';
@@ -342,12 +343,12 @@ export default function UnitDetails() {
           <h2 id="unit-siblings" className="text-2xl font-semibold tracking-[-0.02em]">{t('unit.sameTerm', { year: unit.year, semester: unit.semester })}</h2>
           <ul className="mt-4 divide-y divide-input border-y border-input">
             {siblings.map(item => <li key={item.id}>
-              <Link to={unitPath(course.slug, item.slug)} state={location.state} className="flex items-baseline justify-between gap-4 py-4 hover:underline hover:underline-offset-4">
+              <CurricularUnitLink courseSlug={course.slug} unitSlug={item.slug} state={location.state} className="flex items-baseline justify-between gap-4 py-4 hover:underline hover:underline-offset-4">
                 <span className="font-medium">{item.title}</span>
                 {ectsVerificationPending(item.metadata)
                   ? <span className="shrink-0 text-xs text-muted-foreground">{t('ualgCurriculum.ectsPending')}</span>
                   : item.ects != null && <span className="shrink-0 font-mono text-sm tabular-nums text-muted-foreground">{item.ects} ECTS</span>}
-              </Link>
+              </CurricularUnitLink>
             </li>)}
           </ul>
         </section>}
@@ -361,14 +362,14 @@ export default function UnitDetails() {
       </aside>
     </div>
     {(previous || next) && <nav aria-label={t('unit.sequence')} className="grid gap-4 border-t border-foreground pt-8 sm:grid-cols-2">
-      {previous ? <Link to={unitPath(course.slug, previous.slug)} state={location.state} className="group flex flex-col gap-1 border border-input border-t-4 border-t-brand-orange bg-card p-5 transition-colors hover:border-foreground hover:bg-brand-orange/10">
+      {previous ? <CurricularUnitLink courseSlug={course.slug} unitSlug={previous.slug} state={location.state} className="group flex flex-col gap-1 border border-input border-t-4 border-t-brand-orange bg-card p-5 transition-colors hover:border-foreground hover:bg-brand-orange/10">
         <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" />{t('unit.previous')}</span>
         <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{previous.title}</span>
-      </Link> : <span />}
-      {next && <Link to={unitPath(course.slug, next.slug)} state={location.state} className="group flex flex-col gap-1 border border-input border-t-4 border-t-brand-orange bg-card p-5 text-right transition-colors hover:border-foreground hover:bg-brand-orange/10">
+      </CurricularUnitLink> : <span />}
+      {next && <CurricularUnitLink courseSlug={course.slug} unitSlug={next.slug} state={location.state} className="group flex flex-col gap-1 border border-input border-t-4 border-t-brand-orange bg-card p-5 text-right transition-colors hover:border-foreground hover:bg-brand-orange/10">
         <span className="inline-flex items-center justify-end gap-2 text-sm text-muted-foreground">{t('unit.next')}<ArrowRight className="h-4 w-4" /></span>
         <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{next.title}</span>
-      </Link>}
+      </CurricularUnitLink>}
     </nav>}
   </article>;
 }

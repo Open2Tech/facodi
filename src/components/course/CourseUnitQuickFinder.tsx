@@ -1,8 +1,8 @@
+import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
 import { useId, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Search, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { unitPath } from '@/entities/course/course.paths';
 import { findCourseUnits, type StudyEntryCoverage, type StudyEntryUnit } from '@/entities/course/courseStudyEntry';
 
 const MIN_UNITS_FOR_SEARCH = 13;
@@ -79,8 +79,8 @@ export function CourseUnitQuickFinder({
       {!!results.length && <ul className="mt-3 divide-y divide-input border-y border-input">
         {results.map(({ unit, videoCount, readingCount, playlistCount, guideCount }) => <li key={unit.id} className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center sm:gap-5">
           <div className="min-w-0">
-            <Link to={unitPath(courseSlug, unit.slug)} state={state}
-              className="font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{unit.title}</Link>
+            <CurricularUnitLink courseSlug={courseSlug} unitSlug={unit.slug} state={state}
+              className="font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{unit.title}</CurricularUnitLink>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {[unit.code, unit.year != null ? t('catalog.year', { value: unit.year }) : null,
                 unit.semester != null ? t('catalog.semester', { value: unit.semester }) : null].filter(Boolean).join(' · ')}
@@ -94,12 +94,12 @@ export function CourseUnitQuickFinder({
               </>}
             </p>
           </div>
-          <Link to={unitPath(courseSlug, unit.slug)} state={state}
+          <CurricularUnitLink courseSlug={courseSlug} unitSlug={unit.slug} state={state}
             className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:self-auto">
             <BookOpen className="h-4 w-4" aria-hidden="true" />
             {t('courseStart.openUnit')}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </CurricularUnitLink>
         </li>)}
       </ul>}
       {total > results.length && <p className="mt-4 text-xs text-muted-foreground">
