@@ -1,0 +1,26 @@
+-- Reuse reviewed canonical sequences; topic-level coverage only.
+do $batch$
+declare v record; target uuid; donor uuid; seq uuid; n integer;
+begin
+ for v in select * from (values
+('ctesp-sti','18121005','lesti','19411023','facodi-lcc-pt-gap-portugues-redacao-contexto',3,'Elementos da comunicação, cooperação conversacional e referência audiovisual: apoio parcial à comunicação técnica escrita, oral e visual; não cobre gestão de equipas.'),
+('gestao','14181182','ctesp-marketing-digital','19291016','facodi-business-english-marketing-meetings',2,'Vocabulário empresarial de marketing e comunicação em reuniões em inglês; complemento de inglês profissional, sem cobrir todas as apresentações.'),
+('ldcom','14541184','ciencias-da-comunicacao','14561505','facodi-lcc-pt-fotografia-basicos-viewfinder',2,'Exposição, ISO, composição, câmaras e lentes: fundamentos diretamente pertinentes à Fotografia I, não substitui prática supervisionada.'),
+('engenharia-civil','14491069','biologia','14131106','facodi-cartografia-geologica-mapview-portugal',2,'Cartografia geológica digital e geologia regional portuguesa: apoio introdutório, sem cobrir mecânica de rochas ou dimensionamento de taludes.'),
+('ldcom','14541193','lesti','19411015','facodi-computacao-visual-geometria-modelos',3,'Geometria computacional e geração de modelos: fundamentos conceptuais de modelação 3D, sem cobrir ferramentas específicas de design.'),
+('economia','14401033','ctesp-marketing-digital','19291000','facodi-empreendedorismo-casos-software',2,'Casos profissionais de erros e riscos de startups de software: complemento parcial ao empreendedorismo, não cobre financiamento nem empreendedorismo social.'),
+('gestao','14181184','gestao','14181086','facodi-contabilidade-financeira-metodo-digrafico',2,'Introdução contabilística e leitura/análise de demonstrações financeiras: apoio parcial ao diagnóstico financeiro, sem cobrir todos os indicadores.'),
+('economia','14401083','economia','14401082','facodi-contabilidade-financeira-metodo-digrafico',2,'Demonstrações financeiras e sua análise: base para interpretação de informação financeira, sem cobrir todos os indicadores de equilíbrio e risco.')
+ ) x(target_course,target_code,donor_course,donor_code,slug,expected,rationale) loop
+ select u.learning_object_id into strict target from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects o on o.id=u.learning_object_id where c.slug=v.target_course and u.code=v.target_code and c.published and u.published and o.published and c.status='active' and u.status='active' and o.status='active';
+ select u.learning_object_id into strict donor from facodi.curricular_units u join facodi.courses c on c.id=u.course_id join facodi.learning_objects o on o.id=u.learning_object_id where c.slug=v.donor_course and u.code=v.donor_code and c.published and u.published and o.published and c.status='active' and u.status='active' and o.status='active';
+ perform pg_advisory_xact_lock(hashtext(target::text));
+ if exists(select 1 from facodi.kf_curricular_depth_rows_v1 where learning_object_id=target and editorial>0) then continue; end if;
+ select p.id into strict seq from facodi.learning_objects p where p.slug=v.slug and p.object_type='playlist' and p.published and p.status='active' and p.metadata->>'playlist_type'='facodi_owned_editorial_sequence' and nullif(p.metadata->>'canonical_playlist_slug','') is null and exists(select 1 from facodi.learning_object_relations r where r.parent_object_id=donor and r.child_object_id=p.id and r.relation_type='contains' and r.metadata->>'review_status'='approved');
+ select count(*) into n from facodi.learning_object_relations r where r.parent_object_id=seq and r.relation_type='contains';
+ if n<>v.expected or exists(select 1 from facodi.learning_object_relations r join facodi.learning_objects o on o.id=r.child_object_id where r.parent_object_id=seq and r.relation_type='contains' and (o.object_type not in ('video','external_resource') or not o.published or o.status<>'active' or r.metadata->>'review_status' is distinct from 'approved' or exists(select 1 from facodi.kf_youtube_source_health h where h.learning_object_id=o.id and h.consecutive_unavailable_days>=2))) then raise exception 'Sequence eligibility changed: %',v.slug;end if;
+ if exists(select 1 from facodi.learning_object_relations where parent_object_id=target and child_object_id=seq and relation_type='contains') then continue;end if;
+ insert into facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata)
+ values(target,seq,'contains',coalesce((select max(position) from facodi.learning_object_relations where parent_object_id=target and relation_type='contains'),0)+1,'existing_public_playlist_mapping',jsonb_build_object('review_status','approved','review_scope','title_and_channel_only','editorial_match_rationale',v.rationale,'curation_batch','kf_reuse_eight_units_20261129_1505','teacher_approved',false,'full_video_reviewed',false,'reuses_canonical_sequence',true,'coverage_claim','partial_only','academic_equivalence_claimed',false,'source_course_slug',v.donor_course,'source_unit_code',v.donor_code));
+ end loop;
+end $batch$;
