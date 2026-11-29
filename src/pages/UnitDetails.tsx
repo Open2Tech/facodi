@@ -1,3 +1,4 @@
+import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
 import { readCoursePresentation } from '@/entities/course/coursePresentation';
 import { useEffect, useState } from 'react';
@@ -236,10 +237,10 @@ export default function UnitDetails() {
                   : unitSequences.length > 0
                     ? <>
                       <p className="font-semibold">{t('sequences.forUnit')}</p>
-                      <Link to={sequenceInUnitPath(unitSequences[0].slug, course.slug, unit.slug)}
+                      <SequenceLink sequenceSlug={unitSequences[0].slug} to={sequenceInUnitPath(unitSequences[0].slug, course.slug, unit.slug)}
                         className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         {unitSequences[0].title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
+                      </SequenceLink>
                     </>
                     : readingsQuery.data?.length
                       ? <SectionLink hash="#unit-readings" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { sequenceQueryOptions } from './sequenceQuery';
 import { sequenceKeys } from '@/entities/sequence/sequence.keys';
-import { getSequence, listMyCompletedSequencesForVideo, listMyProgress, listMySequences, listSequences, listSequencesForUnit, listSequencesForVideo, markStarted, resetProgress, saveProgress } from '@/entities/sequence/sequence.api';
+import { listMyCompletedSequencesForVideo, listMyProgress, listMySequences, listSequences, listSequencesForUnit, listSequencesForVideo, markStarted, resetProgress, saveProgress } from '@/entities/sequence/sequence.api';
 import type { VideoProgress } from '@/entities/sequence/sequence';
 import { useAuth } from '@/features/auth/useAuth';
 
@@ -18,7 +19,7 @@ export function useUnitSequences(unitId: string | undefined) {
 }
 
 export function useSequence(slug: string, enabled = true) {
-  return useQuery({ queryKey: sequenceKeys.detail(slug), queryFn: ({ signal }) => getSequence(slug, signal), enabled });
+  return useQuery({ ...sequenceQueryOptions(slug), enabled });
 }
 
 /** Public sequences containing a video, plus (signed in) which of them already count it as done. */

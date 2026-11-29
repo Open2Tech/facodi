@@ -1,3 +1,4 @@
+import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { ArrowRight, BookOpenCheck, CheckCircle2, ListVideo, PlayCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { sequenceInUnitPath } from '@/entities/course/course.paths';
@@ -54,9 +55,9 @@ export function UnitStudyPath({
       </div>
       : !sequence.data || !groups ? <div role="alert" className="mt-6 border border-input p-5 text-sm">
         <p>{t('studyPath.unavailable')}</p>
-        {sequence.data && <Link to={href(sequence.data.slug)} className="mt-3 inline-flex items-center gap-2 font-semibold underline underline-offset-4">
+        {sequence.data && <SequenceLink sequenceSlug={sequence.data.slug} to={href(sequence.data.slug)} className="mt-3 inline-flex items-center gap-2 font-semibold underline underline-offset-4">
           {t('studyPath.openSequence')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>}
+        </SequenceLink>}
       </div>
       : <>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-foreground bg-muted/30 p-5">
@@ -68,11 +69,11 @@ export function UnitStudyPath({
                 : t('studyPath.progressNote')}
             </p>
           </div>
-          {next && progressReady && <Link to={href(sequence.data.slug, next.videoId)}
+          {next && progressReady && <SequenceLink sequenceSlug={sequence.data.slug} to={href(sequence.data.slug, next.videoId)}
             className="inline-flex items-center gap-2 bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">
             <PlayCircle className="h-4 w-4" aria-hidden="true" />{t('studyPath.continue')}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>}
+          </SequenceLink>}
         </div>
         <ol className="mt-6 space-y-5">
           {groups.map((section, index) => <li key={section.id} className="border border-input p-5">
@@ -85,7 +86,7 @@ export function UnitStudyPath({
             </div>
             <ol className="mt-4 divide-y divide-input border-t border-input">
               {section.items.map((item, position) => <li key={item.videoId}>
-                <Link to={href(sequence.data!.slug, item.videoId)}
+                <SequenceLink sequenceSlug={sequence.data!.slug} to={href(sequence.data!.slug, item.videoId)}
                   className="group flex items-center gap-3 py-3 text-sm hover:bg-muted/40">
                   <span className="w-7 shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{String(position + 1).padStart(2, '0')}</span>
                   <span className="min-w-0 flex-1">
@@ -96,7 +97,7 @@ export function UnitStudyPath({
                   {progress.signedIn && progressMap.get(item.videoId)?.completedAt
                     ? <CheckCircle2 className="h-4 w-4 shrink-0 text-foreground" aria-label={t('studyPath.done')} />
                     : <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                </Link>
+                </SequenceLink>
               </li>)}
             </ol>
           </li>)}
@@ -116,9 +117,9 @@ export function UnitStudyPath({
       <p className="mt-2 text-sm text-muted-foreground">{t('studyPath.extraDescription')}</p>
       <ul className="mt-4 space-y-3">
         {extraSequences.map(extra => <li key={extra.id}>
-          <Link to={href(extra.slug)} className="inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4">
+          <SequenceLink sequenceSlug={extra.slug} to={href(extra.slug)} className="inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4">
             {extra.title}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </Link>
+          </SequenceLink>
         </li>)}
         {standalone.map(resource => <li key={resource.id}>
           <Link to={`/resources/${encodeURIComponent(resource.slug)}`} className="inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4">
