@@ -1,4 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises';
+import { readRelationPages } from './seo-relation-pages.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import pt from '../src/i18n/locales/pt.json';
@@ -149,7 +150,7 @@ const addPage = page => {
 if (isBuildPlaceholder) {
   console.warn('FACODI SEO snapshots: Supabase environment is a CI placeholder; generating static pages only.');
 } else {
-  const [courses, units, resources, sequenceResponse, relations] = await Promise.all([
+  const [courses, units, resources, sequenceResponse] = await Promise.all([
     fetchRows('courses', {
       select: 'slug,title,summary,description_html,code,language,institution,ects_total,learning_object_id',
       published: 'eq.true', status: 'eq.active', order: 'slug.asc',
@@ -163,12 +164,10 @@ if (isBuildPlaceholder) {
       published: 'eq.true', status: 'in.(active,published)', order: 'slug.asc',
     }),
     request('rpc/list_public_editorial_sequences_v1', { method: 'POST', body: {}, count: true }),
-    // Same public rows the SPA reads: unit trails use only approved links, module materials use every visible one.
-    fetchRows('learning_object_relations', {
-      select: 'parent_object_id,child_object_id,position,review_status:metadata->>review_status',
-      relation_type: 'eq.contains', order: 'parent_object_id.asc,position.asc.nullslast,child_object_id.asc',
-    }),
   ]);
+  // Read the expensive relation graph separately from other catalogue requests.
+  // The existing byPosition sort below retains pedagogical ordering.
+  const relations = await readRelationPages(request, exactSnapshotCount);
 
   const { data: sequences, contentRange } = sequenceResponse;
   assertCompleteSequenceSnapshot(sequences, contentRange);
