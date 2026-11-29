@@ -2,8 +2,17 @@ import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { server } from './mswServer';
+import i18n, { i18nReady } from '@/i18n/config';
+import es from '@/i18n/locales/es.json';
+import fr from '@/i18n/locales/fr.json';
 
 localStorage.setItem('i18nextLng', 'en');
+
+// Tests keep all locales synchronous; the browser loads secondary languages on demand.
+await i18nReady;
+i18n.addResourceBundle('es', 'translation', es);
+i18n.addResourceBundle('fr', 'translation', fr);
+await i18n.changeLanguage('en');
 
 class ResizeObserverMock {
   observe() {}

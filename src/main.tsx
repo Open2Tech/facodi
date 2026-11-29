@@ -1,3 +1,4 @@
+import { i18nReady } from '@/i18n/config';
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
@@ -11,8 +12,8 @@ if ('caches' in window) {
 
 removeStaticHeadTags();
 
-createRoot(document.getElementById("root")!).render(
+void i18nReady.then(() => createRoot(document.getElementById("root")!).render(
   <AppProviders>
     <App />
   </AppProviders>
-);
+));
