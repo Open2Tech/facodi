@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, FlaskConical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +13,14 @@ export default function Labs() {
   const [params,setParams]=useSearchParams();
   const requested=params.get('model');
   const selected=isLabKind(requested)?requested:null;
+  const experiment=useRef<HTMLElement>(null);
+  const moveToExperiment=useRef(false);
+  useEffect(()=>{
+    if (!selected || !moveToExperiment.current) return;
+    moveToExperiment.current=false;
+    experiment.current?.focus({preventScroll:true});
+    experiment.current?.scrollIntoView({block:'start'});
+  },[selected]);
   return <>
     <PageSeo {...staticPageMeta('/labs',{title:t('labs.title'),description:t('labs.description')})}/>
     <header className="border-t-4 border-t-brand-cyan pt-6">
@@ -29,7 +38,7 @@ export default function Labs() {
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{t('labs.areas.'+area)}</h2>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
             {LAB_KINDS.filter(kind=>LAB_MODELS[kind].area===area).map(kind=><li key={kind}>
-              <button type="button" aria-pressed={selected===kind} onClick={()=>setParams({model:kind})}
+              <button type="button" aria-pressed={selected===kind} onClick={()=>{if (kind===selected) {experiment.current?.focus(); experiment.current?.scrollIntoView({block:'start'}); return;} moveToExperiment.current=true; setParams({model:kind});}}
                 className={cn('flex min-h-12 w-full items-center justify-between gap-3 border border-input px-3 py-2 text-left text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',selected===kind?'border-primary bg-primary text-primary-foreground':'bg-card hover:bg-muted')}>
                 {t(LAB_MODELS[kind].title)}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true"/>
               </button>
@@ -37,7 +46,7 @@ export default function Labs() {
           </ul>
         </section>)}
       </nav>
-      <section aria-label={t('labs.experiment')} className="min-w-0">
+      <section ref={experiment} tabIndex={-1} aria-label={t('labs.experiment')} className="min-w-0 scroll-mt-24 outline-none">
         {selected?<LabSimulator key={selected} kind={selected}/>:<div className="border border-input bg-card p-6 sm:p-9">
           <h2 className="text-xl font-semibold">{t('labs.choose')}</h2>
           <p className="mt-3 text-muted-foreground">{t('labs.start')}</p>
