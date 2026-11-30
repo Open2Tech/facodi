@@ -10,7 +10,7 @@
     "impactTitle": "Impact measurement participation (optional)",
     "impactDescription": "If you are an adult and want to participate, these questions help us understand educational needs and evaluate FACODI’s reach. Individual answers stay private and are not given to funders or employers. Read the privacy notice before choosing.",
     "privacy": "Privacy",
-    "consent": "I voluntarily agree to participate in educational and social impact measurement for these purposes.",
+    "consent": "I voluntarily agree to participate in social and educational impact measurement, including my optional answers and learning activity indicators after I opt in. I do not authorize sharing individual answers.",
     "adult": "I confirm that I am 18 or older.",
     "adultRequired": "Adult age confirmation is required for this optional step.",
     "withdraw": "You can withdraw at any time: uncheck the option and save. Impact-only fields will be deleted.",
@@ -100,7 +100,9 @@
         "4": "4 — High",
         "5": "5 — Very high"
       }
-    }
+    },
+    "signupHint": "After confirming your account, you can complete an optional learning profile. Campus access stays free even if you skip it.",
+    "coreNotice": "By saving voluntary answers, you agree to their use to understand your needs and inform educational provision. You can delete them whenever you wish."
   },
   "discoveries": {
     "stampsLabel": "Exploration stamps",
@@ -1979,7 +1981,7 @@
       "description": "What personal data FACODI processes, why, with which providers, for how long and how to exercise your rights under the GDPR.",
       "lead": "You can explore the catalogue without an account. With an account, we save your study and contributions; you can also complete a voluntary learning profile.",
       "summary": [
-        "No advertising, no analytics and no selling of data.",
+        "No advertising, no advertising tracking and no selling of data.",
         "The public catalogue works without an account and without first-party cookies.",
         "With an account, we keep your email, the name you give, your notes, your progress and the contributions you send.",
         "The learning profile and impact questionnaire are optional. We do not share individual answers with investors, partners or employers.",
