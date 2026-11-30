@@ -2934,6 +2934,10 @@
     "voltage": "Source voltage (V)"
   },
   "labs": {
+    "unitTitle": "Laboratories for this curricular unit",
+    "unitDescription": "Explore models linked to this unit’s learning sequences.",
+    "openModel": "Open laboratory",
+    "relatedSequences": "Related sequences",
     "title": "FACODI Labs — Interactive laboratories",
     "description": "Explore mathematical, physical, statistical and biological models. Change parameters, observe graphs and connect theory with practice.",
     "count": "{{count}} interactive models",
