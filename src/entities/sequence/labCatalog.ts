@@ -4,7 +4,7 @@ import type { CalculusSimulatorKind } from './calculusSimulator';
 import type { AppliedSimulatorKind } from './appliedSimulator';
 
 export type LabKind = SimulatorKind | ScienceSimulatorKind | CalculusSimulatorKind | AppliedSimulatorKind;
-export const LAB_AREAS = ['math', 'physics', 'statistics', 'biology', 'chemistry'] as const;
+export const LAB_AREAS = ['math', 'physics', 'statistics', 'biology', 'chemistry', 'economics'] as const;
 export type LabArea = typeof LAB_AREAS[number];
 type LabEntry = { area: LabArea; title: string; description: string };
 export const LAB_MODELS: Record<LabKind, LabEntry> = {
@@ -21,6 +21,7 @@ export const LAB_MODELS: Record<LabKind, LabEntry> = {
   descriptive_stats: { area: 'statistics', title: 'appliedSimulator.descriptiveStats', description: 'appliedSimulator.descriptiveStatsHelp' },
   binomial: { area: 'statistics', title: 'scienceSimulator.binomial', description: 'scienceSimulator.binomialHelp' },
   bayes: { area: 'statistics', title: 'appliedSimulator.bayes', description: 'appliedSimulator.bayesHelp' },
+  market_equilibrium: { area: 'economics', title: 'appliedSimulator.marketEquilibrium', description: 'appliedSimulator.marketEquilibriumHelp' },
   ideal_gas: { area: 'chemistry', title: 'appliedSimulator.idealGas', description: 'appliedSimulator.idealGasHelp' },
   mendelian: { area: 'biology', title: 'scienceSimulator.mendelian', description: 'scienceSimulator.mendelianHelp' },
   population: { area: 'biology', title: 'sequences.simPopulation', description: 'sequences.simPopulationHelp' },

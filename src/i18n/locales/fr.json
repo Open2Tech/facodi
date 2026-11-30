@@ -2925,6 +2925,20 @@
     "midpoint": "Point milieu"
   },
   "appliedSimulator": {
+    "marketEquilibrium": "Offre, demande et équilibre du marché",
+    "marketEquilibriumHelp": "Modifie le consentement maximal à payer, le prix minimal de l’offre et le prix du marché. Compare les quantités demandées et offertes à l’équilibre concurrentiel.",
+    "demandIntercept": "Prix maximal de demande (a)",
+    "supplyIntercept": "Prix minimal d’offre (b)",
+    "marketPrice": "Prix du marché (P)",
+    "marketDemand": "Demande",
+    "marketSupply": "Offre",
+    "equilibriumPrice": "Prix d’équilibre",
+    "equilibriumQuantity": "Quantité d’équilibre",
+    "marketBalance": "Bilan du marché",
+    "shortage": "Excès de demande",
+    "surplus": "Excès d’offre",
+    "marketBalanced": "Équilibre",
+    "marketNotice": "Modèle linéaire illustratif utilisant des unités monétaires et de quantité abstraites. Il ne représente ni des prix réels, ni des prévisions, ni un processus dynamique d’ajustement.",
     "idealGas": "Loi des gaz parfaits",
     "idealGasHelp": "Explore comment la pression absolue varie avec la quantité de matière, la température et le volume. Le graphique montre une isotherme pour les valeurs actuelles de n et T.",
     "gasAmount": "Quantité de matière (mol)",
@@ -2968,7 +2982,7 @@
     "openModel": "Ouvrir le laboratoire",
     "relatedSequences": "Séquences associées",
     "title": "FACODI Labs — Laboratoires interactifs",
-    "description": "Explore des modèles de mathématiques, physique, statistiques et biologie. Modifie les paramètres, observe les graphiques et relie théorie et pratique.",
+    "description": "Explore des modèles mathématiques, physiques, statistiques, biologiques, chimiques et économiques. Modifie les paramètres, observe les graphiques et relie la théorie à la pratique.",
     "count": "{{count}} modèles interactifs",
     "choose": "Choisis un laboratoire",
     "experiment": "Espace d’expérimentation",
@@ -2980,7 +2994,8 @@
       "physics": "Physique",
       "statistics": "Statistiques",
       "biology": "Biologie",
-      "chemistry": "Chimie"
+      "chemistry": "Chimie",
+      "economics": "Économie"
     }
   },
   "unitNavigation": {
