@@ -163,3 +163,21 @@ test('sort comparison shows equal swaps but different comparisons on nearly sort
   await expect(experiment.getByText('[1, 2, 3, 4, 5, 6]',{exact:true})).toHaveCount(2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
+
+test('formative challenges give feedback, allow retry and reset on model change',async ({page})=>{
+  await page.setViewportSize({width:375,height:900});
+  await page.goto('/labs?model=search_algorithms');
+  const challenges=page.getByRole('region',{name:'Lab challenges'});
+  const first=challenges.getByRole('group').first();
+  const check=first.getByRole('button',{name:'Check answer'});
+  await expect(check).toBeDisabled();
+  await first.getByRole('radio',{name:'8',exact:true}).check();
+  await check.click();
+  await expect(first.getByRole('status')).toContainText('Try again.');
+  await first.getByRole('radio',{name:'4',exact:true}).check();
+  await check.click();
+  await expect(challenges.getByText('1 of 2 challenges correct',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Bubble sort',exact:true}).click();
+  await expect(challenges.getByText('0 of 2 challenges correct',{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
