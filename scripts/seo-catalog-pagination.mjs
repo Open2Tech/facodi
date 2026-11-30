@@ -3,7 +3,7 @@ const filters = {
   published: 'eq.true',
   status: 'in.(active,published)',
 };
-const projection = 'id,slug,title,description,object_type,language,tags,metadata,source_url';
+const projection = 'id,slug,title,description,object_type,status,language,tags,metadata,source_url';
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Walk the primary key, not a growing OFFSET. Recheck the unfiltered public
@@ -54,11 +54,43 @@ export async function fetchSnapshotResources(request, exactSnapshotCount, pageSi
 
 export async function fetchSnapshotRelations(request, exactSnapshotCount, pageSize = 500) {
   const rows = await fetchById(request, exactSnapshotCount, 'learning_object_relations',
-    { relation_type: 'eq.contains' }, 'id,parent_object_id,child_object_id,position,review_status:metadata->>review_status',
+    { relation_type: 'eq.contains' }, 'id,parent_object_id,child_object_id,position,review_status:metadata->>review_status,review_scope:metadata->>review_scope',
     row => typeof row.parent_object_id === 'string' && typeof row.child_object_id === 'string' &&
       (row.position === null || Number.isInteger(row.position)), pageSize);
   // Preserve the previous database order including NULLS LAST; relation IDs are
   // only a pagination cursor, not an editorial ordering key.
   return rows.sort((a, b) => a.parent_object_id.localeCompare(b.parent_object_id) ||
     ((a.position ?? Infinity) - (b.position ?? Infinity)) || a.child_object_id.localeCompare(b.child_object_id));
+}
+
+/** Reconstruct the SEO lesson subset from the same public rows and predicates
+ * as the sequence RPC. Reject count or cover drift instead of emitting partial pages.
+ */
+export function assembleSnapshotSequenceItems(sequences, resources, relations, videos) {
+  const publicVideos = new Map(resources.filter(row => row.object_type === 'video' && row.status === 'active').map(row => [row.id, row]));
+  const youtubeByObject = new Map();
+  for (const video of videos) {
+    const list = youtubeByObject.get(video.learning_object_id) ?? [];
+    list.push(video.youtube_video_id);
+    youtubeByObject.set(video.learning_object_id, list);
+  }
+  const bySequence = new Map(sequences.map(sequence => [sequence.playlist_id, []]));
+  for (const relation of relations) {
+    const items = bySequence.get(relation.parent_object_id);
+    const video = publicVideos.get(relation.child_object_id);
+    if (!items || !video || relation.review_status !== 'approved' || relation.review_scope !== 'title_and_channel_only') continue;
+    for (const youtube_id of youtubeByObject.get(video.id) ?? []) {
+      items.push({ position: relation.position, video_id: video.id, title: video.title, youtube_id });
+    }
+  }
+  return sequences.map(sequence => {
+    const items = bySequence.get(sequence.playlist_id);
+    items.sort((a, b) => (a.position ?? Number.MAX_SAFE_INTEGER) - (b.position ?? Number.MAX_SAFE_INTEGER)
+      || (a.youtube_id < b.youtube_id ? -1 : a.youtube_id > b.youtube_id ? 1 : 0));
+    if (items.length !== sequence.item_count || (items[0]?.youtube_id ?? null) !== (sequence.cover_youtube_id ?? null)) {
+      throw new Error(`Public sequence items changed during snapshot generation: ${sequence.playlist_slug}; retry the build.`);
+    }
+    // Preserve the original SEO generator's stable null-position fallback.
+    return items.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  });
 }
