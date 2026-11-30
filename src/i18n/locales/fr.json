@@ -2925,6 +2925,17 @@
     "midpoint": "Point milieu"
   },
   "appliedSimulator": {
+    "descriptiveStats": "Statistique descriptive : centre et dispersion",
+    "descriptiveStatsHelp": "Modifie cinq observations et compare la moyenne, la médiane et les mesures de dispersion. Essaie une valeur extrême.",
+    "observation": "Observation {{number}}",
+    "mean": "Moyenne",
+    "median": "Médiane",
+    "range": "Étendue",
+    "variance": "Variance de population",
+    "stdDeviation": "Écart-type de population",
+    "sorted": "Valeurs triées",
+    "resetObservations": "Réinitialiser les observations",
+    "descriptiveStatsNotice": "Données illustratives. Les cinq observations constituent toute la population de cet exemple ; la variance divise la somme des carrés des écarts par N = 5, et non par N − 1.",
     "firstLaw": "Premier principe de la thermodynamique",
     "firstLawHelp": "Modifie la chaleur Q reçue et le travail W fourni par un système fermé. Les valeurs négatives inversent le transfert.",
     "heat": "Chaleur reçue Q (J)",

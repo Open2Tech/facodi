@@ -2925,6 +2925,17 @@
     "midpoint": "Punto medio"
   },
   "appliedSimulator": {
+    "descriptiveStats": "Estadística descriptiva: centro y dispersión",
+    "descriptiveStatsHelp": "Cambia cinco observaciones y compara la media, la mediana y las medidas de dispersión. Prueba un valor extremo.",
+    "observation": "Observación {{number}}",
+    "mean": "Media",
+    "median": "Mediana",
+    "range": "Rango",
+    "variance": "Varianza poblacional",
+    "stdDeviation": "Desviación estándar poblacional",
+    "sorted": "Valores ordenados",
+    "resetObservations": "Restablecer observaciones",
+    "descriptiveStatsNotice": "Datos ilustrativos. Las cinco observaciones forman la población completa del ejemplo; la varianza divide la suma de los cuadrados de las desviaciones por N = 5, no por N − 1.",
     "firstLaw": "Primera ley de la termodinámica",
     "firstLawHelp": "Cambia el calor Q recibido y el trabajo W realizado por un sistema cerrado. Los valores negativos invierten la transferencia.",
     "heat": "Calor recibido Q (J)",

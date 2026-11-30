@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {parseAppliedSimulator,conditionalProbability,seriesCircuit,firstLaw} from './appliedSimulator';
+import {parseAppliedSimulator,conditionalProbability,seriesCircuit,firstLaw,descriptiveStats} from './appliedSimulator';
 
 describe('applied simulator models',()=>{
   it('allowlists supported models',()=>{
@@ -38,5 +38,19 @@ describe('first law of thermodynamics',()=>{
     expect(firstLaw(0,0)?.deltaU).toBe(0);
     expect(firstLaw(Infinity,0)).toBeNull();
     expect(firstLaw(0,1001)).toBeNull();
+  });
+});
+
+describe('descriptive statistics',()=>{
+  it('computes population dispersion and median without mutating observations',()=>{
+    const values=[50,20,40,30,10];
+    const result=descriptiveStats(values)!;
+    expect(result).toMatchObject({sorted:[10,20,30,40,50],mean:30,median:30,range:40,variance:200});
+    expect(result.standardDeviation).toBeCloseTo(Math.sqrt(200));
+    expect(values).toEqual([50,20,40,30,10]);
+    expect(descriptiveStats([10,20,30,40,100])?.mean).toBe(40);
+    expect(descriptiveStats([10,20,30,40,100])?.median).toBe(30);
+    expect(descriptiveStats([20,20,20,20,20])?.standardDeviation).toBe(0);
+    for(const bad of [[],[1,2,3,4,101],[1,2,3,4,NaN],[1,2,3,4,-1]]) expect(descriptiveStats(bad)).toBeNull();
   });
 });

@@ -46,3 +46,15 @@ test('first law handles signed heat and work in a closed system',async ({page})=
   await work.press('Home');
   await expect(experiment.getByText('ΔU = 0 J',{exact:true})).toBeVisible();
 });
+
+test('descriptive statistics explores sensitivity to extreme observations',async ({page})=>{
+  await page.goto('/labs?model=descriptive_stats');
+  const experiment=page.getByRole('region',{name:'Experiment area'});
+  const last=experiment.getByRole('slider',{name:'Observation 5'});
+  await last.focus();
+  await last.press('End');
+  await expect(experiment.getByText('Mean',{exact:true}).locator('..').locator('dd')).toHaveText('40');
+  await expect(experiment.getByText('Median',{exact:true}).locator('..').locator('dd')).toHaveText('30');
+  await experiment.getByRole('button',{name:'Reset observations'}).click();
+  await expect(last).toHaveValue('50');
+});

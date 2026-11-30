@@ -39,3 +39,14 @@ describe('FirstLaw',()=>{
     expect(screen.getByText('ΔU = '+new Intl.NumberFormat(i18n.resolvedLanguage,{signDisplay:'exceptZero'}).format(-300)+' J')).toBeInTheDocument();
   });
 });
+
+describe('DescriptiveStatistics',()=>{
+  it('shows how an extreme observation changes mean but not median and supports reset',()=>{
+    renderWithProviders(<AppliedSimulator value={{version:1,kind:'descriptive_stats'}}/>);
+    fireEvent.change(screen.getByRole('slider',{name:'Observação 5'}),{target:{value:'100'}});
+    expect(screen.getByText('Média',{selector:'dt'}).nextElementSibling).toHaveTextContent(/^40$/);
+    expect(screen.getByText('Mediana',{selector:'dt'}).nextElementSibling).toHaveTextContent(/^30$/);
+    fireEvent.click(screen.getByRole('button',{name:'Repor observações'}));
+    expect(screen.getByText('Média',{selector:'dt'}).nextElementSibling).toHaveTextContent(/^30$/);
+  });
+});
