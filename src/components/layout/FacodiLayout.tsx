@@ -8,6 +8,7 @@ import { LEGAL_DOCUMENTS, legalPath } from '@/components/legal/legalDocuments';
 import { useAuth } from '@/features/auth/useAuth';
 import { SOCIAL_PROFILES } from '@/shared/seo/seo';
 import { SectionLink } from '@/components/layout/SectionLink';
+import { LEARNER_PROFILE_COLLECTION_ENABLED } from '@/entities/learner/learnerProfile';
 import { LearnerProfileInvitation } from '@/components/profile/LearnerProfileInvitation';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 
@@ -41,7 +42,7 @@ export default function FacodiLayout() {
     {/* At least one screen tall (minus the 5rem header), so the footer starts below the fold while a page loads
         its data and never jumps into view (cumulative layout shift). */}
     <main id="main" tabIndex={-1} className="mx-auto min-h-[calc(100svh-5rem)] w-full max-w-7xl flex-1 px-5 py-8 outline-none sm:py-12 lg:px-8">
-      {user && !user.is_anonymous && role === 'user' && <LearnerProfileInvitation key={user.id} userId={user.id} />}
+      {LEARNER_PROFILE_COLLECTION_ENABLED && user && !user.is_anonymous && role === 'user' && <LearnerProfileInvitation key={user.id} userId={user.id} />}
       <Outlet />
     </main>
     <footer className="mt-12 bg-ink text-ink-foreground">

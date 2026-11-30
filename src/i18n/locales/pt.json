@@ -38,6 +38,9 @@
     }
   },
   "learnerProfile": {
+    "collectionPaused": "O perfil de aprendizagem está temporariamente em preparação. Podes continuar a aprender normalmente e gerir respostas anteriores, se existirem.",
+    "withdrawAction": "Retirar a adesão à medição de impacto",
+    "withdrawn": "Adesão retirada. Os campos exclusivos de impacto foram eliminados.",
     "title": "O meu perfil de aprendizagem",
     "description": "Conta-nos o que procuras. As respostas são opcionais, privadas e não alteram o teu acesso ao campus.",
     "invitationTitle": "Vamos conhecer-te melhor?",
