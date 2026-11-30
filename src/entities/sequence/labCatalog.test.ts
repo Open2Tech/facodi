@@ -4,6 +4,7 @@ import {parseSimulator} from './simulator';
 import {parseScienceSimulator} from './scienceSimulator';
 import {parseCalculusSimulator} from './calculusSimulator';
 import {parseAppliedSimulator} from './appliedSimulator';
+import {parseComputingSimulator} from './computingSimulator';
 import pt from '@/i18n/locales/pt.json';
 import en from '@/i18n/locales/en.json';
 import es from '@/i18n/locales/es.json';
@@ -13,10 +14,10 @@ describe('lab catalogue',()=>{
   it('resolves exactly one existing renderer per model',()=>{
     for(const kind of LAB_KINDS){
       const model={version:1,kind};
-      expect([parseSimulator,parseScienceSimulator,parseCalculusSimulator,parseAppliedSimulator].map(parse=>parse(model)).filter(Boolean)).toEqual([kind]);
+      expect([parseSimulator,parseScienceSimulator,parseCalculusSimulator,parseAppliedSimulator,parseComputingSimulator].map(parse=>parse(model)).filter(Boolean)).toEqual([kind]);
       expect(LAB_AREAS).toContain(LAB_MODELS[kind].area);
     }
-    expect(LAB_KINDS).toHaveLength(17);
+    expect(LAB_KINDS).toHaveLength(18);
     for(const invalid of [null,'eval','__proto__','constructor','toString']) expect(isLabKind(invalid)).toBe(false);
   });
   it('has localized model titles and descriptions',()=>{

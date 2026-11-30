@@ -2976,6 +2976,26 @@
     "circuitHelp": "Explora uma fonte ideal de tensão contínua e duas resistências óhmicas positivas em série. Modelo matemático, não instruções de montagem ou intervenção em instalações reais.",
     "voltage": "Tensão da fonte (V)"
   },
+  "computingSimulator": {
+    "bubbleSort": "Ordenação por bolha (Bubble Sort)",
+    "bubbleSortHelp": "Explora passo a passo as comparações de elementos adjacentes e as trocas necessárias para ordenar um vetor.",
+    "dataset": "Conjunto de entrada",
+    "mixed": "Desordenado",
+    "sorted": "Ordenado",
+    "reversed": "Ordem inversa",
+    "duplicates": "Valores repetidos",
+    "comparisons": "Comparações",
+    "swaps": "Trocas",
+    "initial": "Estado inicial",
+    "swapped": "Elementos trocados",
+    "kept": "Elementos mantidos",
+    "done": "Ordenado",
+    "step": "Passo",
+    "previous": "Passo anterior",
+    "next": "Próximo passo",
+    "reset": "Reiniciar",
+    "bubbleSortNotice": "Algoritmo estável com paragem antecipada. Melhor caso O(n); pior caso O(n²). Cada passo mostra o estado após a comparação; os contadores excluem a preparação da visualização."
+  },
   "labs": {
     "sequenceTitle": "Laboratórios desta sequência",
     "sequenceDescription": "Escolhe um modelo para experimentar. Ao trocar de modelo, os parâmetros voltam aos valores iniciais.",
@@ -2984,7 +3004,7 @@
     "openModel": "Abrir laboratório",
     "relatedSequences": "Sequências relacionadas",
     "title": "FACODI Labs — Laboratórios interativos",
-    "description": "Explora modelos de matemática, física, estatística, biologia, química e economia. Experimenta parâmetros, observa gráficos e relaciona teoria com prática.",
+    "description": "Explora modelos de matemática, física, estatística, biologia, química, economia e informática. Experimenta parâmetros, observa gráficos e relaciona teoria com prática.",
     "count": "{{count}} modelos interativos",
     "choose": "Escolhe um laboratório",
     "experiment": "Área de experimentação",
@@ -2997,7 +3017,8 @@
       "statistics": "Estatística",
       "biology": "Biologia",
       "chemistry": "Química",
-      "economics": "Economia"
+      "economics": "Economia",
+      "computing": "Informática"
     }
   },
   "unitNavigation": {

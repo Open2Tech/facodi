@@ -1,0 +1,52 @@
+import {useId,useState} from 'react';
+import {useTranslation} from 'react-i18next';
+import {bubbleSortFrames,parseComputingSimulator} from '@/entities/sequence/computingSimulator';
+
+const datasets={mixed:[6,3,8,2,5,1],sorted:[1,2,3,4,5,6],reversed:[6,5,4,3,2,1],duplicates:[4,2,4,1,2,1]} as const;
+type Dataset=keyof typeof datasets;
+const datasetKeys=Object.keys(datasets) as Dataset[];
+
+function BubbleSort() {
+  const {t}=useTranslation();
+  const id=useId();
+  const [dataset,setDataset]=useState<Dataset>('mixed'),[step,setStep]=useState(0);
+  const frames=bubbleSortFrames(datasets[dataset]);
+  const frame=frames[step];
+  const maxStep=frames.length-1;
+  const status=frame.done?'done':frame.compared?(frame.swapped?'swapped':'kept'):'initial';
+  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
+    <h2 id={id+'-title'} className="text-base font-semibold">{t('computingSimulator.bubbleSort')}</h2>
+    <p id={id+'-help'} className="text-sm text-muted-foreground">{t('computingSimulator.bubbleSortHelp')}</p>
+    <label htmlFor={id+'-dataset'} className="block text-sm font-medium">{t('computingSimulator.dataset')}</label>
+    <select id={id+'-dataset'} value={dataset} onChange={e=>{const next=datasetKeys.find(k=>k===e.target.value);if(next){setDataset(next);setStep(0);}}}
+      className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      {datasetKeys.map(key=><option key={key} value={key}>{t('computingSimulator.'+key)}</option>)}
+    </select>
+    <svg role="img" aria-labelledby={id+'-title'} aria-describedby={id+'-help'} viewBox="0 0 320 180" className="mx-auto w-full max-w-xl rounded-md bg-background">
+      <line x1="12" x2="308" y1="150" y2="150" className="stroke-muted-foreground"/>
+      {frame.values.map((value,index)=>{
+        const x=18+index*49,h=value*14;
+        const active=frame.compared?.includes(index);
+        return <g key={index}><rect x={x} y={150-h} width="38" height={h} rx="2" className={active?'fill-primary stroke-foreground':'fill-muted stroke-muted-foreground'} strokeWidth={active?2:1}/>
+          <text x={x+19} y={145-h} textAnchor="middle" fontSize="12" className="fill-foreground">{value}</text>
+          <text x={x+19} y="167" textAnchor="middle" fontSize="10" className="fill-muted-foreground">{index}</text></g>;
+      })}
+    </svg>
+    <p className="text-sm font-mono tabular-nums">[{frame.values.join(', ')}]</p>
+    <div className="grid grid-cols-2 gap-3 rounded-md bg-muted p-3 text-sm tabular-nums">
+      <div><p>{t('computingSimulator.comparisons')}</p><p className="font-semibold" data-testid="sort-comparisons">{frame.comparisons}</p></div>
+      <div><p>{t('computingSimulator.swaps')}</p><p className="font-semibold" data-testid="sort-swaps">{frame.swaps}</p></div>
+    </div>
+    <p role="status" className="text-sm font-medium">{t('computingSimulator.'+status)}{frame.compared?' ('+frame.compared.join(', ')+')':''}</p>
+    <label htmlFor={id+'-step'} className="flex justify-between gap-2 text-sm font-medium">{t('computingSimulator.step')}<span aria-hidden="true">{step}/{maxStep}</span></label>
+    <input id={id+'-step'} type="range" min={0} max={maxStep} value={step} onChange={e=>setStep(Number(e.target.value))} className="h-9 w-full cursor-pointer accent-primary focus-visible:ring-2 focus-visible:ring-ring"/>
+    <div className="flex flex-wrap gap-2">
+      {([{key:'previous',action:()=>setStep(s=>Math.max(0,s-1)),disabled:step===0},{key:'next',action:()=>setStep(s=>Math.min(maxStep,s+1)),disabled:step===maxStep},{key:'reset',action:()=>setStep(0),disabled:step===0}] as const).map(control=>
+        <button key={control.key} type="button" disabled={control.disabled} onClick={control.action} className="min-h-11 border border-input px-3 text-sm font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">{t('computingSimulator.'+control.key)}</button>)}
+    </div>
+    <p className="text-xs text-muted-foreground">{t('computingSimulator.bubbleSortNotice')}</p>
+  </section>;
+}
+export function ComputingSimulator({value}:{value:unknown}) {
+  return parseComputingSimulator(value)==='bubble_sort'?<BubbleSort/>:null;
+}
