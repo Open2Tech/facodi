@@ -1,4 +1,7 @@
-import { ArrowLeft, ArrowRight, BookOpenCheck, ChevronRight, ClipboardList, Link2 } from 'lucide-react';
+import { useEffect } from 'react';
+import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
+import { SectionLink } from '@/components/layout/SectionLink';
+import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, ChevronRight, ClipboardList, GraduationCap, Link2 } from 'lucide-react';
 import { readerAlias } from '@/entities/course/lessonReader';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -29,6 +32,12 @@ export default function ModuleDetails() {
   const { t } = useTranslation();
   const location = useLocation();
   const query = useModule(slug);
+  const ready = Boolean(query.data);
+  useEffect(() => {
+    if (!ready || !location.hash.startsWith('#module-')) return;
+    const frame = requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [ready, location.hash, slug]);
 
   if (query.isPending) return <PageState loading />;
   if (query.error) return <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />;
@@ -47,7 +56,11 @@ export default function ModuleDetails() {
   })).filter(group => group.items.length > 0);
   const known = new Set<string>(GROUPS);
   const other = items.filter(item => !known.has(item.object_type));
-  if (other.length) grouped.push({ type: 'external_resource', items: other });
+  if (other.length) {
+    const references = grouped.find(group => group.type === 'external_resource');
+    if (references) references.items.push(...other);
+    else grouped.push({ type: 'external_resource', items: other });
+  }
 
   return <article>
     <PageSeo {...resourceMeta({ ...module, object_type: 'module' }, null, { resources: t('nav.resources'), type: t('objectTypes.module') })} />
@@ -67,30 +80,27 @@ export default function ModuleDetails() {
         </span>
         <span className="font-mono text-xs text-muted-foreground">{t('studyModules.resourceCount',{count:items.length})}</span>
       </div>
-      <h1 className="max-w-4xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{module.title}</h1>
+      <h1 className="max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-5xl">{module.title}</h1>
       {module.description && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground">
         {plainText(module.description)}
       </p>}
-      <div className="mt-6 flex flex-wrap items-center gap-3"><ShareButton title={module.title} /><StudyNotesAction scope="module" resource={{ id: module.id, slug: module.slug, title: module.title, type: 'module', href: `/modules/${encodeURIComponent(module.slug)}` }} /></div>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <SectionLink hash="#module-materials" className="inline-flex min-h-11 items-center gap-2 bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <BookOpen className="h-4 w-4" aria-hidden="true" />{t('studyModules.materials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </SectionLink>
+        <ShareButton title={module.title} /><StudyNotesAction scope="module" resource={{ id: module.id, slug: module.slug, title: module.title, type: 'module', href: `/modules/${encodeURIComponent(module.slug)}` }} /></div>
     </header>
-    <LearningContext focus="module" />
-    {!!units.length && <section aria-labelledby="module-curricular-context" className="border-y border-input py-7">
-      <h2 id="module-curricular-context" className="text-lg font-semibold">{t('studyModules.linkedUnits')}</h2>
-      <p className="mt-2 text-sm text-muted-foreground">{t('studyModules.linkedUnitsDescription')}</p>
-      <ul className="mt-4 flex flex-wrap gap-3">
-        {units.map(unit => <li key={unit.id}>
-          <Link to={unitPath(unit.courses.slug,unit.slug)} className="inline-flex items-center gap-2 border border-foreground bg-card px-4 py-2 text-sm font-semibold transition-colors hover:bg-brand-orange hover:text-brand-ink">
-            {unit.title}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </li>)}
-      </ul>
-    </section>}
+    <StudySectionIndex label={t('studyModules.title')} sections={[
+      { hash: '#module-practice', label: t('studyModules.practice'), icon: ClipboardList, visible: Boolean(activity || deliverable || selfReview) },
+      { hash: '#module-materials', label: t('studyModules.materials'), icon: BookOpen, count: items.length },
+      { hash: '#module-curricular-context', label: t('studyModules.linkedUnits'), icon: GraduationCap, count: units.length, visible: units.length > 0 },
+    ]} />
     {(activity || deliverable || selfReview) && <section aria-labelledby="module-practice" className="mt-10 border border-foreground border-t-4 border-t-primary bg-card p-6 sm:p-8">
       <div className="flex items-center gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center border border-foreground bg-primary text-brand-ink" aria-hidden="true">
           <ClipboardList className="h-5 w-5" />
         </span>
-        <h2 id="module-practice" className="text-2xl font-semibold">{t('studyModules.practice')}</h2>
+        <h2 id="module-practice" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold">{t('studyModules.practice')}</h2>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">{t('studyModules.practiceNotice')}</p>
       <dl className="mt-6 space-y-5">
@@ -99,8 +109,8 @@ export default function ModuleDetails() {
         {selfReview && <div><dt className="text-sm font-semibold">{t('studyModules.selfReview')}</dt><dd className="mt-1 leading-relaxed">{selfReview}</dd></div>}
       </dl>
     </section>}
-    <section aria-labelledby="module-materials" className="mt-12">
-      <h2 id="module-materials" className="text-3xl font-semibold tracking-tight">{t('studyModules.materials')}</h2>
+    <section aria-labelledby="module-materials" className="mt-10 border-t border-input pt-9">
+      <h2 id="module-materials" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-tight">{t('studyModules.materials')}</h2>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{t('studyModules.materialsDescription')}</p>
       {grouped.length ? <div className="mt-9 space-y-9">
         {grouped.map(group => <section key={group.type} aria-label={t(`objectTypes.${group.type}`,{defaultValue:group.type})}>
@@ -109,10 +119,10 @@ export default function ModuleDetails() {
           </h3>
           <ol className="divide-y divide-input border-y border-input">
             {group.items.map((item: LearningItem) => <li key={item.id}>
-              <Link className="group flex items-start justify-between gap-4 py-4 hover:bg-muted/40"
+              <Link className="group flex min-h-12 items-start justify-between gap-3 px-2 py-4 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:gap-4"
                 to={moduleResourcePath(item.object_type,item.slug)}>
-                <span className="min-w-0">
-                  <span className="block font-semibold group-hover:underline group-hover:underline-offset-4">{item.title}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words font-semibold group-hover:underline group-hover:underline-offset-4">{item.title}</span>
                   {item.description && <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-muted-foreground">{plainText(item.description)}</span>}
                   <TypeBadge type={item.object_type}
                     label={t(`objectTypes.${item.object_type}`,{defaultValue:item.object_type})}
@@ -125,6 +135,18 @@ export default function ModuleDetails() {
         </section>)}
       </div> : <PageState level="h3" title={t('studyModules.noMaterials')} description={t('studyModules.noMaterialsText')} />}
     </section>
+    {!!units.length && <section aria-labelledby="module-curricular-context" className="mt-10 border-y border-input py-7">
+      <h2 id="module-curricular-context" tabIndex={-1} className="scroll-mt-28 text-lg font-semibold">{t('studyModules.linkedUnits')}</h2>
+      <p className="mt-2 text-sm text-muted-foreground">{t('studyModules.linkedUnitsDescription')}</p>
+      <ul className="mt-4 flex flex-wrap gap-3">
+        {units.map(unit => <li key={unit.id}>
+          <Link to={unitPath(unit.courses.slug,unit.slug)} className="inline-flex items-center gap-2 border border-foreground bg-card px-4 py-2 text-sm font-semibold transition-colors hover:bg-brand-orange hover:text-brand-ink">
+            {unit.title}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </li>)}
+      </ul>
+    </section>}
+    <LearningContext focus="module" />
     <p className="mt-12 max-w-4xl border-t border-input pt-6 text-sm leading-relaxed text-muted-foreground">
       {t('studyModules.disclaimer')}
     </p>
