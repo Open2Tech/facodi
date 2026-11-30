@@ -197,3 +197,23 @@ test('scientific challenge verifies first law using signed work',async ({page})=
   await expect(challenges.getByRole('status')).toContainText('Correct!');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
+
+test('break-even distinguishes profit, equilibrium and nonpositive contribution',async ({page})=>{
+  await page.setViewportSize({width:375,height:900});
+  await page.goto('/labs?model=break_even');
+  const experiment=page.getByRole('region',{name:'Experiment area'});
+  const value=(label:string)=>experiment.getByText(label,{exact:true}).locator('..').locator('dd');
+  await expect(value('Theoretical break-even quantity')).toHaveText('60');
+  await expect(value('Operating profit')).toHaveText('€200');
+  const volume=experiment.getByRole('slider',{name:'Sales volume (units)'});
+  await volume.focus();
+  await volume.press('ArrowLeft');
+  await volume.press('ArrowLeft');
+  await expect(value('Operating profit')).toHaveText('€0');
+  const price=experiment.getByRole('slider',{name:'Unit price (€)'});
+  await price.focus();
+  await price.press('ArrowLeft');
+  await price.press('ArrowLeft');
+  await expect(value('Theoretical break-even quantity')).toHaveText('No break-even: nonpositive unit margin');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
