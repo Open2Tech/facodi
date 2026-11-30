@@ -1,0 +1,34 @@
+import {expect,test} from '@playwright/test';
+
+test.beforeEach(async ({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('i18nextLng','en'));
+  await page.route('**/rest/v1/**',route=>route.fulfill({json:[],headers:{'content-range':'0-0/0','access-control-expose-headers':'content-range'}}));
+});
+
+for (const width of [375,1440]) {
+  test('laboratories support direct links and interaction at '+width+'px',async ({page})=>{
+    await page.setViewportSize({width,height:900});
+    await page.goto('/labs?model=derivative');
+    await expect(page.getByRole('heading',{name:'FACODI Labs — Interactive laboratories'})).toBeVisible();
+    const experiment=page.getByRole('region',{name:'Experiment area'});
+    const step=experiment.getByRole('slider',{name:'Step h'});
+    await expect(step).toHaveValue('0.5');
+    await step.focus();
+    await step.press('Home');
+    await expect(step).toHaveValue('0.05');
+    await expect(experiment.getByText('Approximation: 2.05',{exact:true})).toBeVisible();
+    await page.getByRole('button',{name:'Euler method',exact:true}).click();
+    await expect(page).toHaveURL(/model=euler/);
+    await expect(experiment.getByRole('slider',{name:'Number of subdivisions'})).toBeVisible();
+    await expect(experiment).toBeFocused();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    await page.reload();
+    await expect(experiment.getByRole('slider',{name:'Number of subdivisions'})).toBeVisible();
+  });
+}
+test('invalid model is not executed',async ({page})=>{
+  await page.goto('/labs?model=constructor');
+  const experiment=page.getByRole('region',{name:'Experiment area'});
+  await expect(experiment.getByText('Select a model to start exploring.')).toBeVisible();
+  await expect(experiment.getByRole('slider')).toHaveCount(0);
+});
