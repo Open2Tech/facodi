@@ -1,0 +1,27 @@
+import {beforeEach,describe,expect,it} from 'vitest';
+import {fireEvent,screen} from '@testing-library/react';
+import {renderWithProviders} from '@/shared/test/renderWithProviders';
+import i18n from '@/i18n/config';
+import {AppliedSimulator} from './AppliedSimulator';
+
+beforeEach(async()=>{await i18n.changeLanguage('pt');});
+describe('AppliedSimulator',()=>{
+  it('handles a conditioning event of probability zero',()=>{
+    renderWithProviders(<AppliedSimulator value={{version:1,kind:'bayes'}}/>);
+    fireEvent.change(screen.getByRole('slider',{name:'P(B | A)'}),{target:{value:'0'}});
+    fireEvent.change(screen.getByRole('slider',{name:'P(B | Aᶜ)'}),{target:{value:'0'}});
+    expect(screen.getByText('Indefinida')).toBeInTheDocument();
+  });
+  it('updates circuit current and power when voltage changes',()=>{
+    renderWithProviders(<AppliedSimulator value={{version:1,kind:'series_circuit'}}/>);
+    fireEvent.change(screen.getByRole('slider',{name:'Tensão da fonte (V)'}),{target:{value:'0'}});
+    expect(screen.getAllByText('I = 0 A').length).toBeGreaterThan(0);
+    expect(screen.getByText('P = 0 W')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('slider',{name:'Tensão da fonte (V)'}),{target:{value:'6'}});
+    expect(screen.getByText('V₁ + V₂ = 2 + 4 = 6 V')).toBeInTheDocument();
+  });
+  it('does not render for unsupported models',()=>{
+    renderWithProviders(<AppliedSimulator value={{version:1,kind:'euler'}}/>);
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+  });
+});
