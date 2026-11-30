@@ -1,3 +1,4 @@
+import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { CourseSectionNavigation } from '@/components/course/CourseSectionNavigation';
 import { CourseCurriculumRow } from '@/components/course/CourseCurriculumRow';
 import { readCoursePresentation } from '@/entities/course/coursePresentation';
@@ -116,9 +117,7 @@ export default function CourseDetails() {
   return <article>
     <PageSeo {...courseMeta(course, { courses: t('nav.courses') })} />
     <Link className="mb-8 inline-flex items-center gap-2 text-sm underline underline-offset-4" to={catalogReturnPath(location.state, '/courses')}><ArrowLeft className="h-4 w-4" />{t('nav.courses')}</Link>
-    <header className="border-b border-foreground border-t-4 border-t-primary pb-10 pt-6">
-      <div className="mb-4"><CourseEmblem key={course.slug} course={course} detail /></div>
-      <h1 className="max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-6xl">{course.title}</h1>
+    <LearningDetailHeader kind="course" title={course.title} beforeTitle={<><div className="mb-4"><CourseEmblem key={course.slug} course={course} detail /></div></>}>
       {course.summary && course.summary.trim() !== course.title.trim() && <p className="mt-6 max-w-prose text-lg leading-relaxed text-muted-foreground">{course.summary}</p>}
       <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
         <ShareButton title={course.title} />
@@ -134,7 +133,7 @@ export default function CourseDetails() {
           {t('courseMaterials.browseMaterials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink>}
       </div>
-    </header>
+    </LearningDetailHeader>
     <CourseSectionNavigation studyPlanLabel={studyPlanLabel} hasMaterials={Boolean(units.length || course.learning_object_id)}
       hasNotes={noteResources.length > 0} hasVideos={Boolean(videos.data?.length)} hasCollections={Boolean(collections.data?.length)} />
     <section aria-labelledby="units" className="mt-8 border-t border-foreground pt-8">
