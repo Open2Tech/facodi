@@ -6,10 +6,13 @@ import { PageSeo } from '@/components/layout/PageSeo';
 import { staticPageMeta } from '@/shared/seo/seo';
 import { LAB_AREAS, LAB_KINDS, LAB_MODELS, isLabKind, filterLabKinds, type LabArea } from '@/entities/sequence/labCatalog';
 import { LabSimulator } from '@/components/sequence/LabSimulator';
+import { useAuth } from '@/features/auth/useAuth';
 import { cn } from '@/lib/utils';
 
 export default function Labs() {
   const {t}=useTranslation();
+  const {user,loading}=useAuth();
+  const userId=!loading&&!user?.is_anonymous?user?.id:undefined;
   const [params,setParams]=useSearchParams();
   const requested=params.get('model');
   const selected=isLabKind(requested)?requested:null;
@@ -70,7 +73,7 @@ export default function Labs() {
         </section>)}
       </nav>
       <section ref={experiment} tabIndex={-1} aria-label={t('labs.experiment')} className="min-w-0 scroll-mt-24 outline-none">
-        {selected?<LabSimulator key={selected} kind={selected}/>:<div className="border border-input bg-card p-6 sm:p-9">
+        {selected?<LabSimulator key={selected} kind={selected} userId={userId}/>:<div className="border border-input bg-card p-6 sm:p-9">
           <h2 className="text-xl font-semibold">{t('labs.choose')}</h2>
           <p className="mt-3 text-muted-foreground">{t('labs.start')}</p>
         </div>}

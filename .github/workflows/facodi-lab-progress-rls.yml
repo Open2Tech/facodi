@@ -49,5 +49,5 @@ jobs:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: |
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/lab_challenge_progress_fixture.sql
-          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130132600_facodi_lab_challenge_progress.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130170626_facodi_lab_challenge_progress.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/lab_challenge_progress_rls.sql

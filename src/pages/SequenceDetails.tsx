@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Check, ChevronRight, LogIn, RotateCcw } from 
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useAuth } from '@/features/auth/useAuth';
 import { useSequence, useSequenceProgress } from '@/features/sequences/useSequences';
 import { completedCount, nextItem, type SequenceItem } from '@/entities/sequence/sequence';
 import { formatDuration, youtubePlaylistIdFromUrl, type VideoInfo } from '@/entities/course/video';
@@ -49,6 +50,8 @@ const infoOf = (item: SequenceItem): VideoInfo => ({
 export default function SequenceDetails() {
   const { slug = '' } = useParams();
   const { t } = useTranslation();
+  const {user,loading:authLoading}=useAuth();
+  const labUserId=!authLoading&&!user?.is_anonymous?user?.id:undefined;
   const location = useLocation();
   const query = useSequence(slug);
   const missingSequence = query.isSuccess && query.data === null;
@@ -233,7 +236,7 @@ export default function SequenceDetails() {
     <VisualSchematic value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.visual_schematic_v1 : null} />
     <ConceptDiagram value={diagram} />
     <ScientificPlot key={`plot-${sequence.id}`} value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.scientific_plot_v1 : null} />
-    <SequenceLabs key={sequence.id} metadata={resourceMetadata} />
+    <SequenceLabs key={sequence.id} metadata={resourceMetadata} userId={labUserId} />
     {!activeUnit && <LearningContext focus="sequence" />}
 
     <div className="pt-8"><CreatorLearningPanel kind="playlist" slug={sequence.slug} youtubeId={null} inlineSequence /></div>

@@ -7,7 +7,7 @@ import { LabChallenges } from './LabChallenges';
 import type { LabKind } from '@/entities/sequence/labCatalog';
 
 /** Reuse the same allowlisted components as curricular sequences. */
-export function LabSimulator({ kind }: { kind: LabKind }) {
+export function LabSimulator({ kind, userId }: { kind: LabKind; userId?:string }) {
   const value = {version: 1, kind};
   return <>
     <SequenceSimulator key={'math-'+kind} value={value}/>
@@ -15,6 +15,6 @@ export function LabSimulator({ kind }: { kind: LabKind }) {
     <CalculusSimulator key={'calculus-'+kind} value={value}/>
     <AppliedSimulator key={'applied-'+kind} value={value}/>
     <ComputingSimulator key={'computing-'+kind} value={value}/>
-    <LabChallenges key={'challenges-'+kind} kind={kind}/>
+    <LabChallenges key={'challenges-'+kind+'-'+(userId??'guest')} kind={kind} userId={userId}/>
   </>;
 }

@@ -1094,6 +1094,27 @@ export type Database = {
           },
         ]
       }
+      lab_challenge_progress: {
+        Row: {
+          challenge_id: string
+          completed_at: string
+          model_kind: string
+          user_id: string
+        }
+        Insert: {
+          challenge_id: string
+          completed_at?: string
+          model_kind: string
+          user_id?: string
+        }
+        Update: {
+          challenge_id?: string
+          completed_at?: string
+          model_kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       learning_object_relations: {
         Row: {
           child_object_id: string

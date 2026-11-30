@@ -1,3 +1,4 @@
+import { LabProgressOverview } from '@/components/dashboard/LabProgressOverview';
 import { CommunityReviewOverview } from '@/components/dashboard/CommunityReviewOverview';
 import { CommunityProgressOverview } from '@/components/dashboard/CommunityProgressOverview';
 import { DiscoveryAlbum } from '@/components/discoveries/DiscoveryAlbum';
@@ -50,6 +51,7 @@ export default function Dashboard() {
     </Link>}
     <ContinueLearning className="mt-8" />
     <CommunityProgressOverview />
+    <LabProgressOverview />
     <CommunityReviewOverview />
     <MonthlyChallenge className="mt-8" />
     <MyCourse className="mt-8" />

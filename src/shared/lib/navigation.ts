@@ -29,7 +29,7 @@ function internalUrl(value: unknown): URL | null {
 
 export function safeReturnPath(value: string | null | undefined): string {
   const url = internalUrl(value);
-  return url && (privateDestinations.includes(url.pathname) || contentDestination.test(url.pathname))
+  return url && (privateDestinations.includes(url.pathname) || url.pathname === '/labs' || contentDestination.test(url.pathname))
     ? `${url.pathname}${url.search}${url.hash}`
     : '/dashboard';
 }
