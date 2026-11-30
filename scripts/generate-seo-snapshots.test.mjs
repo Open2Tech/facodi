@@ -147,6 +147,20 @@ describe('SEO snapshot build', () => {
     expect(llms).toContain('- [História](https://facodi.com/sequences/hist%C3%B3ria): Sequência pública');
   });
 
+  it('generates a campus preview when a public sequence has no video cover', async () => {
+    await prepare();
+    const url = await serveSequences([{
+      playlist_slug: 'estudo-aberto', playlist_title: 'Estudo aberto', playlist_description: 'Sequência pública',
+      language: 'pt', item_count: 0, cover_youtube_id: null,
+    }], '0-0/1');
+    await run(url);
+    const html = await readFile(path.join(directory, 'dist', 'sequences', 'estudo-aberto.html'), 'utf8');
+    const cover = await readFile(path.join(directory, 'dist', 'og', 'sequence-estudo-aberto.png'));
+    expect(html).toContain('property="og:image" content="https://facodi.com/og/sequence-estudo-aberto.png"');
+    expect(cover.readUInt32BE(16)).toBe(1200);
+    expect(cover.readUInt32BE(20)).toBe(630);
+  });
+
   it('links units, videos and sequences to each other in plain HTML, in curated order', async () => {
     await prepare();
     const url = await serveSequences([{
