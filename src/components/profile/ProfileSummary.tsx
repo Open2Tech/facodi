@@ -3,7 +3,7 @@ import { CalendarDays, Clock, KeyRound, Mail, MailCheck, MailWarning, ShieldChec
 import { useAuth } from '@/features/auth/useAuth';
 import { displayName, initials, signInProviders } from '@/components/profile/accountFacts';
 
-export function ProfileSummary({ sections }: { sections: { id: string; title: string }[] }) {
+export function ProfileSummary() {
   const { t, i18n } = useTranslation();
   const { user, role } = useAuth();
   const name = displayName(user);
@@ -35,13 +35,6 @@ export function ProfileSummary({ sections }: { sections: { id: string; title: st
         <dd className="ml-auto min-w-0 break-words text-right font-medium tabular-nums">{value}</dd>
       </div>)}
     </dl>
-    <nav aria-label={t('profile.onThisPage')} className="hidden border-t border-input p-5 lg:block">
-      <p className="mb-2 text-sm font-semibold">{t('profile.onThisPage')}</p>
-      <ul className="space-y-1 text-sm">
-        {sections.map(section => <li key={section.id}>
-          <a href={`#${section.id}`} className="block py-1 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{section.title}</a>
-        </li>)}
-      </ul>
-    </nav>
+
   </aside>;
 }
