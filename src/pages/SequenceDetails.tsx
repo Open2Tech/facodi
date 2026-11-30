@@ -1,7 +1,10 @@
-import { useRef, useState } from 'react';
+import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
+import { SectionLink } from '@/components/layout/SectionLink';
+import { sequenceLabKinds } from '@/entities/sequence/labCatalog';
+import { useEffect, useRef, useState } from 'react';
 import { PageSeo, NoIndex } from '@/components/layout/PageSeo';
 import { sequenceMeta } from '@/shared/seo/seo';
-import { ArrowRight, ArrowUpRight, Check, ChevronRight, LogIn, RotateCcw } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, FlaskConical, Gauge, GraduationCap, ListVideo, LogIn, NotebookPen, RotateCcw, Target } from 'lucide-react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -63,6 +66,17 @@ export default function SequenceDetails() {
   const [playback, setPlayback] = useState<{ slug: string; videoId: string } | null>(null);
   const saved = useRef(new Map<string, number>());
   const notebook = useNotebook();
+
+  const hash = location.hash;
+  const anchorReady = query.data?.slug === slug
+    && (hash === '#sequence-guide' || hash === '#sequence-labs'
+      ? legacyPlaylist.data?.id === query.data?.id
+      : hash === '#sequence-readings' ? Boolean(readings.data?.length) : true);
+  useEffect(() => {
+    if (!anchorReady || !hash.startsWith('#sequence-')) return;
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [anchorReady, hash, slug]);
 
   if (query.isPending) return <PageState loading />;
   if (query.error) return <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />;
@@ -184,7 +198,7 @@ export default function SequenceDetails() {
         <div className="mt-6"><ShareButton title={sequence.title} /></div>
       </div>
       <section aria-labelledby="sequence-progress" className="border border-foreground border-t-4 border-t-brand-pink bg-card p-5">
-        <h2 id="sequence-progress" className="text-sm font-semibold">{t('sequences.yourProgress')}</h2>
+        <h2 id="sequence-progress" tabIndex={-1} className="scroll-mt-28 text-sm font-semibold">{t('sequences.yourProgress')}</h2>
         {!progress.signedIn ? <>
           <p className="mt-2 text-sm text-muted-foreground">{t('sequences.guest')}</p>
           <Button asChild size="sm" className="mt-4"><Link to={`/login?next=${encodeURIComponent(sequenceReturn)}`} state={location.state}><LogIn aria-hidden="true" />{t('sequences.signIn')}</Link></Button>
@@ -219,29 +233,17 @@ export default function SequenceDetails() {
         </>}
       </section>
     </header>
-    {(goals.length > 0 || topics.length > 0) && <section className="grid gap-6 border-b border-input py-6 sm:grid-cols-2">
-      {goals.length > 0 && <div className="min-w-0">
-        <h2 className="mb-3 text-sm font-semibold">{t('resource.objectives')}</h2>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
-          {goals.map((goal, index) => <li key={index}>{goal}</li>)}
-        </ul>
-      </div>}
-      {topics.length > 0 && <div className="min-w-0">
-        <h2 className="mb-3 text-sm font-semibold">{t('objectTypes.topic')}</h2>
-        <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
-          {topics.map((topic, index) => <li key={index}>{topic}</li>)}
-        </ol>
-      </div>}
-    </section>}
-    <VisualSchematic value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.visual_schematic_v1 : null} />
-    <ConceptDiagram value={diagram} />
-    <ScientificPlot key={`plot-${sequence.id}`} value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.scientific_plot_v1 : null} />
-    <SequenceLabs key={sequence.id} metadata={resourceMetadata} userId={labUserId} />
-    {!activeUnit && <LearningContext focus="sequence" />}
-
-    <div className="pt-8"><CreatorLearningPanel kind="playlist" slug={sequence.slug} youtubeId={null} inlineSequence /></div>
+    <StudySectionIndex label={t('sequences.sectionIndex')} sections={[
+      { hash: '#sequence-lessons', label: t('sequences.lessonsHeading'), icon: ListVideo, count: items.length, visible: Boolean(selected) },
+      { hash: '#sequence-progress', label: t('sequences.yourProgress'), icon: Gauge },
+      { hash: '#sequence-guide', label: t(goals.length ? 'resource.objectives' : 'objectTypes.topic'), icon: Target, visible: goals.length > 0 || topics.length > 0 },
+      { hash: '#sequence-labs', label: t('labs.sequenceTitle'), icon: FlaskConical, visible: sequenceLabKinds(resourceMetadata).length > 0 },
+      { hash: '#sequence-notes', label: t('unitNavigation.notes'), icon: NotebookPen },
+      { hash: '#sequence-readings', label: t('unit.resources'), icon: BookOpen, visible: Boolean(readings.data?.length) },
+      { hash: '#sequence-units', label: t('sequences.units'), icon: GraduationCap, visible: sequence.units.length > 0 },
+    ]} />
     {selected ? <section aria-labelledby="sequence-lessons" className="py-10">
-      <h2 id="sequence-lessons" className="sr-only">{t('sequences.lessonsHeading')}</h2>
+      <h2 id="sequence-lessons" tabIndex={-1} className="mb-5 scroll-mt-28 text-2xl font-semibold tracking-tight">{t('sequences.lessonsHeading')}</h2>
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <div>
@@ -270,9 +272,9 @@ export default function SequenceDetails() {
             <h4 id="sequence-mission-heading" className="mt-2 text-lg font-semibold">{t('studyMissions.title')}</h4>
             <p className="mt-2 text-sm leading-relaxed">{selected.activity}</p>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t('studyMissions.notice')}</p>
-            <a href="#sequence-notes" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">
+            <SectionLink hash="#sequence-notes" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">
               {t('studyMissions.notebook')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            </SectionLink>
           </section>}
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {progress.signedIn && progressReady && !progress.isError && (() => {
@@ -301,9 +303,9 @@ export default function SequenceDetails() {
               <button type="button" aria-current={active ? 'true' : undefined} onClick={() => select(item.videoId)}
                 className="flex min-w-0 flex-1 gap-3 px-3 py-3 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
                 <span className="w-6 shrink-0 pt-0.5 font-mono text-xs tabular-nums">{String(position + 1).padStart(2, '0')}</span>
-                <span className="w-24 shrink-0"><VideoThumbnail info={infoOf(item)} /></span>
+                <span className="w-16 shrink-0 sm:w-24"><VideoThumbnail info={infoOf(item)} /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 font-medium leading-snug">{item.title}</span>
+                  <span className="line-clamp-2 break-words font-medium leading-snug">{item.title}</span>
                   {item.channel && <span className={cn('mt-1 block truncate text-xs', active ? 'text-primary-foreground' : 'text-muted-foreground')}>{item.channel}</span>}
                   {notebook.ready && item.slug && (noteCounts.get(item.videoId) ?? 0) > 0 && <span className={cn('mt-1 block text-xs', active ? 'text-primary-foreground' : 'text-muted-foreground')}>{t('studyNotesReview.lessonNoteCount', { count: noteCounts.get(item.videoId) })}</span>}
                   {complete ? <span className="sr-only">{t('sequences.completed')}</span> : row && <span className={cn('mt-1 block text-xs', active ? 'text-primary-foreground' : 'text-muted-foreground')}>{t('sequences.started')}</span>}
@@ -322,10 +324,32 @@ export default function SequenceDetails() {
       </div>
     </section> : <PageState level="h2" title={t('sequences.noLessons')} description={t('sequences.noLessonsText')} />}
 
-    <div id="sequence-notes" className="mt-4 scroll-mt-28"><StudyNotesReview kind="sequence" resources={noteResources} /></div>
+    {(goals.length > 0 || topics.length > 0) && <section id="sequence-guide" tabIndex={-1} aria-label={t(goals.length ? 'resource.objectives' : 'objectTypes.topic')} className="grid scroll-mt-28 gap-6 border-t border-input py-6 sm:grid-cols-2">
+      {goals.length > 0 && <div className="min-w-0">
+        <h2 className="mb-3 text-sm font-semibold">{t('resource.objectives')}</h2>
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+          {goals.map((goal, index) => <li key={index}>{goal}</li>)}
+        </ul>
+      </div>}
+      {topics.length > 0 && <div className="min-w-0">
+        <h2 className="mb-3 text-sm font-semibold">{t('objectTypes.topic')}</h2>
+        <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+          {topics.map((topic, index) => <li key={index}>{topic}</li>)}
+        </ol>
+      </div>}
+    </section>}
+    <VisualSchematic value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.visual_schematic_v1 : null} />
+    <ConceptDiagram value={diagram} />
+    <ScientificPlot key={`plot-${sequence.id}`} value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.scientific_plot_v1 : null} />
+    {!!sequenceLabKinds(resourceMetadata).length && <div id="sequence-labs" tabIndex={-1} className="scroll-mt-28"><SequenceLabs key={sequence.id} metadata={resourceMetadata} userId={labUserId} /></div>}
+    {!activeUnit && <LearningContext focus="sequence" />}
+
+    <div className="pt-8"><CreatorLearningPanel kind="playlist" slug={sequence.slug} youtubeId={null} inlineSequence /></div>
+
+    <div id="sequence-notes" tabIndex={-1} className="mt-4 scroll-mt-28"><StudyNotesReview kind="sequence" resources={noteResources} /></div>
 
     {!!readings.data?.length && <section aria-labelledby="sequence-readings" className="mt-10 border-t border-foreground pt-8">
-      <h2 id="sequence-readings" className="text-2xl font-semibold tracking-[-0.02em]">{t('unit.resources')}</h2>
+      <h2 id="sequence-readings" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unit.resources')}</h2>
       <ul className="mt-4 divide-y divide-input border-y border-input">
         {readings.data.map(reading => {
           const externalUrl = safeExternalUrl(reading.sourceUrl);
@@ -348,8 +372,8 @@ export default function SequenceDetails() {
       </ul>
     </section>}
 
-    {!!sequence.units.length && <section aria-labelledby="sequence-units" className="border-t border-foreground pt-8">
-      <h2 id="sequence-units" className="text-2xl font-semibold tracking-[-0.02em]">{t('sequences.units')}</h2>
+    {!!sequence.units.length && <section aria-labelledby="sequence-units" className="mt-10 border-t border-foreground pt-8">
+      <h2 id="sequence-units" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('sequences.units')}</h2>
       <ul className="mt-4 divide-y divide-input border-y border-input">
         {sequence.units.map(unit => <li key={`${unit.courseSlug}/${unit.unitSlug}`}>
           <Link to={unitPath(unit.courseSlug, unit.unitSlug)} className="group flex items-baseline justify-between gap-4 py-4 hover:bg-muted sm:px-3">

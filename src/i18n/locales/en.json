@@ -204,6 +204,7 @@
       "featuresLabel": "Campus tools",
       "features": {
         "sequences": {
+    "sectionIndex": "In this sequence",
           "title": "Guided sequences",
           "description": "Lessons lined up so you never lose the thread — with saved progress."
         },

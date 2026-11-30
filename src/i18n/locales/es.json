@@ -204,6 +204,7 @@
       "featuresLabel": "Herramientas del campus",
       "features": {
         "sequences": {
+    "sectionIndex": "En esta secuencia",
           "title": "Secuencias guiadas",
           "description": "Clases en orden para avanzar sin perder el hilo — con progreso guardado."
         },
