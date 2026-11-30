@@ -8,6 +8,7 @@ import { useResources } from '@/features/courses/queries/useCourses';
 import { Pagination } from '@/components/course/Pagination';
 import { PageState } from '@/components/layout/PageState';
 import { SearchInput } from '@/components/catalog/SearchInput';
+import { CatalogHeader } from '@/components/catalog/CatalogToolbar';
 import { ResourceDiscovery } from '@/components/catalog/ResourceDiscovery';
 import { ResourceAdvancedFilters } from '@/components/catalog/ResourceAdvancedFilters';
 import { SuggestResourceCallout } from '@/components/suggestion/SuggestResourceCallout';
@@ -69,15 +70,12 @@ export default function Resources() {
 
   return <>
     <PageSeo {...staticPageMeta('/resources', { title: t('resources.title'), description: t('resources.description') })} />
-    <header className="border-t-4 border-t-brand-mint pt-6">
-      <h1 className="max-w-3xl text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">{t('resourceExplorer.title')}</h1>
-      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <p className="max-w-prose text-lg text-muted-foreground">{t('resourceExplorer.description')}</p>
-        <a href="#resource-library" className="inline-flex min-h-10 items-center gap-2 border border-foreground bg-card px-3.5 py-2 text-sm font-semibold transition-colors hover:bg-brand-mint hover:text-brand-ink">
-          {t('resourceExplorer.skipToLibrary')}<ArrowDown className="h-4 w-4" aria-hidden="true" />
+    <CatalogHeader accent="resources" title={t('resourceExplorer.title')} description={t('resourceExplorer.description')}
+      action={<Button asChild variant="outline" className="min-h-11 max-w-full whitespace-normal text-left hover:bg-brand-mint hover:text-brand-ink">
+        <a href="#resource-library">
+          {t('resourceExplorer.skipToLibrary')}<ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
         </a>
-      </div>
-    </header>
+      </Button>} />
     <Link to="/labs" className="mt-6 flex min-h-14 items-center gap-3 border border-foreground bg-brand-cyan px-4 py-3 font-semibold text-brand-ink hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><FlaskConical className="h-5 w-5 shrink-0" aria-hidden="true" />{t('labs.open')}<ArrowUpRight className="ml-auto h-4 w-4 shrink-0" aria-hidden="true" /></Link>
     <div className="my-6">
       <label htmlFor="resource-search" className="mb-2 block text-sm font-medium">{t('resourceExplorer.searchLabel')}</label>

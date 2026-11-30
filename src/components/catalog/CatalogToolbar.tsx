@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SearchInput } from '@/components/catalog/SearchInput';
 import { cn } from '@/lib/utils';
@@ -32,14 +33,17 @@ export function CatalogToolbar({ search, language, onFilter, withLanguage = true
   </div>;
 }
 
-export function CatalogHeader({ title, description, total, accent = 'courses' }: {
-  title: string; description: string; total?: number; accent?: CatalogAccent;
+export function CatalogHeader({ title, description, total, accent = 'courses', action }: {
+  title: string; description: string; total?: number; accent?: CatalogAccent; action?: ReactNode;
 }) {
   const { t } = useTranslation();
   const style = ACCENT_STYLES[accent];
   return <header className={cn('grid gap-6 border-t-4 pt-6 lg:grid-cols-[1fr_auto] lg:items-end', style.rule)}>
     <div><h1 className="max-w-3xl text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">{title}</h1>
       <p className="mt-4 max-w-prose text-lg text-muted-foreground">{description}</p></div>
-    {total != null && <p className={cn('w-fit justify-self-start self-start border border-foreground px-3.5 py-1.5 font-mono text-sm font-semibold tabular-nums lg:self-end', style.badge)}>{t('catalog.count', { count: total })}</p>}
+    {(total != null || action) && <div className="flex flex-wrap items-center gap-3 lg:justify-end">
+      {total != null && <p className={cn('w-fit border border-foreground px-3.5 py-1.5 font-mono text-sm font-semibold tabular-nums', style.badge)}>{t('catalog.count', { count: total })}</p>}
+      {action}
+    </div>}
   </header>;
 }
