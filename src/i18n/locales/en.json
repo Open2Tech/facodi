@@ -2977,6 +2977,15 @@
     "voltage": "Source voltage (V)"
   },
   "computingSimulator": {
+    "searchAlgorithms": "Linear and binary search",
+    "searchAlgorithmsHelp": "Compare both strategies on the same sorted array. Choose a target and advance step by step.",
+    "target": "Search target",
+    "linear": "Linear search",
+    "binary": "Binary search",
+    "found": "Found at index {{index}}",
+    "notFound": "Not found",
+    "probing": "Checking index {{index}}",
+    "searchNotice": "Binary search requires sorted data; values here are unique. One comparison is counted per inspected element. Worst case: linear O(n), binary O(log n). Sorting cost is excluded.",
     "bubbleSort": "Bubble sort",
     "bubbleSortHelp": "Explore adjacent element comparisons and swaps step by step to sort an array.",
     "dataset": "Input dataset",
