@@ -2925,6 +2925,21 @@
     "midpoint": "Ponto médio"
   },
   "appliedSimulator": {
+    "breakEven": "Ponto de equilíbrio operacional",
+    "breakEvenHelp": "Experimenta como preço, custos fixos, custo variável unitário e volume de vendas afetam o resultado operacional.",
+    "fixedCosts": "Custos fixos (€)",
+    "unitPrice": "Preço unitário (€)",
+    "variableCost": "Custo variável unitário (€)",
+    "salesVolume": "Volume de vendas (unidades)",
+    "salesRevenue": "Receita de vendas",
+    "totalCosts": "Custos totais",
+    "unitContribution": "Margem de contribuição unitária",
+    "operatingResult": "Resultado operacional",
+    "breakEvenQuantity": "Quantidade de equilíbrio teórica",
+    "noBreakEven": "Sem equilíbrio: margem unitária não positiva",
+    "minimumSales": "Unidades inteiras mínimas sem prejuízo",
+    "breakEvenOutside": "O equilíbrio teórico situa-se além das 200 unidades representadas no gráfico.",
+    "breakEvenNotice": "Modelo de um produto com preço e custos unitários constantes, custos fixos positivos e produção igual a vendas. Valores ilustrativos, sem IVA, impostos ou custos financeiros. Não constitui previsão nem aconselhamento financeiro.",
     "marketEquilibrium": "Oferta, procura e equilíbrio de mercado",
     "marketEquilibriumHelp": "Altera a disponibilidade máxima a pagar, o preço mínimo de oferta e o preço praticado. Compara as quantidades procurada e oferecida com o equilíbrio competitivo.",
     "demandIntercept": "Preço máximo da procura (a)",
@@ -2986,6 +3001,17 @@
     "reset": "Reiniciar desafios",
     "notice": "Apenas para prática. As respostas não são guardadas nem contam para uma classificação.",
     "questions": {
+      "breakEvenUnits": {
+        "prompt": "Com custos fixos de 600 €, preço de 20 € e custo variável de 10 € por unidade, quantas unidades são necessárias para atingir o equilíbrio?",
+        "task": "Define os custos e o preço acima e observa a quantidade de equilíbrio.",
+        "options": {
+          "30": "30",
+          "60": "60",
+          "80": "80"
+        },
+        "explanation": "A margem unitária é 10 €; 600/10 = 60 unidades.",
+        "hint": "Divide os custos fixos pela margem de contribuição unitária."
+      },
       "quadraticVertex": {
         "prompt": "Qual é a ordenada do vértice quando a=1, h=1 e k=3?",
         "task": "Define estes parâmetros e observa o vértice.",
@@ -3284,7 +3310,7 @@
     "openModel": "Abrir laboratório",
     "relatedSequences": "Sequências relacionadas",
     "title": "FACODI Labs — Laboratórios interativos",
-    "description": "Explora modelos de matemática, física, estatística, biologia, química, economia e informática. Experimenta parâmetros, observa gráficos e relaciona teoria com prática.",
+    "description": "Explora modelos de matemática, física, estatística, biologia, química, economia, informática, contabilidade e gestão. Experimenta parâmetros, observa gráficos e relaciona teoria com prática.",
     "count": "{{count}} modelos interativos",
     "choose": "Escolhe um laboratório",
     "experiment": "Área de experimentação",
@@ -3298,7 +3324,8 @@
       "biology": "Biologia",
       "chemistry": "Química",
       "economics": "Economia",
-      "computing": "Informática"
+      "computing": "Informática",
+      "management": "Contabilidade e gestão"
     }
   },
   "unitNavigation": {
