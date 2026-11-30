@@ -15,3 +15,14 @@ export function confirmedUnitProgress(sequences: readonly SequenceSummary[], row
   }
   return result;
 }
+
+/** Counts distinct published sequence slugs, never sums potentially overlapping videos.
+ * Unknown progress is deliberately separate from confirmed unfinished progress.
+ */
+export function unitSequenceCoverage(sequences: readonly SequenceSummary[], rows: readonly SequenceProgressSummary[]) {
+  const available = [...new Map(sequences.filter(sequence => sequence.itemCount > 0)
+    .map(sequence => [sequence.slug, sequence])).values()];
+  const confirmed = confirmedUnitProgress(available, rows);
+  const completed = [...confirmed.values()].filter(row => row.completed === row.total).length;
+  return { total: available.length, known: confirmed.size, completed };
+}
