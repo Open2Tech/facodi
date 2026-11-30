@@ -2986,6 +2986,193 @@
     "reset": "Réinitialiser les défis",
     "notice": "Entraînement uniquement. Les réponses ne sont ni enregistrées ni notées.",
     "questions": {
+      "quadraticVertex": {
+        "prompt": "Quelle est l’ordonnée du sommet lorsque a=1, h=1 et k=3 ?",
+        "task": "Règle ces paramètres et observe le sommet.",
+        "options": {
+          "0": "0",
+          "1": "1",
+          "3": "3"
+        },
+        "explanation": "Le sommet est (h,k) = (1,3).",
+        "hint": "Remplace x par h dans l’expression."
+      },
+      "vectorLength": {
+        "prompt": "Quelle est la norme de la somme de (2,1) et (1,3) ?",
+        "task": "Règle les deux vecteurs et observe la résultante.",
+        "options": {
+          "4": "4",
+          "5": "5",
+          "7": "7"
+        },
+        "explanation": "La somme est (3,4), de norme √(9+16)=5.",
+        "hint": "Additionne les composantes avant de calculer la norme."
+      },
+      "linearDet": {
+        "prompt": "Quel est le déterminant d’une matrice 2×2 dont tous les coefficients valent 1 ?",
+        "task": "Règle les quatre coefficients à 1.",
+        "options": {
+          "0": "0",
+          "1": "1",
+          "2": "2"
+        },
+        "explanation": "Le déterminant vaut 1×1−1×1=0.",
+        "hint": "Calcule ad−bc."
+      },
+      "derivativeSlope": {
+        "prompt": "Quelle est la dérivée exacte de x² en x=1,5 ?",
+        "task": "Règle le point à 1,5 et réduis le pas h.",
+        "options": {
+          "2": "2",
+          "3": "3",
+          "4": "4"
+        },
+        "explanation": "La dérivée vaut 2x, donc 3.",
+        "hint": "Distingue la pente de la sécante de la dérivée exacte."
+      },
+      "eulerEnd": {
+        "prompt": "Avec deux subdivisions, quelle est l’approximation d’Euler en t=2 ?",
+        "task": "Règle le nombre de subdivisions à 2.",
+        "options": {
+          "0": "0",
+          "1": "1",
+          "2": "2"
+        },
+        "explanation": "Le pas vaut 1 : y suivant = (1−1)y = 0.",
+        "hint": "Utilise la récurrence d’Euler pour y′=−y."
+      },
+      "riemannMid": {
+        "prompt": "Quelle est la somme de Riemann aux points milieux de x² sur [0,2] avec deux rectangles ?",
+        "task": "Choisis deux rectangles et la méthode du point milieu.",
+        "options": {
+          "8": "8/4",
+          "10": "10/4",
+          "12": "12/4"
+        },
+        "explanation": "La somme vaut 0,5²+1,5²=2,5=10/4.",
+        "hint": "Chaque rectangle a une largeur de 1."
+      },
+      "motionVelocity": {
+        "prompt": "Quelle est la vitesse après 2 s si v₀=2 m/s et a=−1 m/s² ?",
+        "task": "Règle ces valeurs et t=2.",
+        "options": {
+          "0": "0 m/s",
+          "2": "2 m/s",
+          "4": "4 m/s"
+        },
+        "explanation": "v=2−1×2=0 m/s.",
+        "hint": "Utilise v=v₀+at."
+      },
+      "harmonicPeriod": {
+        "prompt": "Quelle est la période d’une oscillation de fréquence 0,5 Hz ?",
+        "task": "Règle la fréquence à 0,5 Hz.",
+        "options": {
+          "1": "1 s",
+          "2": "2 s",
+          "4": "4 s"
+        },
+        "explanation": "T=1/f=2 s.",
+        "hint": "La période est l’inverse de la fréquence."
+      },
+      "energyChange": {
+        "prompt": "Que vaut ΔU lorsque Q=300 J et W=−100 J ?",
+        "task": "Règle la chaleur et le travail avec ces signes.",
+        "options": {
+          "0": "0 J",
+          "200": "200 J",
+          "400": "400 J"
+        },
+        "explanation": "ΔU=Q−W=300−(−100)=400 J.",
+        "hint": "Le travail négatif augmente l’énergie interne."
+      },
+      "seriesResistance": {
+        "prompt": "Quelle est la résistance équivalente de 10 Ω et 20 Ω en série ?",
+        "task": "Règle R₁=10 Ω et R₂=20 Ω.",
+        "options": {
+          "10": "10 Ω",
+          "20": "20 Ω",
+          "30": "30 Ω"
+        },
+        "explanation": "En série, R=10+20=30 Ω.",
+        "hint": "Additionne les résistances."
+      },
+      "statsMedian": {
+        "prompt": "Quelle est la médiane de 10, 20, 30, 40, 100 ?",
+        "task": "Règle ces cinq observations.",
+        "options": {
+          "30": "30",
+          "40": "40",
+          "50": "50"
+        },
+        "explanation": "La troisième valeur triée est 30 ; la valeur extrême ne change pas la médiane.",
+        "hint": "Cherche l’observation centrale, pas la moyenne."
+      },
+      "binomialOne": {
+        "prompt": "Que vaut P(X=1) pour une binomiale avec n=2 et p=0,5 ?",
+        "task": "Règle n=2 et p=0,5.",
+        "options": {
+          "25": "25 %",
+          "50": "50 %",
+          "100": "100 %"
+        },
+        "explanation": "Deux issues donnent un succès : 2×0,5×0,5=0,5.",
+        "hint": "Compte succès-échec et échec-succès."
+      },
+      "bayesPosterior": {
+        "prompt": "Que vaut P(A|B) si P(A)=50 %, P(B|A)=80 % et P(B|Aᶜ)=20 % ?",
+        "task": "Règle les trois probabilités.",
+        "options": {
+          "20": "20 %",
+          "50": "50 %",
+          "80": "80 %"
+        },
+        "explanation": "P(A|B)=0,4/(0,4+0,1)=0,8.",
+        "hint": "Calcule les deux contributions à P(B)."
+      },
+      "marketShortage": {
+        "prompt": "Quel est l’excès de demande lorsque a=100, b=20 et P=40 ?",
+        "task": "Règle les paramètres et le prix.",
+        "options": {
+          "0": "0",
+          "20": "20",
+          "40": "40"
+        },
+        "explanation": "Qd=60 et Qs=20 ; l’excès de demande vaut 40.",
+        "hint": "Calcule Qd−Qs."
+      },
+      "gasRatio": {
+        "prompt": "Quel pourcentage de la pression initiale reste-t-il lorsque le volume d’un gaz parfait double ?",
+        "task": "Garde n et T constants ; passe V de 20 à 40 L.",
+        "options": {
+          "50": "50 %",
+          "100": "100 %",
+          "200": "200 %"
+        },
+        "explanation": "P=nRT/V, donc doubler V divise P par deux.",
+        "hint": "La pression est inversement proportionnelle au volume."
+      },
+      "mendelianRecessive": {
+        "prompt": "Quelle est la probabilité du génotype aa dans le croisement Aa × Aa ?",
+        "task": "Sélectionne deux parents Aa.",
+        "options": {
+          "25": "25 %",
+          "50": "50 %",
+          "75": "75 %"
+        },
+        "explanation": "Une des quatre combinaisons est aa : 25 %.",
+        "hint": "Observe les quatre cases du tableau de Punnett."
+      },
+      "populationZero": {
+        "prompt": "Quelle est la population logistique lorsque r=0, en partant de 50 individus ?",
+        "task": "Règle le taux de croissance à zéro.",
+        "options": {
+          "50": "50",
+          "100": "100",
+          "300": "300"
+        },
+        "explanation": "Sans croissance, la population reste à 50.",
+        "hint": "Lorsque r=0, exp(−rt)=1."
+      },
       "bubbleSorted": {
         "prompt": "Combien de comparaisons nécessite un tableau déjà trié de six éléments ?",
         "task": "Choisis Ordre trié et avance jusqu’à la dernière étape.",
