@@ -1,3 +1,4 @@
+import { LabPanel } from './LabPanel';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseSimulator, quadraticSamples, vectorSum, populationSamples, linearTransform } from '@/entities/sequence/simulator';
@@ -23,8 +24,7 @@ function Quadratic() {
   const extent = Math.max(4, ...samples.map(([,y]) => Math.abs(y)));
   const x = (v: number) => 160 + v * 30;
   const y = (v: number) => 110 - 90 * v / extent;
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id + '-title'} className="text-base font-semibold">{t('sequences.simQuadratic')}</h2>
+  return <LabPanel title={t('sequences.simQuadratic')} titleId={id + '-title'}>
     <p id={id + '-help'} className="text-sm text-muted-foreground">{t('sequences.simQuadraticHelp')}</p>
     <div className="grid gap-4 sm:grid-cols-3">
       <Parameter label="a" value={a} min={-2} max={2} step={0.5} onChange={setA}/>
@@ -44,7 +44,7 @@ function Quadratic() {
       <p>{a === 0 ? t('sequences.simConstant') : t('sequences.simVertex', {h,k})}</p>
       <p className="text-xs text-muted-foreground">{t('sequences.simAutoScale')}</p>
     </div>
-  </section>;
+  </LabPanel>;
 }
 
 function Vectors() {
@@ -55,8 +55,7 @@ function Vectors() {
   const sum = vectorSum(ux,uy,vx,vy);
   const x = (v: number) => 160 + 13*v, y = (v: number) => 110 - 13*v;
   const arrows = [{x1:0,y1:0,x2:ux,y2:uy,key:'u'},{x1:ux,y1:uy,x2:sum.x,y2:sum.y,key:'v'},{x1:0,y1:0,x2:sum.x,y2:sum.y,key:'r'}];
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('sequences.simVectors')}</h2>
+  return <LabPanel title={t('sequences.simVectors')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('sequences.simVectorsHelp')}</p>
     <div className="grid grid-cols-2 gap-4">
       <Parameter label="uₓ" value={ux} min={-3} max={3} onChange={setUx}/>
@@ -79,7 +78,7 @@ function Vectors() {
       <p>‖u + v‖ ≈ {Number(sum.magnitude.toFixed(4))}</p>
       <p className="text-xs text-muted-foreground">{t('sequences.simVectorLegend')}</p>
     </div>
-  </section>;
+  </LabPanel>;
 }
 
 function Population() {
@@ -91,8 +90,7 @@ function Population() {
   const max = Math.max(capacity,...exponential.map(([,v])=>v));
   const x = (v:number)=>42+254*v/20, y = (v:number)=>181-150*v/max;
   const fmt = new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:1});
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('sequences.simPopulation')}</h2>
+  return <LabPanel title={t('sequences.simPopulation')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('sequences.simPopulationHelp')}</p>
     <div className="grid gap-4 sm:grid-cols-2">
       <Parameter label={t('sequences.simGrowthRate')} value={rate} min={0} max={0.3} step={0.05} onChange={setRate}/>
@@ -113,7 +111,7 @@ function Population() {
       <p>{t('sequences.simLogistic')}: {fmt.format(logistic[40][1])}</p>
       <p className="mt-2 text-xs text-muted-foreground">{t('sequences.simPopulationLegend')}</p>
     </div>
-  </section>;
+  </LabPanel>;
 }
 
 function LinearTransformation() {
@@ -124,8 +122,7 @@ function LinearTransformation() {
   const {corners,determinant} = linearTransform(a,b,c,d);
   const x = (v:number)=>160+19*v, y = (v:number)=>110-19*v;
   const polygon = (points: number[][])=>points.map(([u,v])=>`${x(u)},${y(v)}`).join(' ');
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('sequences.simLinear')}</h2>
+  return <LabPanel title={t('sequences.simLinear')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('sequences.simLinearHelp')}</p>
     <div className="grid grid-cols-2 gap-4">
       <Parameter label="a₁₁" value={a} min={-2} max={2} step={0.5} onChange={setA}/>
@@ -149,7 +146,7 @@ function LinearTransformation() {
       <p>{t(determinant===0?'sequences.simSingular':determinant<0?'sequences.simReversed':'sequences.simPreserved')}</p>
       <p className="text-xs text-muted-foreground">{t('sequences.simLinearLegend')}</p>
     </div>
-  </section>;
+  </LabPanel>;
 }
 
 export function SequenceSimulator({ value }: { value: unknown }) {
