@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, BookOpenCheck, ChevronDown, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, BookOpenCheck, FlaskConical, ChevronDown, Search, SlidersHorizontal } from 'lucide-react';
 import { PageSeo } from '@/components/layout/PageSeo';
 import { staticPageMeta } from '@/shared/seo/seo';
 import { Link, useLocation } from 'react-router-dom';
@@ -78,6 +78,7 @@ export default function Resources() {
         </a>
       </div>
     </header>
+    <Link to="/labs" className="mt-6 flex min-h-14 items-center gap-3 border border-foreground bg-brand-cyan px-4 py-3 font-semibold text-brand-ink hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><FlaskConical className="h-5 w-5 shrink-0" aria-hidden="true" />{t('labs.open')}<ArrowUpRight className="ml-auto h-4 w-4 shrink-0" aria-hidden="true" /></Link>
     <div className="my-6">
       <label htmlFor="resource-search" className="mb-2 block text-sm font-medium">{t('resourceExplorer.searchLabel')}</label>
       <div className="relative max-w-3xl">
