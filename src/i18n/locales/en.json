@@ -2925,6 +2925,17 @@
     "midpoint": "Midpoint"
   },
   "appliedSimulator": {
+    "descriptiveStats": "Descriptive statistics: center and spread",
+    "descriptiveStatsHelp": "Change five observations and compare mean, median and measures of spread. Try introducing an extreme value.",
+    "observation": "Observation {{number}}",
+    "mean": "Mean",
+    "median": "Median",
+    "range": "Range",
+    "variance": "Population variance",
+    "stdDeviation": "Population standard deviation",
+    "sorted": "Sorted values",
+    "resetObservations": "Reset observations",
+    "descriptiveStatsNotice": "Illustrative data. The five observations are the complete population in this example; variance divides the sum of squared deviations by N = 5, not N − 1.",
     "firstLaw": "First law of thermodynamics",
     "firstLawHelp": "Change heat Q received and work W performed by a closed system. Negative values reverse the direction of transfer.",
     "heat": "Heat received Q (J)",
