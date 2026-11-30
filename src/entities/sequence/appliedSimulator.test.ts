@@ -18,7 +18,10 @@ describe('applied simulator models',()=>{
     expect(conditionalProbability(-1,80,10)).toBeNull();
   });
   it('conserves voltage in an ideal series model and handles zero voltage',()=>{
-    expect(seriesCircuit(12,10,20)).toEqual({resistance:30,current:.4,v1:4,v2:8,power:4.800000000000001});
+    const result=seriesCircuit(12,10,20)!;
+    expect(result).toMatchObject({resistance:30,current:.4,v1:4,v2:8});
+    expect(result.power).toBeCloseTo(4.8);
+    expect(result.v1+result.v2).toBeCloseTo(12);
     expect(seriesCircuit(0,10,20)?.current).toBe(0);
     expect(seriesCircuit(12,0,0)).toBeNull();
     expect(seriesCircuit(12,-10,20)).toBeNull();
