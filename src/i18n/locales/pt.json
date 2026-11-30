@@ -2977,6 +2977,15 @@
     "voltage": "Tensão da fonte (V)"
   },
   "computingSimulator": {
+    "searchAlgorithms": "Pesquisa linear e binária",
+    "searchAlgorithmsHelp": "Compara as duas estratégias no mesmo vetor ordenado. Escolhe um valor e avança passo a passo.",
+    "target": "Valor procurado",
+    "linear": "Pesquisa linear",
+    "binary": "Pesquisa binária",
+    "found": "Encontrado no índice {{index}}",
+    "notFound": "Não encontrado",
+    "probing": "A verificar índice {{index}}",
+    "searchNotice": "A pesquisa binária exige dados ordenados; aqui os valores são únicos. Contamos uma comparação por elemento inspecionado. Pior caso: linear O(n), binária O(log n). O custo de ordenar não está incluído.",
     "bubbleSort": "Ordenação por bolha (Bubble Sort)",
     "bubbleSortHelp": "Explora passo a passo as comparações de elementos adjacentes e as trocas necessárias para ordenar um vetor.",
     "dataset": "Conjunto de entrada",
