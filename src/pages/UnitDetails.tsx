@@ -1,3 +1,4 @@
+import { UnitClassroom } from '@/components/course/UnitClassroom';
 import { UnitStudyNavigation } from '@/components/course/UnitStudyNavigation';
 import { UnitLabs } from '@/components/course/UnitLabs';
 import { unitLabGroups } from '@/entities/sequence/labCatalog';
@@ -174,11 +175,10 @@ export default function UnitDetails() {
     />
     <div className="grid gap-12 py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0 space-y-10">
-        {composedPending && <section id="unit-study-path" aria-busy="true" className="scroll-mt-28">
-          <h2 className="text-2xl font-semibold">{t('composedPath.title')}</h2>
+        {composedPending && <UnitClassroom title={t('composedPath.title')} busy>
           <p role="status" className="mt-3 text-sm text-muted-foreground">{t('common.loading')}</p>
           <Skeleton className="mt-5 h-24 w-full" />
-        </section>}
+        </UnitClassroom>}
         {sequences.isError && <div role="alert" className="border border-input p-4 text-sm">
           <p>{t('common.error')}</p>
           <button type="button" onClick={() => void sequences.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
