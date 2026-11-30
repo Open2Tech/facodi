@@ -3303,6 +3303,14 @@
     "bubbleSortNotice": "Algoritmo estável com paragem antecipada. Melhor caso O(n); pior caso O(n²). Cada passo mostra o estado após a comparação; os contadores excluem a preparação da visualização."
   },
   "labs": {
+    "searchLabel": "Pesquisar laboratórios",
+    "searchPlaceholder": "Ex.: derivadas, energia, gestão",
+    "areaFilter": "Área disciplinar",
+    "allAreas": "Todas as áreas",
+    "searchCount": "{{count}} de {{total}} laboratórios",
+    "clearFilters": "Limpar filtros",
+    "noMatches": "Nenhum laboratório corresponde à pesquisa. Experimenta outros termos ou limpa os filtros.",
+    "selectedOutsideFilters": "O laboratório aberto não corresponde aos filtros atuais, mas continua disponível para experimentar.",
     "sequenceTitle": "Laboratórios desta sequência",
     "sequenceDescription": "Escolhe um modelo para experimentar. Ao trocar de modelo, os parâmetros voltam aos valores iniciais.",
     "unitTitle": "Laboratórios desta unidade curricular",
