@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Navigate, Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { LEARNER_PROFILE_COLLECTION_ENABLED } from '@/entities/learner/learnerProfile';
 import { authErrorKey } from '@/entities/auth/authErrors';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -32,7 +33,7 @@ export default function Login() {
     <p className="mb-8 mt-4 text-muted-foreground">
       {t(suggesting ? 'suggest.signInDescription' : signup ? 'auth.signupDescription' : 'auth.loginDescription')}
     </p>
-    {signup && <p className="mb-5 text-sm text-muted-foreground">{t('learnerProfile.signupHint')} <Link className="underline" to="/privacy#learner-impact">{t('learnerProfile.privacy')}</Link>.</p>}
+    {LEARNER_PROFILE_COLLECTION_ENABLED && signup && <p className="mb-5 text-sm text-muted-foreground">{t('learnerProfile.signupHint')} <Link className="underline" to="/privacy#learner-impact">{t('learnerProfile.privacy')}</Link>.</p>}
     <LoginForm key={String(signup)} signup={signup} next={next} />
     <div className="mt-7 flex flex-wrap items-center justify-between gap-4 text-sm">
       <button type="button" className="underline underline-offset-4" onClick={() => setSignup(!signup)}>{t(signup ? 'auth.haveAccount' : 'auth.createAccount')}</button>

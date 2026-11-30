@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '@/features/auth/useAuth';
 import { useLearnerProfile, useLearnerProfileMutations } from '@/features/profile/useLearnerProfile';
-import { blankLearnerProfile, learnerChoices, learnerProfileSchema, type LearnerProfileValues } from '@/entities/learner/learnerProfile';
+import { LEARNER_PROFILE_COLLECTION_ENABLED, blankLearnerProfile, learnerChoices, learnerProfileSchema, type LearnerProfileValues } from '@/entities/learner/learnerProfile';
 import { toLearnerProfileValues } from '@/entities/learner/learnerProfile.api';
 import { FormField } from '@/components/auth/FormField';
 import { Button } from '@/components/ui/button';
@@ -21,17 +21,23 @@ export function LearnerProfileForm() {
 function LearnerProfileFields({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const profile = useLearnerProfile(userId);
-  const { save, remove } = useLearnerProfileMutations(userId);
+  const { save, remove, withdraw } = useLearnerProfileMutations(userId);
   const form = useForm<LearnerProfileValues>({ resolver: zodResolver(learnerProfileSchema), defaultValues: blankLearnerProfile });
   const { reset } = form;
-  const [message, setMessage] = useState<'saved' | 'deleted' | 'error' | null>(null);
+  const [message, setMessage] = useState<'saved' | 'deleted' | 'withdrawn' | 'error' | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const isDirty = form.formState.isDirty;
   useEffect(() => { if (profile.isSuccess && !isDirty) reset(toLearnerProfileValues(profile.data)); }, [profile.isSuccess, profile.data, reset, isDirty]);
   const optIn = form.watch('impact_opt_in');
-  const busy = save.isPending || remove.isPending || form.formState.isSubmitting;
+  const busy = save.isPending || remove.isPending || withdraw.isPending || form.formState.isSubmitting;
+  const collectionEnabled = LEARNER_PROFILE_COLLECTION_ENABLED;
   if (profile.isPending) return <p role="status">{t('common.working')}</p>;
   if (profile.isError) return <div className="space-y-2"><p role="alert">{t('learnerProfile.error')}</p><Button variant="outline" type="button" onClick={() => void profile.refetch()}>{t('learnerProfile.retry')}</Button></div>;
+
+  if (!collectionEnabled && !profile.data) return <div className="space-y-2">
+    <p className="text-sm text-muted-foreground">{t('learnerProfile.collectionPaused')} <Link to="/privacy#learner-impact" className="underline">{t('learnerProfile.privacy')}</Link>.</p>
+    {message === 'deleted' && <p role="status">{t('learnerProfile.deleted')}</p>}
+  </div>;
 
   const choice = (field: keyof typeof learnerChoices) => <FormField key={field} label={t('learnerProfile.fields.' + field)} error={form.formState.errors[field]?.message}>{props =>
     <select {...props} {...form.register(field)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground">
@@ -41,16 +47,18 @@ function LearnerProfileFields({ userId }: { userId: string }) {
   }</FormField>;
 
   return <form className="space-y-6" onSubmit={form.handleSubmit(async values => {
+    if (!collectionEnabled) return;
     setMessage(null);
     try { const result = await save.mutateAsync(values); reset(toLearnerProfileValues(result)); setMessage('saved'); }
     catch { setMessage('error'); }
   })}>
-    <fieldset disabled={busy} className="space-y-5">
+    {!collectionEnabled && <p className="text-sm text-muted-foreground">{t('learnerProfile.collectionPaused')} <Link to="/privacy#learner-impact" className="underline">{t('learnerProfile.privacy')}</Link>.</p>}
+    <fieldset disabled={busy || !collectionEnabled} className="space-y-5">
       <legend className="sr-only">{t('learnerProfile.title')}</legend>
       <p className="text-sm text-muted-foreground">{t('learnerProfile.coreNotice')} <Link to="/privacy#learner-impact" className="underline">{t('learnerProfile.privacy')}</Link>.</p>
       {coreFields.map(choice)}
     </fieldset>
-    <fieldset disabled={busy} className="space-y-4 border-t border-input pt-5">
+    <fieldset disabled={busy || !collectionEnabled} className="space-y-4 border-t border-input pt-5">
       <legend className="text-base font-semibold">{t('learnerProfile.impactTitle')}</legend>
       <p className="text-sm text-muted-foreground">{t('learnerProfile.impactDescription')} <Link to="/privacy#learner-impact" className="underline">{t('learnerProfile.privacy')}</Link>.</p>
       <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" {...form.register('impact_opt_in')} />{t('learnerProfile.consent')}</label>
@@ -63,8 +71,13 @@ function LearnerProfileFields({ userId }: { userId: string }) {
     </fieldset>
     {message && <p role={message === 'error' ? 'alert' : 'status'} className={message === 'error' ? 'text-sm text-destructive' : 'text-sm'}>{t('learnerProfile.' + message)}</p>}
     <div className="flex flex-wrap gap-3">
-      <Button disabled={busy || !form.formState.isDirty}>{t(busy ? 'common.working' : 'common.save')}</Button>
-      {form.formState.isDirty && <Button type="button" variant="outline" disabled={busy} onClick={() => { reset(toLearnerProfileValues(profile.data)); setMessage(null); }}>{t('common.cancel')}</Button>}
+      {collectionEnabled && <Button disabled={busy || !form.formState.isDirty}>{t(busy ? 'common.working' : 'common.save')}</Button>}
+      {collectionEnabled && form.formState.isDirty && <Button type="button" variant="outline" disabled={busy} onClick={() => { reset(toLearnerProfileValues(profile.data)); setMessage(null); }}>{t('common.cancel')}</Button>}
+      {!collectionEnabled && profile.data?.impact_opt_in && <Button type="button" variant="outline" disabled={busy} onClick={async () => {
+        setMessage(null);
+        try { const result = await withdraw.mutateAsync(); reset(toLearnerProfileValues(result)); setMessage('withdrawn'); }
+        catch { setMessage('error'); }
+      }}>{t('learnerProfile.withdrawAction')}</Button>}
       {profile.data && <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirmDelete(true)}>{t('learnerProfile.delete')}</Button>}
     </div>
     {confirmDelete && <div className="space-y-3 border border-input p-4">

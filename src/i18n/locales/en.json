@@ -38,6 +38,9 @@
     }
   },
   "learnerProfile": {
+    "collectionPaused": "The learning profile is temporarily being prepared. You can keep learning as usual and manage any previous answers.",
+    "withdrawAction": "Withdraw from impact measurement",
+    "withdrawn": "Participation withdrawn. Impact-only fields have been deleted.",
     "title": "My learning profile",
     "description": "Tell us what you are looking for. Answers are optional, private and do not change your access to the campus.",
     "invitationTitle": "Let’s get to know you better",

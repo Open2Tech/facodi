@@ -1,7 +1,7 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import type { Database } from '@/integrations/supabase/types';
-import { blankLearnerProfile, learnerProfileSchema, LEARNER_IMPACT_NOTICE_VERSION, type LearnerProfileValues } from './learnerProfile';
+import { assertLearnerProfileCollectionEnabled, blankLearnerProfile, learnerProfileSchema, LEARNER_IMPACT_NOTICE_VERSION, type LearnerProfileValues } from './learnerProfile';
 
 type Row = Database['facodi']['Tables']['learner_profiles']['Row'];
 const FIELDS = 'user_id,learning_context,primary_goal,institution_type,impact_opt_in,impact_notice_version,adult_attested,age_band,region_group,education_level,employment_status,digital_confidence,updated_at';
@@ -27,6 +27,7 @@ export async function getLearnerProfile(userId: string, signal?: AbortSignal): P
 }
 
 export async function saveLearnerProfile(userId: string, rawValues: LearnerProfileValues): Promise<Profile> {
+  assertLearnerProfileCollectionEnabled();
   const v = learnerProfileSchema.parse(rawValues);
   const patch = {
     learning_context: v.learning_context || null, primary_goal: v.primary_goal || null, institution_type: v.institution_type || null,
@@ -43,6 +44,13 @@ export async function saveLearnerProfile(userId: string, rawValues: LearnerProfi
   const inserted = await supabase.from('learner_profiles').insert({ ...patch, user_id: userId }).select(FIELDS).single();
   if (inserted.error) throw new Error(getSupabaseErrorMessage(inserted.error));
   return inserted.data;
+}
+
+/** Withdrawal is always available, even while new collection is paused. Never inserts a row. */
+export async function withdrawLearnerImpact(userId: string): Promise<Profile> {
+  const { data, error } = await supabase.from('learner_profiles').update({ impact_opt_in: false }).eq('user_id', userId).select(FIELDS).single();
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return data;
 }
 
 export async function deleteLearnerProfile(userId: string): Promise<void> {

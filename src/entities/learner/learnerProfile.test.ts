@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { blankLearnerProfile, learnerProfileKeys, learnerProfileSchema } from './learnerProfile';
+import { assertLearnerProfileCollectionEnabled, LEARNER_PROFILE_COLLECTION_ENABLED, blankLearnerProfile, learnerProfileKeys, learnerProfileSchema } from './learnerProfile';
 
 describe('private learner profile', () => {
+  it('keeps new collection disabled until the documented release gates pass', () => {
+    expect(LEARNER_PROFILE_COLLECTION_ENABLED).toBe(false);
+    expect(() => assertLearnerProfileCollectionEnabled()).toThrow('Learner profile collection is not enabled');
+  });
   it('allows skipping every question without impact consent', () => {
     expect(learnerProfileSchema.safeParse(blankLearnerProfile).success).toBe(true);
   });

@@ -38,6 +38,9 @@
     }
   },
   "learnerProfile": {
+    "collectionPaused": "Le profil d’apprentissage est temporairement en préparation. Tu peux continuer à apprendre normalement et gérer tes éventuelles réponses précédentes.",
+    "withdrawAction": "Retirer la participation à la mesure d’impact",
+    "withdrawn": "Participation retirée. Les champs réservés à l’impact ont été supprimés.",
     "title": "Mon profil d’apprentissage",
     "description": "Dis-nous ce que tu recherches. Les réponses sont facultatives, privées et ne changent pas ton accès au campus.",
     "invitationTitle": "Faisons connaissance",
