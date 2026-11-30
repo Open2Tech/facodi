@@ -2,7 +2,6 @@ import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
-import { useMySequences } from '@/features/sequences/useSequences';
 import { sequenceInUnitPath } from '@/entities/course/course.paths';
 import type { SequenceProgressSummary } from '@/entities/sequence/sequence';
 
@@ -13,14 +12,13 @@ export function findUnitResume(items: readonly SequenceProgressSummary[], slugs:
     && item.started > 0 && item.completed >= 0 && item.completed < item.total) ?? null;
 }
 
-export function UnitResumeLearning({ slugs, courseSlug, unitSlug }: {
+export function UnitResumeLearning({ slugs, courseSlug, unitSlug, items }: {
   slugs: readonly string[]; courseSlug?: string; unitSlug?: string;
+  items: readonly SequenceProgressSummary[];
 }) {
   const { t } = useTranslation();
-  // Existing authenticated, bounded overview RPC; no per-sequence progress requests.
-  const recent = useMySequences(100);
-  const current = findUnitResume(recent.data?.items ?? [], slugs);
-  if (!recent.isSuccess || !current) return null;
+  const current = findUnitResume(items, slugs);
+  if (!current) return null;
   const href = courseSlug && unitSlug ? sequenceInUnitPath(current.slug, courseSlug, unitSlug)
     : '/sequences/' + encodeURIComponent(current.slug);
   return <section aria-label={t('continueLearning.eyebrow')}

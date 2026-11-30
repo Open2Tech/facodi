@@ -1,3 +1,4 @@
+import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { UnitClassroom, UnitClassroomChapter } from './UnitClassroom';
 import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { ArrowRight, BookOpenCheck, CheckCircle2, ListVideo, PlayCircle } from 'lucide-react';
@@ -59,13 +60,12 @@ export function UnitStudyPath({
       </div>
       : <>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-foreground bg-muted/30 p-5">
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="font-semibold">{t('studyPath.lessons', { count: sequence.data.items.length })}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {progress.signedIn && progressReady
-                ? t('studyPath.completed', { completed, total: sequence.data.items.length })
-                : t('studyPath.progressNote')}
-            </p>
+            {progress.signedIn && progressReady && sequence.data.items.length > 0
+              ? <SequenceProgress className="mt-3 max-w-md" completed={completed} total={sequence.data.items.length}
+                  label={t('sequences.progressLabel', { title: sequence.data.title })} />
+              : <p className="mt-1 text-sm text-muted-foreground">{t('studyPath.progressNote')}</p>}
           </div>
           {next && progressReady && <SequenceLink sequenceSlug={sequence.data.slug} to={href(sequence.data.slug, next.videoId)}
             className="inline-flex items-center gap-2 bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">
