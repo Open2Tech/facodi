@@ -10,7 +10,7 @@
     "impactTitle": "Participation à la mesure d’impact (facultative)",
     "impactDescription": "Si tu es adulte et souhaites participer, ces questions nous aident à comprendre les besoins éducatifs et à évaluer la portée de FACODI. Les réponses individuelles restent privées et ne sont pas transmises aux financeurs ni aux employeurs. Consulte la notice de confidentialité avant de choisir.",
     "privacy": "Confidentialité",
-    "consent": "J’accepte volontairement de participer à la mesure de l’impact socio-éducatif à ces fins.",
+    "consent": "J’accepte volontairement de participer à la mesure de l’impact socio-éducatif, y compris mes réponses facultatives et les indicateurs d’activité d’apprentissage postérieurs à mon adhésion. Je n’autorise pas le partage de réponses individuelles.",
     "adult": "Je confirme avoir 18 ans ou plus.",
     "adultRequired": "La confirmation de la majorité est nécessaire pour cette étape facultative.",
     "withdraw": "Tu peux retirer ton consentement à tout moment : décoche l’option et enregistre. Les champs réservés à l’impact seront effacés.",
@@ -100,7 +100,9 @@
         "4": "4 — Élevée",
         "5": "5 — Très élevée"
       }
-    }
+    },
+    "signupHint": "Après avoir confirmé ton compte, tu peux compléter un profil d’apprentissage facultatif. L’accès au campus reste gratuit même si tu ne réponds pas.",
+    "coreNotice": "En enregistrant tes réponses facultatives, tu acceptes leur utilisation pour comprendre tes besoins et orienter l’offre éducative. Tu peux les supprimer quand tu le souhaites."
   },
   "discoveries": {
     "stampsLabel": "Tampons d’exploration",
@@ -1979,7 +1981,7 @@
       "description": "Quelles données personnelles FACODI traite, pourquoi, avec quels prestataires, pendant combien de temps et comment exercer vos droits au titre du RGPD.",
       "lead": "Vous pouvez explorer le catalogue sans compte. Avec un compte, nous enregistrons votre étude et vos contributions ; vous pouvez aussi compléter un profil d’apprentissage facultatif.",
       "summary": [
-        "Pas de publicité, pas d’outil d’analyse, pas de vente de données.",
+        "Pas de publicité, pas de suivi publicitaire, pas de vente de données.",
         "Le catalogue public fonctionne sans compte et sans cookies propres.",
         "Avec un compte, nous conservons votre e-mail, le nom que vous indiquez, vos notes, votre progression et les contributions que vous envoyez.",
         "Le profil d’apprentissage et le questionnaire d’impact sont facultatifs. Nous ne transmettons pas de réponses individuelles aux investisseurs, partenaires ou employeurs.",
