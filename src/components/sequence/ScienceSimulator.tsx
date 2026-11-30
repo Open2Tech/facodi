@@ -1,3 +1,4 @@
+import { LabPanel } from './LabPanel';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { binomialDistribution, mendelianCross, parseScienceSimulator, constantAcceleration, harmonicMotion, type Genotype } from '@/entities/sequence/scienceSimulator';
@@ -11,8 +12,7 @@ function Binomial() {
   const fmt = new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 4 });
   const pct = new Intl.NumberFormat(i18n.resolvedLanguage, { style: 'percent', maximumFractionDigits: 2 });
   const step = 250 / probabilities.length;
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('scienceSimulator.binomial')}</h2>
+  return <LabPanel title={t('scienceSimulator.binomial')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('scienceSimulator.binomialHelp')}</p>
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="space-y-1">
@@ -41,7 +41,7 @@ function Binomial() {
         {probabilities.map((v,k)=><tr key={k} className="border-t border-input"><th scope="row" className="py-1 font-normal">{k}</th><td>{pct.format(v)}</td></tr>)}
       </tbody></table>
     </details>
-  </section>;
+  </LabPanel>;
 }
 
 const genotypes: Genotype[] = ['AA','Aa','aa'];
@@ -54,8 +54,7 @@ function Mendelian() {
   const {cells, counts} = mendelianCross(first,second);
   const pct = new Intl.NumberFormat(i18n.resolvedLanguage,{style:'percent'});
   const control = "min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 className="text-base font-semibold">{t('scienceSimulator.mendelian')}</h2>
+  return <LabPanel title={t('scienceSimulator.mendelian')}>
     <p className="text-sm text-muted-foreground">{t('scienceSimulator.mendelianHelp')}</p>
     <div className="grid grid-cols-2 gap-4">
       <div className="space-y-1"><label htmlFor={id+'-first'} className="block text-sm font-medium">{t('scienceSimulator.parent1')}</label><select id={id+'-first'} value={first} onChange={e=>setFirst(e.target.value as Genotype)} className={control}>{genotypes.map(g=><option key={g}>{g}</option>)}</select></div>
@@ -70,7 +69,7 @@ function Mendelian() {
       {genotypes.map(g=><div key={g} className="rounded-md bg-muted p-2"><dt>{g}</dt><dd className="font-semibold">{pct.format(counts[g]/4)}</dd></div>)}
     </dl>
     <p className="text-xs text-muted-foreground">{t('scienceSimulator.genotypeOnly')}</p>
-  </section>;
+  </LabPanel>;
 }
 
 function MotionParameter({label,value,min,max,step,onChange}: {label:string;value:number;min:number;max:number;step:number;onChange:(v:number)=>void}) {
@@ -96,8 +95,7 @@ function Motion({harmonic}: {harmonic:boolean}) {
   const x=(v:number)=>42+250*v/4, y=(v:number)=>110-82*v/extent;
   const fmt=new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:3});
   const title=t(harmonic?'scienceSimulator.harmonic':'scienceSimulator.kinematics');
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{title}</h2>
+  return <LabPanel title={title} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t(harmonic?'scienceSimulator.harmonicHelp':'scienceSimulator.kinematicsHelp')}</p>
     <p className="text-sm font-mono">{harmonic?'x(t) = A cos(2πft)':'x(t) = v₀t + at²/2'}</p>
     <div className="grid gap-4 sm:grid-cols-2">
@@ -118,7 +116,7 @@ function Motion({harmonic}: {harmonic:boolean}) {
       <p>{t('scienceSimulator.velocity')}: {fmt.format(Math.abs(current.velocity)<1e-10?0:current.velocity)} m/s</p>
       {harmonic?<p>{t('scienceSimulator.period')}: {fmt.format(1/frequency)} s</p>:<p className="text-xs text-muted-foreground">{t('scienceSimulator.adaptiveScale')}</p>}
     </div>
-  </section>;
+  </LabPanel>;
 }
 
 export function ScienceSimulator({value}: {value: unknown}) {
