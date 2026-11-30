@@ -33,7 +33,7 @@ export function UnitStudyNavigation(props: Props) {
     <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('unitNavigation.title')}</h2>
     <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
       {visible.map(({key,hash,icon:Icon,count})=><li key={key} className="min-w-0">
-        <SectionLink hash={hash} className="flex min-h-12 items-center gap-2 border border-input px-2.5 py-2 text-sm font-semibold transition-colors hover:border-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <SectionLink hash={hash} aria-label={t('unitNavigation.'+key)+(count!=null && count>0 ? ' '+count : '')} className="flex min-h-12 items-center gap-2 border border-input px-2.5 py-2 text-sm font-semibold transition-colors hover:border-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>
           <span className="min-w-0 flex-1 break-words">{t('unitNavigation.'+key)}</span>
           {count!=null && count>0 && <span className="font-mono text-xs tabular-nums text-muted-foreground">{count}</span>}
