@@ -1,3 +1,4 @@
+import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { ResourceRelatedList } from '@/components/resource/ResourceRelatedList';
 import CourseReader from '@/components/reader/CourseReader';
@@ -255,9 +256,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         <section aria-labelledby="resource-about">
           <h2 id="resource-about" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t(isVideo ? 'video.about' : 'resource.about')}</h2>
           {resource.description && <div className="mt-4"><SafeHtml html={resource.description} /></div>}
-          <dl className="mt-6 grid border-t border-input sm:grid-cols-2">{facts.map(([key, value]) => <div key={key} className="flex justify-between gap-4 border-b border-input py-3 text-sm sm:odd:pr-6 sm:even:pl-6">
-            <dt className="text-muted-foreground">{t(`video.facts.${key}`)}</dt><dd className="min-w-0 break-words text-right font-mono tabular-nums">{value}</dd>
-          </div>)}</dl>
+          <LearningFacts layout="grid" facts={facts.map(([key, value]) => ({ key, label: t(`video.facts.${key}`), value }))} />
           {!!studyTopics(resource.tags).length && <ul className="mt-6 flex flex-wrap gap-2">{studyTopics(resource.tags).map(tag => <li key={tag}>
             <Link to={`/resources?tag=${encodeURIComponent(tag)}`} className="inline-block border border-input px-3 py-1 text-sm transition-colors hover:border-foreground hover:bg-primary hover:text-primary-foreground">{tag}</Link>
           </li>)}</ul>}
