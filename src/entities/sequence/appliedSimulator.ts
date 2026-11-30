@@ -1,9 +1,9 @@
-export type AppliedSimulatorKind = 'bayes' | 'series_circuit' | 'first_law';
+export type AppliedSimulatorKind = 'bayes' | 'series_circuit' | 'first_law' | 'descriptive_stats';
 
 export function parseAppliedSimulator(value: unknown): AppliedSimulatorKind | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const data = value as Record<string, unknown>;
-  return data.version === 1 && (data.kind === 'bayes' || data.kind === 'series_circuit' || data.kind === 'first_law') ? data.kind : null;
+  return data.version === 1 && (data.kind === 'bayes' || data.kind === 'series_circuit' || data.kind === 'first_law' || data.kind === 'descriptive_stats') ? data.kind : null;
 }
 
 /** Abstract events with a discrete percentage-point input domain. */
@@ -26,4 +26,13 @@ export function seriesCircuit(voltage: number, r1: number, r2: number) {
 export function firstLaw(heat: number, work: number) {
   if (![heat,work].every(v=>Number.isFinite(v) && Math.abs(v)<=1000)) return null;
   return {heat,work,deltaU:heat-work};
+}
+
+/** Complete finite dataset of five observations; population, not sample, dispersion. */
+export function descriptiveStats(values: readonly number[]) {
+  if (values.length!==5 || !values.every(v=>Number.isFinite(v) && v>=0 && v<=100)) return null;
+  const sorted=[...values].sort((a,b)=>a-b);
+  const mean=sorted.reduce((sum,v)=>sum+v,0)/sorted.length;
+  const variance=sorted.reduce((sum,v)=>sum+(v-mean)**2,0)/sorted.length;
+  return {sorted,mean,median:sorted[2],range:sorted[4]-sorted[0],variance,standardDeviation:Math.sqrt(variance)};
 }
