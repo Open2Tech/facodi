@@ -2977,6 +2977,12 @@
     "voltage": "Source voltage (V)"
   },
   "computingSimulator": {
+    "sortComparison": "Sorting algorithm comparison",
+    "sortComparisonHelp": "Compare Bubble Sort and Insertion Sort on the same array, one comparison at a time.",
+    "nearly_sorted": "Nearly sorted",
+    "bubble": "Bubble Sort",
+    "insertion": "Insertion Sort",
+    "sortComparisonNotice": "Both variants are stable and use adjacent swaps, with the same swap count for the same input. Comparison counts can differ. Best case O(n), worst case O(n²); counts do not measure runtime. This insertion variant uses swaps rather than shifts.",
     "searchAlgorithms": "Linear and binary search",
     "searchAlgorithmsHelp": "Compare both strategies on the same sorted array. Choose a target and advance step by step.",
     "target": "Search target",
