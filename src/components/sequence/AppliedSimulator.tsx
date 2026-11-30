@@ -1,6 +1,6 @@
 import {useId,useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {conditionalProbability,seriesCircuit,firstLaw,parseAppliedSimulator} from '@/entities/sequence/appliedSimulator';
+import {conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,parseAppliedSimulator} from '@/entities/sequence/appliedSimulator';
 
 function Parameter({label,value,min,max,step,onChange,suffix=''}:{label:string;value:number;min:number;max:number;step:number;onChange:(v:number)=>void;suffix?:string}) {
   const id=useId();
@@ -110,10 +110,45 @@ function FirstLaw() {
     <p className="text-xs text-muted-foreground">{t('appliedSimulator.firstLawNotice')}</p>
   </section>;
 }
+function DescriptiveStatistics() {
+  const {t,i18n}=useTranslation();
+  const id=useId();
+  const [values,setValues]=useState([10,20,30,40,50]);
+  const result=descriptiveStats(values)!;
+  const fmt=new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:2});
+  const x=(n:number)=>22+276*n/100;
+  const measures=[['mean',result.mean],['median',result.median],['range',result.range],['variance',result.variance],['stdDeviation',result.standardDeviation]] as const;
+  const stacked=values.map((value,index)=>({value,level:values.slice(0,index).filter(v=>v===value).length}));
+  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
+    <h2 id={id+'-title'} className="text-base font-semibold">{t('appliedSimulator.descriptiveStats')}</h2>
+    <p id={id+'-help'} className="text-sm text-muted-foreground">{t('appliedSimulator.descriptiveStatsHelp')}</p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      {values.map((value,index)=><Parameter key={index} label={t('appliedSimulator.observation',{number:index+1})} value={value} min={0} max={100} step={5} onChange={n=>setValues(old=>old.map((v,i)=>i===index?n:v))}/>)}
+    </div>
+    <svg role="img" aria-labelledby={id+'-title'} aria-describedby={id+'-help'} viewBox="0 0 320 180" className="mx-auto w-full max-w-xl rounded-md bg-background">
+      {[0,25,50,75,100].map(v=><g key={v}><line x1={x(v)} x2={x(v)} y1="20" y2="145" className="stroke-muted-foreground" opacity=".15"/><text x={x(v)} y="163" textAnchor="middle" fontSize="10" className="fill-muted-foreground">{v}</text></g>)}
+      <line x1="22" x2="298" y1="145" y2="145" className="stroke-foreground"/>
+      <line x1={x(result.mean)} x2={x(result.mean)} y1="20" y2="145" className="stroke-primary" strokeWidth="2.5"/>
+      <line x1={x(result.median)} x2={x(result.median)} y1="20" y2="145" className="stroke-foreground" strokeWidth="1.5" strokeDasharray="5 4"/>
+      {stacked.map(({value,level},index)=><circle key={index} cx={x(value)} cy={133-20*level} r="6" className="fill-background stroke-foreground" strokeWidth="2"/>)}
+    </svg>
+    <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+      <span><span className="mr-1 inline-block w-5 border-t-2 border-primary" aria-hidden="true"/>{t('appliedSimulator.mean')}</span>
+      <span><span className="mr-1 inline-block w-5 border-t-2 border-dashed border-foreground" aria-hidden="true"/>{t('appliedSimulator.median')}</span>
+    </div>
+    <p className="text-sm tabular-nums">{t('appliedSimulator.sorted')}: {result.sorted.join(', ')}</p>
+    <dl className="grid grid-cols-2 gap-3 rounded-md bg-muted p-3 text-sm tabular-nums sm:grid-cols-3" aria-live="polite">
+      {measures.map(([key,value])=><div key={key}><dt>{t('appliedSimulator.'+key)}</dt><dd className="font-semibold">{fmt.format(value)}</dd></div>)}
+    </dl>
+    <button type="button" onClick={()=>setValues([10,20,30,40,50])} className="min-h-11 border border-input px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('appliedSimulator.resetObservations')}</button>
+    <p className="text-xs text-muted-foreground">{t('appliedSimulator.descriptiveStatsNotice')}</p>
+  </section>;
+}
 export function AppliedSimulator({value}:{value:unknown}) {
   const kind=parseAppliedSimulator(value);
   if(kind==='bayes') return <Bayes/>;
   if(kind==='series_circuit') return <Circuit/>;
   if(kind==='first_law') return <FirstLaw/>;
+  if(kind==='descriptive_stats') return <DescriptiveStatistics/>;
   return null;
 }
