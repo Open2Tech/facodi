@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { binomialDistribution, mendelianCross, parseScienceSimulator, type Genotype } from '@/entities/sequence/scienceSimulator';
+import { binomialDistribution, mendelianCross, parseScienceSimulator, constantAcceleration, harmonicMotion, type Genotype } from '@/entities/sequence/scienceSimulator';
 
 function Binomial() {
   const { t, i18n } = useTranslation();
@@ -73,9 +73,59 @@ function Mendelian() {
   </section>;
 }
 
+function MotionParameter({label,value,min,max,step,onChange}: {label:string;value:number;min:number;max:number;step:number;onChange:(v:number)=>void}) {
+  const id=useId();
+  return <div className="space-y-1">
+    <label htmlFor={id} className="flex justify-between gap-2 text-sm font-medium">{label}<span aria-hidden="true" className="tabular-nums">{value}</span></label>
+    <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={e=>onChange(Number(e.target.value))} className="h-9 w-full cursor-pointer accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"/>
+  </div>;
+}
+
+function Motion({harmonic}: {harmonic:boolean}) {
+  const {t,i18n}=useTranslation();
+  const id=useId();
+  const [v0,setV0]=useState(2);
+  const [a,setA]=useState(-1);
+  const [amplitude,setAmplitude]=useState(2);
+  const [frequency,setFrequency]=useState(0.5);
+  const [time,setTime]=useState(1);
+  const model=(s:number)=>harmonic?harmonicMotion(amplitude,frequency,s):constantAcceleration(v0,a,s);
+  const current=model(time);
+  const samples=Array.from({length:161},(_,i)=>[i/40,model(i/40).position] as const);
+  const extent=harmonic?3:Math.max(1,...samples.map(([,y])=>Math.abs(y)));
+  const x=(v:number)=>42+250*v/4, y=(v:number)=>110-82*v/extent;
+  const fmt=new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:3});
+  const title=t(harmonic?'scienceSimulator.harmonic':'scienceSimulator.kinematics');
+  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
+    <h2 id={id+'-title'} className="text-base font-semibold">{title}</h2>
+    <p id={id+'-help'} className="text-sm text-muted-foreground">{t(harmonic?'scienceSimulator.harmonicHelp':'scienceSimulator.kinematicsHelp')}</p>
+    <p className="text-sm font-mono">{harmonic?'x(t) = A cos(2πft)':'x(t) = v₀t + at²/2'}</p>
+    <div className="grid gap-4 sm:grid-cols-2">
+      {harmonic?<><MotionParameter label={t('scienceSimulator.amplitude')} value={amplitude} min={0} max={3} step={0.5} onChange={setAmplitude}/><MotionParameter label={t('scienceSimulator.frequency')} value={frequency} min={0.25} max={2} step={0.25} onChange={setFrequency}/></>:<><MotionParameter label={t('scienceSimulator.initialVelocity')} value={v0} min={-3} max={3} step={0.5} onChange={setV0}/><MotionParameter label={t('scienceSimulator.acceleration')} value={a} min={-2} max={2} step={0.5} onChange={setA}/></>}
+    </div>
+    <MotionParameter label={t('scienceSimulator.time')} value={time} min={0} max={4} step={0.25} onChange={setTime}/>
+    <svg role="img" aria-labelledby={id+'-title'} aria-describedby={id+'-help'} viewBox="0 0 320 220" className="mx-auto w-full max-w-xl rounded-md bg-background">
+      {[-1,-0.5,0,0.5,1].map(v=><g key={v}><line x1={42} x2={292} y1={y(v*extent)} y2={y(v*extent)} className="stroke-muted-foreground" opacity=".15"/><text x="36" y={y(v*extent)+3} textAnchor="end" fontSize="9" className="fill-muted-foreground">{fmt.format(v*extent)}</text></g>)}
+      {[0,1,2,3,4].map(v=><g key={v}><line x1={x(v)} x2={x(v)} y1="28" y2="192" className="stroke-muted-foreground" opacity=".15"/><text x={x(v)} y="208" textAnchor="middle" fontSize="10" className="fill-muted-foreground">{v}</text></g>)}
+      <path d="M42 28 V192 M42 110 H292" fill="none" className="stroke-foreground"/>
+      <polyline points={samples.map(([s,p])=>`${x(s)},${y(p)}`).join(' ')} fill="none" className="stroke-primary" strokeWidth="2.5"/>
+      <line x1={x(time)} x2={x(time)} y1="28" y2="192" className="stroke-foreground" strokeDasharray="4 4" opacity=".5"/>
+      <circle cx={x(time)} cy={y(current.position)} r="4" className="fill-background stroke-primary" strokeWidth="2"/>
+      <text x="42" y="17" fontSize="11" className="fill-foreground">x (m)</text><text x="295" y="218" fontSize="10" textAnchor="end" className="fill-foreground">t (s)</text>
+    </svg>
+    <div className="rounded-md bg-muted p-3 space-y-1 text-sm tabular-nums">
+      <p>{t('scienceSimulator.position')}: {fmt.format(Math.abs(current.position)<1e-10?0:current.position)} m</p>
+      <p>{t('scienceSimulator.velocity')}: {fmt.format(Math.abs(current.velocity)<1e-10?0:current.velocity)} m/s</p>
+      {harmonic?<p>{t('scienceSimulator.period')}: {fmt.format(1/frequency)} s</p>:<p className="text-xs text-muted-foreground">{t('scienceSimulator.adaptiveScale')}</p>}
+    </div>
+  </section>;
+}
+
 export function ScienceSimulator({value}: {value: unknown}) {
   const kind = parseScienceSimulator(value);
   if (kind === 'binomial') return <Binomial/>;
   if (kind === 'mendelian') return <Mendelian/>;
+  if (kind === 'kinematics') return <Motion harmonic={false}/>;
+  if (kind === 'harmonic') return <Motion harmonic/>;
   return null;
 }
