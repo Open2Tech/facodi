@@ -77,11 +77,15 @@ export default function CourseDetails() {
   const unitObjects = (query.data?.units ?? []).flatMap(unit => unit.learning_object_id ? [unit.learning_object_id] : []);
   const videos = useFeaturedVideos(6, unitObjects, unitObjects.length > 0);
   const map = useExploredUnits();
+  const anchorReady = Boolean(query.data) && (
+    location.hash === '#course-videos' ? Boolean(videos.data?.length) :
+    location.hash === '#course-collections' ? Boolean(collections.data?.length) : true
+  );
   useEffect(() => {
-    if (!location.hash || location.hash === '#course-materials' || !query.data) return;
+    if (!location.hash || location.hash === '#course-materials' || !anchorReady) return;
     const frame = requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
     return () => cancelAnimationFrame(frame);
-  }, [location.hash, query.data]);
+  }, [location.hash, anchorReady, slug]);
   if (query.isPending) return <PageState loading />;
   if (query.error) return <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />;
   if (!query.data) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
