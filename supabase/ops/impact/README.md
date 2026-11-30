@@ -29,3 +29,6 @@ Scale: 1 cannot do; 2 needs step-by-step assistance; 3 needs some assistance; 4 
 6. Practical observed skills, attendance, employment follow-up and costs remain separate measures, out of scope for this first confidence-only prototype.
 
 Rollback: close draft PR; no hosted schema was applied. No paid environment provisioned. 
+
+## Scoring core
+The pure TypeScript module `src/entities/impact/assessment.ts` is the only application scoring implementation. `DIGITAL_CONFIDENCE_V1` identifies the same fixed instrument stored as `digital-confidence-v1` in the SQL proposal; its eight keys follow the exact array order above. Both layers use phases `entry`, `exit`, `followup_6m`. Missing answers map to NULL, never zero. Call `pairedChange` only after matching the same participant and cohort; no storage or network access in this module. The alternative five-table schema proposal from PR #440 was superseded by `schema.draft.sql` to avoid parallel models. Run `bun run test -- src/entities/impact/assessment.test.ts`. Merging pure code and review-only SQL does not authorize applying DDL or activating a collection route.
