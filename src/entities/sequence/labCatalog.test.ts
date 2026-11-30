@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {LAB_AREAS, LAB_KINDS, LAB_MODELS, isLabKind, unitLabGroups, sequenceLabKinds} from './labCatalog';
+import {LAB_AREAS, LAB_KINDS, LAB_MODELS, isLabKind, unitLabGroups, sequenceLabKinds, filterLabKinds} from './labCatalog';
 import {parseSimulator} from './simulator';
 import {parseScienceSimulator} from './scienceSimulator';
 import {parseCalculusSimulator} from './calculusSimulator';
@@ -57,5 +57,19 @@ describe('sequence laboratory metadata',()=>{
     const sequence={slug:'s',title:'Sequence',itemCount:2};
     const asset={slug:'s',metadata:{simulator_v1:model('first_law'),simulators_v1:[model('ideal_gas'),model('first_law')]}};
     expect(unitLabGroups([sequence],[asset])).toEqual([{kind:'first_law',sequences:[{slug:'s',title:'Sequence'}]},{kind:'ideal_gas',sequences:[{slug:'s',title:'Sequence'}]}]);
+  });
+});
+
+describe('laboratory discovery',()=>{
+  const translate=(key:string)=>key==='appliedSimulator.breakEven'?'Ponto de equilíbrio':key==='labs.areas.management'?'Contabilidade e gestão':key==='appliedSimulator.breakEvenHelp'?'Custos fixos e variáveis':key;
+  it('matches accents, mixed-case tokens, descriptions and translated areas',()=>{
+    expect(filterLabKinds(' PONTO EQUILIBRIO ','all',translate)).toEqual(['break_even']);
+    expect(filterLabKinds('custos variaveis','management',translate)).toEqual(['break_even']);
+    expect(filterLabKinds('gestao','all',translate)).toEqual(['break_even']);
+    expect(filterLabKinds('break even','management',translate)).toEqual(['break_even']);
+    expect(filterLabKinds('ponto','physics',translate)).toEqual([]);
+    expect(filterLabKinds('not-a-model','all',translate)).toEqual([]);
+    expect(filterLabKinds('   ','all',translate)).toEqual(LAB_KINDS);
+    expect(filterLabKinds('','computing',translate)).toEqual(['search_algorithms','sort_comparison','bubble_sort']);
   });
 });

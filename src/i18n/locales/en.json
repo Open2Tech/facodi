@@ -3303,6 +3303,14 @@
     "bubbleSortNotice": "Stable algorithm with early exit. Best case O(n); worst case O(n²). Each step shows the state after a comparison; counters exclude visualization setup."
   },
   "labs": {
+    "searchLabel": "Search laboratories",
+    "searchPlaceholder": "E.g. derivatives, energy, management",
+    "areaFilter": "Discipline",
+    "allAreas": "All disciplines",
+    "searchCount": "{{count}} of {{total}} laboratories",
+    "clearFilters": "Clear filters",
+    "noMatches": "No laboratories match. Try different terms or clear the filters.",
+    "selectedOutsideFilters": "The open laboratory does not match the current filters, but remains available to explore.",
     "sequenceTitle": "Laboratories in this sequence",
     "sequenceDescription": "Choose a model to explore. Switching models resets its parameters to their initial values.",
     "unitTitle": "Laboratories for this curricular unit",
