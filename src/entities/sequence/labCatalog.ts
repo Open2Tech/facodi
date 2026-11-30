@@ -16,6 +16,7 @@ export const LAB_MODELS: Record<LabKind, LabEntry> = {
   riemann: { area: 'math', title: 'calculusSimulator.riemann', description: 'calculusSimulator.riemannHelp' },
   kinematics: { area: 'physics', title: 'scienceSimulator.kinematics', description: 'scienceSimulator.kinematicsHelp' },
   harmonic: { area: 'physics', title: 'scienceSimulator.harmonic', description: 'scienceSimulator.harmonicHelp' },
+  first_law: { area: 'physics', title: 'appliedSimulator.firstLaw', description: 'appliedSimulator.firstLawHelp' },
   series_circuit: { area: 'physics', title: 'appliedSimulator.circuit', description: 'appliedSimulator.circuitHelp' },
   binomial: { area: 'statistics', title: 'scienceSimulator.binomial', description: 'scienceSimulator.binomialHelp' },
   bayes: { area: 'statistics', title: 'appliedSimulator.bayes', description: 'appliedSimulator.bayesHelp' },
