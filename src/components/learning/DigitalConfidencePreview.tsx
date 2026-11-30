@@ -49,7 +49,7 @@ function PreviewSession({ phase }: { phase: AssessmentPhase }) {
       </div> : <fieldset key={question} className="min-w-0 space-y-3">
         <legend className="mb-2 text-lg font-semibold">{step + 1}. {t('impactAssessment.questions.' + question)}</legend>
         {scores.map(score => <label key={score} className="flex min-h-11 cursor-pointer items-center gap-3 border border-input p-3 text-sm has-[:checked]:border-foreground has-[:checked]:bg-muted">
-          <input type="radio" name={id + '-' + question} value={score} checked={answers[question] === score}
+          <input type="radio" name={id + '-' + question} value={score} aria-label={score + ' ' + t('impactAssessment.scale.' + score)} checked={answers[question] === score}
             onChange={() => setAnswers(old => ({ ...old, [question]: score }))} className="size-4 shrink-0 accent-primary" />
           <span className="font-mono font-semibold">{score}</span><span>{t('impactAssessment.scale.' + score)}</span>
         </label>)}

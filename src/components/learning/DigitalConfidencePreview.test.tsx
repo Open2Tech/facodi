@@ -12,8 +12,10 @@ describe('DigitalConfidencePreview', () => {
   it('accepts optional answers, keeps them when navigating, and shows a partial result', () => {
     render(<DigitalConfidencePreview />);
     expect(screen.getByText('0/8')).toBeVisible();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
     fireEvent.click(screen.getByRole('radio', { name: '2 impactAssessment.scale.2' }));
     expect(screen.getByText('1/8')).toBeVisible();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '12.5');
     fireEvent.click(screen.getByRole('button', { name: 'impactAssessment.next' }));
     fireEvent.click(screen.getByRole('button', { name: 'impactAssessment.back' }));
     expect(screen.getByRole('radio', { name: '2 impactAssessment.scale.2' })).toBeChecked();
