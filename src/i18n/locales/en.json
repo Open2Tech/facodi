@@ -2992,6 +2992,10 @@
     "voltage": "Source voltage (V)"
   },
   "labChallenges": {
+    "recommendTitle": "Next experiments",
+    "recommendDescription": "Suggestions based only on the completions you saved.",
+    "recommendContinue": "Continue: {{completed}} of {{total}} challenges saved",
+    "recommendRelated": "Explore another experiment in {{area}}",
     "signInToSave": "Sign in to save progress",
     "savedLoadFailed": "Could not load saved progress.",
     "savedCount": "{{count}} of {{total}} challenges saved",
