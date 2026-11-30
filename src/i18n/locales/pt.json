@@ -204,6 +204,10 @@
       "featuresLabel": "Funcionalidades do campus",
       "features": {
         "sequences": {
+          "plotExplore": "Explorar gráfico",
+          "plotSampleHelp": "Seleciona uma curva e percorre os pontos calculados. O marcador mostra valores existentes, sem interpolação.",
+          "plotSeries": "Curva",
+          "plotPoint": "Ponto da curva",
           "title": "Sequências guiadas",
           "description": "Aulas em ordem para maratonar sem perder o fio — com progresso guardado."
         },
