@@ -217,3 +217,32 @@ test('break-even distinguishes profit, equilibrium and nonpositive contribution'
   await expect(value('Theoretical break-even quantity')).toHaveText('No break-even: nonpositive unit margin');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
+
+test('laboratory search and discipline filters preserve the current experiment',async ({page})=>{
+  await page.setViewportSize({width:375,height:900});
+  await page.goto('/labs?model=break_even');
+  const nav=page.getByRole('navigation',{name:'Choose a laboratory'});
+  const experiment=page.getByRole('region',{name:'Experiment area'});
+  const search=nav.getByRole('searchbox',{name:'Search laboratories'});
+  const area=nav.getByRole('combobox',{name:'Discipline'});
+  const volume=experiment.getByRole('slider',{name:'Sales volume (units)'});
+  await volume.focus();
+  await volume.press('ArrowLeft');
+  const chosen=await volume.inputValue();
+  await area.selectOption('computing');
+  await expect(nav.getByText('3 of 21 laboratories',{exact:true})).toBeVisible();
+  await expect(nav.getByRole('button',{name:'Bubble sort',exact:true})).toBeVisible();
+  await expect(volume).toHaveValue(chosen);
+  await search.fill('binary search');
+  await expect(nav.getByText('1 of 21 laboratories',{exact:true})).toBeVisible();
+  await expect(nav.getByRole('button',{name:'Linear and binary search',exact:true})).toBeVisible();
+  await search.fill('unmatched term xyz');
+  await expect(nav.getByText('No laboratories match. Try different terms or clear the filters.')).toBeVisible();
+  await expect(volume).toHaveValue(chosen);
+  await nav.getByRole('button',{name:'Clear filters'}).click();
+  await expect(nav.getByText('21 of 21 laboratories',{exact:true})).toBeVisible();
+  await expect(area).toHaveValue('all');
+  await expect(page).toHaveURL(/model=break_even/);
+  await expect(volume).toHaveValue(chosen);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
