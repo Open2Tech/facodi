@@ -1,6 +1,6 @@
 import {useId,useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,idealGas,marketEquilibrium,parseAppliedSimulator} from '@/entities/sequence/appliedSimulator';
+import {conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,idealGas,marketEquilibrium,breakEven,parseAppliedSimulator} from '@/entities/sequence/appliedSimulator';
 
 function Parameter({label,value,min,max,step,onChange,suffix=''}:{label:string;value:number;min:number;max:number;step:number;onChange:(v:number)=>void;suffix?:string}) {
   const id=useId();
@@ -224,6 +224,49 @@ function MarketEquilibrium() {
     <p className="text-xs text-muted-foreground">{t('appliedSimulator.marketNotice')}</p>
   </section>;
 }
+function BreakEven() {
+  const {t,i18n}=useTranslation();
+  const id=useId();
+  const [fixed,setFixed]=useState(600),[price,setPrice]=useState(20),[variable,setVariable]=useState(10),[quantity,setQuantity]=useState(80);
+  const result=breakEven(fixed,price,variable,quantity)!;
+  const money=new Intl.NumberFormat(i18n.resolvedLanguage,{style:'currency',currency:'EUR',maximumFractionDigits:0});
+  const number=new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:2});
+  const top=Math.max(price*200,fixed+variable*200);
+  const x=(q:number)=>64+234*q/200;
+  const y=(v:number)=>160-132*v/top;
+  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
+    <h2 id={id+'-title'} className="text-base font-semibold">{t('appliedSimulator.breakEven')}</h2>
+    <p id={id+'-help'} className="text-sm text-muted-foreground">{t('appliedSimulator.breakEvenHelp')}</p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Parameter label={t('appliedSimulator.fixedCosts')} value={fixed} min={100} max={2000} step={100} suffix=" €" onChange={setFixed}/>
+      <Parameter label={t('appliedSimulator.unitPrice')} value={price} min={5} max={50} step={5} suffix=" €" onChange={setPrice}/>
+      <Parameter label={t('appliedSimulator.variableCost')} value={variable} min={0} max={50} step={5} suffix=" €" onChange={setVariable}/>
+      <Parameter label={t('appliedSimulator.salesVolume')} value={quantity} min={0} max={200} step={10} onChange={setQuantity}/>
+    </div>
+    <svg role="img" aria-labelledby={id+'-title'} aria-describedby={id+'-help'} viewBox="0 0 320 200" className="mx-auto w-full max-w-xl rounded-md bg-background">
+      {[0,.25,.5,.75,1].map(f=><g key={f}><line x1="64" x2="298" y1={y(f*top)} y2={y(f*top)} className="stroke-muted-foreground" opacity=".15"/><text x="58" y={y(f*top)+4} fontSize="10" textAnchor="end" className="fill-muted-foreground">{number.format(f*top)}</text></g>)}
+      {[0,50,100,150,200].map(q=><text key={q} x={x(q)} y="177" textAnchor="middle" fontSize="10" className="fill-muted-foreground">{q}</text>)}
+      <path d="M64 28 V160 H298" fill="none" className="stroke-foreground"/>
+      <line x1={x(0)} y1={y(0)} x2={x(200)} y2={y(price*200)} className="stroke-primary" strokeWidth="2.5"/>
+      <line x1={x(0)} y1={y(fixed)} x2={x(200)} y2={y(fixed+variable*200)} className="stroke-foreground" strokeWidth="2.5" strokeDasharray="7 4"/>
+      <line x1={x(quantity)} x2={x(quantity)} y1="28" y2="160" className="stroke-muted-foreground" strokeDasharray="2 3"/>
+      {result.threshold!==null&&result.threshold<=200&&<circle cx={x(result.threshold)} cy={y(price*result.threshold)} r="5" className="fill-background stroke-primary" strokeWidth="2"/>}
+      <text x="64" y="16" fontSize="11" className="fill-foreground">€</text><text x="298" y="193" textAnchor="end" fontSize="11" className="fill-foreground">Q</text>
+    </svg>
+    <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+      <span><span className="mr-1 inline-block w-5 border-t-2 border-primary" aria-hidden="true"/>{t('appliedSimulator.salesRevenue')}</span>
+      <span><span className="mr-1 inline-block w-5 border-t-2 border-dashed border-foreground" aria-hidden="true"/>{t('appliedSimulator.totalCosts')}</span>
+    </div>
+    <dl className="grid grid-cols-2 gap-3 rounded-md bg-muted p-3 text-sm tabular-nums" aria-live="polite">
+      {([{label:'salesRevenue',value:result.revenue},{label:'totalCosts',value:result.totalCost},{label:'unitContribution',value:result.contribution},{label:'operatingResult',value:result.profit}]).map(metric=><div key={metric.label}><dt>{t('appliedSimulator.'+metric.label)}</dt><dd className="font-semibold">{money.format(metric.value)}</dd></div>)}
+      <div className="col-span-2"><dt>{t('appliedSimulator.breakEvenQuantity')}</dt><dd className="font-semibold">{result.threshold===null?t('appliedSimulator.noBreakEven'):number.format(result.threshold)}</dd></div>
+      {result.minimumUnits!==null&&<div className="col-span-2"><dt>{t('appliedSimulator.minimumSales')}</dt><dd className="font-semibold">{number.format(result.minimumUnits)}</dd></div>}
+    </dl>
+    {result.threshold!==null&&result.threshold>200&&<p className="text-sm text-muted-foreground">{t('appliedSimulator.breakEvenOutside')}</p>}
+    <p className="font-mono text-sm">Q* = F/(P − CVu)</p>
+    <p className="text-xs text-muted-foreground">{t('appliedSimulator.breakEvenNotice')}</p>
+  </section>;
+}
 export function AppliedSimulator({value}:{value:unknown}) {
   const kind=parseAppliedSimulator(value);
   if(kind==='bayes') return <Bayes/>;
@@ -232,5 +275,6 @@ export function AppliedSimulator({value}:{value:unknown}) {
   if(kind==='descriptive_stats') return <DescriptiveStatistics/>;
   if(kind==='ideal_gas') return <IdealGas/>;
   if(kind==='market_equilibrium') return <MarketEquilibrium/>;
+  if(kind==='break_even') return <BreakEven/>;
   return null;
 }
