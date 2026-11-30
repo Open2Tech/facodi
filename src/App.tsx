@@ -14,6 +14,7 @@ const CourseDetails = lazy(() => import('@/pages/CourseDetails'));
 const ResourceDetails = lazy(() => import('@/pages/ResourceDetails'));
 const UnitDetails = lazy(() => import('@/pages/UnitDetails'));
 const Units = lazy(() => import('@/pages/Units'));
+const Labs = lazy(() => import('@/pages/Labs'));
 const Resources = lazy(() => import('@/pages/Resources'));
 const Sequences = lazy(() => import('@/pages/Sequences'));
 const SequenceDetails = lazy(() => import('@/pages/SequenceDetails'));
@@ -64,6 +65,7 @@ export function AppRoutes() {
       <Route path="/modules" element={<LegacyModulesRedirect />} />
       <Route path="/modules/:slug" element={<ModuleDetails key={sessionKey} />} />
       <Route path="/how-it-works" element={<HowItWorks />} />
+      <Route path="/labs" element={<Labs key={sessionKey} />} />
       <Route path="/resources" element={<Resources key={sessionKey} />} />
       <Route path="/resources/:slug" element={<ResourceDetails key={sessionKey} />} />
       <Route path="/sequences" element={<Sequences key={sessionKey} />} />

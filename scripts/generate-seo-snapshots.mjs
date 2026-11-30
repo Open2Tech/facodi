@@ -23,6 +23,7 @@ const staticPages = [
   staticPageMeta('/courses', { title: pt.nav.courses, description: pt.catalog.description }),
   staticPageMeta('/units', { title: pt.units.title, description: pt.units.description }),
   staticPageMeta('/how-it-works', { title: pt.learningGuide.pageTitle, description: pt.learningGuide.pageDescription }),
+  staticPageMeta('/labs', { title: pt.labs.title, description: pt.labs.description }),
   staticPageMeta('/resources', { title: pt.resources.title, description: pt.resources.description }),
   staticPageMeta('/sequences', { title: pt.sequences.title, description: pt.sequences.description }),
   aboutMeta(pt.projectSeo.about, aboutFaq),
@@ -344,7 +345,7 @@ for (const page of pages.values()) {
 // falls back to. It is written aside and served for "/" only by the Worker (src/worker).
 const home = pages.get('/');
 if (home) {
-  const learn = staticPages.filter(page => ['/courses', '/units', '/resources', '/sequences', '/how-it-works', '/about'].includes(page.path))
+  const learn = staticPages.filter(page => ['/courses', '/units', '/resources', '/labs', '/sequences', '/how-it-works', '/about'].includes(page.path))
     .map(page => ({ name: page.title, path: page.path }));
   await writeFile(path.join(outputDirectory, HOME_SNAPSHOT_FILE), renderSnapshotHtml(shell, home, [
     { title: pt.footer.learn, links: learn },
@@ -356,7 +357,7 @@ const staticLink = page => ({ name: page.title, path: page.path, note: page.desc
 const llmsTxt = renderLlmsTxt(
   { summary: pt.brand.description, details: [pt.about.seaeuScope, pt.about.principles.open.text, pt.about.principles.curated.text] },
   [
-    { title: pt.footer.learn, links: staticPages.filter(page => ['/courses', '/units', '/resources', '/sequences', '/how-it-works'].includes(page.path)).map(staticLink) },
+    { title: pt.footer.learn, links: staticPages.filter(page => ['/courses', '/units', '/resources', '/labs', '/sequences', '/how-it-works'].includes(page.path)).map(staticLink) },
     { title: pt.nav.courses, links: llmsCourses },
     { title: pt.sequences.title, links: llmsSequences },
     { title: pt.footer.project, links: staticPages.filter(page => ['/about', '/community'].includes(page.path)).map(staticLink) },

@@ -2932,5 +2932,25 @@
     "circuit": "Circuit résistif idéal en série",
     "circuitHelp": "Explore une source idéale de tension continue et deux résistances ohmiques positives en série. Modèle mathématique, non instructions de câblage ou d’intervention sur des installations réelles.",
     "voltage": "Tension de la source (V)"
+  },
+  "labs": {
+    "unitTitle": "Laboratoires de cette unité d’enseignement",
+    "unitDescription": "Explore les modèles associés aux séquences de cette unité.",
+    "openModel": "Ouvrir le laboratoire",
+    "relatedSequences": "Séquences associées",
+    "title": "FACODI Labs — Laboratoires interactifs",
+    "description": "Explore des modèles de mathématiques, physique, statistiques et biologie. Modifie les paramètres, observe les graphiques et relie théorie et pratique.",
+    "count": "{{count}} modèles interactifs",
+    "choose": "Choisis un laboratoire",
+    "experiment": "Espace d’expérimentation",
+    "start": "Sélectionne un modèle pour commencer à explorer.",
+    "notice": "Modèles pédagogiques idéalisés ; ils ne représentent pas des résultats expérimentaux et ne remplacent pas l’accompagnement académique.",
+    "open": "Explorer les laboratoires interactifs",
+    "areas": {
+      "math": "Mathématiques",
+      "physics": "Physique",
+      "statistics": "Statistiques",
+      "biology": "Biologie"
+    }
   }
 }

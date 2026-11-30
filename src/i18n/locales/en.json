@@ -2932,5 +2932,25 @@
     "circuit": "Ideal series resistive circuit",
     "circuitHelp": "Explore an ideal DC voltage source and two positive ohmic resistors in series. A mathematical model, not instructions for wiring or working on real installations.",
     "voltage": "Source voltage (V)"
+  },
+  "labs": {
+    "unitTitle": "Laboratories for this curricular unit",
+    "unitDescription": "Explore models linked to this unit’s learning sequences.",
+    "openModel": "Open laboratory",
+    "relatedSequences": "Related sequences",
+    "title": "FACODI Labs — Interactive laboratories",
+    "description": "Explore mathematical, physical, statistical and biological models. Change parameters, observe graphs and connect theory with practice.",
+    "count": "{{count}} interactive models",
+    "choose": "Choose a laboratory",
+    "experiment": "Experiment area",
+    "start": "Select a model to start exploring.",
+    "notice": "Idealized educational models; they do not represent experimental results or replace academic guidance.",
+    "open": "Explore interactive laboratories",
+    "areas": {
+      "math": "Mathematics",
+      "physics": "Physics",
+      "statistics": "Statistics",
+      "biology": "Biology"
+    }
   }
 }
