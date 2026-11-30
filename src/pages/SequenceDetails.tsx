@@ -26,6 +26,7 @@ import { useNotebook } from '@/features/notes/useNotebook';
 import { noteCountsByResource, type StudyNoteContextResource } from '@/entities/notes/studyNoteContext';
 import { CreatorLearningPanel } from '@/components/resource/CreatorLearningPanel';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
+import { VisualSchematic } from '@/components/sequence/VisualSchematic';
 import { ConceptDiagram } from '@/components/sequence/ConceptDiagram';
 import { ScientificPlot } from '@/components/sequence/ScientificPlot';
 import { Button } from '@/components/ui/button';
@@ -228,6 +229,7 @@ export default function SequenceDetails() {
         </ol>
       </div>}
     </section>}
+    <VisualSchematic value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.visual_schematic_v1 : null} />
     <ConceptDiagram value={diagram} />
     <ScientificPlot key={sequence.id} value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.scientific_plot_v1 : null} />
     {!activeUnit && <LearningContext focus="sequence" />}
