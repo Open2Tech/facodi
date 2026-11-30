@@ -2992,6 +2992,10 @@
     "voltage": "Tensão da fonte (V)"
   },
   "labChallenges": {
+    "recommendTitle": "Próximas experiências",
+    "recommendDescription": "Sugestões baseadas apenas nas conclusões que guardaste.",
+    "recommendContinue": "Continua: {{completed}} de {{total}} desafios guardados",
+    "recommendRelated": "Explora outra experiência de {{area}}",
     "signInToSave": "Entrar para guardar o progresso",
     "savedLoadFailed": "Não foi possível carregar o progresso guardado.",
     "savedCount": "{{count}} de {{total}} desafios guardados",
