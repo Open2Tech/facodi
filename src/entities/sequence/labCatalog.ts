@@ -26,3 +26,25 @@ export const LAB_KINDS = Object.keys(LAB_MODELS) as LabKind[];
 export function isLabKind(value: string | null): value is LabKind {
   return value !== null && Object.prototype.hasOwnProperty.call(LAB_MODELS, value);
 }
+
+/** Only actual public sequences already linked to the current UC may recommend a lab. */
+export function unitLabGroups(
+  sequences: readonly { slug: string; title: string; itemCount: number }[],
+  assets: readonly { slug: string; metadata?: unknown }[],
+) {
+  const linked = new Map(assets.map(asset => [asset.slug, asset.metadata]));
+  const groups = new Map<LabKind, { kind: LabKind; sequences: { slug: string; title: string }[] }>();
+  for (const sequence of sequences) {
+    if (sequence.itemCount <= 0) continue;
+    const metadata = linked.get(sequence.slug);
+    if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) continue;
+    const model = (metadata as Record<string, unknown>).simulator_v1;
+    if (!model || typeof model !== 'object' || Array.isArray(model)) continue;
+    const { version, kind } = model as Record<string, unknown>;
+    if (version !== 1 || typeof kind !== 'string' || !isLabKind(kind)) continue;
+    const group = groups.get(kind) ?? { kind, sequences: [] };
+    if (!group.sequences.some(item => item.slug === sequence.slug)) group.sequences.push({ slug: sequence.slug, title: sequence.title });
+    groups.set(kind, group);
+  }
+  return LAB_KINDS.flatMap(kind => { const group = groups.get(kind); return group ? [group] : []; });
+}
