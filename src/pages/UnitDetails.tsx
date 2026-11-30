@@ -1,4 +1,6 @@
 import { learningActionClass } from '@/components/layout/learningActionClass';
+import { LearningFacts } from '@/components/layout/LearningFacts';
+import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { UnitProgressOverview } from '@/components/course/UnitProgressOverview';
 import { readOfficialFuc } from '@/entities/course/officialFuc';
 import { UnitMaterialCard, UnitSection } from '@/components/course/UnitSection';
@@ -145,14 +147,12 @@ export default function UnitDetails() {
         <li aria-current="page" className="text-foreground">{unit.title}</li>
       </ol>
     </nav>
-    <header className="border-b border-foreground border-t-4 border-t-brand-orange pb-10 pt-6">
-      <p className="mb-5 flex flex-wrap items-center gap-2">
+    <LearningDetailHeader kind="unit" title={unit.title} beforeTitle={<><p className="mb-5 flex flex-wrap items-center gap-2">
         <TypeBadge type="curricular_unit" label={presentation.unitLabels === 'editorial_steps' ? t('unit.editorialStudyStep') : t('objectTypes.curricular_unit')} className="border border-foreground" />
         {(hasPath || !!videoList.length) && <SectionLink hash={hasPath ? "#unit-study-path" : "#unit-resources"} className="inline-flex items-center gap-1.5 border border-foreground bg-card px-2.5 py-1 font-mono text-xs uppercase transition-colors hover:bg-brand-pink hover:text-brand-ink">
           <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />{hasPath ? t('sequences.forUnit') : t('unit.videoChip', { count: videoList.length })}
         </SectionLink>}
-      </p>
-      <h1 className="max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-6xl">{unit.title}</h1>
+      </p></>}>
       <p className="mt-5 text-lg">
         <Link to={`/courses/${course.slug}`} state={location.state} className="font-semibold underline decoration-2 underline-offset-4">{course.title}</Link>
       </p>
@@ -167,7 +167,7 @@ export default function UnitDetails() {
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink>
       </div>
-    </header>
+    </LearningDetailHeader>
     <UnitStudyNavigation
       hasPath={Boolean(studyPath || composedPath)}
       sequenceCount={studyPath || sequencesPending ? undefined : knownSequences.size}
@@ -360,9 +360,7 @@ export default function UnitDetails() {
       </div>
       <aside aria-labelledby="unit-facts" className="self-start border border-foreground bg-card lg:sticky lg:top-28">
         <h2 id="unit-facts" className="border-b border-foreground bg-brand-orange px-5 py-3 text-sm font-semibold text-brand-ink">{t('unit.facts')}</h2>
-        <dl className="divide-y divide-input">{facts.map(([key, value]) => <div key={key} className="flex justify-between gap-4 px-5 py-3 text-sm">
-          <dt className="flex items-center gap-2 text-muted-foreground">{(() => { const Icon = FACT_ICONS[key]; return Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />; })()}{t(`course.${key}`)}</dt><dd className="text-right font-mono tabular-nums">{value}</dd>
-        </div>)}</dl>
+        <LearningFacts facts={facts.map(([key, value]) => ({ key, label: t(`course.${key}`), value, icon: FACT_ICONS[key] }))} />
         <Link to={`/units?course=${encodeURIComponent(course.slug)}`} className="flex items-center justify-between gap-2 border-t border-input px-5 py-3 text-sm font-semibold transition-colors hover:bg-primary hover:text-brand-ink">{t('unit.allInCourse')}<ArrowRight className="h-4 w-4" /></Link>
       </aside>
     </div>

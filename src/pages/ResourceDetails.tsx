@@ -1,4 +1,6 @@
 import { learningActionClass } from '@/components/layout/learningActionClass';
+import { LearningFacts } from '@/components/layout/LearningFacts';
+import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { ResourceRelatedList } from '@/components/resource/ResourceRelatedList';
 import CourseReader from '@/components/reader/CourseReader';
 import { readerAlias, readerEditions } from '@/entities/course/lessonReader';
@@ -180,18 +182,14 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
       </ol>
     </nav>
 
-    <header className="grid gap-8 border-b border-foreground border-t-4 border-t-brand-cyan pb-8 pt-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end">
-      <div className="min-w-0">
-        <ul className="mb-5 flex flex-wrap gap-2 font-mono text-xs uppercase">
+    <LearningDetailHeader kind="resource" title={resource.title} beforeTitle={<><ul className="mb-5 flex flex-wrap gap-2 font-mono text-xs uppercase">
           <li><TypeBadge type={resource.object_type} label={typeLabel} className="border border-foreground" /></li>
           {info.durationSeconds && <li className="inline-flex items-center gap-1.5 border border-input px-2 py-1"><Clock className="h-3.5 w-3.5" aria-hidden="true" /><time dateTime={isoDuration(info.durationSeconds)}>{formatDuration(info.durationSeconds)}</time></li>}
           {resource.language && <li lang={resource.language} className="border border-input px-2 py-1">{resource.language}</li>}
-        </ul>
-        <h1 className="max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-5xl">{resource.title}</h1>
-        {info.channel && <p className="mt-4 text-lg text-muted-foreground">{t('video.byChannel', { channel: info.channel })}</p>}
-      </div>
-      {renderActions(hasPlayer ? 'max-lg:hidden' : undefined)}
-    </header>
+        </ul></>}
+      aside={renderActions(hasPlayer ? 'max-lg:hidden' : undefined)}>
+      {info.channel && <p className="mt-4 text-lg text-muted-foreground">{t('video.byChannel', { channel: info.channel })}</p>}
+    </LearningDetailHeader>
     <LearningContext focus="resource" />
 
     <div className="grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -259,9 +257,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         <section aria-labelledby="resource-about">
           <h2 id="resource-about" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t(isVideo ? 'video.about' : 'resource.about')}</h2>
           {resource.description && <div className="mt-4"><SafeHtml html={resource.description} /></div>}
-          <dl className="mt-6 grid border-t border-input sm:grid-cols-2">{facts.map(([key, value]) => <div key={key} className="flex justify-between gap-4 border-b border-input py-3 text-sm sm:odd:pr-6 sm:even:pl-6">
-            <dt className="text-muted-foreground">{t(`video.facts.${key}`)}</dt><dd className="min-w-0 break-words text-right font-mono tabular-nums">{value}</dd>
-          </div>)}</dl>
+          <LearningFacts layout="grid" facts={facts.map(([key, value]) => ({ key, label: t(`video.facts.${key}`), value }))} />
           {!!studyTopics(resource.tags).length && <ul className="mt-6 flex flex-wrap gap-2">{studyTopics(resource.tags).map(tag => <li key={tag}>
             <Link to={`/resources?tag=${encodeURIComponent(tag)}`} className="inline-block border border-input px-3 py-1 text-sm transition-colors hover:border-foreground hover:bg-primary hover:text-primary-foreground">{tag}</Link>
           </li>)}</ul>}

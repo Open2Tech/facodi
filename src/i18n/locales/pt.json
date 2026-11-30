@@ -1,4 +1,109 @@
 {
+  "learnerProfile": {
+    "title": "O meu perfil de aprendizagem",
+    "description": "Conta-nos o que procuras. As respostas são opcionais, privadas e não alteram o teu acesso ao campus.",
+    "invitationTitle": "Vamos conhecer-te melhor?",
+    "invitationDescription": "Ajuda-nos a criar uma FACODI mais útil para ti e para a comunidade. Podes responder agora ou continuar a aprender.",
+    "start": "Completar perfil",
+    "skip": "Agora não",
+    "continue": "Continuar para o campus",
+    "impactTitle": "Participação na medição de impacto (opcional)",
+    "impactDescription": "Se fores adulto e quiseres participar, podes responder a estas perguntas para nos ajudar a compreender as necessidades educativas e avaliar o alcance da FACODI. As respostas individuais ficam privadas; não são entregues a financiadores ou empregadores. Consulta o aviso de privacidade antes de escolher.",
+    "privacy": "Privacidade",
+    "consent": "Aceito participar voluntariamente na medição de impacto socioeducativo, incluindo as minhas respostas opcionais e indicadores de atividade de aprendizagem posteriores à adesão. Não autorizo a partilha de respostas individuais.",
+    "adult": "Confirmo que tenho 18 anos ou mais.",
+    "adultRequired": "É necessária a confirmação de idade adulta para participar nesta etapa opcional.",
+    "withdraw": "Podes retirar a adesão a qualquer momento: desmarca a opção e guarda. Os campos exclusivos de impacto serão eliminados.",
+    "noAnswer": "Prefiro não responder",
+    "saved": "Perfil guardado.",
+    "deleted": "Perfil de aprendizagem eliminado.",
+    "error": "Não foi possível concluir a operação. Tenta novamente.",
+    "retry": "Tentar novamente",
+    "delete": "Apagar perfil de aprendizagem",
+    "deleteConfirm": "Eliminar apenas as respostas deste perfil? A conta, as notas, as inscrições e o progresso não serão alterados.",
+    "fields": {
+      "learning_context": "Em que contexto aprendes?",
+      "primary_goal": "Qual é o teu objetivo principal?",
+      "institution_type": "Que tipo de instituição frequentas ou representas?",
+      "age_band": "Faixa etária",
+      "region_group": "Região de residência",
+      "education_level": "Escolaridade concluída",
+      "employment_status": "Situação profissional atual",
+      "digital_confidence": "Confiança em tarefas digitais"
+    },
+    "options": {
+      "learning_context": {
+        "secondary_student": "Estudante do secundário",
+        "higher_education_student": "Estudante do ensino superior",
+        "educator": "Docente ou formador",
+        "professional": "Profissional",
+        "independent_learner": "Aprendiz autónomo",
+        "organization_representative": "Representante de uma organização",
+        "other": "Outro"
+      },
+      "primary_goal": {
+        "academic_support": "Apoio ao estudo",
+        "digital_skills": "Competências digitais",
+        "professional_development": "Desenvolvimento profissional",
+        "career_transition": "Transição de carreira",
+        "lifelong_learning": "Aprendizagem ao longo da vida",
+        "teaching": "Ensinar ou formar",
+        "institutional_collaboration": "Colaboração institucional",
+        "other": "Outro"
+      },
+      "institution_type": {
+        "university": "Universidade",
+        "polytechnic": "Politécnico",
+        "school": "Escola",
+        "training_center": "Centro de formação",
+        "company": "Empresa",
+        "nonprofit": "Associação ou organização sem fins lucrativos",
+        "public_body": "Entidade pública",
+        "none": "Nenhuma",
+        "other": "Outra"
+      },
+      "age_band": {
+        "18_24": "18–24",
+        "25_44": "25–44",
+        "45_54": "45–54",
+        "55_64": "55–64",
+        "65_74": "65–74",
+        "75_plus": "75 ou mais"
+      },
+      "region_group": {
+        "faro": "Faro",
+        "algarve_other": "Restante Algarve",
+        "portugal_other": "Restante Portugal",
+        "brazil": "Brasil",
+        "eu_other": "Outro país da União Europeia",
+        "outside_eu": "Fora da União Europeia"
+      },
+      "education_level": {
+        "below_secondary": "Abaixo do secundário",
+        "secondary": "Secundário",
+        "postsecondary": "Pós-secundário não superior",
+        "higher_education": "Ensino superior",
+        "other": "Outra"
+      },
+      "employment_status": {
+        "employed": "Trabalho por conta de outrem",
+        "self_employed": "Trabalho por conta própria",
+        "seeking_work": "À procura de emprego",
+        "student": "Estudante",
+        "retired": "Reformado",
+        "other_inactive": "Outra situação de inatividade"
+      },
+      "digital_confidence": {
+        "1": "1 — Muito baixa",
+        "2": "2 — Baixa",
+        "3": "3 — Moderada",
+        "4": "4 — Alta",
+        "5": "5 — Muito alta"
+      }
+    },
+    "signupHint": "Depois de confirmares a conta, podes preencher um perfil de aprendizagem opcional. O acesso ao campus continua gratuito, mesmo que não respondas.",
+    "coreNotice": "Ao guardares as respostas voluntárias, autorizas a sua utilização para compreender as tuas necessidades e orientar a oferta educativa. Podes eliminá-las quando quiseres."
+  },
   "discoveries": {
     "stampsLabel": "Selos de exploração",
     "stampEarned": "Selo conquistado!",
@@ -1874,11 +1979,12 @@
     "privacy": {
       "title": "Política de Privacidade",
       "description": "Que dados pessoais a FACODI trata, porquê, com que fornecedores, durante quanto tempo e como exerces os teus direitos ao abrigo do RGPD.",
-      "lead": "Podes explorar o catálogo sem conta. Quando crias uma, tratamos apenas os dados necessários para guardar o teu estudo e analisar as tuas contribuições.",
+      "lead": "Podes explorar o catálogo sem conta. Com conta, guardamos o teu estudo e as tuas contribuições; podes ainda preencher um perfil de aprendizagem voluntário.",
       "summary": [
-        "Sem publicidade, sem analytics e sem venda de dados.",
+        "Sem publicidade, sem rastreio para publicidade e sem venda de dados.",
         "O catálogo público funciona sem conta e sem cookies próprios.",
         "Com conta, guardamos o teu email, o nome que indicares, as notas, o progresso e as contribuições que envias.",
+        "O perfil de aprendizagem e o questionário de impacto são opcionais. Não partilhamos respostas individuais com investidores, parceiros ou empregadores.",
         "Usamos fornecedores fora do Espaço Económico Europeu, incluindo uma base de dados nos EUA. Explicamos abaixo quais e porquê.",
         "Podes pedir acesso, correção ou eliminação dos teus dados através de [hello@open2.tech](mailto:hello@open2.tech)."
       ],
@@ -1896,7 +2002,7 @@
           "id": "data",
           "title": "Que dados tratamos",
           "body": [
-            "Tratamos apenas os dados que resultam do uso efetivo da plataforma. Não recolhemos dados de pagamento, localização ou contactos, não pedimos categorias especiais de dados e não criamos perfis para publicidade."
+            "Tratamos dados necessários ao serviço e respostas que escolhas fornecer. Não recolhemos localização precisa, dados de pagamento, listas de contactos ou categorias especiais de dados, nem criamos perfis publicitários."
           ],
           "items": [
             "Conta: endereço de email, nome (opcional), palavra-passe (guardada pelo Supabase Auth apenas em forma cifrada irreversível e nunca visível para a equipa), identificador interno, datas de registo e de último acesso, confirmação do email e, quando atribuído manualmente, o papel editorial.",
@@ -1904,7 +2010,8 @@
             "Contribuições: sugestões de recursos (ligação, metadados, nota opcional e declarações de licença), playlists submetidas, propostas de colaboração (interesse, motivação e portefólio opcional) e as decisões e notas da revisão editorial.",
             "Notificações: uma fila de emails sobre o estado das playlists que submetes, que guarda o identificador da conta destinatária e não o endereço de email.",
             "Dados técnicos: endereço IP, data e hora, navegador e páginas pedidas, tratados pelos fornecedores de alojamento e de base de dados nos seus registos de funcionamento e segurança.",
-            "Apenas no teu dispositivo: idioma e tema (só durante a sessão, salvo se pedires para os lembrar) e notas criadas sem sessão iniciada. Não são enviados à FACODI enquanto não iniciares sessão. Ver [Cookies e armazenamento](/cookies)."
+            "Apenas no teu dispositivo: idioma e tema (só durante a sessão, salvo se pedires para os lembrar) e notas criadas sem sessão iniciada. Não são enviados à FACODI enquanto não iniciares sessão. Ver [Cookies e armazenamento](/cookies).",
+            "Perfil voluntário: contexto de aprendizagem, objetivo principal e tipo de instituição. Para adultos que adiram separadamente à medição de impacto: faixa etária, região ampla autodeclarada, escolaridade, situação profissional e confiança digital."
           ]
         },
         {
@@ -1955,6 +2062,16 @@
                 "Responder a pedidos legítimos de autoridades",
                 "Os dados necessários a cada pedido",
                 "Obrigação jurídica (art. 6.º, n.º 1, al. c)"
+              ],
+              [
+                "Guardar o perfil voluntário para compreender necessidades e orientar a oferta educativa",
+                "Contexto, objetivo e tipo de instituição",
+                "Consentimento voluntário ao guardar as respostas (art. 6.º, n.º 1, al. a)"
+              ],
+              [
+                "Avaliar alcance e necessidades socioeducativas e preparar relatórios estatísticos de impacto",
+                "Respostas opcionais de adultos e indicadores de aprendizagem abrangidos pela informação de adesão",
+                "Consentimento separado (art. 6.º, n.º 1, al. a)"
               ]
             ]
           }
@@ -1967,6 +2084,16 @@
             "Se escolheres Google, o Supabase recebe o identificador da conta Google, o email e dados básicos de perfil, como nome e imagem. A FACODI não recebe a tua palavra-passe Google nem pede acesso ao Gmail, Drive ou contactos. A Google trata o início de sessão segundo a sua [Política de Privacidade](https://policies.google.com/privacy).",
             "A autenticação utiliza infraestrutura partilhada com outra aplicação do mesmo ecossistema; o acesso aos dados educativos da FACODI é sujeito a permissões próprias. Não utilizamos esta informação para publicidade.",
             "Os papéis de editor e de administrador são atribuídos manualmente e nunca de forma automática. O acesso aos dados é controlado na base de dados por regras de segurança por linha: as notas de estudo são visíveis apenas para ti e as contribuições apenas para ti e para a equipa editorial que as revê."
+          ]
+        },
+        {
+          "id": "learner-impact",
+          "title": "Perfil de aprendizagem e medição de impacto",
+          "body": [
+            "As respostas são facultativas; não condicionam o acesso ao campus e não são utilizadas para decidir elegibilidade para apoios, emprego ou financiamento.",
+            "O questionário de impacto exige adesão separada e declaração de idade adulta. As respostas ficam no Supabase, associadas à tua conta, acessíveis apenas nos termos das permissões do serviço. Não são sincronizadas individualmente com o Odoo.",
+            "Poderão ser produzidos indicadores estatísticos após revisão de risco de reidentificação; não serão divulgados grupos pequenos nem respostas individuais a financiadores, instituições ou empregadores. Uma participação registada ou confiança digital autodeclarada não equivale a uma competência certificada.",
+            "A participação e a eliminação são geridas no perfil. Esta versão do aviso está sujeita à revisão dos prazos de conservação e das salvaguardas internacionais antes de ativarmos a recolha."
           ]
         },
         {
@@ -1986,7 +2113,7 @@
               [
                 "Supabase",
                 "Base de dados, autenticação, emails de autenticação e funções de servidor. Infraestrutura alojada nos Estados Unidos.",
-                "Conta, estudo, contribuições, notificações e registos técnicos"
+                "Conta, estudo, contribuições, notificações, perfil voluntário e registos técnicos"
               ],
               [
                 "Cloudflare",
@@ -2037,7 +2164,8 @@
             "Playlists e conteúdos aprovados que já fazem parte do catálogo podem ser conservados por razões editoriais. No pedido de eliminação indicamos o que é mantido e porquê.",
             "Registos técnicos: pelos prazos definidos por cada fornecedor para funcionamento e segurança.",
             "Dados no teu dispositivo: até os apagares no navegador.",
-            "Os prazos máximos para contas inativas estão por definir."
+            "Os prazos máximos para contas inativas estão por definir.",
+            "Perfil voluntário: até eliminares as respostas, retirares a adesão aplicável ou eliminares a conta, sem prejuízo de prazos máximos mais curtos a definir antes da ativação. Retirar a adesão limpa os campos exclusivos de impacto."
           ]
         },
         {
@@ -2045,7 +2173,8 @@
           "title": "Os teus direitos",
           "body": [
             "Nos termos dos artigos 15.º a 22.º do RGPD, podes pedir acesso aos teus dados, retificação, apagamento, limitação do tratamento e portabilidade, e opor-te a tratamentos baseados em interesse legítimo. Quando o tratamento se baseia no consentimento, podes retirá-lo a qualquer momento, sem afetar o tratamento já realizado.",
-            "Podes corrigir o nome, o email e a palavra-passe diretamente no [teu perfil](/profile). Para os restantes pedidos, escreve para [hello@open2.tech](mailto:hello@open2.tech) a partir do email associado à conta. Respondemos no prazo de um mês, prorrogável nos casos previstos no artigo 12.º do RGPD."
+            "Podes corrigir o nome, o email e a palavra-passe diretamente no [teu perfil](/profile). Para os restantes pedidos, escreve para [hello@open2.tech](mailto:hello@open2.tech) a partir do email associado à conta. Respondemos no prazo de um mês, prorrogável nos casos previstos no artigo 12.º do RGPD.",
+            "Em [perfil de aprendizagem](/profile#learning) podes corrigir ou eliminar o perfil e retirar a participação em impacto sem perder o acesso gratuito ou o progresso."
           ]
         },
         {
@@ -2060,7 +2189,8 @@
           "id": "minors",
           "title": "Menores",
           "body": [
-            "A FACODI não verifica a idade de quem cria conta. Em Portugal, o consentimento de menores para serviços da sociedade da informação só é válido a partir dos 13 anos (artigo 16.º da Lei n.º 58/2019). A idade mínima para criar conta e as regras aplicáveis a menores estão por definir em revisão jurídica."
+            "A FACODI não verifica a idade de quem cria conta. Em Portugal, o consentimento de menores para serviços da sociedade da informação só é válido a partir dos 13 anos (artigo 16.º da Lei n.º 58/2019). A idade mínima para criar conta e as regras aplicáveis a menores estão por definir em revisão jurídica.",
+            "O questionário de impacto é reservado a quem declara ter 18 anos ou mais; esta declaração não é uma verificação de idade."
           ]
         },
         {

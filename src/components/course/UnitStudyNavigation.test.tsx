@@ -22,5 +22,7 @@ describe('UnitStudyNavigation',()=>{
     expect(screen.getByRole('link',{name:'Vídeos 8'})).toBeInTheDocument();
     expect(screen.getByRole('link',{name:'Caderno'})).toBeInTheDocument();
     expect(screen.queryByRole('link',{name:/Leituras/})).not.toBeInTheDocument();
+    expect(screen.queryByRole('link',{name:'Ficha curricular'})).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation',{name:i18n.t('unitNavigation.title')})).toBeVisible();
   });
 });

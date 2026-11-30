@@ -1115,6 +1115,60 @@ export type Database = {
         }
         Relationships: []
       }
+      learner_profiles: {
+        Row: {
+          adult_attested: boolean
+          age_band: string | null
+          created_at: string
+          digital_confidence: number | null
+          education_level: string | null
+          employment_status: string | null
+          impact_consented_at: string | null
+          impact_notice_version: string | null
+          impact_opt_in: boolean
+          institution_type: string | null
+          learning_context: string | null
+          primary_goal: string | null
+          region_group: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          adult_attested?: boolean
+          age_band?: string | null
+          created_at?: string
+          digital_confidence?: number | null
+          education_level?: string | null
+          employment_status?: string | null
+          impact_consented_at?: string | null
+          impact_notice_version?: string | null
+          impact_opt_in?: boolean
+          institution_type?: string | null
+          learning_context?: string | null
+          primary_goal?: string | null
+          region_group?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          adult_attested?: boolean
+          age_band?: string | null
+          created_at?: string
+          digital_confidence?: number | null
+          education_level?: string | null
+          employment_status?: string | null
+          impact_consented_at?: string | null
+          impact_notice_version?: string | null
+          impact_opt_in?: boolean
+          institution_type?: string | null
+          learning_context?: string | null
+          primary_goal?: string | null
+          region_group?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       learning_object_relations: {
         Row: {
           child_object_id: string

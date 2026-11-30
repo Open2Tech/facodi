@@ -1,0 +1,29 @@
+# FACODI 2027 — learner profile and impact onboarding
+
+## Scope and release gate
+
+The project pitch proposes free learning for students, social-impact projects and corporate training. This change prepares a voluntary questionnaire after authentication, not a second account system. The existing email/password and Google flows remain intact. Users may skip, edit or remove the optional profile without losing their account, notes, enrolments or progress.
+
+Production database migration `20261130222209_facodi_private_learner_profiles_v1` applied to project `wvkjainfwsyiyfcmbtid` on 2026-11-30. The new table was empty after transactional tests. Tested using two existing identities internally without exposing IDs or leaving rows: own read/write/delete, cross-account read/update/insert denial, anonymous-auth denial, server-generated consent timestamp and withdrawal clearing all impact-only fields. No auth trigger or pre-existing policy changed.
+
+**Draft release gate:** review/update the FACODI privacy notice in PT/EN/ES/FR, confirm the legal controller, contact, legal bases, retention and deletion process, processor agreements and international-transfer safeguards (project region observed us-east-2), adult self-attestation policy and the exact versioned consent text before enabling the UI. Self-attestation is not age verification. No marketing consent, financial data, exact birthdate, exact location, NIF, document number, health data or automatic eligibility scoring. Do not treat an API-supplied notice version as immutable evidence of notice delivery. The current consent timestamp is a state record, not a historical consent audit log.
+
+The draft UI and the draft privacy notice (PT/EN/ES/FR) include the three optional context questions and a distinct opt-in for the five impact-only categories. No reporting integration is activated. Consent copy covers only learning activity after the current affirmative choice. The signup form explains that the questionnaire appears after authentication and is optional. The notice remains subject to controller, retention, transfer and minor-handling review. Validate all three workflows and run browser tests for first login, Google, skipped invitation, existing account, mobile, edit/delete, opt-out and cross-account access. Keep the draft unmerged until these gates are satisfied.
+
+## Impact framework
+
+- Reach: distinct accounts with learning activity, never equate total registration to a beneficiary.
+- Engagement: meaningful learning activity and repeat use, with a defined period and denominator.
+- Educational results: baseline and follow-up on the same competency instrument; self-rated digital confidence is not a tested skill or certification.
+- Employability: optional follow-up in an explicitly enrolled pilot cohort; no causal claims without an appropriate evaluation design.
+- Institution and company pilots: project/cohort scope, completion and self-reported outcomes; no individual student identity sent to Odoo or external stakeholders.
+
+Future aggregate reporting: start with fixed single-dimension breakdowns for explicitly opted-in adults, current notice version, with disclosure controls (minimum cohort/category size proposed 10, complementary suppression, no granular cross-filters or differencing). Set the threshold and retention policy before release; aggregates are not automatically anonymous. Separate observed platform activity, self-declared responses and independently evaluated outcomes. No individual row export to investors.
+
+## Odoo boundary
+
+Supabase remains the exclusive learner data store. Odoo may receive only disclosure-reviewed aggregate project indicators through the existing internal reporting channel later. Institutional CRM contacts/partnerships should come from an explicit institutional inquiry, never an automatic copy of learner accounts. No new connector, cron, auth flow or Odoo user model.
+
+## Rollback
+
+Before release: close/revert this PR and keep the empty restricted table for later review. After launch: disable the invitation/form, stop any reporting and preserve or remove optional responses according to the agreed privacy policy and user rights; do not delete accounts or progress. Avoid destructive rollback migrations on populated tables.
