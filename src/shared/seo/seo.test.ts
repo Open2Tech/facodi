@@ -4,7 +4,7 @@ import es from '@/i18n/locales/es.json';
 import fr from '@/i18n/locales/fr.json';
 import pt from '@/i18n/locales/pt.json';
 import indexHtml from '../../../index.html?raw';
-import { aboutMeta, headTags, homeMeta, metaDescription, renderHeadTags, resourceMeta, sequenceMeta, SOCIAL_PROFILES, subjectDescription, unitMeta } from './seo';
+import { aboutMeta, courseMeta, headTags, homeMeta, metaDescription, renderHeadTags, resourceMeta, sequenceMeta, SOCIAL_PROFILES, subjectDescription, unitMeta } from './seo';
 import { STATIC_SEO_PATHS, staticRouteMeta } from './staticPages';
 
 const translate = (messages: object) => (key: string) => {
@@ -49,6 +49,24 @@ describe('page metadata', () => {
     const module = resourceMeta({ slug: 'm 1', title: 'Módulo', object_type: 'module' }, null, { resources: 'Recursos', type: 'Módulo' });
     expect(module.path).toBe('/modules/m%201');
     expect(module.image).toBeNull();
+  });
+
+  it('declares generated previews only for communication courses and sequences', () => {
+    const course = courseMeta({ slug: 'ciencias-da-comunicacao', title: 'Ciências da Comunicação' }, { courses: 'Cursos' });
+    const sequence = sequenceMeta({
+      slug: 'facodi-lcc-podcast', title: 'Podcast', items: [], coverYoutubeId: 'abcdefghijk',
+    }, { sequences: 'Sequências' });
+    for (const [page, kind, filename] of [
+      [course, 'course', 'lcc-course.png'],
+      [sequence, 'sequence', 'lcc-sequence-facodi-lcc-podcast.png'],
+    ] as const) {
+      expect(page.image).toMatchObject({
+        url: `https://facodi.com/og/${filename}`, width: 1200, height: 630,
+        generatedCover: { kind, filename },
+      });
+    }
+    const otherCourse = courseMeta({ slug: 'lesti', title: 'LESTI' }, { courses: 'Cursos' });
+    expect(otherCourse.image).toBeNull();
   });
 
   it('uses the sequence list count and reviewed cover without inventing item names', () => {

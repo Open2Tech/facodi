@@ -167,11 +167,10 @@ export function renderCommunicationCover({ kind, title }) {
   }
   return encodePalettePng(art.pixels);
 }
-export async function writeCommunicationCover(directory, kind, slug, title) {
-  if (!/^[a-z0-9-]+$/.test(slug)) throw new Error('Unsafe cover slug');
-  const name = kind === 'course' ? 'lcc-course.png' : `lcc-sequence-${slug}.png`;
-  const destination=path.join(directory,'og',name);
-  await mkdir(path.dirname(destination),{recursive:true});
-  await writeFile(destination,renderCommunicationCover({kind,title}));
-  return '/og/'+name;
+export async function writeCommunicationCover(directory, { kind, filename }, title) {
+  if (!/^[a-z0-9-]+\.png$/.test(filename)) throw new Error('Unsafe cover filename');
+  const destination = path.join(directory, 'og', filename);
+  await mkdir(path.dirname(destination), { recursive: true });
+  await writeFile(destination, renderCommunicationCover({ kind, title }));
+  return destination;
 }

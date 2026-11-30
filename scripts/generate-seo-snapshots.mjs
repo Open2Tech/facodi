@@ -182,8 +182,6 @@ if (isBuildPlaceholder) {
   }
 
   for (const course of courses) {
-    if (course.slug === 'ciencias-da-comunicacao')
-      await writeCommunicationCover(outputDirectory, 'course', course.slug, course.title);
     addPage(courseMeta(course, { courses: pt.nav.courses }));
     llmsCourses.push({ name: course.title, path: coursePath(course.slug), note: [course.institution, metaDescription(course.summary, '', 200)].filter(Boolean).join(' — ') });
   }
@@ -295,33 +293,23 @@ if (isBuildPlaceholder) {
     }
     for (const lesson of lessons) videoSequences.set(lesson.path, [...(videoSequences.get(lesson.path) ?? []), { name: sequence.playlist_title, path }]);
   });
-  // Generated automatically from public approved sequences: new LCC sequences
-  // receive a real 1200x630 OG PNG without manual graphic uploads or database fields.
-  await mapLimit(sequences.filter(s => typeof s.playlist_slug === 'string' && s.playlist_slug.startsWith('facodi-lcc-')),
-    4, seq => writeCommunicationCover(outputDirectory, 'sequence', seq.playlist_slug, seq.playlist_title));
   for (const [videoPage, list] of videoSequences) addSection(videoPage, { title: pt.sequences.inSequences, links: unique(list) });
 
   addSection('/sequences', { links: llmsSequences.map(({ name, path: href }) => ({ name, path: href })) });
   console.log(`FACODI SEO snapshots: ${courses.length} courses, ${units.length} units, ${resources.length} learning objects, ${sequences.length} sequences.`);
 }
 
-// Fail the production build if Open Graph metadata points at a missing/corrupt
-// generated image. A successful HTML snapshot alone does not guarantee social cards.
-for (const page of pages.values()) {
-  const image = page.image?.url;
-  if (!image?.startsWith('https://facodi.com/og/lcc-')) continue;
-  const imageUrl = new URL(image);
-  if (imageUrl.pathname.includes('..') || !imageUrl.pathname.startsWith('/og/lcc-') || !imageUrl.pathname.endsWith('.png'))
-    throw new Error(`Unexpected FACODI social image path: ${image}`);
-  const absoluteFile = path.join(outputDirectory, imageUrl.pathname.slice(1));
-  const png = await readFile(absoluteFile).catch(() => {
-    throw new Error(`Missing generated social cover for ${page.path}: ${imageUrl.pathname}`);
-  });
+// Generate only the covers declared by public page metadata, then verify the emitted PNG.
+const generatedCovers = [...pages.values()].filter(page => page.image?.generatedCover);
+await mapLimit(generatedCovers, 4, async page => {
+  const { generatedCover, width, height } = page.image;
+  const destination = await writeCommunicationCover(outputDirectory, generatedCover, page.title);
+  const png = await readFile(destination);
   const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  if (!png.subarray(0, 8).equals(pngSignature) || png.length < 33 ||
-      png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630)
-    throw new Error(`Invalid 1200x630 PNG social cover for ${page.path}: ${imageUrl.pathname}`);
-}
+  if (png.length < 33 || !png.subarray(0, 8).equals(pngSignature) ||
+      png.readUInt32BE(16) !== width || png.readUInt32BE(20) !== height)
+    throw new Error(`Invalid ${width}x${height} PNG social cover for ${page.path}: ${generatedCover.filename}`);
+});
 
 const shell = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
 for (const page of pages.values()) {
