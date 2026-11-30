@@ -10,9 +10,9 @@ export const DEFAULT_IMAGE = {
   url: `${SITE_ORIGIN}/social-preview-default.png?v=20261115`, width: 1200, height: 630, alt: 'FACODI — Um campus digital aberto',
 };
 
-type GeneratedCover = { kind: 'course' | 'sequence'; filename: string };
+type GeneratedCover = { kind: 'course' | 'sequence'; filename: string; theme?: 'campus' };
 
-function communicationImage(cover: GeneratedCover, alt: string) {
+function generatedImage(cover: GeneratedCover, alt: string) {
   return {
     url: `${SITE_ORIGIN}/og/${cover.filename}`,
     width: 1200,
@@ -20,6 +20,36 @@ function communicationImage(cover: GeneratedCover, alt: string) {
     alt,
     generatedCover: cover,
   };
+}
+
+// Preserve existing published artwork and URLs. All other courses and sequences
+// use the generic campus template or a real video still, not course-specific copy.
+const LEGACY_COMMUNICATION = { course: 'ciencias-da-comunicacao', sequencePrefix: 'facodi-lcc-' } as const;
+const safeCoverSlug = (slug: string) => /^[a-z0-9-]{1,140}$/.test(slug);
+
+function coursePreview(course: { slug: string; title: string }) {
+  if (!safeCoverSlug(course.slug)) return null;
+  if (course.slug === LEGACY_COMMUNICATION.course) {
+    return generatedImage({ kind: 'course', filename: 'lcc-course.png' }, 'FACODI — Licenciatura em Ciências da Comunicação, Universidade do Algarve');
+  }
+  return generatedImage({ kind: 'course', filename: `course-${course.slug}.png`, theme: 'campus' }, `${SITE_NAME} — ${course.title}`);
+}
+
+/** Unit pages reuse the public parent course cover. Only the course owns the
+ * generated asset, so the snapshot builder cannot overwrite it with a unit title.
+ */
+function unitPreview(course: { slug: string; title: string }) {
+  const image = coursePreview(course);
+  return image ? { url: image.url, width: image.width, height: image.height, alt: image.alt } : null;
+}
+
+function sequencePreview(sequence: { slug: string; title: string }, cover: string | null | undefined) {
+  const safe = safeCoverSlug(sequence.slug);
+  if (safe && sequence.slug.startsWith(LEGACY_COMMUNICATION.sequencePrefix)) {
+    return generatedImage({ kind: 'sequence', filename: `lcc-sequence-${sequence.slug}.png` }, `${SITE_NAME} — ${sequence.title}`);
+  }
+  if (cover && /^[A-Za-z0-9_-]{11}$/.test(cover)) return youtubeImage(cover, sequence.title);
+  return safe ? generatedImage({ kind: 'sequence', filename: `sequence-${sequence.slug}.png`, theme: 'campus' }, `${SITE_NAME} — ${sequence.title}`) : null;
 }
 
 type JsonLd = Record<string, unknown>;
@@ -258,9 +288,7 @@ export function courseMeta(course: CourseSeoInput, labels: { courses: string }):
   const description = metaDescription(course.summary || course.description_html, [course.title, course.institution].filter(Boolean).join(' — '));
   return {
     title: course.title, description, path, language: course.language,
-    image: course.slug === 'ciencias-da-comunicacao'
-      ? communicationImage({ kind: 'course', filename: 'lcc-course.png' }, 'FACODI — Licenciatura em Ciências da Comunicação, Universidade do Algarve')
-      : null,
+    image: coursePreview(course),
     jsonLd: [
       courseJsonLd({ path, title: course.title, description, code: course.code, language: course.language, institution: course.institution, ects: course.ects_total }),
       breadcrumbJsonLd([{ name: labels.courses, path: '/courses' }, { name: course.title, path }]),
@@ -277,6 +305,7 @@ export function unitMeta(
   const description = metaDescription(unit.summary || unit.description_html, `${unit.title} — ${course.title}`);
   return {
     title: `${unit.title} · ${course.title}`, description, path, language: unit.language,
+    image: unitPreview(course),
     jsonLd: [
       courseJsonLd({
         path, title: unit.title, description, code: unit.code, language: unit.language, institution: course.institution, ects: unit.ects,
@@ -322,9 +351,7 @@ export function sequenceMeta(
   const cover = sequence.coverYoutubeId ?? sequence.items.find(item => item.youtubeId)?.youtubeId;
   return {
     title: sequence.title, description, path, language: sequence.language,
-    image: sequence.slug.startsWith('facodi-lcc-')
-      ? communicationImage({ kind: 'sequence', filename: `lcc-sequence-${encodeURIComponent(sequence.slug)}.png` }, `${SITE_NAME} — ${sequence.title}`)
-      : cover ? youtubeImage(cover, sequence.title) : null,
+    image: sequencePreview(sequence, cover),
     jsonLd: [
       itemListJsonLd({
         path, title: sequence.title, description, itemCount: sequence.itemCount,
