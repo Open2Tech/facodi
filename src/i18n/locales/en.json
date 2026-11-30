@@ -2992,6 +2992,7 @@
     "voltage": "Source voltage (V)"
   },
   "labChallenges": {
+    "signInToSave": "Sign in to save progress",
     "savedLoadFailed": "Could not load saved progress.",
     "savedCount": "{{count}} of {{total}} challenges saved",
     "savedNotice": "Progress is private and voluntary. Save only completion, not answers.",
