@@ -2925,6 +2925,17 @@
     "midpoint": "Ponto médio"
   },
   "appliedSimulator": {
+    "firstLaw": "Primeira lei da termodinâmica",
+    "firstLawHelp": "Altera o calor Q recebido e o trabalho W realizado por um sistema fechado. Valores negativos invertem a direção da transferência.",
+    "heat": "Calor recebido Q (J)",
+    "work": "Trabalho realizado W (J)",
+    "system": "Sistema",
+    "energyChange": "Variação de energia interna",
+    "balance": "Balanço de energia",
+    "increase": "Aumenta",
+    "decrease": "Diminui",
+    "unchanged": "Não varia",
+    "firstLawNotice": "Convenção ΔU = Q − W; Q positivo entra no sistema, W positivo sai como trabalho. Desprezam-se as variações de energia cinética e potencial; o modelo não determina temperatura nem estado final.",
     "bayes": "Explorar probabilidade condicional e Bayes",
     "bayesHelp": "Altera a probabilidade de A e as probabilidades do evento B em cada grupo. Os grupos com peso zero não contribuem para a mistura. A visualização representa eventos abstratos, não dados observados.",
     "undefined": "Indefinida",
