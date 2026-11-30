@@ -1,3 +1,4 @@
+import { UnitClassroom, UnitClassroomChapter } from './UnitClassroom';
 import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { ArrowRight, BookOpenCheck, CheckCircle2, ListVideo, PlayCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -43,10 +44,7 @@ export function UnitStudyPath({
   const completed = sequence.data ? completedCount(sequence.data.items, progressMap) : 0;
   const progressReady = !progress.signedIn || progress.isSuccess;
 
-  return <section id="unit-study-path" tabIndex={-1} aria-labelledby="unit-study-path-title" className="scroll-mt-28 border-t border-foreground pt-9">
-    <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{t('studyPath.eyebrow')}</p>
-    <h2 id="unit-study-path-title" className="mt-2 text-2xl font-semibold tracking-tight">{t('studyPath.title')}</h2>
-    <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted-foreground">{t('studyPath.intro')}</p>
+  return <UnitClassroom eyebrow={t('studyPath.eyebrow')} title={t('studyPath.title')} description={t('studyPath.intro')}>
 
     {sequence.isPending ? <p role="status" className="mt-6 text-sm text-muted-foreground">{t('common.loading')}</p>
       : sequence.error ? <div role="alert" className="mt-6 border border-input p-5 text-sm">
@@ -76,15 +74,9 @@ export function UnitStudyPath({
           </SequenceLink>}
         </div>
         <ol className="mt-6 space-y-5">
-          {groups.map((section, index) => <li key={section.id} className="border border-input p-5">
-            <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center border border-foreground font-mono text-sm">{index + 1}</span>
-              <div>
-                <h3 className="font-semibold leading-snug">{section.labels[locale]}</h3>
-                <p className="mt-1 text-xs text-muted-foreground">{t('studyPath.lessons', { count: section.items.length })}</p>
-              </div>
-            </div>
-            <ol className="mt-4 divide-y divide-input border-t border-input">
+          {groups.map((section, index) => <UnitClassroomChapter key={section.id} number={index + 1}
+            title={section.labels[locale]} detail={t('studyPath.lessons', { count: section.items.length })}>
+            <ol className="divide-y divide-input">
               {section.items.map((item, position) => <li key={item.videoId}>
                 <SequenceLink sequenceSlug={sequence.data!.slug} to={href(sequence.data!.slug, item.videoId)}
                   className="group flex items-center gap-3 py-3 text-sm hover:bg-muted/40">
@@ -100,7 +92,7 @@ export function UnitStudyPath({
                 </SequenceLink>
               </li>)}
             </ol>
-          </li>)}
+          </UnitClassroomChapter>)}
         </ol>
         <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{t('studyPath.sourceNotice')}</p>
       </>}
@@ -128,5 +120,5 @@ export function UnitStudyPath({
         </li>)}
       </ul>
     </div>}
-  </section>;
+  </UnitClassroom>;
 }
