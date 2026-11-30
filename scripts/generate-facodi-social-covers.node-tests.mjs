@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inflateSync } from 'node:zlib';
-import { COVER_WIDTH, COVER_HEIGHT, renderCommunicationCover } from './generate-facodi-social-covers.mjs';
+import { COVER_WIDTH, COVER_HEIGHT, renderCommunicationCover, renderSocialCover } from './generate-facodi-social-covers.mjs';
 
 const PNG_SIGNATURE = Buffer.from([137,80,78,71,13,10,26,10]);
 function inspectPng(png) {
@@ -33,4 +33,19 @@ test('individual sequence OG PNG uses its title and differs from the course art'
   inspectPng(first);inspectPng(second);
   assert.ok(!first.equals(course));
   assert.ok(!first.equals(second));
+});
+
+test('generic campus covers are deterministic, title-driven and valid PNGs', () => {
+  const descriptor = { kind: 'course', title: 'Licenciatura em Engenharia de Sistemas', theme: 'campus' };
+  const course = renderSocialCover(descriptor);
+  const other = renderSocialCover({ ...descriptor, title: 'Biologia' });
+  const sequence = renderSocialCover({ ...descriptor, kind: 'sequence' });
+  for (const png of [course, other, sequence]) {
+    const { width, height, size } = inspectPng(png);
+    assert.equal(width, 1200); assert.equal(height, 630); assert.ok(size < 200000);
+  }
+  assert.ok(course.equals(renderSocialCover(descriptor)));
+  assert.ok(!course.equals(other));
+  assert.ok(!course.equals(sequence));
+  assert.throws(() => renderSocialCover({ ...descriptor, theme: 'unknown' }), /Unsupported/);
 });
