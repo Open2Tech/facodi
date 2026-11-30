@@ -3355,6 +3355,12 @@
       "management": "Contabilidade e gestão"
     }
   },
+  "unitProgress": {
+    "title": "Progresso nas sequências da UC",
+    "scope": "Acompanhamento dos conteúdos associados, não uma classificação académica.",
+    "confirmed": "{{completed}} de {{total}} sequências com conclusão confirmada",
+    "partial": "Dados confirmados para {{known}} de {{total}} sequências. As restantes podem ter progresso não incluído nesta consulta."
+  },
   "unitNavigation": {
     "title": "Nesta unidade curricular",
     "sequences": "Sequências",
