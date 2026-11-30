@@ -32,3 +32,17 @@ test('invalid model is not executed',async ({page})=>{
   await expect(experiment.getByText('Select a model to start exploring.')).toBeVisible();
   await expect(experiment.getByRole('slider')).toHaveCount(0);
 });
+
+test('first law handles signed heat and work in a closed system',async ({page})=>{
+  await page.goto('/labs?model=first_law');
+  const experiment=page.getByRole('region',{name:'Experiment area'});
+  await expect(experiment.getByText('ΔU = +200 J',{exact:true})).toBeVisible();
+  const heat=experiment.getByRole('slider',{name:'Heat received Q (J)'});
+  await heat.focus();
+  await heat.press('Home');
+  await expect(experiment.getByText('ΔU = -1,100 J',{exact:true})).toBeVisible();
+  const work=experiment.getByRole('slider',{name:'Work performed W (J)'});
+  await work.focus();
+  await work.press('Home');
+  await expect(experiment.getByText('ΔU = 0 J',{exact:true})).toBeVisible();
+});

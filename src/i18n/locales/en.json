@@ -2925,6 +2925,17 @@
     "midpoint": "Midpoint"
   },
   "appliedSimulator": {
+    "firstLaw": "First law of thermodynamics",
+    "firstLawHelp": "Change heat Q received and work W performed by a closed system. Negative values reverse the direction of transfer.",
+    "heat": "Heat received Q (J)",
+    "work": "Work performed W (J)",
+    "system": "System",
+    "energyChange": "Internal energy change",
+    "balance": "Energy balance",
+    "increase": "Increases",
+    "decrease": "Decreases",
+    "unchanged": "Unchanged",
+    "firstLawNotice": "Convention ΔU = Q − W; positive Q enters the system, positive W leaves as work. Changes in kinetic and potential energy are neglected; the model does not determine temperature or final state.",
     "bayes": "Explore conditional probability and Bayes",
     "bayesHelp": "Change the probability of A and the probabilities of event B in each group. Zero-weight groups do not contribute to the mixture. This represents abstract events, not observed data.",
     "undefined": "Undefined",
