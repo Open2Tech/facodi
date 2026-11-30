@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {parseAppliedSimulator,conditionalProbability,seriesCircuit,firstLaw,descriptiveStats} from './appliedSimulator';
+import {parseAppliedSimulator,conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,idealGas,IDEAL_GAS_R} from './appliedSimulator';
 
 describe('applied simulator models',()=>{
   it('allowlists supported models',()=>{
@@ -52,5 +52,17 @@ describe('descriptive statistics',()=>{
     expect(descriptiveStats([10,20,30,40,100])?.median).toBe(30);
     expect(descriptiveStats([20,20,20,20,20])?.standardDeviation).toBe(0);
     for(const bad of [[],[1,2,3,4,101],[1,2,3,4,NaN],[1,2,3,4,-1]]) expect(descriptiveStats(bad)).toBeNull();
+  });
+});
+
+describe('ideal gas',()=>{
+  it('computes absolute pressure in kPa and preserves proportionalities',()=>{
+    const p=idealGas(1,300,20)!.pressure;
+    expect(p).toBeCloseTo(124.71694);
+    expect(idealGas(2,300,20)!.pressure).toBeCloseTo(2*p);
+    expect(idealGas(1,600,20)!.pressure).toBeCloseTo(2*p);
+    expect(idealGas(1,300,40)!.pressure).toBeCloseTo(p/2);
+    expect(p*20).toBeCloseTo(IDEAL_GAS_R*300);
+    for(const args of [[0,300,20],[1,0,20],[1,300,0],[1,Infinity,20],[3.1,300,20]]) expect(idealGas(args[0],args[1],args[2])).toBeNull();
   });
 });

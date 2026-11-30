@@ -2925,6 +2925,13 @@
     "midpoint": "Midpoint"
   },
   "appliedSimulator": {
+    "idealGas": "Ideal gas law",
+    "idealGasHelp": "Explore how absolute pressure varies with amount of substance, temperature and volume. The graph shows an isotherm for the current n and T.",
+    "gasAmount": "Amount of substance (mol)",
+    "gasTemperature": "Absolute temperature (K)",
+    "gasVolume": "Volume (L)",
+    "gasPressure": "Absolute pressure",
+    "idealGasNotice": "Ideal equilibrium model. Molecules are treated as particles with negligible volume and no interactions outside collisions. It does not represent real gases under all conditions or provide instructions for physical experiments.",
     "descriptiveStats": "Descriptive statistics: center and spread",
     "descriptiveStatsHelp": "Change five observations and compare mean, median and measures of spread. Try introducing an extreme value.",
     "observation": "Observation {{number}}",
@@ -2972,7 +2979,8 @@
       "math": "Mathematics",
       "physics": "Physics",
       "statistics": "Statistics",
-      "biology": "Biology"
+      "biology": "Biology",
+      "chemistry": "Chemistry"
     }
   },
   "unitNavigation": {

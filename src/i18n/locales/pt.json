@@ -2925,6 +2925,13 @@
     "midpoint": "Ponto médio"
   },
   "appliedSimulator": {
+    "idealGas": "Lei dos gases ideais",
+    "idealGasHelp": "Explora como a pressão absoluta varia com a quantidade de matéria, a temperatura e o volume. O gráfico mostra uma isotérmica para os valores atuais de n e T.",
+    "gasAmount": "Quantidade de matéria (mol)",
+    "gasTemperature": "Temperatura absoluta (K)",
+    "gasVolume": "Volume (L)",
+    "gasPressure": "Pressão absoluta",
+    "idealGasNotice": "Modelo ideal de equilíbrio. As moléculas são tratadas como partículas sem volume próprio e sem interações fora das colisões. Não representa um gás real em todas as condições nem instruções de experimentação física.",
     "descriptiveStats": "Estatística descritiva: centro e dispersão",
     "descriptiveStatsHelp": "Altera cinco observações e compara a média com a mediana e as medidas de dispersão. Experimenta introduzir um valor extremo.",
     "observation": "Observação {{number}}",
@@ -2972,7 +2979,8 @@
       "math": "Matemática",
       "physics": "Física",
       "statistics": "Estatística",
-      "biology": "Biologia"
+      "biology": "Biologia",
+      "chemistry": "Química"
     }
   },
   "unitNavigation": {

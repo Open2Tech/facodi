@@ -58,3 +58,13 @@ test('descriptive statistics explores sensitivity to extreme observations',async
   await experiment.getByRole('button',{name:'Reset observations'}).click();
   await expect(last).toHaveValue('50');
 });
+
+test('ideal gas shows inverse pressure-volume relation',async ({page})=>{
+  await page.goto('/labs?model=ideal_gas');
+  const experiment=page.getByRole('region',{name:'Experiment area'});
+  await expect(experiment.locator('dd')).toHaveText('124.72 kPa');
+  const volume=experiment.getByRole('slider',{name:'Volume (L)'});
+  await volume.focus();
+  await volume.press('End');
+  await expect(experiment.locator('dd')).toHaveText('49.89 kPa');
+});

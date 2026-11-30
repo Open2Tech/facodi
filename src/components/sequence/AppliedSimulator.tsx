@@ -1,6 +1,6 @@
 import {useId,useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,parseAppliedSimulator} from '@/entities/sequence/appliedSimulator';
+import {conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,idealGas,parseAppliedSimulator} from '@/entities/sequence/appliedSimulator';
 
 function Parameter({label,value,min,max,step,onChange,suffix=''}:{label:string;value:number;min:number;max:number;step:number;onChange:(v:number)=>void;suffix?:string}) {
   const id=useId();
@@ -144,11 +144,49 @@ function DescriptiveStatistics() {
     <p className="text-xs text-muted-foreground">{t('appliedSimulator.descriptiveStatsNotice')}</p>
   </section>;
 }
+function IdealGas() {
+  const {t,i18n}=useTranslation();
+  const id=useId();
+  const [amount,setAmount]=useState(1),[temperature,setTemperature]=useState(300),[volume,setVolume]=useState(20);
+  const result=idealGas(amount,temperature,volume)!;
+  const maxP=idealGas(amount,temperature,5)!.pressure;
+  const fmt=new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:2});
+  const x=(v:number)=>52+246*(v-5)/45;
+  const y=(p:number)=>160-132*p/maxP;
+  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
+    <h2 id={id+'-title'} className="text-base font-semibold">{t('appliedSimulator.idealGas')}</h2>
+    <p id={id+'-help'} className="text-sm text-muted-foreground">{t('appliedSimulator.idealGasHelp')}</p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Parameter label={t('appliedSimulator.gasAmount')} value={amount} min={0.5} max={3} step={0.5} suffix=" mol" onChange={setAmount}/>
+      <Parameter label={t('appliedSimulator.gasTemperature')} value={temperature} min={250} max={600} step={10} suffix=" K" onChange={setTemperature}/>
+      <Parameter label={t('appliedSimulator.gasVolume')} value={volume} min={5} max={50} step={5} suffix=" L" onChange={setVolume}/>
+    </div>
+    <svg role="img" aria-labelledby={id+'-title'} aria-describedby={id+'-help'} viewBox="0 0 320 200" className="mx-auto w-full max-w-xl rounded-md bg-background">
+      {[0,.25,.5,.75,1].map(v=><g key={v}>
+        <line x1="52" x2="298" y1={y(v*maxP)} y2={y(v*maxP)} className="stroke-muted-foreground" opacity=".15"/>
+        <text x="47" y={y(v*maxP)+4} textAnchor="end" fontSize="10" className="fill-muted-foreground">{fmt.format(v*maxP)}</text>
+      </g>)}
+      {[5,10,20,30,40,50].map(v=><g key={v}><line x1={x(v)} x2={x(v)} y1="28" y2="160" className="stroke-muted-foreground" opacity=".15"/><text x={x(v)} y="177" textAnchor="middle" fontSize="10" className="fill-muted-foreground">{v}</text></g>)}
+      <path d="M52 28 V160 H298" fill="none" className="stroke-foreground"/>
+      <polyline points={Array.from({length:91},(_,i)=>{const v=5+i/2;return x(v)+','+y(idealGas(amount,temperature,v)!.pressure);}).join(' ')} className="stroke-primary" strokeWidth="2.5" fill="none"/>
+      <path d={`M${x(volume)} 160 V${y(result.pressure)} H52`} className="stroke-muted-foreground" strokeDasharray="4 4" fill="none"/>
+      <circle cx={x(volume)} cy={y(result.pressure)} r="5" className="fill-background stroke-foreground" strokeWidth="2"/>
+      <text x="52" y="16" fontSize="11" className="fill-foreground">P (kPa)</text>
+      <text x="298" y="193" textAnchor="end" fontSize="11" className="fill-foreground">V (L)</text>
+    </svg>
+    <dl className="rounded-md bg-muted p-3 text-sm tabular-nums" aria-live="polite">
+      <dt>{t('appliedSimulator.gasPressure')}</dt><dd className="font-semibold">{fmt.format(result.pressure)} kPa</dd>
+    </dl>
+    <p className="font-mono text-sm">PV = nRT; R ≈ 8.31446 J/(mol·K)</p>
+    <p className="text-xs text-muted-foreground">{t('appliedSimulator.idealGasNotice')}</p>
+  </section>;
+}
 export function AppliedSimulator({value}:{value:unknown}) {
   const kind=parseAppliedSimulator(value);
   if(kind==='bayes') return <Bayes/>;
   if(kind==='series_circuit') return <Circuit/>;
   if(kind==='first_law') return <FirstLaw/>;
   if(kind==='descriptive_stats') return <DescriptiveStatistics/>;
+  if(kind==='ideal_gas') return <IdealGas/>;
   return null;
 }

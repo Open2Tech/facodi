@@ -50,3 +50,13 @@ describe('DescriptiveStatistics',()=>{
     expect(screen.getByText('Média',{selector:'dt'}).nextElementSibling).toHaveTextContent(/^30$/);
   });
 });
+
+describe('IdealGas',()=>{
+  it('reduces pressure as volume increases at constant temperature and amount',()=>{
+    renderWithProviders(<AppliedSimulator value={{version:1,kind:'ideal_gas'}}/>);
+    const fmt=new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:2});
+    expect(screen.getByText(fmt.format(124.71693927)+' kPa',{selector:'dd'})).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('slider',{name:'Volume (L)'}),{target:{value:'40'}});
+    expect(screen.getByText(fmt.format(62.358469635)+' kPa',{selector:'dd'})).toBeInTheDocument();
+  });
+});
