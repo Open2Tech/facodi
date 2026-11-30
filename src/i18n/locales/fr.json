@@ -1988,6 +1988,27 @@
     "forUnit": "Modules associés à cette unité",
     "forUnitText": "Guides thématiques liés à cette unité, avec ressources et activités pour travailler en autonomie."
   },
+  "yearJourney": {
+    "eyebrow": "FACODI · Étude autonome",
+    "title": "Apprends par année et par matière",
+    "description": "Consulte les guides, activités pratiques et playlists des créateurs d’origine. Ce sont des ressources complémentaires, et non des cours officiels ou des évaluations de l’établissement.",
+    "ifesDescription": "Consulte les guides, activités pratiques et playlists des créateurs d’origine. Ces ressources complètent le PPC de 2026 ; ce ne sont ni des cours officiels ni des évaluations de l’Ifes.",
+    "allSequences": "Toutes les séquences",
+    "yearLabel": "Année du cursus",
+    "year": "Année {{year}}",
+    "loadError": "Impossible de charger les parcours.",
+    "empty": "Aucun parcours annuel n’est encore disponible.",
+    "unitCount_one": "{{count}} matière",
+    "unitCount_other": "{{count}} matières",
+    "projects": "Projets interdisciplinaires facultatifs",
+    "playlists": "Playlists et cours vidéo",
+    "playlistError": "Impossible de charger les playlists.",
+    "playlistEmpty": "Pas encore de playlists supplémentaires pour cette année.",
+    "videoCount_one": "{{count}} vidéo",
+    "videoCount_other": "{{count}} vidéos",
+    "guide": "guide d’étude",
+    "openSequence": "Voir la séquence"
+  },
   "ifesProgress": {
     "title": "Ton rythme, ta progression",
     "summary": "{{completed}} guides sur {{total}} terminés · cette année : {{yearCompleted}} sur {{yearTotal}}",
