@@ -13,7 +13,7 @@ describe('impact assessment', () => {
   });
   it('requires complete matched assessments and preserves negative change', () => {
     expect(pairedChange(instrument, baseline, exit)).toBe(2);
-    expect(pairedChange(instrument, exit.phase === 'exit' ? { ...exit, phase: 'baseline' } : exit, { ...baseline, phase: 'exit' })).toBe(-2);
+    expect(pairedChange(instrument, { ...exit, phase: 'baseline' }, { ...baseline, phase: 'exit' })).toBe(-2);
     expect(pairedChange(instrument, baseline, { ...exit, answers: { email: 4, forms: null } })).toBeNull();
     expect(pairedChange(instrument, baseline, { ...exit, phase: 'follow_up' })).toBe(2);
   });

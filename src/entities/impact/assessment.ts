@@ -36,11 +36,11 @@ export function scoreAssessment(instrument: Instrument, assessment: Assessment) 
     }
   }
   const scores = instrument.questionKeys.flatMap(key => {
-    const value = Object.hasOwn(assessment.answers, key) ? assessment.answers[key] : null;
+    const value = Object.prototype.hasOwnProperty.call(assessment.answers, key) ? assessment.answers[key] : null;
     return value == null ? [] : [value];
   });
   return { answered: scores.length, total: instrument.questionKeys.length,
-    mean: scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null,
+    mean: scores.length ? scores.reduce<number>((sum, score) => sum + score, 0) / scores.length : null,
     complete: scores.length === instrument.questionKeys.length };
 }
 
