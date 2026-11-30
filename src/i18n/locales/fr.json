@@ -204,6 +204,7 @@
       "featuresLabel": "Outils du campus",
       "features": {
         "sequences": {
+    "sectionIndex": "Dans cette séquence",
           "title": "Séquences guidées",
           "description": "Des cours dans le bon ordre pour garder le fil — avec progression enregistrée."
         },
