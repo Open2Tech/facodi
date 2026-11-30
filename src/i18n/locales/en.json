@@ -1988,6 +1988,27 @@
     "forUnit": "Study modules for this subject",
     "forUnitText": "Topic-based guides linked to this curricular unit, with resources and practice for independent learning."
   },
+  "yearJourney": {
+    "eyebrow": "FACODI · Independent study",
+    "title": "Learn by year and subject",
+    "description": "Explore guides, practical activities and playlists by the original creators. These are supplementary resources, not official classes or institutional assessments.",
+    "ifesDescription": "Explore guides, practical activities and playlists by the original creators. These resources supplement the 2026 PPC; they are not official Ifes classes or assessments.",
+    "allSequences": "All sequences",
+    "yearLabel": "Course year",
+    "year": "Year {{year}}",
+    "loadError": "Could not load learning pathways.",
+    "empty": "No annual pathways are available yet.",
+    "unitCount_one": "{{count}} subject",
+    "unitCount_other": "{{count}} subjects",
+    "projects": "Optional interdisciplinary projects",
+    "playlists": "Playlists and video lessons",
+    "playlistError": "Could not load playlists.",
+    "playlistEmpty": "No additional playlists for this year yet.",
+    "videoCount_one": "{{count}} video",
+    "videoCount_other": "{{count}} videos",
+    "guide": "study guide",
+    "openSequence": "View sequence"
+  },
   "ifesProgress": {
     "title": "Your pace, your progress",
     "summary": "{{completed}} of {{total}} guides completed · this year: {{yearCompleted}} of {{yearTotal}}",
