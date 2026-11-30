@@ -68,3 +68,15 @@ test('ideal gas shows inverse pressure-volume relation',async ({page})=>{
   await volume.press('End');
   await expect(experiment.locator('dd')).toHaveText('49.89 kPa');
 });
+
+test('market model distinguishes shortage and surplus',async ({page})=>{
+  await page.goto('/labs?model=market_equilibrium');
+  const experiment=page.getByRole('region',{name:'Experiment area'});
+  const price=experiment.getByRole('slider',{name:'Market price (P)'});
+  await expect(experiment.getByText('Equilibrium',{exact:true})).toBeVisible();
+  await price.focus();
+  await price.press('Home');
+  await expect(experiment.getByText('Excess demand: 100',{exact:true})).toBeVisible();
+  await price.press('End');
+  await expect(experiment.getByText('Excess supply: 100',{exact:true})).toBeVisible();
+});
