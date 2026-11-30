@@ -1,3 +1,5 @@
+import { UnitLabs } from '@/components/course/UnitLabs';
+import { unitLabGroups } from '@/entities/sequence/labCatalog';
 import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
 import { readCoursePresentation } from '@/entities/course/coursePresentation';
@@ -80,6 +82,7 @@ export default function UnitDetails() {
     ? resolveClassroomPath(composedCandidate, unitSequences, playlistsQuery.data ?? [], modulesQuery.data ?? [])
     : null;
   const hasPath = Boolean(studyPath || composedPath || composedPending);
+  const labs = unitLabGroups(unitSequences, playlistsQuery.data ?? []);
   const knownSequences = new Set(unitSequences.filter(item => item.itemCount > 0).map(item => item.slug));
   const openVideoLibrary = hash === '#unit-resources' || Boolean(params.get('v'));
   const externalPlaylists = (playlistsQuery.data ?? []).filter(item => !knownSequences.has(item.slug));
@@ -172,6 +175,7 @@ export default function UnitDetails() {
           courseSlug={course.slug} unitSlug={unit.slug} authored={Boolean(composedCandidate)} />}
         {studyPath && <UnitStudyPath config={studyPath}
           sequences={unitSequences} videos={videoList} courseSlug={course.slug} unitSlug={unit.slug} />}
+        <UnitLabs groups={labs} courseSlug={course.slug} unitSlug={unit.slug} />
         {(openVideoLibrary || (!composedPending && (!hasPath || videos.isLoading || !!videoList.length || !!videos.error))) && <UnitVideoLibraryFrame collapsed={hasPath} count={videoList.length} forceOpen={openVideoLibrary}><section aria-labelledby="unit-resources">
           <h2 id="unit-resources" className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unit.resources')}</h2>
           {videos.isLoading ? <ul className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map(key => <li key={key}><Skeleton className="aspect-video w-full" /></li>)}</ul>
