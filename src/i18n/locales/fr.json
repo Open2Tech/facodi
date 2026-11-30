@@ -2934,6 +2934,10 @@
     "voltage": "Tension de la source (V)"
   },
   "labs": {
+    "unitTitle": "Laboratoires de cette unité d’enseignement",
+    "unitDescription": "Explore les modèles associés aux séquences de cette unité.",
+    "openModel": "Ouvrir le laboratoire",
+    "relatedSequences": "Séquences associées",
     "title": "FACODI Labs — Laboratoires interactifs",
     "description": "Explore des modèles de mathématiques, physique, statistiques et biologie. Modifie les paramètres, observe les graphiques et relie théorie et pratique.",
     "count": "{{count}} modèles interactifs",
