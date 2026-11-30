@@ -2976,6 +2976,84 @@
     "circuitHelp": "Explore une source idéale de tension continue et deux résistances ohmiques positives en série. Modèle mathématique, non instructions de câblage ou d’intervention sur des installations réelles.",
     "voltage": "Tension de la source (V)"
   },
+  "labChallenges": {
+    "title": "Défis du laboratoire",
+    "intro": "Prédis le résultat, réalise l’expérience ci-dessus puis vérifie ta réponse.",
+    "progress": "{{correct}} défis corrects sur {{total}}",
+    "check": "Vérifier la réponse",
+    "correct": "Correct !",
+    "retry": "Réessaie.",
+    "reset": "Réinitialiser les défis",
+    "notice": "Entraînement uniquement. Les réponses ne sont ni enregistrées ni notées.",
+    "questions": {
+      "bubbleSorted": {
+        "prompt": "Combien de comparaisons nécessite un tableau déjà trié de six éléments ?",
+        "task": "Choisis Ordre trié et avance jusqu’à la dernière étape.",
+        "options": {
+          "0": "0",
+          "5": "5",
+          "15": "15"
+        },
+        "explanation": "Un passage de cinq comparaisons ne trouve aucun échange et l’algorithme s’arrête.",
+        "hint": "L’arrêt anticipé nécessite encore un passage complet."
+      },
+      "bubbleReverse": {
+        "prompt": "Combien d’échanges sont nécessaires pour six éléments distincts en ordre inverse ?",
+        "task": "Choisis Ordre inverse et observe le compteur final.",
+        "options": {
+          "5": "5",
+          "10": "10",
+          "15": "15"
+        },
+        "explanation": "Toutes les paires sont inversées : 5 + 4 + 3 + 2 + 1 = 15 échanges adjacents.",
+        "hint": "Compte les inversions entre toutes les paires."
+      },
+      "searchLast": {
+        "prompt": "Combien d’éléments la recherche dichotomique inspecte-t-elle pour trouver 16 ?",
+        "task": "Fixe la cible à 16 et avance jusqu’à la dernière étape.",
+        "options": {
+          "1": "1",
+          "4": "4",
+          "8": "8"
+        },
+        "explanation": "Elle inspecte 8, 12, 14 et 16 : quatre comparaisons.",
+        "hint": "Observe l’élément central et la réduction de l’intervalle."
+      },
+      "searchMissing": {
+        "prompt": "Combien d’éléments la recherche dichotomique inspecte-t-elle pour la valeur absente 9 ?",
+        "task": "Fixe la cible à 9 et exécute jusqu’à la fin.",
+        "options": {
+          "3": "3",
+          "4": "4",
+          "8": "8"
+        },
+        "explanation": "Elle inspecte 8, 12 et 10 ; l’intervalle devient ensuite vide.",
+        "hint": "Une recherche infructueuse se termine quand il ne reste aucun candidat."
+      },
+      "sortNearly": {
+        "prompt": "Quel algorithme effectue moins de comparaisons sur le tableau presque trié ?",
+        "task": "Choisis Presque trié et compare les compteurs finaux.",
+        "options": {
+          "bubble": "Tri à bulles",
+          "insertion": "Tri par insertion",
+          "equal": "Les deux à égalité"
+        },
+        "explanation": "Le tri par insertion effectue cinq comparaisons ; le tri à bulles en effectue neuf.",
+        "hint": "Compare les compteurs de comparaisons, pas ceux des échanges."
+      },
+      "sortSwaps": {
+        "prompt": "Quel algorithme effectue moins d’échanges adjacents pour la même entrée ?",
+        "task": "Essaie n’importe quel jeu de données et compare les compteurs finaux.",
+        "options": {
+          "bubble": "Tri à bulles",
+          "insertion": "Tri par insertion",
+          "equal": "Les deux à égalité"
+        },
+        "explanation": "Chaque échange adjacent supprime une inversion ; les deux variantes font donc le même nombre d’échanges.",
+        "hint": "Les deux variantes échangent seulement des éléments adjacents inversés."
+      }
+    }
+  },
   "computingSimulator": {
     "sortComparison": "Comparaison des algorithmes de tri",
     "sortComparisonHelp": "Compare le tri à bulles et le tri par insertion sur le même tableau, une comparaison à la fois.",

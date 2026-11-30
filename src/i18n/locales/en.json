@@ -2976,6 +2976,84 @@
     "circuitHelp": "Explore an ideal DC voltage source and two positive ohmic resistors in series. A mathematical model, not instructions for wiring or working on real installations.",
     "voltage": "Source voltage (V)"
   },
+  "labChallenges": {
+    "title": "Lab challenges",
+    "intro": "Predict the result, run the experiment above, then check your answer.",
+    "progress": "{{correct}} of {{total}} challenges correct",
+    "check": "Check answer",
+    "correct": "Correct!",
+    "retry": "Try again.",
+    "reset": "Reset challenges",
+    "notice": "Practice only. Answers are not saved and do not count toward a grade.",
+    "questions": {
+      "bubbleSorted": {
+        "prompt": "How many comparisons does an already sorted vector of six elements need?",
+        "task": "Choose Sorted order, then move to the last step.",
+        "options": {
+          "0": "0",
+          "5": "5",
+          "15": "15"
+        },
+        "explanation": "One pass of five comparisons finds no swaps, so the algorithm stops.",
+        "hint": "Early exit still requires one complete pass."
+      },
+      "bubbleReverse": {
+        "prompt": "How many swaps are needed for six distinct elements in reverse order?",
+        "task": "Choose Reverse order and inspect the final swap count.",
+        "options": {
+          "5": "5",
+          "10": "10",
+          "15": "15"
+        },
+        "explanation": "Every pair is inverted: 5 + 4 + 3 + 2 + 1 = 15 adjacent swaps.",
+        "hint": "Count the inversions between every pair of elements."
+      },
+      "searchLast": {
+        "prompt": "How many probes does binary search need to find 16?",
+        "task": "Set the target to 16, then move to the last step.",
+        "options": {
+          "1": "1",
+          "4": "4",
+          "8": "8"
+        },
+        "explanation": "It inspects 8, 12, 14 and 16, using four probes.",
+        "hint": "Observe the middle element and how the remaining interval shrinks."
+      },
+      "searchMissing": {
+        "prompt": "How many probes does binary search need for the absent value 9?",
+        "task": "Set the target to 9 and run to the end.",
+        "options": {
+          "3": "3",
+          "4": "4",
+          "8": "8"
+        },
+        "explanation": "It probes 8, 12 and 10; the interval then becomes empty.",
+        "hint": "A failed search ends when no candidate remains."
+      },
+      "sortNearly": {
+        "prompt": "Which algorithm makes fewer comparisons on the nearly sorted input?",
+        "task": "Choose Nearly sorted and compare both final counts.",
+        "options": {
+          "bubble": "Bubble Sort",
+          "insertion": "Insertion Sort",
+          "equal": "Both equal"
+        },
+        "explanation": "Insertion Sort uses five comparisons; Bubble Sort uses nine.",
+        "hint": "Compare the comparison counters, not the swap counters."
+      },
+      "sortSwaps": {
+        "prompt": "Which algorithm makes fewer adjacent swaps for the same input?",
+        "task": "Try any dataset and compare the final swap counts.",
+        "options": {
+          "bubble": "Bubble Sort",
+          "insertion": "Insertion Sort",
+          "equal": "Both equal"
+        },
+        "explanation": "Each adjacent swap removes one inversion, so both variants make the same number of swaps.",
+        "hint": "Both variants swap only inverted adjacent elements."
+      }
+    }
+  },
   "computingSimulator": {
     "sortComparison": "Sorting algorithm comparison",
     "sortComparisonHelp": "Compare Bubble Sort and Insertion Sort on the same array, one comparison at a time.",
