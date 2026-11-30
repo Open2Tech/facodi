@@ -2905,6 +2905,11 @@
     "genotypeOnly": "Model genotype probabilities, not individual or clinical predictions. No dominance is assumed."
   },
   "calculusSimulator": {
+    "derivative": "Derivative: secant and tangent",
+    "derivativeHelp": "Move point x₀ and reduce the positive step h. Observe how the secant slope approaches the derivative of x².",
+    "derivativePoint": "Point x₀",
+    "derivativeStep": "Step h",
+    "derivativeLegend": "Curve: f(x). Colored solid line: secant. Dashed: tangent.",
     "euler": "Euler method",
     "eulerHelp": "Explore an approximation to a first-order differential equation. Increase subdivisions to reduce the step size and compare the final value with the exact solution.",
     "subdivisions": "Number of subdivisions",
