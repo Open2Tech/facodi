@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {LAB_AREAS, LAB_KINDS, LAB_MODELS, isLabKind} from './labCatalog';
+import {LAB_AREAS, LAB_KINDS, LAB_MODELS, isLabKind, unitLabGroups} from './labCatalog';
 import {parseSimulator} from './simulator';
 import {parseScienceSimulator} from './scienceSimulator';
 import {parseCalculusSimulator} from './calculusSimulator';
@@ -27,5 +27,17 @@ describe('lab catalogue',()=>{
         expect(typeof lookup(LAB_MODELS[kind].description)).toBe('string');
       }
     }
+  });
+});
+
+describe('curricular laboratory groups', () => {
+  it('deduplicates models and preserves actual source sequences, excluding invalid or unrelated assets', () => {
+    const sequence = (slug: string, itemCount = 3) => ({slug,title:slug,itemCount});
+    const asset = (slug: string, kind: string, version = 1) => ({slug,metadata:{simulator_v1:{kind,version}}});
+    expect(unitLabGroups(
+      [sequence('a'),sequence('b'),sequence('a'),sequence('empty',0),sequence('unknown'),sequence('legacy'),sequence('unlinked')],
+      [asset('a','derivative'),asset('b','derivative'),asset('empty','riemann'),asset('unknown','constructor'),asset('legacy','bayes',2),asset('other','bayes')]
+    )).toEqual([{kind:'derivative',sequences:[{slug:'a',title:'a'},{slug:'b',title:'b'}]}]);
+    expect(unitLabGroups([sequence('a')],[])).toEqual([]);
   });
 });
