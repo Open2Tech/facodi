@@ -10,15 +10,17 @@ export const DEFAULT_IMAGE = {
   url: `${SITE_ORIGIN}/social-preview-default.png?v=20261115`, width: 1200, height: 630, alt: 'FACODI — Um campus digital aberto',
 };
 
-/** Original 1200×630 branded PNG assets emitted during production SEO snapshot builds. */
-const LCC_COURSE_IMAGE = {
-  url: `${SITE_ORIGIN}/og/lcc-course.png`, width: 1200, height: 630,
-  alt: 'FACODI — Licenciatura em Ciências da Comunicação, Universidade do Algarve',
-};
-const lccSequenceImage = (slug: string, title: string) => ({
-  url: `${SITE_ORIGIN}/og/lcc-sequence-${encodeURIComponent(slug)}.png`, width: 1200, height: 630,
-  alt: `FACODI — ${title}`,
-});
+type GeneratedCover = { kind: 'course' | 'sequence'; filename: string };
+
+function communicationImage(cover: GeneratedCover, alt: string) {
+  return {
+    url: `${SITE_ORIGIN}/og/${cover.filename}`,
+    width: 1200,
+    height: 630,
+    alt,
+    generatedCover: cover,
+  };
+}
 
 type JsonLd = Record<string, unknown>;
 export type HeadTag =
@@ -35,7 +37,7 @@ export interface PageMeta {
   type?: 'website' | 'article' | 'video.other';
   /** Content language (`pt`, `pt-BR`…); defaults to Portuguese. */
   language?: string | null;
-  image?: { url: string; width?: number; height?: number; alt?: string } | null;
+  image?: { url: string; width?: number; height?: number; alt?: string; generatedCover?: GeneratedCover } | null;
   noindex?: boolean;
   jsonLd?: JsonLd[];
 }
@@ -256,7 +258,9 @@ export function courseMeta(course: CourseSeoInput, labels: { courses: string }):
   const description = metaDescription(course.summary || course.description_html, [course.title, course.institution].filter(Boolean).join(' — '));
   return {
     title: course.title, description, path, language: course.language,
-    image: course.slug === 'ciencias-da-comunicacao' ? LCC_COURSE_IMAGE : null,
+    image: course.slug === 'ciencias-da-comunicacao'
+      ? communicationImage({ kind: 'course', filename: 'lcc-course.png' }, 'FACODI — Licenciatura em Ciências da Comunicação, Universidade do Algarve')
+      : null,
     jsonLd: [
       courseJsonLd({ path, title: course.title, description, code: course.code, language: course.language, institution: course.institution, ects: course.ects_total }),
       breadcrumbJsonLd([{ name: labels.courses, path: '/courses' }, { name: course.title, path }]),
@@ -319,7 +323,7 @@ export function sequenceMeta(
   return {
     title: sequence.title, description, path, language: sequence.language,
     image: sequence.slug.startsWith('facodi-lcc-')
-      ? lccSequenceImage(sequence.slug, sequence.title)
+      ? communicationImage({ kind: 'sequence', filename: `lcc-sequence-${encodeURIComponent(sequence.slug)}.png` }, `${SITE_NAME} — ${sequence.title}`)
       : cover ? youtubeImage(cover, sequence.title) : null,
     jsonLd: [
       itemListJsonLd({
