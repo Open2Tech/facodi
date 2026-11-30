@@ -1988,6 +1988,27 @@
     "forUnit": "Módulos de estudo desta UC",
     "forUnitText": "Guias temáticos associados a esta disciplina, com recursos e atividades para estudar ao teu ritmo."
   },
+  "yearJourney": {
+    "eyebrow": "FACODI · Estudo independente",
+    "title": "Aprende por ano e por disciplina",
+    "description": "Consulta guias, atividades práticas e playlists dos criadores originais. São recursos complementares, não aulas oficiais nem avaliações da instituição.",
+    "ifesDescription": "Consulta guias, atividades práticas e playlists dos criadores originais. São recursos complementares ao PPC de 2026, não aulas oficiais nem avaliações do Ifes.",
+    "allSequences": "Todas as sequências",
+    "yearLabel": "Ano do curso",
+    "year": "{{year}}.º ano",
+    "loadError": "Não foi possível carregar os percursos.",
+    "empty": "Ainda não existem percursos anuais disponíveis.",
+    "unitCount_one": "{{count}} disciplina",
+    "unitCount_other": "{{count}} disciplinas",
+    "projects": "Projetos interdisciplinares opcionais",
+    "playlists": "Playlists e videoaulas",
+    "playlistError": "Não foi possível carregar as playlists.",
+    "playlistEmpty": "Ainda não há playlists adicionais para este ano.",
+    "videoCount_one": "{{count}} vídeo",
+    "videoCount_other": "{{count}} vídeos",
+    "guide": "guia de estudo",
+    "openSequence": "Ver sequência"
+  },
   "ifesProgress": {
     "title": "O teu ritmo, a tua evolução",
     "summary": "{{completed}} de {{total}} guias concluídos · este ano: {{yearCompleted}} de {{yearTotal}}",
