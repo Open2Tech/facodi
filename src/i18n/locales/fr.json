@@ -2863,5 +2863,18 @@
     "title": "Mets cette leçon en pratique",
     "notice": "Exercice éditorial indépendant de FACODI, sans valeur d'évaluation officielle et sans révision intégrale de la vidéo.",
     "notebook": "Prendre des notes"
+  },
+  "scienceSimulator": {
+    "binomial": "Distribution binomiale",
+    "binomialHelp": "Explore le nombre de succès dans n essais indépendants ayant la même probabilité de succès p.",
+    "trials": "Nombre d’essais (n)",
+    "success": "Probabilité de succès (p)",
+    "values": "Tableau des probabilités",
+    "mendelian": "Croisement mendélien",
+    "mendelianHelp": "Sélectionne les deux génotypes parentaux pour explorer les combinaisons d’un modèle diploïde monogénique avec ségrégation équiprobable et union aléatoire des gamètes.",
+    "parent1": "Génotype 1",
+    "parent2": "Génotype 2",
+    "punnett": "Échiquier de Punnett",
+    "genotypeOnly": "Probabilités génotypiques du modèle, et non prédictions individuelles ou cliniques. Aucune dominance n’est supposée."
   }
 }
