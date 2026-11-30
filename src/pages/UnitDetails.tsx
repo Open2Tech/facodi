@@ -1,3 +1,4 @@
+import { UnitProgressOverview } from '@/components/course/UnitProgressOverview';
 import { readOfficialFuc } from '@/entities/course/officialFuc';
 import { UnitMaterialCard, UnitSection } from '@/components/course/UnitSection';
 import { UnitClassroom } from '@/components/course/UnitClassroom';
@@ -178,6 +179,7 @@ export default function UnitDetails() {
       outcomeCount={outcomesQuery.data?.length ?? 0}
       hasNotes={noteResources.length > 0}
     />
+    {(studyPath || composedPath) && sequences.isSuccess && knownSequences.size > 0 && <UnitProgressOverview sequences={unitSequences} />}
     <div className="grid gap-12 py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0 space-y-10">
         {composedPending && <UnitClassroom title={t('composedPath.title')} busy>

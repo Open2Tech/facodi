@@ -3356,6 +3356,12 @@
       "management": "Accounting and management"
     }
   },
+  "unitProgress": {
+    "title": "Unit sequence progress",
+    "scope": "Tracks linked learning content, not an academic grade.",
+    "confirmed": "{{completed}} of {{total}} sequences confirmed complete",
+    "partial": "Progress confirmed for {{known}} of {{total}} sequences. Other sequences may have progress not included in this overview."
+  },
   "unitNavigation": {
     "officialFuc": "Official syllabus",
     "title": "In this curricular unit",

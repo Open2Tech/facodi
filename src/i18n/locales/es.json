@@ -3356,6 +3356,12 @@
       "management": "Contabilidad y gestión"
     }
   },
+  "unitProgress": {
+    "title": "Progreso en las secuencias de la asignatura",
+    "scope": "Seguimiento de los contenidos asociados, no una calificación académica.",
+    "confirmed": "{{completed}} de {{total}} secuencias con finalización confirmada",
+    "partial": "Progreso confirmado para {{known}} de {{total}} secuencias. Las demás pueden tener progreso no incluido en esta consulta."
+  },
   "unitNavigation": {
     "officialFuc": "Ficha curricular",
     "title": "En esta unidad curricular",
