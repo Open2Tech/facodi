@@ -1,3 +1,4 @@
+import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { UnitProgressOverview } from '@/components/course/UnitProgressOverview';
 import { readOfficialFuc } from '@/entities/course/officialFuc';
 import { UnitMaterialCard, UnitSection } from '@/components/course/UnitSection';
@@ -144,14 +145,12 @@ export default function UnitDetails() {
         <li aria-current="page" className="text-foreground">{unit.title}</li>
       </ol>
     </nav>
-    <header className="border-b border-foreground border-t-4 border-t-brand-orange pb-10 pt-6">
-      <p className="mb-5 flex flex-wrap items-center gap-2">
+    <LearningDetailHeader kind="unit" title={unit.title} beforeTitle={<><p className="mb-5 flex flex-wrap items-center gap-2">
         <TypeBadge type="curricular_unit" label={presentation.unitLabels === 'editorial_steps' ? t('unit.editorialStudyStep') : t('objectTypes.curricular_unit')} className="border border-foreground" />
         {(hasPath || !!videoList.length) && <SectionLink hash={hasPath ? "#unit-study-path" : "#unit-resources"} className="inline-flex items-center gap-1.5 border border-foreground bg-card px-2.5 py-1 font-mono text-xs uppercase transition-colors hover:bg-brand-pink hover:text-brand-ink">
           <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />{hasPath ? t('sequences.forUnit') : t('unit.videoChip', { count: videoList.length })}
         </SectionLink>}
-      </p>
-      <h1 className="max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-6xl">{unit.title}</h1>
+      </p></>}>
       <p className="mt-5 text-lg">
         <Link to={`/courses/${course.slug}`} state={location.state} className="font-semibold underline decoration-2 underline-offset-4">{course.title}</Link>
       </p>
@@ -166,7 +165,7 @@ export default function UnitDetails() {
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink>
       </div>
-    </header>
+    </LearningDetailHeader>
     <UnitStudyNavigation
       hasPath={Boolean(studyPath || composedPath)}
       sequenceCount={studyPath || sequencesPending ? undefined : knownSequences.size}
