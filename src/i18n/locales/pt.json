@@ -2876,5 +2876,20 @@
     "parent2": "Genótipo 2",
     "punnett": "Quadro de Punnett",
     "genotypeOnly": "Probabilidades genotípicas do modelo, não previsões individuais nem probabilidades clínicas. Não pressupõe dominância."
+  },
+  "calculusSimulator": {
+    "euler": "Método de Euler",
+    "eulerHelp": "Explora a aproximação de uma equação diferencial de primeira ordem. Aumenta as subdivisões para reduzir o passo e compara o valor final com a solução exata.",
+    "subdivisions": "Número de subdivisões",
+    "approximation": "Aproximação",
+    "exact": "Valor exato",
+    "error": "Erro absoluto",
+    "eulerLegend": "Tracejado: solução exata. Linha contínua e pontos: aproximação de Euler. Valores apresentados em t=2.",
+    "riemann": "Somas de Riemann",
+    "riemannHelp": "Compara a área dos retângulos com a integral definida de x². Altera a quantidade de retângulos e o ponto de amostragem.",
+    "method": "Método de amostragem",
+    "left": "Extremo esquerdo",
+    "right": "Extremo direito",
+    "midpoint": "Ponto médio"
   }
 }
