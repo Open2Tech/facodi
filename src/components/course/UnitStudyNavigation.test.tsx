@@ -11,6 +11,10 @@ describe('UnitStudyNavigation',()=>{
     renderWithProviders(<UnitStudyNavigation {...empty}/>);
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   });
+  it('links to the verified official syllabus only when present',()=>{
+    renderWithProviders(<UnitStudyNavigation {...empty} hasOfficialFuc/>,{route:'/courses/c/units/u?v=video'});
+    expect(screen.getByRole('link',{name:'Ficha curricular'})).toHaveAttribute('href','/courses/c/units/u?v=video#official-fuc');
+  });
   it('links to available sections while preserving the current study context',()=>{
     renderWithProviders(<UnitStudyNavigation {...empty} hasPath sequenceCount={2} labCount={1} videoCount={8} hasNotes/>,{route:'/courses/c/units/u?v=video'});
     expect(screen.getByRole('link',{name:'Sequências 2'})).toHaveAttribute('href','/courses/c/units/u?v=video#unit-study-path');

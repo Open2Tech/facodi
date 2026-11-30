@@ -1,4 +1,5 @@
-import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
+import { CourseSectionNavigation } from '@/components/course/CourseSectionNavigation';
+import { CourseCurriculumRow } from '@/components/course/CourseCurriculumRow';
 import { readCoursePresentation } from '@/entities/course/coursePresentation';
 import { CourseEmblem } from '@/components/course/CourseEmblem';
 import { useEffect } from 'react';
@@ -12,7 +13,7 @@ import { courseMeta } from '@/shared/seo/seo';
 import { useCourse, useFeaturedVideos } from '@/features/courses/queries/useCourses';
 import { useCourseCoverage } from '@/features/courses/queries/useCourseCoverage';
 import { useCourseLearningAssets } from '@/features/courses/queries/useCourseLearningAssets';
-import { hasCourseStudyMaterials, mergeCourseMaterialCoverage } from '@/entities/course/courseMaterialCoverage';
+import { mergeCourseMaterialCoverage } from '@/entities/course/courseMaterialCoverage';
 import { useLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { VideoMosaic } from '@/components/resource/VideoMosaic';
 import { SafeHtml } from '@/components/course/SafeHtml';
@@ -24,10 +25,10 @@ import type { StudyNoteContextResource } from '@/entities/notes/studyNoteContext
 import { CourseUnitQuickFinder } from '@/components/course/CourseUnitQuickFinder';
 import { IfesLearningJourney } from '@/components/course/IfesLearningJourney';
 import { UalgCurriculum } from '@/components/course/UalgCurriculum';
-import { CourseMapSummary, ExploredMark } from '@/components/course/CourseMap';
+import { CourseMapSummary } from '@/components/course/CourseMap';
 import { useExploredUnits } from '@/features/milestones/useExploredUnits';
 import { countExplored } from '@/entities/sequence/courseMap';
-import { hasCurriculumPlacements } from '@/entities/course/ualgCurriculum';
+import { ectsVerificationPending, hasCurriculumPlacements } from '@/entities/course/ualgCurriculum';
 import { PageState } from '@/components/layout/PageState';
 import { SectionLink } from '@/components/layout/SectionLink';
 import { ShareButton } from '@/components/share/ShareButton';
@@ -117,13 +118,13 @@ export default function CourseDetails() {
     <Link className="mb-8 inline-flex items-center gap-2 text-sm underline underline-offset-4" to={catalogReturnPath(location.state, '/courses')}><ArrowLeft className="h-4 w-4" />{t('nav.courses')}</Link>
     <header className="border-b border-foreground border-t-4 border-t-primary pb-10 pt-6">
       <div className="mb-4"><CourseEmblem key={course.slug} course={course} detail /></div>
-      <h1 className="max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-6xl">{course.title}</h1>
+      <h1 className="max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-6xl">{course.title}</h1>
       {course.summary && course.summary.trim() !== course.title.trim() && <p className="mt-6 max-w-prose text-lg leading-relaxed text-muted-foreground">{course.summary}</p>}
       <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
         <ShareButton title={course.title} />
         {course.learning_object_id && <StudyNotesAction scope="course" resource={{ id: course.learning_object_id, slug: course.slug, title: course.title, type: 'course', href: `/courses/${encodeURIComponent(course.slug)}` }} />}
         <SectionLink hash="#units"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          className="inline-flex min-h-11 items-center gap-2 bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <BookOpen className="h-4 w-4" aria-hidden="true" />
           {studyPlanLabel}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -134,9 +135,11 @@ export default function CourseDetails() {
         </SectionLink>}
       </div>
     </header>
-    <section aria-labelledby="units" className="border-t border-foreground pt-8">
+    <CourseSectionNavigation studyPlanLabel={studyPlanLabel} hasMaterials={Boolean(units.length || course.learning_object_id)}
+      hasNotes={noteResources.length > 0} hasVideos={Boolean(videos.data?.length)} hasCollections={Boolean(collections.data?.length)} />
+    <section aria-labelledby="units" className="mt-8 border-t border-foreground pt-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="units" className="scroll-mt-28 text-3xl font-semibold tracking-[-0.02em]">{studyPlanLabel}</h2>
+        <h2 id="units" tabIndex={-1} className="scroll-mt-28 text-3xl font-semibold tracking-[-0.02em]">{studyPlanLabel}</h2>
         {!!units.length && <Link to={`/units?course=${encodeURIComponent(course.slug)}`} className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('course.filterUnits')}<ArrowRight className="h-4 w-4" /></Link>}
       </div>
       <CourseUnitQuickFinder courseSlug={course.slug} units={units} coverage={enrichedCoverage} coverageLoading={coverageLoading} coverageError={coverageError} />
@@ -168,25 +171,14 @@ export default function CourseDetails() {
                 <h4 className="font-semibold">{groupLabel}</h4>
                 <p className="font-mono text-xs tabular-nums text-muted-foreground">{isEditorialStudyPath ? t('course.editorialStepCount', { count: group.units.length }) : t('course.termSummary', { count: group.units.length })}{countExplored(group.units, map.explored) > 0 && ` · ${t('courseMap.groupExplored', { count: countExplored(group.units, map.explored) })}`}</p>
               </div>
-              <ol className="divide-y divide-input">{group.units.map(unit => {
-                const media = coverageById.get(unit.id);
-                const visible = !coverageLoading && !coverageError && media && hasCourseStudyMaterials(media);
-                return <li key={unit.id}>
-                  <CurricularUnitLink courseSlug={course.slug} unitSlug={unit.slug} state={location.state} className="-mx-2 group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 px-2 py-3 transition-colors hover:bg-primary/10">
-                    <span className="min-w-0">
-                      <span className="font-medium group-hover:underline group-hover:underline-offset-4">{unit.title}</span>
-                      {visible && <span className="ml-2 inline-grid h-5 w-5 place-items-center border border-foreground bg-brand-mint align-middle text-brand-ink" title={t('course.hasResource')}><BookOpen className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">{t('course.hasResource')}</span></span>}
-                      {unit.code && map.explored.has(unit.code) && <ExploredMark />}
-                      {unit.code && <span className="block font-mono text-xs text-muted-foreground">{unit.code}</span>}
-                      {!coverageLoading && !coverageError && !!media?.video_count && <span className="block text-xs text-muted-foreground">{t('unit.videoChip', { count: media.video_count })}</span>}
-                       {!coverageLoading && !coverageError && !!media?.playlist_count && <span className="block text-xs text-muted-foreground">{t('course.playlistChip', { count: media.playlist_count })}</span>}
-                       {!coverageLoading && !coverageError && !!media?.guide_count && <span className="block text-xs text-muted-foreground">{t('course.guideChip', { count: media.guide_count })}</span>}
-                    </span>
-                    {unit.ects != null ? <span className="font-mono text-sm tabular-nums text-muted-foreground">{unit.ects} ECTS</span>
-                      : unitHours(unit.metadata) != null ? <span className="font-mono text-sm tabular-nums text-muted-foreground">{unitHours(unit.metadata)} h</span> : null}
-                  </CurricularUnitLink>
-                </li>;
-              })}</ol>
+              <ol className="divide-y divide-input">{group.units.map(unit =>
+                <CourseCurriculumRow key={unit.id} courseSlug={course.slug} unit={unit}
+                  coverage={coverageById.get(unit.id)} coverageReady={!coverageLoading && !coverageError}
+                  explored={Boolean(unit.code && map.explored.has(unit.code))}
+                  credits={ectsVerificationPending(unit.metadata) ? t('ualgCurriculum.ectsPending')
+                    : unit.ects != null ? `${unit.ects} ECTS`
+                    : unitHours(unit.metadata) != null ? `${unitHours(unit.metadata)} h` : null} />
+              )}</ol>
             </section>;
           })}
         </div>
@@ -194,7 +186,7 @@ export default function CourseDetails() {
       </>}
     </section>
 
-    <div className="grid gap-12 py-10 lg:grid-cols-[1fr_20rem]">
+    <div className="grid gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0">
         {course.description_html ? <SafeHtml html={course.description_html} />
           : !!units.length && <p className="max-w-prose text-lg leading-relaxed">{t('course.planIntro', { count: units.length, years: years.filter(year => year.year != null).length })}</p>}
@@ -203,19 +195,19 @@ export default function CourseDetails() {
       <aside aria-labelledby="facts" className="self-start border border-foreground bg-card lg:sticky lg:top-28">
         <h2 id="facts" className="border-b border-foreground bg-primary px-5 py-3 text-sm font-semibold text-brand-ink">{t('course.facts')}</h2>
         <dl className="divide-y divide-input">{facts.map(([key, value]) => <div key={key} className="flex justify-between gap-4 px-5 py-3 text-sm">
-          <dt className="flex items-center gap-2 text-muted-foreground">{(() => { const Icon = FACT_ICONS[key]; return Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />; })()}{t(`course.${key}`)}</dt><dd className="text-right font-mono tabular-nums">{value}</dd>
+          <dt className="flex items-center gap-2 text-muted-foreground">{(() => { const Icon = FACT_ICONS[key]; return Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />; })()}{t(`course.${key}`)}</dt><dd className="min-w-0 break-words text-right font-mono tabular-nums">{value}</dd>
         </div>)}</dl>
         {plan && <a href={plan} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-2 border-t border-input px-5 py-3 text-sm font-semibold transition-colors hover:bg-primary hover:text-brand-ink">{isEditorialStudyPath ? t('course.sourceMaterials') : t('course.plan')}<ArrowUpRight className="h-4 w-4" /></a>}
       </aside>
     </div>
     {presentation.sections.includes('media_lab') && <CommunicationMediaLab unitCodes={units.flatMap(unit => unit.code ? [unit.code] : [])} />}
     {presentation.sections.includes('newsroom_challenge') && <CommunicationNewsroomChallenge />}
-    <div className="mb-12"><StudyNotesReview kind="course" resources={noteResources} /></div>
+    <div id="course-notes" tabIndex={-1} className="mb-12 scroll-mt-28"><StudyNotesReview kind="course" resources={noteResources} /></div>
     {!!videos.data?.length && <VideoMosaic id="course-videos" className="mb-12" title={t('course.videosTitle')} description={t('course.videosText', { count: units.length })} videos={videos.data}
       action={<SectionLink hash="#units" className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4">{studyPlanLabel}<ArrowRight className="h-4 w-4" aria-hidden="true" /></SectionLink>} />}
     {presentation.sections.includes('year_journey') && <IfesLearningJourney courseSlug={course.slug} courseCode={course.code} />}
     {!!collections.data?.length && <section aria-labelledby="course-collections" className="mb-12 border-t border-foreground pt-9">
-      <h2 id="course-collections" className="text-2xl font-semibold tracking-[-0.02em]">{t('courseCollections.title')}</h2>
+      <h2 id="course-collections" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('courseCollections.title')}</h2>
       <p className="mt-3 max-w-prose text-sm text-muted-foreground">{t('courseCollections.notice')}</p>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {collections.data.map(collection => <li key={collection.id}>

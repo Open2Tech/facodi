@@ -2863,6 +2863,7 @@
     "lessonNoteCount_other": "{{count}} notas"
   },
   "officialFuc": {
+    "topicsOnlyDescription": "Temas extraídos de la ficha oficial de 2026/27. Consulta la fuente original para confirmar el programa completo.",
     "kicker": "Ficha oficial de la UAlg · {{year}}",
     "title": "Contenidos de esta asignatura",
     "description": "Temas extraídos de la ficha oficial de 2026/27, acompañados de un itinerario de estudio FACODI independiente. Las actividades propuestas no forman parte del programa oficial.",
@@ -3356,7 +3357,14 @@
       "management": "Contabilidad y gestión"
     }
   },
+  "unitProgress": {
+    "title": "Progreso en las secuencias de la asignatura",
+    "scope": "Seguimiento de los contenidos asociados, no una calificación académica.",
+    "confirmed": "{{completed}} de {{total}} secuencias con finalización confirmada",
+    "partial": "Progreso confirmado para {{known}} de {{total}} secuencias. Las demás pueden tener progreso no incluido en esta consulta."
+  },
   "unitNavigation": {
+    "officialFuc": "Ficha curricular",
     "title": "En esta unidad curricular",
     "sequences": "Secuencias",
     "labs": "Laboratorios",

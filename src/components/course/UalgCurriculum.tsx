@@ -1,11 +1,8 @@
-import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
+import { CourseCurriculumRow } from './CourseCurriculumRow';
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, BookOpen } from 'lucide-react';
 import { SectionLink } from '@/components/layout/SectionLink';
 import { countExplored } from '@/entities/sequence/courseMap';
-import { ExploredMark } from './CourseMap';
 import { buildUalgSections, completionTrack, curriculumBranches, ectsVerificationPending, type UalgCurricularUnit, type UalgProgram, type UalgSpecialization } from '@/entities/course/ualgCurriculum';
 
 interface UnitCoverage {
@@ -35,7 +32,6 @@ export function UalgCurriculum({
   explored?: ReadonlySet<string>;
 }) {
   const { t } = useTranslation();
-  const { state } = useLocation();
   const [specialization, setSpecialization] = useState<UalgSpecialization>(SPECIALIZATIONS[0]);
   const branches = program === 'MNCN' || program === 'LPSI' ? [] : curriculumBranches(units);
   const [chosenBranch, setBranch] = useState<string | null>(null);
@@ -117,41 +113,13 @@ export function UalgCurriculum({
               {t('ualgCurriculum.variantsNotice')}
             </p>}
             <ol className="mt-2 divide-y divide-input">
-              {section.units.map(unit => {
-                const media = coverageById.get(unit.id);
-                const hasMedia = coverageReady && !!media && (media.video_count > 0 || media.reading_count > 0 || (media.playlist_count ?? 0) > 0 || (media.guide_count ?? 0) > 0);
-                return <li key={unit.id}>
-                  <CurricularUnitLink courseSlug={courseSlug} unitSlug={unit.slug} state={state} className="group flex items-start justify-between gap-4 py-3 hover:bg-muted/30">
-                    <span className="min-w-0 flex-1">
-                      <span className="font-medium group-hover:underline group-hover:underline-offset-4">
-                        {unit.title}
-                      </span>
-                      {hasMedia && <span className="ml-2 inline-flex h-5 w-5 items-center justify-center bg-brand-mint align-middle text-ink"
-                        title={t('course.hasResource')}>
-                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span className="sr-only">{t('course.hasResource')}</span>
-                      </span>}
-                      {explored.has(unit.code) && <ExploredMark />}
-                      <span className="block font-mono text-xs text-muted-foreground">{unit.code}</span>
-                      {coverageReady && !!media?.video_count && <span className="block text-xs text-muted-foreground">
-                        {t('unit.videoChip', { count: media.video_count })}
-                      </span>}
-                      {coverageReady && !!media?.playlist_count && <span className="block text-xs text-muted-foreground">
-                        {t('course.playlistChip', { count: media.playlist_count })}
-                      </span>}
-                      {coverageReady && !!media?.guide_count && <span className="block text-xs text-muted-foreground">
-                        {t('course.guideChip', { count: media.guide_count })}
-                      </span>}
-                    </span>
-                    <span className="shrink-0 text-right">
-                      {ectsVerificationPending(unit.metadata)
-                        ? <span className="block text-xs text-muted-foreground">{t('ualgCurriculum.ectsPending')}</span>
-                        : unit.ects !== null && <span className="block font-mono text-xs tabular-nums text-muted-foreground">{unit.ects} ECTS</span>}
-                      <ArrowRight className="ml-auto mt-1 h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                    </span>
-                  </CurricularUnitLink>
-                </li>;
-              })}
+              {section.units.map(unit =>
+                <CourseCurriculumRow key={unit.id} courseSlug={courseSlug} unit={unit}
+                  coverage={coverageById.get(unit.id)} coverageReady={coverageReady}
+                  explored={explored.has(unit.code)}
+                  credits={ectsVerificationPending(unit.metadata) ? t('ualgCurriculum.ectsPending')
+                    : unit.ects !== null ? `${unit.ects} ECTS` : null} />
+              )}
             </ol>
           </section>;
         })}

@@ -1,3 +1,4 @@
+import { ResourceRelatedList } from '@/components/resource/ResourceRelatedList';
 import CourseReader from '@/components/reader/CourseReader';
 import { readerAlias, readerEditions } from '@/entities/course/lessonReader';
 import type { LearningObject } from '@/entities/course/course.types';
@@ -185,7 +186,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
           {info.durationSeconds && <li className="inline-flex items-center gap-1.5 border border-input px-2 py-1"><Clock className="h-3.5 w-3.5" aria-hidden="true" /><time dateTime={isoDuration(info.durationSeconds)}>{formatDuration(info.durationSeconds)}</time></li>}
           {resource.language && <li lang={resource.language} className="border border-input px-2 py-1">{resource.language}</li>}
         </ul>
-        <h1 className="max-w-4xl text-3xl font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance] sm:text-5xl">{resource.title}</h1>
+        <h1 className="max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-5xl">{resource.title}</h1>
         {info.channel && <p className="mt-4 text-lg text-muted-foreground">{t('video.byChannel', { channel: info.channel })}</p>}
       </div>
       {renderActions(hasPlayer ? 'max-lg:hidden' : undefined)}
@@ -223,6 +224,175 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         {renderActions('mt-6 lg:hidden')}
       </section>}
 
+
+
+      <div className={cn('min-w-0 space-y-12 lg:col-start-1', hasPlayer ? 'lg:row-start-2' : 'lg:row-start-1')}>
+        {(previous || next) && <nav aria-label={t('video.sequence')} className="grid gap-4 sm:grid-cols-2">
+          {previous ? <Link to={`/resources/${previous.slug}`} state={location.state} className="group flex flex-col gap-1 border border-input p-4 transition-colors hover:border-foreground">
+            <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('video.previous')}</span>
+            <span className="line-clamp-2 font-semibold group-hover:underline group-hover:underline-offset-4">{previous.title}</span>
+          </Link> : <span className="hidden sm:block" />}
+          {next && <Link to={`/resources/${next.slug}`} state={location.state} className="group flex flex-col gap-1 border border-input p-4 text-right transition-colors hover:border-foreground">
+            <span className="inline-flex items-center justify-end gap-2 text-sm text-muted-foreground">{t('video.next')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+            <span className="line-clamp-2 font-semibold group-hover:underline group-hover:underline-offset-4">{next.title}</span>
+          </Link>}
+        </nav>}
+
+        {(resource.object_type === 'playlist' || isVideo) && <CreatorLearningPanel kind={resource.object_type} slug={resource.slug} youtubeId={isVideo ? info.youtubeId : null} />}
+        {playlistId && (playlistLessons.isPending || playlistLessons.isError || !!playlistLessons.data?.length) && (
+          <section aria-labelledby="known-playlist-lessons" className="border-t border-foreground pt-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 id="known-playlist-lessons" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('sequences.lessonsHeading')}</h2>
+              {!!playlistLessons.data?.length && <span className="font-mono text-sm tabular-nums text-muted-foreground">{t('sequences.lessons', { count: playlistLessons.data.length })}</span>}
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">{t('courseMaterials.playlistNotice')}</p>
+            {playlistLessons.isPending ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+              : playlistLessons.isError ? <div role="alert" className="mt-4 text-sm">
+                  <p>{t('common.error')}</p>
+                  <button type="button" onClick={() => void playlistLessons.refetch()} className="mt-2 font-semibold underline underline-offset-4">{t('common.retry')}</button>
+                </div>
+              : <ResourceRelatedList items={playlistLessons.data ?? []} numbered descriptions={false} className="max-h-[36rem] overflow-y-auto" />}
+          </section>
+        )}
+        <ResourceFeedback resourceId={resource.id} isVideo={isVideo} />
+        <section aria-labelledby="resource-about">
+          <h2 id="resource-about" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t(isVideo ? 'video.about' : 'resource.about')}</h2>
+          {resource.description && <div className="mt-4"><SafeHtml html={resource.description} /></div>}
+          <dl className="mt-6 grid border-t border-input sm:grid-cols-2">{facts.map(([key, value]) => <div key={key} className="flex justify-between gap-4 border-b border-input py-3 text-sm sm:odd:pr-6 sm:even:pl-6">
+            <dt className="text-muted-foreground">{t(`video.facts.${key}`)}</dt><dd className="min-w-0 break-words text-right font-mono tabular-nums">{value}</dd>
+          </div>)}</dl>
+          {!!studyTopics(resource.tags).length && <ul className="mt-6 flex flex-wrap gap-2">{studyTopics(resource.tags).map(tag => <li key={tag}>
+            <Link to={`/resources?tag=${encodeURIComponent(tag)}`} className="inline-block border border-input px-3 py-1 text-sm transition-colors hover:border-foreground hover:bg-primary hover:text-primary-foreground">{tag}</Link>
+          </li>)}</ul>}
+          {!!resource.keywords.length && <p className="mt-4 text-sm leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">{t('resource.keywords')}:</span> {resource.keywords.join(' · ')}</p>}
+        </section>
+
+        {resource.object_type === 'module' && <section aria-labelledby="module-study-sequences">
+          <h2 id="module-study-sequences" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('moduleResources.sequences')}</h2>
+          <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('moduleResources.sequenceNotice')}</p>
+          {moduleSequences.isPending
+            ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+            : moduleSequences.isError
+              ? <div role="alert" className="mt-4 text-sm text-destructive">
+                  <p>{moduleSequences.error.message}</p>
+                  <button type="button" className="mt-2 underline underline-offset-4" onClick={() => void moduleSequences.refetch()}>{t('common.retry')}</button>
+                </div>
+              : moduleSequences.data?.length
+                ? <ResourceRelatedList items={moduleSequences.data} destination="sequences" numbered />
+                : <p className="mt-4 text-sm text-muted-foreground">{t('moduleResources.noSequences')}</p>}
+        </section>}
+        {resource.object_type === 'module' && <section aria-labelledby="module-readings">
+          <h2 id="module-readings" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('moduleResources.readings')}</h2>
+          <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('moduleResources.readingsNotice')}</p>
+          {(moduleDocuments.isPending || moduleReferences.isPending)
+            ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+            : (moduleDocuments.isError || moduleReferences.isError)
+              ? <div role="alert" className="mt-4 text-sm text-destructive">
+                  <p>{moduleDocuments.error?.message ?? moduleReferences.error?.message}</p>
+                  <button type="button" className="mt-2 underline underline-offset-4" onClick={() => {
+                    void moduleDocuments.refetch();
+                    void moduleReferences.refetch();
+                  }}>{t('common.retry')}</button>
+                </div>
+              : (moduleDocuments.data?.length || moduleReferences.data?.length)
+                ? <ResourceRelatedList items={[...(moduleDocuments.data ?? []), ...(moduleReferences.data ?? [])]} />
+                : <p className="mt-4 text-sm text-muted-foreground">{t('moduleResources.noReadings')}</p>}
+        </section>}
+        {resource.object_type === 'module' && (moduleProgression.isPending || moduleProgression.isError ||
+          !!moduleProgression.data?.prerequisites.length || !!moduleProgression.data?.nextModules.length || !!moduleProgression.data?.relatedModules.length) && (
+          <section aria-labelledby="module-progression">
+            <h2 id="module-progression" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('moduleResources.progression')}</h2>
+            <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('moduleResources.progressionNotice')}</p>
+            {moduleProgression.isPending
+              ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+              : moduleProgression.isError
+                ? <div role="alert" className="mt-4 text-sm text-destructive">
+                    <p>{moduleProgression.error.message}</p>
+                    <button type="button" className="mt-2 underline underline-offset-4" onClick={() => void moduleProgression.refetch()}>{t('common.retry')}</button>
+                  </div>
+                : <div className="mt-5 grid gap-6 sm:grid-cols-2">
+                    {[{ label: t('moduleResources.before'), items: moduleProgression.data?.prerequisites ?? [] },
+                      { label: t('moduleResources.after'), items: moduleProgression.data?.nextModules ?? [] },
+                      { label: t('moduleResources.related'), items: moduleProgression.data?.relatedModules ?? [] }].map(group =>
+                      group.items.length > 0 && <div key={group.label}>
+                        <h3 className="mb-2 text-sm font-semibold">{group.label}</h3>
+                        <ul className="divide-y divide-input border-y border-input">
+                          {group.items.map(item => <li key={item.id}>
+                            <Link to={`/resources/${encodeURIComponent(item.slug)}`}
+                              className="group flex items-start gap-2 py-3 text-sm hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">
+                              <span className="min-w-0 flex-1 group-hover:underline group-hover:underline-offset-4">{item.title}</span>
+                              <ArrowRight className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                            </Link>
+                          </li>)}
+                        </ul>
+                      </div>)}
+                  </div>}
+          </section>
+        )}
+        {resource.object_type === 'collection' && (collectionModules.isPending || collectionModules.isError || !!collectionModules.data?.length) && (
+          <section aria-labelledby="collection-modules">
+            <h2 id="collection-modules" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('collectionModules.title')}</h2>
+            <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('collectionModules.notice')}</p>
+            {collectionModules.isPending
+              ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+              : collectionModules.isError
+                ? <div role="alert" className="mt-4 text-sm text-destructive">
+                    <p>{collectionModules.error.message}</p>
+                    <button type="button" className="mt-2 underline underline-offset-4" onClick={() => void collectionModules.refetch()}>{t('common.retry')}</button>
+                  </div>
+                : <ResourceRelatedList items={collectionModules.data ?? []} numbered />}
+          </section>
+        )}
+        {resource.object_type === 'collection' && (collectionPlaylists.isPending || collectionPlaylists.isError || !!collectionPlaylists.data?.length) && (
+          <section aria-labelledby="collection-playlists">
+            <h2 id="collection-playlists" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('collectionPlaylists.title')}</h2>
+            <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('collectionPlaylists.notice')}</p>
+            {collectionPlaylists.isPending
+              ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+              : collectionPlaylists.error
+                ? <div role="alert" className="mt-4 text-sm text-destructive">
+                    <p>{collectionPlaylists.error.message}</p>
+                    <button type="button" onClick={() => void collectionPlaylists.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
+                  </div>
+                : <ResourceRelatedList items={collectionPlaylists.data ?? []} destination="sequences" numbered />}
+          </section>
+        )}
+        {resource.object_type === 'collection' && (collectionVideos.isPending || collectionVideos.isError || !!collectionVideos.data?.length || !collectionPlaylists.data?.length) && <section aria-labelledby="collection-videos">
+          <h2 id="collection-videos" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('collectionVideos.title')}</h2>
+          <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('collectionVideos.notice')}</p>
+          {collectionVideos.isPending
+            ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+            : collectionVideos.error
+              ? <div role="alert" className="mt-4 text-sm text-destructive">
+                  <p>{collectionVideos.error.message}</p>
+                  <button type="button" className="mt-2 underline underline-offset-4" onClick={() => void collectionVideos.refetch()}>{t('common.retry')}</button>
+                </div>
+              : collectionVideos.data?.length
+                ? <ResourceRelatedList items={collectionVideos.data} numbered />
+                : <p className="mt-4 text-sm text-muted-foreground">{t('collectionVideos.empty')}</p>}
+        </section>}
+        {!!objectives.length && <section aria-labelledby="objectives">
+          <h2 id="objectives" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('resource.objectives')}</h2>
+          <ol className="mt-4 space-y-3">{objectives.map((objective, index) => <li key={objective} className="flex gap-4"><span className="font-mono text-sm text-muted-foreground">{String(index + 1).padStart(2, '0')}</span><span>{objective}</span></li>)}</ol>
+        </section>}
+
+        {isVideo && <section aria-labelledby="video-curation" className="border border-input bg-muted/40 p-6">
+          <h2 id="video-curation" tabIndex={-1} className="scroll-mt-28 text-lg font-semibold">{t('video.curation')}</h2>
+          <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">{t('video.curationText')}</p>
+          <dl className="mt-5 divide-y divide-input border-y border-input text-sm">
+            {info.reviewScope && <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{t('video.selection')}</dt><dd className="min-w-0 break-words text-right">{info.reviewScope === 'title_and_channel_only' ? t('video.scopeTitleChannel') : info.reviewScope}</dd></div>}
+            <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{t('video.fullReviewed')}</dt><dd className="text-right">{t(info.fullReviewed ? 'common.yes' : 'common.no')}</dd></div>
+            <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{t('video.licenseVerified')}</dt><dd className="text-right">{t(info.licenseVerified ? 'common.yes' : 'common.no')}</dd></div>
+          </dl>
+          <p className="mt-4 max-w-prose text-sm leading-relaxed">{t('video.rights')}</p>
+          <Link to={contribute} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('video.suggest')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+        </section>}
+
+        {!!channelVideos.data?.length && <section aria-labelledby="video-channel">
+          <h2 id="video-channel" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('video.moreFromChannel', { channel: info.channel })}</h2>
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2">{channelVideos.data.map(video => <li key={video.id}><VideoCard video={video} /></li>)}</ul>
+        </section>}
+      </div>
       <aside aria-label={t('video.context')} className="space-y-6 self-start lg:col-start-2 lg:row-span-2 lg:row-start-1">
         {context.isPending ? <div className="space-y-3"><Skeleton className="h-56 w-full" /><Skeleton className="h-64 w-full" /></div>
           : context.error ? <div role="alert" className="border border-input p-5 text-sm">
@@ -286,245 +456,6 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
           </section>}
         {isVideo && <VideoSequences videoId={resource.id} />}
       </aside>
-
-      <div className={cn('min-w-0 space-y-12 lg:col-start-1', hasPlayer ? 'lg:row-start-2' : 'lg:row-start-1')}>
-        {(previous || next) && <nav aria-label={t('video.sequence')} className="grid gap-4 sm:grid-cols-2">
-          {previous ? <Link to={`/resources/${previous.slug}`} state={location.state} className="group flex flex-col gap-1 border border-input p-4 transition-colors hover:border-foreground">
-            <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('video.previous')}</span>
-            <span className="line-clamp-2 font-semibold group-hover:underline group-hover:underline-offset-4">{previous.title}</span>
-          </Link> : <span className="hidden sm:block" />}
-          {next && <Link to={`/resources/${next.slug}`} state={location.state} className="group flex flex-col gap-1 border border-input p-4 text-right transition-colors hover:border-foreground">
-            <span className="inline-flex items-center justify-end gap-2 text-sm text-muted-foreground">{t('video.next')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
-            <span className="line-clamp-2 font-semibold group-hover:underline group-hover:underline-offset-4">{next.title}</span>
-          </Link>}
-        </nav>}
-
-        {(resource.object_type === 'playlist' || isVideo) && <CreatorLearningPanel kind={resource.object_type} slug={resource.slug} youtubeId={isVideo ? info.youtubeId : null} />}
-        {playlistId && (playlistLessons.isPending || playlistLessons.isError || !!playlistLessons.data?.length) && (
-          <section aria-labelledby="known-playlist-lessons" className="border-t border-foreground pt-8">
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 id="known-playlist-lessons" className="text-2xl font-semibold tracking-[-0.02em]">{t('sequences.lessonsHeading')}</h2>
-              {!!playlistLessons.data?.length && <span className="font-mono text-sm tabular-nums text-muted-foreground">{t('sequences.lessons', { count: playlistLessons.data.length })}</span>}
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">{t('courseMaterials.playlistNotice')}</p>
-            {playlistLessons.isPending ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
-              : playlistLessons.isError ? <div role="alert" className="mt-4 text-sm">
-                  <p>{t('common.error')}</p>
-                  <button type="button" onClick={() => void playlistLessons.refetch()} className="mt-2 font-semibold underline underline-offset-4">{t('common.retry')}</button>
-                </div>
-              : <ol className="mt-5 max-h-[36rem] divide-y divide-input overflow-y-auto border-y border-input">
-                  {playlistLessons.data?.map((lesson, index) => (
-                    <li key={lesson.id}>
-                      <Link to={`/resources/${encodeURIComponent(lesson.slug)}`}
-                        className="group flex min-h-12 items-start gap-4 px-2 py-3 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-                        <span className="w-8 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
-                        <span className="min-w-0 flex-1 font-medium group-hover:underline group-hover:underline-offset-4">{lesson.title}</span>
-                        <ArrowRight className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                    </li>
-                  ))}
-                </ol>}
-          </section>
-        )}
-        <ResourceFeedback resourceId={resource.id} isVideo={isVideo} />
-        <section aria-labelledby="resource-about">
-          <h2 id="resource-about" className="text-2xl font-semibold tracking-[-0.02em]">{t(isVideo ? 'video.about' : 'resource.about')}</h2>
-          {resource.description && <div className="mt-4"><SafeHtml html={resource.description} /></div>}
-          <dl className="mt-6 grid border-t border-input sm:grid-cols-2">{facts.map(([key, value]) => <div key={key} className="flex justify-between gap-4 border-b border-input py-3 text-sm sm:odd:pr-6 sm:even:pl-6">
-            <dt className="text-muted-foreground">{t(`video.facts.${key}`)}</dt><dd className="text-right font-mono tabular-nums">{value}</dd>
-          </div>)}</dl>
-          {!!studyTopics(resource.tags).length && <ul className="mt-6 flex flex-wrap gap-2">{studyTopics(resource.tags).map(tag => <li key={tag}>
-            <Link to={`/resources?tag=${encodeURIComponent(tag)}`} className="inline-block border border-input px-3 py-1 text-sm transition-colors hover:border-foreground hover:bg-primary hover:text-primary-foreground">{tag}</Link>
-          </li>)}</ul>}
-          {!!resource.keywords.length && <p className="mt-4 text-sm leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">{t('resource.keywords')}:</span> {resource.keywords.join(' · ')}</p>}
-        </section>
-
-        {resource.object_type === 'module' && <section aria-labelledby="module-study-sequences">
-          <h2 id="module-study-sequences" className="text-2xl font-semibold tracking-[-0.02em]">{t('moduleResources.sequences')}</h2>
-          <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('moduleResources.sequenceNotice')}</p>
-          {moduleSequences.isPending
-            ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
-            : moduleSequences.isError
-              ? <div role="alert" className="mt-4 text-sm text-destructive">
-                  <p>{moduleSequences.error.message}</p>
-                  <button type="button" className="mt-2 underline underline-offset-4" onClick={() => void moduleSequences.refetch()}>{t('common.retry')}</button>
-                </div>
-              : moduleSequences.data?.length
-                ? <ol className="mt-5 divide-y divide-input border-y border-input">
-                    {moduleSequences.data.map((item, index) => <li key={item.id}>
-                      <Link to={`/sequences/${encodeURIComponent(item.slug)}`}
-                        className="group flex items-start gap-4 py-4 transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">
-                        <span className="w-8 shrink-0 font-mono text-sm tabular-nums text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold group-hover:underline group-hover:underline-offset-4">{item.title}</span>
-                          {item.description && <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{item.description}</span>}
-                        </span>
-                        <ArrowRight className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                    </li>)}
-                  </ol>
-                : <p className="mt-4 text-sm text-muted-foreground">{t('moduleResources.noSequences')}</p>}
-        </section>}
-        {resource.object_type === 'module' && <section aria-labelledby="module-readings">
-          <h2 id="module-readings" className="text-2xl font-semibold tracking-[-0.02em]">{t('moduleResources.readings')}</h2>
-          <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('moduleResources.readingsNotice')}</p>
-          {(moduleDocuments.isPending || moduleReferences.isPending)
-            ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
-            : (moduleDocuments.isError || moduleReferences.isError)
-              ? <div role="alert" className="mt-4 text-sm text-destructive">
-                  <p>{moduleDocuments.error?.message ?? moduleReferences.error?.message}</p>
-                  <button type="button" className="mt-2 underline underline-offset-4" onClick={() => {
-                    void moduleDocuments.refetch();
-                    void moduleReferences.refetch();
-                  }}>{t('common.retry')}</button>
-                </div>
-              : (moduleDocuments.data?.length || moduleReferences.data?.length)
-                ? <ul className="mt-5 divide-y divide-input border-y border-input">
-                    {[...(moduleDocuments.data ?? []), ...(moduleReferences.data ?? [])].map(item => <li key={item.id}>
-                      <Link to={`/resources/${encodeURIComponent(item.slug)}`}
-                        className="group flex items-start gap-4 py-4 transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-medium group-hover:underline group-hover:underline-offset-4">{item.title}</span>
-                          {item.description && <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{item.description}</span>}
-                        </span>
-                        <ArrowUpRight className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                    </li>)}
-                  </ul>
-                : <p className="mt-4 text-sm text-muted-foreground">{t('moduleResources.noReadings')}</p>}
-        </section>}
-        {resource.object_type === 'module' && (moduleProgression.isPending || moduleProgression.isError ||
-          !!moduleProgression.data?.prerequisites.length || !!moduleProgression.data?.nextModules.length || !!moduleProgression.data?.relatedModules.length) && (
-          <section aria-labelledby="module-progression">
-            <h2 id="module-progression" className="text-2xl font-semibold tracking-[-0.02em]">{t('moduleResources.progression')}</h2>
-            <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('moduleResources.progressionNotice')}</p>
-            {moduleProgression.isPending
-              ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
-              : moduleProgression.isError
-                ? <div role="alert" className="mt-4 text-sm text-destructive">
-                    <p>{moduleProgression.error.message}</p>
-                    <button type="button" className="mt-2 underline underline-offset-4" onClick={() => void moduleProgression.refetch()}>{t('common.retry')}</button>
-                  </div>
-                : <div className="mt-5 grid gap-6 sm:grid-cols-2">
-                    {[{ label: t('moduleResources.before'), items: moduleProgression.data?.prerequisites ?? [] },
-                      { label: t('moduleResources.after'), items: moduleProgression.data?.nextModules ?? [] },
-                      { label: t('moduleResources.related'), items: moduleProgression.data?.relatedModules ?? [] }].map(group =>
-                      group.items.length > 0 && <div key={group.label}>
-                        <h3 className="mb-2 text-sm font-semibold">{group.label}</h3>
-                        <ul className="divide-y divide-input border-y border-input">
-                          {group.items.map(item => <li key={item.id}>
-                            <Link to={`/resources/${encodeURIComponent(item.slug)}`}
-                              className="group flex items-start gap-2 py-3 text-sm hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">
-                              <span className="min-w-0 flex-1 group-hover:underline group-hover:underline-offset-4">{item.title}</span>
-                              <ArrowRight className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                            </Link>
-                          </li>)}
-                        </ul>
-                      </div>)}
-                  </div>}
-          </section>
-        )}
-        {resource.object_type === 'collection' && (collectionModules.isPending || collectionModules.isError || !!collectionModules.data?.length) && (
-          <section aria-labelledby="collection-modules">
-            <h2 id="collection-modules" className="text-2xl font-semibold tracking-[-0.02em]">{t('collectionModules.title')}</h2>
-            <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('collectionModules.notice')}</p>
-            {collectionModules.isPending
-              ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
-              : collectionModules.isError
-                ? <div role="alert" className="mt-4 text-sm text-destructive">
-                    <p>{collectionModules.error.message}</p>
-                    <button type="button" className="mt-2 underline underline-offset-4" onClick={() => void collectionModules.refetch()}>{t('common.retry')}</button>
-                  </div>
-                : <ol className="mt-5 divide-y divide-input border-y border-input">
-                    {(collectionModules.data ?? []).map((item, index) => <li key={item.id}>
-                      <Link to={`/resources/${encodeURIComponent(item.slug)}`}
-                        className="group flex items-start gap-4 py-4 transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">
-                        <span className="w-8 shrink-0 font-mono text-sm tabular-nums text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold group-hover:underline group-hover:underline-offset-4">{item.title}</span>
-                          {item.description && <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">{item.description}</span>}
-                        </span>
-                        <ArrowRight className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                    </li>)}
-                  </ol>}
-          </section>
-        )}
-        {resource.object_type === 'collection' && (collectionPlaylists.isPending || collectionPlaylists.isError || !!collectionPlaylists.data?.length) && (
-          <section aria-labelledby="collection-playlists">
-            <h2 id="collection-playlists" className="text-2xl font-semibold tracking-[-0.02em]">{t('collectionPlaylists.title')}</h2>
-            <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('collectionPlaylists.notice')}</p>
-            {collectionPlaylists.isPending
-              ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
-              : collectionPlaylists.error
-                ? <div role="alert" className="mt-4 text-sm text-destructive">
-                    <p>{collectionPlaylists.error.message}</p>
-                    <button type="button" onClick={() => void collectionPlaylists.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
-                  </div>
-                : <ol className="mt-5 divide-y divide-input border-y border-input">
-                    {(collectionPlaylists.data ?? []).map((item, index) => <li key={item.id}>
-                      <Link
-                        to={`/sequences/${encodeURIComponent(item.slug)}`}
-                        className="group flex items-start gap-4 py-4 transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-                      >
-                        <span className="w-8 shrink-0 font-mono text-sm tabular-nums text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold group-hover:underline group-hover:underline-offset-4">{item.title}</span>
-                          {item.description && <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{item.description}</span>}
-                        </span>
-                        <ArrowRight className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                    </li>)}
-                  </ol>}
-          </section>
-        )}
-        {resource.object_type === 'collection' && (collectionVideos.isPending || collectionVideos.isError || !!collectionVideos.data?.length || !collectionPlaylists.data?.length) && <section aria-labelledby="collection-videos">
-          <h2 id="collection-videos" className="text-2xl font-semibold tracking-[-0.02em]">{t('collectionVideos.title')}</h2>
-          <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('collectionVideos.notice')}</p>
-          {collectionVideos.isPending
-            ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
-            : collectionVideos.error
-              ? <div role="alert" className="mt-4 text-sm text-destructive">
-                  <p>{collectionVideos.error.message}</p>
-                  <button type="button" className="mt-2 underline underline-offset-4" onClick={() => void collectionVideos.refetch()}>{t('common.retry')}</button>
-                </div>
-              : collectionVideos.data?.length
-                ? <ol className="mt-5 divide-y divide-input border-y border-input">
-                    {collectionVideos.data.map((item, i) => <li key={item.id}>
-                      <Link to={`/resources/${encodeURIComponent(item.slug)}`} className="group flex items-start gap-4 py-4 transition-colors hover:bg-muted">
-                        <span className="w-8 shrink-0 font-mono text-sm tabular-nums text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
-                        <span className="flex-1">
-                          <span className="block font-semibold group-hover:underline group-hover:underline-offset-4">{item.title}</span>
-                          {item.description && <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">{item.description}</span>}
-                        </span>
-                        <ArrowRight className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                    </li>)}
-                  </ol>
-                : <p className="mt-4 text-sm text-muted-foreground">{t('collectionVideos.empty')}</p>}
-        </section>}
-        {!!objectives.length && <section aria-labelledby="objectives">
-          <h2 id="objectives" className="text-2xl font-semibold tracking-[-0.02em]">{t('resource.objectives')}</h2>
-          <ol className="mt-4 space-y-3">{objectives.map((objective, index) => <li key={objective} className="flex gap-4"><span className="font-mono text-sm text-muted-foreground">{String(index + 1).padStart(2, '0')}</span><span>{objective}</span></li>)}</ol>
-        </section>}
-
-        {isVideo && <section aria-labelledby="video-curation" className="border border-input bg-muted/40 p-6">
-          <h2 id="video-curation" className="text-lg font-semibold">{t('video.curation')}</h2>
-          <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">{t('video.curationText')}</p>
-          <dl className="mt-5 divide-y divide-input border-y border-input text-sm">
-            {info.reviewScope && <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{t('video.selection')}</dt><dd className="min-w-0 break-words text-right">{info.reviewScope === 'title_and_channel_only' ? t('video.scopeTitleChannel') : info.reviewScope}</dd></div>}
-            <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{t('video.fullReviewed')}</dt><dd className="text-right">{t(info.fullReviewed ? 'common.yes' : 'common.no')}</dd></div>
-            <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{t('video.licenseVerified')}</dt><dd className="text-right">{t(info.licenseVerified ? 'common.yes' : 'common.no')}</dd></div>
-          </dl>
-          <p className="mt-4 max-w-prose text-sm leading-relaxed">{t('video.rights')}</p>
-          <Link to={contribute} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('video.suggest')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-        </section>}
-
-        {!!channelVideos.data?.length && <section aria-labelledby="video-channel">
-          <h2 id="video-channel" className="text-2xl font-semibold tracking-[-0.02em]">{t('video.moreFromChannel', { channel: info.channel })}</h2>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2">{channelVideos.data.map(video => <li key={video.id}><VideoCard video={video} /></li>)}</ul>
-        </section>}
-      </div>
     </div>
     <StudyNotebook resource={{ id: resource.id, slug: resource.slug, title: resource.title, type: resource.object_type }} timed={Boolean(player)} playerTime={playerTime}
       onSeek={player ? seek : null} open={notesOpen} onOpenChange={setNotesOpen} />

@@ -1,3 +1,5 @@
+import { UnitProgressOverview } from '@/components/course/UnitProgressOverview';
+import { readOfficialFuc } from '@/entities/course/officialFuc';
 import { UnitMaterialCard, UnitSection } from '@/components/course/UnitSection';
 import { UnitClassroom } from '@/components/course/UnitClassroom';
 import { UnitStudyNavigation } from '@/components/course/UnitStudyNavigation';
@@ -81,6 +83,7 @@ export default function UnitDetails() {
   const { course, unit, outline } = query.data;
   const hasLearningObject = Boolean(unit.learning_object_id);
   const presentation = readCoursePresentation(course.metadata);
+  const officialFuc = unit.code ? readOfficialFuc(unit.metadata, unit.code) : null;
   const composedCandidate = !studyPath ? parseComposedStudyPath(unit.metadata) : null;
   const composedPath = !studyPath && !composedPending
     ? resolveClassroomPath(composedCandidate, unitSequences, playlistsQuery.data ?? [], modulesQuery.data ?? [])
@@ -172,9 +175,11 @@ export default function UnitDetails() {
       moduleCount={extraModules.length}
       readingCount={readingsQuery.data?.length ?? 0}
       playlistCount={externalPlaylists.length}
+      hasOfficialFuc={Boolean(officialFuc)}
       outcomeCount={outcomesQuery.data?.length ?? 0}
       hasNotes={noteResources.length > 0}
     />
+    {(studyPath || composedPath) && sequences.isSuccess && knownSequences.size > 0 && <UnitProgressOverview sequences={unitSequences} />}
     <div className="grid gap-12 py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0 space-y-10">
         {composedPending && <UnitClassroom title={t('composedPath.title')} busy>
@@ -277,7 +282,7 @@ export default function UnitDetails() {
         </section></UnitVideoLibraryFrame>}
         <ExamRevision institution={course.institution} semester={unit.semester} lessons={videoList.length}
           href={hasPath ? '#unit-study-path' : '#unit-resources'} />
-        {presentation.sections.includes('official_fuc') && <OfficialFucStudyGuide metadata={unit.metadata} courseSlug={course.slug} unitSlug={unit.slug} unitCode={unit.code} />}
+        {officialFuc && <OfficialFucStudyGuide metadata={unit.metadata} courseSlug={course.slug} unitSlug={unit.slug} unitCode={unit.code} />}
         {unit.description_html && <SafeHtml html={unit.description_html} />}
         {((hasLearningObject && modulesQuery.isPending) || modulesQuery.error || !!extraModules.length) && <UnitSection id="unit-modules" title={t('studyModules.forUnit')} description={t('studyModules.forUnitText')}>
           {(hasLearningObject && modulesQuery.isPending)
