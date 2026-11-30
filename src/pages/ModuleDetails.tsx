@@ -1,3 +1,4 @@
+import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { useEffect } from 'react';
 import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
 import { SectionLink } from '@/components/layout/SectionLink';
@@ -73,14 +74,12 @@ export default function ModuleDetails() {
         <li aria-current="page" className="line-clamp-1 text-foreground">{module.title}</li>
       </ol>
     </nav>
-    <header className="border-b border-foreground border-t-4 border-t-brand-mint pb-9 pt-6">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+    <LearningDetailHeader kind="module" title={module.title} beforeTitle={<><div className="mb-4 flex flex-wrap items-center gap-3">
         <span className="inline-flex items-center gap-2 border border-foreground bg-brand-mint px-3 py-1.5 text-xs font-semibold uppercase text-brand-ink">
           <BookOpenCheck className="h-4 w-4" aria-hidden="true" />{t('objectTypes.module')}
         </span>
         <span className="font-mono text-xs text-muted-foreground">{t('studyModules.resourceCount',{count:items.length})}</span>
-      </div>
-      <h1 className="max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-5xl">{module.title}</h1>
+      </div></>}>
       {module.description && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground">
         {plainText(module.description)}
       </p>}
@@ -89,7 +88,7 @@ export default function ModuleDetails() {
           <BookOpen className="h-4 w-4" aria-hidden="true" />{t('studyModules.materials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink>
         <ShareButton title={module.title} /><StudyNotesAction scope="module" resource={{ id: module.id, slug: module.slug, title: module.title, type: 'module', href: `/modules/${encodeURIComponent(module.slug)}` }} /></div>
-    </header>
+    </LearningDetailHeader>
     <StudySectionIndex label={t('studyModules.title')} sections={[
       { hash: '#module-practice', label: t('studyModules.practice'), icon: ClipboardList, visible: Boolean(activity || deliverable || selfReview) },
       { hash: '#module-materials', label: t('studyModules.materials'), icon: BookOpen, count: items.length },
