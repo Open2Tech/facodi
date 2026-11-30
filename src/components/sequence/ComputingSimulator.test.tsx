@@ -35,3 +35,18 @@ describe('SearchAlgorithms',()=>{
     expect(screen.getAllByText('Not found')).toHaveLength(2);
   });
 });
+
+describe('SortComparison',()=>{
+  it('compares both algorithms on the same input and resets when changing the dataset',()=>{
+    renderWithProviders(<ComputingSimulator value={{version:1,kind:'sort_comparison'}}/>);
+    const step=screen.getByRole('slider',{name:'Step'});
+    fireEvent.change(step,{target:{value:step.getAttribute('max')}});
+    expect(screen.getByTestId('bubble-comparisons')).toHaveTextContent('9');
+    expect(screen.getByTestId('insertion-comparisons')).toHaveTextContent('5');
+    expect(screen.getByTestId('bubble-swaps')).toHaveTextContent('1');
+    expect(screen.getByTestId('insertion-swaps')).toHaveTextContent('1');
+    expect(screen.getAllByText('[1, 2, 3, 4, 5, 6]',{exact:true})).toHaveLength(2);
+    fireEvent.change(screen.getByRole('combobox',{name:'Input dataset'}),{target:{value:'reversed'}});
+    expect(step).toHaveValue('0');
+  });
+});
