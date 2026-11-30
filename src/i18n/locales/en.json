@@ -1536,6 +1536,14 @@
     "withdrawSuccess": "Public credit withdrawn. Audit history preserved."
   },
   "sequences": {
+    "simQuadratic": "Explore quadratic functions",
+    "simQuadraticHelp": "Change a, h and k to see the opening, orientation and translation. If a=0, the function is constant.",
+    "simConstant": "Constant function: there is no unique vertex.",
+    "simVertex": "Vertex: ({{h}}, {{k}})",
+    "simAutoScale": "The vertical scale adapts to the plotted values.",
+    "simVectors": "Explore vector addition",
+    "simVectorsHelp": "Change the four components to construct the sum using the head-to-tail method.",
+    "simVectorLegend": "Thin solid line: u; dashed line: v; highlighted line: resultant. The circle marks the resultant endpoint.",
     "plotExplore": "Explore chart",
     "plotSampleHelp": "Select a curve and browse its calculated points. The marker shows existing values, without interpolation.",
     "plotSeries": "Curve",

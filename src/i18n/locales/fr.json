@@ -1536,6 +1536,14 @@
     "withdrawSuccess": "Crédit retiré du site public. Historique conservé."
   },
   "sequences": {
+    "simQuadratic": "Explorer les fonctions quadratiques",
+    "simQuadraticHelp": "Modifie a, h et k pour observer l’ouverture, l’orientation et la translation. Si a=0, la fonction est constante.",
+    "simConstant": "Fonction constante : il n’existe pas de sommet unique.",
+    "simVertex": "Sommet : ({{h}}, {{k}})",
+    "simAutoScale": "L’échelle verticale s’adapte aux valeurs du graphique.",
+    "simVectors": "Explorer la somme de vecteurs",
+    "simVectorsHelp": "Modifie les quatre composantes pour construire la somme par la méthode bout à bout.",
+    "simVectorLegend": "Trait fin continu : u ; pointillé : v ; trait mis en évidence : résultante. Le cercle indique l’extrémité de la résultante.",
     "plotExplore": "Explorer le graphique",
     "plotSampleHelp": "Sélectionne une courbe et parcours ses points calculés. Le repère affiche les valeurs existantes, sans interpolation.",
     "plotSeries": "Courbe",
