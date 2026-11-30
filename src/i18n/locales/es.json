@@ -2977,6 +2977,12 @@
     "voltage": "Tensión de la fuente (V)"
   },
   "computingSimulator": {
+    "sortComparison": "Comparación de algoritmos de ordenación",
+    "sortComparisonHelp": "Compara Bubble Sort e Insertion Sort sobre el mismo vector, una comparación cada vez.",
+    "nearly_sorted": "Casi ordenado",
+    "bubble": "Bubble Sort",
+    "insertion": "Insertion Sort",
+    "sortComparisonNotice": "Ambas variantes son estables y usan intercambios adyacentes, con el mismo número de intercambios para la misma entrada. Las comparaciones pueden diferir. Mejor caso O(n), peor caso O(n²); los contadores no miden tiempo de ejecución. Esta variante de inserción utiliza intercambios, no desplazamientos.",
     "searchAlgorithms": "Búsqueda lineal y binaria",
     "searchAlgorithmsHelp": "Compara ambas estrategias en el mismo vector ordenado. Elige un valor y avanza paso a paso.",
     "target": "Valor buscado",

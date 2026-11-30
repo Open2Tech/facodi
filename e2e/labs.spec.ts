@@ -148,3 +148,18 @@ test('bubble sort displays final array and operation counts',async ({page})=>{
   await expect(experiment.getByTestId('sort-swaps')).toHaveText('15');
   await expect(experiment.getByText('[1, 2, 3, 4, 5, 6]',{exact:true})).toBeVisible();
 });
+
+test('sort comparison shows equal swaps but different comparisons on nearly sorted input',async ({page})=>{
+  await page.setViewportSize({width:375,height:900});
+  await page.goto('/labs?model=sort_comparison');
+  const experiment=page.getByRole('region',{name:'Experiment area'});
+  const step=experiment.getByRole('slider',{name:'Step'});
+  await step.focus();
+  await step.press('End');
+  await expect(experiment.getByTestId('bubble-comparisons')).toHaveText('9');
+  await expect(experiment.getByTestId('insertion-comparisons')).toHaveText('5');
+  await expect(experiment.getByTestId('bubble-swaps')).toHaveText('1');
+  await expect(experiment.getByTestId('insertion-swaps')).toHaveText('1');
+  await expect(experiment.getByText('[1, 2, 3, 4, 5, 6]',{exact:true})).toHaveCount(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});

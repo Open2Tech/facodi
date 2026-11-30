@@ -2977,6 +2977,12 @@
     "voltage": "Tension de la source (V)"
   },
   "computingSimulator": {
+    "sortComparison": "Comparaison des algorithmes de tri",
+    "sortComparisonHelp": "Compare le tri à bulles et le tri par insertion sur le même tableau, une comparaison à la fois.",
+    "nearly_sorted": "Presque trié",
+    "bubble": "Tri à bulles",
+    "insertion": "Tri par insertion",
+    "sortComparisonNotice": "Les deux variantes sont stables et utilisent des échanges adjacents, en nombre identique pour la même entrée. Le nombre de comparaisons peut différer. Meilleur cas O(n), pire cas O(n²) ; les compteurs ne mesurent pas le temps d’exécution. Cette variante par insertion utilise des échanges, et non des décalages.",
     "searchAlgorithms": "Recherche linéaire et dichotomique",
     "searchAlgorithmsHelp": "Compare les deux stratégies sur le même tableau trié. Choisis une cible et avance étape par étape.",
     "target": "Valeur recherchée",

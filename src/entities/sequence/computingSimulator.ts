@@ -1,8 +1,8 @@
-export type ComputingSimulatorKind = 'bubble_sort' | 'search_algorithms';
+export type ComputingSimulatorKind = 'bubble_sort' | 'search_algorithms' | 'sort_comparison';
 export function parseComputingSimulator(value: unknown): ComputingSimulatorKind | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const data = value as Record<string,unknown>;
-  return data.version===1 && (data.kind==='bubble_sort' || data.kind==='search_algorithms') ? data.kind : null;
+  return data.version===1 && (data.kind==='bubble_sort' || data.kind==='search_algorithms' || data.kind==='sort_comparison') ? data.kind : null;
 }
 
 export type SortFrame = { values: number[]; compared: [number,number] | null; swapped: boolean; comparisons: number; swaps: number; done: boolean };
@@ -44,5 +44,24 @@ export function searchFrames(values:readonly number[],target:number,method:'line
     else low=probe+1;
   }
   frames.push({low,high,probe:null,comparisons,result:null,done:true});
+  return frames;
+}
+
+/** Stable insertion sort using adjacent swaps, so its counts are directly comparable to bubble sort. */
+export function insertionSortFrames(input:readonly number[]):SortFrame[] {
+  if(input.length<2||input.length>8||!input.every(v=>Number.isInteger(v)&&v>=1&&v<=9))return [];
+  const values=[...input];
+  const frames:SortFrame[]=[{values:[...values],compared:null,swapped:false,comparisons:0,swaps:0,done:false}];
+  let comparisons=0,swaps=0;
+  for(let i=1;i<values.length;i++){
+    for(let j=i;j>0;j--){
+      comparisons++;
+      const swapped=values[j-1]>values[j];
+      if(swapped){[values[j-1],values[j]]=[values[j],values[j-1]];swaps++;}
+      frames.push({values:[...values],compared:[j-1,j],swapped,comparisons,swaps,done:false});
+      if(!swapped)break;
+    }
+  }
+  frames.push({values:[...values],compared:null,swapped:false,comparisons,swaps,done:true});
   return frames;
 }
