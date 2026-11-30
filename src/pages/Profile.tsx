@@ -1,3 +1,7 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { UserRound, ShieldCheck, Settings2, Lightbulb, Database } from 'lucide-react';
+import { StudySectionIndex, type StudySectionItem } from '@/components/layout/StudySectionIndex';
 import { useTranslation } from 'react-i18next';
 import { PasswordForm } from '@/components/auth/PasswordForm';
 import { AccountDetailsForm } from '@/components/profile/AccountDetailsForm';
@@ -10,28 +14,35 @@ import { LegalRichText } from '@/components/legal/LegalRichText';
 
 export default function Profile() {
   const { t } = useTranslation();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
   const sections = [
-    { id: 'details', accent: 'border-t-primary', title: t('profile.detailsTitle'), description: t('profile.detailsDescription'), content: <AccountDetailsForm /> },
-    { id: 'security', accent: 'border-t-brand-coral', title: t('profile.securityTitle'), description: t('profile.securityDescription'), content: <>
+    { id: 'details', icon: UserRound, accent: 'border-t-primary', title: t('profile.detailsTitle'), description: t('profile.detailsDescription'), content: <AccountDetailsForm /> },
+    { id: 'security', icon: ShieldCheck, accent: 'border-t-brand-coral', title: t('profile.securityTitle'), description: t('profile.securityDescription'), content: <>
       <PasswordForm />
       <h3 className="mb-3 mt-10 text-base font-semibold">{t('profile.sessionsTitle')}</h3>
       <SessionControls />
     </> },
-    { id: 'preferences', accent: 'border-t-brand-cyan', title: t('profile.preferencesTitle'), description: t('profile.preferencesDescription'), content: <PreferencesForm /> },
-    { id: 'contributions', accent: 'border-t-brand-mint', title: t('profile.contributionsTitle'), description: t('profile.contributionsDescription'), content: <ContributionSummary /> },
-    { id: 'data', accent: 'border-t-brand-pink', title: t('profile.dataTitle'), description: t('profile.dataDescription'), content: <p className="max-w-[68ch] text-sm leading-relaxed text-muted-foreground"><LegalRichText text={t('profile.dataText')} /></p> },
+    { id: 'preferences', icon: Settings2, accent: 'border-t-brand-cyan', title: t('profile.preferencesTitle'), description: t('profile.preferencesDescription'), content: <PreferencesForm /> },
+    { id: 'contributions', icon: Lightbulb, accent: 'border-t-brand-mint', title: t('profile.contributionsTitle'), description: t('profile.contributionsDescription'), content: <ContributionSummary /> },
+    { id: 'data', icon: Database, accent: 'border-t-brand-pink', title: t('profile.dataTitle'), description: t('profile.dataDescription'), content: <p className="max-w-[68ch] text-sm leading-relaxed text-muted-foreground"><LegalRichText text={t('profile.dataText')} /></p> },
   ];
   return <>
     <header className="border-b border-foreground border-t-4 border-t-brand-cyan pb-8 pt-6">
-      <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{t('nav.profile')}</h1>
+      <h1 className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-5xl">{t('nav.profile')}</h1>
       <p className="mt-4 max-w-prose text-muted-foreground">{t('profile.description')}</p>
     </header>
-    <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start xl:grid-cols-[minmax(0,40rem)_20rem] xl:justify-between">
+    <StudySectionIndex label={t('profile.onThisPage')} sections={sections.map(({ id, title, icon }): StudySectionItem => ({ hash: `#${id}`, label: title, icon }))} />
+    <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start xl:grid-cols-[minmax(0,40rem)_20rem] xl:justify-between">
       <div className="min-w-0 space-y-12">
         {sections.map(({ id, accent, title, description, content }) => <ProfileSection key={id} id={id} accent={accent} title={title} description={description}>{content}</ProfileSection>)}
       </div>
       <div className="order-first lg:sticky lg:top-24 lg:order-none">
-        <ProfileSummary sections={sections} />
+        <ProfileSummary />
       </div>
     </div>
   </>;

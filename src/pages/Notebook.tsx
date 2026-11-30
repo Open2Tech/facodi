@@ -1,6 +1,7 @@
 import { CampusDiscovery } from '@/components/discoveries/CampusDiscovery';
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { useContextSearchParams } from '@/shared/hooks/useContextSearchParams';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Download, NotebookPen, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,14 +19,14 @@ import { useNoteActions } from '@/features/notes/useNoteActions';
 import { cn } from '@/lib/utils';
 
 const TAG_LIMIT = 16;
-const chip = 'border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const chip = 'inline-flex min-h-11 items-center gap-1 border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /** Every note the learner has written, searchable across resources. Visitors see this browser's notebook. */
 export default function Notebook() {
   const { t } = useTranslation();
   const notebook = useNotebook();
   const { persist, remove } = useNoteActions(notebook);
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useContextSearchParams();
   const [editing, setEditing] = useState<string | null>(null);
   const query = params.get('q') ?? '';
   const tag = params.get('tag') ?? '';
@@ -44,7 +45,7 @@ export default function Notebook() {
       const next = new URLSearchParams(current);
       if (value && !(key === 'view' && value === 'all')) next.set(key, value); else next.delete(key);
       return next;
-    }, { replace: true });
+    });
   }
 
   function exportAll() {
@@ -59,11 +60,11 @@ export default function Notebook() {
   }
 
   return <>
-    <header className="flex flex-wrap items-end justify-between gap-6 border-t-4 border-t-brand-mint pt-6">
+    <header className="flex flex-wrap items-end justify-between gap-6 border-b border-foreground border-t-4 border-t-brand-mint pb-8 pt-6">
       <div className="max-w-2xl">
-        <h1 className="flex items-center gap-4 text-4xl font-semibold tracking-[-0.03em]">
+        <h1 className="flex items-start gap-3 text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:items-center sm:text-5xl">
           <span className="grid h-12 w-12 shrink-0 place-items-center border border-foreground bg-brand-mint text-brand-ink" aria-hidden="true"><NotebookPen className="h-6 w-6" strokeWidth={1.75} /></span>
-          {t('notebookPage.title')}
+          <span className="min-w-0 break-words [text-wrap:balance]">{t('notebookPage.title')}</span>
         </h1>
         <p className="mt-4 text-muted-foreground">{t('notebookPage.description')}</p>
       </div>
@@ -84,7 +85,8 @@ export default function Notebook() {
         <Link to="/resources?type=video" className="mt-5 inline-flex min-h-11 items-center gap-2 border border-brand-ink bg-brand-ink px-4 py-2 text-sm font-semibold text-ink-foreground transition-opacity hover:opacity-90">{t('notes.overviewBrowse')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
       </div>
         : <>
-          <div className="mb-8 mt-9 space-y-5 border-t border-input pt-5">
+          <section aria-labelledby="notebook-filters" className="mb-8 mt-9 space-y-5 border border-input border-t-4 border-t-brand-cyan bg-card p-4 sm:p-6">
+            <h2 id="notebook-filters" className="text-xl font-semibold tracking-tight">{t('notes.filters')}</h2>
             <label className="block max-w-xl space-y-2 text-sm font-medium"><span className="block">{t('notebookPage.search')}</span>
               <SearchInput value={query} onSearch={value => set('q', value)} placeholder={t('notebookPage.searchPlaceholder')} />
             </label>
@@ -97,18 +99,18 @@ export default function Notebook() {
             {shownTags.length > 0 && <div role="group" aria-label={t('notebookPage.tags')} className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-sm font-medium">{t('notebookPage.tags')}</span>
               {shownTags.map(item => <button key={item.tag} type="button" aria-pressed={tag === item.tag} onClick={() => set('tag', tag === item.tag ? '' : item.tag)}
-                className={cn('font-mono text-xs underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  tag === item.tag ? 'border border-foreground bg-brand-cyan px-1.5 py-0.5 font-semibold text-brand-ink' : 'text-muted-foreground hover:text-foreground hover:underline')}>
+                className={cn('inline-flex min-h-11 items-center gap-1 px-2 font-mono text-xs underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  tag === item.tag ? 'border border-foreground bg-brand-cyan font-semibold text-brand-ink' : 'text-muted-foreground hover:text-foreground hover:underline')}>
                 #{item.tag} <span className="tabular-nums">{item.count}</span>
               </button>)}
             </div>}
-          </div>
+          </section>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-foreground pb-3">
             <p aria-live="polite" className="font-mono text-xs tabular-nums text-muted-foreground">
               {t('notes.overviewTotals', { notes: t('notes.count', { count: matches }), resources: t('notes.resourceCount', { count: groups.length }) })}
             </p>
-            {filtered && <button type="button" onClick={() => setParams({}, { replace: true })} className="inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            {filtered && <button type="button" onClick={() => setParams(current => { current.delete('q'); current.delete('tag'); current.delete('view'); return current; })} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <X className="h-4 w-4" aria-hidden="true" />{t('notebookPage.clear')}
             </button>}
           </div>
@@ -117,7 +119,7 @@ export default function Notebook() {
             : <div className="divide-y divide-input">
               {groups.map(group => {
                 const href = group.href;
-                return <section key={group.resourceId} aria-labelledby={`group-${group.resourceId}`} className="py-8">
+                return <section key={group.resourceId} aria-labelledby={`group-${group.resourceId}`} className="min-w-0 py-8">
                   <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       {group.type && <TypeBadge type={group.type} label={t(`objectTypes.${group.type}`, { defaultValue: group.type })} className="mb-2" />}
@@ -126,7 +128,7 @@ export default function Notebook() {
                       </h2>
                       <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">{t('notes.count', { count: group.notes.length })}</p>
                     </div>
-                    {href && <Link to={group.openHref!} className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold underline underline-offset-4">
+                    {href && <Link to={group.openHref!} className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold underline underline-offset-4">
                       {t('notebookPage.openNotebook')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </Link>}
                   </header>
@@ -154,7 +156,7 @@ export default function Notebook() {
             </div>}
         </>}
 
-    <footer className="mt-10 space-y-3 border-t border-foreground pt-5">
+    <footer className="mt-10 space-y-3 border border-input border-t-4 border-t-brand-mint bg-card p-4 sm:p-5">
       <NotebookStorage isGuest={notebook.isGuest} />
       <GuestImport />
       {notebook.isGuest && <p className="text-sm">{t('notes.guestNotice')} <Link to={`/login?next=${encodeURIComponent('/notes')}`} className="font-semibold underline underline-offset-4">{t('notes.signIn')}</Link></p>}
