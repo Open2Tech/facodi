@@ -16,12 +16,13 @@ describe('lab catalogue',()=>{
       expect([parseSimulator,parseScienceSimulator,parseCalculusSimulator,parseAppliedSimulator].map(parse=>parse(model)).filter(Boolean)).toEqual([kind]);
       expect(LAB_AREAS).toContain(LAB_MODELS[kind].area);
     }
-    expect(LAB_KINDS).toHaveLength(15);
+    expect(LAB_KINDS).toHaveLength(16);
     for(const invalid of [null,'eval','__proto__','constructor','toString']) expect(isLabKind(invalid)).toBe(false);
   });
   it('has localized model titles and descriptions',()=>{
     for(const locale of [pt,en,es,fr]){
       const lookup=(key:string)=>key.split('.').reduce<unknown>((value,part)=>value && typeof value==='object'?(value as Record<string,unknown>)[part]:undefined,locale);
+      for(const area of LAB_AREAS) expect(typeof lookup('labs.areas.'+area)).toBe('string');
       for(const kind of LAB_KINDS){
         expect(typeof lookup(LAB_MODELS[kind].title)).toBe('string');
         expect(typeof lookup(LAB_MODELS[kind].description)).toBe('string');
