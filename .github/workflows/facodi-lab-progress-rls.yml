@@ -39,13 +39,14 @@ jobs:
           --health-retries 10
     env:
       PGHOST: 127.0.0.1
-      PGPORT: ${{ job.services.postgres.ports[5432] }}
       PGUSER: postgres
       PGPASSWORD: local_ci_only
       PGDATABASE: lab_progress_ci
     steps:
       - uses: actions/checkout@v4
       - name: Validate grants, RLS and idempotent learner milestones
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: |
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/lab_challenge_progress_fixture.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130132600_facodi_lab_challenge_progress.sql
