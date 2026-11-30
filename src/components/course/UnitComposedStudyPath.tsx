@@ -1,3 +1,4 @@
+import { UnitResumeLearning } from './UnitResumeLearning';
 import { classroomChapterClass, UnitClassroom, UnitClassroomChapter } from './UnitClassroom';
 import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { ArrowRight, BookOpenCheck, ListVideo, PlayCircle } from 'lucide-react';
@@ -35,6 +36,8 @@ export function UnitComposedStudyPath({
       <PlayCircle className="h-4 w-4" aria-hidden="true" />{t('composedPath.start')}
       <ArrowRight className="h-4 w-4" aria-hidden="true" />
     </SequenceLink>}
+    <UnitResumeLearning slugs={[...config.sections.flatMap(section => section.sequenceSlugs), ...config.supplementarySequenceSlugs]}
+      courseSlug={courseSlug} unitSlug={unitSlug} />
     <ol className="mt-7 space-y-5">
       {config.sections.map((section, index) => !authored && section.sequenceSlugs.length === 1 ? <li key={section.id} className={classroomChapterClass}>
         <SequenceLink sequenceSlug={section.sequenceSlugs[0]} to={href(section.sequenceSlugs[0])} className="group flex min-h-16 items-center gap-4 p-4 sm:p-5 hover:bg-brand-cyan/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
