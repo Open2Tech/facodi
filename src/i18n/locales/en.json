@@ -1,4 +1,109 @@
 {
+  "learnerProfile": {
+    "title": "My learning profile",
+    "description": "Tell us what you are looking for. Answers are optional, private and do not change your access to the campus.",
+    "invitationTitle": "Let’s get to know you better",
+    "invitationDescription": "Help us build a more useful FACODI for you and the community. Answer now or keep learning.",
+    "start": "Complete profile",
+    "skip": "Not now",
+    "continue": "Continue to the campus",
+    "impactTitle": "Impact measurement participation (optional)",
+    "impactDescription": "If you are an adult and want to participate, these questions help us understand educational needs and evaluate FACODI’s reach. Individual answers stay private and are not given to funders or employers. Read the privacy notice before choosing.",
+    "privacy": "Privacy",
+    "consent": "I voluntarily agree to participate in social and educational impact measurement, including my optional answers and learning activity indicators after I opt in. I do not authorize sharing individual answers.",
+    "adult": "I confirm that I am 18 or older.",
+    "adultRequired": "Adult age confirmation is required for this optional step.",
+    "withdraw": "You can withdraw at any time: uncheck the option and save. Impact-only fields will be deleted.",
+    "noAnswer": "Prefer not to answer",
+    "saved": "Profile saved.",
+    "deleted": "Learning profile deleted.",
+    "error": "Unable to complete the operation. Please try again.",
+    "retry": "Try again",
+    "delete": "Delete learning profile",
+    "deleteConfirm": "Delete only the answers in this profile? Your account, notes, enrolments and progress will not change.",
+    "fields": {
+      "learning_context": "What is your learning context?",
+      "primary_goal": "What is your main goal?",
+      "institution_type": "What type of institution do you attend or represent?",
+      "age_band": "Age group",
+      "region_group": "Region of residence",
+      "education_level": "Completed education level",
+      "employment_status": "Current employment situation",
+      "digital_confidence": "Confidence with digital tasks"
+    },
+    "options": {
+      "learning_context": {
+        "secondary_student": "Secondary school student",
+        "higher_education_student": "Higher education student",
+        "educator": "Teacher or trainer",
+        "professional": "Professional",
+        "independent_learner": "Independent learner",
+        "organization_representative": "Organization representative",
+        "other": "Other"
+      },
+      "primary_goal": {
+        "academic_support": "Academic support",
+        "digital_skills": "Digital skills",
+        "professional_development": "Professional development",
+        "career_transition": "Career transition",
+        "lifelong_learning": "Lifelong learning",
+        "teaching": "Teaching or training",
+        "institutional_collaboration": "Institutional collaboration",
+        "other": "Other"
+      },
+      "institution_type": {
+        "university": "University",
+        "polytechnic": "Polytechnic",
+        "school": "School",
+        "training_center": "Training centre",
+        "company": "Company",
+        "nonprofit": "Nonprofit organization",
+        "public_body": "Public body",
+        "none": "None",
+        "other": "Other"
+      },
+      "age_band": {
+        "18_24": "18–24",
+        "25_44": "25–44",
+        "45_54": "45–54",
+        "55_64": "55–64",
+        "65_74": "65–74",
+        "75_plus": "75 or older"
+      },
+      "region_group": {
+        "faro": "Faro",
+        "algarve_other": "Rest of Algarve",
+        "portugal_other": "Rest of Portugal",
+        "brazil": "Brazil",
+        "eu_other": "Other European Union country",
+        "outside_eu": "Outside the European Union"
+      },
+      "education_level": {
+        "below_secondary": "Below secondary",
+        "secondary": "Secondary",
+        "postsecondary": "Post-secondary non-tertiary",
+        "higher_education": "Higher education",
+        "other": "Other"
+      },
+      "employment_status": {
+        "employed": "Employed",
+        "self_employed": "Self-employed",
+        "seeking_work": "Looking for work",
+        "student": "Student",
+        "retired": "Retired",
+        "other_inactive": "Other inactive situation"
+      },
+      "digital_confidence": {
+        "1": "1 — Very low",
+        "2": "2 — Low",
+        "3": "3 — Moderate",
+        "4": "4 — High",
+        "5": "5 — Very high"
+      }
+    },
+    "signupHint": "After confirming your account, you can complete an optional learning profile. Campus access stays free even if you skip it.",
+    "coreNotice": "By saving voluntary answers, you agree to their use to understand your needs and inform educational provision. You can delete them whenever you wish."
+  },
   "discoveries": {
     "stampsLabel": "Exploration stamps",
     "stampEarned": "Stamp unlocked!",
@@ -1874,11 +1979,12 @@
     "privacy": {
       "title": "Privacy Policy",
       "description": "What personal data FACODI processes, why, with which providers, for how long and how to exercise your rights under the GDPR.",
-      "lead": "You can explore the catalogue without an account. When you create one, we only process the data needed to keep your study and review your contributions.",
+      "lead": "You can explore the catalogue without an account. With an account, we save your study and contributions; you can also complete a voluntary learning profile.",
       "summary": [
-        "No advertising, no analytics and no selling of data.",
+        "No advertising, no advertising tracking and no selling of data.",
         "The public catalogue works without an account and without first-party cookies.",
         "With an account, we keep your email, the name you give, your notes, your progress and the contributions you send.",
+        "The learning profile and impact questionnaire are optional. We do not share individual answers with investors, partners or employers.",
         "We use providers outside the European Economic Area, including a database in the US. We explain which ones and why below.",
         "You can ask to access, correct or delete your data at [hello@open2.tech](mailto:hello@open2.tech)."
       ],
@@ -1896,7 +2002,7 @@
           "id": "data",
           "title": "What data we process",
           "body": [
-            "We only process data that results from actually using the platform. We do not collect payment, location or contact-list data, we do not ask for special categories of data and we do not build advertising profiles."
+            "We process data needed for the service and answers you choose to provide. We do not collect precise location, payment data, contact lists or special categories of data, or create advertising profiles."
           ],
           "items": [
             "Account: email address, name (optional), password (stored by Supabase Auth only in irreversibly hashed form and never visible to the team), internal identifier, sign-up and last sign-in dates, email confirmation and, when manually assigned, your editorial role.",
@@ -1904,7 +2010,8 @@
             "Contributions: resource suggestions (link, metadata, optional note and licence declarations), submitted playlists, collaboration proposals (interest, motivation and optional portfolio) and the related editorial decisions and review notes.",
             "Notifications: an email queue about the status of playlists you submit, which stores the recipient account identifier, not the email address.",
             "Technical data: IP address, date and time, browser and requested pages, processed by our hosting and database providers in their operational and security logs.",
-            "Only on your device: language and theme (for the session only, unless you ask us to remember them) and notes written while signed out. They are not sent to FACODI until you sign in. See [Cookies and storage](/cookies)."
+            "Only on your device: language and theme (for the session only, unless you ask us to remember them) and notes written while signed out. They are not sent to FACODI until you sign in. See [Cookies and storage](/cookies).",
+            "Voluntary profile: learning context, main goal and institution type. For adults who separately opt into impact measurement: age group, self-declared broad region, education level, employment situation and digital confidence."
           ]
         },
         {
@@ -1955,6 +2062,16 @@
                 "Respond to legitimate requests from authorities",
                 "The data each request requires",
                 "Legal obligation (Art. 6(1)(c))"
+              ],
+              [
+                "Save the voluntary profile to understand needs and inform educational provision",
+                "Context, goal and institution type",
+                "Voluntary consent when saving answers (Article 6(1)(a))"
+              ],
+              [
+                "Evaluate socio-educational reach and needs and prepare statistical impact reports",
+                "Optional adult responses and learning indicators covered by the participation notice",
+                "Separate consent (Article 6(1)(a))"
               ]
             ]
           }
@@ -1967,6 +2084,16 @@
             "If you choose Google, Supabase receives your Google account identifier, email and basic profile information, such as name and picture. FACODI does not receive your Google password or request access to Gmail, Drive or contacts. Google handles sign-in under its [Privacy Policy](https://policies.google.com/privacy).",
             "Authentication uses infrastructure shared with another application in the same ecosystem; FACODI's educational data remains subject to separate access permissions. This information is not used for advertising.",
             "Editor and administrator roles are assigned manually, never automatically. Data access is enforced in the database by row-level security rules: study notes are visible only to you, and contributions only to you and the editorial team reviewing them."
+          ]
+        },
+        {
+          "id": "learner-impact",
+          "title": "Learning profile and impact measurement",
+          "body": [
+            "Answers are optional; they do not condition campus access and are not used to determine eligibility for support, employment or funding.",
+            "The impact questionnaire requires a separate opt-in and adult age declaration. Answers stay in Supabase, linked to your account, accessible only under the service's permissions. They are not individually synced to Odoo.",
+            "Statistical indicators may be produced after re-identification risk review; small groups and individual answers will not be disclosed to funders, institutions or employers. Recorded participation or self-rated digital confidence is not a certified skill.",
+            "Participation and deletion are managed in your profile. This notice version is subject to review of retention periods and international safeguards before collection is enabled."
           ]
         },
         {
@@ -1986,7 +2113,7 @@
               [
                 "Supabase",
                 "Database, authentication, authentication emails and server functions. Infrastructure hosted in the United States.",
-                "Account, study, contributions, notifications and technical logs"
+                "Account, study, contributions, notifications, voluntary profile and technical logs"
               ],
               [
                 "Cloudflare",
@@ -2037,7 +2164,8 @@
             "Approved playlists and content already part of the catalogue may be kept for editorial reasons. When you ask for deletion, we tell you what is kept and why.",
             "Technical logs: for the periods each provider sets for operation and security.",
             "Data on your device: until you clear it in your browser.",
-            "Maximum retention periods for inactive accounts are still to be defined."
+            "Maximum retention periods for inactive accounts are still to be defined.",
+            "Voluntary profile: until you delete the answers, withdraw the applicable consent or delete the account, subject to shorter maximum periods to be defined before activation. Withdrawal clears impact-only fields."
           ]
         },
         {
@@ -2045,7 +2173,8 @@
           "title": "Your rights",
           "body": [
             "Under Articles 15 to 22 GDPR, you may ask for access to your data, rectification, erasure, restriction of processing and portability, and object to processing based on legitimate interest. Where processing relies on consent, you can withdraw it at any time without affecting processing already carried out.",
-            "You can correct your name, email and password directly in [your profile](/profile). For other requests, write to [hello@open2.tech](mailto:hello@open2.tech) from the email linked to your account. We reply within one month, extendable in the cases set out in Article 12 GDPR."
+            "You can correct your name, email and password directly in [your profile](/profile). For other requests, write to [hello@open2.tech](mailto:hello@open2.tech) from the email linked to your account. We reply within one month, extendable in the cases set out in Article 12 GDPR.",
+            "In your [learning profile](/profile#learning), you can correct or delete the profile and withdraw impact participation without losing free access or progress."
           ]
         },
         {
@@ -2060,7 +2189,8 @@
           "id": "minors",
           "title": "Minors",
           "body": [
-            "FACODI does not verify the age of people who create an account. In Portugal, a minor's consent to information society services is only valid from the age of 13 (Article 16 of Law 58/2019). The minimum age to create an account and the rules for minors are still to be set in a legal review."
+            "FACODI does not verify the age of people who create an account. In Portugal, a minor's consent to information society services is only valid from the age of 13 (Article 16 of Law 58/2019). The minimum age to create an account and the rules for minors are still to be set in a legal review.",
+            "The impact questionnaire is restricted to people who declare that they are 18 or older; this declaration is not age verification."
           ]
         },
         {
