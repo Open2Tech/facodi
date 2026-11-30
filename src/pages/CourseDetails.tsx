@@ -1,4 +1,4 @@
-import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
+import { CourseCurriculumRow } from '@/components/course/CourseCurriculumRow';
 import { readCoursePresentation } from '@/entities/course/coursePresentation';
 import { CourseEmblem } from '@/components/course/CourseEmblem';
 import { useEffect } from 'react';
@@ -12,7 +12,7 @@ import { courseMeta } from '@/shared/seo/seo';
 import { useCourse, useFeaturedVideos } from '@/features/courses/queries/useCourses';
 import { useCourseCoverage } from '@/features/courses/queries/useCourseCoverage';
 import { useCourseLearningAssets } from '@/features/courses/queries/useCourseLearningAssets';
-import { hasCourseStudyMaterials, mergeCourseMaterialCoverage } from '@/entities/course/courseMaterialCoverage';
+import { mergeCourseMaterialCoverage } from '@/entities/course/courseMaterialCoverage';
 import { useLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { VideoMosaic } from '@/components/resource/VideoMosaic';
 import { SafeHtml } from '@/components/course/SafeHtml';
@@ -24,10 +24,10 @@ import type { StudyNoteContextResource } from '@/entities/notes/studyNoteContext
 import { CourseUnitQuickFinder } from '@/components/course/CourseUnitQuickFinder';
 import { IfesLearningJourney } from '@/components/course/IfesLearningJourney';
 import { UalgCurriculum } from '@/components/course/UalgCurriculum';
-import { CourseMapSummary, ExploredMark } from '@/components/course/CourseMap';
+import { CourseMapSummary } from '@/components/course/CourseMap';
 import { useExploredUnits } from '@/features/milestones/useExploredUnits';
 import { countExplored } from '@/entities/sequence/courseMap';
-import { hasCurriculumPlacements } from '@/entities/course/ualgCurriculum';
+import { ectsVerificationPending, hasCurriculumPlacements } from '@/entities/course/ualgCurriculum';
 import { PageState } from '@/components/layout/PageState';
 import { SectionLink } from '@/components/layout/SectionLink';
 import { ShareButton } from '@/components/share/ShareButton';
@@ -168,25 +168,14 @@ export default function CourseDetails() {
                 <h4 className="font-semibold">{groupLabel}</h4>
                 <p className="font-mono text-xs tabular-nums text-muted-foreground">{isEditorialStudyPath ? t('course.editorialStepCount', { count: group.units.length }) : t('course.termSummary', { count: group.units.length })}{countExplored(group.units, map.explored) > 0 && ` · ${t('courseMap.groupExplored', { count: countExplored(group.units, map.explored) })}`}</p>
               </div>
-              <ol className="divide-y divide-input">{group.units.map(unit => {
-                const media = coverageById.get(unit.id);
-                const visible = !coverageLoading && !coverageError && media && hasCourseStudyMaterials(media);
-                return <li key={unit.id}>
-                  <CurricularUnitLink courseSlug={course.slug} unitSlug={unit.slug} state={location.state} className="-mx-2 group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 px-2 py-3 transition-colors hover:bg-primary/10">
-                    <span className="min-w-0">
-                      <span className="font-medium group-hover:underline group-hover:underline-offset-4">{unit.title}</span>
-                      {visible && <span className="ml-2 inline-grid h-5 w-5 place-items-center border border-foreground bg-brand-mint align-middle text-brand-ink" title={t('course.hasResource')}><BookOpen className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">{t('course.hasResource')}</span></span>}
-                      {unit.code && map.explored.has(unit.code) && <ExploredMark />}
-                      {unit.code && <span className="block font-mono text-xs text-muted-foreground">{unit.code}</span>}
-                      {!coverageLoading && !coverageError && !!media?.video_count && <span className="block text-xs text-muted-foreground">{t('unit.videoChip', { count: media.video_count })}</span>}
-                       {!coverageLoading && !coverageError && !!media?.playlist_count && <span className="block text-xs text-muted-foreground">{t('course.playlistChip', { count: media.playlist_count })}</span>}
-                       {!coverageLoading && !coverageError && !!media?.guide_count && <span className="block text-xs text-muted-foreground">{t('course.guideChip', { count: media.guide_count })}</span>}
-                    </span>
-                    {unit.ects != null ? <span className="font-mono text-sm tabular-nums text-muted-foreground">{unit.ects} ECTS</span>
-                      : unitHours(unit.metadata) != null ? <span className="font-mono text-sm tabular-nums text-muted-foreground">{unitHours(unit.metadata)} h</span> : null}
-                  </CurricularUnitLink>
-                </li>;
-              })}</ol>
+              <ol className="divide-y divide-input">{group.units.map(unit =>
+                <CourseCurriculumRow key={unit.id} courseSlug={course.slug} unit={unit}
+                  coverage={coverageById.get(unit.id)} coverageReady={!coverageLoading && !coverageError}
+                  explored={Boolean(unit.code && map.explored.has(unit.code))}
+                  credits={ectsVerificationPending(unit.metadata) ? t('ualgCurriculum.ectsPending')
+                    : unit.ects != null ? `${unit.ects} ECTS`
+                    : unitHours(unit.metadata) != null ? `${unitHours(unit.metadata)} h` : null} />
+              )}</ol>
             </section>;
           })}
         </div>
