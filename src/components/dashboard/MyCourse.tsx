@@ -59,7 +59,7 @@ export function MyCourseView({ className, courses, choice, editing, units, units
 
   if (editing) return <section aria-labelledby="my-course" className={cn('border border-foreground p-6 sm:p-8', className)}>
     {eyebrow}
-    <h2 id="my-course" className="mt-3 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">{t('myCourse.pickTitle')}</h2>
+    <h2 id="my-course" tabIndex={-1} className="mt-3 scroll-mt-28 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">{t('myCourse.pickTitle')}</h2>
     <p className="mt-2 max-w-prose text-muted-foreground">{t('myCourse.pickText')}</p>
     <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem_auto] sm:items-end">
       <label className="block space-y-2 text-sm">
@@ -93,7 +93,7 @@ export function MyCourseView({ className, courses, choice, editing, units, units
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
         {eyebrow}
-        <h2 id="my-course" className="mt-3 flex items-start gap-3 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+        <h2 id="my-course" tabIndex={-1} className="mt-3 scroll-mt-28 flex items-start gap-3 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
           {course ? <Link to={`/courses/${encodeURIComponent(course.slug)}`} className="inline-flex min-w-0 items-center gap-3 underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-ring">
             <CourseEmblem course={course} />
             <span className="min-w-0">{course.title}</span>

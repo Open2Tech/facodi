@@ -1,3 +1,4 @@
+import { DashboardSectionHeading } from './DashboardSectionHeading';
 import {Link} from 'react-router-dom';
 import {ArrowRight,FlaskConical} from 'lucide-react';
 import {useTranslation} from 'react-i18next';
@@ -15,10 +16,8 @@ export function LabProgressOverview(){
   const started=summary.models.filter(model=>model.completed>0);
   const recommendations=recommendLabs(summary);
   return <section aria-labelledby="dashboard-lab-progress" className="mt-8 border border-input bg-card p-5">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="dashboard-lab-progress" className="flex items-center gap-2 text-xl font-semibold"><FlaskConical className="h-5 w-5 shrink-0" aria-hidden="true"/>{t('labChallenges.overviewTitle')}</h2>
-      <Link to="/labs" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('labChallenges.overviewOpen')}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
-    </div>
+    <DashboardSectionHeading id="dashboard-lab-progress" title={t('labChallenges.overviewTitle')} icon={FlaskConical} accent="cyan"
+      aside={<Link to="/labs" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('labChallenges.overviewOpen')}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>} />
     <p className="mt-2 text-sm text-muted-foreground">{t('labChallenges.overviewDescription')}</p>
     {query.isError?<div role="alert" className="mt-3 text-sm"><p>{t('labChallenges.savedLoadFailed')}</p><button type="button" className="min-h-11 underline" onClick={()=>void query.refetch()}>{t('common.retry')}</button></div>:query.isPending?<p className="mt-3 text-sm">{t('common.loading')}</p>:<>
       <p className="mt-4 font-semibold">{t('labChallenges.overviewCount',{completed:summary.completed,total:summary.total})}</p>

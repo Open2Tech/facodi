@@ -1,3 +1,4 @@
+import { DashboardSectionHeading } from '@/components/dashboard/DashboardSectionHeading';
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -25,13 +26,7 @@ export function NotebookOverview() {
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
 
   return <section aria-labelledby="dashboard-notebook" className="mt-12">
-    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-foreground pb-3">
-      <h2 id="dashboard-notebook" className="flex items-center gap-3 text-2xl font-semibold tracking-[-0.02em]">
-        <span className="grid h-9 w-9 place-items-center border border-foreground bg-primary text-primary-foreground" aria-hidden="true"><NotebookPen className="h-5 w-5" strokeWidth={1.75} /></span>
-        {t('notes.overviewTitle')}
-      </h2>
-      {ready && all.length > 0 && <p className="font-mono text-xs tabular-nums text-muted-foreground">{t('notes.overviewTotals', { notes: t('notes.count', { count: all.length }), resources: t('notes.resourceCount', { count: groups.length }) })}</p>}
-    </div>
+    <DashboardSectionHeading id="dashboard-notebook" title={t('notes.overviewTitle')} icon={NotebookPen} accent="sun" aside={<>{ready && all.length > 0 && <p className="font-mono text-xs tabular-nums text-muted-foreground">{t('notes.overviewTotals', { notes: t('notes.count', { count: all.length }), resources: t('notes.resourceCount', { count: groups.length }) })}</p>}</>} />
     {failed ? <div role="alert" className="py-6 text-sm">
       <p>{t('notes.loadFailed')}</p>
       <button type="button" onClick={() => void retry()} className="mt-2 font-semibold underline underline-offset-4">{t('common.retry')}</button>
