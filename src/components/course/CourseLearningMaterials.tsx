@@ -143,7 +143,7 @@ export function CourseLearningMaterials({
     </>;
   }
 
-  return <div ref={section.ref}><section id="course-materials" aria-labelledby="course-materials-title" className="mb-12 scroll-mt-28 border-t border-foreground pt-9">
+  return <div ref={section.ref}><section id="course-materials" tabIndex={-1} aria-labelledby="course-materials-title" className="mb-12 scroll-mt-28 border-t border-foreground pt-9">
     <div className="flex flex-wrap items-center gap-3">
       <div className="grid h-10 w-10 place-items-center border border-foreground bg-brand-mint text-brand-ink" aria-hidden="true"><BookOpen className="h-5 w-5" /></div>
       <h2 id="course-materials-title" className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">{t('courseMaterials.title')}</h2>
