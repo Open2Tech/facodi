@@ -60,3 +60,15 @@ describe('IdealGas',()=>{
     expect(screen.getByText(fmt.format(62.358469635)+' kPa',{selector:'dd'})).toBeInTheDocument();
   });
 });
+
+describe('MarketEquilibrium',()=>{
+  it('shows shortages, equilibrium and surpluses when price changes',()=>{
+    renderWithProviders(<AppliedSimulator value={{version:1,kind:'market_equilibrium'}}/>);
+    const price=screen.getByRole('slider',{name:'Preço praticado (P)'});
+    expect(screen.getByText('Equilíbrio',{selector:'dd'})).toBeInTheDocument();
+    fireEvent.change(price,{target:{value:'40'}});
+    expect(screen.getByText('Excesso de procura: 40',{selector:'dd'})).toBeInTheDocument();
+    fireEvent.change(price,{target:{value:'80'}});
+    expect(screen.getByText('Excesso de oferta: 40',{selector:'dd'})).toBeInTheDocument();
+  });
+});
