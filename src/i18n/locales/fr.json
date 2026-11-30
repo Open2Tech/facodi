@@ -2890,5 +2890,20 @@
     "parent2": "Génotype 2",
     "punnett": "Échiquier de Punnett",
     "genotypeOnly": "Probabilités génotypiques du modèle, et non prédictions individuelles ou cliniques. Aucune dominance n’est supposée."
+  },
+  "calculusSimulator": {
+    "euler": "Méthode d’Euler",
+    "eulerHelp": "Explore l’approximation d’une équation différentielle du premier ordre. Augmente le nombre de subdivisions pour réduire le pas et compare la valeur finale à la solution exacte.",
+    "subdivisions": "Nombre de subdivisions",
+    "approximation": "Approximation",
+    "exact": "Valeur exacte",
+    "error": "Erreur absolue",
+    "eulerLegend": "Pointillés : solution exacte. Trait continu et points : approximation d’Euler. Valeurs à t=2.",
+    "riemann": "Sommes de Riemann",
+    "riemannHelp": "Compare l’aire des rectangles à l’intégrale définie de x². Modifie le nombre de rectangles et le point d’échantillonnage.",
+    "method": "Méthode d’échantillonnage",
+    "left": "Extrémité gauche",
+    "right": "Extrémité droite",
+    "midpoint": "Point milieu"
   }
 }
