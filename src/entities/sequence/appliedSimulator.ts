@@ -1,9 +1,9 @@
-export type AppliedSimulatorKind = 'bayes' | 'series_circuit' | 'first_law' | 'descriptive_stats' | 'ideal_gas';
+export type AppliedSimulatorKind = 'bayes' | 'series_circuit' | 'first_law' | 'descriptive_stats' | 'ideal_gas' | 'market_equilibrium';
 
 export function parseAppliedSimulator(value: unknown): AppliedSimulatorKind | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const data = value as Record<string, unknown>;
-  return data.version === 1 && (data.kind === 'bayes' || data.kind === 'series_circuit' || data.kind === 'first_law' || data.kind === 'descriptive_stats' || data.kind === 'ideal_gas') ? data.kind : null;
+  return data.version === 1 && (data.kind === 'bayes' || data.kind === 'series_circuit' || data.kind === 'first_law' || data.kind === 'descriptive_stats' || data.kind === 'ideal_gas' || data.kind === 'market_equilibrium') ? data.kind : null;
 }
 
 /** Abstract events with a discrete percentage-point input domain. */
@@ -43,4 +43,14 @@ export const IDEAL_GAS_R = 8.314462618; // kPa·L/(mol·K) = J/(mol·K)
 export function idealGas(amount: number, temperature: number, volume: number) {
   if (![amount,temperature,volume].every(Number.isFinite) || amount<0.5 || amount>3 || temperature<250 || temperature>600 || volume<5 || volume>50) return null;
   return {pressure:amount*IDEAL_GAS_R*temperature/volume};
+}
+
+/** Illustrative competitive market: Qd=max(0,a-P), Qs=max(0,P-b). */
+export function marketEquilibrium(demandIntercept: number, supplyIntercept: number, price: number) {
+  if (![demandIntercept,supplyIntercept,price].every(Number.isFinite) || demandIntercept<60 || demandIntercept>120 || supplyIntercept<0 || supplyIntercept>40 || price<0 || price>120) return null;
+  const equilibriumPrice=(demandIntercept+supplyIntercept)/2;
+  const equilibriumQuantity=(demandIntercept-supplyIntercept)/2;
+  const demand=Math.max(0,demandIntercept-price);
+  const supply=Math.max(0,price-supplyIntercept);
+  return {equilibriumPrice,equilibriumQuantity,demand,supply,excessDemand:demand-supply};
 }
