@@ -1,4 +1,42 @@
 {
+  "impactAssessment": {
+    "preview": "Démonstration · rien n’est enregistré",
+    "title": "Ton point de départ",
+    "description": "Huit tâches du quotidien. Réponds à ton rythme ou passe une question. Cette démonstration n’envoie ni n’enregistre les réponses.",
+    "answered": "{{answered}} réponses sur {{total}}",
+    "progress": "Progression des réponses",
+    "summary": "Comment tu te sens aujourd’hui",
+    "complete": "Tu as répondu à toutes les questions.",
+    "partial": "Moyenne des réponses données uniquement ; ce n’est pas une évaluation complète.",
+    "selfReport": "C’est une autoévaluation de confiance, pas un test de compétences.",
+    "skip": "Je préfère ne pas répondre",
+    "back": "Précédent",
+    "next": "Suivant",
+    "finish": "Voir le résumé",
+    "reset": "Recommencer",
+    "phases": {
+      "entry": "À l’entrée",
+      "exit": "À la sortie",
+      "followup_6m": "Six mois plus tard"
+    },
+    "scale": {
+      "1": "Je n’y arrive pas",
+      "2": "J’ai besoin d’aide étape par étape",
+      "3": "J’y arrive avec un peu d’aide",
+      "4": "J’y arrive avec très peu d’aide",
+      "5": "Je le fais sans aide"
+    },
+    "questions": {
+      "email_attachment": "Envoyer un e-mail avec une pièce jointe",
+      "public_services": "Accéder à gov.pt avec la Chave Móvel Digital",
+      "fraud_recognition": "Reconnaître un message frauduleux",
+      "video_call": "Passer un appel vidéo",
+      "online_form": "Remplir un formulaire en ligne",
+      "document": "Rédiger et enregistrer un document",
+      "job_search": "Chercher une offre d’emploi en ligne",
+      "responsible_ai": "Utiliser un outil d’IA avec prudence"
+    }
+  },
   "learnerProfile": {
     "title": "Mon profil d’apprentissage",
     "description": "Dis-nous ce que tu recherches. Les réponses sont facultatives, privées et ne changent pas ton accès au campus.",
