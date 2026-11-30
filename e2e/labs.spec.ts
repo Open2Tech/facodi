@@ -80,3 +80,40 @@ test('market model distinguishes shortage and surplus',async ({page})=>{
   await price.press('End');
   await expect(experiment.getByText('Excess supply: 100',{exact:true})).toBeVisible();
 });
+
+test('multiple editorial labs are switchable within a sequence without losing lesson context',async ({page})=>{
+  await page.setViewportSize({width:375,height:900});
+  const slug='thermodynamics-fixture';
+  const id='00000000-0000-4000-8000-000000000001';
+  const videoId='00000000-0000-4000-8000-000000000002';
+  const model=(kind:string)=>({version:1,kind});
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2',route=>route.fulfill({json:[{
+    playlist_id:id,playlist_slug:slug,playlist_title:'Thermodynamics fixture',playlist_description:'Test fixture',language:'en',verified_metadata_count:0,
+    items:[{video_id:videoId,title:'Energy lesson',position:1,slug:null,activity:null,youtube_id:null}],curricular_units:[],
+  }]}));
+  await page.route('**/rest/v1/learning_objects*',route=>{
+    const params=new URL(route.request().url()).searchParams;
+    return route.fulfill({json:params.get('slug')==='eq.'+slug?{
+      id,slug,title:'Thermodynamics fixture',description:'Test fixture',object_type:'playlist',language:'en',published:true,status:'active',metadata:{
+        playlist_type:'facodi_owned_editorial_sequence',simulator_v1:model('first_law'),simulators_v1:[model('ideal_gas'),model('first_law'),model('constructor')],
+      },
+    }:[],headers:{'content-range':'0-0/1','access-control-expose-headers':'content-range'}});
+  });
+  await page.goto('/sequences/'+slug+'?v='+videoId);
+  const section=page.getByRole('region',{name:'Laboratories in this sequence'});
+  const selector=section.getByRole('combobox',{name:'Choose a laboratory'});
+  await expect(selector).toHaveValue('first_law');
+  await expect(selector.locator('option')).toHaveCount(2);
+  const heat=section.getByRole('slider',{name:'Heat received Q (J)'});
+  await heat.focus();
+  await heat.press('End');
+  await expect(heat).toHaveValue('1000');
+  await selector.selectOption('ideal_gas');
+  await expect(section.getByRole('slider',{name:'Volume (L)'})).toBeVisible();
+  await expect(heat).toHaveCount(0);
+  await selector.selectOption('first_law');
+  await expect(heat).toHaveValue('300');
+  await expect(page).toHaveURL(new RegExp('v='+videoId));
+  await expect(page.getByRole('heading',{name:'Energy lesson',exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
