@@ -2977,6 +2977,15 @@
     "voltage": "Tension de la source (V)"
   },
   "computingSimulator": {
+    "searchAlgorithms": "Recherche linéaire et dichotomique",
+    "searchAlgorithmsHelp": "Compare les deux stratégies sur le même tableau trié. Choisis une cible et avance étape par étape.",
+    "target": "Valeur recherchée",
+    "linear": "Recherche linéaire",
+    "binary": "Recherche dichotomique",
+    "found": "Trouvé à l’indice {{index}}",
+    "notFound": "Introuvable",
+    "probing": "Vérification de l’indice {{index}}",
+    "searchNotice": "La recherche dichotomique exige des données triées ; ici les valeurs sont uniques. Une comparaison est comptée par élément inspecté. Pire cas : linéaire O(n), dichotomique O(log n). Le coût du tri est exclu.",
     "bubbleSort": "Tri à bulles",
     "bubbleSortHelp": "Explore pas à pas les comparaisons entre éléments adjacents et les échanges nécessaires pour trier un tableau.",
     "dataset": "Jeu de données initial",
