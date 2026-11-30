@@ -1,3 +1,4 @@
+import { UnitMaterialCard, UnitSection } from '@/components/course/UnitSection';
 import { UnitClassroom } from '@/components/course/UnitClassroom';
 import { UnitStudyNavigation } from '@/components/course/UnitStudyNavigation';
 import { UnitLabs } from '@/components/course/UnitLabs';
@@ -6,7 +7,7 @@ import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
 import { readCoursePresentation } from '@/entities/course/coursePresentation';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Building2, Calendar, CalendarRange, ChevronRight, Clock, ExternalLink, Hash, Languages, PlayCircle, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Building2, Calendar, CalendarRange, ChevronRight, Clock, Hash, Languages, PlayCircle, type LucideIcon } from 'lucide-react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PageSeo, NoIndex } from '@/components/layout/PageSeo';
@@ -277,9 +278,49 @@ export default function UnitDetails() {
           href={hasPath ? '#unit-study-path' : '#unit-resources'} />
         {presentation.sections.includes('official_fuc') && <OfficialFucStudyGuide metadata={unit.metadata} courseSlug={course.slug} unitSlug={unit.slug} unitCode={unit.code} />}
         {unit.description_html && <SafeHtml html={unit.description_html} />}
-        <div id="unit-notes" tabIndex={-1} className="scroll-mt-28"><StudyNotesReview kind="unit" resources={noteResources} /></div>
-        <section aria-labelledby="unit-outcomes" className="border-t border-input pt-9">
-          <h2 id="unit-outcomes" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unitOutcomes.title')}</h2>
+        {(modulesQuery.isPending || modulesQuery.error || !!extraModules.length) && <UnitSection id="unit-modules" title={t('studyModules.forUnit')} description={t('studyModules.forUnitText')}>
+          {modulesQuery.isPending
+            ? <p className="mt-5 text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+            : modulesQuery.error
+              ? <div className="mt-4 text-sm text-destructive" role="alert"><p>{modulesQuery.error.message}</p>
+                  <button type="button" onClick={() => void modulesQuery.refetch()} className="mt-2 font-semibold underline underline-offset-4">{t('common.retry')}</button>
+                </div>
+              : !!extraModules.length && <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                {extraModules.map(module => <UnitMaterialCard key={module.id} kind="module"
+                  to={`/modules/${encodeURIComponent(module.slug)}`} title={module.title} description={module.description}
+                  action={t('studyModules.open')} />)}
+              </ul>}
+        </UnitSection>}
+        {(readingsQuery.isPending || readingsQuery.error || !!readingsQuery.data?.length) && <UnitSection id="unit-readings" title={t('unitReadings.title')}>
+          {readingsQuery.isPending
+            ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
+            : readingsQuery.error
+              ? <div role="alert" className="mt-5 text-sm text-destructive">
+                  <p>{readingsQuery.error.message}</p>
+                  <button type="button" onClick={() => void readingsQuery.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
+                </div>
+              : !!readingsQuery.data?.length && <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {readingsQuery.data.map(reading => <UnitMaterialCard key={reading.id} kind="reading"
+                    to={`/resources/${encodeURIComponent(reading.slug)}`} title={reading.title} description={reading.description}
+                    action={t('unitReadings.openSource')} />)}
+                </ul>}
+        </UnitSection>}
+        {(playlistsQuery.isPending || playlistsQuery.error || !!externalPlaylists.length) && <UnitSection id="unit-playlists" title={t('unitPlaylists.title')}>
+          {playlistsQuery.isPending
+            ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
+            : playlistsQuery.error
+              ? <div role="alert" className="mt-5 text-sm text-destructive">
+                  <p>{playlistsQuery.error.message}</p>
+                  <button type="button" onClick={() => void playlistsQuery.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
+                </div>
+              : !!externalPlaylists.length && <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {externalPlaylists.map(playlist => <UnitMaterialCard key={playlist.id} kind="playlist"
+                    to={playlist.metadata && typeof playlist.metadata === 'object' && !Array.isArray(playlist.metadata) && playlist.metadata.playlist_type === 'facodi_owned_editorial_sequence' ? sequenceInUnitPath(playlist.slug, course.slug, unit.slug) : `/resources/${encodeURIComponent(playlist.slug)}`} title={playlist.title} description={playlist.description}
+                    action={t('unitPlaylists.openDetails')} />)}
+                </ul>}
+        </UnitSection>}
+
+        <UnitSection id="unit-outcomes" title={t('unitOutcomes.title')}>
           {outcomesQuery.isPending
             ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
             : outcomesQuery.error
@@ -293,68 +334,8 @@ export default function UnitDetails() {
                   </li>)}
                 </ol>
                 : <p className="mt-5 text-sm text-muted-foreground">{t('unitOutcomes.empty')}</p>}
-        </section>
-        {(readingsQuery.isPending || readingsQuery.error || !!readingsQuery.data?.length) && <section aria-labelledby="unit-readings" className="border-t border-input pt-9">
-          <h2 id="unit-readings" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unitReadings.title')}</h2>
-          {readingsQuery.isPending
-            ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
-            : readingsQuery.error
-              ? <div role="alert" className="mt-5 text-sm text-destructive">
-                  <p>{readingsQuery.error.message}</p>
-                  <button type="button" onClick={() => void readingsQuery.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
-                </div>
-              : !!readingsQuery.data?.length && <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {readingsQuery.data.map(reading => <li key={reading.id} className="min-w-0">
-                    <Link to={`/resources/${encodeURIComponent(reading.slug)}`}
-                      className="group flex h-full flex-col gap-2 border border-input border-t-4 border-t-brand-cyan bg-card p-5 transition-colors hover:border-foreground hover:bg-brand-cyan/10">
-                      <span className="grid h-8 w-8 place-items-center border border-foreground bg-brand-cyan text-brand-ink" aria-hidden="true"><ExternalLink className="h-4 w-4" /></span>
-                      <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{reading.title}</span>
-                      {reading.description && <span className="line-clamp-3 text-sm text-muted-foreground">{reading.description}</span>}
-                      <span className="mt-auto inline-flex items-center gap-1 pt-2 text-xs font-semibold text-foreground">{t('unitReadings.openSource')}<ArrowUpRight className="h-3.5 w-3.5" /></span>
-                    </Link>
-                  </li>)}
-                </ul>}
-        </section>}
-        {(modulesQuery.isPending || modulesQuery.error || !!extraModules.length) && <section aria-labelledby="unit-modules" className="border-t border-input pt-9">
-          <h2 id="unit-modules" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-tight">{t('studyModules.forUnit')}</h2>
-          <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">{t('studyModules.forUnitText')}</p>
-          {modulesQuery.isPending
-            ? <p className="mt-5 text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
-            : modulesQuery.error
-              ? <div className="mt-4 text-sm text-destructive" role="alert"><p>{modulesQuery.error.message}</p>
-                  <button type="button" onClick={() => void modulesQuery.refetch()} className="mt-2 font-semibold underline underline-offset-4">{t('common.retry')}</button>
-                </div>
-              : !!extraModules.length && <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                {extraModules.map(module => <li key={module.id}>
-                  <Link to={`/modules/${encodeURIComponent(module.slug)}`}
-                    className="group flex h-full flex-col gap-2 border border-input border-t-4 border-t-brand-mint bg-card p-5 transition-colors hover:border-foreground hover:bg-brand-mint/10">
-                    <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{module.title}</span>
-                    {module.description && <span className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{module.description}</span>}
-                    <span className="mt-auto inline-flex items-center gap-2 pt-2 text-sm font-semibold">{t('studyModules.open')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
-                  </Link>
-                </li>)}
-              </ul>}
-        </section>}
-        {(playlistsQuery.isPending || playlistsQuery.error || !!externalPlaylists.length) && <section aria-labelledby="unit-playlists" className="border-t border-input pt-9">
-          <h2 id="unit-playlists" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unitPlaylists.title')}</h2>
-          {playlistsQuery.isPending
-            ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
-            : playlistsQuery.error
-              ? <div role="alert" className="mt-5 text-sm text-destructive">
-                  <p>{playlistsQuery.error.message}</p>
-                  <button type="button" onClick={() => void playlistsQuery.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
-                </div>
-              : !!externalPlaylists.length && <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {externalPlaylists.map(playlist => <li key={playlist.id}>
-                    <Link to={playlist.metadata && typeof playlist.metadata === 'object' && !Array.isArray(playlist.metadata) && playlist.metadata.playlist_type === 'facodi_owned_editorial_sequence' ? sequenceInUnitPath(playlist.slug, course.slug, unit.slug) : `/resources/${encodeURIComponent(playlist.slug)}`}
-                      className="group flex h-full flex-col gap-2 border border-input border-t-4 border-t-brand-pink bg-card p-5 transition-colors hover:border-foreground hover:bg-brand-pink/10">
-                      <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{playlist.title}</span>
-                      {playlist.description && <span className="line-clamp-3 text-sm text-muted-foreground">{playlist.description}</span>}
-                      <span className="mt-auto inline-flex items-center gap-1 pt-2 text-xs font-semibold">{t('unitPlaylists.openDetails')}<ArrowUpRight className="h-3.5 w-3.5" /></span>
-                    </Link>
-                  </li>)}
-                </ul>}
-        </section>}
+        </UnitSection>
+        <div id="unit-notes" tabIndex={-1} className="scroll-mt-28"><StudyNotesReview kind="unit" resources={noteResources} /></div>
         <SuggestResourceCallout context="unit" unitId={unit.id} />
         {!!siblings.length && <section aria-labelledby="unit-siblings">
           <h2 id="unit-siblings" className="text-2xl font-semibold tracking-[-0.02em]">{t('unit.sameTerm', { year: unit.year, semester: unit.semester })}</h2>
