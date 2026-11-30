@@ -72,3 +72,17 @@ describe('MarketEquilibrium',()=>{
     expect(screen.getByText('Excesso de oferta: 40',{selector:'dd'})).toBeInTheDocument();
   });
 });
+
+describe('BreakEven',()=>{
+  it('shows break-even, operating profit and no break-even for zero contribution',()=>{
+    renderWithProviders(<AppliedSimulator value={{version:1,kind:'break_even'}}/>);
+    const value=(label:string)=>screen.getByText(label,{selector:'dt'}).nextElementSibling;
+    expect(value('Quantidade de equilíbrio teórica')).toHaveTextContent(/^60$/);
+    const money=new Intl.NumberFormat(i18n.resolvedLanguage,{style:'currency',currency:'EUR',maximumFractionDigits:0});
+    expect(value('Resultado operacional')?.textContent).toBe(money.format(200));
+    fireEvent.change(screen.getByRole('slider',{name:'Volume de vendas (unidades)'}),{target:{value:'60'}});
+    expect(value('Resultado operacional')?.textContent).toBe(money.format(0));
+    fireEvent.change(screen.getByRole('slider',{name:'Preço unitário (€)'}),{target:{value:'10'}});
+    expect(value('Quantidade de equilíbrio teórica')).toHaveTextContent('Sem equilíbrio: margem unitária não positiva');
+  });
+});
