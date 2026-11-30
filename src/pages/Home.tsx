@@ -5,8 +5,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useNearViewport } from '@/shared/hooks/useNearViewport';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { PageSeo } from '@/components/layout/PageSeo';
-import { homeMeta } from '@/shared/seo/seo';
+import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { useCatalogCounts, usePublicCourses, useFeaturedVideos, useTopics } from '@/features/courses/queries/useCourses';
 import { VideoMosaic } from '@/components/resource/VideoMosaic';
 import { cn } from '@/lib/utils';
@@ -53,7 +52,7 @@ export default function Home() {
     { to: '/resources', key: 'resources', count: counts.data?.resources, icon: Shapes, tone: 'bg-brand-cyan' },
   ] as const;
   return <>
-    <PageSeo {...homeMeta({ title: `FACODI — ${t('brand.tagline')}`, description: t('brand.description') })} />
+    <StaticPageSeo path="/" />
     {/* Signed-in learners with a sequence in progress get straight back to it. */}
     <ContinueLearning className="mb-10" />
     <HomeHero counts={counts.data} />

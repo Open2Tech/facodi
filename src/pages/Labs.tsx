@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, FlaskConical, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { PageSeo } from '@/components/layout/PageSeo';
-import { staticPageMeta } from '@/shared/seo/seo';
+import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { LAB_AREAS, LAB_KINDS, LAB_MODELS, isLabKind, filterLabKinds, type LabArea } from '@/entities/sequence/labCatalog';
 import { LabSimulator } from '@/components/sequence/LabSimulator';
 import { useAuth } from '@/features/auth/useAuth';
@@ -30,7 +29,7 @@ export default function Labs() {
     experiment.current?.scrollIntoView({block:'start'});
   },[selected]);
   return <>
-    <PageSeo {...staticPageMeta('/labs',{title:t('labs.title'),description:t('labs.description')})}/>
+    <StaticPageSeo path="/labs" />
     <header className="border-t-4 border-t-brand-cyan pt-6">
       <Link to="/resources" className="text-sm font-semibold underline underline-offset-4">{t('resources.title')}</Link>
       <div className="mt-4 flex items-center gap-3">

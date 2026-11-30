@@ -2,8 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Check, Scale } from 'lucide-react';
-import { PageSeo } from '@/components/layout/PageSeo';
-import { staticPageMeta } from '@/shared/seo/seo';
+import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { cn } from '@/lib/utils';
 import { RememberPreferences } from '@/components/profile/RememberPreferences';
 import { LegalRichText } from './LegalRichText';
@@ -35,7 +34,7 @@ export function LegalDocument({ id }: { id: LegalDocumentId }) {
   </ol>;
 
   return <article className="pb-10">
-    <PageSeo {...staticPageMeta(legalPath(id), { title: doc.title, description: doc.description })} />
+    <StaticPageSeo path={legalPath(id)} />
     <header className="grid gap-6 border-b border-foreground pb-10 lg:grid-cols-[1fr_0.8fr]">
       <h1 className="max-w-3xl text-balance text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">{doc.title}</h1>
       <div className="max-w-xl space-y-4 self-end">

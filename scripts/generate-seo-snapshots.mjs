@@ -4,9 +4,10 @@ import path from 'node:path';
 import pt from '../src/i18n/locales/pt.json';
 import { videoInfo } from '../src/entities/course/video.ts';
 import {
-  ABOUT_FAQ, aboutMeta, coursePath, courseMeta, homeMeta, metaDescription, publicResourcePath, resourceMeta, sequenceMeta,
-  sequencePath, staticPageMeta, unitMeta, unitPagePath,
+  coursePath, courseMeta, metaDescription, publicResourcePath, resourceMeta, sequenceMeta,
+  sequencePath, unitMeta, unitPagePath,
 } from '../src/shared/seo/seo.ts';
+import { STATIC_SEO_PATHS, staticRouteMeta } from '../src/shared/seo/staticPages.ts';
 import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
 import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems } from './seo-catalog-pagination.mjs';
 import { writeCommunicationCover } from './generate-facodi-social-covers.mjs';
@@ -16,21 +17,7 @@ import {
 
 const outputDirectory = path.resolve('dist');
 const copy = key => key.split('.').reduce((value, part) => value?.[part], pt);
-const aboutFaq = ABOUT_FAQ.map(item => ({ question: copy(item.question), answer: copy(item.answer) }))
-  .filter(item => typeof item.question === 'string' && typeof item.answer === 'string');
-const staticPages = [
-  homeMeta({ title: `FACODI — ${pt.brand.tagline}`, description: pt.brand.description }),
-  staticPageMeta('/courses', { title: pt.nav.courses, description: pt.catalog.description }),
-  staticPageMeta('/units', { title: pt.units.title, description: pt.units.description }),
-  staticPageMeta('/how-it-works', { title: pt.learningGuide.pageTitle, description: pt.learningGuide.pageDescription }),
-  staticPageMeta('/labs', { title: pt.labs.title, description: pt.labs.description }),
-  staticPageMeta('/resources', { title: pt.resources.title, description: pt.resources.description }),
-  staticPageMeta('/sequences', { title: pt.sequences.title, description: pt.sequences.description }),
-  aboutMeta(pt.projectSeo.about, aboutFaq),
-  staticPageMeta('/community', pt.projectSeo.community),
-  ...['privacy', 'terms', 'cookies', 'copyright', 'accessibility', 'legal']
-    .map(document => staticPageMeta(`/${document}`, { title: pt.legal[document].title, description: pt.legal[document].description })),
-];
+const staticPages = STATIC_SEO_PATHS.map(route => staticRouteMeta(route, copy));
 
 const envUrl = process.env.VITE_SUPABASE_URL;
 const publishableKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;

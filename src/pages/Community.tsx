@@ -5,8 +5,7 @@ import { Button } from '@/components/ui/button';
 import { PageState } from '@/components/layout/PageState';
 import { useAuth } from '@/features/auth/useAuth';
 import { useProjectDirectory, projectText } from '@/entities/project/project.api';
-import { PageSeo } from '@/components/layout/PageSeo';
-import { staticPageMeta } from '@/shared/seo/seo';
+import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { cn } from '@/lib/utils';
 
 const actions: { id: 'explore'|'suggest'|'playlist'|'build'; icon: LucideIcon; href: string; tone: string }[] = [
@@ -37,7 +36,7 @@ export default function Community() {
   const community = (query.data?.profiles ?? []).filter(p => p.relationship_kind === 'contribution_path');
 
   return <article className="space-y-14 sm:space-y-20">
-    <PageSeo {...staticPageMeta('/community', { title: t('projectSeo.community.title'), description: t('projectSeo.community.description') })} />
+    <StaticPageSeo path="/community" />
     <header className="grid gap-8 border-b border-foreground border-t-4 border-t-brand-coral pb-12 pt-6 lg:grid-cols-[1fr_0.8fr]">
       <div>
         <h1 className="max-w-3xl text-4xl font-semibold leading-[1.06] tracking-[-0.04em] sm:text-6xl">{t('projectCommunity.title')}</h1>

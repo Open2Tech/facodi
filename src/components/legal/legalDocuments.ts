@@ -5,7 +5,7 @@ export type LegalDocumentId = typeof LEGAL_DOCUMENTS[number];
 /** Date of the last substantive review of the legal texts (ISO 8601). */
 export const LEGAL_LAST_UPDATED = '2026-11-23';
 
-export const legalPath = (id: LegalDocumentId) => `/${id}`;
+export const legalPath = (id: LegalDocumentId) => `/${id}` as const;
 
 export interface LegalFact { label: string; value: string; pending?: boolean }
 

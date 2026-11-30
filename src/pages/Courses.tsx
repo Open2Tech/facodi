@@ -1,7 +1,6 @@
 import { CommunityPathways } from '@/components/course/CommunityPathways';
 import { useRef } from 'react';
-import { PageSeo } from '@/components/layout/PageSeo';
-import { staticPageMeta } from '@/shared/seo/seo';
+import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { useTranslation } from 'react-i18next';
 import { useCommunityCourses, usePublicCourses } from '@/features/courses/queries/useCourses';
 import { CourseList } from '@/components/course/CourseList';
@@ -44,7 +43,7 @@ export default function Courses() {
   const showFacet = (options: unknown[], value: string) => options.length > 1 || Boolean(value);
 
   return <>
-    <PageSeo {...staticPageMeta('/courses', { title: t('nav.courses'), description: t('catalog.description') })} />
+    <StaticPageSeo path="/courses" />
     <CatalogHeader title={t('catalog.title')} description={t('catalog.description')} total={chips.length ? undefined : query.data?.length} />
     {page === 1 && !institution && !degree && <CommunityPathways editions={editions} />}
     <LearningContext focus="course" />

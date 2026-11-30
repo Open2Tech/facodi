@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import en from '@/i18n/locales/en.json';
+import es from '@/i18n/locales/es.json';
+import fr from '@/i18n/locales/fr.json';
 import pt from '@/i18n/locales/pt.json';
 import indexHtml from '../../../index.html?raw';
 import { aboutMeta, headTags, homeMeta, metaDescription, renderHeadTags, resourceMeta, sequenceMeta, SOCIAL_PROFILES, subjectDescription, unitMeta } from './seo';
+import { STATIC_SEO_PATHS, staticRouteMeta } from './staticPages';
+
+const translate = (messages: object) => (key: string) => {
+  const value = key.split('.').reduce<unknown>((current, part) => (current as Record<string, unknown> | undefined)?.[part], messages);
+  if (typeof value !== 'string' || !value.trim()) throw new Error(`Missing SEO translation: ${key}`);
+  return value;
+};
 
 const find = (tags: ReturnType<typeof headTags>, key: string) =>
   tags.find(tag => (tag.tag === 'meta' && (tag.name === key || tag.property === key)) || (tag.tag === 'link' && tag.rel === key));
@@ -28,6 +38,9 @@ describe('page metadata', () => {
   it('describes videos with their YouTube still and modules at their own route', () => {
     const video = resourceMeta({ slug: 'v', title: 'Aula', object_type: 'video', description: null }, { youtubeId: 'abcdefghijk', durationSeconds: 90 }, { resources: 'Recursos', type: 'Vídeo' });
     expect(video.type).toBe('video.other');
+    expect(find(headTags(video), 'twitter:image:alt')).toEqual({
+      tag: 'meta', name: 'twitter:image:alt', content: 'Aula',
+    });
     expect(video.image?.url).toBe('https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg');
     expect(video.jsonLd?.[0]).toMatchObject({ '@type': 'VideoObject', duration: 'PT90S' });
     expect(video.jsonLd?.[0]).not.toHaveProperty('uploadDate');
@@ -57,9 +70,20 @@ describe('page metadata', () => {
   it('keeps the SPA shell in index.html in sync with the home descriptor', () => {
     const shell = indexHtml.match(/<!-- seo:start[^>]*-->\s*([\s\S]*?)\s*<!-- seo:end -->/)?.[1];
     // The shell also serves the SPA fallback, so it carries no canonical or og:url.
-    const expected = renderHeadTags(headTags(homeMeta({ title: `FACODI — ${pt.brand.tagline}`, description: pt.brand.description }))
+    const expected = renderHeadTags(headTags(staticRouteMeta('/', translate(pt)))
       .filter(tag => !(tag.tag === 'link' && tag.rel === 'canonical') && !(tag.tag === 'meta' && tag.property === 'og:url')));
     expect(shell).toBe(expected);
+  });
+
+  it.each(Object.entries({ pt, en, es, fr }))('builds every public static descriptor in %s', (language, messages) => {
+    expect(new Set(STATIC_SEO_PATHS).size).toBe(STATIC_SEO_PATHS.length);
+    for (const path of STATIC_SEO_PATHS) {
+      const page = staticRouteMeta(path, translate(messages), language);
+      expect(page).toMatchObject({ path, language });
+      expect(find(headTags(page), 'canonical')).toMatchObject({ href: `https://facodi.com${path}` });
+    }
+    const home = staticRouteMeta('/', translate(messages), language);
+    expect(home.jsonLd?.[1]).toMatchObject({ inLanguage: language });
   });
 
   it('leads boilerplate descriptions with the page subject, without repeating a subject already named', () => {

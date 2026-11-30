@@ -1,5 +1,4 @@
-import { PageSeo } from '@/components/layout/PageSeo';
-import { staticPageMeta } from '@/shared/seo/seo';
+import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, BookOpenCheck, FolderOpen, ListVideo, ShieldCheck } from 'lucide-react';
@@ -9,7 +8,7 @@ import { SuggestResourceCallout } from '@/components/suggestion/SuggestResourceC
 export default function HowItWorks() {
   const { t } = useTranslation();
   return <article className="space-y-14 pb-10 sm:space-y-20">
-    <PageSeo {...staticPageMeta('/how-it-works', { title: t('learningGuide.pageTitle'), description: t('learningGuide.pageDescription') })} />
+    <StaticPageSeo path="/how-it-works" />
     <header className="grid gap-6 border-b border-foreground border-t-4 border-t-primary pb-11 pt-6 lg:grid-cols-[1fr_0.8fr]">
       <div>
         <h1 className="max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
