@@ -174,7 +174,13 @@ describe('SEO snapshot build', () => {
     });
     await run(url);
     const read = file => readFile(path.join(directory, 'dist', ...file.split('/')), 'utf8');
+    const course = await read('courses/lesti.html');
     const unit = await read('courses/lesti/units/101.html');
+    const courseCover = await readFile(path.join(directory, 'dist', 'og', 'course-lesti.png'));
+    expect(courseCover.readUInt32BE(16)).toBe(1200);
+    expect(courseCover.readUInt32BE(20)).toBe(630);
+    expect(course).toContain('property="og:image" content="https://facodi.com/og/course-lesti.png"');
+    expect(unit).toContain('property="og:image" content="https://facodi.com/og/course-lesti.png"');
     expect(unit).toContain('<h2>Recursos abertos</h2><ol><li><a href="/resources/limites">Limites</a></li><li><a href="/resources/derivadas">Derivadas</a></li></ol>');
     expect(unit).not.toContain('/resources/pendente');
     expect(unit).toContain('<h2>Sequências de estudo</h2><ul><li><a href="/sequences/calculo-derivadas">Cálculo — derivadas</a></li></ul>');
