@@ -17,7 +17,7 @@ describe('lab catalogue',()=>{
       expect([parseSimulator,parseScienceSimulator,parseCalculusSimulator,parseAppliedSimulator,parseComputingSimulator].map(parse=>parse(model)).filter(Boolean)).toEqual([kind]);
       expect(LAB_AREAS).toContain(LAB_MODELS[kind].area);
     }
-    expect(LAB_KINDS).toHaveLength(20);
+    expect(LAB_KINDS).toHaveLength(21);
     for(const invalid of [null,'eval','__proto__','constructor','toString']) expect(isLabKind(invalid)).toBe(false);
   });
   it('has localized model titles and descriptions',()=>{
