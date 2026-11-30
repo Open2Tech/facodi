@@ -2976,6 +2976,26 @@
     "circuitHelp": "Explore an ideal DC voltage source and two positive ohmic resistors in series. A mathematical model, not instructions for wiring or working on real installations.",
     "voltage": "Source voltage (V)"
   },
+  "computingSimulator": {
+    "bubbleSort": "Bubble sort",
+    "bubbleSortHelp": "Explore adjacent element comparisons and swaps step by step to sort an array.",
+    "dataset": "Input dataset",
+    "mixed": "Mixed order",
+    "sorted": "Sorted order",
+    "reversed": "Reverse order",
+    "duplicates": "Repeated values",
+    "comparisons": "Comparisons",
+    "swaps": "Swaps",
+    "initial": "Initial state",
+    "swapped": "Elements swapped",
+    "kept": "Elements kept",
+    "done": "Sorted",
+    "step": "Step",
+    "previous": "Previous step",
+    "next": "Next step",
+    "reset": "Reset",
+    "bubbleSortNotice": "Stable algorithm with early exit. Best case O(n); worst case O(n²). Each step shows the state after a comparison; counters exclude visualization setup."
+  },
   "labs": {
     "sequenceTitle": "Laboratories in this sequence",
     "sequenceDescription": "Choose a model to explore. Switching models resets its parameters to their initial values.",
@@ -2984,7 +3004,7 @@
     "openModel": "Open laboratory",
     "relatedSequences": "Related sequences",
     "title": "FACODI Labs — Interactive laboratories",
-    "description": "Explore mathematical, physical, statistical, biological, chemical and economic models. Change parameters, observe graphs and connect theory with practice.",
+    "description": "Explore mathematical, physical, statistical, biological, chemical, economic and computing models. Change parameters, observe graphs and connect theory with practice.",
     "count": "{{count}} interactive models",
     "choose": "Choose a laboratory",
     "experiment": "Experiment area",
@@ -2997,7 +3017,8 @@
       "statistics": "Statistics",
       "biology": "Biology",
       "chemistry": "Chemistry",
-      "economics": "Economics"
+      "economics": "Economics",
+      "computing": "Computing"
     }
   },
   "unitNavigation": {
