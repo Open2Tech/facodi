@@ -2952,5 +2952,16 @@
       "statistics": "Estatística",
       "biology": "Biologia"
     }
+  },
+  "unitNavigation": {
+    "title": "Nesta unidade curricular",
+    "sequences": "Sequências",
+    "labs": "Laboratórios",
+    "videos": "Vídeos",
+    "modules": "Módulos",
+    "readings": "Leituras",
+    "playlists": "Playlists",
+    "outcomes": "Objetivos",
+    "notes": "Caderno"
   }
 }
