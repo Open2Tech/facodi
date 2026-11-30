@@ -45,3 +45,20 @@ it('keeps the biology DNA icon decorative in catalogue cards but interactive on 
   expect(icon).toHaveAttribute('aria-expanded', 'true');
   expect(screen.getByText(/adenina.*timina/)).toBeVisible();
 });
+
+it('renders a configured emblem for a new course without granting a discovery', () => {
+  const { container } = renderWithProviders(<CourseEmblem detail course={{
+    slug: 'new-science-course', title: 'Novo curso',
+    metadata: { presentation: { emblem: 'biochemistry' } },
+  }} />);
+  expect(container.querySelector('[data-emblem="biochemistry"]')).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});
+
+it('does not replace the artwork of an existing discovery with unrelated metadata', () => {
+  const { container } = renderWithProviders(<CourseEmblem detail course={{
+    slug: 'biologia', title: 'Biologia',
+    metadata: { presentation: { emblem: 'accounting' } },
+  }} />);
+  expect(container.querySelector('[data-emblem="biology"]')).toBe(screen.getByRole('button'));
+});
