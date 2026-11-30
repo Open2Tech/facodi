@@ -17,6 +17,16 @@ export function UnitVideoLibraryFrame({ collapsed, count, forceOpen = false, chi
     if (forceOpen) setExpanded(true);
   }, [forceOpen]);
 
+  // Hash navigation can open a previously unmounted video library.
+  useEffect(() => {
+    if (!collapsed || !expanded || !forceOpen) return;
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById('unit-resources');
+      target?.scrollIntoView();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [collapsed, expanded, forceOpen]);
+
   if (!collapsed) return <>{children}</>;
   return <details className="border-t border-input pt-6" open={expanded}
     onToggle={event => setExpanded(event.currentTarget.open)}>
