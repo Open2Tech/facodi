@@ -31,6 +31,20 @@ export function isLabKind(value: string | null): value is LabKind {
   return value !== null && Object.prototype.hasOwnProperty.call(LAB_MODELS, value);
 }
 
+/** Backward-compatible editorial metadata. Preserve the legacy model first; accept at most eight additional entries. */
+export function sequenceLabKinds(metadata: unknown): LabKind[] {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return [];
+  const record = metadata as Record<string, unknown>;
+  const extra = Array.isArray(record.simulators_v1) ? record.simulators_v1.slice(0,8) : [];
+  const kinds = new Set<LabKind>();
+  for (const model of [record.simulator_v1,...extra]) {
+    if (!model || typeof model !== 'object' || Array.isArray(model)) continue;
+    const {version,kind} = model as Record<string,unknown>;
+    if (version===1 && typeof kind==='string' && isLabKind(kind)) kinds.add(kind);
+  }
+  return [...kinds];
+}
+
 /** Only actual public sequences already linked to the current UC may recommend a lab. */
 export function unitLabGroups(
   sequences: readonly { slug: string; title: string; itemCount: number }[],
@@ -41,14 +55,11 @@ export function unitLabGroups(
   for (const sequence of sequences) {
     if (sequence.itemCount <= 0) continue;
     const metadata = linked.get(sequence.slug);
-    if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) continue;
-    const model = (metadata as Record<string, unknown>).simulator_v1;
-    if (!model || typeof model !== 'object' || Array.isArray(model)) continue;
-    const { version, kind } = model as Record<string, unknown>;
-    if (version !== 1 || typeof kind !== 'string' || !isLabKind(kind)) continue;
-    const group = groups.get(kind) ?? { kind, sequences: [] };
-    if (!group.sequences.some(item => item.slug === sequence.slug)) group.sequences.push({ slug: sequence.slug, title: sequence.title });
-    groups.set(kind, group);
+    for (const kind of sequenceLabKinds(metadata)) {
+      const group = groups.get(kind) ?? { kind, sequences: [] };
+      if (!group.sequences.some(item => item.slug === sequence.slug)) group.sequences.push({ slug: sequence.slug, title: sequence.title });
+      groups.set(kind, group);
+    }
   }
   return LAB_KINDS.flatMap(kind => { const group = groups.get(kind); return group ? [group] : []; });
 }

@@ -2977,6 +2977,8 @@
     "voltage": "Source voltage (V)"
   },
   "labs": {
+    "sequenceTitle": "Laboratories in this sequence",
+    "sequenceDescription": "Choose a model to explore. Switching models resets its parameters to their initial values.",
     "unitTitle": "Laboratories for this curricular unit",
     "unitDescription": "Explore models linked to this unit’s learning sequences.",
     "openModel": "Open laboratory",

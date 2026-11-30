@@ -26,13 +26,10 @@ import { useNotebook } from '@/features/notes/useNotebook';
 import { noteCountsByResource, type StudyNoteContextResource } from '@/entities/notes/studyNoteContext';
 import { CreatorLearningPanel } from '@/components/resource/CreatorLearningPanel';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
-import { SequenceSimulator } from '@/components/sequence/SequenceSimulator';
+import { SequenceLabs } from '@/components/sequence/SequenceLabs';
 import { VisualSchematic } from '@/components/sequence/VisualSchematic';
 import { ConceptDiagram } from '@/components/sequence/ConceptDiagram';
 import { ScientificPlot } from '@/components/sequence/ScientificPlot';
-import { AppliedSimulator } from '@/components/sequence/AppliedSimulator';
-import { CalculusSimulator } from '@/components/sequence/CalculusSimulator';
-import { ScienceSimulator } from '@/components/sequence/ScienceSimulator';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { plainText } from '@/shared/lib/text';
@@ -233,13 +230,10 @@ export default function SequenceDetails() {
         </ol>
       </div>}
     </section>}
-    <SequenceSimulator key={`math-${sequence.id}`} value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.simulator_v1 : null} />
     <VisualSchematic value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.visual_schematic_v1 : null} />
     <ConceptDiagram value={diagram} />
     <ScientificPlot key={`plot-${sequence.id}`} value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.scientific_plot_v1 : null} />
-    <ScienceSimulator key={`science-${sequence.id}`} value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.simulator_v1 : null} />
-    <CalculusSimulator key={`calculus-${sequence.id}`} value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.simulator_v1 : null} />
-    <AppliedSimulator key={`applied-${sequence.id}`} value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.simulator_v1 : null} />
+    <SequenceLabs key={sequence.id} metadata={resourceMetadata} />
     {!activeUnit && <LearningContext focus="sequence" />}
 
     <div className="pt-8"><CreatorLearningPanel kind="playlist" slug={sequence.slug} youtubeId={null} inlineSequence /></div>
