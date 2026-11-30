@@ -2976,6 +2976,26 @@
     "circuitHelp": "Explore une source idéale de tension continue et deux résistances ohmiques positives en série. Modèle mathématique, non instructions de câblage ou d’intervention sur des installations réelles.",
     "voltage": "Tension de la source (V)"
   },
+  "computingSimulator": {
+    "bubbleSort": "Tri à bulles",
+    "bubbleSortHelp": "Explore pas à pas les comparaisons entre éléments adjacents et les échanges nécessaires pour trier un tableau.",
+    "dataset": "Jeu de données initial",
+    "mixed": "Ordre mélangé",
+    "sorted": "Ordre trié",
+    "reversed": "Ordre inverse",
+    "duplicates": "Valeurs répétées",
+    "comparisons": "Comparaisons",
+    "swaps": "Échanges",
+    "initial": "État initial",
+    "swapped": "Éléments échangés",
+    "kept": "Éléments conservés",
+    "done": "Trié",
+    "step": "Étape",
+    "previous": "Étape précédente",
+    "next": "Étape suivante",
+    "reset": "Réinitialiser",
+    "bubbleSortNotice": "Algorithme stable avec arrêt anticipé. Meilleur cas O(n) ; pire cas O(n²). Chaque étape montre l’état après comparaison ; les compteurs excluent la préparation de la visualisation."
+  },
   "labs": {
     "sequenceTitle": "Laboratoires de cette séquence",
     "sequenceDescription": "Choisis un modèle à explorer. Changer de modèle réinitialise ses paramètres.",
@@ -2984,7 +3004,7 @@
     "openModel": "Ouvrir le laboratoire",
     "relatedSequences": "Séquences associées",
     "title": "FACODI Labs — Laboratoires interactifs",
-    "description": "Explore des modèles mathématiques, physiques, statistiques, biologiques, chimiques et économiques. Modifie les paramètres, observe les graphiques et relie la théorie à la pratique.",
+    "description": "Explore des modèles mathématiques, physiques, statistiques, biologiques, chimiques, économiques et informatiques. Modifie les paramètres, observe les graphiques et relie la théorie à la pratique.",
     "count": "{{count}} modèles interactifs",
     "choose": "Choisis un laboratoire",
     "experiment": "Espace d’expérimentation",
@@ -2997,7 +3017,8 @@
       "statistics": "Statistiques",
       "biology": "Biologie",
       "chemistry": "Chimie",
-      "economics": "Économie"
+      "economics": "Économie",
+      "computing": "Informatique"
     }
   },
   "unitNavigation": {
