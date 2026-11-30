@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSnapshotResources } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, assembleSnapshotSequenceItems } from './seo-catalog-pagination.mjs';
 
 const row = (n, slug) => ({ id: `00000000-0000-0000-0000-${String(n).padStart(12,'0')}`, slug });
 const count = value => Number(value);
@@ -32,4 +32,20 @@ test('rejects concurrent count changes', async () => {
 });
 test('handles empty public catalogue', async () => {
   assert.deepEqual(await fetchSnapshotResources(async()=>({data:[],contentRange:'0'}),count,2),[]);
+});
+
+test('assembles only approved active published-video lessons in order', () => {
+  const sequences = [{playlist_id:'s',playlist_slug:'sequence',item_count:2,cover_youtube_id:'A'}];
+  const resources = [{id:'a',object_type:'video',status:'active',title:'A'},{id:'b',object_type:'video',status:'active',title:'B'},{id:'c',object_type:'video',status:'published',title:'C'},{id:'d',object_type:'video',status:'active',title:'D'}];
+  const videos = [{learning_object_id:'a',youtube_video_id:'A'},{learning_object_id:'b',youtube_video_id:'B'},{learning_object_id:'c',youtube_video_id:'C'}];
+  const relation = (id,position,scope='title_and_channel_only') => ({parent_object_id:'s',child_object_id:id,position,review_status:'approved',review_scope:scope});
+  const relations = [relation('b',2),relation('a',1),relation('c',3),relation('d',4),relation('a',5,'other'),{...relation('b',6),review_status:'pending'}];
+  assert.deepEqual(assembleSnapshotSequenceItems(sequences,resources,relations,videos)[0],[
+    {position:1,video_id:'a',title:'A',youtube_id:'A'},{position:2,video_id:'b',title:'B',youtube_id:'B'},
+  ]);
+  assert.throws(()=>assembleSnapshotSequenceItems([{...sequences[0],item_count:3}],resources,relations,videos),/changed during/);
+  assert.throws(()=>assembleSnapshotSequenceItems([{...sequences[0],cover_youtube_id:'B'}],resources,relations,videos),/changed during/);
+});
+test('accepts empty sequences with null covers',()=>{
+  assert.deepEqual(assembleSnapshotSequenceItems([{playlist_id:'s',playlist_slug:'empty',item_count:0,cover_youtube_id:null}],[],[],[]),[[]]);
 });
