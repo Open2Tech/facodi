@@ -27,3 +27,21 @@ describe('SequenceSimulator', () => {
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();
   });
 });
+
+describe('population and linear simulation controls', () => {
+  it('renders constant population when the rate is zero', () => {
+    renderWithProviders(<SequenceSimulator value={{version:1,kind:'population'}}/>);
+    fireEvent.change(screen.getByRole('slider',{name:'Taxa de crescimento (r)'}),{target:{value:'0'}});
+    expect(screen.getByText('Exponencial em t=20: 50')).toBeInTheDocument();
+    expect(screen.getByText('Logístico em t=20: 50')).toBeInTheDocument();
+  });
+  it('shows orientation reversal and singularity from matrix entries', () => {
+    renderWithProviders(<SequenceSimulator value={{version:1,kind:'linear_transform'}}/>);
+    expect(screen.getByText('det(A) = 1')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('slider',{name:'a₁₁'}),{target:{value:'-1'}});
+    expect(screen.getByText('det(A) = -1')).toBeInTheDocument();
+    expect(screen.getByText('A orientação é invertida.')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('slider',{name:'a₁₁'}),{target:{value:'0'}});
+    expect(screen.getByText('Transformação singular: a área colapsa.')).toBeInTheDocument();
+  });
+});
