@@ -1,7 +1,7 @@
 import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
 import { SectionLink } from '@/components/layout/SectionLink';
 import { sequenceLabKinds } from '@/entities/sequence/labCatalog';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PageSeo, NoIndex } from '@/components/layout/PageSeo';
 import { sequenceMeta } from '@/shared/seo/seo';
 import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, FlaskConical, Gauge, GraduationCap, ListVideo, LogIn, NotebookPen, RotateCcw, Target } from 'lucide-react';
@@ -66,6 +66,17 @@ export default function SequenceDetails() {
   const [playback, setPlayback] = useState<{ slug: string; videoId: string } | null>(null);
   const saved = useRef(new Map<string, number>());
   const notebook = useNotebook();
+
+  const hash = location.hash;
+  const anchorReady = query.data?.slug === slug
+    && (hash === '#sequence-guide' || hash === '#sequence-labs'
+      ? legacyPlaylist.data?.id === query.data?.id
+      : hash === '#sequence-readings' ? Boolean(readings.data?.length) : true);
+  useEffect(() => {
+    if (!anchorReady || !hash.startsWith('#sequence-')) return;
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [anchorReady, hash, slug]);
 
   if (query.isPending) return <PageState loading />;
   if (query.error) return <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />;
