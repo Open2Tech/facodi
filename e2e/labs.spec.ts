@@ -246,3 +246,88 @@ test('laboratory search and discipline filters preserve the current experiment',
   await expect(volume).toHaveValue(chosen);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
+
+test('signed-in learner saves, reloads and removes a voluntary challenge milestone',async ({page})=>{
+  await page.setViewportSize({width:375,height:900});
+  const now=Math.floor(Date.now()/1000);
+  const user={id:'11111111-1111-4111-8111-111111111111',email:'learner@example.test',aud:'authenticated',role:'authenticated',created_at:'2026-01-01T00:00:00Z',app_metadata:{},user_metadata:{full_name:'Test Learner'},identities:[],is_anonymous:false};
+  const claims={sub:user.id,aud:'authenticated',role:'authenticated',exp:now+3600,iat:now,app_metadata:{}};
+  const token=Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url')+'.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.test-signature';
+  const session={access_token:token,refresh_token:'test-refresh-token',token_type:'bearer',expires_in:3600,expires_at:now+3600,user};
+  await page.route('**/auth/v1/**',route=>{
+    const path=new URL(route.request().url()).pathname;
+    return route.fulfill({json:path.endsWith('/user')?user:path.endsWith('/logout')?{}:session});
+  });
+  const rows:{model_kind:string;challenge_id:string;completed_at:string}[]=[];
+  let reads=0,writes=0,removals=0,failNext=true;
+  await page.route('**/rest/v1/lab_challenge_progress*',async route=>{
+    const request=route.request();
+    expect(request.headers().authorization).toBe('Bearer '+token);
+    const params=new URL(request.url()).searchParams;
+    if(request.method()==='GET'){
+      reads++;
+      expect(request.headers()['accept-profile']).toBe('facodi');
+      expect(params.get('user_id')).toBe('eq.'+user.id);
+      return route.fulfill({json:rows});
+    }
+    expect(request.headers()['content-profile']).toBe('facodi');
+    if(request.method()==='POST'){
+      writes++;
+      expect(request.postDataJSON()).toEqual({model_kind:'first_law',challenge_id:'energyChange'});
+      expect(params.get('on_conflict')).toBe('user_id,model_kind,challenge_id');
+      expect(request.headers().prefer).toContain('resolution=ignore-duplicates');
+      if(failNext){failNext=false;return route.fulfill({status:503,json:{message:'Test temporary outage',code:'TEST'}});}
+      if(!rows.length)rows.push({model_kind:'first_law',challenge_id:'energyChange',completed_at:'2026-11-30T12:00:00Z'});
+      return route.fulfill({status:201,body:''});
+    }
+    if(request.method()==='DELETE'){
+      removals++;
+      expect(params.get('user_id')).toBe('eq.'+user.id);
+      expect(params.get('model_kind')).toBe('eq.first_law');
+      expect(params.get('challenge_id')).toBe('eq.energyChange');
+      rows.length=0;
+      return route.fulfill({status:204,body:''});
+    }
+    throw new Error('Unexpected progress request '+request.method());
+  });
+  const destination='/labs?model=first_law';
+  const challenges=page.getByRole('region',{name:'Lab challenges'});
+  await page.goto(destination);
+  await challenges.getByRole('radio',{name:'400 J',exact:true}).check();
+  await challenges.getByRole('button',{name:'Check answer'}).click();
+  await expect(challenges.getByText('1 of 1 challenges correct')).toBeVisible();
+  await expect(challenges.getByRole('button',{name:'Save completion'})).toHaveCount(0);
+  expect(reads).toBe(0);
+  expect(writes).toBe(0);
+
+  await page.goto('/login?next='+encodeURIComponent(destination));
+  await page.getByLabel('Email',{exact:true}).fill('learner@example.test');
+  await page.getByLabel('Password',{exact:true}).fill('test-password-123');
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page).toHaveURL(destination);
+  await expect(challenges.getByText('0 of 1 challenges saved')).toBeVisible();
+  await challenges.getByRole('radio',{name:'400 J',exact:true}).check();
+  await challenges.getByRole('button',{name:'Check answer'}).click();
+  expect(writes).toBe(0);
+  const save=challenges.getByRole('button',{name:'Save completion'});
+  await save.click();
+  await expect(challenges.getByText('Could not update saved progress. Try again.')).toBeVisible();
+  await expect(challenges.getByText('0 of 1 challenges saved')).toBeVisible();
+  await save.click();
+  await expect(challenges.getByText('1 of 1 challenges saved')).toBeVisible();
+  expect(writes).toBe(2);
+  await page.reload();
+  await expect(challenges.getByText('Completion saved',{exact:true})).toBeVisible();
+  await expect(challenges.getByText('0 of 1 challenges correct')).toBeVisible();
+  await page.goto('/dashboard');
+  const overview=page.getByRole('region',{name:'Laboratory progress'});
+  await expect(overview.getByText('1 of 24 challenges saved')).toBeVisible();
+  await expect(overview.getByText('1 of 21 laboratories completed')).toBeVisible();
+  await overview.locator('a[href="/labs?model=first_law"]').click();
+  await expect(challenges.getByText('1 of 1 challenges saved')).toBeVisible();
+  await challenges.getByRole('button',{name:'Remove saved completion'}).click();
+  await expect(challenges.getByText('0 of 1 challenges saved')).toBeVisible();
+  expect(removals).toBe(1);
+  expect(rows).toEqual([]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
