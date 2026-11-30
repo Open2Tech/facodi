@@ -2905,5 +2905,14 @@
     "left": "Left endpoint",
     "right": "Right endpoint",
     "midpoint": "Midpoint"
+  },
+  "appliedSimulator": {
+    "bayes": "Explore conditional probability and Bayes",
+    "bayesHelp": "Change the probability of A and the probabilities of event B in each group. Zero-weight groups do not contribute to the mixture. This represents abstract events, not observed data.",
+    "undefined": "Undefined",
+    "bayesFormula": "P(A | B) = P(A ∩ B) / P(B), when P(B) > 0.",
+    "circuit": "Ideal series resistive circuit",
+    "circuitHelp": "Explore an ideal DC voltage source and two positive ohmic resistors in series. A mathematical model, not instructions for wiring or working on real installations.",
+    "voltage": "Source voltage (V)"
   }
 }
