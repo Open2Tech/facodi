@@ -1,4 +1,42 @@
 {
+  "impactAssessment": {
+    "preview": "Demo · nothing is saved",
+    "title": "Your starting point",
+    "description": "Eight everyday tasks. Answer at your own pace or skip a question. This demo neither sends nor stores answers.",
+    "answered": "{{answered}} of {{total}} answers",
+    "progress": "Answer progress",
+    "summary": "How you feel today",
+    "complete": "You answered every question.",
+    "partial": "Mean of answered questions only; this is not a complete assessment.",
+    "selfReport": "This is a confidence self-assessment, not a skills test.",
+    "skip": "Prefer not to answer",
+    "back": "Back",
+    "next": "Next",
+    "finish": "See summary",
+    "reset": "Start again",
+    "phases": {
+      "entry": "At entry",
+      "exit": "At exit",
+      "followup_6m": "Six months later"
+    },
+    "scale": {
+      "1": "I cannot do it",
+      "2": "I need step-by-step help",
+      "3": "I can do it with some help",
+      "4": "I can do it with a little help",
+      "5": "I do it independently"
+    },
+    "questions": {
+      "email_attachment": "Send an email with an attachment",
+      "public_services": "Access gov.pt using Chave Móvel Digital",
+      "fraud_recognition": "Recognize a scam message",
+      "video_call": "Make a video call",
+      "online_form": "Complete an online form",
+      "document": "Write and save a document",
+      "job_search": "Search for a job online",
+      "responsible_ai": "Use an AI tool carefully"
+    }
+  },
   "learnerProfile": {
     "title": "My learning profile",
     "description": "Tell us what you are looking for. Answers are optional, private and do not change your access to the campus.",

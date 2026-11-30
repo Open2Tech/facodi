@@ -1,4 +1,42 @@
 {
+  "impactAssessment": {
+    "preview": "Demonstração · nada é guardado",
+    "title": "O teu ponto de partida",
+    "description": "Oito pequenos desafios do dia a dia. Responde ao teu ritmo ou passa uma pergunta. Esta demonstração não envia nem guarda respostas.",
+    "answered": "{{answered}} de {{total}} respostas",
+    "progress": "Progresso das respostas",
+    "summary": "Como te sentes hoje",
+    "complete": "Respondeste a todas as perguntas.",
+    "partial": "Média apenas das respostas dadas; não é uma avaliação completa.",
+    "selfReport": "É uma autoavaliação de confiança, não um teste de competências.",
+    "skip": "Prefiro não responder",
+    "back": "Anterior",
+    "next": "Próxima",
+    "finish": "Ver resumo",
+    "reset": "Recomeçar",
+    "phases": {
+      "entry": "À entrada",
+      "exit": "À saída",
+      "followup_6m": "Seis meses depois"
+    },
+    "scale": {
+      "1": "Não consigo",
+      "2": "Preciso de ajuda passo a passo",
+      "3": "Consigo com alguma ajuda",
+      "4": "Consigo com pouca ajuda",
+      "5": "Faço sozinho"
+    },
+    "questions": {
+      "email_attachment": "Enviar um e-mail com um anexo",
+      "public_services": "Aceder ao gov.pt com a Chave Móvel Digital",
+      "fraud_recognition": "Reconhecer uma mensagem de burla",
+      "video_call": "Fazer uma videochamada",
+      "online_form": "Preencher um formulário online",
+      "document": "Escrever e guardar um documento",
+      "job_search": "Procurar uma oferta de emprego online",
+      "responsible_ai": "Usar uma ferramenta de IA com cuidado"
+    }
+  },
   "learnerProfile": {
     "title": "O meu perfil de aprendizagem",
     "description": "Conta-nos o que procuras. As respostas são opcionais, privadas e não alteram o teu acesso ao campus.",
