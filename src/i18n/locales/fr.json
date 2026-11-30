@@ -1,4 +1,107 @@
 {
+  "learnerProfile": {
+    "title": "Mon profil d’apprentissage",
+    "description": "Dis-nous ce que tu recherches. Les réponses sont facultatives, privées et ne changent pas ton accès au campus.",
+    "invitationTitle": "Faisons connaissance",
+    "invitationDescription": "Aide-nous à créer une FACODI plus utile pour toi et la communauté. Réponds maintenant ou poursuis ton apprentissage.",
+    "start": "Compléter le profil",
+    "skip": "Pas maintenant",
+    "continue": "Continuer vers le campus",
+    "impactTitle": "Participation à la mesure d’impact (facultative)",
+    "impactDescription": "Si tu es adulte et souhaites participer, ces questions nous aident à comprendre les besoins éducatifs et à évaluer la portée de FACODI. Les réponses individuelles restent privées et ne sont pas transmises aux financeurs ni aux employeurs. Consulte la notice de confidentialité avant de choisir.",
+    "privacy": "Confidentialité",
+    "consent": "J’accepte volontairement de participer à la mesure de l’impact socio-éducatif à ces fins.",
+    "adult": "Je confirme avoir 18 ans ou plus.",
+    "adultRequired": "La confirmation de la majorité est nécessaire pour cette étape facultative.",
+    "withdraw": "Tu peux retirer ton consentement à tout moment : décoche l’option et enregistre. Les champs réservés à l’impact seront effacés.",
+    "noAnswer": "Je préfère ne pas répondre",
+    "saved": "Profil enregistré.",
+    "deleted": "Profil d’apprentissage supprimé.",
+    "error": "Impossible de terminer l’opération. Réessaie.",
+    "retry": "Réessayer",
+    "delete": "Supprimer le profil d’apprentissage",
+    "deleteConfirm": "Supprimer uniquement les réponses de ce profil ? Ton compte, tes notes, inscriptions et progrès ne seront pas modifiés.",
+    "fields": {
+      "learning_context": "Dans quel contexte apprends-tu ?",
+      "primary_goal": "Quel est ton objectif principal ?",
+      "institution_type": "Quel type d’établissement fréquentes-tu ou représentes-tu ?",
+      "age_band": "Tranche d’âge",
+      "region_group": "Région de résidence",
+      "education_level": "Niveau d’études achevé",
+      "employment_status": "Situation professionnelle actuelle",
+      "digital_confidence": "Confiance dans les tâches numériques"
+    },
+    "options": {
+      "learning_context": {
+        "secondary_student": "Élève du secondaire",
+        "higher_education_student": "Étudiant de l’enseignement supérieur",
+        "educator": "Enseignant ou formateur",
+        "professional": "Professionnel",
+        "independent_learner": "Apprenant autonome",
+        "organization_representative": "Représentant d’une organisation",
+        "other": "Autre"
+      },
+      "primary_goal": {
+        "academic_support": "Soutien aux études",
+        "digital_skills": "Compétences numériques",
+        "professional_development": "Développement professionnel",
+        "career_transition": "Reconversion professionnelle",
+        "lifelong_learning": "Apprentissage tout au long de la vie",
+        "teaching": "Enseigner ou former",
+        "institutional_collaboration": "Collaboration institutionnelle",
+        "other": "Autre"
+      },
+      "institution_type": {
+        "university": "Université",
+        "polytechnic": "Institut polytechnique",
+        "school": "École",
+        "training_center": "Centre de formation",
+        "company": "Entreprise",
+        "nonprofit": "Organisation à but non lucratif",
+        "public_body": "Organisme public",
+        "none": "Aucun",
+        "other": "Autre"
+      },
+      "age_band": {
+        "18_24": "18–24",
+        "25_44": "25–44",
+        "45_54": "45–54",
+        "55_64": "55–64",
+        "65_74": "65–74",
+        "75_plus": "75 ou plus"
+      },
+      "region_group": {
+        "faro": "Faro",
+        "algarve_other": "Reste de l’Algarve",
+        "portugal_other": "Reste du Portugal",
+        "brazil": "Brésil",
+        "eu_other": "Autre pays de l’Union européenne",
+        "outside_eu": "Hors de l’Union européenne"
+      },
+      "education_level": {
+        "below_secondary": "Inférieur au secondaire",
+        "secondary": "Secondaire",
+        "postsecondary": "Postsecondaire non supérieur",
+        "higher_education": "Enseignement supérieur",
+        "other": "Autre"
+      },
+      "employment_status": {
+        "employed": "Salarié",
+        "self_employed": "Indépendant",
+        "seeking_work": "À la recherche d’un emploi",
+        "student": "Étudiant",
+        "retired": "Retraité",
+        "other_inactive": "Autre situation d’inactivité"
+      },
+      "digital_confidence": {
+        "1": "1 — Très faible",
+        "2": "2 — Faible",
+        "3": "3 — Modérée",
+        "4": "4 — Élevée",
+        "5": "5 — Très élevée"
+      }
+    }
+  },
   "discoveries": {
     "stampsLabel": "Tampons d’exploration",
     "stampEarned": "Tampon obtenu !",
