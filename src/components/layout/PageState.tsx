@@ -1,23 +1,37 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-export function PageState({ loading, title, description, retry, level = 'h1' }: {
-  loading?: boolean; title?: string; description?: string; retry?: () => void; level?: 'h1' | 'h2' | 'h3' | 'h4';
+export function PageState({ loading, title, description, retry, level = 'h1', compact = false, action, className }: {
+  loading?: boolean; title?: string; description?: string; retry?: () => void;
+  level?: 'h1' | 'h2' | 'h3' | 'h4';
+  compact?: boolean; action?: ReactNode; className?: string;
 }) {
   const Heading = level;
   const { t } = useTranslation();
-  if (loading) return <div role="status" aria-label={t('common.loading')} className="space-y-5 py-12">
-    <span className="sr-only">{t('common.loading')}</span>
-    <Skeleton className="h-10 w-2/3" /><Skeleton className="h-6 w-full" /><Skeleton className="h-48 w-full" />
+  if (loading) return <div role="status" aria-label={t('common.loading')} className={cn(
+    compact ? 'py-6 text-sm text-muted-foreground' : 'space-y-5 py-12', className
+  )}>
+    <span className={compact ? undefined : 'sr-only'}>{t('common.loading')}</span>
+    {!compact && <div aria-hidden="true" className="space-y-5">
+      <Skeleton className="h-10 w-2/3 motion-reduce:animate-none" />
+      <Skeleton className="h-6 w-full motion-reduce:animate-none" />
+      <Skeleton className="h-48 w-full motion-reduce:animate-none" />
+    </div>}
   </div>;
-  return <section className={cn(
-    'my-10 border border-foreground border-t-4 bg-card p-6 sm:p-10',
-    retry ? 'border-t-brand-coral' : 'border-t-brand-cyan',
-  )} aria-live="polite">
-    <Heading className="text-2xl font-bold">{title}</Heading>
-    {description && <p className="mt-3 max-w-prose text-muted-foreground">{description}</p>}
-    {retry && <Button className="mt-5" variant="outline" onClick={retry}>{t('common.retry')}</Button>}
-  </section>;
+  const Container = compact ? 'div' : 'section';
+  return <Container className={cn(
+    'min-w-0 border border-input border-t-4 bg-card',
+    compact ? 'my-4 p-4 text-sm sm:p-5' : 'my-10 border-foreground p-6 sm:p-10',
+    retry ? 'border-t-brand-coral' : 'border-t-brand-cyan', className,
+  )}>
+    <div role={retry ? 'alert' : 'status'}>
+      {title && <Heading className={cn('break-words font-semibold tracking-tight', compact ? 'text-lg' : 'text-2xl')}>{title}</Heading>}
+      {description && <p className={cn('max-w-prose break-words text-muted-foreground', title && 'mt-3')}>{description}</p>}
+    </div>
+    {retry && <Button type="button" className="mt-4 h-auto min-h-11 whitespace-normal text-sm font-semibold normal-case tracking-normal" variant="outline" onClick={retry}>{t('common.retry')}</Button>}
+    {action && <div className="mt-3">{action}</div>}
+  </Container>;
 }

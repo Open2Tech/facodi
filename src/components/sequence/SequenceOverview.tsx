@@ -1,3 +1,4 @@
+import { PageState } from '@/components/layout/PageState';
 import { DashboardSectionHeading } from '@/components/dashboard/DashboardSectionHeading';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -13,15 +14,9 @@ export function SequenceOverview() {
   const query = useMySequences(LIMIT);
   return <section aria-labelledby="dashboard-sequences" className="mt-12">
     <DashboardSectionHeading id="dashboard-sequences" title={t('sequences.overviewTitle')} icon={ListVideo} accent="pink" aside={<>{!!query.data?.total && <p className="font-mono text-xs tabular-nums text-muted-foreground">{t('sequences.overviewTotal', { count: query.data.total })}</p>}</>} />
-    {query.isError ? <div role="alert" className="py-6 text-sm">
-      <p>{t('sequences.loadFailed')}</p>
-      <button type="button" onClick={() => void query.refetch()} className="mt-2 font-semibold underline underline-offset-4">{t('common.retry')}</button>
-    </div>
-      : query.isPending ? <p className="py-6 text-sm text-muted-foreground">{t('common.loading')}</p>
-      : !query.data.items.length ? <div className="py-6">
-        <p className="max-w-prose text-muted-foreground">{t('sequences.overviewEmpty')}</p>
-        <Link to="/sequences" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('sequences.browse')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-      </div>
+    {query.isError ? <PageState compact description={t('sequences.loadFailed')} retry={() => void query.refetch()} />
+      : query.isPending ? <PageState compact loading />
+      : !query.data.items.length ? <PageState compact description={t('sequences.overviewEmpty')} action={<Link to="/sequences" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('sequences.browse')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>} />
         : <ul className="divide-y divide-input border-b border-input">
           {query.data.items.map(item => <li key={item.slug}>
             <Link to={`/sequences/${encodeURIComponent(item.slug)}`} className="group grid gap-x-8 gap-y-3 py-4 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:grid-cols-[minmax(0,1fr)_16rem] sm:items-center sm:px-3">

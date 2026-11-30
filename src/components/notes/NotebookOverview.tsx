@@ -1,3 +1,4 @@
+import { PageState } from '@/components/layout/PageState';
 import { DashboardSectionHeading } from '@/components/dashboard/DashboardSectionHeading';
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -27,15 +28,9 @@ export function NotebookOverview() {
 
   return <section aria-labelledby="dashboard-notebook" className="mt-12">
     <DashboardSectionHeading id="dashboard-notebook" title={t('notes.overviewTitle')} icon={NotebookPen} accent="sun" aside={<>{ready && all.length > 0 && <p className="font-mono text-xs tabular-nums text-muted-foreground">{t('notes.overviewTotals', { notes: t('notes.count', { count: all.length }), resources: t('notes.resourceCount', { count: groups.length }) })}</p>}</>} />
-    {failed ? <div role="alert" className="py-6 text-sm">
-      <p>{t('notes.loadFailed')}</p>
-      <button type="button" onClick={() => void retry()} className="mt-2 font-semibold underline underline-offset-4">{t('common.retry')}</button>
-    </div>
-      : !ready ? <p className="py-6 text-sm text-muted-foreground">{t('common.loading')}</p>
-      : !groups.length ? <div className="py-6">
-        <p className="max-w-prose text-muted-foreground">{t('notes.overviewEmpty')}</p>
-        <Link to="/resources?type=video" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('notes.overviewBrowse')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-      </div>
+    {failed ? <PageState compact description={t('notes.loadFailed')} retry={() => void retry()} />
+      : !ready ? <PageState compact loading />
+      : !groups.length ? <PageState compact description={t('notes.overviewEmpty')} action={<Link to="/resources?type=video" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('notes.overviewBrowse')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>} />
         : <ul className="divide-y divide-input border-b border-input">
           {groups.slice(0, LIMIT).map(({ latest, count }) => <li key={latest.resourceId}>
             <OptionalLink to={noteOpenHref(latest)} className="group flex items-center gap-4 py-4 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-3">

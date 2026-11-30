@@ -1,3 +1,4 @@
+import { PageState } from '@/components/layout/PageState';
 import { CampusDiscovery } from '@/components/discoveries/CampusDiscovery';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -75,11 +76,8 @@ export default function Notebook() {
     </header>
     <div className="mt-4"><CampusDiscovery discovery="margin" /></div>
 
-    {notebook.failed ? <div role="alert" className="mt-10 border border-destructive px-5 py-5">
-      <p>{t('notes.loadFailed')}</p>
-      <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => void notebook.retry()}>{t('common.retry')}</Button>
-    </div>
-      : !notebook.ready ? <p className="mt-10 text-muted-foreground">{t('common.loading')}</p>
+    {notebook.failed ? <PageState level="h2" title={t('common.error')} description={t('notes.loadFailed')} retry={()=>void notebook.retry()} />
+      : !notebook.ready ? <PageState loading />
       : !notebook.all.length ? <div className="mt-10 border border-foreground bg-brand-mint px-6 py-10 text-brand-ink sm:px-8">
         <p className="max-w-prose text-base leading-relaxed text-brand-ink">{t('notes.overviewEmpty')}</p>
         <Link to="/resources?type=video" className="mt-5 inline-flex min-h-11 items-center gap-2 border border-brand-ink bg-brand-ink px-4 py-2 text-sm font-semibold text-ink-foreground transition-opacity hover:opacity-90">{t('notes.overviewBrowse')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
@@ -115,7 +113,7 @@ export default function Notebook() {
             </button>}
           </div>
 
-          {!groups.length ? <p className="py-10 text-muted-foreground">{t('notes.emptyFiltered')}</p>
+          {!groups.length ? <PageState compact description={t('notes.emptyFiltered')} />
             : <div className="divide-y divide-input">
               {groups.map(group => {
                 const href = group.href;
