@@ -13,7 +13,7 @@ export function CourseSectionNavigation({ studyPlanLabel, hasMaterials, hasVideo
     { hash: '#course-collections', label: t('courseCollections.title'), icon: ListVideo, visible: hasCollections },
     { hash: '#course-materials', label: t('courseMaterials.title'), icon: BookOpen, visible: hasMaterials },
   ] as const;
-  return <nav aria-label={t('course.facts')} className="mt-6 border border-input bg-card p-3 sm:p-4">
+  return <nav aria-label={t('nav.courses') + ' — ' + studyPlanLabel} className="mt-6 border border-input bg-card p-3 sm:p-4">
     <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
       {sections.filter(section => section.visible).map(({ hash, label, icon: Icon }) => <li key={hash} className="min-w-0">
         <SectionLink hash={hash} className="flex min-h-12 items-center gap-2 border border-input px-2.5 py-2 text-sm font-semibold transition-colors hover:border-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
