@@ -27,6 +27,7 @@ import { noteCountsByResource, type StudyNoteContextResource } from '@/entities/
 import { CreatorLearningPanel } from '@/components/resource/CreatorLearningPanel';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { ConceptDiagram } from '@/components/sequence/ConceptDiagram';
+import { ScientificPlot } from '@/components/sequence/ScientificPlot';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { plainText } from '@/shared/lib/text';
@@ -228,6 +229,7 @@ export default function SequenceDetails() {
       </div>}
     </section>}
     <ConceptDiagram value={diagram} />
+    <ScientificPlot value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.scientific_plot_v1 : null} />
     {!activeUnit && <LearningContext focus="sequence" />}
 
     <div className="pt-8"><CreatorLearningPanel kind="playlist" slug={sequence.slug} youtubeId={null} inlineSequence /></div>
