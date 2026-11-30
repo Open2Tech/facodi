@@ -25,3 +25,17 @@ describe('AppliedSimulator',()=>{
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();
   });
 });
+
+describe('FirstLaw',()=>{
+  it('updates signed energy transfers, including work done on the system',()=>{
+    renderWithProviders(<AppliedSimulator value={{version:1,kind:'first_law'}}/>);
+    expect(screen.getByText('ΔU = +200 J')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('slider',{name:'Calor recebido Q (J)'}),{target:{value:'0'}});
+    fireEvent.change(screen.getByRole('slider',{name:'Trabalho realizado W (J)'}),{target:{value:'-200'}});
+    expect(screen.getByText('ΔU = +200 J')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('slider',{name:'Calor recebido Q (J)'}),{target:{value:'-200'}});
+    expect(screen.getByText('ΔU = 0 J')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('slider',{name:'Trabalho realizado W (J)'}),{target:{value:'100'}});
+    expect(screen.getByText('ΔU = '+new Intl.NumberFormat(i18n.resolvedLanguage,{signDisplay:'exceptZero'}).format(-300)+' J')).toBeInTheDocument();
+  });
+});
