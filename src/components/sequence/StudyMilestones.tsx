@@ -1,3 +1,4 @@
+import { DashboardSectionHeading } from '@/components/dashboard/DashboardSectionHeading';
 import { useTranslation } from 'react-i18next';
 import { BookOpenText, CalendarCheck, Flag, Footprints, ListChecks, ListVideo, Mountain, NotebookPen, PlayCircle, type LucideIcon } from 'lucide-react';
 import { useStudyMilestones } from '@/features/milestones/useStudyMilestones';
@@ -22,13 +23,7 @@ type MilestonesState = ReturnType<typeof useStudyMilestones>;
 export function StudyMilestonesView({ data, isPending, isError, retry }: MilestonesState) {
   const { t } = useTranslation();
   return <section aria-labelledby="dashboard-milestones" className="mt-12">
-    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-foreground pb-3">
-      <h2 id="dashboard-milestones" className="flex items-center gap-3 text-2xl font-semibold tracking-[-0.02em]">
-        <span className="grid h-9 w-9 place-items-center border border-foreground bg-brand-mint text-ink" aria-hidden="true"><Flag className="h-5 w-5" strokeWidth={1.75} /></span>
-        {t('milestones.title')}
-      </h2>
-      <p className="text-sm text-muted-foreground">{t('milestones.private')}</p>
-    </div>
+    <DashboardSectionHeading id="dashboard-milestones" title={t('milestones.title')} icon={Flag} accent="mint" aside={<><p className="text-sm text-muted-foreground">{t('milestones.private')}</p></>} />
     {isError ? <div role="alert" className="py-6 text-sm">
       <p>{t('milestones.loadFailed')}</p>
       <button type="button" onClick={retry} className="mt-2 min-h-6 font-semibold underline underline-offset-4">{t('common.retry')}</button>
