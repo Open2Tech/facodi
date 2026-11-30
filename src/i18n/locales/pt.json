@@ -1093,6 +1093,14 @@
     "title": "O campus continua de portas abertas.",
     "text": "Não precisas de conta para estudar, ler ou ver aulas. Entra quando quiseres guardar o teu ritmo, tomar notas ou contribuir com referências."
   },
+  "communityReviewOverview": {
+    "title": "Revisões dos caminhos comunitários",
+    "intro": "Último resultado por edição · respostas certas à primeira tentativa.",
+    "topics": "Temas a rever",
+    "all": "Todos os temas corretos à primeira tentativa.",
+    "open": "Abrir percurso",
+    "error": "Não foi possível carregar as revisões."
+  },
   "studyReview": {
     "open": "Rever percursos",
     "back": "Voltar ao editor",
