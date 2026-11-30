@@ -1,3 +1,6 @@
+import { useMySequences } from '@/features/sequences/useSequences';
+import { SequenceProgress } from '@/components/sequence/SequenceProgress';
+import { confirmedUnitProgress } from '@/entities/course/unitSequenceProgress';
 import { UnitResumeLearning } from './UnitResumeLearning';
 import { classroomChapterClass, UnitClassroom, UnitClassroomChapter } from './UnitClassroom';
 import { SequenceLink } from '@/components/sequence/SequenceLink';
@@ -27,6 +30,14 @@ export function UnitComposedStudyPath({
     .find(candidate => i18n.language.toLowerCase().startsWith(candidate)) ?? 'pt';
   const bySlug = new Map(sequences.map(item => [item.slug, item]));
   const first = config.sections[0]?.sequenceSlugs[0];
+  const overview = useMySequences(100);
+  const items = overview.isSuccess ? overview.data?.items ?? [] : [];
+  const confirmed = confirmedUnitProgress(sequences, items);
+  const progressFor = (slug: string) => {
+    const row = confirmed.get(slug);
+    return row && <SequenceProgress className="mt-2" completed={row.completed} total={row.total}
+      label={t('sequences.progressLabel', { title: bySlug.get(slug)?.title ?? row.title })} />;
+  };
   const href = (slug: string) => courseSlug && unitSlug ? sequenceInUnitPath(slug, courseSlug, unitSlug) : '/sequences/' + encodeURIComponent(slug);
   return <UnitClassroom eyebrow={authored ? t('composedPath.eyebrow') : undefined}
     title={t(authored ? 'composedPath.title' : 'sequences.forUnit')}
@@ -36,7 +47,7 @@ export function UnitComposedStudyPath({
       <PlayCircle className="h-4 w-4" aria-hidden="true" />{t('composedPath.start')}
       <ArrowRight className="h-4 w-4" aria-hidden="true" />
     </SequenceLink>}
-    <UnitResumeLearning slugs={[...config.sections.flatMap(section => section.sequenceSlugs), ...config.supplementarySequenceSlugs]}
+    <UnitResumeLearning items={[...confirmed.values()]} slugs={[...config.sections.flatMap(section => section.sequenceSlugs), ...config.supplementarySequenceSlugs]}
       courseSlug={courseSlug} unitSlug={unitSlug} />
     <ol className="mt-7 space-y-5">
       {config.sections.map((section, index) => !authored && section.sequenceSlugs.length === 1 ? <li key={section.id} className={classroomChapterClass}>
@@ -45,6 +56,7 @@ export function UnitComposedStudyPath({
           <span className="min-w-0 flex-1"><span className="block font-semibold group-hover:underline group-hover:underline-offset-4">{section.labels[locale]}</span><span className="mt-1 block text-xs text-muted-foreground">{t('composedPath.lessonCount', { count: bySlug.get(section.sequenceSlugs[0])?.itemCount ?? 0 })}</span></span>
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         </SequenceLink>
+        {confirmed.has(section.sequenceSlugs[0]) && <div className="px-4 pb-4 sm:px-5">{progressFor(section.sequenceSlugs[0])}</div>}
       </li> : <UnitClassroomChapter key={section.id} number={index + 1} initiallyOpen={index === 0}
         title={section.labels[locale]} detail={t('composedPath.sequenceCount', { count: section.sequenceSlugs.length })}>
         <ul className="divide-y divide-input">
@@ -59,6 +71,7 @@ export function UnitComposedStudyPath({
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </SequenceLink>
+              {confirmed.has(slug) && <div className="pb-3">{progressFor(slug)}</div>}
             </li>;
           })}
         </ul>
@@ -92,6 +105,7 @@ export function UnitComposedStudyPath({
               className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
               {sequence.title}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </SequenceLink>
+            {confirmed.has(slug) && <div className="max-w-md pb-2">{progressFor(slug)}</div>}
           </li>;
         })}
       </ul>
