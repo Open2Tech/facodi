@@ -80,7 +80,7 @@ function LearnerProfileFields({ userId }: { userId: string }) {
       }}>{t('learnerProfile.withdrawAction')}</Button>}
       {profile.data && <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirmDelete(true)}>{t('learnerProfile.delete')}</Button>}
     </div>
-    {confirmDelete && <div className="space-y-3 border border-input p-4">
+    {confirmDelete && <div role="group" aria-label={t('learnerProfile.deleteConfirm')} className="space-y-3 border border-input p-4">
       <p>{t('learnerProfile.deleteConfirm')}</p>
       <div className="flex gap-2">
         <Button type="button" variant="destructive" disabled={busy} onClick={async () => {

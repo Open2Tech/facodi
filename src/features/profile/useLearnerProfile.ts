@@ -12,9 +12,16 @@ export function useLearnerProfile(userId: string) {
 
 export function useLearnerProfileMutations(userId: string) {
   const client = useQueryClient();
-  const refresh = () => client.invalidateQueries({ queryKey: learnerProfileKeys.mine(userId) });
-  const save = useMutation({ mutationFn: (values: LearnerProfileValues) => saveLearnerProfile(userId, values), onSuccess: refresh });
-  const remove = useMutation({ mutationFn: () => deleteLearnerProfile(userId), onSuccess: refresh });
-  const withdraw = useMutation({ mutationFn: () => withdrawLearnerImpact(userId), onSuccess: refresh });
+  const key = learnerProfileKeys.mine(userId);
+  // Replace stale private answers immediately after a successful server response.
+  // A failed refetch must not leave the pre-withdrawal profile in the cache.
+  const replace = async (data: Awaited<ReturnType<typeof getLearnerProfile>>) => {
+    await client.cancelQueries({ queryKey: key, exact: true });
+    client.setQueryData(key, data);
+    return client.invalidateQueries({ queryKey: key, exact: true });
+  };
+  const save = useMutation({ mutationFn: (values: LearnerProfileValues) => saveLearnerProfile(userId, values), onSuccess: replace });
+  const remove = useMutation({ mutationFn: () => deleteLearnerProfile(userId), onSuccess: () => replace(null) });
+  const withdraw = useMutation({ mutationFn: () => withdrawLearnerImpact(userId), onSuccess: replace });
   return { save, remove, withdraw };
 }
