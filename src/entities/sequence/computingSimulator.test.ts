@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {bubbleSortFrames,parseComputingSimulator} from './computingSimulator';
+import {bubbleSortFrames,parseComputingSimulator,searchFrames} from './computingSimulator';
 
 const lastFrame=(values:readonly number[])=>{const frames=bubbleSortFrames(values);return frames[frames.length-1];};
 
@@ -21,5 +21,21 @@ describe('bubble sort trace',()=>{
     for(const bad of [[],[1],[1,NaN],[0,2],[1,10],Array(9).fill(1)])expect(bubbleSortFrames(bad)).toEqual([]);
     expect(parseComputingSimulator({version:1,kind:'bubble_sort'})).toBe('bubble_sort');
     expect(parseComputingSimulator({version:2,kind:'bubble_sort'})).toBeNull();
+  });
+});
+
+describe('search comparison',()=>{
+  const values=[2,4,6,8,10,12,14,16];
+  const final=(target:number,method:'linear'|'binary')=>{const f=searchFrames(values,target,method);return f[f.length-1];};
+  it('finds equal results, counts probes and narrows binary search',()=>{
+    expect(final(16,'linear')).toMatchObject({result:7,comparisons:8,done:true});
+    expect(final(16,'binary')).toMatchObject({result:7,comparisons:4,done:true});
+    expect(final(8,'binary')).toMatchObject({result:3,comparisons:1,done:true});
+    expect(final(9,'linear')).toMatchObject({result:null,comparisons:8,done:true});
+    expect(final(9,'binary')).toMatchObject({result:null,comparisons:3,done:true});
+    expect(searchFrames(values,16,'binary')[2]).toMatchObject({low:4,high:7,probe:5});
+    expect(searchFrames([2,1],1,'binary')).toEqual([]);
+    expect(searchFrames([1,1],1,'linear')).toEqual([]);
+    expect(searchFrames(values,NaN,'linear')).toEqual([]);
   });
 });

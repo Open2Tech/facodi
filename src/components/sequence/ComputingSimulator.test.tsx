@@ -20,3 +20,18 @@ describe('ComputingSimulator',()=>{
     expect(screen.getByText('[6, 5, 4, 3, 2, 1]',{exact:true})).toBeInTheDocument();
   });
 });
+
+describe('SearchAlgorithms',()=>{
+  it('compares probe counts for the same sorted input and resets when the target changes',()=>{
+    renderWithProviders(<ComputingSimulator value={{version:1,kind:'search_algorithms'}}/>);
+    const step=screen.getByRole('slider',{name:'Step'});
+    fireEvent.change(step,{target:{value:step.getAttribute('max')}});
+    expect(screen.getByTestId('linear-comparisons')).toHaveTextContent('8');
+    expect(screen.getByTestId('binary-comparisons')).toHaveTextContent('4');
+    expect(screen.getAllByText('Found at index 7')).toHaveLength(2);
+    fireEvent.change(screen.getByRole('slider',{name:'Search target'}),{target:{value:'9'}});
+    expect(step).toHaveValue('0');
+    fireEvent.change(step,{target:{value:step.getAttribute('max')}});
+    expect(screen.getAllByText('Not found')).toHaveLength(2);
+  });
+});

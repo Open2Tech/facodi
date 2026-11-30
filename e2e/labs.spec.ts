@@ -117,3 +117,34 @@ test('multiple editorial labs are switchable within a sequence without losing le
   await expect(page.getByRole('heading',{name:'Energy lesson',exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
+
+test('search strategies compare probes on a sorted vector',async ({page})=>{
+  await page.setViewportSize({width:375,height:900});
+  await page.goto('/labs?model=search_algorithms');
+  const experiment=page.getByRole('region',{name:'Experiment area'});
+  const step=experiment.getByRole('slider',{name:'Step'});
+  await step.focus();
+  await step.press('End');
+  await expect(experiment.getByTestId('linear-comparisons')).toHaveText('8');
+  await expect(experiment.getByTestId('binary-comparisons')).toHaveText('4');
+  await expect(experiment.getByText('Found at index 7',{exact:true})).toHaveCount(2);
+  const target=experiment.getByRole('slider',{name:'Search target'});
+  await target.focus();
+  await target.press('Home');
+  await expect(step).toHaveValue('0');
+  await step.focus();
+  await step.press('End');
+  await expect(experiment.getByText('Not found',{exact:true})).toHaveCount(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
+test('bubble sort displays final array and operation counts',async ({page})=>{
+  await page.goto('/labs?model=bubble_sort');
+  const experiment=page.getByRole('region',{name:'Experiment area'});
+  await experiment.getByRole('combobox',{name:'Input dataset'}).selectOption('reversed');
+  const step=experiment.getByRole('slider',{name:'Step'});
+  await step.focus();
+  await step.press('End');
+  await expect(experiment.getByTestId('sort-comparisons')).toHaveText('15');
+  await expect(experiment.getByTestId('sort-swaps')).toHaveText('15');
+  await expect(experiment.getByText('[1, 2, 3, 4, 5, 6]',{exact:true})).toBeVisible();
+});
