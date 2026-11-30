@@ -2976,6 +2976,84 @@
     "circuitHelp": "Explora una fuente ideal de tensión continua y dos resistencias óhmicas positivas en serie. Modelo matemático, no instrucciones de montaje ni intervención en instalaciones reales.",
     "voltage": "Tensión de la fuente (V)"
   },
+  "labChallenges": {
+    "title": "Desafíos del laboratorio",
+    "intro": "Predice el resultado, ejecuta el experimento anterior y comprueba tu respuesta.",
+    "progress": "{{correct}} de {{total}} desafíos correctos",
+    "check": "Comprobar respuesta",
+    "correct": "¡Correcto!",
+    "retry": "Inténtalo de nuevo.",
+    "reset": "Reiniciar desafíos",
+    "notice": "Solo para practicar. Las respuestas no se guardan ni cuentan para una calificación.",
+    "questions": {
+      "bubbleSorted": {
+        "prompt": "¿Cuántas comparaciones necesita un vector ya ordenado de seis elementos?",
+        "task": "Elige Ordenado y avanza hasta el último paso.",
+        "options": {
+          "0": "0",
+          "5": "5",
+          "15": "15"
+        },
+        "explanation": "Una pasada con cinco comparaciones no encuentra intercambios y el algoritmo termina.",
+        "hint": "La parada anticipada exige una pasada completa."
+      },
+      "bubbleReverse": {
+        "prompt": "¿Cuántos intercambios necesitan seis elementos distintos en orden inverso?",
+        "task": "Elige Orden inverso y observa el contador final.",
+        "options": {
+          "5": "5",
+          "10": "10",
+          "15": "15"
+        },
+        "explanation": "Todos los pares están invertidos: 5 + 4 + 3 + 2 + 1 = 15 intercambios adyacentes.",
+        "hint": "Cuenta las inversiones entre todos los pares."
+      },
+      "searchLast": {
+        "prompt": "¿Cuántos elementos inspecciona la búsqueda binaria para encontrar 16?",
+        "task": "Define el objetivo en 16 y avanza hasta el último paso.",
+        "options": {
+          "1": "1",
+          "4": "4",
+          "8": "8"
+        },
+        "explanation": "Inspecciona 8, 12, 14 y 16: cuatro comparaciones.",
+        "hint": "Observa el elemento central y cómo se reduce el intervalo."
+      },
+      "searchMissing": {
+        "prompt": "¿Cuántos elementos inspecciona la búsqueda binaria para el valor ausente 9?",
+        "task": "Define el objetivo en 9 y ejecuta hasta el final.",
+        "options": {
+          "3": "3",
+          "4": "4",
+          "8": "8"
+        },
+        "explanation": "Inspecciona 8, 12 y 10; después el intervalo queda vacío.",
+        "hint": "Una búsqueda fallida termina cuando no quedan candidatos."
+      },
+      "sortNearly": {
+        "prompt": "¿Qué algoritmo realiza menos comparaciones en el vector casi ordenado?",
+        "task": "Elige Casi ordenado y compara los contadores finales.",
+        "options": {
+          "bubble": "Bubble Sort",
+          "insertion": "Insertion Sort",
+          "equal": "Ambos iguales"
+        },
+        "explanation": "Insertion Sort realiza cinco comparaciones; Bubble Sort realiza nueve.",
+        "hint": "Compara los contadores de comparaciones, no los de intercambios."
+      },
+      "sortSwaps": {
+        "prompt": "¿Qué algoritmo realiza menos intercambios adyacentes para la misma entrada?",
+        "task": "Prueba cualquier conjunto y compara los contadores finales de intercambios.",
+        "options": {
+          "bubble": "Bubble Sort",
+          "insertion": "Insertion Sort",
+          "equal": "Ambos iguales"
+        },
+        "explanation": "Cada intercambio adyacente elimina una inversión, por lo que ambas variantes realizan el mismo número.",
+        "hint": "Ambas variantes intercambian únicamente elementos adyacentes invertidos."
+      }
+    }
+  },
   "computingSimulator": {
     "sortComparison": "Comparación de algoritmos de ordenación",
     "sortComparisonHelp": "Compara Bubble Sort e Insertion Sort sobre el mismo vector, una comparación cada vez.",
