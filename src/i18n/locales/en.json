@@ -2925,6 +2925,21 @@
     "midpoint": "Midpoint"
   },
   "appliedSimulator": {
+    "breakEven": "Operating break-even point",
+    "breakEvenHelp": "Explore how price, fixed costs, variable unit cost and sales volume affect operating profit.",
+    "fixedCosts": "Fixed costs (€)",
+    "unitPrice": "Unit price (€)",
+    "variableCost": "Variable unit cost (€)",
+    "salesVolume": "Sales volume (units)",
+    "salesRevenue": "Sales revenue",
+    "totalCosts": "Total costs",
+    "unitContribution": "Unit contribution margin",
+    "operatingResult": "Operating profit",
+    "breakEvenQuantity": "Theoretical break-even quantity",
+    "noBreakEven": "No break-even: nonpositive unit margin",
+    "minimumSales": "Minimum whole units without a loss",
+    "breakEvenOutside": "The theoretical break-even point exceeds the 200 units displayed in the chart.",
+    "breakEvenNotice": "Single-product model with constant price and variable unit cost, positive fixed costs and production equal to sales. Illustrative amounts excluding VAT, taxes and finance costs. Not a forecast or financial advice.",
     "marketEquilibrium": "Supply, demand and market equilibrium",
     "marketEquilibriumHelp": "Change maximum willingness to pay, minimum supply price and the market price. Compare quantities demanded and supplied with competitive equilibrium.",
     "demandIntercept": "Demand price intercept (a)",
@@ -2986,6 +3001,17 @@
     "reset": "Reset challenges",
     "notice": "Practice only. Answers are not saved and do not count toward a grade.",
     "questions": {
+      "breakEvenUnits": {
+        "prompt": "With fixed costs of €600, a price of €20 and a variable unit cost of €10, how many units are needed to break even?",
+        "task": "Set the costs and price above and inspect the break-even quantity.",
+        "options": {
+          "30": "30",
+          "60": "60",
+          "80": "80"
+        },
+        "explanation": "Unit contribution is €10; 600/10 = 60 units.",
+        "hint": "Divide fixed costs by the unit contribution margin."
+      },
       "quadraticVertex": {
         "prompt": "What is the vertex's y-coordinate when a=1, h=1 and k=3?",
         "task": "Set these parameters and inspect the vertex.",
@@ -3284,7 +3310,7 @@
     "openModel": "Open laboratory",
     "relatedSequences": "Related sequences",
     "title": "FACODI Labs — Interactive laboratories",
-    "description": "Explore mathematical, physical, statistical, biological, chemical, economic and computing models. Change parameters, observe graphs and connect theory with practice.",
+    "description": "Explore models in mathematics, physics, statistics, biology, chemistry, economics, computing, accounting and management. Change parameters, observe graphs and connect theory with practice.",
     "count": "{{count}} interactive models",
     "choose": "Choose a laboratory",
     "experiment": "Experiment area",
@@ -3298,7 +3324,8 @@
       "biology": "Biology",
       "chemistry": "Chemistry",
       "economics": "Economics",
-      "computing": "Computing"
+      "computing": "Computing",
+      "management": "Accounting and management"
     }
   },
   "unitNavigation": {

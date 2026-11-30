@@ -6,7 +6,7 @@ import type { AppliedSimulatorKind } from './appliedSimulator';
 import type { ComputingSimulatorKind } from './computingSimulator';
 
 export type LabKind = SimulatorKind | ScienceSimulatorKind | CalculusSimulatorKind | AppliedSimulatorKind | ComputingSimulatorKind;
-export const LAB_AREAS = ['math', 'physics', 'statistics', 'biology', 'chemistry', 'economics', 'computing'] as const;
+export const LAB_AREAS = ['math', 'physics', 'statistics', 'biology', 'chemistry', 'economics', 'computing', 'management'] as const;
 export type LabArea = typeof LAB_AREAS[number];
 type LabEntry = { area: LabArea; title: string; description: string };
 export const LAB_MODELS: Record<LabKind, LabEntry> = {
@@ -26,6 +26,7 @@ export const LAB_MODELS: Record<LabKind, LabEntry> = {
   search_algorithms: { area: 'computing', title: 'computingSimulator.searchAlgorithms', description: 'computingSimulator.searchAlgorithmsHelp' },
   sort_comparison: { area: 'computing', title: 'computingSimulator.sortComparison', description: 'computingSimulator.sortComparisonHelp' },
   bubble_sort: { area: 'computing', title: 'computingSimulator.bubbleSort', description: 'computingSimulator.bubbleSortHelp' },
+  break_even: { area: 'management', title: 'appliedSimulator.breakEven', description: 'appliedSimulator.breakEvenHelp' },
   market_equilibrium: { area: 'economics', title: 'appliedSimulator.marketEquilibrium', description: 'appliedSimulator.marketEquilibriumHelp' },
   ideal_gas: { area: 'chemistry', title: 'appliedSimulator.idealGas', description: 'appliedSimulator.idealGasHelp' },
   mendelian: { area: 'biology', title: 'scienceSimulator.mendelian', description: 'scienceSimulator.mendelianHelp' },

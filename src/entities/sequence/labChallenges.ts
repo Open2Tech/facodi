@@ -16,6 +16,7 @@ export const LAB_CHALLENGES:Partial<Record<LabKind,readonly Challenge[]>>={
   descriptive_stats:[{id:'statsMedian',options:["30","40","50"],correct:'30'}],
   binomial:[{id:'binomialOne',options:["50","25","100"],correct:'50'}],
   bayes:[{id:'bayesPosterior',options:["80","50","20"],correct:'80'}],
+  break_even:[{id:'breakEvenUnits',options:['60','30','80'],correct:'60'}],
   market_equilibrium:[{id:'marketShortage',options:["40","20","0"],correct:'40'}],
   ideal_gas:[{id:'gasRatio',options:["50","100","200"],correct:'50'}],
   mendelian:[{id:'mendelianRecessive',options:["25","50","75"],correct:'25'}],

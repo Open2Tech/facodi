@@ -2925,6 +2925,21 @@
     "midpoint": "Point milieu"
   },
   "appliedSimulator": {
+    "breakEven": "Seuil de rentabilité opérationnelle",
+    "breakEvenHelp": "Explore comment le prix, les coûts fixes, le coût variable unitaire et le volume des ventes affectent le résultat opérationnel.",
+    "fixedCosts": "Coûts fixes (€)",
+    "unitPrice": "Prix unitaire (€)",
+    "variableCost": "Coût variable unitaire (€)",
+    "salesVolume": "Volume des ventes (unités)",
+    "salesRevenue": "Chiffre d’affaires",
+    "totalCosts": "Coûts totaux",
+    "unitContribution": "Marge sur coût variable unitaire",
+    "operatingResult": "Résultat opérationnel",
+    "breakEvenQuantity": "Quantité théorique au seuil",
+    "noBreakEven": "Aucun seuil : marge unitaire non positive",
+    "minimumSales": "Nombre minimal d’unités entières sans perte",
+    "breakEvenOutside": "Le seuil théorique dépasse les 200 unités représentées sur le graphique.",
+    "breakEvenNotice": "Modèle monoproduit à prix et coût variable unitaire constants, coûts fixes positifs et production égale aux ventes. Montants illustratifs hors TVA, impôts et frais financiers. Ni prévision ni conseil financier.",
     "marketEquilibrium": "Offre, demande et équilibre du marché",
     "marketEquilibriumHelp": "Modifie le consentement maximal à payer, le prix minimal de l’offre et le prix du marché. Compare les quantités demandées et offertes à l’équilibre concurrentiel.",
     "demandIntercept": "Prix maximal de demande (a)",
@@ -2986,6 +3001,17 @@
     "reset": "Réinitialiser les défis",
     "notice": "Entraînement uniquement. Les réponses ne sont ni enregistrées ni notées.",
     "questions": {
+      "breakEvenUnits": {
+        "prompt": "Avec 600 € de coûts fixes, un prix de 20 € et un coût variable unitaire de 10 €, combien d’unités faut-il pour atteindre le seuil ?",
+        "task": "Règle les coûts et le prix, puis observe la quantité au seuil.",
+        "options": {
+          "30": "30",
+          "60": "60",
+          "80": "80"
+        },
+        "explanation": "La marge unitaire vaut 10 € ; 600/10 = 60 unités.",
+        "hint": "Divise les coûts fixes par la marge sur coût variable unitaire."
+      },
       "quadraticVertex": {
         "prompt": "Quelle est l’ordonnée du sommet lorsque a=1, h=1 et k=3 ?",
         "task": "Règle ces paramètres et observe le sommet.",
@@ -3284,7 +3310,7 @@
     "openModel": "Ouvrir le laboratoire",
     "relatedSequences": "Séquences associées",
     "title": "FACODI Labs — Laboratoires interactifs",
-    "description": "Explore des modèles mathématiques, physiques, statistiques, biologiques, chimiques, économiques et informatiques. Modifie les paramètres, observe les graphiques et relie la théorie à la pratique.",
+    "description": "Explore des modèles de mathématiques, physique, statistiques, biologie, chimie, économie, informatique, comptabilité et gestion. Modifie les paramètres, observe les graphiques et relie théorie et pratique.",
     "count": "{{count}} modèles interactifs",
     "choose": "Choisis un laboratoire",
     "experiment": "Espace d’expérimentation",
@@ -3298,7 +3324,8 @@
       "biology": "Biologie",
       "chemistry": "Chimie",
       "economics": "Économie",
-      "computing": "Informatique"
+      "computing": "Informatique",
+      "management": "Comptabilité et gestion"
     }
   },
   "unitNavigation": {

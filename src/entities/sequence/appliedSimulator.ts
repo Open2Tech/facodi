@@ -1,9 +1,9 @@
-export type AppliedSimulatorKind = 'bayes' | 'series_circuit' | 'first_law' | 'descriptive_stats' | 'ideal_gas' | 'market_equilibrium';
+export type AppliedSimulatorKind = 'bayes' | 'series_circuit' | 'first_law' | 'descriptive_stats' | 'ideal_gas' | 'market_equilibrium' | 'break_even';
 
 export function parseAppliedSimulator(value: unknown): AppliedSimulatorKind | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const data = value as Record<string, unknown>;
-  return data.version === 1 && (data.kind === 'bayes' || data.kind === 'series_circuit' || data.kind === 'first_law' || data.kind === 'descriptive_stats' || data.kind === 'ideal_gas' || data.kind === 'market_equilibrium') ? data.kind : null;
+  return data.version === 1 && (data.kind === 'bayes' || data.kind === 'series_circuit' || data.kind === 'first_law' || data.kind === 'descriptive_stats' || data.kind === 'ideal_gas' || data.kind === 'market_equilibrium' || data.kind === 'break_even') ? data.kind : null;
 }
 
 /** Abstract events with a discrete percentage-point input domain. */
@@ -53,4 +53,13 @@ export function marketEquilibrium(demandIntercept: number, supplyIntercept: numb
   const demand=Math.max(0,demandIntercept-price);
   const supply=Math.max(0,price-supplyIntercept);
   return {equilibriumPrice,equilibriumQuantity,demand,supply,excessDemand:demand-supply};
+}
+
+/** Single-product cost-volume-profit model with positive fixed costs and whole currency units. */
+export function breakEven(fixed:number,price:number,variable:number,quantity:number) {
+  if(![fixed,price,variable,quantity].every(Number.isInteger)||fixed<100||fixed>2000||price<5||price>50||variable<0||variable>50||quantity<0||quantity>200)return null;
+  const contribution=price-variable;
+  const revenue=price*quantity, totalCost=fixed+variable*quantity;
+  const threshold=contribution>0?fixed/contribution:null;
+  return {contribution,revenue,totalCost,profit:revenue-totalCost,threshold,minimumUnits:threshold===null?null:Math.ceil(threshold)};
 }
