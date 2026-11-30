@@ -2925,6 +2925,13 @@
     "midpoint": "Point milieu"
   },
   "appliedSimulator": {
+    "idealGas": "Loi des gaz parfaits",
+    "idealGasHelp": "Explore comment la pression absolue varie avec la quantité de matière, la température et le volume. Le graphique montre une isotherme pour les valeurs actuelles de n et T.",
+    "gasAmount": "Quantité de matière (mol)",
+    "gasTemperature": "Température absolue (K)",
+    "gasVolume": "Volume (L)",
+    "gasPressure": "Pression absolue",
+    "idealGasNotice": "Modèle idéal à l’équilibre. Les molécules sont assimilées à des particules de volume négligeable, sans interactions hors collisions. Ce modèle ne représente pas les gaz réels dans toutes les conditions et ne fournit pas de consignes d’expérimentation physique.",
     "descriptiveStats": "Statistique descriptive : centre et dispersion",
     "descriptiveStatsHelp": "Modifie cinq observations et compare la moyenne, la médiane et les mesures de dispersion. Essaie une valeur extrême.",
     "observation": "Observation {{number}}",
@@ -2972,7 +2979,8 @@
       "math": "Mathématiques",
       "physics": "Physique",
       "statistics": "Statistiques",
-      "biology": "Biologie"
+      "biology": "Biologie",
+      "chemistry": "Chimie"
     }
   },
   "unitNavigation": {
