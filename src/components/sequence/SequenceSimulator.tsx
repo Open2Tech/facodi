@@ -7,7 +7,7 @@ function Parameter({ label, value, min, max, step = 1, onChange }: {
 }) {
   const id = useId();
   return <div className="space-y-1">
-    <label htmlFor={id} className="flex justify-between gap-2 text-sm font-medium"><span>{label}</span><span className="tabular-nums">{value}</span></label>
+    <label htmlFor={id} className="flex justify-between gap-2 text-sm font-medium"><span>{label}</span><span aria-hidden="true" className="tabular-nums">{value}</span></label>
     <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))}
       className="h-9 w-full cursor-pointer accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"/>
   </div>;
