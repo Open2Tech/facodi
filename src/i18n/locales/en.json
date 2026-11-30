@@ -2862,6 +2862,7 @@
     "lessonNoteCount_other": "{{count}} notes"
   },
   "officialFuc": {
+    "topicsOnlyDescription": "Topics extracted from the official 2026/27 unit syllabus. Consult the original source for the complete programme.",
     "kicker": "Official UAlg syllabus · {{year}}",
     "title": "What this course unit covers",
     "description": "Topics extracted from the official 2026/27 unit syllabus, with an independent FACODI study guide. The learning activities below are not an official university syllabus.",
@@ -3356,6 +3357,7 @@
     }
   },
   "unitNavigation": {
+    "officialFuc": "Official syllabus",
     "title": "In this curricular unit",
     "sequences": "Sequences",
     "labs": "Laboratories",
