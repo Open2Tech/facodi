@@ -23,6 +23,7 @@ export const LAB_MODELS: Record<LabKind, LabEntry> = {
   descriptive_stats: { area: 'statistics', title: 'appliedSimulator.descriptiveStats', description: 'appliedSimulator.descriptiveStatsHelp' },
   binomial: { area: 'statistics', title: 'scienceSimulator.binomial', description: 'scienceSimulator.binomialHelp' },
   bayes: { area: 'statistics', title: 'appliedSimulator.bayes', description: 'appliedSimulator.bayesHelp' },
+  search_algorithms: { area: 'computing', title: 'computingSimulator.searchAlgorithms', description: 'computingSimulator.searchAlgorithmsHelp' },
   bubble_sort: { area: 'computing', title: 'computingSimulator.bubbleSort', description: 'computingSimulator.bubbleSortHelp' },
   market_equilibrium: { area: 'economics', title: 'appliedSimulator.marketEquilibrium', description: 'appliedSimulator.marketEquilibriumHelp' },
   ideal_gas: { area: 'chemistry', title: 'appliedSimulator.idealGas', description: 'appliedSimulator.idealGasHelp' },
