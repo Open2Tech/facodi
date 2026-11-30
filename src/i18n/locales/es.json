@@ -2905,6 +2905,11 @@
     "genotypeOnly": "Probabilidades genotípicas del modelo, no predicciones individuales ni clínicas. No presupone dominancia."
   },
   "calculusSimulator": {
+    "derivative": "Derivada: secante y tangente",
+    "derivativeHelp": "Mueve el punto x₀ y reduce el paso positivo h. Observa cómo la pendiente de la secante se aproxima a la derivada de x².",
+    "derivativePoint": "Punto x₀",
+    "derivativeStep": "Paso h",
+    "derivativeLegend": "Curva: f(x). Línea continua de color: secante. Discontinua: tangente.",
     "euler": "Método de Euler",
     "eulerHelp": "Explora la aproximación de una ecuación diferencial de primer orden. Aumenta las subdivisiones para reducir el paso y compara el valor final con la solución exacta.",
     "subdivisions": "Número de subdivisiones",
