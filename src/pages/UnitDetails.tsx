@@ -162,7 +162,7 @@ export default function UnitDetails() {
       </div>
     </header>
     <UnitStudyNavigation
-      hasPath={Boolean(studyPath || composedPath || composedPending)}
+      hasPath={Boolean(studyPath || composedPath)}
       sequenceCount={studyPath || sequencesPending ? undefined : knownSequences.size}
       labCount={labs.length}
       videoCount={videoList.length}
