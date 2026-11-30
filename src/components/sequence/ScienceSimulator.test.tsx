@@ -29,3 +29,22 @@ describe('ScienceSimulator', () => {
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 });
+
+describe('motion simulations', () => {
+  it('changes acceleration and the selected time', () => {
+    renderWithProviders(<ScienceSimulator value={{version:1,kind:'kinematics'}}/>);
+    fireEvent.change(screen.getByRole('slider',{name:'Aceleração (m/s²)'}),{target:{value:'0'}});
+    fireEvent.change(screen.getByRole('slider',{name:'Instante (s)'}),{target:{value:'4'}});
+    expect(screen.getByText('Posição: 8 m')).toBeInTheDocument();
+    expect(screen.getByText('Velocidade: 2 m/s')).toBeInTheDocument();
+  });
+  it('updates harmonic period and position', () => {
+    renderWithProviders(<ScienceSimulator value={{version:1,kind:'harmonic'}}/>);
+    expect(screen.getByText('Período: 2 s')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('slider',{name:'Frequência (Hz)'}),{target:{value:'1'}});
+    expect(screen.getByText('Período: 1 s')).toBeInTheDocument();
+    expect(screen.getByText('Posição: 2 m')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('slider',{name:'Instante (s)'}),{target:{value:'0.5'}});
+    expect(screen.getByText('Posição: -2 m')).toBeInTheDocument();
+  });
+});
