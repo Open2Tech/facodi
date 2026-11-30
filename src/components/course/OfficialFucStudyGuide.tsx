@@ -28,7 +28,7 @@ export function OfficialFucStudyGuide({
         <h2 id="official-fuc-heading" className="mt-3 text-2xl font-semibold tracking-tight">
           {t('officialFuc.title')}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('officialFuc.description')}</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(official.studySteps.length ? 'officialFuc.description' : 'officialFuc.topicsOnlyDescription')}</p>
       </div>
       <a href={official.url} target="_blank" rel="noopener noreferrer"
         className="inline-flex min-h-11 items-center gap-2 border border-foreground bg-brand-cyan px-4 py-2 text-sm font-semibold text-brand-ink hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
