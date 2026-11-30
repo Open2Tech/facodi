@@ -2992,6 +2992,7 @@
     "voltage": "Tensión de la fuente (V)"
   },
   "labChallenges": {
+    "signInToSave": "Inicia sesión para guardar el progreso",
     "savedLoadFailed": "No se pudo cargar el progreso guardado.",
     "savedCount": "{{count}} de {{total}} desafíos guardados",
     "savedNotice": "El progreso es privado y voluntario. Guarda solo la finalización, no las respuestas.",
