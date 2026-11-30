@@ -2862,6 +2862,7 @@
     "lessonNoteCount_other": "{{count}} notes"
   },
   "officialFuc": {
+    "topicsOnlyDescription": "Thèmes extraits de la fiche officielle 2026/27. Consulte la source originale pour vérifier le programme complet.",
     "kicker": "Fiche officielle UAlg · {{year}}",
     "title": "Au programme de cette unité",
     "description": "Thèmes extraits de la fiche officielle 2026/27, accompagnés d'un parcours FACODI indépendant. Les activités suggérées ne constituent pas le programme officiel.",
@@ -3362,6 +3363,7 @@
     "partial": "Progression confirmée pour {{known}} séquences sur {{total}}. Les autres peuvent avoir une progression non incluse dans cette vue."
   },
   "unitNavigation": {
+    "officialFuc": "Fiche officielle",
     "title": "Dans cette unité d’enseignement",
     "sequences": "Séquences",
     "labs": "Laboratoires",

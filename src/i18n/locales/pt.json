@@ -2862,6 +2862,7 @@
     "lessonNoteCount_other": "{{count}} notas"
   },
   "officialFuc": {
+    "topicsOnlyDescription": "Tópicos extraídos da FUC de 2026/27. Consulta a fonte oficial para confirmar o programa integral.",
     "kicker": "Ficha oficial UAlg · {{year}}",
     "title": "O que está previsto nesta UC",
     "description": "Tópicos extraídos da FUC de 2026/27, acompanhados de um roteiro de estudo FACODI para aprenderes e praticares. A organização pedagógica abaixo não é um programa oficial da Universidade.",
@@ -3362,6 +3363,7 @@
     "partial": "Dados confirmados para {{known}} de {{total}} sequências. As restantes podem ter progresso não incluído nesta consulta."
   },
   "unitNavigation": {
+    "officialFuc": "Ficha curricular",
     "title": "Nesta unidade curricular",
     "sequences": "Sequências",
     "labs": "Laboratórios",
