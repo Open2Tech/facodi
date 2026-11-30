@@ -3355,6 +3355,12 @@
       "management": "Comptabilité et gestion"
     }
   },
+  "unitProgress": {
+    "title": "Progression dans les séquences de l’unité",
+    "scope": "Suivi des contenus associés, et non une note académique.",
+    "confirmed": "{{completed}} séquences sur {{total}} terminées de manière confirmée",
+    "partial": "Progression confirmée pour {{known}} séquences sur {{total}}. Les autres peuvent avoir une progression non incluse dans cette vue."
+  },
   "unitNavigation": {
     "title": "Dans cette unité d’enseignement",
     "sequences": "Séquences",
