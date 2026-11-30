@@ -2925,6 +2925,20 @@
     "midpoint": "Punto medio"
   },
   "appliedSimulator": {
+    "marketEquilibrium": "Oferta, demanda y equilibrio de mercado",
+    "marketEquilibriumHelp": "Cambia la disposición máxima a pagar, el precio mínimo de oferta y el precio de mercado. Compara las cantidades demandada y ofrecida con el equilibrio competitivo.",
+    "demandIntercept": "Precio máximo de demanda (a)",
+    "supplyIntercept": "Precio mínimo de oferta (b)",
+    "marketPrice": "Precio de mercado (P)",
+    "marketDemand": "Demanda",
+    "marketSupply": "Oferta",
+    "equilibriumPrice": "Precio de equilibrio",
+    "equilibriumQuantity": "Cantidad de equilibrio",
+    "marketBalance": "Balance de mercado",
+    "shortage": "Exceso de demanda",
+    "surplus": "Exceso de oferta",
+    "marketBalanced": "Equilibrio",
+    "marketNotice": "Modelo lineal ilustrativo con unidades monetarias y de cantidad abstractas. No representa precios reales, previsiones ni un proceso dinámico de ajuste.",
     "idealGas": "Ley de los gases ideales",
     "idealGasHelp": "Explora cómo varía la presión absoluta con la cantidad de sustancia, la temperatura y el volumen. El gráfico muestra una isoterma para los valores actuales de n y T.",
     "gasAmount": "Cantidad de sustancia (mol)",
@@ -2968,7 +2982,7 @@
     "openModel": "Abrir laboratorio",
     "relatedSequences": "Secuencias relacionadas",
     "title": "FACODI Labs — Laboratorios interactivos",
-    "description": "Explora modelos de matemáticas, física, estadística y biología. Cambia parámetros, observa gráficos y conecta teoría y práctica.",
+    "description": "Explora modelos de matemáticas, física, estadística, biología, química y economía. Cambia parámetros, observa gráficos y relaciona la teoría con la práctica.",
     "count": "{{count}} modelos interactivos",
     "choose": "Elige un laboratorio",
     "experiment": "Área de experimentación",
@@ -2980,7 +2994,8 @@
       "physics": "Física",
       "statistics": "Estadística",
       "biology": "Biología",
-      "chemistry": "Química"
+      "chemistry": "Química",
+      "economics": "Economía"
     }
   },
   "unitNavigation": {
