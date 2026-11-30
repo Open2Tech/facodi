@@ -1,3 +1,4 @@
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { ResourceRelatedList } from '@/components/resource/ResourceRelatedList';
 import CourseReader from '@/components/reader/CourseReader';
 import { readerAlias, readerEditions } from '@/entities/course/lessonReader';
@@ -151,14 +152,14 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
 
   // On small screens a video page shows the player right after the title; the actions follow the player.
   const renderActions = (className?: string) => <div className={cn('flex flex-col gap-3', className)}>
-    {source ? <Button size="lg" asChild><a href={source} target="_blank" rel="noopener noreferrer">{t(isVideo ? 'video.watchOnYoutube' : 'catalog.source')}<ArrowUpRight /></a></Button>
+    {source ? <Button asChild className={learningActionClass()}><a href={source} target="_blank" rel="noopener noreferrer">{t(isVideo ? 'video.watchOnYoutube' : 'catalog.source')}<ArrowUpRight /></a></Button>
       : resource.source_url && <p role="alert" className="text-destructive">{t('validation.url')}</p>}
-    <Button variant="outline" onClick={() => setNotesOpen(true)} aria-haspopup="dialog" aria-expanded={notesOpen}>
+    <Button variant="outline" className={learningActionClass('secondary')} onClick={() => setNotesOpen(true)} aria-haspopup="dialog" aria-expanded={notesOpen}>
       <NotebookPen />{t('notes.open')}
       {notes.length > 0 && <span className="ml-auto border border-foreground bg-primary px-1.5 font-mono text-xs tabular-nums text-primary-foreground">{notes.length}</span>}
     </Button>
     <ShareButton title={resource.title} />
-    <Link to={contribute} className="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4 hover:text-foreground"><MessageSquarePlus className="h-4 w-4" aria-hidden="true" />{t('video.suggest')}</Link>
+    <Link to={contribute} className={learningActionClass('link')}><MessageSquarePlus className="h-4 w-4" aria-hidden="true" />{t('video.suggest')}</Link>
   </div>;
 
   return <article>
@@ -385,7 +386,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
             <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{t('video.licenseVerified')}</dt><dd className="text-right">{t(info.licenseVerified ? 'common.yes' : 'common.no')}</dd></div>
           </dl>
           <p className="mt-4 max-w-prose text-sm leading-relaxed">{t('video.rights')}</p>
-          <Link to={contribute} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('video.suggest')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+          <Link to={contribute} className={learningActionClass('link', 'mt-4')}>{t('video.suggest')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
         </section>}
 
         {!!channelVideos.data?.length && <section aria-labelledby="video-channel">
