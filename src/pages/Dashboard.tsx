@@ -1,3 +1,4 @@
+import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
 import { LabProgressOverview } from '@/components/dashboard/LabProgressOverview';
 import { CommunityReviewOverview } from '@/components/dashboard/CommunityReviewOverview';
 import { CommunityProgressOverview } from '@/components/dashboard/CommunityProgressOverview';
@@ -6,7 +7,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { PageState } from '@/components/layout/PageState';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, BookOpen, Lightbulb, PenSquare, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Flag, FlaskConical, Lightbulb, ListVideo, NotebookPen, PenSquare, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
@@ -36,7 +37,7 @@ export default function Dashboard() {
   ];
   return <>
     <header className="border border-foreground border-t-4 border-t-primary bg-card p-6 sm:p-8">
-      <h1 className="break-words text-4xl font-semibold">{name ? t('dashboard.welcome', { name }) : t('dashboard.welcomeAnonymous')}</h1>
+      <h1 className="break-words text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-5xl">{name ? t('dashboard.welcome', { name }) : t('dashboard.welcomeAnonymous')}</h1>
       <p className="mt-3 max-w-prose text-muted-foreground">{t('dashboard.description')}</p>
       {!name && <p className="mt-3 text-sm"><Link to="/profile" className="font-semibold underline underline-offset-4">{t('dashboard.addName')}</Link></p>}
       <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4 border-t border-input pt-5 text-sm">
@@ -49,12 +50,23 @@ export default function Dashboard() {
       <span className="min-w-0 flex-1"><span className="block font-semibold">Knowledge Factory · Control Tower</span><span className="mt-1 block text-sm text-muted-foreground">Indicadores, produção, curadoria e evolução operacional.</span></span>
       <ArrowUpRight className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true"/>
     </Link>}
+    <StudySectionIndex label={t('nav.dashboard')} sections={[
+      { hash: '#my-course', label: t('myCourse.eyebrow'), icon: BookOpen, visible: Boolean(user) },
+      { hash: '#dashboard-sequences', label: t('sequences.overviewTitle'), icon: ListVideo },
+      { hash: '#dashboard-lab-progress', label: t('labChallenges.overviewTitle'), icon: FlaskConical, visible: Boolean(user && !user.is_anonymous) },
+      { hash: '#dashboard-notebook', label: t('notes.overviewTitle'), icon: NotebookPen },
+      { hash: '#dashboard-milestones', label: t('milestones.title'), icon: Flag },
+    ]} />
     <ContinueLearning className="mt-8" />
+    <MyCourse className="mt-8" />
+    <SequenceOverview />
     <CommunityProgressOverview />
     <LabProgressOverview />
+    <IfesProgressOverview />
+    <NotebookOverview />
     <CommunityReviewOverview />
+    <StudyMilestones />
     <MonthlyChallenge className="mt-8" />
-    <MyCourse className="mt-8" />
     <DiscoveryAlbum className="mt-8" />
     <h2 className="sr-only">{t('dashboard.shortcuts')}</h2>
     <ul className="mt-8 grid gap-px border border-foreground bg-foreground sm:grid-cols-2">
@@ -66,9 +78,5 @@ export default function Dashboard() {
         </Link>
       </li>)}
     </ul>
-    <IfesProgressOverview />
-    <SequenceOverview />
-    <StudyMilestones />
-    <NotebookOverview />
   </>;
 }
