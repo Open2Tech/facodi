@@ -34,8 +34,8 @@ export default function Labs() {
     <header className="border-t-4 border-t-brand-cyan pt-6">
       <Link to="/resources" className="text-sm font-semibold underline underline-offset-4">{t('resources.title')}</Link>
       <div className="mt-4 flex items-center gap-3">
-        <FlaskConical className="h-8 w-8 shrink-0 text-primary" aria-hidden="true"/>
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{t('labs.title')}</h1>
+        <FlaskConical className="h-8 w-8 shrink-0 text-foreground" aria-hidden="true"/>
+        <h1 className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-5xl">{t('labs.title')}</h1>
       </div>
       <p className="mt-3 max-w-prose text-lg text-muted-foreground">{t('labs.description')}</p>
       <p className="mt-3 font-mono text-sm text-muted-foreground">{t('labs.count',{count:LAB_KINDS.length})}</p>
@@ -46,7 +46,7 @@ export default function Labs() {
           <label htmlFor="lab-search" className="block text-sm font-semibold">{t('labs.searchLabel')}</label>
           <div className="relative">
             <Search aria-hidden="true" className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground"/>
-            <input id="lab-search" type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder={t('labs.searchPlaceholder')} maxLength={120} className="min-h-11 w-full rounded-sm border border-input bg-background py-2 pl-9 pr-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"/>
+            <input id="lab-search" type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder={t('labs.searchPlaceholder')} maxLength={120} className="min-h-11 w-full border border-input bg-background py-2 pl-9 pr-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"/>
           </div>
           <label htmlFor="lab-area" className="block text-sm font-semibold">{t('labs.areaFilter')}</label>
           <select id="lab-area" value={area} onChange={event=>{const next=LAB_AREAS.find(item=>item===event.target.value);setArea(next??'all');}} className="min-h-11 w-full rounded-sm border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
