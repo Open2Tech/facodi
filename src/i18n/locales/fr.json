@@ -2905,6 +2905,11 @@
     "genotypeOnly": "Probabilités génotypiques du modèle, et non prédictions individuelles ou cliniques. Aucune dominance n’est supposée."
   },
   "calculusSimulator": {
+    "derivative": "Dérivée : sécante et tangente",
+    "derivativeHelp": "Déplace le point x₀ et réduis le pas positif h. Observe comment la pente de la sécante se rapproche de la dérivée de x².",
+    "derivativePoint": "Point x₀",
+    "derivativeStep": "Pas h",
+    "derivativeLegend": "Courbe : f(x). Trait continu coloré : sécante. Pointillés : tangente.",
     "euler": "Méthode d’Euler",
     "eulerHelp": "Explore l’approximation d’une équation différentielle du premier ordre. Augmente le nombre de subdivisions pour réduire le pas et compare la valeur finale à la solution exacte.",
     "subdivisions": "Nombre de subdivisions",
