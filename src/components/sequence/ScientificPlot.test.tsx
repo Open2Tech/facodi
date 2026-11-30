@@ -26,7 +26,7 @@ describe('ScientificPlot', () => {
     expect(range).toHaveAttribute('aria-valuetext', 'x: 1; f(x): 0.123456789');
     fireEvent.change(range, { target: { value: '1' } });
     expect(range).toHaveAttribute('aria-valuetext', 'x: 3; f(x): 9');
-    expect(screen.getAllByRole('table')).toHaveLength(2);
+    expect(screen.getAllByRole('table', { hidden: true })).toHaveLength(2);
   });
   it('avoids unnecessary curve selection for a single series', () => {
     renderWithProviders(<ScientificPlot value={{ ...plot, series: [plot.series[0]] }}/>);
