@@ -5,12 +5,14 @@ on:
     paths:
       - 'supabase/migrations/*_facodi_lab_challenge_progress.sql'
       - 'supabase/tests/lab_challenge_progress_*.sql'
+      - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - '.github/workflows/facodi-lab-progress-rls.yml'
   push:
     branches: [facodi]
     paths:
       - 'supabase/migrations/*_facodi_lab_challenge_progress.sql'
       - 'supabase/tests/lab_challenge_progress_*.sql'
+      - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - '.github/workflows/facodi-lab-progress-rls.yml'
 permissions:
   contents: read
@@ -45,6 +47,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate grants, RLS and idempotent learner milestones
         run: |
-          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/lab_challenge_progress_fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/lab_challenge_progress_fixture.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130132600_facodi_lab_challenge_progress.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/lab_challenge_progress_rls.sql
