@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {parseAppliedSimulator,conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,idealGas,IDEAL_GAS_R,marketEquilibrium} from './appliedSimulator';
+import {parseAppliedSimulator,conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,idealGas,IDEAL_GAS_R,marketEquilibrium,breakEven} from './appliedSimulator';
 
 describe('applied simulator models',()=>{
   it('allowlists supported models',()=>{
@@ -77,5 +77,20 @@ describe('market equilibrium',()=>{
     expect(marketEquilibrium(120,20,60)?.equilibriumPrice).toBe(70);
     expect(marketEquilibrium(100,40,60)?.equilibriumQuantity).toBe(30);
     for(const args of [[50,20,60],[100,-1,60],[100,20,121],[100,Infinity,60]]) expect(marketEquilibrium(args[0],args[1],args[2])).toBeNull();
+  });
+});
+
+describe('operating break-even',()=>{
+  it('calculates contribution, profit and whole-unit threshold',()=>{
+    expect(breakEven(600,20,10,80)).toEqual({contribution:10,revenue:1600,totalCost:1400,profit:200,threshold:60,minimumUnits:60});
+    expect(breakEven(600,20,10,60)?.profit).toBe(0);
+    expect(breakEven(600,20,10,0)?.profit).toBe(-600);
+    expect(breakEven(100,20,5,6)?.minimumUnits).toBe(7);
+    expect(breakEven(100,20,5,6)?.profit).toBe(-10);
+    expect(breakEven(100,20,5,7)?.profit).toBe(5);
+    expect(breakEven(600,10,10,80)?.threshold).toBeNull();
+    expect(breakEven(600,5,10,80)?.minimumUnits).toBeNull();
+    expect(breakEven(2000,10,5,200)?.minimumUnits).toBe(400);
+    for(const args of [[0,20,10,80],[600,0,10,80],[600,20,-1,80],[600,20,10,201],[600,20,10,NaN],[600,20,10,0.5]])expect(breakEven(args[0],args[1],args[2],args[3])).toBeNull();
   });
 });
