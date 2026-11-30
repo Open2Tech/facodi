@@ -204,6 +204,10 @@
       "featuresLabel": "Outils du campus",
       "features": {
         "sequences": {
+          "plotExplore": "Explorer le graphique",
+          "plotSampleHelp": "Sélectionne une courbe et parcours ses points calculés. Le repère affiche les valeurs existantes, sans interpolation.",
+          "plotSeries": "Courbe",
+          "plotPoint": "Point de la courbe",
           "title": "Séquences guidées",
           "description": "Des cours dans le bon ordre pour garder le fil — avec progression enregistrée."
         },
