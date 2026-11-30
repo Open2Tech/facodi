@@ -2905,5 +2905,14 @@
     "left": "Extrémité gauche",
     "right": "Extrémité droite",
     "midpoint": "Point milieu"
+  },
+  "appliedSimulator": {
+    "bayes": "Explorer la probabilité conditionnelle et Bayes",
+    "bayesHelp": "Modifie la probabilité de A et les probabilités de B dans chaque groupe. Les groupes de poids nul ne contribuent pas au mélange. Il s’agit d’événements abstraits, non de données observées.",
+    "undefined": "Indéfinie",
+    "bayesFormula": "P(A | B) = P(A ∩ B) / P(B), lorsque P(B) > 0.",
+    "circuit": "Circuit résistif idéal en série",
+    "circuitHelp": "Explore une source idéale de tension continue et deux résistances ohmiques positives en série. Modèle mathématique, non instructions de câblage ou d’intervention sur des installations réelles.",
+    "voltage": "Tension de la source (V)"
   }
 }
