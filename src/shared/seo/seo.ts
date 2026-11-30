@@ -112,6 +112,7 @@ export function headTags(page: PageMeta): HeadTag[] {
     { tag: 'meta', name: 'twitter:title', content: title },
     { tag: 'meta', name: 'twitter:description', content: page.description },
     { tag: 'meta', name: 'twitter:image', content: image.url },
+    { tag: 'meta', name: 'twitter:image:alt', content: image.alt ?? title },
   );
   for (const data of page.jsonLd ?? []) {
     // `<` is escaped so catalogue text can never close the script element.
@@ -331,8 +332,8 @@ export function sequenceMeta(
 }
 
 /** Catalogue and project pages that exist regardless of data. */
-export function homeMeta(labels: { title: string; description: string }): PageMeta {
-  return { title: labels.title, description: labels.description, path: '/', jsonLd: [organizationJsonLd(labels.description), websiteJsonLd(labels.description)] };
+export function homeMeta(labels: { title: string; description: string }, language = 'pt'): PageMeta {
+  return { title: labels.title, description: labels.description, path: '/', language, jsonLd: [organizationJsonLd(labels.description), websiteJsonLd(labels.description, language)] };
 }
 
 /** i18n keys of the About FAQ: each answer is copy that is already visible on the page. */

@@ -7,8 +7,8 @@ import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
 import { cn } from '@/lib/utils';
 import ProjectStorySections from '@/components/project/ProjectStorySections';
-import { PageSeo } from '@/components/layout/PageSeo';
-import { ABOUT_FAQ, aboutMeta } from '@/shared/seo/seo';
+import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
+import { aboutFaqCopy } from '@/shared/seo/staticPages';
 
 const PRINCIPLES: { key: 'open' | 'context' | 'curated'; icon: LucideIcon; fill: string }[] = [
   { key: 'open', icon: LockOpen, fill: 'bg-brand-cyan' },
@@ -28,9 +28,9 @@ export default function About() {
   }, [hash]);
   const editor = canAccessFacodiRoute(role, 'editor');
   // Shown on the page word for word, so the FAQPage structured data always matches visible content.
-  const faq = ABOUT_FAQ.map(item => ({ question: t(item.question), answer: t(item.answer) }));
+  const faq = aboutFaqCopy(t);
   return <article>
-    <PageSeo {...aboutMeta({ title: t('projectSeo.about.title'), description: t('projectSeo.about.description') }, faq)} />
+    <StaticPageSeo path="/about" />
     <header className="grid gap-8 border-b border-foreground border-t-4 border-t-brand-cyan pb-12 pt-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
       <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">{t('about.title')}</h1>
       <p className="max-w-prose text-lg leading-relaxed text-muted-foreground">{t('about.lead')}</p>

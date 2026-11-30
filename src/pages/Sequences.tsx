@@ -1,6 +1,5 @@
 import { CampusDiscovery } from '@/components/discoveries/CampusDiscovery';
-import { PageSeo } from '@/components/layout/PageSeo';
-import { staticPageMeta } from '@/shared/seo/seo';
+import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -40,7 +39,7 @@ export default function Sequences() {
   if (language) videoFilters.set('language', language);
   if (area) videoFilters.set('area', area);
   return <>
-    <PageSeo {...staticPageMeta('/sequences', { title: t('sequences.title'), description: t('sequences.description') })} />
+    <StaticPageSeo path="/sequences" />
     <CatalogHeader accent="sequences" title={t('sequences.title')} description={t('sequences.description')} total={query.data?.length} />
     <LearningContext focus="sequence" />
     <div className="mb-6"><CampusDiscovery discovery="chain" /></div>

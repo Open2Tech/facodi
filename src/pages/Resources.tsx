@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, BookOpenCheck, FlaskConical, ChevronDown, Search, SlidersHorizontal } from 'lucide-react';
-import { PageSeo } from '@/components/layout/PageSeo';
-import { staticPageMeta } from '@/shared/seo/seo';
+import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useResources } from '@/features/courses/queries/useCourses';
@@ -69,7 +68,7 @@ export default function Resources() {
   </button>;
 
   return <>
-    <PageSeo {...staticPageMeta('/resources', { title: t('resources.title'), description: t('resources.description') })} />
+    <StaticPageSeo path="/resources" />
     <CatalogHeader accent="resources" title={t('resourceExplorer.title')} description={t('resourceExplorer.description')}
       action={<Button asChild variant="outline" className="min-h-11 max-w-full whitespace-normal text-left hover:bg-brand-mint hover:text-brand-ink">
         <a href="#resource-library">
