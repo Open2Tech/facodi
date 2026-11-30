@@ -1,3 +1,4 @@
+import { LabPanel } from './LabPanel';
 import {useId,useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {bubbleSortFrames,searchFrames,insertionSortFrames,parseComputingSimulator} from '@/entities/sequence/computingSimulator';
@@ -14,8 +15,7 @@ function BubbleSort() {
   const frame=frames[step];
   const maxStep=frames.length-1;
   const status=frame.done?'done':frame.compared?(frame.swapped?'swapped':'kept'):'initial';
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('computingSimulator.bubbleSort')}</h2>
+  return <LabPanel title={t('computingSimulator.bubbleSort')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('computingSimulator.bubbleSortHelp')}</p>
     <label htmlFor={id+'-dataset'} className="block text-sm font-medium">{t('computingSimulator.dataset')}</label>
     <select id={id+'-dataset'} value={dataset} onChange={e=>{const next=datasetKeys.find(k=>k===e.target.value);if(next){setDataset(next);setStep(0);}}}
@@ -45,7 +45,7 @@ function BubbleSort() {
         <button key={control.key} type="button" disabled={control.disabled} onClick={control.action} className="min-h-11 border border-input px-3 text-sm font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">{t('computingSimulator.'+control.key)}</button>)}
     </div>
     <p className="text-xs text-muted-foreground">{t('computingSimulator.bubbleSortNotice')}</p>
-  </section>;
+  </LabPanel>;
 }
 function SearchAlgorithms() {
   const {t}=useTranslation();
@@ -55,8 +55,7 @@ function SearchAlgorithms() {
   const methods=['linear','binary'] as const;
   const traces=methods.map(method=>searchFrames(values,target,method));
   const maxStep=Math.max(...traces.map(trace=>trace.length-1));
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 className="text-base font-semibold">{t('computingSimulator.searchAlgorithms')}</h2>
+  return <LabPanel title={t('computingSimulator.searchAlgorithms')}>
     <p className="text-sm text-muted-foreground">{t('computingSimulator.searchAlgorithmsHelp')}</p>
     <label htmlFor={id+'-target'} className="flex justify-between gap-2 text-sm font-medium">{t('computingSimulator.target')}<span aria-hidden="true">{target}</span></label>
     <input id={id+'-target'} type="range" min={0} max={18} value={target} onChange={e=>{setTarget(Number(e.target.value));setStep(0);}} className="h-9 w-full cursor-pointer accent-primary focus-visible:ring-2 focus-visible:ring-ring"/>
@@ -80,7 +79,7 @@ function SearchAlgorithms() {
         <button key={control.key} type="button" disabled={control.disabled} onClick={control.action} className="min-h-11 border border-input px-3 text-sm font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">{t('computingSimulator.'+control.key)}</button>)}
     </div>
     <p className="text-xs text-muted-foreground">{t('computingSimulator.searchNotice')}</p>
-  </section>;
+  </LabPanel>;
 }
 const comparisonDatasets={...datasets,nearly_sorted:[2,1,3,4,5,6]} as const;
 type ComparisonDataset=keyof typeof comparisonDatasets;
@@ -93,8 +92,7 @@ function SortComparison() {
   const methods=['bubble','insertion'] as const;
   const traces=[bubbleSortFrames(comparisonDatasets[dataset]),insertionSortFrames(comparisonDatasets[dataset])];
   const maxStep=Math.max(...traces.map(trace=>trace.length-1));
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 className="text-base font-semibold">{t('computingSimulator.sortComparison')}</h2>
+  return <LabPanel title={t('computingSimulator.sortComparison')}>
     <p className="text-sm text-muted-foreground">{t('computingSimulator.sortComparisonHelp')}</p>
     <label htmlFor={id+'-dataset'} className="block text-sm font-medium">{t('computingSimulator.dataset')}</label>
     <select id={id+'-dataset'} value={dataset} onChange={e=>{const next=comparisonDatasetKeys.find(k=>k===e.target.value);if(next){setDataset(next);setStep(0);}}}
@@ -124,7 +122,7 @@ function SortComparison() {
         <button key={control.key} type="button" disabled={control.disabled} onClick={control.action} className="min-h-11 border border-input px-3 text-sm font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">{t('computingSimulator.'+control.key)}</button>)}
     </div>
     <p className="text-xs text-muted-foreground">{t('computingSimulator.sortComparisonNotice')}</p>
-  </section>;
+  </LabPanel>;
 }
 export function ComputingSimulator({value}:{value:unknown}) {
   const kind=parseComputingSimulator(value);

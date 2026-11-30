@@ -1,3 +1,4 @@
+import { LabPanel } from './LabPanel';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { eulerDecay, parseCalculusSimulator, riemannSquare, squareDerivative, type RiemannMethod } from '@/entities/sequence/calculusSimulator';
@@ -28,8 +29,7 @@ function Euler() {
   const end=points[points.length-1];
   const y=(v:number)=>181-156*v;
   const fmt=new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:5});
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('calculusSimulator.euler')}</h2>
+  return <LabPanel title={t('calculusSimulator.euler')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('calculusSimulator.eulerHelp')}</p>
     <p className="font-mono text-sm">y′ = −y; y(0) = 1; 0 ≤ t ≤ 2</p>
     <Subdivisions id={id+'-n'} n={n} min={2} onChange={setN} label={t('calculusSimulator.subdivisions')}/>
@@ -47,7 +47,7 @@ function Euler() {
       <p>{t('calculusSimulator.error')}: {fmt.format(Math.abs(end.approximation-end.exact))}</p>
       <p className="text-xs text-muted-foreground">{t('calculusSimulator.eulerLegend')}</p>
     </div>
-  </section>;
+  </LabPanel>;
 }
 
 function Riemann() {
@@ -60,8 +60,7 @@ function Riemann() {
   const fmt=new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:5});
   if (!result) return null;
   const methods:RiemannMethod[]=['left','midpoint','right'];
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('calculusSimulator.riemann')}</h2>
+  return <LabPanel title={t('calculusSimulator.riemann')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('calculusSimulator.riemannHelp')}</p>
     <p className="font-mono text-sm">f(x) = x²; 0 ≤ x ≤ 2</p>
     <Subdivisions id={id+'-n'} n={n} min={1} onChange={setN} label={t('calculusSimulator.subdivisions')}/>
@@ -83,7 +82,7 @@ function Riemann() {
       <p>{t('calculusSimulator.exact')}: 8/3 ≈ {fmt.format(result.exact)}</p>
       <p>{t('calculusSimulator.error')}: {fmt.format(Math.abs(result.approximation-result.exact))}</p>
     </div>
-  </section>;
+  </LabPanel>;
 }
 
 function Derivative() {
@@ -95,8 +94,7 @@ function Derivative() {
   const fmt=new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:3});
   const y=(v:number)=>181-156*v/4;
   if(!result) return null;
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('calculusSimulator.derivative')}</h2>
+  return <LabPanel title={t('calculusSimulator.derivative')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('calculusSimulator.derivativeHelp')}</p>
     <p className="font-mono text-sm">f(x) = x²; f′(x) = 2x</p>
     <div className="grid gap-3 sm:grid-cols-2">
@@ -128,7 +126,7 @@ function Derivative() {
       <p>{t('calculusSimulator.error')}: {fmt.format(result.error)}</p>
       <p className="text-xs text-muted-foreground">{t('calculusSimulator.derivativeLegend')}</p>
     </div>
-  </section>;
+  </LabPanel>;
 }
 
 export function CalculusSimulator({value}: {value:unknown}) {
