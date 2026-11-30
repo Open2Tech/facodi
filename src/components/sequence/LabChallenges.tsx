@@ -1,4 +1,5 @@
 import {useId,useState} from 'react';
+import {Link,useLocation} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {useLabChallengeProgress} from '@/features/sequences/useLabChallengeProgress';
 import {labChallenges} from '@/entities/sequence/labChallenges';
@@ -6,6 +7,7 @@ import type {LabKind} from '@/entities/sequence/labCatalog';
 
 export function LabChallenges({kind,userId}:{kind:LabKind;userId?:string}){
   const {t}=useTranslation();
+  const location=useLocation();
   const id=useId();
   const challenges=labChallenges(kind);
   const [answers,setAnswers]=useState<Record<string,string>>({});
@@ -45,5 +47,6 @@ export function LabChallenges({kind,userId}:{kind:LabKind;userId?:string}){
     })}
     <button type="button" onClick={()=>{setAnswers({});setChecked({});}} disabled={!Object.keys(answers).length} className="min-h-11 border border-input px-3 text-sm font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">{t('labChallenges.reset')}</button>
     <p className="text-xs text-muted-foreground">{t(userId?'labChallenges.localNotice':'labChallenges.notice')}</p>
+    {!userId&&<Link to={'/login?next='+encodeURIComponent(location.pathname+location.search+location.hash)} state={location.state} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{t('labChallenges.signInToSave')}</Link>}
   </section>;
 }
