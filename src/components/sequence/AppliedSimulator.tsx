@@ -1,3 +1,4 @@
+import { LabPanel } from './LabPanel';
 import {useId,useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,idealGas,marketEquilibrium,breakEven,parseAppliedSimulator} from '@/entities/sequence/appliedSimulator';
@@ -17,8 +18,7 @@ function Bayes() {
   const result=conditionalProbability(prior,givenA,givenNotA)!;
   const pct=new Intl.NumberFormat(i18n.resolvedLanguage,{style:'percent',maximumFractionDigits:2});
   const segments=[{label:'A ∩ B',value:result.both},{label:'Aᶜ ∩ B',value:result.other},{label:'Bᶜ',value:Math.max(0,1-result.total)}];
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('appliedSimulator.bayes')}</h2>
+  return <LabPanel title={t('appliedSimulator.bayes')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('appliedSimulator.bayesHelp')}</p>
     <div className="grid gap-3 sm:grid-cols-3">
       <Parameter label="P(A)" value={prior} min={0} max={100} step={5} suffix="%" onChange={setPrior}/>
@@ -38,7 +38,7 @@ function Bayes() {
       <div><dt>P(A | B)</dt><dd className="font-semibold">{result.posterior===null?t('appliedSimulator.undefined'):pct.format(result.posterior)}</dd></div>
     </dl>
     <p className="text-xs text-muted-foreground">{t('appliedSimulator.bayesFormula')}</p>
-  </section>;
+  </LabPanel>;
 }
 
 function Circuit() {
@@ -47,8 +47,7 @@ function Circuit() {
   const [voltage,setVoltage]=useState(12), [r1,setR1]=useState(10), [r2,setR2]=useState(20);
   const result=seriesCircuit(voltage,r1,r2)!;
   const fmt=new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:3});
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('appliedSimulator.circuit')}</h2>
+  return <LabPanel title={t('appliedSimulator.circuit')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('appliedSimulator.circuitHelp')}</p>
     <div className="grid gap-3 sm:grid-cols-3">
       <Parameter label={t('appliedSimulator.voltage')} value={voltage} min={0} max={12} step={1} suffix=" V" onChange={setVoltage}/>
@@ -74,7 +73,7 @@ function Circuit() {
       <p>V₁ + V₂ = {fmt.format(result.v1)} + {fmt.format(result.v2)} = {voltage} V</p>
       <p>P = {fmt.format(result.power)} W</p>
     </div>
-  </section>;
+  </LabPanel>;
 }
 function FirstLaw() {
   const {t,i18n}=useTranslation();
@@ -83,8 +82,7 @@ function FirstLaw() {
   const result=firstLaw(heat,work)!;
   const fmt=new Intl.NumberFormat(i18n.resolvedLanguage,{signDisplay:'exceptZero'});
   const arrow=(from:number,to:number,y:number)=>`M${from} ${y} H${to} m${from<to?-8:8} -6 l${from<to?8:-8} 6 l${from<to?-8:8} 6`;
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('appliedSimulator.firstLaw')}</h2>
+  return <LabPanel title={t('appliedSimulator.firstLaw')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('appliedSimulator.firstLawHelp')}</p>
     <div className="grid gap-3 sm:grid-cols-2">
       <Parameter label={t('appliedSimulator.heat')} value={heat} min={-1000} max={1000} step={50} suffix=" J" onChange={setHeat}/>
@@ -108,7 +106,7 @@ function FirstLaw() {
       <div><dt>{t('appliedSimulator.balance')}</dt><dd className="font-semibold">{t(result.deltaU>0?'appliedSimulator.increase':result.deltaU<0?'appliedSimulator.decrease':'appliedSimulator.unchanged')}</dd></div>
     </dl>
     <p className="text-xs text-muted-foreground">{t('appliedSimulator.firstLawNotice')}</p>
-  </section>;
+  </LabPanel>;
 }
 function DescriptiveStatistics() {
   const {t,i18n}=useTranslation();
@@ -119,8 +117,7 @@ function DescriptiveStatistics() {
   const x=(n:number)=>22+276*n/100;
   const measures=[['mean',result.mean],['median',result.median],['range',result.range],['variance',result.variance],['stdDeviation',result.standardDeviation]] as const;
   const stacked=values.map((value,index)=>({value,level:values.slice(0,index).filter(v=>v===value).length}));
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('appliedSimulator.descriptiveStats')}</h2>
+  return <LabPanel title={t('appliedSimulator.descriptiveStats')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('appliedSimulator.descriptiveStatsHelp')}</p>
     <div className="grid gap-3 sm:grid-cols-2">
       {values.map((value,index)=><Parameter key={index} label={t('appliedSimulator.observation',{number:index+1})} value={value} min={0} max={100} step={5} onChange={n=>setValues(old=>old.map((v,i)=>i===index?n:v))}/>)}
@@ -142,7 +139,7 @@ function DescriptiveStatistics() {
     </dl>
     <button type="button" onClick={()=>setValues([10,20,30,40,50])} className="min-h-11 border border-input px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('appliedSimulator.resetObservations')}</button>
     <p className="text-xs text-muted-foreground">{t('appliedSimulator.descriptiveStatsNotice')}</p>
-  </section>;
+  </LabPanel>;
 }
 function IdealGas() {
   const {t,i18n}=useTranslation();
@@ -153,8 +150,7 @@ function IdealGas() {
   const fmt=new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:2});
   const x=(v:number)=>52+246*(v-5)/45;
   const y=(p:number)=>160-132*p/maxP;
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('appliedSimulator.idealGas')}</h2>
+  return <LabPanel title={t('appliedSimulator.idealGas')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('appliedSimulator.idealGasHelp')}</p>
     <div className="grid gap-3 sm:grid-cols-2">
       <Parameter label={t('appliedSimulator.gasAmount')} value={amount} min={0.5} max={3} step={0.5} suffix=" mol" onChange={setAmount}/>
@@ -179,7 +175,7 @@ function IdealGas() {
     </dl>
     <p className="font-mono text-sm">PV = nRT; R ≈ 8.31446 J/(mol·K)</p>
     <p className="text-xs text-muted-foreground">{t('appliedSimulator.idealGasNotice')}</p>
-  </section>;
+  </LabPanel>;
 }
 function MarketEquilibrium() {
   const {t,i18n}=useTranslation();
@@ -190,8 +186,7 @@ function MarketEquilibrium() {
   const x=(q:number)=>44+252*q/120;
   const y=(p:number)=>168-144*p/120;
   const status=result.excessDemand>0?'shortage':result.excessDemand<0?'surplus':'marketBalanced';
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('appliedSimulator.marketEquilibrium')}</h2>
+  return <LabPanel title={t('appliedSimulator.marketEquilibrium')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('appliedSimulator.marketEquilibriumHelp')}</p>
     <div className="grid gap-3 sm:grid-cols-2">
       <Parameter label={t('appliedSimulator.demandIntercept')} value={a} min={60} max={120} step={10} onChange={setA}/>
@@ -222,7 +217,7 @@ function MarketEquilibrium() {
     </dl>
     <p className="font-mono text-sm">Qd = max(0, {a} − P); Qs = max(0, P − {b})</p>
     <p className="text-xs text-muted-foreground">{t('appliedSimulator.marketNotice')}</p>
-  </section>;
+  </LabPanel>;
 }
 function BreakEven() {
   const {t,i18n}=useTranslation();
@@ -234,8 +229,7 @@ function BreakEven() {
   const top=Math.max(price*200,fixed+variable*200);
   const x=(q:number)=>64+234*q/200;
   const y=(v:number)=>160-132*v/top;
-  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-base font-semibold">{t('appliedSimulator.breakEven')}</h2>
+  return <LabPanel title={t('appliedSimulator.breakEven')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('appliedSimulator.breakEvenHelp')}</p>
     <div className="grid gap-3 sm:grid-cols-2">
       <Parameter label={t('appliedSimulator.fixedCosts')} value={fixed} min={100} max={2000} step={100} suffix=" €" onChange={setFixed}/>
@@ -265,7 +259,7 @@ function BreakEven() {
     {result.threshold!==null&&result.threshold>200&&<p className="text-sm text-muted-foreground">{t('appliedSimulator.breakEvenOutside')}</p>}
     <p className="font-mono text-sm">Q* = F/(P − CVu)</p>
     <p className="text-xs text-muted-foreground">{t('appliedSimulator.breakEvenNotice')}</p>
-  </section>;
+  </LabPanel>;
 }
 export function AppliedSimulator({value}:{value:unknown}) {
   const kind=parseAppliedSimulator(value);
