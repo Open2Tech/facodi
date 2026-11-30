@@ -1,0 +1,50 @@
+name: FACODI / Lab progress SQL isolation
+on:
+  pull_request:
+    branches: [facodi]
+    paths:
+      - 'supabase/migrations/*_facodi_lab_challenge_progress.sql'
+      - 'supabase/tests/lab_challenge_progress_*.sql'
+      - '.github/workflows/facodi-lab-progress-rls.yml'
+  push:
+    branches: [facodi]
+    paths:
+      - 'supabase/migrations/*_facodi_lab_challenge_progress.sql'
+      - 'supabase/tests/lab_challenge_progress_*.sql'
+      - '.github/workflows/facodi-lab-progress-rls.yml'
+permissions:
+  contents: read
+concurrency:
+  group: lab-progress-sql-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sql-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: lab_progress_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lab_progress_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: ${{ job.services.postgres.ports[5432] }}
+      PGUSER: postgres
+      PGPASSWORD: local_ci_only
+      PGDATABASE: lab_progress_ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate grants, RLS and idempotent learner milestones
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/lab_challenge_progress_fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130132600_facodi_lab_challenge_progress.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/lab_challenge_progress_rls.sql
