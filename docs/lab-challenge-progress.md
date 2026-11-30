@@ -12,3 +12,9 @@ Current stage: schema deployed; frontend integration in review. Migration `20261
 Verification: run `supabase/tests/lab_challenge_progress_rls.sql` as postgres against an isolated database. Do not execute it against production. The existing frontend workflows alone do not prove database RLS behavior.
 
 The path-scoped `FACODI / Lab progress SQL isolation` workflow runs the migration and assertions on disposable PostgreSQL 17 with a minimal `auth.uid()`/roles fixture. This validates real PostgreSQL grants, constraints and RLS enforcement, but does not replace checking the deployed Supabase API/schema and actual Auth behavior before frontend rollout. No additional Supabase branch or paid infrastructure is provisioned.
+
+## Operational follow-through — 2026-11-30
+
+- Production schema validation: transaction-scoped authenticated role using the designated existing test identity. Insert, duplicate retry, own-row readback, mismatched challenge rejection and own-row delete passed. Rolled back; table count after verification was zero. This exercises the real PostgreSQL policy and constraints, not actual password authentication or browser-to-PostgREST connectivity.
+- PR #419 browser regression exercises the signed-in flow using synthetic Auth/REST fixtures: guest has zero progress requests, explicit save, simulated failure/retry, reload, dashboard, removal. Real browser/API validation remains separate.
+- Recommendations are bounded to three: resume models with incomplete saved practice first, then unstarted models in disciplines with explicitly saved completions. No inference from browsing, no additional tracking, no recommendation for an empty history, and no already-completed or unrelated models. No extra database request; all recommendations use the same private summary.
