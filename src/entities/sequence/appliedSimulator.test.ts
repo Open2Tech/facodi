@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {parseAppliedSimulator,conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,idealGas,IDEAL_GAS_R} from './appliedSimulator';
+import {parseAppliedSimulator,conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,idealGas,IDEAL_GAS_R,marketEquilibrium} from './appliedSimulator';
 
 describe('applied simulator models',()=>{
   it('allowlists supported models',()=>{
@@ -64,5 +64,18 @@ describe('ideal gas',()=>{
     expect(idealGas(1,300,40)!.pressure).toBeCloseTo(p/2);
     expect(p*20).toBeCloseTo(IDEAL_GAS_R*300);
     for(const args of [[0,300,20],[1,0,20],[1,300,0],[1,Infinity,20],[3.1,300,20]]) expect(idealGas(args[0],args[1],args[2])).toBeNull();
+  });
+});
+
+describe('market equilibrium',()=>{
+  it('finds the intersection and distinguishes shortage and surplus',()=>{
+    expect(marketEquilibrium(100,20,60)).toEqual({equilibriumPrice:60,equilibriumQuantity:40,demand:40,supply:40,excessDemand:0});
+    expect(marketEquilibrium(100,20,40)?.excessDemand).toBe(40);
+    expect(marketEquilibrium(100,20,80)?.excessDemand).toBe(-40);
+    expect(marketEquilibrium(60,40,120)?.demand).toBe(0);
+    expect(marketEquilibrium(120,40,0)?.supply).toBe(0);
+    expect(marketEquilibrium(120,20,60)?.equilibriumPrice).toBe(70);
+    expect(marketEquilibrium(100,40,60)?.equilibriumQuantity).toBe(30);
+    for(const args of [[50,20,60],[100,-1,60],[100,20,121],[100,Infinity,60]]) expect(marketEquilibrium(args[0],args[1],args[2])).toBeNull();
   });
 });
