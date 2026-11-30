@@ -1,3 +1,4 @@
+import { DashboardSectionHeading } from '@/components/dashboard/DashboardSectionHeading';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ListVideo } from 'lucide-react';
@@ -11,13 +12,7 @@ export function SequenceOverview() {
   const { t } = useTranslation();
   const query = useMySequences(LIMIT);
   return <section aria-labelledby="dashboard-sequences" className="mt-12">
-    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-foreground pb-3">
-      <h2 id="dashboard-sequences" className="flex items-center gap-3 text-2xl font-semibold tracking-[-0.02em]">
-        <span className="grid h-9 w-9 place-items-center border border-foreground bg-brand-pink text-ink" aria-hidden="true"><ListVideo className="h-5 w-5" strokeWidth={1.75} /></span>
-        {t('sequences.overviewTitle')}
-      </h2>
-      {!!query.data?.total && <p className="font-mono text-xs tabular-nums text-muted-foreground">{t('sequences.overviewTotal', { count: query.data.total })}</p>}
-    </div>
+    <DashboardSectionHeading id="dashboard-sequences" title={t('sequences.overviewTitle')} icon={ListVideo} accent="pink" aside={<>{!!query.data?.total && <p className="font-mono text-xs tabular-nums text-muted-foreground">{t('sequences.overviewTotal', { count: query.data.total })}</p>}</>} />
     {query.isError ? <div role="alert" className="py-6 text-sm">
       <p>{t('sequences.loadFailed')}</p>
       <button type="button" onClick={() => void query.refetch()} className="mt-2 font-semibold underline underline-offset-4">{t('common.retry')}</button>
