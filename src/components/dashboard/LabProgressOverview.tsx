@@ -1,3 +1,4 @@
+import { PageState } from '@/components/layout/PageState';
 import { DashboardSectionHeading } from './DashboardSectionHeading';
 import {Link} from 'react-router-dom';
 import {ArrowRight,FlaskConical} from 'lucide-react';
@@ -19,7 +20,7 @@ export function LabProgressOverview(){
     <DashboardSectionHeading id="dashboard-lab-progress" title={t('labChallenges.overviewTitle')} icon={FlaskConical} accent="cyan"
       aside={<Link to="/labs" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('labChallenges.overviewOpen')}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>} />
     <p className="mt-2 text-sm text-muted-foreground">{t('labChallenges.overviewDescription')}</p>
-    {query.isError?<div role="alert" className="mt-3 text-sm"><p>{t('labChallenges.savedLoadFailed')}</p><button type="button" className="min-h-11 underline" onClick={()=>void query.refetch()}>{t('common.retry')}</button></div>:query.isPending?<p className="mt-3 text-sm">{t('common.loading')}</p>:<>
+    {query.isError?<PageState compact description={t('labChallenges.savedLoadFailed')} retry={()=>void query.refetch()}/>:query.isPending?<PageState compact loading/>:<>
       <p className="mt-4 font-semibold">{t('labChallenges.overviewCount',{completed:summary.completed,total:summary.total})}</p>
       <progress aria-label={t('labChallenges.overviewTitle')} className="mt-2 h-2.5 w-full accent-primary" max={summary.total} value={summary.completed}/>
       <p className="mt-2 text-sm text-muted-foreground">{t('labChallenges.overviewModels',{finished:summary.finished,total:summary.models.length})}</p>
