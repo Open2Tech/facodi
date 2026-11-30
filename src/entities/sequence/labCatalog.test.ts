@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {LAB_AREAS, LAB_KINDS, LAB_MODELS, isLabKind, unitLabGroups} from './labCatalog';
+import {LAB_AREAS, LAB_KINDS, LAB_MODELS, isLabKind, unitLabGroups, sequenceLabKinds} from './labCatalog';
 import {parseSimulator} from './simulator';
 import {parseScienceSimulator} from './scienceSimulator';
 import {parseCalculusSimulator} from './calculusSimulator';
@@ -40,5 +40,21 @@ describe('curricular laboratory groups', () => {
       [asset('a','derivative'),asset('b','derivative'),asset('empty','riemann'),asset('unknown','constructor'),asset('legacy','bayes',2),asset('other','bayes')]
     )).toEqual([{kind:'derivative',sequences:[{slug:'a',title:'a'},{slug:'b',title:'b'}]}]);
     expect(unitLabGroups([sequence('a')],[])).toEqual([]);
+  });
+});
+
+describe('sequence laboratory metadata',()=>{
+  const model=(kind:string,version=1)=>({kind,version});
+  it('preserves legacy model, orders extras, deduplicates and rejects invalid entries',()=>{
+    expect(sequenceLabKinds({simulator_v1:model('first_law'),simulators_v1:[model('ideal_gas'),model('first_law'),model('constructor'),model('bayes',2),null,[],model('derivative')]})).toEqual(['first_law','ideal_gas','derivative']);
+    expect(sequenceLabKinds({simulators_v1:[model('bayes')]})).toEqual(['bayes']);
+    expect(sequenceLabKinds({simulator_v1:model('binomial'),simulators_v1:'invalid'})).toEqual(['binomial']);
+    expect(sequenceLabKinds({simulators_v1:[...Array(8).fill(null),model('bayes')]})).toEqual([]);
+    expect(sequenceLabKinds(null)).toEqual([]);
+  });
+  it('recommends every valid model once in the linked curricular unit',()=>{
+    const sequence={slug:'s',title:'Sequence',itemCount:2};
+    const asset={slug:'s',metadata:{simulator_v1:model('first_law'),simulators_v1:[model('ideal_gas'),model('first_law')]}};
+    expect(unitLabGroups([sequence],[asset])).toEqual([{kind:'first_law',sequences:[{slug:'s',title:'Sequence'}]},{kind:'ideal_gas',sequences:[{slug:'s',title:'Sequence'}]}]);
   });
 });
