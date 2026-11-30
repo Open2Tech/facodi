@@ -171,20 +171,21 @@ const addPage = page => {
 if (isBuildPlaceholder) {
   console.warn('FACODI SEO snapshots: Supabase environment is a CI placeholder; generating static pages only.');
 } else {
-  const [courses, units, resources, sequenceResponse, relations] = await Promise.all([
-    fetchRows('courses', {
-      select: 'slug,title,summary,description_html,code,language,institution,ects_total,learning_object_id',
-      published: 'eq.true', status: 'eq.active', order: 'slug.asc',
-    }),
-    fetchRows('curricular_units', {
-      select: 'slug,title,summary,description_html,code,language,ects,learning_object_id,courses!inner(slug,title,institution,published,status)',
-      slug: 'not.is.null', status: 'eq.active', 'courses.published': 'eq.true', 'courses.status': 'eq.active', order: 'slug.asc',
-    }),
-    retryCatalogScan('learning_objects', () => fetchSnapshotResources(request, exactSnapshotCount)),
-    request('rpc/list_public_editorial_sequences_v1', { method: 'POST', body: {}, count: true, retryStatementTimeout: true }),
-    // Same public rows the SPA reads: unit trails use only approved links, module materials use every visible one.
-    retryCatalogScan('learning_object_relations', () => fetchSnapshotRelations(request, exactSnapshotCount)),
-  ]);
+  // The full public sequence RPC and exact relation counts are expensive.
+  // Avoid competing catalogue scans during live Workers builds; preserve all
+  // completeness checks and retry semantics, rather than publishing partial SEO.
+  const courses = await fetchRows('courses', {
+    select: 'slug,title,summary,description_html,code,language,institution,ects_total,learning_object_id',
+    published: 'eq.true', status: 'eq.active', order: 'slug.asc',
+  });
+  const units = await fetchRows('curricular_units', {
+    select: 'slug,title,summary,description_html,code,language,ects,learning_object_id,courses!inner(slug,title,institution,published,status)',
+    slug: 'not.is.null', status: 'eq.active', 'courses.published': 'eq.true', 'courses.status': 'eq.active', order: 'slug.asc',
+  });
+  const sequenceResponse = await request('rpc/list_public_editorial_sequences_v1', { method: 'POST', body: {}, count: true, retryStatementTimeout: true });
+  const resources = await retryCatalogScan('learning_objects', () => fetchSnapshotResources(request, exactSnapshotCount));
+  // Same public rows the SPA reads: unit trails use only approved links, module materials use every visible one.
+  const relations = await retryCatalogScan('learning_object_relations', () => fetchSnapshotRelations(request, exactSnapshotCount));
 
   const { data: sequences, contentRange } = sequenceResponse;
   assertCompleteSequenceSnapshot(sequences, contentRange);
