@@ -1,3 +1,4 @@
+import { LabPanel } from './LabPanel';
 import {useId,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
@@ -16,8 +17,7 @@ export function LabChallenges({kind,userId}:{kind:LabKind;userId?:string}){
   const saved=progress.summary.byKind.get(kind);
   if(!challenges.length)return null;
   const correct=challenges.filter(c=>checked[c.id]===c.correct).length;
-  return <section aria-labelledby={id+'-title'} className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
-    <h2 id={id+'-title'} className="text-xl font-semibold">{t('labChallenges.title')}</h2>
+  return <LabPanel title={t('labChallenges.title')} titleId={id+'-title'} kind="challenge">
     <p className="text-sm text-muted-foreground">{t('labChallenges.intro')}</p>
     <p className="text-sm font-medium" aria-live="polite">{t('labChallenges.progress',{correct,total:challenges.length})}</p>
     {userId&&<div className="space-y-2 border border-input p-3 text-sm">
@@ -48,5 +48,5 @@ export function LabChallenges({kind,userId}:{kind:LabKind;userId?:string}){
     <button type="button" onClick={()=>{setAnswers({});setChecked({});}} disabled={!Object.keys(answers).length} className="min-h-11 border border-input px-3 text-sm font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">{t('labChallenges.reset')}</button>
     <p className="text-xs text-muted-foreground">{t(userId?'labChallenges.localNotice':'labChallenges.notice')}</p>
     {!userId&&<Link to={'/login?next='+encodeURIComponent(location.pathname+location.search+location.hash)} state={location.state} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{t('labChallenges.signInToSave')}</Link>}
-  </section>;
+  </LabPanel>;
 }
