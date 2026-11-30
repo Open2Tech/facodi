@@ -204,6 +204,10 @@
       "featuresLabel": "Campus tools",
       "features": {
         "sequences": {
+          "plotExplore": "Explore chart",
+          "plotSampleHelp": "Select a curve and browse its calculated points. The marker shows existing values, without interpolation.",
+          "plotSeries": "Curve",
+          "plotPoint": "Point on curve",
           "title": "Guided sequences",
           "description": "Lessons lined up so you never lose the thread — with saved progress."
         },
