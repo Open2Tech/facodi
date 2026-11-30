@@ -1,9 +1,9 @@
-export type AppliedSimulatorKind = 'bayes' | 'series_circuit' | 'first_law' | 'descriptive_stats';
+export type AppliedSimulatorKind = 'bayes' | 'series_circuit' | 'first_law' | 'descriptive_stats' | 'ideal_gas';
 
 export function parseAppliedSimulator(value: unknown): AppliedSimulatorKind | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const data = value as Record<string, unknown>;
-  return data.version === 1 && (data.kind === 'bayes' || data.kind === 'series_circuit' || data.kind === 'first_law' || data.kind === 'descriptive_stats') ? data.kind : null;
+  return data.version === 1 && (data.kind === 'bayes' || data.kind === 'series_circuit' || data.kind === 'first_law' || data.kind === 'descriptive_stats' || data.kind === 'ideal_gas') ? data.kind : null;
 }
 
 /** Abstract events with a discrete percentage-point input domain. */
@@ -35,4 +35,12 @@ export function descriptiveStats(values: readonly number[]) {
   const mean=sorted.reduce((sum,v)=>sum+v,0)/sorted.length;
   const variance=sorted.reduce((sum,v)=>sum+(v-mean)**2,0)/sorted.length;
   return {sorted,mean,median:sorted[2],range:sorted[4]-sorted[0],variance,standardDeviation:Math.sqrt(variance)};
+}
+
+export const IDEAL_GAS_R = 8.314462618; // kPa·L/(mol·K) = J/(mol·K)
+
+/** Ideal equilibrium gas, absolute temperature in K, volume in L, amount in mol. */
+export function idealGas(amount: number, temperature: number, volume: number) {
+  if (![amount,temperature,volume].every(Number.isFinite) || amount<0.5 || amount>3 || temperature<250 || temperature>600 || volume<5 || volume>50) return null;
+  return {pressure:amount*IDEAL_GAS_R*temperature/volume};
 }
