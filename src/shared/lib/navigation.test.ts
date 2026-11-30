@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { catalogReturnPath, projectSourceUrl, safeExternalUrl, safeReturnPath } from '@/shared/lib/navigation';
 
 describe('safe navigation', () => {
-  it.each(['//evil.test', '/\\evil.test', 'https://evil.test', '/auth/callback', '/%2f%2fevil.test', '/admin\n', '/videos', '/login?next=/admin', '/sequences/a/b', '/resources/%2f%2fevil.test', '/resources/', '/modules/a/b', '/modules/%2f%2fevil.test'])('rejects unsafe or obsolete return destination %s', value => {
+  it.each(['//evil.test', '/\\evil.test', 'https://evil.test', '/auth/callback', '/%2f%2fevil.test', '/admin\n', '/videos', '/login?next=/admin', '/sequences/a/b', '/resources/%2f%2fevil.test', '/resources/', '/modules/a/b', '/modules/%2f%2fevil.test', '/labs/other', '//evil.test/labs'])('rejects unsafe or obsolete return destination %s', value => {
     expect(safeReturnPath(value)).toBe('/dashboard');
   });
   it('preserves approved internal destinations and search', () => {
     expect(safeReturnPath('/editor?view=courses')).toBe('/editor?view=courses');
     expect(safeReturnPath('/profile')).toBe('/profile');
+    expect(safeReturnPath('/labs?model=first_law#practice')).toBe('/labs?model=first_law#practice');
     expect(safeReturnPath('/editor/study-paths?status=accepted')).toBe('/editor/study-paths?status=accepted');
     expect(safeReturnPath('/editor/course-quality')).toBe('/editor/course-quality');
     expect(safeReturnPath('/editor/sequence-order')).toBe('/editor/sequence-order');
