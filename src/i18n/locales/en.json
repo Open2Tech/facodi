@@ -2877,5 +2877,18 @@
     "title": "Apply what you've watched",
     "notice": "Independent FACODI learning exercise, not official assessment or evidence of a full video review.",
     "notebook": "Write it in your notebook"
+  },
+  "scienceSimulator": {
+    "binomial": "Binomial distribution",
+    "binomialHelp": "Explore the number of successes in n independent trials with the same success probability p.",
+    "trials": "Number of trials (n)",
+    "success": "Success probability (p)",
+    "values": "Probability table",
+    "mendelian": "Mendelian cross",
+    "mendelianHelp": "Select the two parental genotypes to explore possible combinations in a diploid single-gene model with equally likely segregation and random gamete union.",
+    "parent1": "Genotype 1",
+    "parent2": "Genotype 2",
+    "punnett": "Punnett square",
+    "genotypeOnly": "Model genotype probabilities, not individual or clinical predictions. No dominance is assumed."
   }
 }
