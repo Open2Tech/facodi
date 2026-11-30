@@ -26,7 +26,8 @@ function LearnerProfileFields({ userId }: { userId: string }) {
   const { reset } = form;
   const [message, setMessage] = useState<'saved' | 'deleted' | 'error' | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  useEffect(() => { if (profile.isSuccess) reset(toLearnerProfileValues(profile.data)); }, [profile.isSuccess, profile.data, reset]);
+  const isDirty = form.formState.isDirty;
+  useEffect(() => { if (profile.isSuccess && !isDirty) reset(toLearnerProfileValues(profile.data)); }, [profile.isSuccess, profile.data, reset, isDirty]);
   const optIn = form.watch('impact_opt_in');
   const busy = save.isPending || remove.isPending || form.formState.isSubmitting;
   if (profile.isPending) return <p role="status">{t('common.working')}</p>;
@@ -46,11 +47,12 @@ function LearnerProfileFields({ userId }: { userId: string }) {
   })}>
     <fieldset disabled={busy} className="space-y-5">
       <legend className="sr-only">{t('learnerProfile.title')}</legend>
+      <p className="text-sm text-muted-foreground">{t('learnerProfile.coreNotice')} <Link to="/privacy#learner-impact" className="underline">{t('learnerProfile.privacy')}</Link>.</p>
       {coreFields.map(choice)}
     </fieldset>
     <fieldset disabled={busy} className="space-y-4 border-t border-input pt-5">
       <legend className="text-base font-semibold">{t('learnerProfile.impactTitle')}</legend>
-      <p className="text-sm text-muted-foreground">{t('learnerProfile.impactDescription')} <Link to="/privacy" className="underline">{t('learnerProfile.privacy')}</Link>.</p>
+      <p className="text-sm text-muted-foreground">{t('learnerProfile.impactDescription')} <Link to="/privacy#learner-impact" className="underline">{t('learnerProfile.privacy')}</Link>.</p>
       <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" {...form.register('impact_opt_in')} />{t('learnerProfile.consent')}</label>
       {optIn && <>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" {...form.register('adult_attested')} />{t('learnerProfile.adult')}</label>
