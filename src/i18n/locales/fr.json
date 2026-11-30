@@ -1536,6 +1536,10 @@
     "withdrawSuccess": "Crédit retiré du site public. Historique conservé."
   },
   "sequences": {
+    "plotExplore": "Explorer le graphique",
+    "plotSampleHelp": "Sélectionne une courbe et parcours ses points calculés. Le repère affiche les valeurs existantes, sans interpolation.",
+    "plotSeries": "Courbe",
+    "plotPoint": "Point de la courbe",
     "title": "Séquences d’étude",
     "backToSequence": "Retour à la séquence",
     "description": "Parcours de cours YouTube ouverts ordonnés par FACODI pour avancer sur un sujet du début à la fin sans perdre le fil.",

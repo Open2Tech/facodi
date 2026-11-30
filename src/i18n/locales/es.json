@@ -1536,6 +1536,10 @@
     "withdrawSuccess": "Crédito retirado. Se conserva la auditoría."
   },
   "sequences": {
+    "plotExplore": "Explorar gráfico",
+    "plotSampleHelp": "Selecciona una curva y recorre sus puntos calculados. El marcador muestra valores existentes, sin interpolación.",
+    "plotSeries": "Curva",
+    "plotPoint": "Punto de la curva",
     "title": "Secuencias de estudio",
     "backToSequence": "Volver a la secuencia",
     "description": "Rutas de clases abiertas en YouTube ordenadas por FACODI para estudiar un tema de principio a fin sin perderte.",
