@@ -10,7 +10,6 @@ import { publicLearningRows } from '@/features/learning/publicLearningRpc';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { unitPath } from '@/entities/course/course.paths';
 
-const COURSE_CODE = 'IFES-CAR-ADM-INT-2026';
 const progressRowSchema = z.object({
   module_slug: z.string(),
   unit_slug: z.string(),
@@ -30,22 +29,23 @@ export type IfesProgressUnit = {
 
 type Props = {
   courseSlug: string;
+  courseCode: string;
   units: IfesProgressUnit[];
 };
 
 /** User-scoped reading, with PostgreSQL RLS as the actual authorization boundary. */
-export function IfesStudyProgressPanel({ courseSlug, units }: Props) {
+export function IfesStudyProgressPanel({ courseSlug, courseCode, units }: Props) {
   const { t } = useTranslation();
   const location = useLocation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const progressKey = ['facodi', 'ifes-study-modules', user?.id, COURSE_CODE];
+  const progressKey = ['facodi', 'ifes-study-modules', user?.id, courseCode];
   const progress = useQuery({
     queryKey: progressKey,
-    enabled: !!user,
+    enabled: !!user && Boolean(courseCode),
     queryFn: () => publicLearningRows(
       'get_my_course_study_modules_v1',
-      { p_course_code: COURSE_CODE },
+      { p_course_code: courseCode },
       progressRowSchema,
     ),
     staleTime: 30_000,
@@ -75,12 +75,16 @@ export function IfesStudyProgressPanel({ courseSlug, units }: Props) {
   );
   const total = progress.data?.length ?? 0;
   const completed = progress.data?.filter(row => row.status === 'completed').length ?? 0;
-  const selectedTotal = units.filter(unit => !!unit.study_module_slug).length;
-  const selectedCompleted = units.filter(unit => unit.study_module_slug &&
+  // Count only guides explicitly admitted by the private progress API for this course.
+  const confirmedUnits = units.filter(unit => unit.study_module_slug &&
+    byModule.get(unit.study_module_slug)?.unit_slug === unit.unit_slug);
+  const selectedTotal = confirmedUnits.length;
+  const selectedCompleted = confirmedUnits.filter(unit => unit.study_module_slug &&
     byModule.get(unit.study_module_slug)?.status === 'completed').length;
+  const trackingAvailable = progress.isSuccess && total > 0;
 
   return <div className="mt-5">
-    {user ? <section aria-label={t('ifesProgress.title')} className="mb-5 border border-input bg-muted/20 p-5">
+    {user ? (!progress.isSuccess || trackingAvailable) && <section aria-label={t('ifesProgress.title')} className="mb-5 border border-input bg-muted/20 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h4 className="font-semibold">{t('ifesProgress.title')}</h4>
@@ -119,7 +123,8 @@ export function IfesStudyProgressPanel({ courseSlug, units }: Props) {
     <ul className="grid gap-3 md:grid-cols-2">
       {units.map(unit => {
         const moduleSlug = unit.study_module_slug;
-        const done = !!moduleSlug && byModule.get(moduleSlug)?.status === 'completed';
+        const eligible = !!moduleSlug && byModule.get(moduleSlug)?.unit_slug === unit.unit_slug;
+        const done = eligible && byModule.get(moduleSlug)?.status === 'completed';
         const savingThis = save.isPending && save.variables?.slug === moduleSlug;
         return <li key={unit.unit_slug} className="flex flex-col border border-input p-4 transition-colors hover:border-foreground">
           <Link to={unitPath(courseSlug, unit.unit_slug)} state={location.state}
@@ -135,7 +140,7 @@ export function IfesStudyProgressPanel({ courseSlug, units }: Props) {
               <BookOpen className="h-4 w-4" aria-hidden="true" />
               {t('ifesProgress.openGuide')}
             </Link>
-            {user && progress.isSuccess && <button
+            {user && trackingAvailable && eligible && <button
               type="button" aria-pressed={done} disabled={save.isPending}
               onClick={() => save.mutate({ slug: moduleSlug, completed: !done })}
               className="mt-4 flex w-full items-center justify-center gap-2 border border-foreground px-3 py-2 text-sm font-semibold hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60">
