@@ -1,3 +1,4 @@
+import { PageState } from '@/components/layout/PageState';
 import { DashboardSectionHeading } from '@/components/dashboard/DashboardSectionHeading';
 import { useTranslation } from 'react-i18next';
 import { BookOpenText, CalendarCheck, Flag, Footprints, ListChecks, ListVideo, Mountain, NotebookPen, PlayCircle, type LucideIcon } from 'lucide-react';
@@ -24,11 +25,8 @@ export function StudyMilestonesView({ data, isPending, isError, retry }: Milesto
   const { t } = useTranslation();
   return <section aria-labelledby="dashboard-milestones" className="mt-12">
     <DashboardSectionHeading id="dashboard-milestones" title={t('milestones.title')} icon={Flag} accent="mint" aside={<><p className="text-sm text-muted-foreground">{t('milestones.private')}</p></>} />
-    {isError ? <div role="alert" className="py-6 text-sm">
-      <p>{t('milestones.loadFailed')}</p>
-      <button type="button" onClick={retry} className="mt-2 min-h-6 font-semibold underline underline-offset-4">{t('common.retry')}</button>
-    </div>
-      : isPending || !data ? <p className="py-6 text-sm text-muted-foreground">{t('common.loading')}</p>
+    {isError ? <PageState compact description={t('milestones.loadFailed')} retry={retry} />
+      : isPending || !data ? <PageState compact loading />
       : <>
         <div className="mt-6 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <div className="border border-foreground p-5">
