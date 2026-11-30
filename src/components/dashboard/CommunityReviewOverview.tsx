@@ -1,3 +1,4 @@
+import { DashboardSectionHeading } from './DashboardSectionHeading';
 import { BookOpenCheck, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -47,7 +48,7 @@ export function CommunityReviewOverview() {
   }).slice(0, 5);
   if (!visible.length) return null;
   return <section aria-labelledby="dashboard-community-reviews" className="mt-8">
-    <h2 id="dashboard-community-reviews" className="flex items-center gap-2 border-b border-foreground pb-3 text-xl font-semibold"><BookOpenCheck size={20} aria-hidden="true" />{t.title}</h2>
+    <DashboardSectionHeading id="dashboard-community-reviews" title={t.title} icon={BookOpenCheck} accent="mint" />
     <p className="mt-2 text-sm text-muted-foreground">{t.intro}</p>
     <ul className="divide-y divide-input border-b border-input">{visible.map(({ result, course }) => <ReviewRow key={course.id} result={result} course={course} language={language} />)}</ul>
   </section>;
