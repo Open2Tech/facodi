@@ -1,3 +1,4 @@
+import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { CourseSectionNavigation } from '@/components/course/CourseSectionNavigation';
 import { CourseCurriculumRow } from '@/components/course/CourseCurriculumRow';
@@ -193,9 +194,7 @@ export default function CourseDetails() {
       </div>
       <aside aria-labelledby="facts" className="self-start border border-foreground bg-card lg:sticky lg:top-28">
         <h2 id="facts" className="border-b border-foreground bg-primary px-5 py-3 text-sm font-semibold text-brand-ink">{t('course.facts')}</h2>
-        <dl className="divide-y divide-input">{facts.map(([key, value]) => <div key={key} className="flex justify-between gap-4 px-5 py-3 text-sm">
-          <dt className="flex items-center gap-2 text-muted-foreground">{(() => { const Icon = FACT_ICONS[key]; return Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />; })()}{t(`course.${key}`)}</dt><dd className="min-w-0 break-words text-right font-mono tabular-nums">{value}</dd>
-        </div>)}</dl>
+        <LearningFacts facts={facts.map(([key, value]) => ({ key, label: t(`course.${key}`), value, icon: FACT_ICONS[key] }))} />
         {plan && <a href={plan} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-2 border-t border-input px-5 py-3 text-sm font-semibold transition-colors hover:bg-primary hover:text-brand-ink">{isEditorialStudyPath ? t('course.sourceMaterials') : t('course.plan')}<ArrowUpRight className="h-4 w-4" /></a>}
       </aside>
     </div>
