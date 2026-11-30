@@ -29,6 +29,7 @@ import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { VisualSchematic } from '@/components/sequence/VisualSchematic';
 import { ConceptDiagram } from '@/components/sequence/ConceptDiagram';
 import { ScientificPlot } from '@/components/sequence/ScientificPlot';
+import { ScienceSimulator } from '@/components/sequence/ScienceSimulator';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { plainText } from '@/shared/lib/text';
@@ -232,6 +233,7 @@ export default function SequenceDetails() {
     <VisualSchematic value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.visual_schematic_v1 : null} />
     <ConceptDiagram value={diagram} />
     <ScientificPlot key={sequence.id} value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.scientific_plot_v1 : null} />
+    <ScienceSimulator key={sequence.id} value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.simulator_v1 : null} />
     {!activeUnit && <LearningContext focus="sequence" />}
 
     <div className="pt-8"><CreatorLearningPanel kind="playlist" slug={sequence.slug} youtubeId={null} inlineSequence /></div>
