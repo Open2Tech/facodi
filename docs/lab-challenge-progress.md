@@ -10,3 +10,5 @@ Current stage: schema proposal; no production migration or frontend persistence 
 - Existing video and module progress stay untouched. Validate user switch, network failure/retry, duplicate completion, refresh/cross-device readback, guest access, and deletion before dashboard rollout.
 
 Verification: run `supabase/tests/lab_challenge_progress_rls.sql` as postgres against an isolated database. Do not execute it against production. The existing frontend workflows alone do not prove database RLS behavior.
+
+The path-scoped `FACODI / Lab progress SQL isolation` workflow runs the migration and assertions on disposable PostgreSQL 17 with a minimal `auth.uid()`/roles fixture. This validates real PostgreSQL grants, constraints and RLS enforcement, but does not replace checking the deployed Supabase API/schema and actual Auth behavior before frontend rollout. No additional Supabase branch or paid infrastructure is provisioned.
