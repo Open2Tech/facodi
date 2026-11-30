@@ -10,7 +10,7 @@
     "impactTitle": "Participação na medição de impacto (opcional)",
     "impactDescription": "Se fores adulto e quiseres participar, podes responder a estas perguntas para nos ajudar a compreender as necessidades educativas e avaliar o alcance da FACODI. As respostas individuais ficam privadas; não são entregues a financiadores ou empregadores. Consulta o aviso de privacidade antes de escolher.",
     "privacy": "Privacidade",
-    "consent": "Aceito participar voluntariamente na medição de impacto socioeducativo para estas finalidades.",
+    "consent": "Aceito participar voluntariamente na medição de impacto socioeducativo, incluindo as minhas respostas opcionais e indicadores de atividade de aprendizagem posteriores à adesão. Não autorizo a partilha de respostas individuais.",
     "adult": "Confirmo que tenho 18 anos ou mais.",
     "adultRequired": "É necessária a confirmação de idade adulta para participar nesta etapa opcional.",
     "withdraw": "Podes retirar a adesão a qualquer momento: desmarca a opção e guarda. Os campos exclusivos de impacto serão eliminados.",
@@ -100,7 +100,9 @@
         "4": "4 — Alta",
         "5": "5 — Muito alta"
       }
-    }
+    },
+    "signupHint": "Depois de confirmares a conta, podes preencher um perfil de aprendizagem opcional. O acesso ao campus continua gratuito, mesmo que não respondas.",
+    "coreNotice": "Ao guardares as respostas voluntárias, autorizas a sua utilização para compreender as tuas necessidades e orientar a oferta educativa. Podes eliminá-las quando quiseres."
   },
   "discoveries": {
     "stampsLabel": "Selos de exploração",
@@ -1979,7 +1981,7 @@
       "description": "Que dados pessoais a FACODI trata, porquê, com que fornecedores, durante quanto tempo e como exerces os teus direitos ao abrigo do RGPD.",
       "lead": "Podes explorar o catálogo sem conta. Com conta, guardamos o teu estudo e as tuas contribuições; podes ainda preencher um perfil de aprendizagem voluntário.",
       "summary": [
-        "Sem publicidade, sem analytics e sem venda de dados.",
+        "Sem publicidade, sem rastreio para publicidade e sem venda de dados.",
         "O catálogo público funciona sem conta e sem cookies próprios.",
         "Com conta, guardamos o teu email, o nome que indicares, as notas, o progresso e as contribuições que envias.",
         "O perfil de aprendizagem e o questionário de impacto são opcionais. Não partilhamos respostas individuais com investidores, parceiros ou empregadores.",
