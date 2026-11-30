@@ -24,7 +24,7 @@ export function UnitMaterialCard({ kind, to, title, description, action }: {
 }) {
   const { icon: Icon, line, fill } = MATERIAL_STYLES[kind];
   return <li className="min-w-0">
-    <Link to={to} className={cn('group flex h-full flex-col gap-3 border border-input border-t-4 bg-card p-4 transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5', line)}>
+    <Link to={to} aria-label={`${title} ${action}`} className={cn('group flex h-full flex-col gap-3 border border-input border-t-4 bg-card p-4 transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5', line)}>
       <span className={cn('grid h-8 w-8 shrink-0 place-items-center border border-foreground text-brand-ink', fill)} aria-hidden="true"><Icon className="h-4 w-4" /></span>
       <span className="break-words font-semibold leading-snug group-hover:underline group-hover:underline-offset-4">{title}</span>
       {description && <span className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{description}</span>}
