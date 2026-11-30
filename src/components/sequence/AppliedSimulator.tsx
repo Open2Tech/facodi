@@ -1,6 +1,6 @@
 import {useId,useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,idealGas,parseAppliedSimulator} from '@/entities/sequence/appliedSimulator';
+import {conditionalProbability,seriesCircuit,firstLaw,descriptiveStats,idealGas,marketEquilibrium,parseAppliedSimulator} from '@/entities/sequence/appliedSimulator';
 
 function Parameter({label,value,min,max,step,onChange,suffix=''}:{label:string;value:number;min:number;max:number;step:number;onChange:(v:number)=>void;suffix?:string}) {
   const id=useId();
@@ -181,6 +181,49 @@ function IdealGas() {
     <p className="text-xs text-muted-foreground">{t('appliedSimulator.idealGasNotice')}</p>
   </section>;
 }
+function MarketEquilibrium() {
+  const {t,i18n}=useTranslation();
+  const id=useId();
+  const [a,setA]=useState(100),[b,setB]=useState(20),[price,setPrice]=useState(60);
+  const result=marketEquilibrium(a,b,price)!;
+  const fmt=new Intl.NumberFormat(i18n.resolvedLanguage,{maximumFractionDigits:2});
+  const x=(q:number)=>44+252*q/120;
+  const y=(p:number)=>168-144*p/120;
+  const status=result.excessDemand>0?'shortage':result.excessDemand<0?'surplus':'marketBalanced';
+  return <section className="my-6 min-w-0 space-y-4 rounded-md border border-input bg-card p-4 sm:p-5">
+    <h2 id={id+'-title'} className="text-base font-semibold">{t('appliedSimulator.marketEquilibrium')}</h2>
+    <p id={id+'-help'} className="text-sm text-muted-foreground">{t('appliedSimulator.marketEquilibriumHelp')}</p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Parameter label={t('appliedSimulator.demandIntercept')} value={a} min={60} max={120} step={10} onChange={setA}/>
+      <Parameter label={t('appliedSimulator.supplyIntercept')} value={b} min={0} max={40} step={10} onChange={setB}/>
+      <Parameter label={t('appliedSimulator.marketPrice')} value={price} min={0} max={120} step={5} onChange={setPrice}/>
+    </div>
+    <svg role="img" aria-labelledby={id+'-title'} aria-describedby={id+'-help'} viewBox="0 0 320 206" className="mx-auto w-full max-w-xl rounded-md bg-background">
+      {[0,30,60,90,120].map(v=><g key={v}><line x1={x(v)} x2={x(v)} y1="24" y2="168" className="stroke-muted-foreground" opacity=".15"/><line x1="44" x2="296" y1={y(v)} y2={y(v)} className="stroke-muted-foreground" opacity=".15"/><text x={x(v)} y="185" textAnchor="middle" fontSize="10" className="fill-muted-foreground">{v}</text><text x="38" y={y(v)+4} textAnchor="end" fontSize="10" className="fill-muted-foreground">{v}</text></g>)}
+      <path d="M44 24 V168 H296" fill="none" className="stroke-foreground"/>
+      <line x1={x(0)} y1={y(a)} x2={x(a)} y2={y(0)} className="stroke-primary" strokeWidth="2.5"/>
+      <line x1={x(0)} y1={y(b)} x2={x(120-b)} y2={y(120)} className="stroke-foreground" strokeWidth="2.5" strokeDasharray="7 4"/>
+      <line x1="44" x2="296" y1={y(price)} y2={y(price)} className="stroke-muted-foreground" strokeDasharray="2 3"/>
+      <circle cx={x(result.demand)} cy={y(price)} r="4" className="fill-background stroke-primary" strokeWidth="2"/>
+      <rect x={x(result.supply)-3} y={y(price)-3} width="6" height="6" className="fill-background stroke-foreground" strokeWidth="1.5"/>
+      <circle cx={x(result.equilibriumQuantity)} cy={y(result.equilibriumPrice)} r="5" className="fill-primary stroke-background" strokeWidth="2"/>
+      <text x="44" y="15" fontSize="11" className="fill-foreground">P</text><text x="306" y="185" textAnchor="end" fontSize="11" className="fill-foreground">Q</text>
+    </svg>
+    <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+      <span><span className="mr-1 inline-block w-5 border-t-2 border-primary" aria-hidden="true"/>{t('appliedSimulator.marketDemand')}</span>
+      <span><span className="mr-1 inline-block w-5 border-t-2 border-dashed border-foreground" aria-hidden="true"/>{t('appliedSimulator.marketSupply')}</span>
+    </div>
+    <dl className="grid grid-cols-2 gap-3 rounded-md bg-muted p-3 text-sm tabular-nums" aria-live="polite">
+      <div><dt>{t('appliedSimulator.equilibriumPrice')}</dt><dd className="font-semibold">{fmt.format(result.equilibriumPrice)}</dd></div>
+      <div><dt>{t('appliedSimulator.equilibriumQuantity')}</dt><dd className="font-semibold">{fmt.format(result.equilibriumQuantity)}</dd></div>
+      <div><dt>{t('appliedSimulator.marketDemand')}</dt><dd className="font-semibold">{fmt.format(result.demand)}</dd></div>
+      <div><dt>{t('appliedSimulator.marketSupply')}</dt><dd className="font-semibold">{fmt.format(result.supply)}</dd></div>
+      <div className="col-span-2"><dt>{t('appliedSimulator.marketBalance')}</dt><dd className="font-semibold">{t('appliedSimulator.'+status)}{result.excessDemand!==0?': '+fmt.format(Math.abs(result.excessDemand)):''}</dd></div>
+    </dl>
+    <p className="font-mono text-sm">Qd = max(0, {a} − P); Qs = max(0, P − {b})</p>
+    <p className="text-xs text-muted-foreground">{t('appliedSimulator.marketNotice')}</p>
+  </section>;
+}
 export function AppliedSimulator({value}:{value:unknown}) {
   const kind=parseAppliedSimulator(value);
   if(kind==='bayes') return <Bayes/>;
@@ -188,5 +231,6 @@ export function AppliedSimulator({value}:{value:unknown}) {
   if(kind==='first_law') return <FirstLaw/>;
   if(kind==='descriptive_stats') return <DescriptiveStatistics/>;
   if(kind==='ideal_gas') return <IdealGas/>;
+  if(kind==='market_equilibrium') return <MarketEquilibrium/>;
   return null;
 }
