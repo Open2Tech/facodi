@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {bubbleSortFrames,parseComputingSimulator,searchFrames} from './computingSimulator';
+import {bubbleSortFrames,parseComputingSimulator,searchFrames,insertionSortFrames} from './computingSimulator';
 
 const lastFrame=(values:readonly number[])=>{const frames=bubbleSortFrames(values);return frames[frames.length-1];};
 
@@ -37,5 +37,24 @@ describe('search comparison',()=>{
     expect(searchFrames([2,1],1,'binary')).toEqual([]);
     expect(searchFrames([1,1],1,'linear')).toEqual([]);
     expect(searchFrames(values,NaN,'linear')).toEqual([]);
+  });
+});
+
+describe('sorting comparison',()=>{
+  const final=(frames:ReturnType<typeof bubbleSortFrames>)=>frames[frames.length-1];
+  it('uses the same adjacent swap metric and sorts the same input without mutation',()=>{
+    for(const input of [[6,3,8,2,5,1],[1,2,3,4,5,6],[6,5,4,3,2,1],[4,2,4,1,2,1]]){
+      const original=[...input];
+      const bubble=final(bubbleSortFrames(input)), insertion=final(insertionSortFrames(input));
+      expect(insertion.values).toEqual([...input].sort((a,b)=>a-b));
+      expect(insertion.swaps).toBe(bubble.swaps);
+      expect(insertion.done).toBe(true);
+      expect(input).toEqual(original);
+    }
+    expect(final(insertionSortFrames([1,2,3,4,5,6]))).toMatchObject({comparisons:5,swaps:0});
+    expect(final(insertionSortFrames([6,5,4,3,2,1]))).toMatchObject({comparisons:15,swaps:15});
+    expect(final(insertionSortFrames([2,1,3,4,5,6]))).toMatchObject({comparisons:5,swaps:1});
+    expect(final(bubbleSortFrames([2,1,3,4,5,6]))).toMatchObject({comparisons:9,swaps:1});
+    expect(insertionSortFrames([0,2])).toEqual([]);
   });
 });
