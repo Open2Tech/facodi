@@ -1,3 +1,4 @@
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { ArrowUpRight, FlaskConical } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +18,7 @@ export function UnitLabs({groups,courseSlug,unitSlug}:{
         <h3 className="break-words font-semibold">{t(LAB_MODELS[group.kind].title)}</h3>
         <p className="mt-1 text-xs text-muted-foreground">{t('labs.areas.'+LAB_MODELS[group.kind].area)}</p>
         <Link to={'/labs?model='+encodeURIComponent(group.kind)} aria-label={t('labs.openModel')+': '+t(LAB_MODELS[group.kind].title)}
-          className="mt-3 inline-flex min-h-11 items-center gap-2 border border-foreground bg-brand-cyan px-3 py-2 text-sm font-semibold text-brand-ink hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          className={learningActionClass('primary', 'mt-3 bg-brand-cyan text-brand-ink hover:bg-brand-cyan hover:brightness-95')}>
           {t('labs.openModel')}<ArrowUpRight className="h-4 w-4" aria-hidden="true"/>
         </Link>
         <p className="mt-4 text-xs font-semibold">{t('labs.relatedSequences')}</p>

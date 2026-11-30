@@ -1,3 +1,4 @@
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { Share2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
@@ -48,7 +49,7 @@ export function ShareButton({ title }: ShareButtonProps) {
     }
   }
 
-  return <Button type="button" variant="outline" onClick={() => void share()}>
+  return <Button type="button" variant="outline" className={learningActionClass('secondary')} onClick={() => void share()}>
     <Share2 aria-hidden="true" />{t('common.share')}
   </Button>;
 }

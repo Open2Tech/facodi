@@ -1,3 +1,4 @@
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { useTranslation } from 'react-i18next';
 import { NotebookPen } from 'lucide-react';
 import { StudyNotebook } from '@/components/notes/StudyNotebook';
@@ -33,7 +34,7 @@ export function StudyNotesAction({ resource, scope }: {
 
   return <>
     <button type="button" onClick={() => setOpen(true)} aria-label={scopeLabel} aria-haspopup="dialog" aria-expanded={open}
-      className="inline-flex min-h-11 items-center gap-2 border border-foreground bg-card px-4 py-2 text-sm font-semibold transition-colors hover:bg-brand-mint/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      className={learningActionClass('secondary')}>
       <NotebookPen className="h-4 w-4 shrink-0" aria-hidden="true" />
       {t('notes.open')}
       {notebook.ready && notebook.notes.length > 0 && <span className="border border-foreground bg-brand-mint px-1.5 font-mono text-xs tabular-nums text-brand-ink">{notebook.notes.length}</span>}

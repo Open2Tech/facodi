@@ -1,3 +1,4 @@
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { UnitProgressOverview } from '@/components/course/UnitProgressOverview';
@@ -160,7 +161,7 @@ export default function UnitDetails() {
         <ShareButton title={unit.title} />
         {unit.learning_object_id && <StudyNotesAction scope="unit" resource={{ id: unit.learning_object_id, slug: unit.slug, title: unit.title, type: 'curricular_unit', href: unitPath(course.slug, unit.slug) }} />}
         <SectionLink hash={hasPath ? '#unit-study-path' : '#unit-resources'}
-          className="inline-flex min-h-11 items-center gap-2 bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          className={learningActionClass()}>
           <BookOpen className="h-4 w-4" aria-hidden="true" />
           {t(hasPath ? 'sequences.forUnit' : 'unit.resources')}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -253,7 +254,7 @@ export default function UnitDetails() {
                   ? <>
                     <p className="font-semibold">{t('unitPlaylists.title')}</p>
                     <Link to={knownSequences.has(playlistsQuery.data[0].slug) ? sequenceInUnitPath(playlistsQuery.data[0].slug, course.slug, unit.slug) : `/resources/${encodeURIComponent(playlistsQuery.data[0].slug)}`}
-                      className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      className={learningActionClass('link', 'mt-3')}>
                       {playlistsQuery.data[0].title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </Link>
                   </>
@@ -261,16 +262,16 @@ export default function UnitDetails() {
                     ? <>
                       <p className="font-semibold">{t('sequences.forUnit')}</p>
                       <SequenceLink sequenceSlug={unitSequences[0].slug} to={sequenceInUnitPath(unitSequences[0].slug, course.slug, unit.slug)}
-                        className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                        className={learningActionClass('link', 'mt-3')}>
                         {unitSequences[0].title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                       </SequenceLink>
                     </>
                     : readingsQuery.data?.length
-                      ? <SectionLink hash="#unit-readings" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      ? <SectionLink hash="#unit-readings" className={learningActionClass('link')}>
                         {t('unitReadings.title')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </SectionLink>
                       : modulesQuery.data?.length
-                        ? <SectionLink hash="#unit-modules" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                        ? <SectionLink hash="#unit-modules" className={learningActionClass('link')}>
                           {t('studyModules.forUnit')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </SectionLink>
                         : <>

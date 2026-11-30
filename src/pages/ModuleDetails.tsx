@@ -1,3 +1,4 @@
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { useEffect } from 'react';
 import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
@@ -84,7 +85,7 @@ export default function ModuleDetails() {
         {plainText(module.description)}
       </p>}
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <SectionLink hash="#module-materials" className="inline-flex min-h-11 items-center gap-2 bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <SectionLink hash="#module-materials" className={learningActionClass()}>
           <BookOpen className="h-4 w-4" aria-hidden="true" />{t('studyModules.materials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink>
         <ShareButton title={module.title} /><StudyNotesAction scope="module" resource={{ id: module.id, slug: module.slug, title: module.title, type: 'module', href: `/modules/${encodeURIComponent(module.slug)}` }} /></div>

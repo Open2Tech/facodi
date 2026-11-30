@@ -1,3 +1,4 @@
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { CourseSectionNavigation } from '@/components/course/CourseSectionNavigation';
@@ -128,13 +129,13 @@ export default function CourseDetails() {
         <ShareButton title={course.title} />
         {course.learning_object_id && <StudyNotesAction scope="course" resource={{ id: course.learning_object_id, slug: course.slug, title: course.title, type: 'course', href: `/courses/${encodeURIComponent(course.slug)}` }} />}
         <SectionLink hash="#units"
-          className="inline-flex min-h-11 items-center gap-2 bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          className={learningActionClass()}>
           <BookOpen className="h-4 w-4" aria-hidden="true" />
           {studyPlanLabel}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink>
         {(units.length > 0 || course.learning_object_id) && <SectionLink hash="#course-materials"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          className={learningActionClass('link')}>
           {t('courseMaterials.browseMaterials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink>}
       </div>

@@ -1,3 +1,4 @@
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
 import { SectionLink } from '@/components/layout/SectionLink';
@@ -269,7 +270,7 @@ export default function SequenceDetails() {
             <h4 id="sequence-mission-heading" className="mt-2 text-lg font-semibold">{t('studyMissions.title')}</h4>
             <p className="mt-2 text-sm leading-relaxed">{selected.activity}</p>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t('studyMissions.notice')}</p>
-            <SectionLink hash="#sequence-notes" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">
+            <SectionLink hash="#sequence-notes" className={learningActionClass('link', 'mt-4')}>
               {t('studyMissions.notebook')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
             </SectionLink>
           </section>}
