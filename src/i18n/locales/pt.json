@@ -2977,6 +2977,8 @@
     "voltage": "Tensão da fonte (V)"
   },
   "labs": {
+    "sequenceTitle": "Laboratórios desta sequência",
+    "sequenceDescription": "Escolhe um modelo para experimentar. Ao trocar de modelo, os parâmetros voltam aos valores iniciais.",
     "unitTitle": "Laboratórios desta unidade curricular",
     "unitDescription": "Experimenta os modelos associados às sequências desta UC.",
     "openModel": "Abrir laboratório",
