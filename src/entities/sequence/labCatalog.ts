@@ -18,6 +18,7 @@ export const LAB_MODELS: Record<LabKind, LabEntry> = {
   harmonic: { area: 'physics', title: 'scienceSimulator.harmonic', description: 'scienceSimulator.harmonicHelp' },
   first_law: { area: 'physics', title: 'appliedSimulator.firstLaw', description: 'appliedSimulator.firstLawHelp' },
   series_circuit: { area: 'physics', title: 'appliedSimulator.circuit', description: 'appliedSimulator.circuitHelp' },
+  descriptive_stats: { area: 'statistics', title: 'appliedSimulator.descriptiveStats', description: 'appliedSimulator.descriptiveStatsHelp' },
   binomial: { area: 'statistics', title: 'scienceSimulator.binomial', description: 'scienceSimulator.binomialHelp' },
   bayes: { area: 'statistics', title: 'appliedSimulator.bayes', description: 'appliedSimulator.bayesHelp' },
   mendelian: { area: 'biology', title: 'scienceSimulator.mendelian', description: 'scienceSimulator.mendelianHelp' },
