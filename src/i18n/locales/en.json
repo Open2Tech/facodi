@@ -2876,5 +2876,20 @@
     "parent2": "Genotype 2",
     "punnett": "Punnett square",
     "genotypeOnly": "Model genotype probabilities, not individual or clinical predictions. No dominance is assumed."
+  },
+  "calculusSimulator": {
+    "euler": "Euler method",
+    "eulerHelp": "Explore an approximation to a first-order differential equation. Increase subdivisions to reduce the step size and compare the final value with the exact solution.",
+    "subdivisions": "Number of subdivisions",
+    "approximation": "Approximation",
+    "exact": "Exact value",
+    "error": "Absolute error",
+    "eulerLegend": "Dashed: exact solution. Solid line and points: Euler approximation. Values shown at t=2.",
+    "riemann": "Riemann sums",
+    "riemannHelp": "Compare the area of rectangles with the definite integral of x². Change the number of rectangles and the sampling point.",
+    "method": "Sampling method",
+    "left": "Left endpoint",
+    "right": "Right endpoint",
+    "midpoint": "Midpoint"
   }
 }
