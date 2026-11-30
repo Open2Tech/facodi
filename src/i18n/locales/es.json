@@ -2925,6 +2925,21 @@
     "midpoint": "Punto medio"
   },
   "appliedSimulator": {
+    "breakEven": "Punto de equilibrio operativo",
+    "breakEvenHelp": "Explora cómo el precio, los costes fijos, el coste variable unitario y el volumen de ventas afectan al resultado operativo.",
+    "fixedCosts": "Costes fijos (€)",
+    "unitPrice": "Precio unitario (€)",
+    "variableCost": "Coste variable unitario (€)",
+    "salesVolume": "Volumen de ventas (unidades)",
+    "salesRevenue": "Ingresos por ventas",
+    "totalCosts": "Costes totales",
+    "unitContribution": "Margen de contribución unitario",
+    "operatingResult": "Resultado operativo",
+    "breakEvenQuantity": "Cantidad de equilibrio teórica",
+    "noBreakEven": "Sin equilibrio: margen unitario no positivo",
+    "minimumSales": "Unidades enteras mínimas sin pérdidas",
+    "breakEvenOutside": "El equilibrio teórico supera las 200 unidades representadas en el gráfico.",
+    "breakEvenNotice": "Modelo de un producto con precio y coste variable unitario constantes, costes fijos positivos y producción igual a ventas. Importes ilustrativos sin IVA, impuestos ni costes financieros. No constituye una previsión ni asesoramiento financiero.",
     "marketEquilibrium": "Oferta, demanda y equilibrio de mercado",
     "marketEquilibriumHelp": "Cambia la disposición máxima a pagar, el precio mínimo de oferta y el precio de mercado. Compara las cantidades demandada y ofrecida con el equilibrio competitivo.",
     "demandIntercept": "Precio máximo de demanda (a)",
@@ -2986,6 +3001,17 @@
     "reset": "Reiniciar desafíos",
     "notice": "Solo para practicar. Las respuestas no se guardan ni cuentan para una calificación.",
     "questions": {
+      "breakEvenUnits": {
+        "prompt": "Con costes fijos de 600 €, precio de 20 € y coste variable unitario de 10 €, ¿cuántas unidades hacen falta para alcanzar el equilibrio?",
+        "task": "Ajusta los costes y el precio y observa la cantidad de equilibrio.",
+        "options": {
+          "30": "30",
+          "60": "60",
+          "80": "80"
+        },
+        "explanation": "El margen unitario es 10 €; 600/10 = 60 unidades.",
+        "hint": "Divide los costes fijos por el margen de contribución unitario."
+      },
       "quadraticVertex": {
         "prompt": "¿Cuál es la ordenada del vértice cuando a=1, h=1 y k=3?",
         "task": "Ajusta estos parámetros y observa el vértice.",
@@ -3284,7 +3310,7 @@
     "openModel": "Abrir laboratorio",
     "relatedSequences": "Secuencias relacionadas",
     "title": "FACODI Labs — Laboratorios interactivos",
-    "description": "Explora modelos de matemáticas, física, estadística, biología, química, economía e informática. Cambia parámetros, observa gráficos y relaciona teoría y práctica.",
+    "description": "Explora modelos de matemáticas, física, estadística, biología, química, economía, informática, contabilidad y gestión. Cambia parámetros, observa gráficos y relaciona teoría y práctica.",
     "count": "{{count}} modelos interactivos",
     "choose": "Elige un laboratorio",
     "experiment": "Área de experimentación",
@@ -3298,7 +3324,8 @@
       "biology": "Biología",
       "chemistry": "Química",
       "economics": "Economía",
-      "computing": "Informática"
+      "computing": "Informática",
+      "management": "Contabilidad y gestión"
     }
   },
   "unitNavigation": {
