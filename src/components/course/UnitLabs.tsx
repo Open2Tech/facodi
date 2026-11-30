@@ -10,7 +10,7 @@ export function UnitLabs({groups,courseSlug,unitSlug}:{
   const {t}=useTranslation();
   if(!groups.length) return null;
   return <section aria-labelledby="unit-labs" className="border-t border-input pt-9">
-    <h2 id="unit-labs" className="scroll-mt-28 flex items-center gap-2 text-2xl font-semibold tracking-tight"><FlaskConical className="h-6 w-6 text-primary" aria-hidden="true"/>{t('labs.unitTitle')}</h2>
+    <h2 id="unit-labs" tabIndex={-1} className="scroll-mt-28 flex items-center gap-2 text-2xl font-semibold tracking-tight"><FlaskConical className="h-6 w-6 text-primary" aria-hidden="true"/>{t('labs.unitTitle')}</h2>
     <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('labs.unitDescription')}</p>
     <ul className="mt-5 grid gap-3 sm:grid-cols-2">
       {groups.map(group=><li key={group.kind} className="min-w-0 border border-input border-t-4 border-t-brand-cyan bg-card p-4">

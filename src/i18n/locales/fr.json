@@ -2952,5 +2952,16 @@
       "statistics": "Statistiques",
       "biology": "Biologie"
     }
+  },
+  "unitNavigation": {
+    "title": "Dans cette unité d’enseignement",
+    "sequences": "Séquences",
+    "labs": "Laboratoires",
+    "videos": "Vidéos",
+    "modules": "Modules",
+    "readings": "Lectures",
+    "playlists": "Listes de lecture",
+    "outcomes": "Objectifs",
+    "notes": "Carnet"
   }
 }

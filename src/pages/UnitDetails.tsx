@@ -1,3 +1,4 @@
+import { UnitStudyNavigation } from '@/components/course/UnitStudyNavigation';
 import { UnitLabs } from '@/components/course/UnitLabs';
 import { unitLabGroups } from '@/entities/sequence/labCatalog';
 import { SequenceLink } from '@/components/sequence/SequenceLink';
@@ -160,6 +161,17 @@ export default function UnitDetails() {
         </SectionLink>
       </div>
     </header>
+    <UnitStudyNavigation
+      hasPath={Boolean(studyPath || composedPath)}
+      sequenceCount={studyPath || sequencesPending ? undefined : knownSequences.size}
+      labCount={labs.length}
+      videoCount={videoList.length}
+      moduleCount={extraModules.length}
+      readingCount={readingsQuery.data?.length ?? 0}
+      playlistCount={externalPlaylists.length}
+      outcomeCount={outcomesQuery.data?.length ?? 0}
+      hasNotes={noteResources.length > 0}
+    />
     <div className="grid gap-12 py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0 space-y-10">
         {composedPending && <section id="unit-study-path" aria-busy="true" className="scroll-mt-28">
@@ -177,7 +189,7 @@ export default function UnitDetails() {
           sequences={unitSequences} videos={videoList} courseSlug={course.slug} unitSlug={unit.slug} />}
         <UnitLabs groups={labs} courseSlug={course.slug} unitSlug={unit.slug} />
         {(openVideoLibrary || (!composedPending && (!hasPath || videos.isLoading || !!videoList.length || !!videos.error))) && <UnitVideoLibraryFrame collapsed={hasPath} count={videoList.length} forceOpen={openVideoLibrary}><section aria-labelledby="unit-resources">
-          <h2 id="unit-resources" className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unit.resources')}</h2>
+          <h2 id="unit-resources" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unit.resources')}</h2>
           {videos.isLoading ? <ul className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map(key => <li key={key}><Skeleton className="aspect-video w-full" /></li>)}</ul>
             : videos.error ? <div role="alert" className="mt-4 border border-input p-5 text-sm">
               <p>{videos.error.message}</p>
@@ -265,9 +277,9 @@ export default function UnitDetails() {
           href={hasPath ? '#unit-study-path' : '#unit-resources'} />
         {presentation.sections.includes('official_fuc') && <OfficialFucStudyGuide metadata={unit.metadata} courseSlug={course.slug} unitSlug={unit.slug} unitCode={unit.code} />}
         {unit.description_html && <SafeHtml html={unit.description_html} />}
-        <StudyNotesReview kind="unit" resources={noteResources} />
+        <div id="unit-notes" tabIndex={-1} className="scroll-mt-28"><StudyNotesReview kind="unit" resources={noteResources} /></div>
         <section aria-labelledby="unit-outcomes" className="border-t border-input pt-9">
-          <h2 id="unit-outcomes" className="text-2xl font-semibold tracking-[-0.02em]">{t('unitOutcomes.title')}</h2>
+          <h2 id="unit-outcomes" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unitOutcomes.title')}</h2>
           {outcomesQuery.isPending
             ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
             : outcomesQuery.error
@@ -283,7 +295,7 @@ export default function UnitDetails() {
                 : <p className="mt-5 text-sm text-muted-foreground">{t('unitOutcomes.empty')}</p>}
         </section>
         {(readingsQuery.isPending || readingsQuery.error || !!readingsQuery.data?.length) && <section aria-labelledby="unit-readings" className="border-t border-input pt-9">
-          <h2 id="unit-readings" className="text-2xl font-semibold tracking-[-0.02em]">{t('unitReadings.title')}</h2>
+          <h2 id="unit-readings" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unitReadings.title')}</h2>
           {readingsQuery.isPending
             ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
             : readingsQuery.error
@@ -304,7 +316,7 @@ export default function UnitDetails() {
                 </ul>}
         </section>}
         {(modulesQuery.isPending || modulesQuery.error || !!extraModules.length) && <section aria-labelledby="unit-modules" className="border-t border-input pt-9">
-          <h2 id="unit-modules" className="text-2xl font-semibold tracking-tight">{t('studyModules.forUnit')}</h2>
+          <h2 id="unit-modules" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-tight">{t('studyModules.forUnit')}</h2>
           <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">{t('studyModules.forUnitText')}</p>
           {modulesQuery.isPending
             ? <p className="mt-5 text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
@@ -324,7 +336,7 @@ export default function UnitDetails() {
               </ul>}
         </section>}
         {(playlistsQuery.isPending || playlistsQuery.error || !!externalPlaylists.length) && <section aria-labelledby="unit-playlists" className="border-t border-input pt-9">
-          <h2 id="unit-playlists" className="text-2xl font-semibold tracking-[-0.02em]">{t('unitPlaylists.title')}</h2>
+          <h2 id="unit-playlists" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unitPlaylists.title')}</h2>
           {playlistsQuery.isPending
             ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
             : playlistsQuery.error

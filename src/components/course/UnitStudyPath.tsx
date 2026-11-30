@@ -43,7 +43,7 @@ export function UnitStudyPath({
   const completed = sequence.data ? completedCount(sequence.data.items, progressMap) : 0;
   const progressReady = !progress.signedIn || progress.isSuccess;
 
-  return <section id="unit-study-path" aria-labelledby="unit-study-path-title" className="scroll-mt-28 border-t border-foreground pt-9">
+  return <section id="unit-study-path" tabIndex={-1} aria-labelledby="unit-study-path-title" className="scroll-mt-28 border-t border-foreground pt-9">
     <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{t('studyPath.eyebrow')}</p>
     <h2 id="unit-study-path-title" className="mt-2 text-2xl font-semibold tracking-tight">{t('studyPath.title')}</h2>
     <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted-foreground">{t('studyPath.intro')}</p>
