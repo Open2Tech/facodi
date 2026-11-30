@@ -1093,6 +1093,14 @@
     "title": "Le campus reste grand ouvert.",
     "text": "Aucun compte n’est nécessaire pour étudier, lire ou regarder des cours. Connecte-toi quand tu veux garder ton rythme, prendre des notes ou proposer des références."
   },
+  "communityReviewOverview": {
+    "title": "Révisions des parcours communautaires",
+    "intro": "Dernier résultat par édition · bonnes réponses dès le premier essai.",
+    "topics": "Thèmes à revoir",
+    "all": "Tous les thèmes réussis dès le premier essai.",
+    "open": "Ouvrir le parcours",
+    "error": "Impossible de charger les révisions."
+  },
   "studyReview": {
     "open": "Réviser les parcours",
     "back": "Retour à l'éditeur",

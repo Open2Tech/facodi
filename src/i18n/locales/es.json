@@ -1093,6 +1093,14 @@
     "title": "El campus sigue con las puertas abiertas.",
     "text": "No necesitas cuenta para estudiar, leer o ver clases. Entra cuando quieras guardar tu ritmo, tomar notas o aportar referencias."
   },
+  "communityReviewOverview": {
+    "title": "Repasos de los itinerarios comunitarios",
+    "intro": "Último resultado por edición · respuestas correctas en el primer intento.",
+    "topics": "Temas para repasar",
+    "all": "Todos los temas correctos en el primer intento.",
+    "open": "Abrir itinerario",
+    "error": "No se pudieron cargar los repasos."
+  },
   "studyReview": {
     "open": "Revisar itinerarios",
     "back": "Volver al editor",

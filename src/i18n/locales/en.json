@@ -1093,6 +1093,14 @@
     "title": "The campus stays wide open.",
     "text": "You do not need an account to study, read, or watch lessons. Sign in whenever you want to save your pace, take notes, or contribute references."
   },
+  "communityReviewOverview": {
+    "title": "Community pathway reviews",
+    "intro": "Latest result per edition · correct answers on the first attempt.",
+    "topics": "Topics to revisit",
+    "all": "All topics correct on the first attempt.",
+    "open": "Open pathway",
+    "error": "Could not load reviews."
+  },
   "studyReview": {
     "open": "Review study paths",
     "back": "Back to editor",
