@@ -2855,5 +2855,18 @@
     "title": "Pon esta lección en práctica",
     "notice": "Actividad complementaria independiente de FACODI, no una evaluación oficial ni una revisión íntegra del vídeo.",
     "notebook": "Tomar notas"
+  },
+  "scienceSimulator": {
+    "binomial": "Distribución binomial",
+    "binomialHelp": "Explora el número de éxitos en n ensayos independientes con la misma probabilidad p de éxito.",
+    "trials": "Número de ensayos (n)",
+    "success": "Probabilidad de éxito (p)",
+    "values": "Tabla de probabilidades",
+    "mendelian": "Cruzamiento mendeliano",
+    "mendelianHelp": "Selecciona los genotipos parentales para explorar combinaciones en un modelo diploide monogénico con segregación equiprobable y unión aleatoria de gametos.",
+    "parent1": "Genotipo 1",
+    "parent2": "Genotipo 2",
+    "punnett": "Cuadro de Punnett",
+    "genotypeOnly": "Probabilidades genotípicas del modelo, no predicciones individuales ni clínicas. No presupone dominancia."
   }
 }
