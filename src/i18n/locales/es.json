@@ -2862,6 +2862,7 @@
     "lessonNoteCount_other": "{{count}} notas"
   },
   "officialFuc": {
+    "topicsOnlyDescription": "Temas extraídos de la ficha oficial de 2026/27. Consulta la fuente original para confirmar el programa completo.",
     "kicker": "Ficha oficial de la UAlg · {{year}}",
     "title": "Contenidos de esta asignatura",
     "description": "Temas extraídos de la ficha oficial de 2026/27, acompañados de un itinerario de estudio FACODI independiente. Las actividades propuestas no forman parte del programa oficial.",
@@ -3356,6 +3357,7 @@
     }
   },
   "unitNavigation": {
+    "officialFuc": "Ficha curricular",
     "title": "En esta unidad curricular",
     "sequences": "Secuencias",
     "labs": "Laboratorios",
