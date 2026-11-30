@@ -300,7 +300,8 @@ test('signed-in learner saves, reloads and removes a voluntary challenge milesto
   expect(reads).toBe(0);
   expect(writes).toBe(0);
 
-  await page.goto('/login?next='+encodeURIComponent(destination));
+  await challenges.getByRole('link',{name:'Sign in to save progress'}).click();
+  await expect(page).toHaveURL('/login?next='+encodeURIComponent(destination));
   await page.getByLabel('Email',{exact:true}).fill('learner@example.test');
   await page.getByLabel('Password',{exact:true}).fill('test-password-123');
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
