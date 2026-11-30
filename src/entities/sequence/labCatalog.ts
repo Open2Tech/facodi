@@ -69,3 +69,15 @@ export function unitLabGroups(
   }
   return LAB_KINDS.flatMap(kind => { const group = groups.get(kind); return group ? [group] : []; });
 }
+
+/** Search localized names, descriptions and area labels, ignoring accents and case. */
+export function filterLabKinds(query:string,area:LabArea|'all',translate:(key:string)=>string):LabKind[]{
+  const normalize=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const tokens=normalize(query).trim().split(/\s+/).filter(Boolean);
+  return LAB_KINDS.filter(kind=>{
+    const model=LAB_MODELS[kind];
+    if(area!=='all'&&model.area!==area)return false;
+    const haystack=normalize([kind.replace(/_/g,' '),translate(model.title),translate(model.description),translate('labs.areas.'+model.area)].join(' '));
+    return tokens.every(token=>haystack.includes(token));
+  });
+}
