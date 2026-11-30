@@ -2925,6 +2925,20 @@
     "midpoint": "Midpoint"
   },
   "appliedSimulator": {
+    "marketEquilibrium": "Supply, demand and market equilibrium",
+    "marketEquilibriumHelp": "Change maximum willingness to pay, minimum supply price and the market price. Compare quantities demanded and supplied with competitive equilibrium.",
+    "demandIntercept": "Demand price intercept (a)",
+    "supplyIntercept": "Supply price intercept (b)",
+    "marketPrice": "Market price (P)",
+    "marketDemand": "Demand",
+    "marketSupply": "Supply",
+    "equilibriumPrice": "Equilibrium price",
+    "equilibriumQuantity": "Equilibrium quantity",
+    "marketBalance": "Market balance",
+    "shortage": "Excess demand",
+    "surplus": "Excess supply",
+    "marketBalanced": "Equilibrium",
+    "marketNotice": "Illustrative linear model with abstract monetary and quantity units. It does not represent actual prices, forecasts or a dynamic adjustment process.",
     "idealGas": "Ideal gas law",
     "idealGasHelp": "Explore how absolute pressure varies with amount of substance, temperature and volume. The graph shows an isotherm for the current n and T.",
     "gasAmount": "Amount of substance (mol)",
@@ -2968,7 +2982,7 @@
     "openModel": "Open laboratory",
     "relatedSequences": "Related sequences",
     "title": "FACODI Labs — Interactive laboratories",
-    "description": "Explore mathematical, physical, statistical and biological models. Change parameters, observe graphs and connect theory with practice.",
+    "description": "Explore mathematical, physical, statistical, biological, chemical and economic models. Change parameters, observe graphs and connect theory with practice.",
     "count": "{{count}} interactive models",
     "choose": "Choose a laboratory",
     "experiment": "Experiment area",
@@ -2980,7 +2994,8 @@
       "physics": "Physics",
       "statistics": "Statistics",
       "biology": "Biology",
-      "chemistry": "Chemistry"
+      "chemistry": "Chemistry",
+      "economics": "Economics"
     }
   },
   "unitNavigation": {
