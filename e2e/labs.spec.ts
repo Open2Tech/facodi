@@ -181,3 +181,19 @@ test('formative challenges give feedback, allow retry and reset on model change'
   await expect(challenges.getByText('0 of 2 challenges correct',{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
+
+test('scientific challenge verifies first law using signed work',async ({page})=>{
+  await page.setViewportSize({width:375,height:900});
+  await page.goto('/labs?model=first_law');
+  const experiment=page.getByRole('region',{name:'Experiment area'});
+  const work=experiment.getByRole('slider',{name:'Work performed W (J)'});
+  await work.focus();
+  for(let i=0;i<4;i++)await work.press('ArrowLeft');
+  await expect(experiment.getByText('ΔU = +400 J',{exact:true})).toBeVisible();
+  const challenges=experiment.getByRole('region',{name:'Lab challenges'});
+  await challenges.getByRole('radio',{name:'400 J',exact:true}).check();
+  await challenges.getByRole('button',{name:'Check answer'}).click();
+  await expect(challenges.getByText('1 of 1 challenges correct',{exact:true})).toBeVisible();
+  await expect(challenges.getByRole('status')).toContainText('Correct!');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
