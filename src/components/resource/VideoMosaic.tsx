@@ -21,7 +21,7 @@ export function VideoMosaic({ id, title, description, videos, action, headingLev
   return <section aria-labelledby={id} className={cn('border-t-4 border-primary bg-ink text-ink-foreground', className)}>
     <div className="grid gap-8 px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] lg:gap-12">
       <div className="flex flex-col">
-        <Heading id={id} className="max-w-sm text-3xl font-semibold leading-tight tracking-[-0.02em] sm:text-4xl">{title}</Heading>
+        <Heading id={id} tabIndex={-1} className="max-w-sm scroll-mt-28 text-3xl font-semibold leading-tight tracking-[-0.02em] sm:text-4xl">{title}</Heading>
         <p className="mt-4 max-w-prose leading-relaxed text-ink-foreground/75">{description}</p>
         {action && <div className="mt-8 lg:mt-auto lg:pt-8">{action}</div>}
       </div>

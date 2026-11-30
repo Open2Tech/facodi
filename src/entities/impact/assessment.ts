@@ -1,11 +1,17 @@
 /** Versioned, fixed-scale assessments. No identity, storage or network access. */
-export type AssessmentPhase = 'baseline' | 'exit' | 'follow_up';
+export type AssessmentPhase = 'entry' | 'exit' | 'followup_6m';
 export type Score = 1 | 2 | 3 | 4 | 5;
 export type Instrument = Readonly<{
   key: string;
   version: number;
   questionKeys: readonly string[];
 }>;
+/** Order must match schema.draft.sql and the approved instrument copy. */
+export const DIGITAL_CONFIDENCE_V1 = {
+  key: 'digital_confidence', version: 1,
+  questionKeys: ['email_attachment', 'public_services', 'fraud_recognition', 'video_call', 'online_form', 'document', 'job_search', 'responsible_ai'],
+} as const satisfies Instrument;
+
 export type Assessment = Readonly<{
   instrumentKey: string;
   instrumentVersion: number;
@@ -26,7 +32,7 @@ export function validateInstrument(instrument: Instrument): void {
 export function scoreAssessment(instrument: Instrument, assessment: Assessment) {
   validateInstrument(instrument);
   if (assessment.instrumentKey !== instrument.key || assessment.instrumentVersion !== instrument.version ||
-      !['baseline', 'exit', 'follow_up'].includes(assessment.phase)) {
+      !['entry', 'exit', 'followup_6m'].includes(assessment.phase)) {
     throw new Error('Assessment instrument or phase mismatch');
   }
   const allowed = new Set(instrument.questionKeys);
@@ -48,7 +54,7 @@ export function scoreAssessment(instrument: Instrument, assessment: Assessment) 
 export function pairedChange(instrument: Instrument, baseline: Assessment, later: Assessment): number | null {
   const first = scoreAssessment(instrument, baseline);
   const second = scoreAssessment(instrument, later);
-  if (baseline.phase !== 'baseline' || later.phase === 'baseline') throw new Error('Invalid phase order');
+  if (baseline.phase !== 'entry' || later.phase === 'entry') throw new Error('Invalid phase order');
   if (!first.complete || !second.complete || first.mean === null || second.mean === null) return null;
   return second.mean - first.mean;
 }

@@ -1,11 +1,34 @@
-# Impact assessments — draft core
-This change adds a pure scoring module and a non-executable schema proposal for opt-in longitudinal assessments. It does not enable any data collection or add a new route. All identities and responses remain in Supabase; Odoo can receive disclosure-reviewed aggregates only. Do not copy individual answers or create learner contacts there.
+# Impact assessments v0.1 — review-only prototype
 
-## Contract
-One versioned instrument per project/cycle; one answer per question, participant and phase. A missing answer is absent, never zero. Compare only the same participant, cycle, instrument version and complete paired assessments. Report the valid pair denominator and attrition; self-ratings are not observed skills or causal evidence. Follow-up permission and timing are separate launch requirements. The prototype supports fixed 1–5 scales only, not a generic form builder.
+Scope: reusable cohorts for the same eight-item digital confidence instrument, separate from general learner profiles (PR #435). Not a general survey builder, not an Odoo identity sync, and not an active data collection system.
 
-## Release requirements
-The SQL under supabase/ops/impact is a proposal outside the migration directory. Do not execute it as part of deployment. Before applying: confirm controller, purpose, legal basis, consent/notice version, retention/deletion, transfer safeguards and age eligibility. Implement transactional submission and withdrawal, version immutability, phase windows, restricted cohort enrolment and RLS (including anonymous auth denial). Test negative cases and rollback in an isolated database. Keep reporting disabled until disclosure review. An approved policy is not implied by CI success. No migration or existing data changes are included.
+## Instrument digital-confidence-v1
+Order is fixed at every phase:
+1. Enviar um e-mail com um anexo.
+2. Aceder ao gov.pt com a Chave Móvel Digital.
+3. Reconhecer uma mensagem de burla.
+4. Fazer uma videochamada.
+5. Preencher um formulário online.
+6. Escrever e guardar um documento.
+7. Procurar uma oferta de emprego online.
+8. Usar uma ferramenta de IA com cuidado.
 
-## Test
-`bun run test -- src/entities/impact/assessment.test.ts`
+Scale: 1 cannot do; 2 needs step-by-step assistance; 3 needs some assistance; 4 needs a little assistance; 5 independently. Unanswered = SQL NULL. Never collect actual credentials. Phases: entry, exit, six-month follow-up. This is self-reported confidence, not observed competence.
+
+## Files
+- schema.draft.sql: owner-only three-table prototype, not a deployment migration.
+- paired-gain.sql: internal read-only candidate metric; no external report.
+- paired-gain-fixture.sql: synthetic fixture, no real data, ran successfully on hosted SQL on 2026-11-30; 10 complete pairs with gain 2.00; second cohort 1 pair, gain withheld. Partial and missing exit excluded.
+
+## Before any real data
+1. Confirm controller, purposes, lawful basis, retention and deletion, international transfers, minors handling, and privacy notice; pilot participation is separate from general profile consent.
+2. Validate instrument with trainer; add explicit cohort admission, versioned choice and withdrawal, time windows, and server-side phase enforcement. Current draft schema has only draft/closed cohorts and no participant access. No app grants, no self-enrolment. User deletion cascades responses; pilot-specific withdrawal procedure still needs implementation.
+3. Test DDL on an isolated local database or existing authorized test environment. Check constraints (including null scores), duplicates, cohort cross-reference rejection, and absence of access for anon/authenticated/service_role; run security advisors after any hosted deployment. Do not apply schema.draft.sql as-is to production.
+4. Add frontend only after test and release approval, with explicit field grants, own-row RLS, separate follow-up permission and private access. Keep auth unchanged and no Odoo student data.
+5. Before reporting, define fixed eligible cohort and periods, denominators, complete-pair coverage, complementary suppression and differencing controls. Minimum ten pairs is a provisional threshold, not anonymity. No row exports to partners or investors. Store only approved disclosure-reviewed aggregates in Odoo if necessary. No causal inference.
+6. Practical observed skills, attendance, employment follow-up and costs remain separate measures, out of scope for this first confidence-only prototype.
+
+Rollback: close draft PR; no hosted schema was applied. No paid environment provisioned. 
+
+## Scoring core
+The pure TypeScript module `src/entities/impact/assessment.ts` is the only application scoring implementation. `DIGITAL_CONFIDENCE_V1` identifies the same fixed instrument stored as `digital-confidence-v1` in the SQL proposal; its eight keys follow the exact array order above. Both layers use phases `entry`, `exit`, `followup_6m`. Missing answers map to NULL, never zero. Call `pairedChange` only after matching the same participant and cohort; no storage or network access in this module. The alternative five-table schema proposal from PR #440 was superseded by `schema.draft.sql` to avoid parallel models. Run `bun run test -- src/entities/impact/assessment.test.ts`. Merging pure code and review-only SQL does not authorize applying DDL or activating a collection route.
