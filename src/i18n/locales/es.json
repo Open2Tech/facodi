@@ -1536,6 +1536,14 @@
     "withdrawSuccess": "Crédito retirado. Se conserva la auditoría."
   },
   "sequences": {
+    "simQuadratic": "Explorar funciones cuadráticas",
+    "simQuadraticHelp": "Cambia a, h y k para observar la apertura, orientación y traslación. Si a=0, la función es constante.",
+    "simConstant": "Función constante: no hay un vértice único.",
+    "simVertex": "Vértice: ({{h}}, {{k}})",
+    "simAutoScale": "La escala vertical se adapta a los valores del gráfico.",
+    "simVectors": "Explorar la suma de vectores",
+    "simVectorsHelp": "Cambia las cuatro componentes para construir la suma mediante el método punta-cola.",
+    "simVectorLegend": "Línea continua fina: u; discontinua: v; destacada: resultante. El círculo marca el extremo de la resultante.",
     "plotExplore": "Explorar gráfico",
     "plotSampleHelp": "Selecciona una curva y recorre sus puntos calculados. El marcador muestra valores existentes, sin interpolación.",
     "plotSeries": "Curva",
