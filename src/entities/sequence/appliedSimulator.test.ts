@@ -1,10 +1,11 @@
 import {describe,expect,it} from 'vitest';
-import {parseAppliedSimulator,conditionalProbability,seriesCircuit} from './appliedSimulator';
+import {parseAppliedSimulator,conditionalProbability,seriesCircuit,firstLaw} from './appliedSimulator';
 
 describe('applied simulator models',()=>{
   it('allowlists supported models',()=>{
     expect(parseAppliedSimulator({version:1,kind:'bayes'})).toBe('bayes');
     expect(parseAppliedSimulator({version:1,kind:'series_circuit'})).toBe('series_circuit');
+    expect(parseAppliedSimulator({version:1,kind:'first_law'})).toBe('first_law');
     for(const v of [null,[],{version:2,kind:'bayes'},{version:1,kind:'eval'}]) expect(parseAppliedSimulator(v)).toBeNull();
   });
   it('computes total and conditional probability including an impossible conditioning event',()=>{
@@ -25,5 +26,17 @@ describe('applied simulator models',()=>{
     expect(seriesCircuit(0,10,20)?.current).toBe(0);
     expect(seriesCircuit(12,0,0)).toBeNull();
     expect(seriesCircuit(12,-10,20)).toBeNull();
+  });
+});
+
+describe('first law of thermodynamics',()=>{
+  it('conserves energy with signed transfers for a closed system',()=>{
+    expect(firstLaw(300,100)).toEqual({heat:300,work:100,deltaU:200});
+    expect(firstLaw(-200,100)?.deltaU).toBe(-300);
+    expect(firstLaw(0,-200)?.deltaU).toBe(200);
+    expect(firstLaw(150,150)?.deltaU).toBe(0);
+    expect(firstLaw(0,0)?.deltaU).toBe(0);
+    expect(firstLaw(Infinity,0)).toBeNull();
+    expect(firstLaw(0,1001)).toBeNull();
   });
 });
