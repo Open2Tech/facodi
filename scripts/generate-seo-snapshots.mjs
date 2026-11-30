@@ -8,7 +8,7 @@ import {
   sequencePath, staticPageMeta, unitMeta, unitPagePath,
 } from '../src/shared/seo/seo.ts';
 import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
-import { fetchSnapshotResources, fetchSnapshotRelations } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems } from './seo-catalog-pagination.mjs';
 import { writeCommunicationCover } from './generate-facodi-social-covers.mjs';
 import {
   assertCompleteSequenceSnapshot, exactSnapshotCount, renderLlmsTxt, renderSitemap, renderSnapshotHtml, snapshotFilePath,
@@ -273,11 +273,11 @@ if (isBuildPlaceholder) {
   for (const [videoPage, list] of videoUnits) addSection(videoPage, { title: pt.video.unit, links: unique(list) });
 
   // Each public sequence with its lessons in order, so the ItemList and the plain HTML match what people see.
-  const sequenceDetails = await mapLimit(sequences, 3, async sequence => {
-    const { data } = await request('rpc/get_public_editorial_playlist_v2', { method: 'POST', body: { p_slug: sequence.playlist_slug }, retryStatementTimeout: true });
-    const row = Array.isArray(data) ? data[0] : null;
-    return Array.isArray(row?.items) ? [...row.items].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)) : [];
+  const videos = await fetchRows('youtube_videos', {
+    select: 'id,learning_object_id,youtube_video_id',
+    status: 'eq.published', order: 'id.asc',
   });
+  const sequenceDetails = assembleSnapshotSequenceItems(sequences, resources, relations, videos);
   const unitsByCode = new Map();
   for (const unit of publicUnits) if (unit.code) unitsByCode.set(unit.code, [...(unitsByCode.get(unit.code) ?? []), { name: unit.name, path: unit.page }]);
   const videoSequences = new Map();

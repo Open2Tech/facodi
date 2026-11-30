@@ -26,7 +26,7 @@ function run(url, key = 'test-key') {
 }
 
 async function serveSequences(rows, contentRange, resources = [], catalogue = {}) {
-  const tables = { courses: catalogue.courses ?? [], curricular_units: catalogue.units ?? [], learning_object_relations: catalogue.relations ?? [] };
+  const tables = { courses: catalogue.courses ?? [], curricular_units: catalogue.units ?? [], learning_object_relations: catalogue.relations ?? [], youtube_videos: catalogue.videos ?? [] };
   let sequenceTimeouts = catalogue.sequenceTimeouts ?? 0;
   let relationScans = 0;
   let relationTimeouts = catalogue.relationTimeouts ?? 0;
@@ -34,18 +34,6 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
     const url = new URL(request.url, 'http://127.0.0.1');
     const pathname = url.pathname;
     response.setHeader('content-type', 'application/json');
-    if (pathname === '/rest/v1/rpc/get_public_editorial_playlist_v2') {
-      let body = '';
-      for await (const chunk of request) body += chunk;
-      const slug = JSON.parse(body).p_slug;
-      if (sequenceTimeouts > 0) {
-        sequenceTimeouts--;
-        response.writeHead(500).end(JSON.stringify({ code: '57014', message: 'statement timeout' }));
-        return;
-      }
-      response.end(JSON.stringify(catalogue.playlists?.[slug] ? [{ playlist_slug: slug, items: catalogue.playlists[slug] }] : []));
-      return;
-    }
     if (pathname === '/rest/v1/learning_objects' || pathname === '/rest/v1/learning_object_relations') {
       const isRelation = pathname.endsWith('/learning_object_relations');
       if (isRelation && relationTimeouts > 0) {
@@ -95,6 +83,11 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
       return;
     }
     if (pathname === '/rest/v1/rpc/list_public_editorial_sequences_v1') {
+      if (sequenceTimeouts > 0) {
+        sequenceTimeouts--;
+        response.writeHead(500).end(JSON.stringify({ code: '57014', message: 'statement timeout' }));
+        return;
+      }
       response.setHeader('content-range', contentRange);
       response.end(JSON.stringify(rows));
       return;
@@ -102,8 +95,14 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
     const table = pathname.replace('/rest/v1/', '');
     if (table in tables) {
       const list = tables[table] ?? [];
-      response.setHeader('content-range', list.length ? `0-${list.length - 1}/${list.length}` : '*/0');
-      response.end(JSON.stringify(list));
+      if (table === 'youtube_videos' && (url.searchParams.get('status') !== 'eq.published' || url.searchParams.get('order') !== 'id.asc')) {
+        response.writeHead(400).end(JSON.stringify({ error: 'Expected published videos in id order' }));
+        return;
+      }
+      const offset = Number(url.searchParams.get('offset') ?? 0);
+      const page = table === 'youtube_videos' ? list.slice(offset, offset + 1) : list;
+      response.setHeader('content-range', page.length ? `${offset}-${offset + page.length - 1}/${list.length}` : `*/${list.length}`);
+      response.end(JSON.stringify(page));
       return;
     }
     response.writeHead(404).end(JSON.stringify({ error: 'Unexpected request' }));
@@ -132,9 +131,10 @@ describe('SEO snapshot build', () => {
     await prepare();
     const url = await serveSequences([{
       playlist_slug: 'história', playlist_title: 'História', playlist_description: 'Sequência pública',
-      language: 'pt', item_count: 1, cover_youtube_id: null,
+      language: 'pt', item_count: 0, cover_youtube_id: null,
     }], '0-0/1', [], { sequenceTimeouts: 1 });
-    await run(url);
+    const result = await run(url);
+    expect(result.stderr).toContain('rpc/list_public_editorial_sequences_v1; retrying (1/2)');
     const html = await readFile(path.join(directory, 'dist', 'sequences', 'história.html'), 'utf8');
     const sitemap = await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8');
     expect(html).toContain('<title data-seo-shell>História — FACODI</title>');
@@ -150,12 +150,12 @@ describe('SEO snapshot build', () => {
   it('links units, videos and sequences to each other in plain HTML, in curated order', async () => {
     await prepare();
     const url = await serveSequences([{
-      playlist_slug: 'calculo-derivadas', playlist_title: 'Cálculo — derivadas', playlist_description: 'Vídeos externos ordenados por tema.',
-      language: 'pt', item_count: 2, unit_codes: ['101'], cover_youtube_id: null,
+      playlist_id: 'sequence-lo', playlist_slug: 'calculo-derivadas', playlist_title: 'Cálculo — derivadas', playlist_description: 'Vídeos externos ordenados por tema.',
+      language: 'pt', item_count: 2, unit_codes: ['101'], cover_youtube_id: 'aaaaaaaaaaa',
     }], '0-0/1', [
-      { id: '00000000-0000-4000-8000-000000000001', slug: 'limites', title: 'Limites', object_type: 'video', description: 'Vídeo externo do canal X.', metadata: { youtube_video_id: 'aaaaaaaaaaa' } },
-      { id: '00000000-0000-4000-8000-000000000002', slug: 'derivadas', title: 'Derivadas', object_type: 'video', description: 'Vídeo externo do canal X.', metadata: { youtube_video_id: 'bbbbbbbbbbb' } },
-      { id: '00000000-0000-4000-8000-000000000003', slug: 'pendente', title: 'Pendente', object_type: 'video', metadata: {} },
+      { id: '00000000-0000-4000-8000-000000000001', slug: 'limites', title: 'Limites', object_type: 'video', status: 'active', description: 'Vídeo externo do canal X.', metadata: { youtube_video_id: 'aaaaaaaaaaa' } },
+      { id: '00000000-0000-4000-8000-000000000002', slug: 'derivadas', title: 'Derivadas', object_type: 'video', status: 'active', description: 'Vídeo externo do canal X.', metadata: { youtube_video_id: 'bbbbbbbbbbb' } },
+      { id: '00000000-0000-4000-8000-000000000003', slug: 'pendente', title: 'Pendente', object_type: 'video', status: 'active', metadata: {} },
     ], {
       courses: [{ slug: 'lesti', title: 'LESTI', learning_object_id: 'course-lo' }],
       units: [{ slug: '101', code: '101', title: 'Análise I', learning_object_id: 'unit-lo', courses: { slug: 'lesti', title: 'LESTI' } }],
@@ -163,11 +163,14 @@ describe('SEO snapshot build', () => {
         { parent_object_id: 'unit-lo', child_object_id: '00000000-0000-4000-8000-000000000002', position: 2, review_status: 'approved' },
         { parent_object_id: 'unit-lo', child_object_id: '00000000-0000-4000-8000-000000000001', position: 1, review_status: 'approved' },
         { parent_object_id: 'unit-lo', child_object_id: '00000000-0000-4000-8000-000000000003', position: 3, review_status: 'pending' },
+        { parent_object_id: 'sequence-lo', child_object_id: '00000000-0000-4000-8000-000000000002', position: 2, review_status: 'approved', review_scope: 'title_and_channel_only' },
+        { parent_object_id: 'sequence-lo', child_object_id: '00000000-0000-4000-8000-000000000001', position: 1, review_status: 'approved', review_scope: 'title_and_channel_only' },
+        { parent_object_id: 'sequence-lo', child_object_id: '00000000-0000-4000-8000-000000000003', position: 3, review_status: 'pending', review_scope: 'title_and_channel_only' },
       ],
-      playlists: { 'calculo-derivadas': [
-        { position: 2, video_id: '00000000-0000-4000-8000-000000000002', title: 'Derivadas', youtube_id: 'bbbbbbbbbbb' },
-        { position: 1, video_id: '00000000-0000-4000-8000-000000000001', title: 'Limites', youtube_id: 'aaaaaaaaaaa' },
-      ] },
+      videos: [
+        { id: 'video-1', learning_object_id: '00000000-0000-4000-8000-000000000001', youtube_video_id: 'aaaaaaaaaaa' },
+        { id: 'video-2', learning_object_id: '00000000-0000-4000-8000-000000000002', youtube_video_id: 'bbbbbbbbbbb' },
+      ],
     });
     await run(url);
     const read = file => readFile(path.join(directory, 'dist', ...file.split('/')), 'utf8');
@@ -192,7 +195,7 @@ describe('SEO snapshot build', () => {
     await prepare();
     const url = await serveSequences([{
       playlist_slug: 'historia', playlist_title: 'História',
-      language: 'pt', item_count: 1, cover_youtube_id: null,
+      language: 'pt', item_count: 0, cover_youtube_id: null,
     }], '0-0/1', [], { relationTimeouts: 2 });
     const result = await run(url);
     expect(result.stderr).toContain('learning_object_relations; retrying (1/2)');
@@ -220,7 +223,7 @@ describe('SEO snapshot build', () => {
     await prepare();
     const url = await serveSequences([{
       playlist_slug: 'historia', playlist_title: 'História',
-      language: 'pt', item_count: 1, cover_youtube_id: null,
+      language: 'pt', item_count: 0, cover_youtube_id: null,
     }], '0-0/1', [], {
       relationDrift: 1,
       relations: [
@@ -256,6 +259,16 @@ describe('SEO snapshot build', () => {
     const sitemap = await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8');
     expect(sitemap).toContain('<loc>https://facodi.com/resources/primeiro</loc>');
     expect(sitemap).toContain('<loc>https://facodi.com/resources/segundo</loc>');
+  });
+
+  it('refuses to publish when bulk lesson counts do not match the public sequence list', async () => {
+    await prepare();
+    const url = await serveSequences([{
+      playlist_id: 'missing-lo', playlist_slug: 'missing', playlist_title: 'Missing lesson',
+      item_count: 1, cover_youtube_id: 'aaaaaaaaaaa',
+    }], '0-0/1');
+    await expect(run(url)).rejects.toMatchObject({ stderr: expect.stringContaining('Public sequence items changed during snapshot generation: missing') });
+    await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it.each([
