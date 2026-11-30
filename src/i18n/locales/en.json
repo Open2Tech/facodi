@@ -2986,6 +2986,193 @@
     "reset": "Reset challenges",
     "notice": "Practice only. Answers are not saved and do not count toward a grade.",
     "questions": {
+      "quadraticVertex": {
+        "prompt": "What is the vertex's y-coordinate when a=1, h=1 and k=3?",
+        "task": "Set these parameters and inspect the vertex.",
+        "options": {
+          "0": "0",
+          "1": "1",
+          "3": "3"
+        },
+        "explanation": "The vertex is (h,k) = (1,3).",
+        "hint": "Substitute x=h into the expression."
+      },
+      "vectorLength": {
+        "prompt": "What is the magnitude of the sum of (2,1) and (1,3)?",
+        "task": "Set both vectors and inspect the resultant.",
+        "options": {
+          "4": "4",
+          "5": "5",
+          "7": "7"
+        },
+        "explanation": "The sum is (3,4), with magnitude √(9+16)=5.",
+        "hint": "Add the components before calculating the magnitude."
+      },
+      "linearDet": {
+        "prompt": "What is the determinant of a 2×2 matrix with every entry equal to 1?",
+        "task": "Set all four entries to 1.",
+        "options": {
+          "0": "0",
+          "1": "1",
+          "2": "2"
+        },
+        "explanation": "The determinant is 1×1−1×1=0.",
+        "hint": "Calculate ad−bc."
+      },
+      "derivativeSlope": {
+        "prompt": "What is the exact derivative of x² at x=1.5?",
+        "task": "Set the point to 1.5 and reduce step h.",
+        "options": {
+          "2": "2",
+          "3": "3",
+          "4": "4"
+        },
+        "explanation": "The derivative is 2x, hence 3.",
+        "hint": "Distinguish the secant slope from the exact derivative."
+      },
+      "eulerEnd": {
+        "prompt": "With two subdivisions, what is Euler's approximation at t=2?",
+        "task": "Set the number of subdivisions to 2.",
+        "options": {
+          "0": "0",
+          "1": "1",
+          "2": "2"
+        },
+        "explanation": "The step is 1: next y = (1−1)y = 0.",
+        "hint": "Use Euler's recurrence for y′=−y."
+      },
+      "riemannMid": {
+        "prompt": "What is the midpoint Riemann sum of x² on [0,2] with two rectangles?",
+        "task": "Choose two rectangles and the midpoint method.",
+        "options": {
+          "8": "8/4",
+          "10": "10/4",
+          "12": "12/4"
+        },
+        "explanation": "The sum is 0.5²+1.5²=2.5=10/4.",
+        "hint": "Each rectangle has width 1."
+      },
+      "motionVelocity": {
+        "prompt": "What is the velocity after 2 s if v₀=2 m/s and a=−1 m/s²?",
+        "task": "Set these values and t=2.",
+        "options": {
+          "0": "0 m/s",
+          "2": "2 m/s",
+          "4": "4 m/s"
+        },
+        "explanation": "v=2−1×2=0 m/s.",
+        "hint": "Use v=v₀+at."
+      },
+      "harmonicPeriod": {
+        "prompt": "What is the period of an oscillation with frequency 0.5 Hz?",
+        "task": "Set the frequency to 0.5 Hz.",
+        "options": {
+          "1": "1 s",
+          "2": "2 s",
+          "4": "4 s"
+        },
+        "explanation": "T=1/f=2 s.",
+        "hint": "The period is the reciprocal of frequency."
+      },
+      "energyChange": {
+        "prompt": "What is ΔU when Q=300 J and W=−100 J?",
+        "task": "Set heat and work with these signs.",
+        "options": {
+          "0": "0 J",
+          "200": "200 J",
+          "400": "400 J"
+        },
+        "explanation": "ΔU=Q−W=300−(−100)=400 J.",
+        "hint": "Negative work increases internal energy."
+      },
+      "seriesResistance": {
+        "prompt": "What is the equivalent resistance of 10 Ω and 20 Ω in series?",
+        "task": "Set R₁=10 Ω and R₂=20 Ω.",
+        "options": {
+          "10": "10 Ω",
+          "20": "20 Ω",
+          "30": "30 Ω"
+        },
+        "explanation": "In series, R=10+20=30 Ω.",
+        "hint": "Add the resistances."
+      },
+      "statsMedian": {
+        "prompt": "What is the median of 10, 20, 30, 40, 100?",
+        "task": "Set these five observations.",
+        "options": {
+          "30": "30",
+          "40": "40",
+          "50": "50"
+        },
+        "explanation": "The third sorted value is 30; the extreme value does not change the median.",
+        "hint": "Find the middle observation, not the mean."
+      },
+      "binomialOne": {
+        "prompt": "What is P(X=1) for a binomial with n=2 and p=0.5?",
+        "task": "Set n=2 and p=0.5.",
+        "options": {
+          "25": "25 %",
+          "50": "50 %",
+          "100": "100 %"
+        },
+        "explanation": "There are two outcomes with one success: 2×0.5×0.5=0.5.",
+        "hint": "Count success-failure and failure-success."
+      },
+      "bayesPosterior": {
+        "prompt": "What is P(A|B) if P(A)=50%, P(B|A)=80% and P(B|Aᶜ)=20%?",
+        "task": "Set the three probabilities.",
+        "options": {
+          "20": "20 %",
+          "50": "50 %",
+          "80": "80 %"
+        },
+        "explanation": "P(A|B)=0.4/(0.4+0.1)=0.8.",
+        "hint": "Calculate both contributions to P(B)."
+      },
+      "marketShortage": {
+        "prompt": "What is excess demand when a=100, b=20 and P=40?",
+        "task": "Set the parameters and price.",
+        "options": {
+          "0": "0",
+          "20": "20",
+          "40": "40"
+        },
+        "explanation": "Qd=60 and Qs=20; excess demand is 40.",
+        "hint": "Calculate Qd−Qs."
+      },
+      "gasRatio": {
+        "prompt": "What percentage of initial pressure remains when an ideal gas's volume doubles?",
+        "task": "Keep n and T constant; change V from 20 to 40 L.",
+        "options": {
+          "50": "50 %",
+          "100": "100 %",
+          "200": "200 %"
+        },
+        "explanation": "P=nRT/V, so doubling V halves P.",
+        "hint": "Pressure is inversely proportional to volume."
+      },
+      "mendelianRecessive": {
+        "prompt": "What is the probability of genotype aa in the cross Aa × Aa?",
+        "task": "Select two Aa parents.",
+        "options": {
+          "25": "25 %",
+          "50": "50 %",
+          "75": "75 %"
+        },
+        "explanation": "One of the four combinations is aa: 25%.",
+        "hint": "Inspect the four Punnett square cells."
+      },
+      "populationZero": {
+        "prompt": "What is the logistic population when r=0, starting with 50 individuals?",
+        "task": "Set the growth rate to zero.",
+        "options": {
+          "50": "50",
+          "100": "100",
+          "300": "300"
+        },
+        "explanation": "With no growth, the population remains 50.",
+        "hint": "When r=0, exp(−rt)=1."
+      },
       "bubbleSorted": {
         "prompt": "How many comparisons does an already sorted vector of six elements need?",
         "task": "Choose Sorted order, then move to the last step.",

@@ -2986,6 +2986,193 @@
     "reset": "Reiniciar desafios",
     "notice": "Apenas para prática. As respostas não são guardadas nem contam para uma classificação.",
     "questions": {
+      "quadraticVertex": {
+        "prompt": "Qual é a ordenada do vértice quando a=1, h=1 e k=3?",
+        "task": "Define estes parâmetros e observa o vértice.",
+        "options": {
+          "0": "0",
+          "1": "1",
+          "3": "3"
+        },
+        "explanation": "O vértice é (h,k) = (1,3).",
+        "hint": "Substitui x=h na expressão."
+      },
+      "vectorLength": {
+        "prompt": "Qual é a norma da soma de (2,1) e (1,3)?",
+        "task": "Configura os dois vetores e observa a resultante.",
+        "options": {
+          "4": "4",
+          "5": "5",
+          "7": "7"
+        },
+        "explanation": "A soma é (3,4), com norma √(9+16)=5.",
+        "hint": "Soma as componentes antes de calcular a norma."
+      },
+      "linearDet": {
+        "prompt": "Qual é o determinante de uma matriz 2×2 com todas as entradas iguais a 1?",
+        "task": "Define as quatro entradas como 1.",
+        "options": {
+          "0": "0",
+          "1": "1",
+          "2": "2"
+        },
+        "explanation": "O determinante é 1×1−1×1=0.",
+        "hint": "Calcula ad−bc."
+      },
+      "derivativeSlope": {
+        "prompt": "Qual é a derivada exata de x² em x=1,5?",
+        "task": "Define o ponto como 1,5 e reduz o passo h.",
+        "options": {
+          "2": "2",
+          "3": "3",
+          "4": "4"
+        },
+        "explanation": "A derivada é 2x, logo 3.",
+        "hint": "Distingue a inclinação da secante da derivada exata."
+      },
+      "eulerEnd": {
+        "prompt": "Com duas subdivisões, qual é a aproximação de Euler em t=2?",
+        "task": "Define o número de subdivisões como 2.",
+        "options": {
+          "0": "0",
+          "1": "1",
+          "2": "2"
+        },
+        "explanation": "O passo é 1: y seguinte = (1−1)y = 0.",
+        "hint": "Usa a recorrência de Euler para y′=−y."
+      },
+      "riemannMid": {
+        "prompt": "Qual é a soma de Riemann pelos pontos médios de x² em [0,2] com dois retângulos?",
+        "task": "Escolhe dois retângulos e o método do ponto médio.",
+        "options": {
+          "8": "8/4",
+          "10": "10/4",
+          "12": "12/4"
+        },
+        "explanation": "A soma é 0,5²+1,5²=2,5=10/4.",
+        "hint": "Cada retângulo tem largura 1."
+      },
+      "motionVelocity": {
+        "prompt": "Qual é a velocidade após 2 s se v₀=2 m/s e a=−1 m/s²?",
+        "task": "Define estes valores e t=2.",
+        "options": {
+          "0": "0 m/s",
+          "2": "2 m/s",
+          "4": "4 m/s"
+        },
+        "explanation": "v=2−1×2=0 m/s.",
+        "hint": "Usa v=v₀+at."
+      },
+      "harmonicPeriod": {
+        "prompt": "Qual é o período de uma oscilação com frequência de 0,5 Hz?",
+        "task": "Define a frequência como 0,5 Hz.",
+        "options": {
+          "1": "1 s",
+          "2": "2 s",
+          "4": "4 s"
+        },
+        "explanation": "T=1/f=2 s.",
+        "hint": "O período é o inverso da frequência."
+      },
+      "energyChange": {
+        "prompt": "Qual é ΔU quando Q=300 J e W=−100 J?",
+        "task": "Define o calor e o trabalho com estes sinais.",
+        "options": {
+          "0": "0 J",
+          "200": "200 J",
+          "400": "400 J"
+        },
+        "explanation": "ΔU=Q−W=300−(−100)=400 J.",
+        "hint": "O trabalho negativo aumenta a energia interna."
+      },
+      "seriesResistance": {
+        "prompt": "Qual é a resistência equivalente de 10 Ω e 20 Ω em série?",
+        "task": "Define R₁=10 Ω e R₂=20 Ω.",
+        "options": {
+          "10": "10 Ω",
+          "20": "20 Ω",
+          "30": "30 Ω"
+        },
+        "explanation": "Em série, R=10+20=30 Ω.",
+        "hint": "Soma as resistências."
+      },
+      "statsMedian": {
+        "prompt": "Qual é a mediana de 10, 20, 30, 40, 100?",
+        "task": "Define estas cinco observações.",
+        "options": {
+          "30": "30",
+          "40": "40",
+          "50": "50"
+        },
+        "explanation": "O terceiro valor ordenado é 30; o extremo não altera a mediana.",
+        "hint": "Procura a observação central, não a média."
+      },
+      "binomialOne": {
+        "prompt": "Qual é P(X=1) numa binomial com n=2 e p=0,5?",
+        "task": "Define n=2 e p=0,5.",
+        "options": {
+          "25": "25 %",
+          "50": "50 %",
+          "100": "100 %"
+        },
+        "explanation": "Há dois resultados com um sucesso: 2×0,5×0,5=0,5.",
+        "hint": "Conta sucesso-fracasso e fracasso-sucesso."
+      },
+      "bayesPosterior": {
+        "prompt": "Qual é P(A|B) se P(A)=50%, P(B|A)=80% e P(B|Aᶜ)=20%?",
+        "task": "Define as três probabilidades.",
+        "options": {
+          "20": "20 %",
+          "50": "50 %",
+          "80": "80 %"
+        },
+        "explanation": "P(A|B)=0,4/(0,4+0,1)=0,8.",
+        "hint": "Calcula as duas contribuições para P(B)."
+      },
+      "marketShortage": {
+        "prompt": "Qual é o excesso de procura quando a=100, b=20 e P=40?",
+        "task": "Define os parâmetros e o preço.",
+        "options": {
+          "0": "0",
+          "20": "20",
+          "40": "40"
+        },
+        "explanation": "Qd=60 e Qs=20; o excesso de procura é 40.",
+        "hint": "Calcula Qd−Qs."
+      },
+      "gasRatio": {
+        "prompt": "Que percentagem da pressão inicial resta ao duplicar o volume de um gás ideal?",
+        "task": "Mantém n e T constantes; altera V de 20 para 40 L.",
+        "options": {
+          "50": "50 %",
+          "100": "100 %",
+          "200": "200 %"
+        },
+        "explanation": "P=nRT/V, logo duplicar V reduz P para metade.",
+        "hint": "A pressão é inversamente proporcional ao volume."
+      },
+      "mendelianRecessive": {
+        "prompt": "Qual é a probabilidade do genótipo aa no cruzamento Aa × Aa?",
+        "task": "Seleciona dois progenitores Aa.",
+        "options": {
+          "25": "25 %",
+          "50": "50 %",
+          "75": "75 %"
+        },
+        "explanation": "Uma das quatro combinações é aa: 25%.",
+        "hint": "Observa as quatro células do quadro de Punnett."
+      },
+      "populationZero": {
+        "prompt": "Qual é a população no modelo logístico quando r=0, partindo de 50 indivíduos?",
+        "task": "Define a taxa de crescimento como zero.",
+        "options": {
+          "50": "50",
+          "100": "100",
+          "300": "300"
+        },
+        "explanation": "Sem crescimento, a população permanece em 50.",
+        "hint": "Com r=0, exp(−rt)=1."
+      },
       "bubbleSorted": {
         "prompt": "Quantas comparações requer um vetor já ordenado de seis elementos?",
         "task": "Escolhe Ordenado e avança até ao último passo.",

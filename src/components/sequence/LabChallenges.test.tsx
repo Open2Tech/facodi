@@ -22,8 +22,9 @@ describe('LabChallenges',()=>{
     expect(screen.getByText('0 of 2 challenges correct')).toBeInTheDocument();
     expect(check).toBeDisabled();
   });
-  it('does not render a challenge for unsupported models',()=>{
+  it('renders a scientific challenge for mathematics',()=>{
     renderWithProviders(<LabChallenges kind="quadratic"/>);
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('0 of 1 challenges correct')).toBeInTheDocument();
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
   });
 });
