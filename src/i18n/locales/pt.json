@@ -2877,5 +2877,18 @@
     "title": "Põe esta aula em prática",
     "notice": "Atividade editorial complementar da FACODI, não é avaliação oficial nem comprova que o vídeo tenha sido integralmente revisto.",
     "notebook": "Registar no caderno"
+  },
+  "scienceSimulator": {
+    "binomial": "Distribuição binomial",
+    "binomialHelp": "Explora o número de sucessos em n ensaios independentes, com a mesma probabilidade p de sucesso em cada ensaio.",
+    "trials": "Número de ensaios (n)",
+    "success": "Probabilidade de sucesso (p)",
+    "values": "Tabela de probabilidades",
+    "mendelian": "Cruzamento mendeliano",
+    "mendelianHelp": "Seleciona os genótipos de dois progenitores para observar as combinações possíveis num modelo monogénico diploide, com segregação equiprovável e união aleatória de gâmetas.",
+    "parent1": "Genótipo 1",
+    "parent2": "Genótipo 2",
+    "punnett": "Quadro de Punnett",
+    "genotypeOnly": "Probabilidades genotípicas do modelo, não previsões individuais nem probabilidades clínicas. Não pressupõe dominância."
   }
 }
