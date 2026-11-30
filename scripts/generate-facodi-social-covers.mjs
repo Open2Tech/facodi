@@ -167,10 +167,38 @@ export function renderCommunicationCover({ kind, title }) {
   }
   return encodePalettePng(art.pixels);
 }
-export async function writeCommunicationCover(directory, { kind, filename }, title) {
-  if (!/^[a-z0-9-]+\.png$/.test(filename)) throw new Error('Unsafe cover filename');
+/** Generic, title-driven FACODI card, without institution or degree claims. */
+export function renderSocialCover({ kind, title, theme }) {
+  if (!theme) return renderCommunicationCover({ kind, title });
+  if (theme !== 'campus' || !['course', 'sequence'].includes(kind)) throw new Error('Unsupported social cover theme');
+  const art = makeCanvas();
+  const { rect, circle, text } = art;
+  const accent = kind === 'course' ? 5 : 4;
+  rect(0,0,1200,630,1);
+  rect(850,0,350,630,0);
+  rect(0,0,1200,12,accent);
+  rect(0,0,24,630,accent);
+  rect(68,75,11,52,accent);
+  text('FACODI',98,82,8,0);
+  rect(72,164,700,5,accent);
+  // A geometric campus mark: no faculty-specific artwork or third-party assets.
+  for (let i=0;i<4;i++) rect(902+i*38,215+i*35,170,170,[2,3,4,5][i]);
+  circle(1030,390,48,0);
+  circle(1030,390,23,accent);
+  rect(0,585,1200,45,0);
+  rect(74,600,350,8,accent);
+  const titleText = normalized(title);
+  const words = titleText.split(' ').flatMap(word => word.match(/.{1,24}/g) ?? []);
+  const lines = lineWrap(words.join(' '),24,4);
+  // Long titles are clipped to four readable lines; metadata keeps the full title.
+  lines.forEach((line,i) => text(line,72,218+i*78,Math.min(9,Math.floor(710/Math.max(1,line.length*6))),0));
+  return encodePalettePng(art.pixels);
+}
+
+export async function writeSocialCover(directory, { kind, filename, theme }, title) {
+  if (!/^[a-z0-9-]+\.png$/.test(filename) || filename.length > 180) throw new Error('Unsafe cover filename');
   const destination = path.join(directory, 'og', filename);
   await mkdir(path.dirname(destination), { recursive: true });
-  await writeFile(destination, renderCommunicationCover({ kind, title }));
+  await writeFile(destination, renderSocialCover({ kind, title, theme }));
   return destination;
 }

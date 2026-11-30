@@ -10,7 +10,7 @@ import {
 import { STATIC_SEO_PATHS, staticRouteMeta } from '../src/shared/seo/staticPages.ts';
 import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
 import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems } from './seo-catalog-pagination.mjs';
-import { writeCommunicationCover } from './generate-facodi-social-covers.mjs';
+import { writeSocialCover } from './generate-facodi-social-covers.mjs';
 import {
   assertCompleteSequenceSnapshot, exactSnapshotCount, renderLlmsTxt, renderSitemap, renderSnapshotHtml, snapshotFilePath,
 } from '../src/shared/seo/snapshots.ts';
@@ -303,7 +303,7 @@ if (isBuildPlaceholder) {
 const generatedCovers = [...pages.values()].filter(page => page.image?.generatedCover);
 await mapLimit(generatedCovers, 4, async page => {
   const { generatedCover, width, height } = page.image;
-  const destination = await writeCommunicationCover(outputDirectory, generatedCover, page.title);
+  const destination = await writeSocialCover(outputDirectory, generatedCover, page.title);
   const png = await readFile(destination);
   const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   if (png.length < 33 || !png.subarray(0, 8).equals(pngSignature) ||

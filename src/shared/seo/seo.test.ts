@@ -51,7 +51,7 @@ describe('page metadata', () => {
     expect(module.image).toBeNull();
   });
 
-  it('declares generated previews only for communication courses and sequences', () => {
+  it('preserves previously published communication preview URLs and uses generic course covers', () => {
     const course = courseMeta({ slug: 'ciencias-da-comunicacao', title: 'Ciências da Comunicação' }, { courses: 'Cursos' });
     const sequence = sequenceMeta({
       slug: 'facodi-lcc-podcast', title: 'Podcast', items: [], coverYoutubeId: 'abcdefghijk',
@@ -66,7 +66,18 @@ describe('page metadata', () => {
       });
     }
     const otherCourse = courseMeta({ slug: 'lesti', title: 'LESTI' }, { courses: 'Cursos' });
-    expect(otherCourse.image).toBeNull();
+    expect(otherCourse.image).toMatchObject({
+      url: 'https://facodi.com/og/course-lesti.png', width: 1200, height: 630,
+      generatedCover: { kind: 'course', filename: 'course-lesti.png', theme: 'campus' },
+    });
+    const unit = unitMeta({ slug: 'calculo', title: 'Cálculo' }, { slug: 'lesti', title: 'LESTI' }, { courses: 'Cursos' });
+    expect(unit.image).toMatchObject({ url: otherCourse.image?.url, alt: 'FACODI — LESTI' });
+    expect(unit.image).not.toHaveProperty('generatedCover');
+    const withoutVideo = sequenceMeta({ slug: 'estudo', title: 'Estudo', items: [] }, { sequences: 'Sequências' });
+    expect(withoutVideo.image).toMatchObject({ generatedCover: { kind: 'sequence', filename: 'sequence-estudo.png', theme: 'campus' } });
+    const unsafe = sequenceMeta({ slug: '../fora', title: 'Unsafe', items: [], coverYoutubeId: 'invalid' }, { sequences: 'Sequências' });
+    expect(unsafe.image).toBeNull();
+    expect(courseMeta({ slug: 'história', title: 'História' }, { courses: 'Cursos' }).image).toBeNull();
   });
 
   it('uses the sequence list count and reviewed cover without inventing item names', () => {
