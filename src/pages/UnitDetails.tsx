@@ -79,6 +79,7 @@ export default function UnitDetails() {
   if (query.error) return <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />;
   if (!query.data) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
   const { course, unit, outline } = query.data;
+  const hasLearningObject = Boolean(unit.learning_object_id);
   const presentation = readCoursePresentation(course.metadata);
   const composedCandidate = !studyPath ? parseComposedStudyPath(unit.metadata) : null;
   const composedPath = !studyPath && !composedPending
@@ -278,8 +279,8 @@ export default function UnitDetails() {
           href={hasPath ? '#unit-study-path' : '#unit-resources'} />
         {presentation.sections.includes('official_fuc') && <OfficialFucStudyGuide metadata={unit.metadata} courseSlug={course.slug} unitSlug={unit.slug} unitCode={unit.code} />}
         {unit.description_html && <SafeHtml html={unit.description_html} />}
-        {(modulesQuery.isPending || modulesQuery.error || !!extraModules.length) && <UnitSection id="unit-modules" title={t('studyModules.forUnit')} description={t('studyModules.forUnitText')}>
-          {modulesQuery.isPending
+        {((hasLearningObject && modulesQuery.isPending) || modulesQuery.error || !!extraModules.length) && <UnitSection id="unit-modules" title={t('studyModules.forUnit')} description={t('studyModules.forUnitText')}>
+          {(hasLearningObject && modulesQuery.isPending)
             ? <p className="mt-5 text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
             : modulesQuery.error
               ? <div className="mt-4 text-sm text-destructive" role="alert"><p>{modulesQuery.error.message}</p>
@@ -291,22 +292,22 @@ export default function UnitDetails() {
                   action={t('studyModules.open')} />)}
               </ul>}
         </UnitSection>}
-        {(readingsQuery.isPending || readingsQuery.error || !!readingsQuery.data?.length) && <UnitSection id="unit-readings" title={t('unitReadings.title')}>
-          {readingsQuery.isPending
+        {((hasLearningObject && readingsQuery.isPending) || readingsQuery.error || !!readingsQuery.data?.length) && <UnitSection id="unit-readings" title={t('unitReadings.title')}>
+          {(hasLearningObject && readingsQuery.isPending)
             ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
             : readingsQuery.error
               ? <div role="alert" className="mt-5 text-sm text-destructive">
                   <p>{readingsQuery.error.message}</p>
                   <button type="button" onClick={() => void readingsQuery.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
                 </div>
-              : !!readingsQuery.data?.length && <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              : !!readingsQuery.data?.length && <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                   {readingsQuery.data.map(reading => <UnitMaterialCard key={reading.id} kind="reading"
                     to={`/resources/${encodeURIComponent(reading.slug)}`} title={reading.title} description={reading.description}
                     action={t('unitReadings.openSource')} />)}
                 </ul>}
         </UnitSection>}
-        {(playlistsQuery.isPending || playlistsQuery.error || !!externalPlaylists.length) && <UnitSection id="unit-playlists" title={t('unitPlaylists.title')}>
-          {playlistsQuery.isPending
+        {((hasLearningObject && playlistsQuery.isPending) || playlistsQuery.error || !!externalPlaylists.length) && <UnitSection id="unit-playlists" title={t('unitPlaylists.title')}>
+          {(hasLearningObject && playlistsQuery.isPending)
             ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
             : playlistsQuery.error
               ? <div role="alert" className="mt-5 text-sm text-destructive">
@@ -321,7 +322,7 @@ export default function UnitDetails() {
         </UnitSection>}
 
         <UnitSection id="unit-outcomes" title={t('unitOutcomes.title')}>
-          {outcomesQuery.isPending
+          {(hasLearningObject && outcomesQuery.isPending)
             ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
             : outcomesQuery.error
               ? <p role="alert" className="mt-5 text-sm text-destructive">{outcomesQuery.error.message}</p>
