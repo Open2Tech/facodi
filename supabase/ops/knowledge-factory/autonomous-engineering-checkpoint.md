@@ -354,3 +354,11 @@ All four reflow cases now pass alongside the eight existing contrast/keyboard
 cases; the checks require both a page without horizontal scrolling and fully
 unclipped identifiers. Screenshots are attached to the existing Playwright
 evidence. This is Chromium viewport emulation, not physical-device/touch testing.
+
+The direct `curricularProgress.api.ts` v2 RPC cast is not proven obsolete:
+neither v2 name is in the actual generated schema, and zero public courses/
+UCs currently opt into `presentation.curricular_progress`. Preserve this
+candidate gate; do not remove the cast or enable it as a speculative cleanup.
+The next bounded API-boundary task is the existing community review
+read/upsert hook: preserve its private-user filtering, conflict target,
+error propagation and cache shape while reusing entity API/types/keys.

@@ -66,6 +66,8 @@ for (const width of widths) {
     expect(bounds.document, 'Related UC codes must not cause horizontal page scrolling').toBeLessThanOrEqual(bounds.viewport);
     const text = await identifiers.evaluate(element => ({ content: element.scrollWidth, available: element.clientWidth }));
     expect(text.content, 'Identifiers must wrap rather than be clipped').toBeLessThanOrEqual(text.available);
-    await testInfo.attach('sequence-unit-reflow', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+    const screenshot = testInfo.outputPath('sequence-unit-reflow.png');
+    await page.screenshot({ path: screenshot, fullPage: true });
+    await testInfo.attach('sequence-unit-reflow', { path: screenshot, contentType: 'image/png' });
   });
 }
