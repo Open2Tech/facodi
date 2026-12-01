@@ -16,6 +16,7 @@ import { SequenceOverview } from '@/components/sequence/SequenceOverview';
 import { StudyMilestones } from '@/components/sequence/StudyMilestones';
 import { ContinueLearning } from '@/components/sequence/ContinueLearning';
 import { MonthlyChallenge } from '@/components/sequence/MonthlyChallenge';
+import { LearnerDiscoveryOverview } from '@/components/dashboard/LearnerDiscoveryOverview';
 import { MyCourse } from '@/components/dashboard/MyCourse';
 import { IfesProgressOverview } from '@/components/course/IfesProgressOverview';
 
@@ -59,6 +60,7 @@ export default function Dashboard() {
     ]} />
     <ContinueLearning className="mt-8" />
     <MyCourse className="mt-8" />
+    <LearnerDiscoveryOverview />
     <SequenceOverview />
     <CommunityProgressOverview />
     <LabProgressOverview />
