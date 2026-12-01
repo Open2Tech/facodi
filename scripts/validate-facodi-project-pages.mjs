@@ -8,6 +8,7 @@ const pageSeo = read('src/shared/seo/seo.ts');
 const about = read('src/pages/About.tsx');
 const community = read('src/pages/Community.tsx');
 const admin = read('src/pages/EditorProjectCredits.tsx');
+const projectApi = read('src/entities/project/project.api.ts');
 
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
 const required = [
@@ -35,7 +36,8 @@ assert.ok(pageSeo.includes("rel: 'canonical'"), 'Page SEO requires canonical URL
 assert.ok(pageSeo.includes('application/ld+json'), 'Page SEO must include structured metadata');
 assert.ok(about.includes('<StaticPageSeo path="/about" />'), 'About must install route-specific SEO');
 assert.ok(community.includes('<StaticPageSeo path="/community" />'), 'Community must install route-specific SEO');
-assert.ok(admin.includes("supabase.rpc('revoke_project_credit'"), 'Editor must offer revocation workflow');
+assert.ok(projectApi.includes("supabase.rpc('revoke_project_credit'") && admin.includes('revokeProjectCredit('),
+  'Editor must offer revocation workflow');
 
 for (const lang of ['pt', 'en', 'es', 'fr']) {
   const dict = JSON.parse(read(`src/i18n/locales/${lang}.json`));
@@ -53,21 +55,26 @@ for (const lang of ['pt', 'en', 'es', 'fr']) {
 
 const join = read('src/pages/CommunityJoin.tsx');
 const editorialCommunity = read('src/pages/EditorCommunity.tsx');
+const communityApi = read('src/entities/community/community.api.ts');
 const routes = read('src/App.tsx');
 const layout = read('src/components/layout/FacodiLayout.tsx');
-assert.ok(join.includes("supabase.from('community_participation_requests')"), 'Missing Supabase community intake');
+assert.ok(communityApi.includes("supabase.from('community_participation_requests').insert(") &&
+  join.includes('submitParticipationRequest('), 'Missing Supabase community intake');
 assert.ok(join.includes('consent_to_contact: true'), 'Community intake must require opt-in');
-assert.ok(join.includes(".delete().eq('id', id).eq('submitted_by', user.id)"),
+assert.ok(communityApi.includes(".delete().eq('id', id).eq('submitted_by', userId)") &&
+  join.includes('withdrawParticipationRequest(id, user.id)'),
   'Contributors must be able to delete only their own proposals');
-assert.ok(editorialCommunity.includes(".eq('review_status','pending')"),
+assert.ok(communityApi.includes(".eq('review_status','pending')") &&
+  editorialCommunity.includes('listPendingParticipationRequests'),
   'Editor queue must filter to pending private proposals');
-assert.ok(editorialCommunity.includes("review_status: action"), 'Editor queue needs auditable review');
+assert.ok(communityApi.includes("review_status: action") && editorialCommunity.includes('reviewParticipationRequest('),
+  'Editor queue needs auditable review');
 assert.ok(routes.includes('path="/community/join"'), 'Missing private join route');
 assert.ok(routes.includes('path="/editor/community"'), 'Missing editor review route');
 assert.ok(community.includes("'/community/join'"), 'Community CTA must lead to opt-in intake');
 assert.ok(layout.includes("location.pathname.startsWith('/community/join')"),
   'Private join route must not be indexed');
-for (const code of [join,editorialCommunity]) {
+for (const code of [join,editorialCommunity,communityApi]) {
   assert.ok(!/sendEmail|send_draft|supabase.functions.invoke\(['"]send|email_outbox/i.test(code),
     'Community interest flow must not dispatch any emails');
 }

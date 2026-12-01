@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, History } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { listCourseCurriculumArchives } from '@/entities/course/curriculumArchive.api';
+import { courseKeys } from '@/entities/course/course.keys';
+import { PageState } from '@/components/layout/PageState';
 import type { Json } from '@/integrations/supabase/types';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 
@@ -58,28 +60,13 @@ function comparisonInfo(value: Json): { exactOverlap: number | null; equivalence
 export function CurriculumArchive({ courseId }: { courseId: string }) {
   const { t } = useTranslation();
   const query = useQuery({
-    queryKey: ['facodi', 'curriculum-archives', courseId],
-    queryFn: async ({ signal }) => {
-      const { data, error } = await supabase
-        .from('course_curriculum_archives')
-        .select('id,academic_year,unique_unit_count,programme_ects,official_source_url,plan,comparison')
-        .eq('course_id', courseId)
-        .eq('status', 'archived')
-        .eq('published', true)
-        .order('academic_year', { ascending: false })
-        .limit(3)
-        .abortSignal(signal);
-      if (error) throw error;
-      return data ?? [];
-    },
+    queryKey: courseKeys.curriculumArchives(courseId),
+    queryFn: ({ signal }) => listCourseCurriculumArchives(courseId, signal),
     staleTime: 10 * 60_000,
   });
 
-  if (query.isPending) return <p role="status" className="mt-6 text-sm text-muted-foreground">{t('common.loading')}</p>;
-  if (query.error) return <div role="alert" className="mt-6 text-sm text-destructive">
-    <p>{t('courseArchive.error')}</p>
-    <button type="button" onClick={() => void query.refetch()} className="mt-2 font-semibold underline underline-offset-4">{t('common.retry')}</button>
-  </div>;
+  if (query.isPending) return <PageState loading compact />;
+  if (query.error) return <PageState compact description={t('courseArchive.error')} retry={() => void query.refetch()} />;
   if (!query.data?.length) return null;
 
   return <section className="mt-12 border-t border-foreground pt-9" aria-labelledby="historical-curriculum-title">

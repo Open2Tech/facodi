@@ -7,7 +7,10 @@ import { z } from 'zod';
 import { postgresUuidSchema } from '@/shared/api/supabase/postgresUuid';
 import { ifesEditorialIssueSchema } from '@/entities/course/ifesEditorialReview.schema';
 import { ArrowLeft, ArrowRight, ClipboardCheck, ExternalLink, RefreshCcw } from 'lucide-react';
-import { supabase } from '@/shared/api/supabase/supabaseClient';
+import {
+  getEditorIfesCourseQuality, listEditorCourseReviewQueue, listLearningObjectLinks, recordEditorCourseReview,
+} from '@/entities/course/ifesEditorialReview.api';
+import { editorialKeys } from '@/entities/editorial/editorial.keys';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
 import { safeExternalUrl } from '@/shared/lib/navigation';
@@ -43,15 +46,6 @@ const decisions: { value: Decision; label: string; description: string }[] = [
   { value: 'not_suitable', label: 'Não adequado', description: 'Sinalizar material impróprio ou insuficiente para o percurso.' },
 ];
 
-async function editorRpc(name: string, args: Record<string, unknown>) {
-  // The live editorial RPCs were added after the last generated database types.
-  const client = supabase as unknown as { rpc: (method: string, params: Record<string, unknown>) =>
-    Promise<{ data: unknown; error: { message: string } | null }> };
-  const { data, error } = await client.rpc(name, args);
-  if (error) throw new Error(error.message);
-  return data;
-}
-
 function resourceHref(item: Issue): string | null {
   const suffix = item.issue_key.split(':').slice(2).join(':');
   if (item.issue_kind === 'curriculum_discrepancy') return `/courses/${COURSE_SLUG}`;
@@ -70,19 +64,17 @@ function IfesCourseQuality() {
   const client = useQueryClient();
   const userId = user?.id ?? '';
   const allowed = !!user && canAccessFacodiRoute(role, 'editor');
-  const queueKey = ['facodi', 'ifes-editorial-review', userId];
-  const qualityKey = ['facodi', 'ifes-editorial-quality', userId];
+  const queueKey = editorialKeys.ifesReviewQueue(userId);
+  const qualityKey = editorialKeys.ifesQuality(userId);
   const queue = useQuery({
     queryKey: queueKey,
-    queryFn: async () => ifesEditorialIssueSchema.array().parse(await editorRpc('list_editor_course_review_queue_v1',
-      { p_course_code: COURSE, p_limit: 200, p_offset: 0 })),
+    queryFn: async () => ifesEditorialIssueSchema.array().parse(await listEditorCourseReviewQueue(COURSE, 200, 0)),
     enabled: allowed,
     staleTime: 30_000,
   });
   const quality = useQuery({
     queryKey: qualityKey,
-    queryFn: async () => qualitySchema.array().parse(await editorRpc('get_editor_ifes_course_quality_v1',
-      { p_course_code: COURSE })),
+    queryFn: async () => qualitySchema.array().parse(await getEditorIfesCourseQuality(COURSE)),
     enabled: allowed,
     staleTime: 30_000,
   });
@@ -95,8 +87,7 @@ function IfesCourseQuality() {
   const [note, setNote] = useState('');
   const review = useMutation({
     mutationFn: async (input: { key: string; decision: Decision; note: string }) => {
-      return postgresUuidSchema.parse(await editorRpc('record_editor_course_review_v1',
-        { p_issue_key: input.key, p_decision: input.decision, p_review_note: input.note }));
+      return postgresUuidSchema.parse(await recordEditorCourseReview(input.key, input.decision, input.note));
     },
     onSuccess: async () => {
       setSelected(null);
@@ -119,12 +110,10 @@ function IfesCourseQuality() {
   const visible = filtered.slice((Math.min(page, maxPage) - 1) * PAGE_SIZE, Math.min(page, maxPage) * PAGE_SIZE);
   const targetIds = visible.map(item => item.target_object_id);
   const targets = useQuery({
-    queryKey: ['facodi', 'ifes-editorial-resource-links', userId, targetIds.join(',')],
+    queryKey: editorialKeys.ifesResourceLinks(userId, targetIds.join(',')),
     enabled: allowed && targetIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from('learning_objects')
-        .select('id,slug,source_url').in('id', targetIds);
-      if (error) throw new Error(error.message);
+      const data = await listLearningObjectLinks(targetIds);
       return new Map(data.map(row => [row.id, row]));
     },
   });
