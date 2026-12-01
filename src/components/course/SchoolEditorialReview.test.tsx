@@ -11,6 +11,19 @@ const course = {id:'00000000-0000-4000-8000-000000000001',title:'Ensino Secundá
 const item = {course_id:course.id,module_id:'00000000-0000-4000-8000-000000000002',module_slug:'fixture',item_title:'Funções',school_years:[10],content_fingerprint:'a'.repeat(64),review_content:{title:'Funções',description:'Descrição',language:'pt',objectives:['Objetivo'],concept_note:'Teoria',activity_prompt:'Exercício',suggested_deliverable:'Entrega',self_review_criteria:'Critérios',worked_solution:'Resolução',formative_quiz:{version:1,questions:[{id:'q1',prompt:'2+2?',options:['3','4'],correct:1,explanation:'2+2=4'}]}},latest_editorial_decision:null,latest_editorial_note:null,last_reviewed_at:null};
 beforeEach(async()=>{vi.clearAllMocks();await i18n.changeLanguage('pt');vi.mocked(listSchoolReviewCourses).mockResolvedValue([course]);vi.mocked(listSchoolReviewQueue).mockResolvedValue([item]);});
 describe('SchoolEditorialReview',()=>{
+ it('groups the exact launch pilot first without hiding other pending modules',async()=>{
+   const pilot = {...item,module_id:'12345678-1234-f123-4123-123456789abc',module_slug:'facodi-escola-pratica-pt-10-matematica-a-funcoes'};
+   vi.mocked(listSchoolReviewQueue).mockResolvedValue([item,pilot]);
+   renderWithProviders(<SchoolEditorialReview userId="editor-a"/>);
+   const selector = await screen.findByLabelText('Módulo');
+   const groups = Array.from(selector.querySelectorAll('optgroup'));
+   expect(groups.map(group=>group.label)).toEqual(['Piloto de lançamento — Matemática','Restantes módulos']);
+   expect(groups[0].querySelector('option')?.value).toBe(pilot.module_id);
+   expect(groups[1].querySelector('option')?.value).toBe(item.module_id);
+   fireEvent.change(selector,{target:{value:pilot.module_id}});
+   expect(screen.getByText('2+2?')).toBeInTheDocument();
+ });
+
  it('fails closed when the editorial RPC is not available',async()=>{
    vi.mocked(listSchoolReviewQueue).mockRejectedValue(new Error('RPC absent'));
    renderWithProviders(<SchoolEditorialReview userId="editor-a"/>);

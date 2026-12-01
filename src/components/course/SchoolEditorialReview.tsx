@@ -6,6 +6,17 @@ import { courseKeys } from '@/entities/course/course.keys';
 import { listSchoolReviewCourses, listSchoolReviewQueue, recordSchoolReview, type SchoolReviewDecision, type SchoolReviewItem } from '@/entities/course/schoolEditorialReview.api';
 import { parseFormativeQuiz } from '@/entities/module/formativeQuiz';
 
+// Exact initial beta scope; a priority label is not an approval or publication.
+const pilotModules = new Set([
+  'facodi-escola-pratica-pt-10-matematica-a-funcoes',
+  'facodi-escola-pratica-pt-11-matematica-a-sucessoes',
+  'facodi-escola-pratica-pt-12-matematica-a-exponenciais',
+  'facodi-escola-pratica-br-1-matematica-funcoes',
+  'facodi-escola-pratica-br-2-matematica-estatistica',
+  'facodi-escola-pratica-br-3-matematica-volumes',
+]);
+const isPilot = (item: SchoolReviewItem) => pilotModules.has(item.module_slug);
+
 const decisions: SchoolReviewDecision[] = ['revision_required','editorial_verified','not_suitable'];
 const contentFields = ['concept_note','activity_prompt','suggested_deliverable','self_review_criteria','worked_solution'] as const;
 
@@ -79,6 +90,8 @@ export function SchoolEditorialReview({ userId }: { userId: string }) {
   const queue = useQuery({queryKey:courseKeys.schoolReviewQueue(userId,course?.id ?? ''),
     queryFn:()=>listSchoolReviewQueue(course!.id),enabled:!!course && courses.isSuccess,retry:false});
   const items = queue.isSuccess ? queue.data.filter(item=>filter==='all' || !item.latest_editorial_decision) : [];
+  const pilotItems = items.filter(isPilot);
+  const otherItems = items.filter(item => !isPilot(item));
   const selected = items.find(item=>item.module_id===selectedModule);
   return <section className="mt-6" aria-labelledby="school-editorial-title">
     <h1 id="school-editorial-title" className="text-3xl font-semibold">{t('schoolReview.title')}</h1>
@@ -111,7 +124,12 @@ export function SchoolEditorialReview({ userId }: { userId: string }) {
             <select className="mt-1 block w-full border border-input bg-background p-3" value={selected?.module_id ?? ''}
               onChange={event=>setSelectedModule(event.target.value)}>
               <option value="">{t('schoolReview.chooseModule')}</option>
-              {items.map(item=><option key={item.module_id} value={item.module_id}>{item.school_years.join('/')} — {item.item_title}</option>)}
+              {pilotItems.length > 0 && <optgroup label={t('schoolReview.pilotGroup')}>
+                {pilotItems.map(item=><option key={item.module_id} value={item.module_id}>{item.school_years.join('/')} — {item.item_title}</option>)}
+              </optgroup>}
+              {otherItems.length > 0 && <optgroup label={t('schoolReview.otherGroup')}>
+                {otherItems.map(item=><option key={item.module_id} value={item.module_id}>{item.school_years.join('/')} — {item.item_title}</option>)}
+              </optgroup>}
             </select>
           </label>
         </div>
