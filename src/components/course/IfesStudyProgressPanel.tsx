@@ -1,22 +1,13 @@
 import { useMemo } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 import { BookOpen, Check, LogIn, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/useAuth';
-import { publicLearningRows } from '@/features/learning/publicLearningRpc';
+import { courseGuideProgressKey, useCourseGuideProgress } from '@/features/courses/queries/useCourseGuideProgress';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { unitPath } from '@/entities/course/course.paths';
-
-const progressRowSchema = z.object({
-  module_slug: z.string(),
-  unit_slug: z.string(),
-  school_year: z.number(),
-  status: z.enum(['in_progress', 'completed']).nullable(),
-  completed_at: z.string().nullable(),
-});
 
 export type IfesProgressUnit = {
   unit_slug: string;
@@ -39,17 +30,8 @@ export function IfesStudyProgressPanel({ courseSlug, courseCode, units }: Props)
   const location = useLocation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const progressKey = ['facodi', 'ifes-study-modules', user?.id, courseCode];
-  const progress = useQuery({
-    queryKey: progressKey,
-    enabled: !!user && Boolean(courseCode),
-    queryFn: () => publicLearningRows(
-      'get_my_course_study_modules_v1',
-      { p_course_code: courseCode },
-      progressRowSchema,
-    ),
-    staleTime: 30_000,
-  });
+  const progressKey = courseGuideProgressKey(user?.id, courseCode);
+  const progress = useCourseGuideProgress(user?.id, courseCode);
   const save = useMutation({
     mutationFn: async ({ slug, completed }: { slug: string; completed: boolean }) => {
       const rpcClient = supabase as unknown as { rpc: (
