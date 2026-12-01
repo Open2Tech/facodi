@@ -67,7 +67,7 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
       <YouTubePlayer key={videoId} videoId={videoId} title={video.title} thumbnail={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} />
       <p className="text-sm text-muted-foreground"><a href={video.source_url!} target="_blank" rel="noreferrer" className="underline">{video.title}</a> · {video.language.toUpperCase()}{video.description && <> · {video.description}</>}</p>
     </section>}
-    {typeof metadata.activity_prompt === 'string' && <section className="rounded-lg border border-foreground border-l-4 border-l-brand-orange bg-card p-5">
+    {typeof metadata.activity_prompt === 'string' && <section className="border border-foreground bg-card p-5">
       <h3 className="text-xl font-bold">{t('reader.practice')}</h3><p className="my-3 leading-relaxed">{metadata.activity_prompt}</p>
       {typeof metadata.self_review_criteria === 'string' && <details className="border-t border-input pt-3"><summary className="cursor-pointer py-1 font-semibold">{t('reader.answer')}</summary><p className="mt-3">{metadata.self_review_criteria}</p></details>}
     </section>}

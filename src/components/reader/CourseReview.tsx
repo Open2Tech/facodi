@@ -66,9 +66,9 @@ export function CourseReview({ modules, courseSlug, language, ...saveProps }: { 
   const available = courseReviewQuestions(modules);
   if (!available.length && !questions) return null;
   return <section className="mb-5 rounded-lg border border-input bg-card p-4 space-y-3" aria-label={t.title}>
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0 flex-1"><h2 className="flex items-center gap-2 font-semibold"><BookOpenCheck size={18} aria-hidden="true" />{t.title}</h2><p className="mt-1 text-sm text-muted-foreground">{t.intro} · {available.length} {t.questions}</p></div>
-      <Button type="button" variant="outline" aria-expanded={open} onClick={() => { if (!questions) setQuestions(available); setOpen(value => !value); }}>{open ? t.hide : questions ? t.resume : t.begin}</Button>
+    <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="min-w-0 md:flex-1"><h2 className="flex items-center gap-2 font-semibold"><BookOpenCheck size={18} aria-hidden="true" />{t.title}</h2><p className="mt-1 text-sm text-muted-foreground">{t.intro} · {available.length} {t.questions}</p></div>
+      <Button type="button" variant="outline" className="min-h-11 w-full md:w-auto" aria-expanded={open} onClick={() => { if (!questions) setQuestions(available); setOpen(value => !value); }}>{open ? t.hide : questions ? t.resume : t.begin}</Button>
     </div>
     {questions && <ReviewSession questions={questions} language={language} courseSlug={courseSlug} hidden={!open} {...saveProps} />}
   </section>;
