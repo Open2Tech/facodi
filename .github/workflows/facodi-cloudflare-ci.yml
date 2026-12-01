@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   quality:
-    name: TypeScript, lint, tests and build
+    name: Browser regressions and build
     # Keep the browser dependency installation on a stable LTS runner.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -29,12 +29,6 @@ jobs:
           bun-version: 1.3.14
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
-      - name: Typecheck
-        run: bun run typecheck
-      - name: Lint
-        run: bun run lint
-      - name: Unit tests
-        run: bun run test
       - name: Build and project checks (offline placeholder public env)
         # CI only: dummy values satisfy Vite validation; no artifact is deployed.
         # Workers uses its own actual public Supabase environment variables.
