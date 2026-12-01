@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Activity, ArrowUpRight, BookOpen, CheckCircle2, ClipboardCheck, Database, Factory, GitPullRequest, RefreshCcw, Search, ShieldCheck, Workflow } from 'lucide-react';
 import { z } from 'zod';
 import { useAuth } from '@/features/auth/useAuth';
-import { supabase } from '@/shared/api/supabase/supabaseClient';
+import { fetchKnowledgeFactoryDashboard } from '@/entities/knowledgeFactory/knowledgeFactory.api';
+import { knowledgeFactoryKeys } from '@/entities/knowledgeFactory/knowledgeFactory.keys';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -44,10 +45,7 @@ const repo = 'https://github.com/Open2Tech/facodi';
 const labels:Record<string,string> = {playlist:'Playlists e sequências',video:'Vídeos',module:'Módulos',document:'Documentos',external_resource:'Referências externas',succeeded:'Concluído',failed:'Falhou',running:'Em execução',needs_review:'Por rever',received:'Recebido',reviewed:'Revisto',rejected:'Recusado',applied:'Aplicado',assessed:'Avaliado',partial_av_evidence:'Evidência audiovisual parcial',resource_discovery:'Descoberta de recursos',modality_review:'Revisão de modalidade',feedback_review:'Feedback',source_maintenance:'Manutenção de fontes'};
 const label = (value:string|null) => value ? labels[value] ?? value.replace(/_/g,' ') : '—';
 async function read(days:number) {
-  const client = supabase as unknown as {rpc:(name:string,args:Record<string,unknown>)=>Promise<{data:unknown;error:{message:string}|null}>};
-  const {data,error}=await client.rpc('kf_dashboard_v1',{p_days:days});
-  if(error) throw new Error(error.message);
-  return schema.parse(data);
+  return schema.parse(await fetchKnowledgeFactoryDashboard(days));
 }
 function Panel({title,description,children}:{title:string;description?:string;children:ReactNode}) {
   return <section className="min-w-0 border border-border bg-card p-4 sm:p-6"><h2 className="text-lg font-semibold">{title}</h2>{description&&<p className="mt-1 text-sm text-muted-foreground">{description}</p>}<div className="mt-4">{children}</div></section>;
@@ -104,7 +102,7 @@ export default function KnowledgeFactoryDashboard(){
   const [scheduleFilter,setScheduleFilter]=useState('all');
   const [changeSearch,setChangeSearch]=useState('');
   const [missing,setMissing]=useState(false);
-  const query=useQuery({queryKey:['facodi','kf-dashboard',user?.id,days],queryFn:()=>read(days),enabled:!!user,staleTime:120000,refetchInterval:120000,refetchOnWindowFocus:false,retry:false});
+  const query=useQuery({queryKey:knowledgeFactoryKeys.dashboard(user?.id,days),queryFn:()=>read(days),enabled:!!user,staleTime:120000,refetchInterval:120000,refetchOnWindowFocus:false,retry:false});
   const data=query.data;
   const tabs:{value:Tab;title:string;icon:typeof Activity}[]=[{value:'overview',title:'Visão geral',icon:Activity},{value:'catalog',title:'Catálogo',icon:BookOpen},{value:'curation',title:'Curadoria e IA',icon:ClipboardCheck},{value:'production',title:'Produção',icon:Factory},{value:'automation',title:'Automações',icon:Workflow},{value:'changes',title:'Evolução',icon:GitPullRequest}];
   return <div className="space-y-6">

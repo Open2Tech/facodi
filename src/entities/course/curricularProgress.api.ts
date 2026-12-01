@@ -24,3 +24,13 @@ export async function setCurricularProgress(courseSlug: string, moduleId: string
   const result = z.array(z.object({ module_id: z.string().uuid(), completed: z.boolean() })).length(1).parse(data)[0];
   if (result.module_id !== moduleId || result.completed !== completed) throw new Error('Unexpected progress confirmation');
 }
+
+/** Returns the confirmed rows; an empty result means the completion was not recorded. */
+export async function setMyStudyModuleCompletion(moduleSlug: string, completed: boolean) {
+  const { data, error } = await supabase.rpc('set_my_study_module_completion_v1', {
+    p_module_slug: moduleSlug,
+    p_completed: completed,
+  });
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return data;
+}

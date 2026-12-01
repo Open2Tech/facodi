@@ -5,8 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { Json } from '@/integrations/supabase/types';
-import { supabase } from '@/shared/api/supabase/supabaseClient';
-import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { getEditorialSequenceOrder, reorderEditorialSequence } from '@/entities/sequence/sequence.api';
 import { useSequences } from '@/features/sequences/useSequences';
 import { sequenceKeys } from '@/entities/sequence/sequence.keys';
 import { changedPositions, moveVideo } from '@/entities/sequence/sequence-order';
@@ -41,16 +40,14 @@ function parseSnapshot(raw: Json): Snapshot | null {
 }
 
 async function getOrder(slug: string, signal?: AbortSignal) {
-  const { data, error } = await supabase.rpc('get_editorial_sequence_order_v1', { p_slug: slug }).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  return parseSnapshot(data);
+  return parseSnapshot(await getEditorialSequenceOrder(slug, signal));
 }
 
 function OrderEditor({ slug }: { slug: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const snapshot = useQuery({
-    queryKey: ['facodi', 'editor', 'sequence-order', slug],
+    queryKey: sequenceKeys.editorOrder(slug),
     queryFn: ({ signal }) => getOrder(slug, signal),
     staleTime: Infinity,
     refetchOnWindowFocus: false,
@@ -72,19 +69,12 @@ function OrderEditor({ slug }: { slug: string }) {
   const mutation = useMutation({
     mutationFn: async () => {
       if (!snapshot.data || !dirty) throw new Error('sequence_not_modified');
-      const { data, error } = await supabase.rpc('reorder_editorial_sequence_v1', {
-        p_playlist_id: snapshot.data.id,
-        p_expected_revision: snapshot.data.revision,
-        p_expected_order: original,
-        p_new_order: draft,
-      });
-      if (error) throw new Error(getSupabaseErrorMessage(error));
-      return data;
+      return reorderEditorialSequence(snapshot.data.id, snapshot.data.revision, original, draft);
     },
     onSuccess: async () => {
       setConfirm(false);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['facodi', 'editor', 'sequence-order', slug] }),
+        queryClient.invalidateQueries({ queryKey: sequenceKeys.editorOrder(slug) }),
         queryClient.invalidateQueries({ queryKey: sequenceKeys.detail(slug) }),
         queryClient.invalidateQueries({ queryKey: sequenceKeys.list(null) }),
       ]);

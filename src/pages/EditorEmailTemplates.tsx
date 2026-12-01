@@ -3,25 +3,15 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, FileCheck2, MailCheck, ShieldAlert } from 'lucide-react';
-import { supabase } from '@/shared/api/supabase/supabaseClient';
-import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { listFacodiEmailTemplates } from '@/entities/editorial/emailTemplates.api';
+import { editorialKeys } from '@/entities/editorial/editorial.keys';
 import { PageState } from '@/components/layout/PageState';
-
-async function listFacodiEmailTemplates() {
-  const { data, error } = await supabase.from('email_template_catalog')
-    .select('template_key,locale,subject,body_html,site_origin,review_status,delivery_enabled,version')
-    .eq('audience', 'facodi')
-    .eq('locale','pt-PT')
-    .order('template_key');
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  return data ?? [];
-}
 
 export default function EditorEmailTemplates() {
   const { t } = useTranslation();
   const [selectedKey,setSelectedKey] = useState('');
   const query = useQuery({
-    queryKey:['facodi','email-template-catalog','pt-PT'],
+    queryKey:editorialKeys.emailTemplates('pt-PT'),
     queryFn:listFacodiEmailTemplates,
     staleTime:5 * 60_000,
   });

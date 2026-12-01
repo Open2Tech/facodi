@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ShieldCheck, UsersRound } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/shared/api/supabase/supabaseClient';
-import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import {
+  listApprovedProjectCredits, listProjectCreditCandidates, reviewProjectCredit, revokeProjectCredit,
+} from '@/entities/project/project.api';
+import { projectKeys } from '@/entities/project/project.keys';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -20,16 +22,8 @@ type Candidate = {
   description: string;
 };
 
-const queueKey = ['facodi', 'project-credit-candidates'];
-async function listCandidates(): Promise<Candidate[]> {
-  const { data, error } = await supabase.from('project_profiles')
-    .select('id,slug,display_name,role_label,headline,description')
-    .eq('publication_state', 'draft')
-    .eq('relationship_kind', 'candidate_contributor')
-    .order('sort_order').order('slug');
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  return data ?? [];
-}
+const queueKey = projectKeys.creditCandidates();
+const listCandidates = (): Promise<Candidate[]> => listProjectCreditCandidates();
 
 function CreditForm({ candidate, onReviewed }: { candidate: Candidate; onReviewed: () => void }) {
   const { t } = useTranslation();
@@ -43,7 +37,7 @@ function CreditForm({ candidate, onReviewed }: { candidate: Candidate; onReviewe
   const mutation = useMutation({
     mutationFn: async () => {
       if (!ack) throw new Error(t('projectCredits.ackRequired'));
-      const { error } = await supabase.rpc('review_project_credit', {
+      await reviewProjectCredit({
         p_profile_id: candidate.id,
         p_role_label: roleLabel.trim(),
         p_headline: headline.trim(),
@@ -52,7 +46,6 @@ function CreditForm({ candidate, onReviewed }: { candidate: Candidate; onReviewe
         p_consent_basis: consentBasis,
         p_review_note: note.trim(),
       });
-      if (error) throw new Error(getSupabaseErrorMessage(error));
     },
     onSuccess: () => { toast.success(t('projectCredits.saved')); onReviewed(); },
   });
@@ -121,36 +114,23 @@ function PublishedCredits() {
   const [reason, setReason] = useState('');
   const [acknowledged, setAcknowledged] = useState(false);
   const query = useQuery({
-    queryKey: ['facodi', 'approved-project-credits'],
-    queryFn: async (): Promise<ApprovedContributor[]> => {
-      const { data, error } = await supabase.from('project_profiles')
-        .select('id,display_name,role_label')
-        .eq('entity_kind', 'person')
-        .eq('relationship_kind', 'candidate_contributor')
-        .eq('publication_state', 'published')
-        .order('display_name');
-      if (error) throw new Error(getSupabaseErrorMessage(error));
-      return data ?? [];
-    },
+    queryKey: projectKeys.approvedCredits(),
+    queryFn: (): Promise<ApprovedContributor[]> => listApprovedProjectCredits(),
   });
   const revoke = useMutation({
     mutationFn: async (profileId: string) => {
       if (!acknowledged || reason.trim().length < 25) {
         throw new Error(t('projectCredits.withdrawValidation'));
       }
-      const { error } = await supabase.rpc('revoke_project_credit', {
-        p_profile_id: profileId,
-        p_reason: reason.trim(),
-      });
-      if (error) throw new Error(getSupabaseErrorMessage(error));
+      await revokeProjectCredit(profileId, reason.trim());
     },
     onSuccess: async () => {
       setWithdrawId(null);
       setReason('');
       setAcknowledged(false);
       await Promise.all([
-        client.invalidateQueries({ queryKey: ['facodi', 'approved-project-credits'] }),
-        client.invalidateQueries({ queryKey: ['facodi', 'public-project-directory'] }),
+        client.invalidateQueries({ queryKey: projectKeys.approvedCredits() }),
+        client.invalidateQueries({ queryKey: projectKeys.publicDirectory() }),
       ]);
       toast.success(t('projectCredits.withdrawSuccess'));
     },
@@ -246,7 +226,7 @@ export default function EditorProjectCredits() {
           </nav>
           {selected && <CreditForm key={selected.id} candidate={selected}
             onReviewed={() => { setSelectedId(''); void client.invalidateQueries({queryKey:queueKey});
-              void client.invalidateQueries({queryKey:['facodi','public-project-directory']}); }} />}
+              void client.invalidateQueries({queryKey:projectKeys.publicDirectory()}); }} />}
         </div>}
     <PublishedCredits />
     <p className="mt-8 border-t border-input pt-5 text-sm text-muted-foreground">{t('projectCredits.footer')}</p>

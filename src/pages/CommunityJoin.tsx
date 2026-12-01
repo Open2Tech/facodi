@@ -4,8 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowUpRight, HeartHandshake, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/features/auth/useAuth';
-import { supabase } from '@/shared/api/supabase/supabaseClient';
-import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import {
+  listMyParticipationRequests, submitParticipationRequest, withdrawParticipationRequest,
+} from '@/entities/community/community.api';
+import { communityKeys } from '@/entities/community/community.keys';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -25,49 +27,39 @@ export default function CommunityJoin() {
   const [success, setSuccess] = useState(false);
 
   const history = useQuery({
-    queryKey: ['facodi','community-participation','mine',user?.id],
+    queryKey: communityKeys.mine(user?.id),
     enabled: !!user,
-    queryFn: async () => {
-      const { data, error } = await supabase.from('community_participation_requests')
-        .select('id,interest,review_status,created_at,review_note')
-        .eq('submitted_by', user!.id)
-        .order('created_at', { ascending: false }).limit(25);
-      if (error) throw new Error(getSupabaseErrorMessage(error));
-      return data ?? [];
-    },
+    queryFn: () => listMyParticipationRequests(user!.id),
   });
   const [withdrawId, setWithdrawId] = useState<string | null>(null);
   const withdrawal = useMutation({
     mutationFn: async (id: string) => {
       if (!user) throw new Error(t('communityJoin.consentRequired'));
-      const { data, error } = await supabase.from('community_participation_requests')
-        .delete().eq('id', id).eq('submitted_by', user.id).select('id');
-      if (error) throw new Error(getSupabaseErrorMessage(error));
+      const data = await withdrawParticipationRequest(id, user.id);
       if (!data || data.length !== 1) throw new Error(t('communityJoin.withdrawUnavailable'));
     },
     onSuccess: async () => {
       setWithdrawId(null);
-      await client.invalidateQueries({ queryKey: ['facodi','community-participation'] });
+      await client.invalidateQueries({ queryKey: communityKeys.participation() });
     },
   });
   const submit = useMutation({
     mutationFn: async () => {
       if (!user || !consent) throw new Error(t('communityJoin.consentRequired'));
-      const { error } = await supabase.from('community_participation_requests').insert({
+      await submitParticipationRequest({
         submitted_by: user.id,
         interest,
         motivation: motivation.trim(),
         portfolio_url: portfolioUrl.trim() || null,
         consent_to_contact: true,
       });
-      if (error) throw new Error(getSupabaseErrorMessage(error));
     },
     onSuccess: async () => {
       setSuccess(true);
       setMotivation('');
       setPortfolioUrl('');
       setConsent(false);
-      await client.invalidateQueries({ queryKey: ['facodi','community-participation'] });
+      await client.invalidateQueries({ queryKey: communityKeys.participation() });
     },
   });
   const send = (event: FormEvent<HTMLFormElement>) => {

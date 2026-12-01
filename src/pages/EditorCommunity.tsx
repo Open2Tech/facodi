@@ -4,23 +4,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ExternalLink, HeartHandshake, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/shared/api/supabase/supabaseClient';
-import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { listPendingParticipationRequests, reviewParticipationRequest, type ParticipationDecision } from '@/entities/community/community.api';
+import { communityKeys } from '@/entities/community/community.keys';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 
-type Decision = 'accepted' | 'rejected';
-
-async function fetchPending() {
-  const { data, error } = await supabase.from('community_participation_requests')
-    .select('id,submitted_by,interest,motivation,portfolio_url,consent_to_contact,created_at')
-    .eq('review_status','pending')
-    .order('created_at', { ascending: true })
-    .limit(75);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  return data ?? [];
-}
+type Decision = ParticipationDecision;
 
 export default function EditorCommunity() {
   const { t } = useTranslation();
@@ -29,24 +19,21 @@ export default function EditorCommunity() {
   const [note, setNote] = useState('');
   const [decision, setDecision] = useState<Decision | null>(null);
   const requests = useQuery({
-    queryKey: ['facodi','community-participation','editor-pending'],
-    queryFn: fetchPending,
+    queryKey: communityKeys.editorPending(),
+    queryFn: listPendingParticipationRequests,
   });
   const selected = requests.data?.find(item => item.id === selectedId)
     ?? requests.data?.[0];
   const moderation = useMutation({
     mutationFn: async ({ id, action, explanation }: { id: string; action: Decision; explanation: string }) => {
-      const { data, error } = await supabase.from('community_participation_requests')
-        .update({ review_status: action, review_note: explanation.trim() || null })
-        .eq('id',id).eq('review_status','pending').select('id');
-      if (error) throw new Error(getSupabaseErrorMessage(error));
+      const data = await reviewParticipationRequest(id, action, explanation);
       if (!data || data.length !== 1) throw new Error(t('communityJoin.reviewNotApplied'));
     },
     onSuccess: async () => {
       setDecision(null);
       setSelectedId('');
       setNote('');
-      await client.invalidateQueries({ queryKey: ['facodi','community-participation'] });
+      await client.invalidateQueries({ queryKey: communityKeys.participation() });
       toast.success(t('communityJoin.reviewSaved'));
     },
   });

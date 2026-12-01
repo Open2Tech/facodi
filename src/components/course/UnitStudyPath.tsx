@@ -5,6 +5,7 @@ import { ArrowRight, BookOpenCheck, CheckCircle2, ListVideo, PlayCircle } from '
 import { Link } from 'react-router-dom';
 import { sequenceInUnitPath } from '@/entities/course/course.paths';
 import { useTranslation } from 'react-i18next';
+import { PageState } from '@/components/layout/PageState';
 import { useSequence, useSequenceProgress } from '@/features/sequences/useSequences';
 import { completedCount, nextItem, type SequenceSummary } from '@/entities/sequence/sequence';
 import { groupStudyPathLessons, type StudyPathConfig } from '@/entities/course/studyPath';
@@ -47,11 +48,8 @@ export function UnitStudyPath({
 
   return <UnitClassroom eyebrow={t('studyPath.eyebrow')} title={t('studyPath.title')} description={t('studyPath.intro')}>
 
-    {sequence.isPending ? <p role="status" className="mt-6 text-sm text-muted-foreground">{t('common.loading')}</p>
-      : sequence.error ? <div role="alert" className="mt-6 border border-input p-5 text-sm">
-        <p>{t('studyPath.loadFailed')}</p>
-        <button type="button" className="mt-3 font-semibold underline underline-offset-4" onClick={() => void sequence.refetch()}>{t('common.retry')}</button>
-      </div>
+    {sequence.isPending ? <PageState loading compact />
+      : sequence.error ? <PageState compact description={t('studyPath.loadFailed')} retry={() => void sequence.refetch()} />
       : !sequence.data || !groups ? <div role="alert" className="mt-6 border border-input p-5 text-sm">
         <p>{t('studyPath.unavailable')}</p>
         {sequence.data && <SequenceLink sequenceSlug={sequence.data.slug} to={href(sequence.data.slug)} className="mt-3 inline-flex items-center gap-2 font-semibold underline underline-offset-4">

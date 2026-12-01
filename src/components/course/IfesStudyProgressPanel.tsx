@@ -6,7 +6,7 @@ import { BookOpen, Check, LogIn, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/useAuth';
 import { courseGuideProgressKey, useCourseGuideProgress } from '@/features/courses/queries/useCourseGuideProgress';
-import { supabase } from '@/shared/api/supabase/supabaseClient';
+import { setMyStudyModuleCompletion } from '@/entities/course/curricularProgress.api';
 import { unitPath } from '@/entities/course/course.paths';
 
 export type IfesProgressUnit = {
@@ -34,14 +34,7 @@ export function IfesStudyProgressPanel({ courseSlug, courseCode, units }: Props)
   const progress = useCourseGuideProgress(user?.id, courseCode);
   const save = useMutation({
     mutationFn: async ({ slug, completed }: { slug: string; completed: boolean }) => {
-      const rpcClient = supabase as unknown as { rpc: (
-        name: string, parameters: Record<string, unknown>
-      ) => Promise<{ data: unknown; error: { message: string } | null }> };
-      const { data, error } = await rpcClient.rpc('set_my_study_module_completion_v1', {
-        p_module_slug: slug,
-        p_completed: completed,
-      });
-      if (error) throw new Error(error.message);
+      const data = await setMyStudyModuleCompletion(slug, completed);
       if (!Array.isArray(data) || !data.length) throw new Error(t('ifesProgress.saveError'));
     },
     onSuccess: async () => {

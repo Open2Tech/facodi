@@ -182,3 +182,23 @@ export async function listMyCompletions(userId: string, signal?: AbortSignal): P
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return data.flatMap(row => (row.completed_at ? [{ playlistId: row.playlist_id, videoId: row.video_id, completedAt: row.completed_at }] : []));
 }
+
+/** Raw editorial order snapshot; callers validate its shape before use. */
+export async function getEditorialSequenceOrder(slug: string, signal?: AbortSignal) {
+  const { data, error } = await supabase.rpc('get_editorial_sequence_order_v1', { p_slug: slug }).abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return data;
+}
+
+export async function reorderEditorialSequence(
+  playlistId: string, expectedRevision: number, expectedOrder: string[], newOrder: string[],
+) {
+  const { data, error } = await supabase.rpc('reorder_editorial_sequence_v1', {
+    p_playlist_id: playlistId,
+    p_expected_revision: expectedRevision,
+    p_expected_order: expectedOrder,
+    p_new_order: newOrder,
+  });
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return data;
+}
