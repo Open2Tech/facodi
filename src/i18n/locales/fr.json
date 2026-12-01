@@ -2117,6 +2117,17 @@
     "deliverable": "Ce que tu peux produire",
     "selfReview": "Comment relire ton travail",
     "workedSolution": "Correction détaillée",
+    "estimate": {
+      "duration": "Durée suggérée",
+      "difficulty": "Difficulté suggérée",
+      "minutes": "{{count}} min",
+      "notice": "Estimations éditoriales non officielles. Étudie à ton rythme.",
+      "levels": {
+        "beginner": "Débutante",
+        "intermediate": "Intermédiaire",
+        "advanced": "Avancée"
+      }
+    },
     "conceptNote": "Avant de commencer",
     "quiz": {
       "title": "Teste tes connaissances",

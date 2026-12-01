@@ -2117,6 +2117,17 @@
     "deliverable": "O que podes produzir",
     "selfReview": "Como rever o teu trabalho",
     "workedSolution": "Resolução comentada",
+    "estimate": {
+      "duration": "Duração sugerida",
+      "difficulty": "Dificuldade sugerida",
+      "minutes": "{{count}} min",
+      "notice": "Estimativas editoriais, não oficiais. Estuda ao teu ritmo.",
+      "levels": {
+        "beginner": "Inicial",
+        "intermediate": "Intermédia",
+        "advanced": "Avançada"
+      }
+    },
     "conceptNote": "Antes de começar",
     "quiz": {
       "title": "Testa o que aprendeste",
