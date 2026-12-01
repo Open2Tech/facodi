@@ -100,7 +100,7 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
   function handleKeyboard(event: KeyboardEvent<HTMLDivElement>) {
     // Character shortcuts are scoped to this focused surface, not the document.
     // The iframe itself handles native shortcuts; child buttons keep their usual keyboard behaviour.
-    if (event.target !== event.currentTarget || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target !== event.currentTarget || event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.shiftKey
       ? (event.key.toLowerCase() === 'n' ? 'Shift+N' : event.key.toLowerCase() === 'p' ? 'Shift+P' : '')
       : event.key.length === 1 ? event.key.toLowerCase() : event.key;
