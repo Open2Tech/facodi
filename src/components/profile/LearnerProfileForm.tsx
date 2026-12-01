@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '@/features/auth/useAuth';
 import { useLearnerProfile, useLearnerProfileMutations } from '@/features/profile/useLearnerProfile';
-import { LEARNER_PROFILE_COLLECTION_ENABLED, blankLearnerProfile, learnerChoices, learnerProfileSchema, type LearnerProfileValues } from '@/entities/learner/learnerProfile';
+import { LEARNER_IMPACT_COLLECTION_ENABLED, LEARNER_PROFILE_COLLECTION_ENABLED, blankLearnerProfile, learnerChoices, learnerProfileSchema, type LearnerProfileValues } from '@/entities/learner/learnerProfile';
 import { toLearnerProfileValues } from '@/entities/learner/learnerProfile.api';
 import { FormField } from '@/components/auth/FormField';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,7 @@ function LearnerProfileFields({ userId }: { userId: string }) {
   const optIn = form.watch('impact_opt_in');
   const busy = save.isPending || remove.isPending || withdraw.isPending || form.formState.isSubmitting;
   const collectionEnabled = LEARNER_PROFILE_COLLECTION_ENABLED;
+  const impactEnabled = collectionEnabled && LEARNER_IMPACT_COLLECTION_ENABLED;
   if (profile.isPending) return <p role="status">{t('common.working')}</p>;
   if (profile.isError) return <div className="space-y-2"><p role="alert">{t('learnerProfile.error')}</p><Button variant="outline" type="button" onClick={() => void profile.refetch()}>{t('learnerProfile.retry')}</Button></div>;
 
@@ -58,7 +59,8 @@ function LearnerProfileFields({ userId }: { userId: string }) {
       <p className="text-sm text-muted-foreground">{t('learnerProfile.coreNotice')} <Link to="/privacy#learner-impact" className="underline">{t('learnerProfile.privacy')}</Link>.</p>
       {coreFields.map(choice)}
     </fieldset>
-    <fieldset disabled={busy || !collectionEnabled} className="space-y-4 border-t border-input pt-5">
+    {collectionEnabled && !impactEnabled && <p className="border-t border-input pt-5 text-sm text-muted-foreground">{t('learnerProfile.impactPaused')}</p>}
+    {(impactEnabled || profile.data?.impact_opt_in) && <fieldset disabled={busy || !impactEnabled} className="space-y-4 border-t border-input pt-5">
       <legend className="text-base font-semibold">{t('learnerProfile.impactTitle')}</legend>
       <p className="text-sm text-muted-foreground">{t('learnerProfile.impactDescription')} <Link to="/privacy#learner-impact" className="underline">{t('learnerProfile.privacy')}</Link>.</p>
       <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" {...form.register('impact_opt_in')} />{t('learnerProfile.consent')}</label>
@@ -68,12 +70,12 @@ function LearnerProfileFields({ userId }: { userId: string }) {
         {form.watch('adult_attested') && impactFields.map(choice)}
       </>}
       <p className="text-sm text-muted-foreground">{t('learnerProfile.withdraw')}</p>
-    </fieldset>
+    </fieldset>}
     {message && <p role={message === 'error' ? 'alert' : 'status'} className={message === 'error' ? 'text-sm text-destructive' : 'text-sm'}>{t('learnerProfile.' + message)}</p>}
     <div className="flex flex-wrap gap-3">
       {collectionEnabled && <Button disabled={busy || !form.formState.isDirty}>{t(busy ? 'common.working' : 'common.save')}</Button>}
       {collectionEnabled && form.formState.isDirty && <Button type="button" variant="outline" disabled={busy} onClick={() => { reset(toLearnerProfileValues(profile.data)); setMessage(null); }}>{t('common.cancel')}</Button>}
-      {!collectionEnabled && profile.data?.impact_opt_in && <Button type="button" variant="outline" disabled={busy} onClick={async () => {
+      {!impactEnabled && profile.data?.impact_opt_in && <Button type="button" variant="outline" disabled={busy} onClick={async () => {
         setMessage(null);
         try { const result = await withdraw.mutateAsync(); reset(toLearnerProfileValues(result)); setMessage('withdrawn'); }
         catch { setMessage('error'); }

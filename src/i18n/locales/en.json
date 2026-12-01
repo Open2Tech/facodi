@@ -38,6 +38,7 @@
     }
   },
   "learnerProfile": {
+    "impactPaused": "Participation in impact measurement is not available yet. Your learning profile is separate and you can keep learning as usual.",
     "collectionPaused": "The learning profile is temporarily being prepared. You can keep learning as usual and manage any previous answers.",
     "withdrawAction": "Withdraw from impact measurement",
     "withdrawn": "Participation withdrawn. Impact-only fields have been deleted.",

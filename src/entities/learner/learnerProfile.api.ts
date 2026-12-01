@@ -1,7 +1,7 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import type { Database } from '@/integrations/supabase/types';
-import { assertLearnerProfileCollectionEnabled, blankLearnerProfile, learnerProfileSchema, LEARNER_IMPACT_NOTICE_VERSION, type LearnerProfileValues } from './learnerProfile';
+import { assertLearnerProfileCollectionEnabled, buildLearnerProfilePatch, LEARNER_IMPACT_COLLECTION_ENABLED, blankLearnerProfile, learnerProfileSchema, LEARNER_IMPACT_NOTICE_VERSION, type LearnerProfileValues } from './learnerProfile';
 
 type Row = Database['facodi']['Tables']['learner_profiles']['Row'];
 const FIELDS = 'user_id,learning_context,primary_goal,institution_type,impact_opt_in,impact_notice_version,adult_attested,age_band,region_group,education_level,employment_status,digital_confidence,updated_at';
@@ -28,15 +28,7 @@ export async function getLearnerProfile(userId: string, signal?: AbortSignal): P
 
 export async function saveLearnerProfile(userId: string, rawValues: LearnerProfileValues): Promise<Profile> {
   assertLearnerProfileCollectionEnabled();
-  const v = learnerProfileSchema.parse(rawValues);
-  const patch = {
-    learning_context: v.learning_context || null, primary_goal: v.primary_goal || null, institution_type: v.institution_type || null,
-    impact_opt_in: v.impact_opt_in, impact_notice_version: v.impact_opt_in ? LEARNER_IMPACT_NOTICE_VERSION : null,
-    adult_attested: v.impact_opt_in && v.adult_attested,
-    age_band: v.impact_opt_in ? v.age_band || null : null, region_group: v.impact_opt_in ? v.region_group || null : null,
-    education_level: v.impact_opt_in ? v.education_level || null : null, employment_status: v.impact_opt_in ? v.employment_status || null : null,
-    digital_confidence: v.impact_opt_in && v.digital_confidence ? Number(v.digital_confidence) : null,
-  };
+  const patch = buildLearnerProfilePatch(rawValues, LEARNER_IMPACT_COLLECTION_ENABLED);
   // Owner ID is immutable; UPDATE and INSERT have different column grants.
   const updated = await supabase.from('learner_profiles').update(patch).eq('user_id', userId).select(FIELDS).maybeSingle();
   if (updated.error) throw new Error(getSupabaseErrorMessage(updated.error));

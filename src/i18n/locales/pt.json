@@ -38,6 +38,7 @@
     }
   },
   "learnerProfile": {
+    "impactPaused": "A participação na medição de impacto ainda não está disponível. O perfil de aprendizagem é independente e podes continuar a estudar normalmente.",
     "collectionPaused": "O perfil de aprendizagem está temporariamente em preparação. Podes continuar a aprender normalmente e gerir respostas anteriores, se existirem.",
     "withdrawAction": "Retirar a adesão à medição de impacto",
     "withdrawn": "Adesão retirada. Os campos exclusivos de impacto foram eliminados.",

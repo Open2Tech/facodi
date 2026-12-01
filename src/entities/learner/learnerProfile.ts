@@ -15,15 +15,19 @@ export const learnerChoices = {
  * This is a client/application guard, not a database authorization rule.
  */
 export const LEARNER_PROFILE_COLLECTION_ENABLED: boolean = false;
+// Stage 2 has its own approval; enabling the learning profile must never enable impact collection.
+export const LEARNER_IMPACT_COLLECTION_ENABLED: boolean = false;
 export function assertLearnerProfileCollectionEnabled(): void {
   if (!LEARNER_PROFILE_COLLECTION_ENABLED) throw new Error('Learner profile collection is not enabled');
 }
 
 export const LEARNER_IMPACT_NOTICE_VERSION = 'facodi-impact-v1';
-export const learnerProfileSchema = z.object({
+export const learnerCoreSchema = z.object({
   learning_context: z.enum(['', ...learnerChoices.learning_context]),
   primary_goal: z.enum(['', ...learnerChoices.primary_goal]),
   institution_type: z.enum(['', ...learnerChoices.institution_type]),
+});
+export const learnerProfileSchema = learnerCoreSchema.extend({
   impact_opt_in: z.boolean(),
   adult_attested: z.boolean(),
   age_band: z.enum(['', ...learnerChoices.age_band]),
@@ -34,6 +38,31 @@ export const learnerProfileSchema = z.object({
 }).refine(value => !value.impact_opt_in || value.adult_attested, {
   path: ['adult_attested'], message: 'learnerProfile.adultRequired',
 });
+
+/** Build the allowed field projection. Core-only saves must not write or clear existing impact answers.
+ * The caller must enforce the release flags; this helper is not server authorization.
+ */
+export function buildLearnerProfilePatch(rawValues: unknown, includeImpact: boolean) {
+  const core = learnerCoreSchema.parse(rawValues);
+  const patch = {
+    learning_context: core.learning_context || null,
+    primary_goal: core.primary_goal || null,
+    institution_type: core.institution_type || null,
+  };
+  if (!includeImpact) return patch;
+  const v = learnerProfileSchema.parse(rawValues);
+  return {
+    ...patch,
+    impact_opt_in: v.impact_opt_in,
+    impact_notice_version: v.impact_opt_in ? LEARNER_IMPACT_NOTICE_VERSION : null,
+    adult_attested: v.impact_opt_in && v.adult_attested,
+    age_band: v.impact_opt_in ? v.age_band || null : null,
+    region_group: v.impact_opt_in ? v.region_group || null : null,
+    education_level: v.impact_opt_in ? v.education_level || null : null,
+    employment_status: v.impact_opt_in ? v.employment_status || null : null,
+    digital_confidence: v.impact_opt_in && v.digital_confidence ? Number(v.digital_confidence) : null,
+  };
+}
 
 export type LearnerProfileValues = z.infer<typeof learnerProfileSchema>;
 export const blankLearnerProfile: LearnerProfileValues = {
