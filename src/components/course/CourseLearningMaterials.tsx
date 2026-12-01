@@ -8,6 +8,7 @@ import { useSequences } from '@/features/sequences/useSequences';
 import { useNearViewport } from '@/shared/hooks/useNearViewport';
 import { SequenceList } from '@/components/sequence/SequenceList';
 import { VideoThumbnail } from '@/components/resource/VideoCard';
+import { LearningCard, LearningCardTitle, type LearningCardTone } from '@/components/layout/LearningCard';
 import { videoInfo } from '@/entities/course/video';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 import { unitPath } from '@/entities/course/course.paths';
@@ -105,23 +106,21 @@ export function CourseLearningMaterials({
     </button>;
   }
 
-  const ASSET_STYLES: Record<string, { card: string; badge: string }> = {
-    playlists: { card: 'border-t-brand-pink hover:bg-brand-pink/10', badge: 'bg-brand-pink text-brand-ink' },
-    references: { card: 'border-t-brand-cyan hover:bg-brand-cyan/10', badge: 'bg-brand-cyan text-brand-ink' },
-    guides: { card: 'border-t-brand-mint hover:bg-brand-mint/10', badge: 'bg-brand-mint text-brand-ink' },
+  const ASSET_TONES: Record<string, LearningCardTone> = {
+    videos: 'video', playlists: 'playlist', references: 'external_resource', guides: 'module',
   };
 
   function assetList(key: string, values: CourseLearningAsset[]) {
     const shown = values.slice(0, visibleCounts[key] ?? COURSE_MATERIAL_PREVIEW);
-    const tone = ASSET_STYLES[key]?.card ?? 'border-t-primary';
-    const cardClass = `group flex h-full min-h-36 flex-col gap-2 border border-input border-t-4 bg-card transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${key === 'videos' ? '' : 'p-4 sm:p-5'} ${tone}`;
+    const tone = ASSET_TONES[key] ?? 'neutral';
+    const cardClass = `min-h-36 gap-2 ${key === 'videos' ? '' : 'p-4 sm:p-5'}`;
     return <>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {shown.map(asset => {
           const external = key === 'references' ? safeExternalUrl(asset.sourceUrl) : undefined;
           const content = <>
             {key === 'videos' && <VideoThumbnail info={videoInfo(asset.metadata, asset.sourceUrl)} zoom sizes="auto, (max-width: 639px) 90vw, (max-width: 1279px) 45vw, 320px" />}
-            <span className={key === 'videos' ? 'px-4 pt-3 font-semibold leading-snug group-hover:underline group-hover:underline-offset-4 sm:px-5' : 'font-semibold leading-snug group-hover:underline group-hover:underline-offset-4'}>{asset.title}</span>
+            <LearningCardTitle className={key === 'videos' ? 'px-4 pt-3 sm:px-5' : undefined}>{asset.title}</LearningCardTitle>
             {asset.description && <span className={key === 'videos' ? 'line-clamp-2 px-4 text-sm leading-relaxed text-muted-foreground sm:px-5' : 'line-clamp-2 text-sm leading-relaxed text-muted-foreground'}>{plainText(asset.description)}</span>}
             {!!asset.unitTitles.length && <span className={key === 'videos' ? 'mt-auto px-4 pt-2 text-xs leading-relaxed text-muted-foreground sm:px-5' : 'mt-auto pt-2 text-xs leading-relaxed text-muted-foreground'}>
               {t('courseMaterials.linkedUnits')}: {asset.unitTitles.slice(0, 2).join(' · ')}
@@ -133,9 +132,7 @@ export function CourseLearningMaterials({
             </span>
           </>;
           return <li key={asset.id} className="min-w-0">
-            {external
-              ? <a href={external} target="_blank" rel="noopener noreferrer" className={cardClass}>{content}</a>
-              : <Link to={`/resources/${encodeURIComponent(asset.slug)}`} className={cardClass}>{content}</Link>}
+            <LearningCard tone={tone} to={`/resources/${encodeURIComponent(asset.slug)}`} external={external} className={cardClass}>{content}</LearningCard>
           </li>;
         })}
       </ul>
