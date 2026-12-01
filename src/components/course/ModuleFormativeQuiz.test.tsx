@@ -24,4 +24,11 @@ describe('ModuleFormativeQuiz', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Verificar respostas' }));
     expect(screen.getByRole('status')).toHaveTextContent('1/1');
   });
+  it('does not count inherited object property names as answered questions', () => {
+    renderWithProviders(<ModuleFormativeQuiz quiz={{ ...quiz, questions: [{ ...quiz.questions[0], id: 'constructor' }] }} />);
+    expect(screen.getByRole('button', { name: 'Verificar respostas' })).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('0/1');
+    fireEvent.click(screen.getByRole('radio', { name: '4' }));
+    expect(screen.getByRole('button', { name: 'Verificar respostas' })).toBeEnabled();
+  });
 });
