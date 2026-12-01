@@ -42,7 +42,7 @@ When the task is the autonomous evolution of FACODI, a progress report is not a 
 | E2E tests | `bun run test:e2e` |
 | Regenerate `facodi` types | `bun run db:types > src/integrations/supabase/types.ts` |
 
-- Targeted tests: `bun run test -- <pattern>` (Vitest; do **not** use `--testPathPattern`).
+- Targeted tests: `bunx vitest run <path-or-pattern>`; full `test`/`test:coverage` also run Node tests, so do not forward Vitest filters to those chained scripts.
 - Keep `bun.lock` as the only lockfile.
 - Never run `supabase config push --yes`; inspect the diff and preserve remote Auth/API settings (see [.github/instructions/backend.instructions.md](.github/instructions/backend.instructions.md)).
 
