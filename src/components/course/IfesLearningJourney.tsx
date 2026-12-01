@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { PageState } from '@/components/layout/PageState';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
@@ -39,7 +41,8 @@ const playlistSchema = z.object({
 });
 
 export function IfesLearningJourney({ courseSlug, courseCode }: { courseSlug: string; courseCode: string }) {
-  const [selectedYear, setSelectedYear] = useState(1);
+  const { t } = useTranslation();
+  const [preferredYear, setPreferredYear] = useState<number | null>(null);
   const years = useQuery({
     queryKey: ['facodi', courseCode, 'study-years'],
     queryFn: () => publicLearningRows('get_public_course_year_journey_v1', {
@@ -55,6 +58,9 @@ export function IfesLearningJourney({ courseSlug, courseCode }: { courseSlug: st
     staleTime: 5 * 60_000,
   });
 
+  const availableYears = [...new Set((years.data ?? []).map(year => year.school_year)
+    .filter(year => Number.isInteger(year) && year > 0))].sort((a, b) => a - b);
+  const selectedYear = preferredYear !== null && availableYears.includes(preferredYear) ? preferredYear : availableYears[0];
   const current = years.data?.find(year => year.school_year === selectedYear);
   const yearPlaylists = playlists.data?.filter(playlist =>
     playlist.connected_curricular_units.some(unit => unit.year === selectedYear)) ?? [];
@@ -62,40 +68,38 @@ export function IfesLearningJourney({ courseSlug, courseCode }: { courseSlug: st
   return <section aria-labelledby="ifes-learning-heading" className="mb-12 border-t border-foreground pt-10">
     <div className="flex flex-wrap items-start justify-between gap-5">
       <div className="max-w-2xl">
-        <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">FACODI · Estudo independente</p>
-        <h2 id="ifes-learning-heading" className="mt-2 text-3xl font-semibold tracking-[-0.02em]">Aprende por ano e por disciplina</h2>
+        <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{t('yearJourney.eyebrow')}</p>
+        <h2 id="ifes-learning-heading" className="mt-2 text-3xl font-semibold tracking-[-0.02em]">{t('yearJourney.title')}</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Consulta guias, atividades práticas e playlists dos criadores originais. São recursos
-          complementares ao PPC de 2026, não aulas oficiais nem avaliações do Ifes.
+          {t(courseCode === 'IFES-CAR-ADM-INT-2026' ? 'yearJourney.ifesDescription' : 'yearJourney.description')}
         </p>
       </div>
       <Link to="/sequences" className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
-        Todas as sequências <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        {t('yearJourney.allSequences')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </div>
 
-    <div role="group" aria-label="Ano do curso" className="mt-7 flex flex-wrap gap-2">
-      {[1, 2, 3].map(year => <button type="button" key={year}
+    {availableYears.length > 0 && <div role="group" aria-label={t('yearJourney.yearLabel')} className="mt-7 flex flex-wrap gap-2">
+      {availableYears.map(year => <button type="button" key={year}
         aria-pressed={selectedYear === year}
-        onClick={() => setSelectedYear(year)}
+        onClick={() => setPreferredYear(year)}
         className={selectedYear === year
           ? 'border border-foreground bg-foreground px-5 py-2 text-sm font-semibold text-background'
           : 'border border-input px-5 py-2 text-sm font-semibold transition-colors hover:border-foreground'}>
-        {year}º ano
+        {t('yearJourney.year', { year })}
       </button>)}
-    </div>
+    </div>}
 
-    {years.isPending && <p role="status" className="mt-6 text-sm text-muted-foreground">A carregar os percursos...</p>}
-    {years.error && <p role="alert" className="mt-6 border border-input p-4 text-sm">
-      Não foi possível carregar os percursos. <button type="button" className="font-semibold underline" onClick={() => void years.refetch()}>Tentar novamente</button>
-    </p>}
+    {years.isPending && <PageState compact loading />}
+    {years.isError && <PageState compact description={t('yearJourney.loadError')} retry={() => void years.refetch()} />}
+    {years.isSuccess && !availableYears.length && <PageState compact description={t('yearJourney.empty')} />}
     {current && <div className="mt-7">
       <h3 className="text-xl font-semibold">{current.year_title}</h3>
       {current.year_description && <p className="mt-2 max-w-prose text-sm text-muted-foreground">{current.year_description}</p>}
-      <p className="mt-2 font-mono text-xs text-muted-foreground">{current.unit_count} disciplinas · 3 tópicos de estudo por guia</p>
+      <p className="mt-2 font-mono text-xs text-muted-foreground">{t('yearJourney.unitCount', { count: current.unit_count })}</p>
       <IfesStudyProgressPanel courseSlug={courseSlug} courseCode={courseCode} units={current.units} />
       {!!current.interdisciplinary_projects.length && <div className="mt-8 border border-foreground bg-muted/30 p-5">
-        <h4 className="font-semibold">Projetos interdisciplinares opcionais</h4>
+        <h4 className="font-semibold">{t('yearJourney.projects')}</h4>
         <ul className="mt-3 space-y-3">
           {current.interdisciplinary_projects.map(project => <li key={project.slug}>
             <Link className="inline-flex items-center gap-2 font-semibold underline underline-offset-4" to={`/resources/${encodeURIComponent(project.slug)}`}>
@@ -107,20 +111,20 @@ export function IfesLearningJourney({ courseSlug, courseCode }: { courseSlug: st
       </div>}
       <div className="mt-9">
         <h4 className="inline-flex items-center gap-2 text-lg font-semibold">
-          <ListVideo className="h-5 w-5" aria-hidden="true" /> Playlists e videoaulas
+          <ListVideo className="h-5 w-5" aria-hidden="true" /> {t('yearJourney.playlists')}
         </h4>
-        {playlists.isPending && <p role="status" className="mt-3 text-sm text-muted-foreground">A carregar playlists...</p>}
-        {playlists.error && <p role="alert" className="mt-3 text-sm">Não foi possível carregar as playlists. <button type="button" className="font-semibold underline" onClick={() => void playlists.refetch()}>Tentar novamente</button></p>}
-        {playlists.isSuccess && !yearPlaylists.length && <p className="mt-3 text-sm text-muted-foreground">Ainda não há playlists adicionais para este ano.</p>}
+        {playlists.isPending && <PageState compact loading />}
+        {playlists.isError && <PageState compact description={t('yearJourney.playlistError')} retry={() => void playlists.refetch()} />}
+        {playlists.isSuccess && !yearPlaylists.length && <PageState compact description={t('yearJourney.playlistEmpty')} />}
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {yearPlaylists.map(playlist => <li key={playlist.playlist_slug}>
             <Link to={`/sequences/${encodeURIComponent(playlist.playlist_slug)}`}
               className="group flex h-full flex-col border border-input p-4 transition-colors hover:border-foreground">
               <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{playlist.playlist_title}</span>
               <span className="mt-2 font-mono text-xs text-muted-foreground">
-                {playlist.item_count} vídeos {playlist.guide_slug ? '· guia de estudo' : ''}
+                {t('yearJourney.videoCount', { count: playlist.item_count })}{playlist.guide_slug ? ' · ' + t('yearJourney.guide') : ''}
               </span>
-              <span className="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-semibold">Ver sequência <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+              <span className="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-semibold">{t('yearJourney.openSequence')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
             </Link>
           </li>)}
         </ul>
