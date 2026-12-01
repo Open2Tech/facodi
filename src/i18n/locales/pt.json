@@ -2051,6 +2051,9 @@
     "openSequence": "Ver sequência"
   },
   "curricularProgress": {
+    "suggestion": "Sugestão de estudo",
+    "resumeReason": "Já começaste este módulo",
+    "exploreReason": "Um módulo por explorar",
     "chooseContext": "Escolhe a unidade curricular para acompanhar o progresso",
     "title": "O teu progresso nos módulos"
   },
