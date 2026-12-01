@@ -48,6 +48,47 @@ do $$ begin
  then raise exception 'Unexpected pilot release graph'; end if;
 end $$;
 reset role;
+-- Exercise unchanged-content withdrawal and preserve active sibling unit.
+savepoint unchanged_withdrawal;
+update facodi.curricular_units set status='active',published=true where id=md5('school-pt-unit-11')::uuid;
+do $check$ begin
+ begin
+ perform pg_temp.withdraw_school_math_pilot('facodi-escola-pratica-pt-10-matematica-a-funcoes',repeat('c',64),'Synthetic wrong fingerprint');
+ raise exception 'Wrong hash withdrawal succeeded';
+ exception when invalid_parameter_value then null;
+ end;
+end $check$;
+set local role authenticated;
+select set_config('request.jwt.claims',jsonb_build_object('sub',md5('editor-a')::uuid,'role','authenticated','app_metadata',jsonb_build_object('role','editor'))::text,true);
+do $check$ begin
+ begin
+ perform pg_temp.withdraw_school_math_pilot('facodi-escola-pratica-pt-10-matematica-a-funcoes',current_setting('facodi.test_release_fingerprint'),'Synthetic unauthorized withdrawal');
+ raise exception 'Application editor withdrawal succeeded';
+ exception when insufficient_privilege then null;
+ end;
+end $check$;
+reset role;
+select pg_temp.withdraw_school_math_pilot('facodi-escola-pratica-pt-10-matematica-a-funcoes',current_setting('facodi.test_release_fingerprint'),'Synthetic unchanged-content withdrawal');
+do $check$ begin
+ if not exists(select 1 from facodi.courses where id=md5('school-pt')::uuid and published and status='active')
+ or not exists(select 1 from facodi.curricular_units where id=md5('school-pt-unit-11')::uuid and published and status='active')
+ or not exists(select 1 from facodi.curricular_units where id=md5('school-pt-unit-10')::uuid and not published and status='draft')
+ then raise exception 'Sibling unit or course not preserved'; end if;
+ begin
+ perform pg_temp.release_school_math_pilot('facodi-escola-pratica-pt-10-matematica-a-funcoes',current_setting('facodi.test_release_decision')::uuid,current_setting('facodi.test_release_fingerprint'));
+ raise exception 'Old review reused after withdrawal';
+ exception when invalid_parameter_value then null;
+ end;
+end $check$;
+set local role anon;
+do $check$ begin
+ if exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid)
+ or exists(select 1 from facodi.learning_object_relations where child_object_id=md5('school-pt-module')::uuid)
+ then raise exception 'Withdrawn unchanged module still public'; end if;
+end $check$;
+reset role;
+rollback to savepoint unchanged_withdrawal;
+release savepoint unchanged_withdrawal;
 update facodi.learning_objects set metadata=metadata||jsonb_build_object('concept_note','Changed post-release theory') where id=md5('school-pt-module')::uuid;
 set local role anon;
 do $$ begin
@@ -64,6 +105,31 @@ end $check$;
 select set_config('request.jwt.claims',jsonb_build_object('sub',md5('editor-a')::uuid,'role','authenticated','app_metadata',jsonb_build_object('role','editor'))::text,true);
 do $check$ begin
  if not exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid) then raise exception 'Editor cannot recover stale module'; end if;
+end $check$;
+reset role;
+-- Withdraw stale content using the stored release fingerprint.
+select pg_temp.withdraw_school_math_pilot('facodi-escola-pratica-pt-10-matematica-a-funcoes',current_setting('facodi.test_release_fingerprint'),'Synthetic stale-content withdrawal');
+do $check$ begin
+ if not exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid and status='draft' and not published and metadata ? 'school_withdrawn_at' and not (metadata ? 'school_release_fingerprint'))
+ or not exists(select 1 from facodi.learning_object_relations where child_object_id=md5('school-pt-module')::uuid and created_by_mechanism='manual' and metadata->>'review_status'='candidate_pending')
+ or not exists(select 1 from facodi.learning_object_relations where parent_object_id=md5('school-pt-module')::uuid and child_object_id=md5('school-test-donor')::uuid and metadata->>'review_status'='candidate_pending')
+ or not exists(select 1 from facodi.course_editorial_review_decisions where id=current_setting('facodi.test_release_decision')::uuid)
+ or not exists(select 1 from facodi.courses where id=md5('school-pt')::uuid and status='draft' and not published and not (metadata ? 'school_release_scope'))
+ or not exists(select 1 from facodi.curricular_units where id=md5('school-pt-unit-10')::uuid and status='draft' and not published)
+ or (select count(*) from facodi.learning_objects where id in (md5('school-test-course-object')::uuid,md5('school-pt-parent-10')::uuid) and status='draft' and not published)<>2
+ then raise exception 'Withdrawal failed graph or history preservation'; end if;
+end $check$;
+set local role authenticated;
+select set_config('request.jwt.claims',jsonb_build_object('sub',md5('reader-a')::uuid,'role','authenticated','user_metadata',jsonb_build_object('role','editor'))::text,true);
+do $check$ begin
+ if exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid)
+ or exists(select 1 from facodi.courses where id=md5('school-pt')::uuid)
+ then raise exception 'Ordinary reader sees withdrawn graph'; end if;
+end $check$;
+select set_config('request.jwt.claims',jsonb_build_object('sub',md5('editor-a')::uuid,'role','authenticated','app_metadata',jsonb_build_object('role','editor'))::text,true);
+do $check$ begin
+ if not exists(select 1 from facodi.list_editor_school_review_targets_v1(md5('school-pt')::uuid) where module_id=md5('school-pt-module')::uuid)
+ then raise exception 'Withdrawn module absent from editor queue'; end if;
 end $check$;
 reset role;
 rollback;
