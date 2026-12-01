@@ -59,7 +59,7 @@ test('recovers a timed-out relation scan with disjoint ranges and exact counts',
   const request = async (_table, opts) => {
     calls.push(opts);
     if (!opts.query.and) throw Object.assign(new Error('statement timeout'), { code:'57014' });
-    const [lower, upper] = opts.query.and.slice(1,-1).split(',').map(x=>x.slice(7));
+    const [lower, upper] = opts.query.and.slice(1,-1).split(',').map(x=>x.replace(/^id\.(?:gte|lt)\./,''));
     const scoped = rows.filter(r=>r.id>=lower && (!upper || r.id<upper));
     const cursor = opts.query.id?.slice(3);
     return { data:scoped.filter(r=>!cursor||r.id>cursor).slice(0,Number(opts.query.limit)),contentRange:opts.count?String(scoped.length):null };

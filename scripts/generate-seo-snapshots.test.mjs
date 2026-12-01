@@ -50,7 +50,7 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
       })) : resources;
       const range = url.searchParams.get('and');
       if (isRelation && range) {
-        const [lower, upper] = range.slice(1,-1).split(',').map(value => value.slice(7));
+        const [lower, upper] = range.slice(1,-1).split(',').map(value => value.replace(/^id\.(?:gte|lt)\./, ''));
         sourceRows = sourceRows.filter(row => row.id >= lower && (!upper || row.id < upper));
       }
       const count = request.headers.prefer === 'count=exact';
