@@ -1714,3 +1714,70 @@ test('a legacy Odoo link opens the public YouTube playlist player', async ({ pag
   await expect(page.getByText('Video 1 of 2')).toBeVisible();
 
 });
+
+
+// All account and profile responses are intercepted fixtures, never real users.
+for (const width of [375, 1280]) {
+  test(`paused learning profile preserves campus access and optional rights at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await mockAuth(page);
+    const session = authFixture();
+    await page.addInitScript(value => localStorage.setItem('sb-wvkjainfwsyiyfcmbtid-auth-token', JSON.stringify(value)), session);
+    const initial = {
+      user_id: session.user.id, learning_context: 'professional', primary_goal: 'digital_skills', institution_type: 'company',
+      impact_opt_in: true, impact_notice_version: 'facodi-impact-v1', adult_attested: true,
+      age_band: '25_44', region_group: 'faro', education_level: 'secondary', employment_status: 'employed',
+      digital_confidence: 3, updated_at: '2026-01-01T00:00:00Z',
+    };
+    type Fixture = Omit<typeof initial, 'impact_notice_version' | 'age_band' | 'region_group' | 'education_level' | 'employment_status' | 'digital_confidence'> & {
+      impact_notice_version: string | null; age_band: string | null; region_group: string | null;
+      education_level: string | null; employment_status: string | null; digital_confidence: number | null;
+    };
+    let row: Fixture | null = { ...initial };
+    const mutations: string[] = [];
+    await page.route('**/rest/v1/learner_profiles*', async route => {
+      const req = route.request();
+      expect(req.headers()['accept-profile'] ?? req.headers()['content-profile']).toBe('facodi');
+      expect(new URL(req.url()).searchParams.get('user_id')).toBe('eq.' + session.user.id);
+      if (req.method() === 'GET') return route.fulfill({ json: row ? [row] : [] });
+      mutations.push(req.method());
+      if (req.method() === 'PATCH' && row) {
+        expect(req.postDataJSON()).toEqual({ impact_opt_in: false });
+        row = { ...row, impact_opt_in: false, adult_attested: false, impact_notice_version: null, age_band: null, region_group: null, education_level: null, employment_status: null, digital_confidence: null };
+        return route.fulfill({ json: row });
+      }
+      if (req.method() === 'DELETE') {
+        row = null;
+        return route.fulfill({ status: 204, body: '' });
+      }
+      throw new Error('Unexpected profile collection request');
+    });
+    await page.goto('/profile#learning');
+    const section = page.getByRole('region', { name: 'My learning profile' });
+    await expect(section.getByText(/The learning profile is temporarily being prepared/)).toBeVisible();
+    await expect(section.getByLabel('What is your main goal?')).toBeDisabled();
+    await expect(section.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
+    await section.getByRole('button', { name: 'Withdraw from impact measurement' }).click();
+    await expect(section.getByText('Participation withdrawn. Impact-only fields have been deleted.')).toBeVisible();
+    await expect(section.getByRole('button', { name: 'Withdraw from impact measurement' })).toHaveCount(0);
+    await expect(section.getByLabel('What is your main goal?')).toHaveValue('digital_skills');
+    await section.getByRole('button', { name: 'Delete learning profile' }).click();
+    const confirmation = section.getByRole('group', { name: /Delete only the answers/ });
+    await confirmation.getByRole('button', { name: 'Cancel' }).click();
+    await expect(confirmation).toHaveCount(0);
+    expect(mutations).toEqual(['PATCH']);
+    await section.getByRole('button', { name: 'Delete learning profile' }).click();
+    await confirmation.getByRole('button', { name: 'Delete learning profile' }).click();
+    await expect(section.getByText('Learning profile deleted.')).toBeVisible();
+    await expect(section.getByRole('combobox')).toHaveCount(0);
+    expect(mutations).toEqual(['PATCH', 'DELETE']);
+    await page.reload();
+    await expect(section.getByText(/The learning profile is temporarily being prepared/)).toBeVisible();
+    await expect(section.getByRole('combobox')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.goto('/courses');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Let’s get to know you better' })).toHaveCount(0);
+    expect(mutations).toEqual(['PATCH', 'DELETE']);
+  });
+}
