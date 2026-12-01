@@ -2,6 +2,8 @@ import type { CatalogParams, ContentKind } from '@/entities/course/course.types'
 
 export const courseKeys = {
   all: ['facodi'] as const,
+  curricularProgressAll: (userId: string) => ['facodi', 'private', userId, 'curricular-progress'] as const,
+  curricularProgress: (userId: string, courseSlug: string) => ['facodi', 'private', userId, 'curricular-progress', courseSlug] as const,
   communityCourses: () => ['facodi', 'courses', 'community'] as const,
   publicCourses: () => ['facodi', 'courses', 'public'] as const,
   units: (params: CatalogParams) => ['facodi', 'units', 'public', params] as const,
