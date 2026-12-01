@@ -25,7 +25,7 @@ describe('StudyReferenceText', () => {
   });
 
   it('preserves existing non-link prose and empty text', () => {
-    const { container, rerender } = render(<StudyReferenceText text="Calcula a média.\nExplica." />);
+    const { container, rerender } = render(<StudyReferenceText text={'Calcula a média.\nExplica.'} />);
     expect(container.textContent).toBe('Calcula a média.\nExplica.');
     rerender(<StudyReferenceText text="" />);
     expect(container.textContent).toBe('');
