@@ -9,6 +9,7 @@ import { useNearViewport } from '@/shared/hooks/useNearViewport';
 import { SequenceList } from '@/components/sequence/SequenceList';
 import { VideoThumbnail } from '@/components/resource/VideoCard';
 import { LearningCard, LearningCardTitle, type LearningCardTone } from '@/components/layout/LearningCard';
+import { PageState } from '@/components/layout/PageState';
 import { videoInfo } from '@/entities/course/video';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 import { unitPath } from '@/entities/course/course.paths';
@@ -172,24 +173,19 @@ export function CourseLearningMaterials({
       </div>}
     </div>}
 
-    {!hasContent && !assetsPending && !sequencesPending && !assets.error && !sequences.error && <div className="mt-6 border border-input bg-card p-5 sm:p-6">
-      <p className="text-sm leading-relaxed text-muted-foreground">{t('courseMaterials.emptyCourse')}</p>
-      <Link to="/resources" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    {!hasContent && !assetsPending && !sequencesPending && !assets.error && !sequences.error && <PageState compact description={t('courseMaterials.emptyCourse')}
+      action={<Link to="/resources" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         {t('courseMaterials.browseLibrary')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </Link>
-    </div>}
-    {(assetsPending || sequencesPending) && <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>}
-    {assets.error && <div role="alert" className="mt-5 border border-input p-5 text-sm">
-      <p>{t('courseMaterials.loadFailed')}</p>
-      <button type="button" onClick={() => void assets.refetch()} className="mt-3 min-h-11 font-semibold underline underline-offset-4">{t('common.retry')}</button>
-    </div>}
-    {hasContent && hasFilters && !hasMatches && !assetsPending && !sequencesPending && <p role="status" className="mt-6 border border-input p-5 text-sm text-muted-foreground">{t('courseMaterials.noMatches')}</p>}
+      </Link>} />}
+    {(assetsPending || sequencesPending) && <PageState compact loading />}
+    {assets.error && <PageState compact description={t('courseMaterials.loadFailed')} retry={() => void assets.refetch()} />}
+    {hasContent && hasFilters && !hasMatches && !assetsPending && !sequencesPending && !assets.error && !sequences.error && <PageState compact description={t('courseMaterials.noMatches')} />}
     {!!editorial.length && <section aria-labelledby="course-editorial-sequences" className="mt-8">
       <h3 id="course-editorial-sequences" className="flex items-center gap-2 text-xl font-semibold"><ListVideo className="h-5 w-5" aria-hidden="true" />{t('courseMaterials.editorialSequences')} <span className="font-mono text-sm text-muted-foreground">({editorial.length})</span></h3>
       <div className="mt-4"><SequenceList sequences={editorial.slice(0, visibleCounts.editorial ?? COURSE_MATERIAL_PREVIEW)} headingLevel={4} showUnits={false} /></div>
       {showMore('editorial', editorial.length)}
     </section>}
-    {sequences.error && <p role="alert" className="mt-4 text-sm text-muted-foreground">{t('courseMaterials.sequencesFailed')}</p>}
+    {sequences.error && <PageState compact description={t('courseMaterials.sequencesFailed')} retry={() => void sequences.refetch()} />}
 
     {!!videos.length && <section aria-labelledby="course-video-lessons" className="mt-8">
       <h3 id="course-video-lessons" className="flex items-center gap-2 text-xl font-semibold">
