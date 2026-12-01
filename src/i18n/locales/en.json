@@ -1,4 +1,25 @@
 {
+  "schoolPathways": {
+    "title": "FACODI Escola",
+    "description": "Free study support, from school to university. Two pathways, one learning library.",
+    "explore": "Discover FACODI Escola",
+    "open": "Explore {{country}}",
+    "preparing": "In preparation",
+    "unconfirmed": "Availability not confirmed",
+    "note": "Independent study-support pathways; no school diplomas awarded.",
+    "countries": {
+      "PT": {
+        "name": "Portugal",
+        "title": "Upper secondary education — Portugal",
+        "years": "Years 10, 11 and 12"
+      },
+      "BR": {
+        "name": "Brazil",
+        "title": "Upper secondary education — Brazil",
+        "years": "Years 1, 2 and 3"
+      }
+    }
+  },
   "impactAssessment": {
     "preview": "Demo · nothing is saved",
     "title": "Your starting point",

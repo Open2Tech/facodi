@@ -9,6 +9,7 @@ import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { useCatalogCounts, usePublicCourses, useFeaturedVideos, useTopics } from '@/features/courses/queries/useCourses';
 import { VideoMosaic } from '@/components/resource/VideoMosaic';
 import { cn } from '@/lib/utils';
+import { SchoolPathways } from '@/components/course/SchoolPathways';
 import { CourseList } from '@/components/course/CourseList';
 import { HomeHero } from '@/components/home/HomeHero';
 import { LearningPathGuide } from '@/components/learning/LearningPathGuide';
@@ -77,6 +78,7 @@ export default function Home() {
       </ul>
     </section>
 
+    <div className="mt-10"><SchoolPathways compact courses={courses.data ?? []} catalogueReady={courses.isSuccess && !courses.isError} /></div>
     <div className="mt-14 sm:mt-20"><LearningPathGuide compact /></div>
 
     <div ref={videoSection.ref}>

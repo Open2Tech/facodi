@@ -1,5 +1,7 @@
 import { CommunityPathways } from '@/components/course/CommunityPathways';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
+import { SchoolPathways } from '@/components/course/SchoolPathways';
 import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { useTranslation } from 'react-i18next';
 import { useCommunityCourses, usePublicCourses } from '@/features/courses/queries/useCourses';
@@ -17,8 +19,16 @@ import { useCatalogParams, type CatalogParamKey } from '@/shared/hooks/useCatalo
 
 export default function Courses() {
   const { t } = useTranslation();
+  const { hash } = useLocation();
   const { page, search, language, institution, degree, filter, reset } = useCatalogParams();
   const query = usePublicCourses();
+  const showSchool = page === 1 && !search && !language && !institution && !degree;
+  useEffect(() => {
+    if (hash !== '#facodi-escola' || !showSchool) return;
+    const section = document.getElementById('facodi-escola');
+    const frame = requestAnimationFrame(() => { section?.scrollIntoView?.({ block: 'start' }); section?.focus({ preventScroll: true }); });
+    return () => cancelAnimationFrame(frame);
+  }, [hash, showSchool]);
   const community = useCommunityCourses();
   const editions = (community.data ?? []).filter(item =>
     (!language || item.language === language) && (!search || item.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())));
@@ -46,6 +56,7 @@ export default function Courses() {
     <StaticPageSeo path="/courses" />
     <CatalogHeader title={t('catalog.title')} description={t('catalog.description')} total={chips.length ? undefined : query.data?.length} />
     {page === 1 && !institution && !degree && <CommunityPathways editions={editions} />}
+    {showSchool && <div className="mb-6"><SchoolPathways courses={courses} catalogueReady={query.isSuccess && !query.isError} /></div>}
     <LearningContext focus="course" />
     <CatalogToolbar search={search} language={language} onFilter={filter}
       searchLabel={t('catalog.searchCourses')} searchPlaceholder={t('catalog.searchCoursesPlaceholder')} />
