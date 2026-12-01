@@ -1,3 +1,4 @@
+import { StudyReferenceText } from '@/components/course/StudyReferenceText';
 import { ModuleFormativeQuiz } from '@/components/course/ModuleFormativeQuiz';
 import { parseFormativeQuiz } from '@/entities/module/formativeQuiz';
 import { ModuleConceptNote } from '@/components/course/ModuleConceptNote';
@@ -116,8 +117,8 @@ export default function ModuleDetails() {
       </div>
       <p className="mt-3 text-sm text-muted-foreground">{t('studyModules.practiceNotice')}</p>
       <dl className="mt-6 space-y-5">
-        {activity && <div><dt className="text-sm font-semibold">{t('studyModules.activity')}</dt><dd className="mt-1 whitespace-pre-wrap leading-relaxed">{activity}</dd></div>}
-        {deliverable && <div><dt className="text-sm font-semibold">{t('studyModules.deliverable')}</dt><dd className="mt-1 leading-relaxed">{deliverable}</dd></div>}
+        {activity && <div><dt className="text-sm font-semibold">{t('studyModules.activity')}</dt><dd className="mt-1 whitespace-pre-wrap leading-relaxed"><StudyReferenceText text={activity} /></dd></div>}
+        {deliverable && <div><dt className="text-sm font-semibold">{t('studyModules.deliverable')}</dt><dd className="mt-1 whitespace-pre-wrap leading-relaxed"><StudyReferenceText text={deliverable} /></dd></div>}
       </dl>
       <ModuleSelfReview key={module.id} criteria={selfReview} solution={workedSolution} />
     </section>}

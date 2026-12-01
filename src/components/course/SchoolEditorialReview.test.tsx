@@ -24,6 +24,15 @@ describe('SchoolEditorialReview',()=>{
    expect(screen.getByText('2+2?')).toBeInTheDocument();
  });
 
+ it('opens the exact official source reference without recording a decision',async()=>{
+   const url = 'https://aem.dge.mec.pt/tarefa.pdf#page=33';
+   vi.mocked(listSchoolReviewQueue).mockResolvedValue([{...item,review_content:{...item.review_content,activity_prompt:`Fonte: ${url}`}}]);
+   renderWithProviders(<SchoolEditorialReview userId="editor-a"/>);
+   fireEvent.change(await screen.findByLabelText('Módulo'),{target:{value:item.module_id}});
+   expect(screen.getByRole('link',{name:url})).toHaveAttribute('href',url);
+   expect(screen.getByRole('button',{name:'Registar decisão'})).toBeDisabled();
+   expect(recordSchoolReview).not.toHaveBeenCalled();
+ });
  it('fails closed when the editorial RPC is not available',async()=>{
    vi.mocked(listSchoolReviewQueue).mockRejectedValue(new Error('RPC absent'));
    renderWithProviders(<SchoolEditorialReview userId="editor-a"/>);
