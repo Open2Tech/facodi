@@ -5,7 +5,7 @@ import { safeExternalUrl } from '@/shared/lib/navigation';
  */
 export function StudyReferenceText({ text }: { text: string }) {
   return <>{text.split(/(\s+)/u).map((token, index) => {
-    if (!/^https?:\/\//i.test(token) || /[<>"'\\\u0000-\u001f\u007f]/u.test(token)) return token;
+    if (!/^https?:\/\//i.test(token) || /[<>"'\\]/u.test(token) || [...token].some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) return token;
     const candidate = token.replace(/[.,;:!?]+$/u, '');
     const href = safeExternalUrl(candidate);
     if (!href) return token;
