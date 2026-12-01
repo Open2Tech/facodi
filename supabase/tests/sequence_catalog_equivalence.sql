@@ -62,7 +62,7 @@ SELECT pg_temp.capture_sequences();
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{"role":"editor"}}',true);
 SELECT pg_temp.capture_sequences();
 RESET ROLE;
-\ir ../migrations/20261201175431_facodi_sequence_catalog_custom_plan.sql
+\ir ../migrations/20261201181000_facodi_sequence_cached_plan.sql
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claims','{}',true);
 SELECT pg_temp.assert_sequences();
