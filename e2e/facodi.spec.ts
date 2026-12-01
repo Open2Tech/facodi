@@ -1409,6 +1409,35 @@ test('focus mode preserves the selected lesson and the live embed', async ({ pag
   await expect(page).toHaveURL('/sequences/python-basics?v=v1');
 });
 
+for (const width of [375, 1280]) {
+  test(`integrated lesson notebook preserves playback and saves a timed note at ${width}px`, async ({ page }) => {
+    await mockSequenceJourney(page);
+    await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({
+      contentType: 'text/html',
+      body: '<script>addEventListener("message", e => { if (JSON.parse(e.data).event === "listening") parent.postMessage(JSON.stringify({event:"infoDelivery",info:{currentTime:42}}),"*"); });</script>',
+    }));
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/sequences/python-basics?v=v1');
+    await page.getByRole('button', { name: 'Play video: Variables' }).click();
+    const iframe = page.locator('iframe[title="Variables"]');
+    await expect(iframe).toBeVisible();
+    await iframe.evaluate(node => node.setAttribute('data-test-session', 'original'));
+    await page.getByRole('button', { name: 'Notes beside the video' }).click();
+    const panel = page.getByRole('complementary', { name: 'Notes beside the video' });
+    await expect(panel).toBeVisible();
+    await expect(iframe).toHaveAttribute('data-test-session', 'original');
+    await expect(panel.getByText('00:42', { exact: true })).toBeVisible();
+    await panel.getByLabel('Title or concept').fill('Variable scope');
+    await panel.getByLabel('Note', { exact: true }).fill('Remember the local scope.');
+    await panel.getByRole('button', { name: 'Save note', exact: true }).click();
+    await expect(panel.getByRole('heading', { name: 'Variable scope' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await panel.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(panel).toBeHidden();
+    await expect(iframe).toHaveAttribute('data-test-session', 'original');
+  });
+}
+
 for (const fails of [false, true]) {
   test(`complete and continue waits for the save and ${fails ? 'stays on failure' : 'advances on success'}`, async ({ page }) => {
     await mockSequenceJourney(page);

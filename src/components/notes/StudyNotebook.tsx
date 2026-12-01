@@ -21,7 +21,7 @@ const TOAST_POSITION = 'bottom-left';
  * Side drawer with the learner's private notes for one resource. It is non-modal so the video
  * keeps playing and stays controllable while the learner writes.
  */
-export function StudyNotebook({ resource, timed, playerTime, onSeek, open, onOpenChange, signInReturn }: {
+export function StudyNotebook({ resource, timed, playerTime, onSeek, open, onOpenChange, signInReturn, presentation = 'drawer' }: {
   resource: NoteResource;
   timed: boolean;
   playerTime: number | null;
@@ -29,6 +29,7 @@ export function StudyNotebook({ resource, timed, playerTime, onSeek, open, onOpe
   open: boolean;
   onOpenChange: (open: boolean) => void;
   signInReturn?: string;
+  presentation?: 'drawer' | 'inline';
 }) {
   const { t } = useTranslation();
   const location = useLocation();
@@ -59,15 +60,15 @@ export function StudyNotebook({ resource, timed, playerTime, onSeek, open, onOpe
     URL.revokeObjectURL(link.href);
   }
 
-  return <Sheet open={open} onOpenChange={onOpenChange} modal={false}>
-    <SheetContent side="right" hideClose onInteractOutside={event => event.preventDefault()}
-      className="flex w-full flex-col gap-0 border-l border-foreground p-0 shadow-[-16px_0_40px_-12px_rgb(20_40_70/0.28)] sm:max-w-md">
+  const inline = presentation === 'inline';
+  const content = <>
       <header className="border-b border-foreground px-5 pb-4 pt-5">
         <div className="flex items-start gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center border border-foreground bg-primary text-primary-foreground" aria-hidden="true"><NotebookPen className="h-5 w-5" strokeWidth={1.75} /></span>
           <div className="min-w-0 flex-1">
-            <SheetTitle className="text-xl tracking-[-0.02em]">{t('notes.title')}</SheetTitle>
-            <SheetDescription className="mt-0.5 line-clamp-2">{resource.title}</SheetDescription>
+            {inline
+              ? <><h3 className="text-xl font-semibold tracking-[-0.02em]">{t('notes.title')}</h3><p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{resource.title}</p></>
+              : <><SheetTitle className="text-xl tracking-[-0.02em]">{t('notes.title')}</SheetTitle><SheetDescription className="mt-0.5 line-clamp-2">{resource.title}</SheetDescription></>}
           </div>
           <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)} className="shrink-0"><X />{t('notes.close')}</Button>
         </div>
@@ -139,6 +140,12 @@ export function StudyNotebook({ resource, timed, playerTime, onSeek, open, onOpe
           <ExportNotesPdfButton className="w-full" notes={notes} resource={resource} />
         </div>
       </footer>
+  </>;
+  if (inline) return open ? <aside aria-label={t('notes.inlinePanel')} className="flex min-w-0 flex-col border border-foreground bg-card">{content}</aside> : null;
+  return <Sheet open={open} onOpenChange={onOpenChange} modal={false}>
+    <SheetContent side="right" hideClose onInteractOutside={event => event.preventDefault()}
+      className="flex w-full flex-col gap-0 border-l border-foreground p-0 shadow-[-16px_0_40px_-12px_rgb(20_40_70/0.28)] sm:max-w-md">
+      {content}
     </SheetContent>
   </Sheet>;
 }

@@ -7,7 +7,7 @@ WITH expected(course_slug,unit_slug,module_slug) AS (VALUES
  ('ensino-medio-brasil','ensino-medio-brasil-2-matematica','facodi-escola-pratica-br-2-matematica-estatistica'),
  ('ensino-medio-brasil','ensino-medio-brasil-3-matematica','facodi-escola-pratica-br-3-matematica-volumes')
 ), candidates AS (
- SELECT x.*,c.id course_id,u.id unit_id,m.id module_id,e.id edge_id,
+ SELECT x.*,c.id course_id,u.id unit_id,m.id module_id,e.id edge_id,m.metadata->>'school_withdrawn_at' withdrawn_at,
  encode(sha256(convert_to(jsonb_build_object('title',m.title,'description',m.description,'language',m.language,'objectives',m.objectives,'concept_note',m.metadata->'concept_note','activity_prompt',m.metadata->'activity_prompt','suggested_deliverable',m.metadata->'suggested_deliverable','self_review_criteria',m.metadata->'self_review_criteria','worked_solution',m.metadata->'worked_solution','formative_quiz',m.metadata->'formative_quiz')::text,'UTF8')),'hex') AS fingerprint,
  coalesce(c.school='FACODI Escola' AND c.metadata->>'batch'='facodi_escola_pt_br_v1'
  AND u.metadata->>'batch'='facodi_escola_pt_br_v1' AND cp.object_type='course' AND cp.metadata->>'batch'='facodi_escola_pt_br_v1'
@@ -40,12 +40,13 @@ SELECT x.course_slug,x.unit_slug,x.module_slug,x.fingerprint,x.exact_draft_graph
  CASE WHEN NOT x.exact_draft_graph THEN 'graph_mismatch_or_already_released'
  WHEN x.unexpected_support_links<>0 THEN 'support_scope_changed'
  WHEN d.id IS NULL THEN 'awaiting_independent_review'
+ WHEN x.withdrawn_at IS NOT NULL AND d.reviewed_at <= x.withdrawn_at::timestamptz THEN 'awaiting_fresh_review_after_withdrawal'
  WHEN d.metadata->>'content_fingerprint' IS DISTINCT FROM x.fingerprint THEN 'stale_review'
  WHEN d.metadata->>'scope' IS DISTINCT FROM 'school_original_module_content_v1' OR d.decision<>'editorial_verified' THEN 'review_not_approved'
  ELSE 'eligible_for_explicit_release_review' END AS readiness
 FROM candidates x
 LEFT JOIN LATERAL (
- SELECT d.id,d.decision,d.metadata FROM facodi.course_editorial_review_decisions d
+ SELECT d.id,d.decision,d.metadata,d.reviewed_at FROM facodi.course_editorial_review_decisions d
  WHERE d.course_id=x.course_id AND d.target_object_id=x.module_id AND d.issue_kind='study_module' AND d.issue_key='escola-v1:module:'||x.module_slug
  ORDER BY d.reviewed_at DESC,d.id DESC LIMIT 1
 ) d ON true

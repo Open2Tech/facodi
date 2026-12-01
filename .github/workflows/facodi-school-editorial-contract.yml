@@ -7,6 +7,7 @@ on:
       - 'supabase/ops/escola/release/**'
       - 'supabase/tests/school_math_pilot_public_link_contract.sql'
       - 'supabase/tests/school_math_pilot_release_transaction.sql'
+      - 'supabase/tests/school_math_pilot_roundtrip.sql'
       - 'scripts/fixtures/school_editorial_review_fixture.sql'
       - 'scripts/fixtures/school_editorial_schema_snapshot.sql'
       - 'scripts/fixtures/school_editorial_schema_seed.sql'
@@ -14,6 +15,7 @@ on:
       - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - 'supabase/tests/school_editorial_review_contract.sql'
       - 'scripts/test-school-editorial-concurrency.py'
+      - 'scripts/test-school-pilot-release-concurrency.py'
       - 'scripts/test-school-editorial-auth.py'
       - '.github/workflows/facodi-school-editorial-contract.yml'
       - 'bun.lock'
@@ -25,6 +27,7 @@ on:
       - 'supabase/ops/escola/release/**'
       - 'supabase/tests/school_math_pilot_public_link_contract.sql'
       - 'supabase/tests/school_math_pilot_release_transaction.sql'
+      - 'supabase/tests/school_math_pilot_roundtrip.sql'
       - 'scripts/fixtures/school_editorial_review_fixture.sql'
       - 'scripts/fixtures/school_editorial_schema_snapshot.sql'
       - 'scripts/fixtures/school_editorial_schema_seed.sql'
@@ -32,6 +35,7 @@ on:
       - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - 'supabase/tests/school_editorial_review_contract.sql'
       - 'scripts/test-school-editorial-concurrency.py'
+      - 'scripts/test-school-pilot-release-concurrency.py'
       - 'scripts/test-school-editorial-auth.py'
       - '.github/workflows/facodi-school-editorial-contract.yml'
       - 'bun.lock'
@@ -93,6 +97,9 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_math_pilot_public_link_contract.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/release/direct-object-guard.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_math_pilot_release_transaction.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_math_pilot_roundtrip.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/release/review-wait-guard.sql
+          python3 scripts/test-school-pilot-release-concurrency.py
 
   auth-integration:
     name: Local Supabase Auth and PostgREST

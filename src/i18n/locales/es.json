@@ -1388,6 +1388,7 @@
     "timeline": "Tus notas en el vídeo",
     "timelineMarker": "Ir a {{time}}: {{title}}",
     "quickAdd": "Tomar nota",
+    "inlinePanel": "Notas junto al vídeo",
     "quickAddAt": "Nota en {{time}}",
     "overviewTitle": "Tu cuaderno",
     "overviewTotals": "{{notes}} · {{resources}}",
