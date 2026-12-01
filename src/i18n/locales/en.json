@@ -1,4 +1,46 @@
 {
+  "schoolReview": {
+    "tab": "FACODI Escola",
+    "legacy": "Ifes Cariacica",
+    "title": "Editorial review — FACODI Escola",
+    "notice": "Review original draft content. A decision is not teacher approval, audiovisual verification or publication.",
+    "course": "Pathway",
+    "module": "Module",
+    "filter": "Status",
+    "pending": "Pending review",
+    "all": "All",
+    "chooseModule": "Choose a module",
+    "refresh": "Refresh queue",
+    "loading": "Loading editorial review…",
+    "unavailable": "Editorial queue unavailable. Check the review contract deployment and permissions; decisions cannot be recorded.",
+    "empty": "No eligible modules in this state.",
+    "count": "{{pending}} pending · {{total}} modules",
+    "fingerprint": "Content version",
+    "objectives": "Objectives",
+    "fields": {
+      "concept_note": "Concept note",
+      "activity_prompt": "Practice activity",
+      "suggested_deliverable": "Suggested deliverable",
+      "self_review_criteria": "Self-review criteria",
+      "worked_solution": "Worked solution"
+    },
+    "quiz": "Quiz",
+    "invalidQuiz": "Invalid quiz: revision required.",
+    "correctAnswer": "Expected answer",
+    "previousNote": "Previous rationale",
+    "decision": "Decision",
+    "decisions": {
+      "revision_required": "Revision required",
+      "editorial_verified": "Editorially verified",
+      "not_suitable": "Not suitable"
+    },
+    "note": "Rationale (8–2000 characters)",
+    "confirm": "I have reviewed this version and confirm this decision does not publish the module.",
+    "save": "Record decision",
+    "saving": "Saving…",
+    "saved": "Decision recorded.",
+    "saveError": "Could not record the decision. Refresh the queue and check the content version."
+  },
   "schoolPathways": {
     "starter": {
       "yearSuggestion": "Mathematics — starter suggestions by year",

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { SchoolEditorialReview } from '@/components/course/SchoolEditorialReview';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { ArrowLeft, ArrowRight, ClipboardCheck, ExternalLink, RefreshCcw } from 'lucide-react';
@@ -75,7 +77,7 @@ function resourceHref(item: Issue): string | null {
   return null;
 }
 
-export default function EditorCourseQuality() {
+function IfesCourseQuality() {
   const { user, role } = useAuth();
   const client = useQueryClient();
   const userId = user?.id ?? '';
@@ -290,4 +292,18 @@ export default function EditorCourseQuality() {
       </AlertDialogContent>
     </AlertDialog>
   </div>;
+}
+
+export default function EditorCourseQuality() {
+  const { t } = useTranslation();
+  const { user, role } = useAuth();
+  const [view,setView] = useState<'ifes'|'school'>('ifes');
+  if (!user || user.is_anonymous || !canAccessFacodiRoute(role,'editor')) return <PageState title="Acesso reservado" description="Esta área exige o perfil editorial da FACODI." />;
+  return <>
+    <div role="group" aria-label={t('schoolReview.title')} className="mb-5 flex flex-wrap gap-2">
+      <Button type="button" variant={view==='ifes'?'default':'outline'} aria-pressed={view==='ifes'} onClick={()=>setView('ifes')}>{t('schoolReview.legacy')}</Button>
+      <Button type="button" variant={view==='school'?'default':'outline'} aria-pressed={view==='school'} onClick={()=>setView('school')}>{t('schoolReview.tab')}</Button>
+    </div>
+    {view==='school' ? <SchoolEditorialReview key={user.id} userId={user.id} /> : <IfesCourseQuality />}
+  </>;
 }

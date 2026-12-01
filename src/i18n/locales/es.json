@@ -1,4 +1,46 @@
 {
+  "schoolReview": {
+    "tab": "FACODI Escola",
+    "legacy": "Ifes Cariacica",
+    "title": "Revisión editorial — FACODI Escola",
+    "notice": "Revisa contenidos originales en borrador. Una decisión no constituye validación docente, verificación audiovisual ni publicación.",
+    "course": "Itinerario",
+    "module": "Módulo",
+    "filter": "Estado",
+    "pending": "Por revisar",
+    "all": "Todos",
+    "chooseModule": "Elegir módulo",
+    "refresh": "Actualizar cola",
+    "loading": "Consultando la revisión editorial…",
+    "unavailable": "Cola editorial no disponible. Comprueba el contrato de revisión y los permisos; no se pueden registrar decisiones.",
+    "empty": "No hay módulos elegibles en este estado.",
+    "count": "{{pending}} por revisar · {{total}} módulos",
+    "fingerprint": "Versión del contenido",
+    "objectives": "Objetivos",
+    "fields": {
+      "concept_note": "Explicación teórica",
+      "activity_prompt": "Actividad práctica",
+      "suggested_deliverable": "Entrega sugerida",
+      "self_review_criteria": "Criterios de autocorrección",
+      "worked_solution": "Resolución comentada"
+    },
+    "quiz": "Cuestionario",
+    "invalidQuiz": "Cuestionario no válido: requiere revisión.",
+    "correctAnswer": "Respuesta esperada",
+    "previousNote": "Justificación anterior",
+    "decision": "Decisión",
+    "decisions": {
+      "revision_required": "Requiere corrección",
+      "editorial_verified": "Verificado editorialmente",
+      "not_suitable": "No adecuado"
+    },
+    "note": "Justificación (8–2000 caracteres)",
+    "confirm": "Confirmo que he revisado esta versión y que la decisión no publica el módulo.",
+    "save": "Registrar decisión",
+    "saving": "Guardando…",
+    "saved": "Decisión registrada.",
+    "saveError": "No se pudo registrar la decisión. Actualiza la cola y comprueba la versión."
+  },
   "schoolPathways": {
     "starter": {
       "yearSuggestion": "Matemáticas — sugerencias iniciales por curso",

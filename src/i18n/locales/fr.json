@@ -1,4 +1,46 @@
 {
+  "schoolReview": {
+    "tab": "FACODI Escola",
+    "legacy": "Ifes Cariacica",
+    "title": "Révision éditoriale — FACODI Escola",
+    "notice": "Relis les contenus originaux en brouillon. Une décision ne constitue ni une validation pédagogique officielle, ni une vérification audiovisuelle, ni une publication.",
+    "course": "Parcours",
+    "module": "Module",
+    "filter": "État",
+    "pending": "À revoir",
+    "all": "Tous",
+    "chooseModule": "Choisir un module",
+    "refresh": "Actualiser la file",
+    "loading": "Chargement de la révision éditoriale…",
+    "unavailable": "File éditoriale indisponible. Vérifie le contrat de révision et les autorisations ; aucune décision ne peut être enregistrée.",
+    "empty": "Aucun module éligible dans cet état.",
+    "count": "{{pending}} à revoir · {{total}} modules",
+    "fingerprint": "Version du contenu",
+    "objectives": "Objectifs",
+    "fields": {
+      "concept_note": "Explication théorique",
+      "activity_prompt": "Activité pratique",
+      "suggested_deliverable": "Travail proposé",
+      "self_review_criteria": "Critères d'autocorrection",
+      "worked_solution": "Correction détaillée"
+    },
+    "quiz": "Questionnaire",
+    "invalidQuiz": "Questionnaire invalide : révision nécessaire.",
+    "correctAnswer": "Réponse attendue",
+    "previousNote": "Justification précédente",
+    "decision": "Décision",
+    "decisions": {
+      "revision_required": "Révision nécessaire",
+      "editorial_verified": "Vérifié éditorialement",
+      "not_suitable": "Non adapté"
+    },
+    "note": "Justification (8–2000 caractères)",
+    "confirm": "Je confirme avoir relu cette version et que cette décision ne publie pas le module.",
+    "save": "Enregistrer la décision",
+    "saving": "Enregistrement…",
+    "saved": "Décision enregistrée.",
+    "saveError": "Impossible d’enregistrer la décision. Actualise la file et vérifie la version."
+  },
   "schoolPathways": {
     "starter": {
       "yearSuggestion": "Mathématiques — suggestions initiales par année",
