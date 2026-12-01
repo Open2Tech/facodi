@@ -10,6 +10,7 @@ on:
       - 'scripts/fixtures/curricular_module_progress_fixture.sql'
       - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - 'supabase/tests/school_editorial_review_contract.sql'
+      - 'scripts/test-school-editorial-concurrency.py'
       - '.github/workflows/facodi-school-editorial-contract.yml'
   push:
     branches: [facodi]
@@ -21,6 +22,7 @@ on:
       - 'scripts/fixtures/curricular_module_progress_fixture.sql'
       - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - 'supabase/tests/school_editorial_review_contract.sql'
+      - 'scripts/test-school-editorial-concurrency.py'
       - '.github/workflows/facodi-school-editorial-contract.yml'
 permissions:
   contents: read
@@ -74,3 +76,4 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/school_editorial_schema_seed.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/editorial-review/proposal.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_editorial_review_contract.sql
+          python3 scripts/test-school-editorial-concurrency.py
