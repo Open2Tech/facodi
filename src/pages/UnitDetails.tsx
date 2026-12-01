@@ -312,7 +312,7 @@ export default function UnitDetails() {
                 </div>
               : !!readingsQuery.data?.length && <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                   {readingsQuery.data.map(reading => <UnitMaterialCard key={reading.id} kind="reading"
-                    to={`/resources/${encodeURIComponent(reading.slug)}`} title={reading.title} description={reading.description}
+                    to={`/resources/${encodeURIComponent(reading.slug)}`} title={reading.title} description={reading.description} metadata={reading.metadata}
                     action={t('unitReadings.openSource')} />)}
                 </ul>}
         </UnitSection>}
