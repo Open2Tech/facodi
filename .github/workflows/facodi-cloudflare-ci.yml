@@ -48,6 +48,11 @@ jobs:
           VITE_SUPABASE_URL: https://ci-build-only.invalid
           VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
         run: bunx playwright test e2e/community-pathways.spec.ts e2e/labs.spec.ts --project=chromium
+      - name: Paused learner profile browser regression tests
+        env:
+          VITE_SUPABASE_URL: https://ci-build-only.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
+        run: bunx playwright test e2e/learner-profile.spec.ts --project=chromium --output=test-results/learner-profile-playwright --reporter=list
       - name: Upload community pathways browser evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -56,6 +61,7 @@ jobs:
           path: |
             test-results/community-pathways-*.png
             test-results/playwright/
+            test-results/learner-profile-playwright/
             playwright-report/
           if-no-files-found: ignore
           retention-days: 7
