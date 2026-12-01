@@ -3,9 +3,50 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { changePublication, getCatalogCounts, getCourse, getCourseCoverage, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listPublicResourceTopics, listUnitOutcomes, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
 import { getEnv } from '@/shared/config/env';
+import { listCommunityReviewResults, saveCommunityReviewResult } from '@/entities/course/course.api';
 
 const endpoint = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
 describe('FACODI Data API contract', () => {
+  it('preserves private review filtering, ordering and per-course upserts through the FACODI profile', async () => {
+    const summary = { question_count: 3, correct_count: 2, missed_module_ids: ['module-b'] };
+    const result = { course_id: 'course-a', ...summary, updated_at: '2026-12-01T00:00:00.000Z' };
+    let writes = 0;
+    server.use(
+      http.get(`${endpoint}/community_review_results`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        expect(request.headers.get('Accept-Profile')).toBe('facodi');
+        expect(params.get('select')).toBe('course_id,question_count,correct_count,missed_module_ids,updated_at');
+        expect(params.get('user_id')).toBe('eq.user-a');
+        expect(params.get('order')).toBe('updated_at.desc');
+        return HttpResponse.json([result]);
+      }),
+      http.post(`${endpoint}/community_review_results`, async ({ request }) => {
+        writes++;
+        expect(request.headers.get('Content-Profile')).toBe('facodi');
+        expect(request.headers.get('Prefer')).toContain('resolution=merge-duplicates');
+        expect(new URL(request.url).searchParams.get('on_conflict')).toBe('user_id,course_id');
+        const body = await request.json() as Record<string, unknown>;
+        expect(body).toEqual({ user_id: 'user-a', course_id: 'course-a', ...summary, updated_at: expect.any(String) });
+        expect(new Date(String(body.updated_at)).toISOString()).toBe(body.updated_at);
+        return new HttpResponse(null, { status: 201 });
+      }),
+    );
+    expect(await listCommunityReviewResults('user-a')).toEqual([result]);
+    await saveCommunityReviewResult('user-a', 'course-a', summary);
+    expect(writes).toBe(1);
+  });
+  it('surfaces review read and write failures without reporting success', async () => {
+    server.use(
+      http.get(`${endpoint}/community_review_results`, () =>
+        HttpResponse.json({ message: 'Reviews unavailable', code: '57014' }, { status: 500 })),
+      http.post(`${endpoint}/community_review_results`, () =>
+        HttpResponse.json({ message: 'Review write denied', code: '42501' }, { status: 403 })),
+    );
+    await expect(listCommunityReviewResults('user-a')).rejects.toThrow('Reviews unavailable');
+    await expect(saveCommunityReviewResult('user-a', 'course-a', {
+      question_count: 1, correct_count: 1, missed_module_ids: [],
+    })).rejects.toThrow('Review write denied');
+  });
   it('retains the coverage view, outcome bounds and topic RPC contracts through the shared client', async () => {
     server.use(
       http.get(`${endpoint}/course_unit_content_coverage`, ({ request }) => {

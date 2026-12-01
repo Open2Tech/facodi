@@ -3,8 +3,8 @@ import { BookOpenCheck, RotateCcw, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { LessonCheckpoint } from './LessonCheckpoint';
-import { courseReviewQuestions, readerPath, type ReviewQuestion } from '@/entities/course/lessonReader';
-import { summarizeReview, type ReviewSummary } from '@/features/courses/queries/useCommunityReviewResults';
+import { courseReviewQuestions, readerPath, summarizeReview, type ReviewQuestion } from '@/entities/course/lessonReader';
+import type { ReviewSummary } from '@/entities/course/course.types';
 import type { LinkedCatalogAsset } from '@/features/courses/queries/useLinkedCatalogAssets';
 
 const copy = {

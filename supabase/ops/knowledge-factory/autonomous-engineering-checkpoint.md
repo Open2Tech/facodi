@@ -362,3 +362,136 @@ candidate gate; do not remove the cast or enable it as a speculative cleanup.
 The next bounded API-boundary task is the existing community review
 read/upsert hook: preserve its private-user filtering, conflict target,
 error propagation and cache shape while reusing entity API/types/keys.
+
+### Community review boundary consolidation
+
+The final #559 commit `7b441db0` passed unchanged local lint/types, 907 unit
+coverage cases, 23 Node cases, 61 email cases, all 12 accessibility/reflow
+Chromium cases, real-catalog build and bundle budgets. Persisted 320 px
+screenshots were inspected: the complete related-UC identifier wraps without
+horizontal overflow. CI and Cloudflare preview are green; the GitHub browser
+matrix is still pending, so #559 is not yet integrated.
+
+The next bounded change moves both private review requests into the existing
+course API, derives both result/summary types from the generated table, reuses
+the course key factory with the exact existing key shape, and places the pure
+summary beside the existing reader domain functions. The orchestration hook
+shrinks from 39 to 22 lines; two direct feature-layer data calls and two manual
+row definitions are removed, not duplicated. No runtime file or dependency
+is added. Two existing pure tests move to the existing reader suite, removing
+their old feature test file. Two MSW cases protect the actual read/upsert
+profile, user filter, ordering, conflict target, payload and explicit failures.
+All 43 targeted cases and typecheck pass. The initial lint found only three
+warnings in generated coverage JavaScript; remove that disposable output
+before the final unchanged-commit run, rather than altering lint configuration.
+
+No schema, grants, RLS, learner data, content publication, query-key shape,
+cache policy, UI copy or layout is changed by this extraction. Full validation
+and remote gates remain required; real authenticated learner/editor E2E is
+still unavailable and is not substituted with these MSW contracts.
+
+### Reopened production catalog incident — 2026-12-01 19:16 UTC
+
+#559 merged as `1b4b9947` after all three PR gates passed, but its production
+build `57b28884-8763-4314-a341-cb88cb3f95bf` failed while reading public
+relations, including the existing disjoint-range recovery. The deployed
+revision remains `5d1ce453`; do not claim the mobile fix is deployed.
+
+On unchanged community-review commit `bbda738a`, lint/types, 909 coverage
+cases / 181 files, 23 Node cases and 61 email cases passed, but the live build
+failed after all existing bounded sequence retries. Keep this refactor draft
+and unmerged. Do not retry provider builds blindly or raise timeouts.
+
+The sequence v2 body still exactly matches the deployed migration
+(whitespace-normalized body MD5 `80be1f1e03ee3ee082d10cc4eb5c075e`), retains
+its generic-plan setting, and no newer migration exists. Anonymous timeout
+remains 3 s. Four finite anonymous client probes (exact-count v1, ordinary v1,
+global v2 and nonexistent-unit v2) all exceeded an explicit 3000 ms wall-clock
+budget. The public Auth health endpoint still answered in 139 ms, a minimal
+catalog read in 1000 ms, and an isolated anonymous database execution of the
+missing-unit RPC took 672 ms. This distinguishes client-wall-clock failures
+from SQL-only timings; it does not establish a single root cause.
+
+The 19:07–19:16 UTC log window includes 39 relation 500s, eight coverage 500s
+and four sequence-v1 500s. The earlier zero-5xx observation was bounded and
+must not be treated as lasting recovery. No new SQL or permissions change
+was deployed for this recurrence. Next: isolate the remaining relation/RLS
+planning cost using the retained fixture before proposing any policy change,
+then require complete role/output equivalence, fresh anonymous thresholds,
+the unchanged full build and the actual production revision.
+
+### Isolated recurrence investigation and rejected candidates
+
+A fresh public-only fixture contains 26 courses, 1020 units, 7713 learning
+objects, 18951 relations and 2016 YouTube rows. It excludes learner records
+and uses the retained real SELECT policies. Three additional approaches were
+tested only in disposable PostgreSQL transactions:
+
+- Encapsulating the school-pilot relation predicate preserved complete visible
+  relation payloads for anon/learner/editor, but improved planning by only
+  about 1 ms; global sequences remained about 294 ms versus 290 ms warm.
+- A sequence-scoped materialized relation CTE preserved the full global
+  payload but regressed about 302 ms to 604 ms, increasing buffer hits from
+  108197 to 183862.
+- Native automatic/custom plans remained slower than the existing forced
+  generic plan (about 365–755 ms versus 320 ms warm in that comparison).
+
+None is a justified production fix; all were rolled back and no helper,
+policy, function, grant or migration was deployed. These local fixture
+timings do not certify production. Both anonymous header forms returned
+identical missing-unit payloads, while both global reads still returned
+57014 after about four seconds: removing Authorization is not a fix either.
+
+The private PostgreSQL helper was stopped. Its runtime/data/package are
+disposable; retained public snapshot inputs and experiment logs allow the
+next investigation to avoid gathering the same evidence again. Next isolate
+the actual parameterized PostgREST relation/count and nested-resource plans
+against literal/local plans before changing more SQL.
+
+All three remote #560 gates passed on `3bf4f3b8`, including its real-data
+Cloudflare preview. This does not erase the earlier failed local build or the
+failed production #559 rollout, and does not establish lasting API recovery.
+A final unchanged-commit local run remains the integration gate. The unrelated
+local `.gitignore` addition for coverage is preserved and excluded from this
+work. Do not mark the overall production incident resolved on one green build.
+
+### Release gate remains closed — issue #561
+
+The final unchanged local run on `45fe0760` again passed lint/types, 909 unit
+coverage cases, 23 Node cases and 61 email cases, then failed after all
+existing sequence retries. Its real preview sequence route also rendered the
+explicit 57014 error at about 19:26 UTC rather than lessons. Therefore #560
+remains draft and unmerged, even though its preceding revision had three
+green remote checks. Issue #561 records the P0 learner-facing incident,
+rejected approaches, exact next investigation and acceptance requirements.
+
+The production revision remains `5d1ce453`. #559 is integrated, not deployed.
+Native Cloudflare preview cleanup was reverified after its GitHub branch
+disappeared: its config is absent and its preview URL returns 404. All 25
+remaining preview configurations retain `auto_delete=true`; the active #560
+preview is not a stale merged deployment.
+
+The disposable PostgreSQL process/socket, extracted runtime, database and
+downloaded package have been removed. Public fixture inputs, loader, rollback
+experiments and logs remain in the session workspace for continuity. There is
+no background engineering runner. The unrelated local `.gitignore` change
+remains untouched. Do not restart broad refactoring or retry production
+builds merely to obtain a green result before resolving #561.
+
+### Supabase instability and independent CI correction
+
+The user reports that Supabase is unstable and directs agents not to treat the
+timeouts as proof of a code or implementation defect. Keep #561 as an
+availability observation and release-verification dependency, not an
+established application root cause. Do not change SQL or RLS to compensate
+for assumed service instability.
+
+The latest #560 CI failure was separate: its fully mocked notebook test clicked
+reopen immediately after close, before the inline panel had disappeared. The
+failure snapshot showed the panel closed, not a lost draft. The test now
+waits for the existing visible close transition before reopening; it still
+checks the draft after reopening, lesson changes, reload and save. The full
+14-case study-player selector and 10 repeated Chromium runs passed locally.
+This is a test synchronization correction, not evidence of a notebook bug.
+Real-data validation and actual production deployment remain separate from
+offline checks; report their results independently.
