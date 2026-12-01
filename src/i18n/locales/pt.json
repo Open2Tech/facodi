@@ -2031,6 +2031,9 @@
     "guide": "guia de estudo",
     "openSequence": "Ver sequência"
   },
+  "curricularProgress": {
+    "title": "O teu progresso nos módulos"
+  },
   "ifesProgress": {
     "generalDisclaimer": "Progresso voluntário e privado, declarado por ti. Não é uma nota, avaliação nem certificação oficial.",
     "title": "O teu ritmo, a tua evolução",
