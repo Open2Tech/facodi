@@ -40,7 +40,7 @@ export async function listLinkedCatalogAssetGroups(parentId: string, types: read
       .select('id, slug, title, description, source_url, language, metadata, objectives, object_type')
       .in('id', chunk)
       .eq('published', true)
-      .eq('status', 'active');
+      .in('status', ['active', 'published']);
     return (types.length === 1 ? query.eq('object_type', types[0]) : query.in('object_type', [...types])).abortSignal(signal);
   }));
   for (const reply of replies) if (reply.error) throw new Error(getSupabaseErrorMessage(reply.error));

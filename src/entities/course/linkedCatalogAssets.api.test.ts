@@ -23,7 +23,7 @@ describe('linked curricular asset batching', () => {
         const params = new URL(request.url).searchParams;
         expect(params.get('object_type')).toBe('in.(playlist,module)');
         expect(params.get('published')).toBe('eq.true');
-        expect(params.get('status')).toBe('eq.active');
+        expect(params.get('status')).toBe('in.(active,published)');
         return HttpResponse.json([
           { id: 'p1', slug: 'p1', title: 'P1', object_type: 'playlist' },
           { id: 'm1', slug: 'm1', title: 'M1', object_type: 'module' },
@@ -35,6 +35,28 @@ describe('linked curricular asset batching', () => {
     expect(groups.playlist?.map(item => item.id)).toEqual(['p2', 'p1']);
     expect(groups.module?.map(item => item.id)).toEqual(['m1']);
     expect([relationRequests, objectRequests]).toEqual([1, 1]);
+  });
+
+  it('loads public external references with either public status', async () => {
+    server.use(
+      http.get(`${endpoint}/learning_object_relations`, () => HttpResponse.json([
+        { child_object_id: 'exam', position: 1 },
+        { child_object_id: 'study', position: 2 },
+        { child_object_id: 'unreleased', position: 3 },
+      ])),
+      http.get(`${endpoint}/learning_objects`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        expect(params.get('object_type')).toBe('eq.external_resource');
+        expect(params.get('published')).toBe('eq.true');
+        expect(params.get('status')).toBe('in.(active,published)');
+        return HttpResponse.json([
+          { id: 'study', slug: 'study', title: 'Study', object_type: 'external_resource', status: 'active' },
+          { id: 'exam', slug: 'exam', title: 'Exam', object_type: 'external_resource', status: 'published' },
+        ]);
+      }),
+    );
+    const groups = await listLinkedCatalogAssetGroups('unit', ['external_resource']);
+    expect(groups.external_resource?.map(item => item.id)).toEqual(['exam', 'study']);
   });
 
   it('does not request objects without public relations', async () => {

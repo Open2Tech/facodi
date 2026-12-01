@@ -37,7 +37,7 @@ async function loadUnitReadings(unitObjectId: string, signal?: AbortSignal): Pro
     .in('id', chunk)
     .eq('object_type', 'external_resource')
     .eq('published', true)
-    .eq('status', 'active')
+    .in('status', ['active', 'published'])
     .abortSignal(signal)));
   for (const reply of replies) if (reply.error) throw new Error(getSupabaseErrorMessage(reply.error));
 
