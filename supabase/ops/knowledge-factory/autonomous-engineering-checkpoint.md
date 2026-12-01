@@ -556,3 +556,35 @@ retry and verify the matching revision plus real-data browser rendering.
 Continue independent consolidation without changing RLS, permissions,
 timeouts or educational data speculatively. Independent editorial review,
 authorization and the previously recorded content gates remain pending.
+
+## Community pathway release and anchor verification — 2026-12-01 22:19 UTC
+
+PR #566 merged as `50fb944e9424154a108d3ec2c9dda9d127d5f1ad`. It fixes
+direct community-pathway hash navigation when the section renders after
+asynchronous data loading, focusing the heading and preserving the sticky
+header offset. The updated head passed the focused component tests (7),
+lint, typecheck, browser regression, CI and Cloudflare preview build.
+
+PR #567 subsequently merged as `2362cf7035beea35616bd6e775f3fcf22811aca7`.
+The latest production `build-revision.txt` matches that commit; its CI,
+frontend/browser checks, Workers build and post-merge smoke passed. Fresh
+browser checks confirmed `/courses#community-pathways-heading` and the
+homepage hash both scroll to and focus the delayed heading. At mobile width
+(390 px requested, 380 px CSS), there was no horizontal overflow. The public
+catalog rendered 11 pathways and the homepage 5. The curricular quality of
+all newly added courses and authenticated journeys was not independently
+audited in this validation.
+
+The earlier #566 production build logged retried `57014` timeouts on
+`learning_object_relations` before completing; the subsequent #567 production
+build and smoke succeeded. No migration, SQL, RLS or permission changes were
+made for this fix. Issue #561 was updated with this evidence and remains open:
+one successful deployment and public smoke do not prove sustained Supabase
+availability. Issue #520 also remains open because its source-first
+curriculum scope is broader than the community-pathway UI change.
+
+Next: monitor #561 for a sustained availability window, then repeat public
+catalog and authenticated learner-flow verification without compensating for
+provider instability through speculative SQL/RLS changes. Preserve the
+unrelated local `.gitignore` change (`coverage/`); do not recreate or re-review
+the merged PR work.
