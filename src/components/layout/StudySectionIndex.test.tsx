@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { ListVideo, NotebookPen, FlaskConical } from 'lucide-react';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { StudySectionIndex } from './StudySectionIndex';
@@ -22,5 +22,37 @@ describe('StudySectionIndex', () => {
       { hash: '#sequence-labs', label: 'Labs', icon: FlaskConical, visible: false },
     ]} />);
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  });
+});
+
+describe('section navigation accessibility', () => {
+  it('identifies only the current URL fragment', () => {
+    renderWithProviders(<StudySectionIndex label="Study sections" sections={[
+      { hash: '#lessons', label: 'Lessons', icon: ListVideo },
+      { hash: '#notes', label: 'Notebook', icon: NotebookPen },
+    ]} />, { route: '/sequences/a?course=c#notes' });
+    expect(screen.getByRole('link', { name: 'Notebook' })).toHaveAttribute('aria-current', 'location');
+    expect(screen.getByRole('link', { name: 'Lessons' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('moves focus to a plain heading without adding it to the tab order', () => {
+    renderWithProviders(<><StudySectionIndex label="Study sections" sections={[
+      { hash: '#lessons', label: 'Lessons', icon: ListVideo },
+    ]} /><h2 id="lessons">Video lessons</h2></>);
+    const heading = screen.getByRole('heading', { name: 'Video lessons' });
+    fireEvent.click(screen.getByRole('link', { name: 'Lessons' }));
+    expect(heading).toHaveFocus();
+    expect(heading).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('link', { name: 'Lessons' })).toHaveAttribute('aria-current', 'location');
+  });
+
+  it('does not move focus when a modified click opens another tab', () => {
+    renderWithProviders(<><StudySectionIndex label="Study sections" sections={[
+      { hash: '#lessons', label: 'Lessons', icon: ListVideo },
+    ]} /><h2 id="lessons">Video lessons</h2></>);
+    const heading = screen.getByRole('heading', { name: 'Video lessons' });
+    fireEvent.click(screen.getByRole('link', { name: 'Lessons' }), { ctrlKey: true });
+    expect(heading).not.toHaveFocus();
+    expect(heading).not.toHaveAttribute('tabindex');
   });
 });
