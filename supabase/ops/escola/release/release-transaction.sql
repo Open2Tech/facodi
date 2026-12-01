@@ -81,6 +81,7 @@ BEGIN
  OR d.id IS DISTINCT FROM p_decision_id
  OR d.metadata->>'recorded_via' IS DISTINCT FROM 'record_editor_school_review_v1'
  OR d.reviewed_by IS NULL
+ OR (m.metadata ? 'school_withdrawn_at' AND d.reviewed_at <= (m.metadata->>'school_withdrawn_at')::timestamptz)
  OR (m.created_by IS NOT NULL AND d.reviewed_by=m.created_by)
  THEN RAISE EXCEPTION 'Release blocked: review or graph does not match' USING ERRCODE='22023'; END IF;
  IF (SELECT count(*) FROM facodi.learning_object_relations WHERE child_object_id=m.id AND relation_type='contains')<>1
@@ -94,7 +95,7 @@ BEGIN
  GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Unit not updated'; END IF;
  UPDATE facodi.learning_objects SET status='active',published=true WHERE id IN (c.learning_object_id,u.learning_object_id);
  GET DIAGNOSTICS n=ROW_COUNT; IF n<>2 THEN RAISE EXCEPTION 'Parent objects not updated'; END IF;
- UPDATE facodi.learning_objects SET status='active',published=true,metadata=metadata||jsonb_build_object('school_release_scope','original_school_math_pilot','school_release_fingerprint',p_expected_fingerprint) WHERE id=m.id AND status='draft' AND NOT published;
+ UPDATE facodi.learning_objects SET status='active',published=true,metadata=(metadata-'school_withdrawn_at')||jsonb_build_object('school_release_scope','original_school_math_pilot','school_release_fingerprint',p_expected_fingerprint) WHERE id=m.id AND status='draft' AND NOT published;
  GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Module not updated'; END IF;
  UPDATE facodi.learning_object_relations SET created_by_mechanism='school_curriculum_release_v1',metadata=metadata||jsonb_build_object('review_status','approved','review_scope','school_curriculum_module_review_v1','publication_scope','original_school_math_pilot','content_fingerprint',p_expected_fingerprint) WHERE id=e.id;
  GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Module link not updated'; END IF;
@@ -102,3 +103,72 @@ BEGIN
 END $fn$;
 REVOKE ALL ON FUNCTION pg_temp.release_school_math_pilot(text,uuid,text) FROM PUBLIC,anon,authenticated;
 -- Do not automatically call. Explicit invocation and transaction commit are separate operator decisions.
+
+-- REVIEW ONLY: operator withdrawal, before editing or recording a new editorial decision.
+-- The deployed review RPC accepts draft modules only. Keep the reason in restricted
+-- operator records; do not expose decision IDs, reviewer identities or notes in metadata.
+CREATE FUNCTION pg_temp.withdraw_school_math_pilot(p_module_slug text,p_expected_release_fingerprint text,p_reason text)
+RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path=facodi,pg_temp AS $fn$
+DECLARE x record; m record; c record; u record; e record; n integer;
+BEGIN
+ IF p_expected_release_fingerprint IS NULL OR p_expected_release_fingerprint !~ '^[a-f0-9]{64}$'
+ OR p_reason IS NULL OR length(btrim(p_reason)) NOT BETWEEN 10 AND 2000
+ THEN RAISE EXCEPTION 'Expected release fingerprint and reason required' USING ERRCODE='22023'; END IF;
+ LOCK TABLE facodi.course_editorial_review_decisions,facodi.learning_object_relations IN SHARE ROW EXCLUSIVE MODE;
+ SELECT * INTO STRICT x FROM pg_temp.school_math_pilot_preflight WHERE module_slug=p_module_slug;
+ SELECT * INTO STRICT m FROM facodi.learning_objects WHERE slug=p_module_slug AND object_type='module' FOR UPDATE;
+ SELECT * INTO STRICT c FROM facodi.courses WHERE slug=x.course_slug FOR UPDATE;
+ SELECT * INTO STRICT u FROM facodi.curricular_units WHERE course_id=c.id AND slug=x.unit_slug FOR UPDATE;
+ PERFORM 1 FROM facodi.learning_objects WHERE id IN (c.learning_object_id,u.learning_object_id) ORDER BY id FOR UPDATE;
+ SELECT * INTO STRICT e FROM facodi.learning_object_relations WHERE parent_object_id=u.learning_object_id AND child_object_id=m.id AND relation_type='contains' FOR UPDATE;
+ -- Match stored release fingerprint, not current content: a stale public module
+ -- must remain withdrawable after its direct-object guard has hidden it.
+ IF NOT coalesce(c.school='FACODI Escola' AND c.published AND c.status='active'
+ AND c.metadata->>'batch'='facodi_escola_pt_br_v1' AND c.metadata->>'school_release_scope'='original_school_math_pilot'
+ AND u.published AND u.status='active' AND u.metadata->>'batch'='facodi_escola_pt_br_v1'
+ AND u.metadata->>'school_release_scope'='original_school_math_pilot'
+ AND m.published AND m.status='active' AND m.metadata->>'batch'='facodi_escola_pt_br_v1'
+ AND m.metadata->>'school_release_scope'='original_school_math_pilot'
+ AND m.metadata->>'school_release_fingerprint'=p_expected_release_fingerprint
+ AND e.created_by_mechanism='school_curriculum_release_v1'
+ AND e.metadata->>'review_status'='approved'
+ AND e.metadata->>'publication_scope'='original_school_math_pilot'
+ AND e.metadata->>'content_fingerprint'=p_expected_release_fingerprint,false)
+ OR (SELECT count(*) FROM facodi.learning_object_relations WHERE child_object_id=m.id AND relation_type='contains')<>1
+ THEN RAISE EXCEPTION 'Withdrawal blocked: unexpected release graph' USING ERRCODE='22023'; END IF;
+ IF (SELECT count(*) FROM facodi.learning_objects p WHERE
+ ((p.id=c.learning_object_id AND p.object_type='course') OR (p.id=u.learning_object_id AND p.object_type='curricular_unit'))
+ AND p.metadata->>'batch'='facodi_escola_pt_br_v1' AND p.status='active' AND p.published)<>2
+ THEN RAISE EXCEPTION 'Withdrawal blocked: unexpected parents' USING ERRCODE='22023'; END IF;
+ -- Avoid changing the status of a shared parent object.
+ IF (SELECT count(*) FROM facodi.courses WHERE learning_object_id=c.learning_object_id)<>1
+ OR (SELECT count(*) FROM facodi.curricular_units WHERE learning_object_id=u.learning_object_id)<>1
+ THEN RAISE EXCEPTION 'Withdrawal blocked: shared parent' USING ERRCODE='22023'; END IF;
+ UPDATE facodi.learning_objects SET status='draft',published=false,
+ metadata=(metadata-'school_release_scope'-'school_release_fingerprint')||jsonb_build_object('school_withdrawn_at',clock_timestamp()) WHERE id=m.id;
+ GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Module not withdrawn'; END IF;
+ UPDATE facodi.learning_object_relations SET created_by_mechanism='manual',
+ metadata=(metadata-'review_scope'-'publication_scope'-'content_fingerprint')||jsonb_build_object('review_status','candidate_pending') WHERE id=e.id;
+ GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Edge not withdrawn'; END IF;
+ -- Conservative cleanup: any potentially public sibling material prevents parent
+ -- deactivation. Pending manual suggestions are not public relationships.
+ IF NOT EXISTS (SELECT 1 FROM facodi.learning_object_relations r JOIN facodi.learning_objects o ON o.id=r.child_object_id
+ WHERE r.parent_object_id=u.learning_object_id AND r.relation_type='contains' AND o.published AND o.status IN ('active','published')
+ AND NOT coalesce(r.created_by_mechanism='manual' AND r.metadata->>'review_status' IN ('candidate_pending','reference_pending'),false))
+ THEN
+ UPDATE facodi.curricular_units SET status='draft',published=false,metadata=metadata-'school_release_scope' WHERE id=u.id;
+ GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Unit not withdrawn'; END IF;
+ UPDATE facodi.learning_objects SET status='draft',published=false WHERE id=u.learning_object_id;
+ GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Unit parent not withdrawn'; END IF;
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM facodi.curricular_units WHERE course_id=c.id AND (published OR status='active'))
+ THEN
+ UPDATE facodi.courses SET status='draft',published=false,metadata=metadata-'school_release_scope' WHERE id=c.id;
+ GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Course not withdrawn'; END IF;
+ UPDATE facodi.learning_objects SET status='draft',published=false WHERE id=c.learning_object_id;
+ GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Course parent not withdrawn'; END IF;
+ END IF;
+ RETURN m.id;
+END $fn$;
+REVOKE ALL ON FUNCTION pg_temp.withdraw_school_math_pilot(text,text,text) FROM PUBLIC,anon,authenticated;
+-- Never auto-invoke. A later review must be committed in a fresh transaction.
