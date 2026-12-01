@@ -13,6 +13,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['src/shared/test/setup.ts'],
+    // Node 25+ ships an empty global localStorage that shadows the jsdom one.
+    execArgv: ['--no-experimental-webstorage'],
     // Tests never reach a real Supabase project; keep them independent of .env and CI secrets.
     env: {
       VITE_SUPABASE_URL: 'https://test-project.supabase.co',

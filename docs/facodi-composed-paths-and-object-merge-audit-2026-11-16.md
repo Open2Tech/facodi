@@ -48,7 +48,7 @@ Decisão: **zero fusões físicas seguras nesta ronda**. Não remover objetos, n
 - Configuração validada em `src/entities/course/composedStudyPath.ts`, com detecção de slugs repetidos ou inválidos e comparação exata das playlists/módulos disponíveis.
 - `UnitComposedStudyPath` cria uma navegação única com secções e links às playlists existentes, sem inventar uma playlist geral.
 - `UnitVideoLibraryFrame` deixa todos os vídeos diretos acessíveis num painel recolhível.
-- Migração `20261116221000_facodi_5_units_composed_study_paths_no_merge.sql`, estritamente DML, verifica curso, UC, playlists públicas, módulos e conflitos com composição anterior antes de gravar `metadata`.
+- Migração `20261116222925_facodi_5_units_composed_study_paths_no_merge.sql`, estritamente DML, verifica curso, UC, playlists públicas, módulos e conflitos com composição anterior antes de gravar `metadata`.
 - Migração simulada com `BEGIN ... ROLLBACK` com sucesso para as cinco UCs.
 - Nenhuma alteração a RLS, funções RPC, tabelas, identidade de conteúdos, ou progresso.
 
