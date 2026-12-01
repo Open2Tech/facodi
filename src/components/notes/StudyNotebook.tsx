@@ -5,6 +5,8 @@ import { Download, NotebookPen, X } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { formatTimestamp, hasCode, notesToMarkdown, type NoteDraft, type NoteResource } from '@/entities/notes/notes';
+import { useAuth } from '@/features/auth/useAuth';
+import { sessionNoteDraftKey } from '@/entities/notes/notes.drafts';
 import { useResourceNotes } from '@/features/notes/useNotebook';
 import { useNoteActions } from '@/features/notes/useNoteActions';
 import { cn } from '@/lib/utils';
@@ -33,6 +35,8 @@ export function StudyNotebook({ resource, timed, playerTime, onSeek, open, onOpe
 }) {
   const { t } = useTranslation();
   const location = useLocation();
+  const { user, loading } = useAuth();
+  const draftKey = loading ? null : sessionNoteDraftKey(user ? 'user:' + user.id : 'guest', resource.id);
   const notebook = useResourceNotes(resource.id);
   const { notes } = notebook;
   const [filter, setFilter] = useState<Filter>('all');
@@ -83,8 +87,8 @@ export function StudyNotebook({ resource, timed, playerTime, onSeek, open, onOpe
       <div className="flex-1 overflow-y-auto overscroll-contain">
         <section aria-labelledby="notebook-new" className="border-b border-input px-5 py-5">
           <h3 id="notebook-new" className="mb-4 text-sm font-semibold">{t('notes.composerNew')}</h3>
-          <NoteComposer playerTime={playerTime} timed={timed}
-            onSubmit={(draft: NoteDraft) => persist(() => notebook.add(resource, draft))} />
+          {draftKey ? <NoteComposer key={draftKey} draftKey={draftKey} playerTime={playerTime} timed={timed}
+            onSubmit={(draft: NoteDraft) => persist(() => notebook.add(resource, draft))} /> : <p className="text-sm text-muted-foreground">{t('common.loading')}</p>}
         </section>
 
         <section aria-labelledby="notebook-list" className="px-5 py-5">
