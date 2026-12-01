@@ -8,6 +8,9 @@ import { useAuth } from '@/features/auth/useAuth';
 import { usePublicCourses, useUnits } from '@/features/courses/queries/useCourses';
 import { courseYears, readStudyChoice, saveStudyChoice, type StudyChoice } from '@/entities/auth/studyChoice';
 import { unitPath } from '@/entities/course/course.paths';
+import { curricularProgressEnabled, summarizeCurricularUnitProgress } from '@/entities/course/curricularProgress';
+import { useCurricularProgress } from '@/features/courses/queries/useCurricularProgress';
+import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { cn } from '@/lib/utils';
 
 const SELECT = 'h-11 w-full border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50';
@@ -20,13 +23,27 @@ export interface MyCourseUnit { id: string; slug: string; title: string; semeste
  * lists that year's curricular units. The choice lives in the learner's own auth metadata, nowhere public.
  */
 export function MyCourse({ className }: { className?: string }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const choice = readStudyChoice(user?.user_metadata);
   const courses = usePublicCourses();
   const units = useUnits({ search: '', language: '', page: 1, course: choice?.course, year: choice?.year ?? undefined }, !!choice);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Placeholder pages can still belong to a previous course/year: never use them to enable private reads.
+  const optedUnits = choice && units.isSuccess && !units.isPlaceholderData
+    ? units.data.items.filter(unit => unit.courses.slug === choice.course && curricularProgressEnabled(unit.metadata))
+    : [];
+  const progressUser = !loading && user && !user.is_anonymous && !editing && !saving && optedUnits.length
+    ? user.id : undefined;
+  const progress = useCurricularProgress(progressUser, choice?.course ?? '');
+  const progressByUnit = new Map<string, { total: number; completed: number }>();
+  if (progressUser && progress.isSuccess) {
+    for (const unit of optedUnits) {
+      const summary = summarizeCurricularUnitProgress(unit.slug, progress.data);
+      if (summary) progressByUnit.set(unit.id, summary);
+    }
+  }
   if (!user) return null;
   const save = async (next: StudyChoice | null) => {
     setSaving(true); setError(null);
@@ -36,12 +53,13 @@ export function MyCourse({ className }: { className?: string }) {
   };
   return <MyCourseView className={className} courses={courses.data ?? []} choice={choice} editing={editing || !choice}
     units={choice && units.data ? units.data.items : null} unitsTotal={units.data?.total ?? 0} unitsLoading={!!choice && units.isPending}
-    saving={saving} error={error} onSave={save} onEdit={() => setEditing(true)} onCancel={choice ? () => setEditing(false) : undefined} />;
+    progressByUnit={progressByUnit} saving={saving} error={error} onSave={save} onEdit={() => setEditing(true)} onCancel={choice ? () => setEditing(false) : undefined} />;
 }
 
-export function MyCourseView({ className, courses, choice, editing, units, unitsTotal, unitsLoading, saving, error, onSave, onEdit, onCancel }: {
+export function MyCourseView({ className, courses, choice, editing, units, unitsTotal, unitsLoading, progressByUnit, saving, error, onSave, onEdit, onCancel }: {
   className?: string; courses: MyCourseOption[]; choice: StudyChoice | null; editing: boolean;
   units: MyCourseUnit[] | null; unitsTotal: number; unitsLoading: boolean; saving: boolean; error: string | null;
+  progressByUnit?: ReadonlyMap<string, { total: number; completed: number }>;
   onSave: (choice: StudyChoice | null) => void; onEdit: () => void; onCancel?: () => void;
 }) {
   const { t } = useTranslation();
@@ -107,17 +125,23 @@ export function MyCourseView({ className, courses, choice, editing, units, units
       ? <p role="status" className="mt-6 text-sm text-muted-foreground">{t('common.loading')}</p>
       : units?.length
         ? <ul className="mt-6 grid gap-px border border-input bg-input sm:grid-cols-2">
-            {units.map(unit => <li key={unit.id} className="bg-background">
-              <Link to={unitPath(choice!.course, unit.slug)} className="group flex h-full items-center justify-between gap-3 p-4 hover:bg-muted">
+            {units.map(unit => <li key={unit.id} className="flex flex-col bg-background">
+              <Link to={unitPath(choice!.course, unit.slug)} className="group flex flex-1 items-center justify-between gap-3 p-4 hover:bg-muted focus-visible:outline-ring">
                 <span className="min-w-0">
                   <span className="block font-semibold group-hover:underline group-hover:underline-offset-4">{unit.title}</span>
                   {unit.semester && <span className="mt-1 block text-sm text-muted-foreground">{t('myCourse.semester', { value: unit.semester })}</span>}
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
+              {progressByUnit?.has(unit.id) && <div className="px-4 pb-4">
+                <p className="mb-2 text-xs text-muted-foreground">{t('curricularProgress.title')}</p>
+                <SequenceProgress {...progressByUnit.get(unit.id)!}
+                  label={`${unit.title} · ${t('curricularProgress.title')}`} />
+              </div>}
             </li>)}
           </ul>
         : <p className="mt-6 text-sm text-muted-foreground">{t('myCourse.noUnits')}</p>}
+    {!!progressByUnit?.size && <p className="mt-4 text-xs text-muted-foreground">{t('ifesProgress.generalDisclaimer')}</p>}
     {unitsTotal > (units?.length ?? 0) && <p className="mt-4 text-sm">
       <Link to={allHref} className="font-semibold underline underline-offset-4">{t('myCourse.allUnits', { count: unitsTotal })}</Link>
     </p>}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { confirmedCurricularModules, curricularProgressEnabled, curricularProgressRowSchema, curricularModuleContexts, resolveCurricularModuleContext } from './curricularProgress';
+import { confirmedCurricularModules, curricularProgressEnabled, curricularProgressRowSchema, curricularModuleContexts, resolveCurricularModuleContext, summarizeCurricularUnitProgress } from './curricularProgress';
 
 const module = { id: '925da83b-efc8-4ae3-907c-f6a58ccf81c0', slug: 'module', title: 'Module' };
 const row = { module_id: module.id, module_slug: module.slug, unit_slug: 'unit', school_year: null, status: 'completed' as const, completed_at: '2026-12-01T00:00:00Z' };
@@ -39,5 +39,17 @@ describe('module curricular context', () => {
     expect(resolveCurricularModuleContext(contexts, '?course=course-a')).toBeUndefined();
     expect(resolveCurricularModuleContext(contexts, '?course=course-b&unit=unit-a')).toBeUndefined();
     expect(resolveCurricularModuleContext(contexts, '?course=course-b&unit=unit-b')).toEqual(contexts[1]);
+  });
+});
+
+describe('dashboard curricular unit summaries', () => {
+  it('counts unique confirmed modules in the selected unit only', () => {
+    const next = { ...row, module_id: 'b6da83b0-efc8-4ae3-907c-f6a58ccf81c0', module_slug: 'next', status: null, completed_at: null };
+    expect(summarizeCurricularUnitProgress('unit', [row, row, next, { ...row, unit_slug: 'other' }])).toEqual({ total: 2, completed: 1 });
+    expect(summarizeCurricularUnitProgress('missing', [row])).toBeUndefined();
+  });
+  it('ignores contradictory eligibility instead of reporting invented completion', () => {
+    expect(summarizeCurricularUnitProgress('unit', [row, { ...row, status: 'in_progress' }])).toBeUndefined();
+    expect(summarizeCurricularUnitProgress('unit', [row, { ...row, module_slug: 'other' }])).toBeUndefined();
   });
 });
