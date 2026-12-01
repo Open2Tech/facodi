@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/useAuth';
 import { useCurricularProgress, useSaveCurricularProgress } from '@/features/courses/queries/useCurricularProgress';
 import { confirmedCurricularModules, type CurricularProgressModule } from '@/entities/course/curricularProgress';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { PageState } from '@/components/layout/PageState';
-import { learningActionClass } from '@/components/layout/learningActionClass';
+import { CurricularCompletionButton } from './CurricularCompletionButton';
+import { moduleInUnitPath } from '@/entities/course/course.paths';
 
 export function UnitCurricularProgress({ courseSlug, unitSlug, modules }: {
   courseSlug: string; unitSlug: string; modules: readonly CurricularProgressModule[];
@@ -28,16 +28,13 @@ export function UnitCurricularProgress({ courseSlug, unitSlug, modules }: {
     <SequenceProgress className="mt-4 max-w-xl" completed={confirmed.filter(row => row.completed).length} total={confirmed.length} label={t('curricularProgress.title')} />
     <ul className="mt-4 divide-y divide-input">
       {confirmed.map(module => <li key={module.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-        <Link to={`/modules/${encodeURIComponent(module.slug)}`} className="min-w-0 break-words font-semibold underline underline-offset-4">{module.title}</Link>
-        <button type="button" aria-pressed={module.completed} aria-label={module.title + ' · ' + t(module.completed ? 'ifesProgress.reopen' : 'ifesProgress.complete')}
-          disabled={save.isPending} className={learningActionClass('secondary')}
-          onClick={() => save.mutate({ moduleId: module.id, completed: !module.completed }, {
+        <Link to={moduleInUnitPath(module.slug, courseSlug, unitSlug)} className="min-w-0 break-words font-semibold underline underline-offset-4">{module.title}</Link>
+        <CurricularCompletionButton title={module.title} completed={module.completed}
+          disabled={save.isPending} working={save.isPending && save.variables?.moduleId === module.id}
+          onToggle={() => save.mutate({ moduleId: module.id, completed: !module.completed }, {
             onSuccess: () => toast.success(t('ifesProgress.saved')),
             onError: () => toast.error(t('ifesProgress.saveError')),
-          })}>
-          {module.completed ? <RotateCcw className="h-4 w-4" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
-          {save.isPending && save.variables?.moduleId === module.id ? t('common.working') : t(module.completed ? 'ifesProgress.reopen' : 'ifesProgress.complete')}
-        </button>
+          })} />
       </li>)}
     </ul>
   </section>;

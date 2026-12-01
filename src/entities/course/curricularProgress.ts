@@ -31,3 +31,27 @@ export function confirmedCurricularModules(unitSlug: string, modules: readonly C
     return [{ ...module, completed: row.status === 'completed' }];
   });
 }
+
+export type CurricularModuleUnit = {
+  slug: string | null; title: string; metadata?: unknown;
+  courses: { slug: string };
+};
+
+export function curricularModuleContexts(units: readonly CurricularModuleUnit[]) {
+  const unique = new Map<string, { courseSlug: string; unitSlug: string; title: string }>();
+  for (const unit of units) {
+    if (!unit.slug || !unit.courses.slug || !curricularProgressEnabled(unit.metadata)) continue;
+    const context = { courseSlug: unit.courses.slug, unitSlug: unit.slug, title: unit.title };
+    unique.set(JSON.stringify([context.courseSlug, context.unitSlug]), context);
+  }
+  return [...unique.values()];
+}
+
+/** A URL is a navigation hint only. Match it against actual opted-in linked units. */
+export function resolveCurricularModuleContext(contexts: ReturnType<typeof curricularModuleContexts>, search: string) {
+  const params = new URLSearchParams(search);
+  if (params.has('course') || params.has('unit')) {
+    return contexts.find(item => item.courseSlug === params.get('course') && item.unitSlug === params.get('unit'));
+  }
+  return contexts.length === 1 ? contexts[0] : undefined;
+}

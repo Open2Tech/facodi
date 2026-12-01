@@ -44,7 +44,7 @@ export async function getModule(slug: string, signal?: AbortSignal) {
       : Promise.resolve({ data: [], error: null }),
     parentIds.length
       ? supabase.from('curricular_units')
-          .select('id,slug,title,courses!inner(slug,published,status)')
+          .select('id,slug,title,metadata,courses!inner(slug,published,status)')
           .in('learning_object_id', parentIds)
           .eq('status','active').eq('courses.published',true).eq('courses.status','active')
           .abortSignal(signal)
