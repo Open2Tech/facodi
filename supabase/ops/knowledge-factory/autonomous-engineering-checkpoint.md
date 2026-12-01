@@ -197,3 +197,31 @@ a ten-learner threshold. Performance warnings include six initplan policies
 and overlapping role policies; unused-index counters alone do not justify
 dropping indexes. See the [database advisor reference](https://supabase.com/docs/guides/database/database-linter)
 and [health troubleshooting](https://supabase.com/docs/guides/platform/troubleshooting).
+
+### Isolated year-journey optimization
+
+The Docker limitation was resolved without privileged access or a system
+service: a PostgreSQL 17 runtime was extracted into the session workspace and
+bound only to a private Unix socket. The isolated fixture includes the four
+catalog tables, their current SELECT/ALL policies, editor predicate and
+ordinary indexes, plus public catalog data only (26 courses, 1020 units,
+7662 objects, 18697 visible relations) and synthetic draft/archived examples.
+No learner accounts, notes or progress were copied. Auth helpers use synthetic
+claims; this is not evidence of a real authenticated browser session.
+
+The candidate year-journey migration reuses visible units/modules and groups
+the four resource counts once, rather than evaluating four correlated relation
+queries per module/year. It remains SECURITY INVOKER, retains its signature,
+publication predicates, output shape and ordering, and changes no grants/RLS.
+`supabase/tests/year_journey_resource_counts.sql` compares 24 complete results
+(two course codes, four year filters, three roles) before/after inside a rolled
+back transaction on a disposable pre-migration snapshot. It passed. Local
+anonymous full-IFES execution was approximately 148 ms before / 91 ms after;
+this is an isolated measurement, not a production latency claim.
+
+#553 validated the unchanged frontend commit `928de143`: zero lint warnings,
+typecheck, 901 Vitest tests, 23 Node tests and production build passed locally;
+all four GitHub code checks passed. Its Cloudflare preview and one bounded
+retry failed on `list_public_editorial_sequences_v1` statement timeouts. Do
+not merge through that failed check. The year-journey optimization is a
+separate candidate, not a claim that the sequence RPC failure is resolved.
