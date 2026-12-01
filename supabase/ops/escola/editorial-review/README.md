@@ -14,3 +14,7 @@ This candidate reuses the append-only `course_editorial_review_decisions` table.
 6. Rollback before application: no execution. After deployment, preserve append-only decisions; drop the school insert policy and three functions in dependency order, and leave the expanded issue-key constraint if any school decisions exist (do not delete real audit data). Reconcile rollback with release references.
 
 No DDL, grants, reviews, publication or student data changes have been applied. The dedicated `FACODI / School editorial SQL contract` workflow executes this candidate against PostgreSQL 17 with disposable synthetic fixtures. It models relevant columns, the Ifes module review branch, and RLS; it is not the full hosted schema, actual Supabase Auth, concurrent connection testing, or production deployment. Inspect the workflow result before claiming validation.
+
+## Schema parity test (2026-12-01)
+
+The second workflow step builds an independent database from a schema-only snapshot of the five affected tables (exact columns, check/foreign key/unique constraints, update triggers, RLS policies including all Ifes review branches, and relevant role table grants). No real user identity, data or credentials are copied. The same contract suite runs against this snapshot. Auth functions remain synthetic and the rest of the hosted schema is not cloned; external extension-dependent indexes, if present, are documented as omitted. This is stronger than the minimal fixture, not a full Supabase integration or concurrent connection test. No production changes are performed.
