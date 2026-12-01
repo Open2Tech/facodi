@@ -82,3 +82,34 @@ describe('focused keyboard controls', () => {
     ]);
   });
 });
+
+describe('speed and editorial navigation', () => {
+  it('only displays confirmed speed and sends supported rate commands', () => {
+    const { container } = render(<YouTubePlayer videoId="abcdefghijk" title="Study lesson" thumbnail={null} autoPlay />);
+    const frame = container.querySelector('iframe')!;
+    fireEvent.load(frame);
+    const post = vi.spyOn(frame.contentWindow!, 'postMessage');
+    const info = (data: object) => fireEvent(window, new MessageEvent('message', { source: frame.contentWindow, origin: YOUTUBE_EMBED_ORIGIN, data: JSON.stringify(data) }));
+    expect(screen.queryByRole('combobox')).toBeNull();
+    info({ event: 'infoDelivery', info: { playbackRate: 1, availablePlaybackRates: [0.5, 1, 1.5, 2] } });
+    const speed = screen.getByRole('combobox');
+    expect(speed).toHaveValue('1');
+    fireEvent.change(speed, { target: { value: '1.5' } });
+    expect(post).toHaveBeenLastCalledWith(expect.stringContaining('"func":"setPlaybackRate","args":[1.5]'), YOUTUBE_EMBED_ORIGIN);
+    expect(speed).toHaveValue('1');
+    info({ event: 'onPlaybackRateChange', info: 1.5 });
+    expect(speed).toHaveValue('1.5');
+    fireEvent.keyDown(screen.getByRole('group', {name:'video.keyboardPlayer'}), {key:'>',shiftKey:true});
+    expect(post).toHaveBeenLastCalledWith(expect.stringContaining('"func":"setPlaybackRate","args":[2]'), YOUTUBE_EMBED_ORIGIN);
+  });
+  it('navigates editorial lessons without loading a video before consent', () => {
+    const next = vi.fn(), previous = vi.fn();
+    const { container } = render(<YouTubePlayer videoId="abcdefghijk" title="Study lesson" thumbnail={null} onNextLesson={next} onPreviousLesson={previous} />);
+    const surface = screen.getByRole('group', {name:'video.keyboardPlayer'});
+    fireEvent.keyDown(surface, {key:'N',shiftKey:true});
+    fireEvent.keyDown(surface, {key:'P',shiftKey:true});
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(previous).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('iframe')).toBeNull();
+  });
+});

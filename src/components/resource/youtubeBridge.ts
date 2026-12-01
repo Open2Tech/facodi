@@ -9,7 +9,7 @@ export const isYouTubeOrigin = (origin: string) => ORIGINS.has(origin);
 
 export const listeningMessage = () => JSON.stringify({ event: 'listening', id: 1, channel: 'widget' });
 
-export const commandMessage = (func: 'seekTo' | 'playVideo' | 'pauseVideo' | 'setVolume' | 'mute' | 'unMute' | 'previousVideo' | 'nextVideo', args: unknown[] = []) =>
+export const commandMessage = (func: 'seekTo' | 'playVideo' | 'pauseVideo' | 'setPlaybackRate' | 'setVolume' | 'mute' | 'unMute' | 'previousVideo' | 'nextVideo', args: unknown[] = []) =>
   JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' });
 
 function readPlayerInfo(data: unknown): Record<string, unknown> | null {
@@ -116,4 +116,27 @@ export function playbackShortcut(key: string, snapshot: PlaybackSnapshot, playli
     if (key === 'Shift+P' && playlist.index > 0) return { command: 'previousVideo' };
   }
   return null;
+}
+
+/** Rate options and confirmed rate are supplied by the current video, never guessed. */
+export type PlaybackRates = { rate?: number; available?: number[] };
+export function readPlaybackRates(data: unknown): PlaybackRates {
+  const info = readPlayerInfo(data);
+  const valid = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
+  const result: PlaybackRates = {};
+  if (valid(info?.playbackRate)) result.rate = info.playbackRate;
+  if (Array.isArray(info?.availablePlaybackRates)) result.available = [...new Set(info.availablePlaybackRates.filter(valid))].sort((a,b) => a-b);
+  if (typeof data === 'string') {
+    try {
+      const message = JSON.parse(data);
+      if (message?.event === 'onPlaybackRateChange' && valid(message.info)) result.rate = message.info;
+    } catch { /* Ignore malformed messages. */ }
+  }
+  return result;
+}
+
+export function adjacentPlaybackRate(rates: PlaybackRates, direction: -1 | 1): number | undefined {
+  if (rates.rate === undefined || !rates.available?.length) return undefined;
+  const current = rates.rate;
+  return direction === 1 ? rates.available.find(rate => rate > current) : [...rates.available].reverse().find(rate => rate < current);
 }
