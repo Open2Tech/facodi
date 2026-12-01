@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/useAuth';
 import { useSequence, useSequenceProgress } from '@/features/sequences/useSequences';
-import { completedCount, nextItem, filterSequenceLessons, type LessonFilter, type SequenceItem } from '@/entities/sequence/sequence';
+import { completedCount, nextItem, filterSequenceLessons, sequenceStudyDuration, type LessonFilter, type SequenceItem } from '@/entities/sequence/sequence';
 import { formatDuration, youtubePlaylistIdFromUrl, type VideoInfo } from '@/entities/course/video';
 import { unitPath } from '@/entities/course/course.paths';
 import { catalogReturnPath, safeExternalUrl } from '@/shared/lib/navigation';
@@ -49,7 +49,7 @@ const RESUME_MIN_SECONDS = 15;
 const SAVE_EVERY_SECONDS = 20;
 
 const infoOf = (item: SequenceItem): VideoInfo => ({
-  youtubeId: item.youtubeId, thumbnail: item.thumbnail, durationSeconds: null, uploadDate: null, channel: item.channel,
+  youtubeId: item.youtubeId, thumbnail: item.thumbnail, durationSeconds: item.durationSeconds ?? null, uploadDate: null, channel: item.channel,
   reviewScope: null, fullReviewed: false, licenseVerified: false,
 });
 
@@ -116,6 +116,7 @@ export default function SequenceDetails() {
   const rows = progress.data ?? new Map();
   const progressReady = !progress.signedIn || progress.isSuccess;
   const done = completedCount(items, rows);
+  const studyTime = sequenceStudyDuration(items, rows);
   const canFilterProgress = progress.signedIn && progressReady && !progress.isError;
   const lessonSearch = lessonFilters.slug === slug ? lessonFilters.search : '';
   const lessonFilter = lessonFilters.slug === slug && canFilterProgress ? lessonFilters.filter : 'all';
@@ -315,6 +316,7 @@ export default function SequenceDetails() {
           <h3 className="mt-1 text-xl font-semibold leading-snug">{selected.title}</h3>
           <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
             {selected.channel && <span>{selected.channel}</span>}
+            {selected.durationSeconds != null && <span>{t('sequences.lessonDuration', { time: formatDuration(selected.durationSeconds) })}</span>}
             {resumeAt != null && <span>{t('sequences.resumeAt', { time: formatDuration(resumeAt) })}</span>}
           </p>
           {items.length > 1 && <div className="mt-4">
@@ -347,6 +349,17 @@ export default function SequenceDetails() {
             <div className="mt-7"><CreatorLearningPanel kind="video" slug={selected.slug ?? ''} youtubeId={selected.youtubeId} /></div>}
         </div>
         <div className={cn('flex min-w-0 flex-col gap-3', !focusMode && 'lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:self-start')}>
+          <div className="space-y-1 border border-input bg-card p-3 text-xs">
+            {studyTime.knownLessons > 0
+              ? <p>{t(studyTime.knownLessons === items.length ? 'sequences.totalStudyTime' : 'sequences.knownStudyTime', { time: formatDuration(studyTime.totalSeconds) })}</p>
+              : <p>{t('sequences.studyTimeUnavailable')}</p>}
+            {studyTime.knownLessons < items.length && <p className="text-muted-foreground">{t('sequences.durationCoverage', { known: studyTime.knownLessons, total: items.length })}</p>}
+            {canFilterProgress && studyTime.remainingLessons > 0 && <>
+              {studyTime.remainingLessons > studyTime.unknownRemaining && <p className="font-medium">{t(studyTime.unknownRemaining ? 'sequences.knownRemainingTime' : 'sequences.remainingStudyTime', { time: formatDuration(studyTime.remainingSeconds) })}</p>}
+              {studyTime.unknownRemaining > 0 && <p className="text-muted-foreground">{t('sequences.remainingUnknown', { count: studyTime.unknownRemaining })}</p>}
+            </>}
+            {canFilterProgress && studyTime.remainingLessons === 0 && <p className="font-medium">{t('sequences.finished')}</p>}
+          </div>
           {items.length > 1 && <div className="space-y-2">
             <label htmlFor="sequence-lesson-search" className="text-sm font-semibold">{t('sequences.lessonSearch')}</label>
             <Input id="sequence-lesson-search" type="search" value={lessonSearch} onChange={event => setLessonFilter(event.target.value, lessonFilter)} placeholder={t('sequences.lessonSearchPlaceholder')} />

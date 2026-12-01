@@ -27,6 +27,8 @@ export interface SequenceItem {
   youtubeUrl: string | null;
   thumbnail: string | null;
   metadataVerified: boolean;
+  /** Optional for older RPC deployments and lessons without recorded duration. */
+  durationSeconds?: number | null;
   /** Optional FACODI editorial exercise associated with this lesson. */
   activity?: string | null;
 }
@@ -112,6 +114,7 @@ export function parseSequenceItems(value: Json): SequenceItem[] {
       youtubeUrl: text(item.youtube_url),
       thumbnail: youtubeThumbnail(youtubeId) ?? text(item.thumbnail_url),
       metadataVerified: item.metadata_verified === true,
+      durationSeconds: validLessonDuration(item.duration_seconds),
     }];
   });
 }
@@ -168,4 +171,25 @@ export interface VideoSequence {
   title: string;
   position: number;
   total: number;
+}
+
+/** Null is unknown; zero or a malformed duration is never treated as a finished video. */
+export function validLessonDuration(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value <= 10_000_000 ? value : null;
+}
+
+export function sequenceStudyDuration(items: SequenceItem[], progress: ReadonlyMap<string, VideoProgress>) {
+  let totalSeconds = 0, remainingSeconds = 0, knownLessons = 0, unknownRemaining = 0, remainingLessons = 0;
+  for (const item of items) {
+    const duration = validLessonDuration(item.durationSeconds);
+    const row = progress.get(item.videoId);
+    if (duration !== null) { totalSeconds += duration; knownLessons++; }
+    if (row?.completedAt) continue;
+    remainingLessons++;
+    if (duration === null) { unknownRemaining++; continue; }
+    const position = typeof row?.lastPosition === 'number' && Number.isFinite(row.lastPosition)
+      ? Math.min(duration, Math.max(0, Math.floor(row.lastPosition))) : 0;
+    remainingSeconds += duration - position;
+  }
+  return { totalSeconds, remainingSeconds, knownLessons, unknownRemaining, remainingLessons };
 }
