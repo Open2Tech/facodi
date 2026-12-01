@@ -123,7 +123,10 @@ export default function SequenceDetails() {
   const visibleLessons = filterSequenceLessons(items, rows, lessonSearch, lessonFilter);
   const setLessonFilter = (search: string, filter: LessonFilter) => setLessonFilters({ slug, search, filter });
   const resumeItem = nextItem(items, rows);
-  const selected = items.find(item => item.videoId === params.get('v')) ?? resumeItem;
+  // A recovering progress query must not replace the lesson the learner is already watching.
+  const selected = items.find(item => item.videoId === params.get('v'))
+    ?? (playback?.slug === slug ? items.find(item => item.videoId === playback.videoId) : undefined)
+    ?? resumeItem;
   const keepPlaying = playback?.slug === slug && playback.videoId === selected?.videoId;
   const selectedIndex = selected ? items.indexOf(selected) : -1;
   const previous = selectedIndex > 0 ? items[selectedIndex - 1] : null;
@@ -243,10 +246,7 @@ export default function SequenceDetails() {
         {!progress.signedIn ? <>
           <p className="mt-2 text-sm text-muted-foreground">{t('sequences.guest')}</p>
           <Button asChild size="sm" className="mt-4"><Link to={`/login?next=${encodeURIComponent(sequenceReturn)}`} state={location.state}><LogIn aria-hidden="true" />{t('sequences.signIn')}</Link></Button>
-        </> : progress.isError ? <div role="alert" className="mt-2 text-sm">
-          <p>{t('sequences.loadFailed')}</p>
-          <button type="button" onClick={() => void progress.refetch()} className="mt-2 font-semibold underline underline-offset-4">{t('common.retry')}</button>
-        </div> : !progressReady ? <p role="status" className="mt-2 text-sm text-muted-foreground">{t('common.loading')}</p> : <>
+        </> : progress.isError ? <PageState compact description={t('sequences.loadFailed')} retry={() => void progress.refetch()} /> : !progressReady ? <PageState loading compact className="py-3" /> : <>
           <SequenceProgress className="mt-3" completed={done} total={items.length} label={t('sequences.progressLabel', { title: sequence.title })} />
           <p className="mt-3 text-xs text-muted-foreground">{t('sequences.selfReported')}</p>
           {done === items.length && items.length > 0
@@ -301,7 +301,7 @@ export default function SequenceDetails() {
       <div className={cn("grid min-w-0 gap-6", !focusMode && "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>
         <div className="min-w-0">
           <div>
-            {selected.youtubeId && (progressReady || progress.isError)
+            {selected.youtubeId && (progressReady || progress.isError || keepPlaying)
               ? selected.slug
                 ? <StudyVideo key={selected.videoId} resource={{ id: selected.videoId, slug: selected.slug, title: selected.title, type: 'video' }}
                   videoId={selected.youtubeId} info={infoOf(selected)} start={resumeAt} signInReturn={sequenceReturn}
@@ -343,7 +343,7 @@ export default function SequenceDetails() {
             {selected.slug && <Link to={`/resources/${encodeURIComponent(selected.slug)}`}
               state={{ sequenceReturn, catalogReturn: catalogReturnPath(location.state, '/sequences') }}
               className="inline-flex items-center gap-2 underline underline-offset-4">{t('unit.openVideoPage')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
-            {selected.youtubeUrl && !(selected.youtubeId && (progressReady || progress.isError)) && <a href={selected.youtubeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 underline underline-offset-4">{t('video.watchOnYoutube')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>}
+            {selected.youtubeUrl && !(selected.youtubeId && (progressReady || progress.isError || keepPlaying)) && <a href={selected.youtubeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 underline underline-offset-4">{t('video.watchOnYoutube')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>}
           </p>
           {!focusMode && selected.youtubeId && sequence.slug.startsWith('facodi-playlist-ifes-') &&
             <div className="mt-7"><CreatorLearningPanel kind="video" slug={selected.slug ?? ''} youtubeId={selected.youtubeId} /></div>}

@@ -191,10 +191,7 @@ export default function UnitDetails() {
           <p role="status" className="mt-3 text-sm text-muted-foreground">{t('common.loading')}</p>
           <Skeleton className="mt-5 h-24 w-full" />
         </UnitClassroom>}
-        {sequences.isError && <div role="alert" className="border border-input p-4 text-sm">
-          <p>{t('common.error')}</p>
-          <button type="button" onClick={() => void sequences.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
-        </div>}
+        {sequences.isError && <PageState compact description={t('common.error')} retry={() => void sequences.refetch()} />}
         {composedPath && <UnitComposedStudyPath config={composedPath} sequences={unitSequences} modules={modulesQuery.data ?? []}
           courseSlug={course.slug} unitSlug={unit.slug} authored={Boolean(composedCandidate)} />}
         {studyPath && <UnitStudyPath config={studyPath}
@@ -203,10 +200,7 @@ export default function UnitDetails() {
         {(openVideoLibrary || (!composedPending && (!hasPath || videos.isLoading || !!videoList.length || !!videos.error))) && <UnitVideoLibraryFrame collapsed={hasPath} count={videoList.length} forceOpen={openVideoLibrary}><section aria-labelledby="unit-resources">
           <h2 id="unit-resources" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unit.resources')}</h2>
           {videos.isLoading ? <ul className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map(key => <li key={key}><Skeleton className="aspect-video w-full" /></li>)}</ul>
-            : videos.error ? <div role="alert" className="mt-4 border border-input p-5 text-sm">
-              <p>{videos.error.message}</p>
-              <button type="button" className="mt-3 font-semibold underline underline-offset-4" onClick={() => void videos.refetch()}>{t('common.retry')}</button>
-            </div>
+            : videos.error ? <PageState compact description={videos.error.message} retry={() => void videos.refetch()} />
             : selected && selectedInfo ? <>
               <p className="mt-2 text-sm text-muted-foreground">{t('unit.videoCount', { count: videoList.length })}</p>
               <p className="mt-1 max-w-prose text-sm text-muted-foreground">{t('unitVideos.note')}</p>
@@ -291,11 +285,9 @@ export default function UnitDetails() {
         {unit.description_html && <SafeHtml html={unit.description_html} />}
         {((hasLearningObject && modulesQuery.isPending) || modulesQuery.error || !!extraModules.length) && <UnitSection id="unit-modules" title={t('studyModules.forUnit')} description={t('studyModules.forUnitText')}>
           {(hasLearningObject && modulesQuery.isPending)
-            ? <p className="mt-5 text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+            ? <PageState loading compact className="py-4" />
             : modulesQuery.error
-              ? <div className="mt-4 text-sm text-destructive" role="alert"><p>{modulesQuery.error.message}</p>
-                  <button type="button" onClick={() => void modulesQuery.refetch()} className="mt-2 font-semibold underline underline-offset-4">{t('common.retry')}</button>
-                </div>
+              ? <PageState compact description={modulesQuery.error.message} retry={() => void modulesQuery.refetch()} />
               : !!extraModules.length && <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                 {extraModules.map(module => <UnitMaterialCard key={module.id} kind="module"
                   to={moduleInUnitPath(module.slug, course.slug, unit.slug)} title={module.title} description={module.description}
@@ -304,12 +296,9 @@ export default function UnitDetails() {
         </UnitSection>}
         {((hasLearningObject && readingsQuery.isPending) || readingsQuery.error || !!readingsQuery.data?.length) && <UnitSection id="unit-readings" title={t('unitReadings.title')}>
           {(hasLearningObject && readingsQuery.isPending)
-            ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
+            ? <PageState loading compact className="py-4" />
             : readingsQuery.error
-              ? <div role="alert" className="mt-5 text-sm text-destructive">
-                  <p>{readingsQuery.error.message}</p>
-                  <button type="button" onClick={() => void readingsQuery.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
-                </div>
+              ? <PageState compact description={readingsQuery.error.message} retry={() => void readingsQuery.refetch()} />
               : !!readingsQuery.data?.length && <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                   {readingsQuery.data.map(reading => <UnitMaterialCard key={reading.id} kind="reading"
                     to={`/resources/${encodeURIComponent(reading.slug)}`} title={reading.title} description={reading.description} metadata={reading.metadata}
@@ -318,12 +307,9 @@ export default function UnitDetails() {
         </UnitSection>}
         {((hasLearningObject && playlistsQuery.isPending) || playlistsQuery.error || !!externalPlaylists.length) && <UnitSection id="unit-playlists" title={t('unitPlaylists.title')}>
           {(hasLearningObject && playlistsQuery.isPending)
-            ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
+            ? <PageState loading compact className="py-4" />
             : playlistsQuery.error
-              ? <div role="alert" className="mt-5 text-sm text-destructive">
-                  <p>{playlistsQuery.error.message}</p>
-                  <button type="button" onClick={() => void playlistsQuery.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
-                </div>
+              ? <PageState compact description={playlistsQuery.error.message} retry={() => void playlistsQuery.refetch()} />
               : !!externalPlaylists.length && <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                   {externalPlaylists.map(playlist => <UnitMaterialCard key={playlist.id} kind="playlist"
                     to={playlist.metadata && typeof playlist.metadata === 'object' && !Array.isArray(playlist.metadata) && playlist.metadata.playlist_type === 'facodi_owned_editorial_sequence' ? sequenceInUnitPath(playlist.slug, course.slug, unit.slug) : `/resources/${encodeURIComponent(playlist.slug)}`} title={playlist.title} description={playlist.description}
@@ -333,9 +319,9 @@ export default function UnitDetails() {
 
         <UnitSection id="unit-outcomes" title={t('unitOutcomes.title')}>
           {(hasLearningObject && outcomesQuery.isPending)
-            ? <p role="status" className="mt-5 text-sm text-muted-foreground">{t('common.loading')}</p>
+            ? <PageState loading compact className="py-4" />
             : outcomesQuery.error
-              ? <p role="alert" className="mt-5 text-sm text-destructive">{outcomesQuery.error.message}</p>
+              ? <PageState compact description={outcomesQuery.error.message} retry={() => void outcomesQuery.refetch()} />
               : outcomesQuery.data?.length
                 ? <ol className="mt-5 space-y-3">
                   {outcomesQuery.data.map((outcome, i) => <li key={outcome.id}
