@@ -55,3 +55,18 @@ export function resolveCurricularModuleContext(contexts: ReturnType<typeof curri
   }
   return contexts.length === 1 ? contexts[0] : undefined;
 }
+
+/** Unit-level counts only: the server confirms eligibility, never infer whole-course completion. */
+export function summarizeCurricularUnitProgress(unitSlug: string, rows: readonly CurricularProgressRow[]) {
+  const unique = new Map<string, CurricularProgressRow>();
+  const ambiguous = new Set<string>();
+  for (const row of rows) {
+    if (row.unit_slug !== unitSlug) continue;
+    const previous = unique.get(row.module_id);
+    if (previous && (previous.status !== row.status || previous.module_slug !== row.module_slug)) ambiguous.add(row.module_id);
+    unique.set(row.module_id, row);
+  }
+  const eligible = [...unique.values()].filter(row => !ambiguous.has(row.module_id));
+  if (!eligible.length) return undefined;
+  return { total: eligible.length, completed: eligible.filter(row => row.status === 'completed').length };
+}
