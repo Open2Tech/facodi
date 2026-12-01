@@ -1851,6 +1851,7 @@
     "resumeAt": "Resumes at {{time}}",
     "completed": "Done",
     "markComplete": "Mark as done",
+    "completeAndContinue": "Complete and continue",
     "started": "Started",
     "previous": "Previous lesson",
     "next": "Next lesson",

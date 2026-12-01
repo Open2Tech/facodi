@@ -1851,6 +1851,7 @@
     "resumeAt": "Se retoma en {{time}}",
     "completed": "Completada",
     "markComplete": "Marcar como completada",
+    "completeAndContinue": "Completar y continuar",
     "started": "Iniciada",
     "previous": "Lección anterior",
     "next": "Clase siguiente",

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSnapshotResources, assembleSnapshotSequenceItems } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems } from './seo-catalog-pagination.mjs';
 
 const row = (n, slug) => ({ id: `00000000-0000-0000-0000-${String(n).padStart(12,'0')}`, slug });
 const count = value => Number(value);
@@ -48,4 +48,31 @@ test('assembles only approved active published-video lessons in order', () => {
 });
 test('accepts empty sequences with null covers',()=>{
   assert.deepEqual(assembleSnapshotSequenceItems([{playlist_id:'s',playlist_slug:'empty',item_count:0,cover_youtube_id:null}],[],[],[]),[[]]);
+});
+
+test('recovers a timed-out relation scan with disjoint ranges and exact counts', async () => {
+  const rows = ['0','4','8','c','f'].map((prefix, i) => ({
+    id: prefix + '0000000-0000-0000-0000-' + String(i+1).padStart(12,'0'),
+    parent_object_id:'parent',child_object_id:'child-'+i,position:i,
+  }));
+  const calls = [];
+  const request = async (_table, opts) => {
+    calls.push(opts);
+    if (!opts.query.and) throw Object.assign(new Error('statement timeout'), { code:'57014' });
+    const [lower, upper] = opts.query.and.slice(1,-1).split(',').map(x=>x.replace(/^id\.(?:gte|lt)\./,''));
+    const scoped = rows.filter(r=>r.id>=lower && (!upper || r.id<upper));
+    const cursor = opts.query.id?.slice(3);
+    return { data:scoped.filter(r=>!cursor||r.id>cursor).slice(0,Number(opts.query.limit)),contentRange:opts.count?String(scoped.length):null };
+  };
+  assert.deepEqual(await fetchSnapshotRelations(request,count,1),rows);
+  assert.equal(calls.filter(c=>c.query.and && c.count).length,12);
+  assert.ok(calls.filter(c=>c.query.and).every(c=>c.query.relation_type==='eq.contains'));
+});
+test('does not use UUID fallback for permission errors', async () => {
+  let calls=0;
+  await assert.rejects(fetchSnapshotRelations(async()=>{calls++;throw Object.assign(new Error('permission denied'),{code:'42501'});},count),/permission denied/);
+  assert.equal(calls,1);
+});
+test('still refuses a persistent statement timeout in the partitioned scan', async () => {
+  await assert.rejects(fetchSnapshotRelations(async()=>{throw Object.assign(new Error('statement timeout'),{code:'57014'});},count),/statement timeout/);
 });

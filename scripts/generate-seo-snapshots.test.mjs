@@ -45,9 +45,14 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
         response.writeHead(403).end(JSON.stringify({ code: '42501', message: 'permission denied' }));
         return;
       }
-      const sourceRows = isRelation ? tables.learning_object_relations.map((row, index) => ({
+      let sourceRows = isRelation ? tables.learning_object_relations.map((row, index) => ({
         ...row, id: `00000000-0000-4000-9000-${String(index + 1).padStart(12, '0')}`,
       })) : resources;
+      const range = url.searchParams.get('and');
+      if (isRelation && range) {
+        const [lower, upper] = range.slice(1,-1).split(',').map(value => value.replace(/^id\.(?:gte|lt)\./, ''));
+        sourceRows = sourceRows.filter(row => row.id >= lower && (!upper || row.id < upper));
+      }
       const count = request.headers.prefer === 'count=exact';
       if (isRelation && url.searchParams.get('relation_type') !== 'eq.contains') {
         response.writeHead(400).end(JSON.stringify({ error: 'Relation type filter required' }));
@@ -225,9 +230,21 @@ describe('SEO snapshot build', () => {
 
   it('fails closed after two retries of a persistent SQL statement timeout', async () => {
     await prepare();
-    const url = await serveSequences([], '*/0', [], { relationTimeouts: 3 });
+    const url = await serveSequences([], '*/0', [], { relationTimeouts: 100 });
     await expect(run(url)).rejects.toMatchObject({ stderr: expect.stringContaining('statement timeout') });
     await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  }, 15000);
+
+  it('recovers a persistent unpartitioned relation timeout using bounded UUID ranges', async () => {
+    await prepare();
+    const url = await serveSequences([{
+      playlist_slug: 'historia', playlist_title: 'História', item_count: 0, cover_youtube_id: null,
+    }], '0-0/1', [], { relationTimeouts: 3, relations: [
+      { parent_object_id: 'parent-1', child_object_id: 'child-1', position: 1, review_status: 'approved' },
+    ] });
+    const result = await run(url);
+    expect(result.stderr).toContain('retrying in four disjoint UUID ranges');
+    expect(await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).toContain('/sequences/historia');
   }, 15000);
 
   it('does not retry denied relation reads', async () => {

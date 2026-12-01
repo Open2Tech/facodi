@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PageSeo, NoIndex } from '@/components/layout/PageSeo';
 import { sequenceMeta } from '@/shared/seo/seo';
 import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, FlaskConical, Gauge, GraduationCap, ListVideo, LogIn, Maximize2, Minimize2, NotebookPen, RotateCcw, Target } from 'lucide-react';
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/useAuth';
@@ -58,6 +58,7 @@ export default function SequenceDetails() {
   const {user,loading:authLoading}=useAuth();
   const labUserId=!authLoading&&!user?.is_anonymous?user?.id:undefined;
   const location = useLocation();
+  const navigate = useNavigate();
   const query = useSequence(slug);
   const missingSequence = query.isSuccess && query.data === null;
   // Reuse the public resource lookup for optional editorial guides. Do not block the player on it.
@@ -65,6 +66,7 @@ export default function SequenceDetails() {
   const readings = useLinkedCatalogAssets(query.data?.id, 'external_resource');
   const progress = useSequenceProgress(query.data?.id);
   const [params, setParams] = useContextSearchParams();
+  const [advancingVideo, setAdvancingVideo] = useState<string | null>(null);
   const [focusSlug, setFocusSlug] = useState<string | null>(null);
   const focusMode = focusSlug === slug;
   const [playback, setPlayback] = useState<{ slug: string; videoId: string } | null>(null);
@@ -149,6 +151,7 @@ export default function SequenceDetails() {
     });
   }
   function toggle(item: SequenceItem) {
+    if (progress.toggle.isPending || progress.reset.isPending) return;
     const completed = !rows.get(item.videoId)?.completedAt;
     // Pin the current lesson so marking it done does not swap the player underneath the learner.
     if (selected) select(selected.videoId);
@@ -156,6 +159,29 @@ export default function SequenceDetails() {
       onError: () => toast.error(t('sequences.saveFailed')),
     });
   }
+  function completeAndContinue() {
+    if (!selected || !following || selectedRow?.completedAt || !progress.signedIn || !progressReady
+      || progress.isError || progress.toggle.isPending || progress.reset.isPending) return;
+    // Keep this lesson pinned while the optimistic update is being saved.
+    setAdvancingVideo(selected.videoId);
+    select(selected.videoId);
+    progress.toggle.mutate({ videoId: selected.videoId, completed: true }, {
+      onError: () => toast.error(t('sequences.saveFailed')),
+      onSettled: () => setAdvancingVideo(null),
+      onSuccess: () => {
+        // A successful save must not pull the learner away from a lesson or page they chose meanwhile.
+        const current = new URLSearchParams(window.location.search);
+        if (window.location.pathname !== location.pathname || current.get('v') !== selected.videoId) return;
+        current.delete('t');
+        current.set('v', following.videoId);
+        if (keepPlaying && following.youtubeId) startPlayback(following.videoId);
+        else setPlayback(null);
+        void navigate({ pathname: location.pathname, search: '?' + current.toString(), hash: window.location.hash },
+          { replace: true, preventScrollReset: true, state: location.state });
+      },
+    });
+  }
+
   function trackTime(videoId: string, seconds: number) {
     const last = saved.current.get(videoId) ?? rows.get(videoId)?.lastPosition ?? 0;
     if (Math.abs(seconds - last) < SAVE_EVERY_SECONDS) return;
@@ -216,7 +242,7 @@ export default function SequenceDetails() {
               className="mt-4 inline-flex items-center gap-2 text-left text-sm font-semibold underline underline-offset-4">{t('sequences.continue', { title: resumeItem.title })}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></button>}
           {rows.size > 0 && <AlertDialog>
             <AlertDialogTrigger asChild>
-              <button type="button" disabled={progress.reset.isPending} className="mt-4 flex items-center gap-2 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-60"><RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />{t('sequences.reset')}</button>
+              <button type="button" disabled={progress.reset.isPending || progress.toggle.isPending} className="mt-4 flex items-center gap-2 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-60"><RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />{t('sequences.reset')}</button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
@@ -252,6 +278,9 @@ export default function SequenceDetails() {
           {focusMode ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}{t('sequences.focusMode')}
         </Button>
       </div>
+      {focusMode && !progress.signedIn && <Button asChild size="sm" variant="outline" className="mb-5">
+        <Link to={`/login?next=${encodeURIComponent(sequenceReturn)}`} state={location.state}><LogIn aria-hidden="true" />{t('sequences.signIn')}</Link>
+      </Button>}
       {focusMode && progress.signedIn && progressReady && !progress.isError && <SequenceProgress className="mb-5" completed={done} total={items.length} label={t('sequences.progressLabel', { title: sequence.title })} />}
       <div className={cn("grid min-w-0 gap-6", !focusMode && "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>
         <div className="min-w-0">
@@ -279,9 +308,15 @@ export default function SequenceDetails() {
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {progress.signedIn && progressReady && !progress.isError && (() => {
               const complete = !!selectedRow?.completedAt;
-              return <Button type="button" variant={complete ? 'outline' : 'default'} aria-pressed={complete} onClick={() => toggle(selected)}>
-                <Check aria-hidden="true" />{t(complete ? 'sequences.completed' : 'sequences.markComplete')}
-              </Button>;
+              const busy = progress.toggle.isPending || progress.reset.isPending;
+              return <>
+                {(!complete || advancingVideo === selected.videoId) && following && <Button type="button" disabled={busy} aria-busy={advancingVideo === selected.videoId || undefined} onClick={completeAndContinue}>
+                  <Check aria-hidden="true" />{t('sequences.completeAndContinue')}<ArrowRight aria-hidden="true" />
+                </Button>}
+                <Button type="button" variant={complete || following ? 'outline' : 'default'} aria-pressed={complete} disabled={busy} onClick={() => toggle(selected)}>
+                  <Check aria-hidden="true" />{t(complete ? 'sequences.completed' : 'sequences.markComplete')}
+                </Button>
+              </>;
             })()}
             {!following && activeUnit && <Button asChild variant="outline"><Link to={unitPath(activeUnit.courseSlug, activeUnit.unitSlug) + '#unit-study-path'}>{activeUnit.unitTitle}<ArrowRight aria-hidden="true" /></Link></Button>}
           </div>
@@ -318,7 +353,7 @@ export default function SequenceDetails() {
                   {complete ? <span className="sr-only">{t('sequences.completed')}</span> : row && <span className={cn('mt-1 block text-xs', active ? 'text-primary-foreground' : 'text-muted-foreground')}>{t('sequences.started')}</span>}
                 </span>
               </button>
-              {progress.signedIn && progressReady && !progress.isError && <button type="button" aria-pressed={complete} onClick={() => toggle(item)}
+              {progress.signedIn && progressReady && !progress.isError && <button type="button" aria-pressed={complete} disabled={progress.toggle.isPending || progress.reset.isPending} onClick={() => toggle(item)}
                 aria-label={t(complete ? 'sequences.unmarkItem' : 'sequences.markItem', { title: item.title })}
                 className="grid w-12 shrink-0 place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
                 <span className={cn('grid h-6 w-6 place-items-center border transition-colors', complete ? 'border-foreground bg-brand-mint text-ink' : active ? 'border-primary-foreground' : 'border-foreground bg-background')}>
