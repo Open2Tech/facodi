@@ -7,11 +7,12 @@ import { MyCourse } from './MyCourse';
 const mocks = vi.hoisted(() => ({
   user: null as { id: string; is_anonymous?: boolean; user_metadata: Record<string, unknown> } | null,
   units: [] as Array<{ id: string; slug: string; title: string; semester: number; ects: number; metadata: unknown; courses: { slug: string } }>,
-  placeholder: false, read: vi.fn(),
+  placeholder: false, read: vi.fn(), resource: vi.fn(),
 }));
 vi.mock('@/features/auth/useAuth', () => ({ useAuth: () => ({ user: mocks.user, loading: false }) }));
 vi.mock('@/features/courses/queries/useCourses', () => ({
   usePublicCourses: () => ({ data: [] }),
+  useResource: (slug: string, enabled: boolean) => mocks.resource(slug, enabled),
   useUnits: () => ({ isSuccess: true, isPending: false, isPlaceholderData: mocks.placeholder, data: { items: mocks.units, total: mocks.units.length } }),
 }));
 vi.mock('@/entities/course/curricularProgress.api', () => ({ listCurricularProgress: mocks.read, setCurricularProgress: vi.fn() }));
@@ -24,6 +25,8 @@ beforeEach(async () => {
   mocks.user = { id: 'student', user_metadata: { study_course: 'course-a' } };
   mocks.units = [unit];
   mocks.placeholder = false;
+  mocks.resource.mockReset();
+  mocks.resource.mockReturnValue({ isSuccess: false });
   mocks.read.mockReset();
   mocks.read.mockResolvedValue([row, row]);
   await i18n.changeLanguage('pt');
@@ -57,5 +60,24 @@ describe('dashboard curricular progress', () => {
     mocks.units = [{ ...unit, courses: { slug: 'other' } }, { ...unit, id: 'unit-b', metadata: {} }];
     renderWithProviders(<MyCourse />);
     expect(mocks.read).not.toHaveBeenCalled();
+  });
+});
+
+describe('curricular study suggestion', () => {
+  it('links a confirmed unfinished module with its public title and curricular context', async () => {
+    mocks.read.mockResolvedValue([{ ...row, status: 'in_progress' }]);
+    mocks.resource.mockImplementation((slug, enabled) => enabled && slug === 'guide'
+      ? { isSuccess: true, data: { id: row.module_id, object_type: 'module', status: 'active', published: true, title: 'Guia de estudo' } }
+      : { isSuccess: false });
+    renderWithProviders(<MyCourse />);
+    expect(await screen.findByRole('link', { name: 'Guia de estudo' })).toHaveAttribute('href', '/modules/guide?course=course-a&unit=unit-a');
+    expect(screen.getByText(/Já começaste este módulo/)).toBeVisible();
+  });
+  it('does not recommend a module whose public identity does not match', async () => {
+    mocks.read.mockResolvedValue([{ ...row, status: null }]);
+    mocks.resource.mockReturnValue({ isSuccess: true, data: { id: 'other', object_type: 'module', status: 'active', published: true, title: 'Wrong guide' } });
+    renderWithProviders(<MyCourse />);
+    await screen.findByRole('progressbar', { name: /UC A/ });
+    expect(screen.queryByText('Sugestão de estudo')).not.toBeInTheDocument();
   });
 });
