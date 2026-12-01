@@ -1,3 +1,5 @@
+import { ModuleFormativeQuiz } from '@/components/course/ModuleFormativeQuiz';
+import { parseFormativeQuiz } from '@/entities/module/formativeQuiz';
 import { ModuleConceptNote } from '@/components/course/ModuleConceptNote';
 import { ModuleSelfReview } from '@/components/course/ModuleSelfReview';
 import { ModuleCurricularProgress } from '@/components/course/ModuleCurricularProgress';
@@ -58,6 +60,7 @@ export default function ModuleDetails() {
   const selfReview = metaText(module.metadata,'self_review_criteria');
   const workedSolution = metaText(module.metadata,'worked_solution');
   const conceptNote = metaText(module.metadata,'concept_note');
+  const formativeQuiz = parseFormativeQuiz(module.metadata);
   const grouped = GROUPS.map(type => ({
     type, items: items.filter(item => item.object_type === type),
   })).filter(group => group.items.length > 0);
@@ -99,6 +102,7 @@ export default function ModuleDetails() {
     <StudySectionIndex label={t('studyModules.title')} sections={[
       { hash: '#module-concept', label: t('studyModules.conceptNote'), icon: BookOpen, visible: Boolean(conceptNote) },
       { hash: '#module-practice', label: t('studyModules.practice'), icon: ClipboardList, visible: Boolean(activity || deliverable || selfReview || workedSolution) },
+      { hash: '#module-quiz', label: t('studyModules.quiz.title'), icon: ClipboardList, visible: Boolean(formativeQuiz) },
       { hash: '#module-materials', label: t('studyModules.materials'), icon: BookOpen, count: items.length },
       { hash: '#module-curricular-context', label: t('studyModules.linkedUnits'), icon: GraduationCap, count: units.length, visible: units.length > 0 },
     ]} />
@@ -117,6 +121,7 @@ export default function ModuleDetails() {
       </dl>
       <ModuleSelfReview key={module.id} criteria={selfReview} solution={workedSolution} />
     </section>}
+    {formativeQuiz && <ModuleFormativeQuiz key={module.id} quiz={formativeQuiz} />}
     <section aria-labelledby="module-materials" className="mt-10 border-t border-input pt-9">
       <h2 id="module-materials" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-tight">{t('studyModules.materials')}</h2>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{t('studyModules.materialsDescription')}</p>

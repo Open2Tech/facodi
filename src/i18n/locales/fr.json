@@ -2014,6 +2014,17 @@
     "selfReview": "Comment relire ton travail",
     "workedSolution": "Correction détaillée",
     "conceptNote": "Avant de commencer",
+    "quiz": {
+      "title": "Teste tes connaissances",
+      "notice": "Autoévaluation sans note officielle. Les réponses restent sur cette page et ne sont pas enregistrées.",
+      "check": "Vérifier les réponses",
+      "retry": "Réessayer",
+      "correct": "Réponse correcte.",
+      "incorrect": "Relis cette réponse.",
+      "answer": "Réponse attendue : {{answer}}",
+      "result": "{{score}}/{{total}} réponses correctes",
+      "answered": "{{count}}/{{total}} réponses données"
+    },
     "materials": "Ressources du module",
     "materialsDescription": "Ressources publiques associées. Le classement est éditorial; vérifie les sources et leurs droits d'utilisation.",
     "groupTitles": {
