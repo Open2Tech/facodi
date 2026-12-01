@@ -134,3 +134,19 @@ Real blockers: #485 Escola math publication needs independent editorial review (
 Production build for a4148324 (#547) failed in the SEO snapshot step: anonymous `learning_object_relations` reads hit the 3 s `anon` statement_timeout (57014), so production stayed on d98c3917. Root cause was the CASE form of restrictive policy `facodi_guard_school_math_pilot_current_content` (anon relation count 1.9–3.1 s). #548 rewrote it in an equivalent OR form (0 differences over 7678 rows; count now 0.5–0.8 s), applied as 20261201155858. Production now serves 2e0348ed. Keep RLS guards on `learning_objects` free of CASE and cheap: relation policies probe that table ~24 times per scan.
 
 Preview builds ("Workers Builds: facodi" failing on every PR) were a credential problem, not code: `previews_base_config` used another project's build token (auth error 10000 on `wrangler preview`). Set to the same token as production (`185524d4…`, created for #523) with `patch_existing_previews`; the #548 preview then built and uploaded successfully, so a failing preview check is now a real signal. Diagnose with the Cloudflare CLI: `cf builds get <uuid>` / `cf builds logs <uuid>` (UUID from the check-run summary), `cf builds workers get 29a521f62b624aca8a049ba5926e9a8f` (production script tag), `cf builds retry <uuid> --worker <production tag>`.
+
+## Code quality follow-up — 2026-12-01
+#551 corrects the Workers SPA fallback: a missing or failed shell now returns
+uncached HTTP 503 rather than a false 200 or 404. The focused Worker tests and
+PR checks passed. The full local suite passed with Vitest limited to two
+workers (899 tests plus 23 Node tests); the first unrestricted run was stopped
+after widespread timeouts under resource contention. The suite crossed a branch
+switch, so use the PR CI and focused tests as the evidence for #551 itself.
+
+The live `public_read_units_for_published_courses` policy also requires
+`curricular_units.published IS TRUE`. On inspection all 882 active units in
+public active courses had that flag; do not assume removing a frontend filter
+changes RLS visibility. #550 was withdrawn after that policy was verified.
+Playlist review invalidates `courseKeys.all`, whose `['facodi']` prefix also
+refreshes the private pending queue; narrowing it requires a complete inventory
+of affected catalogue keys, not just an extra queue invalidation.
