@@ -1,6 +1,10 @@
 {
   "schoolPathways": {
     "starter": {
+      "yearSuggestion": "Mathematics — starter suggestions by year",
+      "yearLabel": "Year {{year}}",
+      "yearLink": "Year {{year}} — {{title}}",
+      "chooseArea": "Choose a study area",
       "title": "Start studying",
       "description": "Start with existing public sequences in the FACODI library. These are supplementary materials at varied levels; complete school pathways are still being prepared. They are not an official curriculum or a diploma programme.",
       "more": "Browse all sequences",

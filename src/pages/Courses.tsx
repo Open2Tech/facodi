@@ -28,7 +28,14 @@ export default function Courses() {
   useEffect(() => {
     if (hash !== '#facodi-escola' || !showSchool) return;
     const section = document.getElementById('facodi-escola');
-    const frame = requestAnimationFrame(() => { section?.scrollIntoView?.({ block: 'start' }); section?.focus({ preventScroll: true }); });
+    const frame = requestAnimationFrame(() => {
+      if (!section) return;
+      // The sticky header may wrap onto two or more rows at intermediate widths.
+      const header = document.querySelector<HTMLElement>('header[data-site-header]');
+      if (header) section.style.scrollMarginTop = (header.getBoundingClientRect().height + 16) + 'px';
+      section.scrollIntoView?.({ block: 'start' });
+      section.focus({ preventScroll: true });
+    });
     return () => cancelAnimationFrame(frame);
   }, [hash, showSchool]);
   const community = useCommunityCourses();

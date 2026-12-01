@@ -93,7 +93,7 @@ export function SiteHeader() {
       isActive ? activeTone : hoverTone,
     );
 
-  return <header className="sticky top-0 z-30 border-b border-foreground/25 bg-background">
+  return <header data-site-header className="sticky top-0 z-30 border-b border-foreground/25 bg-background">
     <div aria-hidden="true" className="grid h-1 grid-cols-6">
       <span className="bg-primary" />
       <span className="bg-brand-orange" />

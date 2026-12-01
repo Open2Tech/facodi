@@ -1,7 +1,7 @@
 import { ArrowUpRight, GraduationCap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { SchoolStarterResources } from './SchoolStarterResources';
+import { SchoolStarterResources, SchoolYearSuggestions } from './SchoolStarterResources';
 import type { SequenceSummary } from '@/entities/sequence/sequence';
 import type { PublicCourse } from '@/entities/course/course.types';
 
@@ -16,7 +16,7 @@ export function SchoolPathways({ courses, compact = false, catalogueReady, seque
   const { t } = useTranslation();
   const id = compact ? 'school-preview' : 'facodi-escola';
   return <section id={id} tabIndex={-1} aria-labelledby={id + '-title'}
-    className="scroll-mt-24 border-y border-input py-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+    className="scroll-mt-24 min-[800px]:max-xl:scroll-mt-56 border-y border-input py-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 id={id + '-title'} className="flex items-center gap-2 text-xl font-semibold"><GraduationCap className="size-5 shrink-0" aria-hidden="true" />{t('schoolPathways.title')}</h2>
@@ -34,6 +34,7 @@ export function SchoolPathways({ courses, compact = false, catalogueReady, seque
             <p className="text-sm text-muted-foreground">{t(`schoolPathways.countries.${country}.years`)}</p>
             {course ? <Link to={`/courses/${encodeURIComponent(course.slug)}`} className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline underline-offset-4">{t('schoolPathways.open', { country: t(`schoolPathways.countries.${country}.name`) })}<ArrowUpRight className="size-4" aria-hidden="true" /></Link>
               : <p className="mt-2 text-sm text-muted-foreground">{t(catalogueReady ? 'schoolPathways.preparing' : 'schoolPathways.unconfirmed')}</p>}
+            {!compact && !course && <SchoolYearSuggestions country={country} sequences={sequences} />}
           </div>
         </li>;
       })}
