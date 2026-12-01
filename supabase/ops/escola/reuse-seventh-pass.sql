@@ -1,0 +1,20 @@
+-- Draft-only seventh reuse pass, no new objects, publication or approvals.
+DO $round$
+DECLARE x record; u record; rid uuid; kind text; pos int; refs jsonb;
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtext('facodi_escola_pt_br_v1_pass7_reuse'));
+ FOR x IN SELECT a->>0 as unit_slug,a->>1 as resource_slug,a->>2 as rationale FROM jsonb_array_elements($mapping$[["ensino-secundario-portugal-12-antropologia","facodi-seq-20261129-antro-correntes","Cultura e etnocentrismo: selecionar conceitos de introdução e adequar nível."],["ensino-secundario-portugal-12-antropologia","facodi-ref-20261129-usp-antro","Leitura de apoio em português; verificar adequação ao nível secundário."],["ensino-secundario-portugal-12-direito","facodi-seq-20261129-fontes-direito","Fontes e ordem jurídica portuguesa; confirmar atualidade e nível."],["ensino-secundario-portugal-12-economia-c","facodi-uc-playlist-PLYqFQIgrNasibqfYN51ImfT1Y0Tg6krRY","Economia internacional; selecionar temas escolares, sem equivalência integral."],["ensino-secundario-portugal-12-economia-c","facodi-ciencias-sociais-globalizacao-desigualdades","Globalização e desigualdades como complemento interdisciplinar."],["ensino-secundario-portugal-12-psicologia-b","facodi-uc-playlist-PL6DF97EE1ED9A5225","Psicologia do desenvolvimento: selecionar conteúdos introdutórios e verificar nível."],["ensino-secundario-portugal-12-psicologia-b","facodi-reading-psy-neuro-psy12","Psicologia social: leitura complementar em inglês, selecionar passagens e rever adequação à idade."],["ensino-secundario-portugal-12-oficina-design","facodi-design-identidade-visual-briefing","Identidade visual e briefing como exercício de projeto; oferta da escola a confirmar."],["ensino-secundario-portugal-12-oficina-design","facodi-playlist-tipografia-fundamentos-ldcom","Fundamentos tipográficos, legibilidade e espaçamento."],["ensino-secundario-portugal-12-oficina-multimedia-b","facodi-lcc-pt-fotografia-basicos-viewfinder","Fotografia digital: exposição, composição e lentes; seleção por nível."],["ensino-secundario-portugal-12-oficina-multimedia-b","facodi-uc-playlist-PLGxmjKaC6SfnAqzAC-NIY0pOG3nOe1Eq4","Edição de vídeo; escolher segmentos de iniciação e ferramentas acessíveis."]]$mapping$::jsonb) a LOOP
+  SELECT id,learning_object_id,metadata INTO STRICT u FROM facodi.curricular_units WHERE slug=x.unit_slug AND metadata->>'batch'='facodi_escola_pt_br_v1' AND status='draft' AND NOT published FOR UPDATE;
+  SELECT id,object_type INTO STRICT rid,kind FROM facodi.learning_objects WHERE slug=x.resource_slug AND object_type IN ('playlist','external_resource') AND published AND status='active';
+  SELECT coalesce(max(position),0)+1 INTO pos FROM facodi.learning_object_relations WHERE parent_object_id=u.learning_object_id AND relation_type='contains';
+  INSERT INTO facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) VALUES(u.learning_object_id,rid,'contains',pos,'manual',jsonb_build_object('batch','facodi_escola_pt_br_v1','pass','7','review_status','candidate_pending','reuse_existing_identity',true,'rationale',x.rationale,'evidence_scope','catalog title only; no playback, grade equivalence or independent review')) ON CONFLICT(parent_object_id,child_object_id,relation_type) DO NOTHING;
+  IF kind='playlist' THEN
+   refs:=coalesce(u.metadata->'candidate_playlist_slugs','[]'::jsonb);
+   IF NOT refs ? x.resource_slug THEN
+    refs:=refs||jsonb_build_array(x.resource_slug);
+    UPDATE facodi.curricular_units SET metadata=jsonb_set(metadata,'{candidate_playlist_slugs}',refs) WHERE id=u.id AND status='draft';
+    UPDATE facodi.learning_objects SET metadata=jsonb_set(metadata,'{candidate_playlist_slugs}',refs) WHERE id=u.learning_object_id AND status='draft' AND NOT published;
+   END IF;
+  END IF;
+ END LOOP;
+END $round$;
