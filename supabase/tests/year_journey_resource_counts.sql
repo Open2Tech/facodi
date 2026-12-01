@@ -45,7 +45,7 @@ SELECT pg_temp.capture_journeys();
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{"role":"editor"}}',true);
 SELECT pg_temp.capture_journeys();
 RESET ROLE;
-\ir ../migrations/20261201173720_facodi_year_journey_resource_counts.sql
+\ir ../migrations/20261201174921_facodi_year_journey_resource_counts.sql
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claims','{}',true);
 SELECT pg_temp.assert_journeys();

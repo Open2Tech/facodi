@@ -225,3 +225,11 @@ all four GitHub code checks passed. Its Cloudflare preview and one bounded
 retry failed on `list_public_editorial_sequences_v1` statement timeouts. Do
 not merge through that failed check. The year-journey optimization is a
 separate candidate, not a claim that the sequence RPC failure is resolved.
+
+The isolated-validated migration was applied as `20261201174921` (PR #554).
+Anonymous production reads now return all three years / 39 units in 904 ms,
+year one in 307 ms and an unknown course as `[]` in 256 ms. Before the change
+the RPC timed out; a read-only 15-second diagnostic measured 6146 ms for year
+one alone. No RLS, grants or educational records changed. Sequence timeouts
+remain a separate issue; do not treat this successful RPC check as a launch
+sign-off or a successful Cloudflare preview.
