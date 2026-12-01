@@ -284,3 +284,11 @@ same session. Cold/warm global reads were 79/42/42 ms, selected UC 45 ms,
 unknown UC 4 ms. This is modest local evidence, not proof of production
 recovery; require anonymous rollout verification and a complete real-data
 build before marking #556 ready.
+
+Applied as `20261201183915`; production anonymous v1 cold/warm reads returned
+421 identical rows in 1876/736 ms; v2 returned the same complete payload in
+750 ms, the selected UC one sequence in 433 ms, and an unknown UC `[]` in
+135 ms. All five reads passed an explicit 3000 ms wall-clock threshold.
+Before this rollout, the 18:00–18:15 UTC Data API window had 27 5xx among
+405 catalog requests; sequence v1 had 7 failures among 11 reads. Keep that
+baseline distinct from post-rollout observations; a full build remains a gate.
