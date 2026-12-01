@@ -477,3 +477,21 @@ experiments and logs remain in the session workspace for continuity. There is
 no background engineering runner. The unrelated local `.gitignore` change
 remains untouched. Do not restart broad refactoring or retry production
 builds merely to obtain a green result before resolving #561.
+
+### Supabase instability and independent CI correction
+
+The user reports that Supabase is unstable and directs agents not to treat the
+timeouts as proof of a code or implementation defect. Keep #561 as an
+availability observation and release-verification dependency, not an
+established application root cause. Do not change SQL or RLS to compensate
+for assumed service instability.
+
+The latest #560 CI failure was separate: its fully mocked notebook test clicked
+reopen immediately after close, before the inline panel had disappeared. The
+failure snapshot showed the panel closed, not a lost draft. The test now
+waits for the existing visible close transition before reopening; it still
+checks the draft after reopening, lesson changes, reload and save. The full
+14-case study-player selector and 10 repeated Chromium runs passed locally.
+This is a test synchronization correction, not evidence of a notebook bug.
+Real-data validation and actual production deployment remain separate from
+offline checks; report their results independently.

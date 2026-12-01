@@ -1465,6 +1465,7 @@ test('new note drafts survive closing the panel, changing lessons and reloading 
   await panel.getByLabel('Note', { exact: true }).fill('Keep this draft.');
   await expect(panel.getByText('Draft kept in this tab until you save.')).toBeVisible();
   await panel.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(panel).toBeHidden();
   await page.getByRole('button', { name: 'Notes beside the video' }).click();
   await expect(panel.getByLabel('Title or concept')).toHaveValue('Unfinished variables');
   await page.getByRole('button', { name: 'Next lesson', exact: true }).click();
