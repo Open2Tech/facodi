@@ -1,0 +1,22 @@
+# Generalização dos percursos e progresso de guias
+
+Auditoria de 30/11/2026: as definições efetivas no Supabase confirmam quatro dependências históricas.
+
+| RPC | Restrição atual |
+| --- | --- |
+| `get_my_course_study_modules_v1` | Identidade do curso IFES, lote específico, módulo publicado associado à UC; progresso do próprio utilizador. |
+| `set_my_study_module_completion_v1` | Módulos publicados de dois lotes IFES; escrita com `auth.uid()`. |
+| `get_public_course_year_journey_v1` | Coleções anuais do lote IFES; horas anuais e campos PPC específicos. |
+| `list_public_course_creator_playlists_v1` | Curso e lote de curadoria IFES. |
+
+O frontend deve passar o código real do curso e apresentar controlos de conclusão apenas quando a API privada confirma a associação módulo–UC. Uma resposta vazia significa ausência de guias elegíveis, não zero progresso num curso completo. Esta correção não altera dados, funções SQL ou políticas RLS.
+
+## Próxima etapa
+
+1. Definir explicitamente a elegibilidade de guias a partir de relações curriculares publicadas e metadados editoriais, sem tornar todos os módulos concluíveis por omissão.
+2. Generalizar conjuntamente leitura e escrita, mantendo a identidade derivada de `auth.uid()`, RLS, privilégios mínimos e as restrições de publicação. Preservar a compatibilidade das funções v1 e dos registos existentes.
+3. Testar duas identidades isoladas, curso inexistente, módulo não elegível, estado não publicado, conclusão e reabertura; validar regressão dos 39 guias IFES. Não publicar conteúdo privado nem utilizar contas reais para testes de escrita.
+4. Substituir campos específicos de PPC e seletores fixos por dados do catálogo, generalizar o dashboard de guias e validar os quatro idiomas.
+5. Validar o frontend e o backend em conjunto antes de ativar o acompanhamento em novos cursos.
+
+A auditoria não constitui autorização de acesso adicional e não confirma a execução de testes autenticados de produção.

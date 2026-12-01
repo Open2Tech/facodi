@@ -44,13 +44,13 @@ function setAuth(signedIn: boolean) {
     signUp: vi.fn(), signIn: vi.fn(), signOut: vi.fn(),
   });
 }
-function setup() {
+function setup(courseCode = 'IFES-CAR-ADM-INT-2026') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<I18nextProvider i18n={i18n}>
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/courses/ifes-cariacica-administracao-integrado-2026?materialsUnit=matematica#course-materials']}>
         <IfesStudyProgressPanel
-          courseSlug="ifes-cariacica-administracao-integrado-2026" units={units}
+          courseSlug="ifes-cariacica-administracao-integrado-2026" courseCode={courseCode} units={units}
         />
       </MemoryRouter>
     </QueryClientProvider>
@@ -120,4 +120,30 @@ describe('Ifes optional private progress', () => {
       { p_module_slug: slug, p_completed: false },
     ));
   });
+});
+
+it('uses the supplied course code and does not invent progress when the API returns no eligible guides', async () => {
+  setAuth(true);
+  mocks.read.mockResolvedValue([]);
+  setup('ANOTHER-COURSE');
+  await waitFor(() => expect(mocks.read).toHaveBeenCalledWith(
+    'get_my_course_study_modules_v1', { p_course_code: 'ANOTHER-COURSE' }, expect.anything(),
+  ));
+  await waitFor(() => expect(screen.queryByText(/A carregar o teu progresso/i)).not.toBeInTheDocument());
+  expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Assinalar como concluído/i })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Abrir guia prático' })).toBeVisible();
+  expect(mocks.write).not.toHaveBeenCalled();
+});
+
+it('does not expose completion controls for a guide returned for another unit', async () => {
+  setAuth(true);
+  mocks.read.mockResolvedValue([{
+    module_slug: slug, unit_slug: 'other-unit', school_year: 1, status: null, completed_at: null,
+  }]);
+  setup();
+  expect(await screen.findByRole('progressbar')).toBeVisible();
+  expect(screen.queryByRole('button', { name: /Assinalar como concluído/i })).not.toBeInTheDocument();
+  expect(screen.getByText(/este ano: 0 de 0/i)).toBeVisible();
+  expect(mocks.write).not.toHaveBeenCalled();
 });
