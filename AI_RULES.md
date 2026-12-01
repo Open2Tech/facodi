@@ -16,7 +16,7 @@
 ## Current Compatibility Notes (July 2026)
 - `tailwindcss` remains pinned to `3.4.19` until a dedicated Tailwind 4 migration is completed.
 - `lucide-react` remains pinned to `0.462.0` because current icon imports rely on that export set.
-- TypeScript 6 is enabled; `tsconfig.json` currently uses `"ignoreDeprecations": "6.0"` while `baseUrl` alias migration is pending.
+- TypeScript 6 resolves the `@/*` alias through relative `paths` mappings without `baseUrl`.
 
 ## Library Usage Rules
 | Concern / Feature | Allowed Library / Approach | Reason / Note |

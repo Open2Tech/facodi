@@ -27,7 +27,6 @@ When the task is the autonomous evolution of FACODI, a progress report is not a 
 ## Dependency Notes
 
 - `tailwindcss@3.4.19` and `lucide-react@0.462.0` are intentional pins.
-- `tsconfig.json` uses `"ignoreDeprecations": "6.0"` while alias migration away from `baseUrl` is pending.
 
 ## Commands
 
