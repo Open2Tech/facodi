@@ -22,7 +22,7 @@ export function readAcademicSource(metadata: unknown) {
   const rawYear = data.publication_year;
   const year = typeof rawYear === 'number' && Number.isInteger(rawYear) ? String(rawYear) : textValue(rawYear);
   return {
-    kind: kind && Object.hasOwn(KINDS, kind) ? KINDS[kind] : 'reference',
+    kind: kind && Object.prototype.hasOwnProperty.call(KINDS, kind) ? KINDS[kind] : 'reference',
     publisher,
     author: author !== publisher ? author : null,
     year: year && /^\d{4}$/.test(year) ? year : null,
