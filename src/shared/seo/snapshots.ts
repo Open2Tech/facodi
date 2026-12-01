@@ -28,6 +28,15 @@ export function snapshotFilePath(outputDirectory: string, route: string) {
 
 export type SnapshotLink = { name: string; path: string };
 
+/** A deterministic, bounded preview of a public catalogue. Detail pages and
+ * the sitemap still expose the entire catalogue; avoid a huge landing-page HTML.
+ */
+export function catalogPreviewLinks(links: SnapshotLink[], limit = 24): SnapshotLink[] {
+  return [...new Map(links.map(link => [link.path, link])).values()]
+    .sort((a, b) => a.name.localeCompare(b.name, 'pt') || a.path.localeCompare(b.path, 'en'))
+    .slice(0, limit);
+}
+
 const ROOT_ELEMENT = '<div id="root"></div>';
 const escapeText = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
