@@ -1,4 +1,46 @@
 {
+  "schoolReview": {
+    "tab": "FACODI Escola",
+    "legacy": "Ifes Cariacica",
+    "title": "Revisão editorial — FACODI Escola",
+    "notice": "Revisa os conteúdos originais em rascunho. A decisão não constitui validação docente, verificação audiovisual nem publicação.",
+    "course": "Percurso",
+    "module": "Módulo",
+    "filter": "Estado",
+    "pending": "Por rever",
+    "all": "Todos",
+    "chooseModule": "Escolher módulo",
+    "refresh": "Atualizar fila",
+    "loading": "A consultar a revisão editorial…",
+    "unavailable": "Fila editorial indisponível. Confirma a instalação do contrato de revisão e as permissões; não é possível registar decisões.",
+    "empty": "Nenhum módulo elegível neste estado.",
+    "count": "{{pending}} por rever · {{total}} módulos",
+    "fingerprint": "Versão do conteúdo",
+    "objectives": "Objetivos",
+    "fields": {
+      "concept_note": "Explicação teórica",
+      "activity_prompt": "Atividade prática",
+      "suggested_deliverable": "Entrega sugerida",
+      "self_review_criteria": "Critérios de autocorreção",
+      "worked_solution": "Resolução comentada"
+    },
+    "quiz": "Questionário",
+    "invalidQuiz": "Questionário inválido: requer correção.",
+    "correctAnswer": "Resposta esperada",
+    "previousNote": "Justificação anterior",
+    "decision": "Decisão",
+    "decisions": {
+      "revision_required": "Requer correção",
+      "editorial_verified": "Verificado editorialmente",
+      "not_suitable": "Não adequado"
+    },
+    "note": "Justificação (8–2000 caracteres)",
+    "confirm": "Confirmo que revi esta versão e que esta decisão não publica o módulo.",
+    "save": "Registar decisão",
+    "saving": "A guardar…",
+    "saved": "Decisão registada.",
+    "saveError": "Não foi possível registar a decisão. Atualiza a fila e confirma a versão do conteúdo."
+  },
   "schoolPathways": {
     "starter": {
       "yearSuggestion": "Matemática — sugestões iniciais por ano",
