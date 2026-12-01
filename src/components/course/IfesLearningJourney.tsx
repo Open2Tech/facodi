@@ -97,7 +97,7 @@ export function IfesLearningJourney({ courseSlug, courseCode }: { courseSlug: st
       <h3 className="text-xl font-semibold">{current.year_title}</h3>
       {current.year_description && <p className="mt-2 max-w-prose text-sm text-muted-foreground">{current.year_description}</p>}
       <p className="mt-2 font-mono text-xs text-muted-foreground">{t('yearJourney.unitCount', { count: current.unit_count })}</p>
-      <IfesStudyProgressPanel courseSlug={courseSlug} units={current.units} />
+      <IfesStudyProgressPanel courseSlug={courseSlug} courseCode={courseCode} units={current.units} />
       {!!current.interdisciplinary_projects.length && <div className="mt-8 border border-foreground bg-muted/30 p-5">
         <h4 className="font-semibold">{t('yearJourney.projects')}</h4>
         <ul className="mt-3 space-y-3">
