@@ -2014,6 +2014,17 @@
     "selfReview": "Cómo revisar tu trabajo",
     "workedSolution": "Resolución comentada",
     "conceptNote": "Antes de empezar",
+    "quiz": {
+      "title": "Comprueba lo aprendido",
+      "notice": "Autoevaluación sin nota oficial. Las respuestas permanecen en esta página y no se guardan.",
+      "check": "Comprobar respuestas",
+      "retry": "Intentar de nuevo",
+      "correct": "Respuesta correcta.",
+      "incorrect": "Revisa esta respuesta.",
+      "answer": "Respuesta esperada: {{answer}}",
+      "result": "{{score}}/{{total}} respuestas correctas",
+      "answered": "{{count}}/{{total}} respondidas"
+    },
     "materials": "Materiales del módulo",
     "materialsDescription": "Recursos públicos vinculados. El orden es editorial; confirma las fuentes y los derechos de uso.",
     "groupTitles": {

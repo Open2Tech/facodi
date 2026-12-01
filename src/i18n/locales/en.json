@@ -2014,6 +2014,17 @@
     "selfReview": "How to review your work",
     "workedSolution": "Worked solution",
     "conceptNote": "Before you begin",
+    "quiz": {
+      "title": "Test your understanding",
+      "notice": "Self-check, not an official grade. Answers stay on this page and are not saved.",
+      "check": "Check answers",
+      "retry": "Try again",
+      "correct": "Correct answer.",
+      "incorrect": "Review this answer.",
+      "answer": "Expected answer: {{answer}}",
+      "result": "{{score}}/{{total}} correct answers",
+      "answered": "{{count}}/{{total}} answered"
+    },
     "materials": "Materials in this module",
     "materialsDescription": "Public resources connected to this module. Editorial ordering does not guarantee full review; check each source and usage rights.",
     "groupTitles": {
