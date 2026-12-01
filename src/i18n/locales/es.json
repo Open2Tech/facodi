@@ -1399,6 +1399,8 @@
     "timelineMarker": "Ir a {{time}}: {{title}}",
     "quickAdd": "Tomar nota",
     "inlinePanel": "Notas junto al vídeo",
+    "draftInSession": "Borrador conservado en esta pestaña hasta guardar.",
+    "draftUnavailable": "No se pudo conservar el borrador en esta pestaña. Guarda la nota antes de salir.",
     "quickAddAt": "Nota en {{time}}",
     "overviewTitle": "Tu cuaderno",
     "overviewTotals": "{{notes}} · {{resources}}",

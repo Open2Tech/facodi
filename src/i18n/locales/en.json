@@ -1399,6 +1399,8 @@
     "timelineMarker": "Go to {{time}}: {{title}}",
     "quickAdd": "Take a note",
     "inlinePanel": "Notes beside the video",
+    "draftInSession": "Draft kept in this tab until you save.",
+    "draftUnavailable": "Could not keep the draft in this tab. Save the note before leaving.",
     "quickAddAt": "Note at {{time}}",
     "overviewTitle": "Your notebook",
     "overviewTotals": "{{notes}} · {{resources}}",

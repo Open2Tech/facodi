@@ -1399,6 +1399,8 @@
     "timelineMarker": "Ir para {{time}}: {{title}}",
     "quickAdd": "Anotar",
     "inlinePanel": "Notas junto ao vídeo",
+    "draftInSession": "Rascunho mantido neste separador até guardar.",
+    "draftUnavailable": "Não foi possível manter o rascunho neste separador. Guarda a nota antes de sair.",
     "quickAddAt": "Anotar em {{time}}",
     "overviewTitle": "O teu caderno",
     "overviewTotals": "{{notes}} · {{resources}}",
