@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { embedUrl, isYouTubeOrigin, readCurrentTime, readPlaybackError, watchUrl } from './youtubeBridge';
-import { playbackShortcut, readPlaybackSnapshot } from './youtubeBridge';
+import { playbackShortcut, readPlaybackSnapshot, readPlaybackRates, adjacentPlaybackRate } from './youtubeBridge';
 
 describe('YouTube bridge', () => {
   it('reads the playback position only from infoDelivery payloads', () => {
@@ -55,4 +55,13 @@ describe('keyboard shortcut state', () => {
     expect(playbackShortcut('Shift+P', {}, {index:0,total:2})).toBeNull();
     expect(playbackShortcut('Shift+N', {}, {index:1,total:2})).toBeNull();
   });
+});
+
+it('uses only reported rates and stops at supported boundaries', () => {
+  const rates = readPlaybackRates(JSON.stringify({event:'infoDelivery',info:{playbackRate:1,availablePlaybackRates:[2,1,0.5,1.5,1,-1,'3']}}));
+  expect(rates).toEqual({rate:1,available:[0.5,1,1.5,2]});
+  expect(adjacentPlaybackRate(rates,1)).toBe(1.5);
+  expect(adjacentPlaybackRate(rates,-1)).toBe(0.5);
+  expect(adjacentPlaybackRate({rate:2,available:[1,2]},1)).toBeUndefined();
+  expect(adjacentPlaybackRate({rate:1},1)).toBeUndefined();
 });

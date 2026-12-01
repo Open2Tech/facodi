@@ -67,6 +67,7 @@ export default function SequenceDetails() {
   const readings = useLinkedCatalogAssets(query.data?.id, 'external_resource');
   const progress = useSequenceProgress(query.data?.id);
   const [params, setParams] = useContextSearchParams();
+  const [keyboardLesson, setKeyboardLesson] = useState<string | null>(null);
   const [advancingVideo, setAdvancingVideo] = useState<string | null>(null);
   const [lessonFilters, setLessonFilters] = useState<{ slug: string; search: string; filter: LessonFilter }>({ slug: '', search: '', filter: 'all' });
   const [focusSlug, setFocusSlug] = useState<string | null>(null);
@@ -146,7 +147,8 @@ export default function SequenceDetails() {
     void progress.start(videoId);
   }
 
-  function select(videoId: string) {
+  function select(videoId: string, keyboard = false) {
+    setKeyboardLesson(keyboard ? videoId : null);
     if (selected?.videoId !== videoId) {
       if (keepPlaying && items.some(item => item.videoId === videoId && item.youtubeId)) startPlayback(videoId);
       else setPlayback(null);
@@ -156,6 +158,12 @@ export default function SequenceDetails() {
       next.set('v', videoId);
       return next;
     });
+  }
+  function selectWithKeyboard(item: SequenceItem) {
+    if (progress.toggle.isPending || progress.reset.isPending) return;
+    select(item.videoId, true);
+    // Fallback focus for lessons without a playable embed.
+    if (!item.youtubeId) document.getElementById('sequence-lessons')?.focus({ preventScroll: true });
   }
   function toggle(item: SequenceItem) {
     if (progress.toggle.isPending || progress.reset.isPending) return;
@@ -296,9 +304,11 @@ export default function SequenceDetails() {
               ? selected.slug
                 ? <StudyVideo key={selected.videoId} resource={{ id: selected.videoId, slug: selected.slug, title: selected.title, type: 'video' }}
                   videoId={selected.youtubeId} info={infoOf(selected)} start={resumeAt} signInReturn={sequenceReturn}
-                  autoPlay={keepPlaying} onPlay={() => startPlayback(selected.videoId)} onTime={seconds => trackTime(selected.videoId, seconds)} />
+                  autoPlay={keepPlaying} onPlay={() => startPlayback(selected.videoId)} onTime={seconds => trackTime(selected.videoId, seconds)}
+                  onPreviousLesson={previous ? () => selectWithKeyboard(previous) : undefined} onNextLesson={following ? () => selectWithKeyboard(following) : undefined} focusOnMount={keyboardLesson === selected.videoId} />
                 : <YouTubePlayer key={selected.videoId} videoId={selected.youtubeId} title={selected.title} thumbnail={selected.thumbnail}
-                  start={resumeAt} autoPlay={keepPlaying} onPlay={() => startPlayback(selected.videoId)} onTime={seconds => trackTime(selected.videoId, seconds)} />
+                  start={resumeAt} autoPlay={keepPlaying} onPlay={() => startPlayback(selected.videoId)} onTime={seconds => trackTime(selected.videoId, seconds)}
+                  onPreviousLesson={previous ? () => selectWithKeyboard(previous) : undefined} onNextLesson={following ? () => selectWithKeyboard(following) : undefined} focusOnMount={keyboardLesson === selected.videoId} />
               : <div className="border border-foreground"><VideoThumbnail info={infoOf(selected)} /></div>}
           </div>
           <p role="status" className="mt-4 font-mono text-xs tabular-nums text-muted-foreground">{t('sequences.position', { current: selectedIndex + 1, total: items.length })}</p>

@@ -11,7 +11,7 @@ import type { VideoInfo } from '@/entities/course/video';
 import { useContextSearchParams } from '@/shared/hooks/useContextSearchParams';
 
 /** Mount with the resource id as its key so playback and composer state never cross lessons. */
-export function StudyVideo({ resource, videoId, info, start, autoPlay, onPlay, onTime, signInReturn }: {
+export function StudyVideo({ resource, videoId, info, start, autoPlay, onPlay, onTime, signInReturn, onPreviousLesson, onNextLesson, focusOnMount }: {
   resource: NoteResource;
   videoId: string;
   info: VideoInfo;
@@ -20,6 +20,9 @@ export function StudyVideo({ resource, videoId, info, start, autoPlay, onPlay, o
   onPlay?: () => void;
   onTime?: (seconds: number) => void;
   signInReturn?: string;
+  onPreviousLesson?: () => void;
+  onNextLesson?: () => void;
+  focusOnMount?: boolean;
 }) {
   const { t } = useTranslation();
   const [params, setParams] = useContextSearchParams();
@@ -51,6 +54,7 @@ export function StudyVideo({ resource, videoId, info, start, autoPlay, onPlay, o
     <div ref={section} className="min-w-0 scroll-mt-24 border border-foreground">
       <YouTubePlayer ref={player} videoId={videoId} title={resource.title} thumbnail={info.thumbnail}
         start={parseStartParam(params.get('t')) ?? start} autoPlay={autoPlay} onPlay={onPlay}
+        onPreviousLesson={onPreviousLesson} onNextLesson={onNextLesson} focusOnMount={focusOnMount}
         onTime={seconds => { setTime(Math.floor(seconds)); onTime?.(seconds); }} />
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-input bg-muted px-4 py-3">
         <button type="button" onClick={() => setOpen(true, inline ? 'side' : 'open')} aria-haspopup={inline ? undefined : 'dialog'} aria-expanded={open}

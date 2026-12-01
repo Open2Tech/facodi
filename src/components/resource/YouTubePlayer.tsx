@@ -2,7 +2,7 @@ import { useEffect, useId, useImperativeHandle, useRef, useState, type KeyboardE
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Play, RotateCcw } from 'lucide-react';
 import { PlaybackNavigation } from './PlaybackNavigation';
-import { commandMessage, embedUrl, isYouTubeOrigin, listeningMessage, readCurrentTime, readPlaybackError, readPlaybackSnapshot, readPlaylistUpdate, playbackShortcut, watchUrl, YOUTUBE_EMBED_ORIGIN, type PlaybackSnapshot } from './youtubeBridge';
+import { commandMessage, embedUrl, isYouTubeOrigin, listeningMessage, readCurrentTime, readPlaybackError, readPlaybackSnapshot, readPlaylistUpdate, playbackShortcut, readPlaybackRates, adjacentPlaybackRate, type PlaybackRates, watchUrl, YOUTUBE_EMBED_ORIGIN, type PlaybackSnapshot } from './youtubeBridge';
 
 export type YouTubePlayerHandle = {
   /** Jump to a position, loading the embed first when the learner has not pressed play yet. */
@@ -13,7 +13,7 @@ export type YouTubePlayerHandle = {
  * Click-to-load YouTube player: no third-party iframe, cookies or scripts until the learner asks
  * to play, then the privacy-enhanced embed starts immediately.
  */
-export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay = false, onPlay, start = null, onTime, ref }: {
+export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay = false, onPlay, start = null, onTime, ref, onPreviousLesson, onNextLesson, focusOnMount = false }: {
   title: string; thumbnail: string | null;
   /** Start in the embedded state, for when the learner already chose to play a previous video. */
   autoPlay?: boolean; onPlay?: () => void;
@@ -22,6 +22,9 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
   /** Called with the playback position while the embed is playing. */
   onTime?: (seconds: number) => void;
   ref?: Ref<YouTubePlayerHandle>;
+  onPreviousLesson?: () => void;
+  onNextLesson?: () => void;
+  focusOnMount?: boolean;
 } & ({ videoId: string; playlistId?: never } | { playlistId: string; videoId?: never })) {
   const { t } = useTranslation();
   const [playing, setPlaying] = useState(autoPlay);
@@ -36,6 +39,9 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
   const keyboardSurface = useRef<HTMLDivElement>(null);
   const shortcutHint = useId();
   const snapshot = useRef<PlaybackSnapshot>({});
+  const ratesRef = useRef<PlaybackRates>({});
+  const [rates, setRates] = useState<PlaybackRates>({});
+  useEffect(() => { if (focusOnMount) keyboardSurface.current?.focus({ preventScroll: true }); }, [focusOnMount]);
   const playlistIndex = useRef<number | undefined>(undefined);
   const onTimeRef = useRef(onTime);
   useEffect(() => { onTimeRef.current = onTime; }, [onTime]);
@@ -64,6 +70,8 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
         const { index, total } = readPlaylistUpdate(event.data);
         if (index !== undefined && index !== playlistIndex.current) {
           snapshot.current = {};
+          ratesRef.current = {};
+          setRates({});
           playlistIndex.current = index;
         }
         if (index !== undefined || total !== undefined) setPosition(current => {
@@ -72,6 +80,13 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
         });
       }
       snapshot.current = { ...snapshot.current, ...readPlaybackSnapshot(event.data) };
+      const incomingRates = readPlaybackRates(event.data);
+      const currentRates = ratesRef.current;
+      if ((incomingRates.rate !== undefined && incomingRates.rate !== currentRates.rate) ||
+          (incomingRates.available !== undefined && incomingRates.available.join(',') !== currentRates.available?.join(','))) {
+        ratesRef.current = { ...currentRates, ...incomingRates };
+        setRates(ratesRef.current);
+      }
       if (readPlaybackError(event.data)) setPlaybackError(true);
       const time = readCurrentTime(event.data);
       if (time !== null) {
@@ -88,6 +103,8 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
     if (!playlistId) setStartAt(Math.floor(lastTime.current));
     setLoaded(false);
     snapshot.current = {};
+    ratesRef.current = {};
+    setRates({});
     playlistIndex.current = undefined;
     setPlaybackError(false);
     setPosition({});
@@ -97,15 +114,25 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
   function move(command: 'previousVideo' | 'nextVideo') {
     frame.current?.contentWindow?.postMessage(commandMessage(command), YOUTUBE_EMBED_ORIGIN);
   }
+  function changeRate(rate: number) {
+    if (!playing || !loaded || playbackError || !ratesRef.current.available?.includes(rate)) return;
+    frame.current?.contentWindow?.postMessage(commandMessage('setPlaybackRate', [rate]), YOUTUBE_EMBED_ORIGIN);
+    // Keep the displayed rate tied to the iframe's confirmation, not the command.
+  }
   function handleKeyboard(event: KeyboardEvent<HTMLDivElement>) {
     // Character shortcuts are scoped to this focused surface, not the document.
     // The iframe itself handles native shortcuts; child buttons keep their usual keyboard behaviour.
     if (event.target !== event.currentTarget || event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.shiftKey
-      ? (event.key.toLowerCase() === 'n' ? 'Shift+N' : event.key.toLowerCase() === 'p' ? 'Shift+P' : '')
+      ? (event.key.toLowerCase() === 'n' ? 'Shift+N' : event.key.toLowerCase() === 'p' ? 'Shift+P' : event.key === '<' || event.key === '>' ? event.key : '')
       : event.key.length === 1 ? event.key.toLowerCase() : event.key;
     if (!key) return;
     if (event.repeat && ['k', ' ', 'm', 'f', 'Shift+N', 'Shift+P'].includes(key)) { event.preventDefault(); return; }
+    if (!playlistId && (key === 'Shift+N' || key === 'Shift+P')) {
+      const navigate = key === 'Shift+N' ? onNextLesson : onPreviousLesson;
+      if (navigate) { event.preventDefault(); navigate(); }
+      return;
+    }
     if (!playing && (key === 'k' || key === ' ')) {
       event.preventDefault();
       setPlaying(true);
@@ -124,6 +151,11 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
       return;
     }
     if (!loaded || !frame.current?.contentWindow) return;
+    if (key === '<' || key === '>') {
+      const rate = adjacentPlaybackRate(ratesRef.current, key === '>' ? 1 : -1);
+      if (rate !== undefined) { event.preventDefault(); changeRate(rate); }
+      return;
+    }
     const action = playbackShortcut(key, snapshot.current, playlistId ? position : undefined);
     if (!action) return;
     event.preventDefault();
@@ -165,11 +197,17 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
     <div className="border-t border-input bg-card px-3 py-2 sm:px-4">
       <details className="mb-1 text-xs text-muted-foreground">
         <summary className="min-h-8 cursor-pointer py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('video.keyboardShortcuts')}</summary>
-        <p id={shortcutHint} className="pb-2 leading-relaxed">{t('video.keyboardHint')}{playlistId && <> {t('video.keyboardPlaylistHint')}</>}</p>
+        <p id={shortcutHint} className="pb-2 leading-relaxed">{t('video.keyboardHint')}{playlistId && <> {t('video.keyboardPlaylistHint')}</>}{!playlistId && (onPreviousLesson || onNextLesson) && <> {t('video.keyboardLessonHint')}</>} {t('video.keyboardSpeedHint')}</p>
         <button type="button" onClick={() => keyboardSurface.current?.focus()} className="min-h-11 font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('video.keyboardFocus')}</button>
       </details>
       {playbackError && <p role="alert" className="mb-1 text-sm text-muted-foreground">{t('video.playbackUnavailable')}</p>}
       <div className="flex flex-wrap items-center justify-between gap-x-4">
+        {playing && loaded && !playbackError && rates.rate !== undefined && rates.available?.includes(rates.rate) && rates.available.length > 1 && <label className="inline-flex min-h-11 items-center gap-2 text-sm">
+          {t('video.playbackSpeed')}
+          <select value={rates.rate} onChange={event => changeRate(Number(event.target.value))} className="min-h-11 rounded-sm border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            {rates.available.map(rate => <option key={rate} value={rate}>{rate}×</option>)}
+          </select>
+        </label>}
         <a href={watchUrl(playlistId ?? videoId, !!playlistId, startAt)} target="_blank" rel="noopener noreferrer"
           className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {t('video.watchOnYoutube')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
