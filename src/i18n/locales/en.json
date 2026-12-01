@@ -2048,6 +2048,9 @@
     "guide": "study guide",
     "openSequence": "View sequence"
   },
+  "curricularProgress": {
+    "title": "Your module progress"
+  },
   "ifesProgress": {
     "generalDisclaimer": "Voluntary, private, self-reported progress. It is not a grade, assessment or official certification.",
     "title": "Your pace, your progress",

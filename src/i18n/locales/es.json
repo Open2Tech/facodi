@@ -2048,6 +2048,9 @@
     "guide": "guía de estudio",
     "openSequence": "Ver secuencia"
   },
+  "curricularProgress": {
+    "title": "Tu progreso en los módulos"
+  },
   "ifesProgress": {
     "generalDisclaimer": "Progreso voluntario, privado y declarado por ti. No es una nota, evaluación ni certificación oficial.",
     "title": "A tu ritmo, a tu manera",
