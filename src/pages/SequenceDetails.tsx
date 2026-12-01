@@ -242,7 +242,7 @@ export default function SequenceDetails() {
     ]} />
     {selected ? <section aria-labelledby="sequence-lessons" className="py-10">
       <h2 id="sequence-lessons" tabIndex={-1} className="mb-5 scroll-mt-28 text-2xl font-semibold tracking-tight">{t('sequences.lessonsHeading')}</h2>
-      <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <div>
             {selected.youtubeId && (progressReady || progress.isError)
@@ -265,15 +265,6 @@ export default function SequenceDetails() {
               previous={previous ? () => select(previous.videoId) : undefined}
               next={following ? () => select(following.videoId) : undefined} />
           </div>}
-          {selected.activity && <section className="mt-6 border border-foreground border-t-4 border-t-brand-cyan bg-card p-5 sm:p-6" aria-labelledby="sequence-mission-heading">
-            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('studyMissions.eyebrow')}</p>
-            <h4 id="sequence-mission-heading" className="mt-2 text-lg font-semibold">{t('studyMissions.title')}</h4>
-            <p className="mt-2 text-sm leading-relaxed">{selected.activity}</p>
-            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t('studyMissions.notice')}</p>
-            <SectionLink hash="#sequence-notes" className={learningActionClass('link', 'mt-4')}>
-              {t('studyMissions.notebook')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </SectionLink>
-          </section>}
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {progress.signedIn && progressReady && !progress.isError && (() => {
               const complete = !!selectedRow?.completedAt;
@@ -292,13 +283,20 @@ export default function SequenceDetails() {
           {selected.youtubeId && sequence.slug.startsWith('facodi-playlist-ifes-') &&
             <div className="mt-7"><CreatorLearningPanel kind="video" slug={selected.slug ?? ''} youtubeId={selected.youtubeId} /></div>}
         </div>
-        <ol aria-label={t('sequences.lessonsHeading')} className="max-h-[36rem] divide-y divide-input overflow-y-auto border-y border-input">
+        <ol aria-label={t('sequences.lessonsHeading')} className="max-h-[36rem] divide-y divide-input overflow-y-auto border-y border-input lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:self-start">
           {items.map((item, position) => {
             const active = item.videoId === selected.videoId;
             const row = rows.get(item.videoId);
             const complete = !!row?.completedAt;
             return <li key={item.videoId} className={cn('flex items-stretch', active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-              <button type="button" aria-current={active ? 'true' : undefined} onClick={() => select(item.videoId)}
+              <button type="button" aria-current={active ? 'true' : undefined} onClick={() => {
+                  select(item.videoId);
+                  if (!active && window.matchMedia('(max-width: 1023px)').matches) {
+                    const heading = document.getElementById('sequence-lessons');
+                    heading?.focus({ preventScroll: true });
+                    heading?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+                  }
+                }}
                 className="flex min-w-0 flex-1 gap-3 px-3 py-3 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
                 <span className="w-6 shrink-0 pt-0.5 font-mono text-xs tabular-nums">{String(position + 1).padStart(2, '0')}</span>
                 <span className="w-16 shrink-0 sm:w-24"><VideoThumbnail info={infoOf(item)} /></span>
@@ -320,6 +318,15 @@ export default function SequenceDetails() {
           })}
         </ol>
       </div>
+      {selected.activity && <section className="mt-6 border border-foreground border-t-4 border-t-brand-cyan bg-card p-5 sm:p-6" aria-labelledby="sequence-mission-heading">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('studyMissions.eyebrow')}</p>
+            <h4 id="sequence-mission-heading" className="mt-2 text-lg font-semibold">{t('studyMissions.title')}</h4>
+            <p className="mt-2 text-sm leading-relaxed">{selected.activity}</p>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t('studyMissions.notice')}</p>
+            <SectionLink hash="#sequence-notes" className={learningActionClass('link', 'mt-4')}>
+              {t('studyMissions.notebook')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </SectionLink>
+          </section>}
     </section> : <PageState level="h2" title={t('sequences.noLessons')} description={t('sequences.noLessonsText')} />}
 
     {(goals.length > 0 || topics.length > 0) && <section id="sequence-guide" tabIndex={-1} aria-label={t(goals.length ? 'resource.objectives' : 'objectTypes.topic')} className="grid scroll-mt-28 gap-6 border-t border-input py-6 sm:grid-cols-2">

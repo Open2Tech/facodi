@@ -1140,6 +1140,8 @@
     "context": "Contexto curricular",
     "byChannel": "Canal {{channel}}",
     "watchOnYoutube": "Ver no YouTube",
+    "playbackUnavailable": "Não foi possível reproduzir neste leitor. Tenta recarregar ou abre no YouTube.",
+    "reloadPlayer": "Recarregar leitor",
     "suggest": "Sugerir uma correção",
     "unit": "Unidade curricular associada",
     "course": "Curso",

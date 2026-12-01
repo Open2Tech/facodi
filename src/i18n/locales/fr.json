@@ -1140,6 +1140,8 @@
     "context": "Contexte curriculaire",
     "byChannel": "Chaîne {{channel}}",
     "watchOnYoutube": "Voir sur YouTube",
+    "playbackUnavailable": "La lecture a échoué dans ce lecteur. Rechargez-le ou ouvrez YouTube.",
+    "reloadPlayer": "Recharger le lecteur",
     "suggest": "Suggérer une correction",
     "unit": "Unité curriculaire associée",
     "course": "Formation",
