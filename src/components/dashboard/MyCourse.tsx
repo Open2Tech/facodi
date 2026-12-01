@@ -59,6 +59,7 @@ export function MyCourse({ className }: { className?: string }) {
 export function MyCourseView({ className, courses, choice, editing, units, unitsTotal, unitsLoading, progressByUnit, saving, error, onSave, onEdit, onCancel }: {
   className?: string; courses: MyCourseOption[]; choice: StudyChoice | null; editing: boolean;
   units: MyCourseUnit[] | null; unitsTotal: number; unitsLoading: boolean; saving: boolean; error: string | null;
+  progressByUnit?: ReadonlyMap<string, { total: number; completed: number }>;
   onSave: (choice: StudyChoice | null) => void; onEdit: () => void; onCancel?: () => void;
 }) {
   const { t } = useTranslation();
@@ -124,8 +125,8 @@ export function MyCourseView({ className, courses, choice, editing, units, units
       ? <p role="status" className="mt-6 text-sm text-muted-foreground">{t('common.loading')}</p>
       : units?.length
         ? <ul className="mt-6 grid gap-px border border-input bg-input sm:grid-cols-2">
-            {units.map(unit => <li key={unit.id} className="bg-background">
-              <Link to={unitPath(choice!.course, unit.slug)} className="group flex items-center justify-between gap-3 p-4 hover:bg-muted focus-visible:outline-ring">
+            {units.map(unit => <li key={unit.id} className="flex flex-col bg-background">
+              <Link to={unitPath(choice!.course, unit.slug)} className="group flex flex-1 items-center justify-between gap-3 p-4 hover:bg-muted focus-visible:outline-ring">
                 <span className="min-w-0">
                   <span className="block font-semibold group-hover:underline group-hover:underline-offset-4">{unit.title}</span>
                   {unit.semester && <span className="mt-1 block text-sm text-muted-foreground">{t('myCourse.semester', { value: unit.semester })}</span>}
