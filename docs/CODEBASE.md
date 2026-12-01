@@ -231,8 +231,10 @@ builds de CI com URL `.invalid`, só são gerados snapshots das páginas estáti
 O build falha com variáveis em falta ou URL inválido, e também quando a RPC de
 sequências é truncada ou atinge o limite SQL de 500, pois nesse caso a paginação
 HTTP não garante um sitemap completo.
-Os dados ficam congelados até ao próximo build; o fallback SPA ainda responde
-HTTP 200 a rotas desconhecidas (soft 404).
+Os dados ficam congelados até ao próximo build. Para rotas sem snapshot, o
+Worker serve a shell SPA com HTTP 200 nas rotas reconhecidas e 404 nas
+restantes. Se a shell estiver indisponível, devolve 503 sem cache, em vez de
+apresentar uma página de erro como sucesso ou como rota inexistente.
 
 ## Verificação
 

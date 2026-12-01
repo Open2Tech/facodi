@@ -46,6 +46,17 @@ export default {
       if (home.ok) return respond(home, 200, url, false);
     }
     const shell = await asset(env, request, url, '/');
+    if (!shell.ok) {
+      return new Response(request.method === 'HEAD' ? null : 'Service Unavailable', {
+        status: 503,
+        headers: {
+          ...SECURITY_HEADERS,
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'X-Robots-Tag': NOINDEX,
+        },
+      });
+    }
     const known = isAppRoute(url.pathname);
     return respond(shell, known ? 200 : 404, url, !known || isPrivateRoute(url.pathname));
   },
