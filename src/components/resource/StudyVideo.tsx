@@ -58,7 +58,7 @@ export function StudyVideo({ resource, videoId, info, start, autoPlay, onPlay, o
         onTime={seconds => { setTime(Math.floor(seconds)); onTime?.(seconds); }} />
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-input bg-muted px-4 py-3">
         <button type="button" onClick={() => setOpen(true, inline ? 'side' : 'open')} aria-haspopup={inline ? undefined : 'dialog'} aria-expanded={open}
-          className="inline-flex min-h-8 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <NotebookPen className="h-4 w-4 shrink-0" aria-hidden="true" />{t('notes.open')}
           {notes.length > 0 && <span className="border border-input px-1.5 font-mono text-xs tabular-nums">{notes.length}</span>}
         </button>
@@ -67,7 +67,7 @@ export function StudyVideo({ resource, videoId, info, start, autoPlay, onPlay, o
           <PanelRight className="h-4 w-4" aria-hidden="true" />{t('notes.inlinePanel')}
         </button>
         <button type="button" onClick={() => setOpen(true, inline ? 'side' : 'open')}
-          className="min-h-8 text-left text-xs underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          className="min-h-11 text-left text-xs underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {time === null ? t('notes.quickAdd') : t('notes.quickAddAt', { time: formatTimestamp(time) })}
         </button>
       </div>

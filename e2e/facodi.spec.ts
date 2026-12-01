@@ -876,6 +876,16 @@ test('study notebook keeps private, timed notes beside the video and exports the
   await drawer.getByRole('button', { name: 'Close' }).click();
   await expect(drawer).toBeHidden();
   await expect(page).toHaveURL('/resources/derivatives#main');
+  const iframe = page.locator('iframe[title="Derivatives"]');
+  await iframe.evaluate(node => node.setAttribute('data-test-session', 'original'));
+  await page.getByRole('button', { name: 'Notes beside the video' }).click();
+  const panel = page.getByRole('complementary', { name: 'Notes beside the video' });
+  await expect(panel.getByRole('heading', { name: 'Chain rule' })).toBeVisible();
+  await expect(iframe).toHaveAttribute('data-test-session', 'original');
+  await expect(page).toHaveURL('/resources/derivatives?notes=side#main');
+  await panel.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(panel).toBeHidden();
+  await expect(iframe).toHaveAttribute('data-test-session', 'original');
 
   // Notes persist in this browser and the URL can reopen the drawer.
   await page.setViewportSize({ width: 375, height: 800 });
@@ -1317,6 +1327,8 @@ async function mockSequenceJourney(page: Page) {
     if (url.pathname.endsWith('/rpc/list_public_sequences_for_video_v1')) return route.fulfill({ json: [{
       playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', lesson_position: 2, item_count: 2,
     }] });
+    if (url.pathname.endsWith('/rpc/get_public_catalog_counts_v1')) return route.fulfill({ json: [{ courses: 1, units: 2, resources: 2, videos: 2 }] });
+    if (url.pathname.endsWith('/rpc/list_my_editorial_sequences_v1')) return route.fulfill({ json: [{ total: 0, items: [] }] });
     expect(url.pathname).not.toContain('/rpc/');
     if (url.pathname.endsWith('/learning_objects')) return route.fulfill({ json: url.searchParams.has('slug')
       ? { id: 'v2', slug: 'functions', title: 'Functions', object_type: 'video', language: 'pt', source_url: null, metadata: {}, description: null, objectives: [], tags: [], keywords: [], status: 'active', published: true }
@@ -1476,7 +1488,9 @@ for (const fails of [false, true]) {
     let release!: () => void;
     const pending = new Promise<void>(resolve => { release = resolve; });
     await page.route('**/rest/v1/editorial_playlist_progress**', async route => {
-      if (route.request().method() === 'GET') return route.fulfill({ json: [] });
+      if (route.request().method() === 'GET') return route.fulfill({ json: [{
+        playlist_id: 'p1', video_id: 'v1', completed_at: null, last_position_seconds: 45, updated_at: '2026-01-01T00:00:00Z',
+      }] });
       expect(route.request().method()).toBe('PATCH');
       const body = route.request().postDataJSON();
       expect(body.completed_at).toBeTruthy();
@@ -1488,10 +1502,14 @@ for (const fails of [false, true]) {
       }] });
     });
     await page.goto('/sequences/python-basics?v=v1&t=45');
-    await page.getByRole('link', { name: 'Sign in to save progress' }).click();
+    const signInLink = page.getByRole('link', { name: 'Sign in to save progress', exact: true });
+    await expect(signInLink).toHaveAttribute('href', `/login?next=${encodeURIComponent('/sequences/python-basics?v=v1&t=45')}`);
+    await signInLink.click();
+    await expect(page).toHaveURL(`/login?next=${encodeURIComponent('/sequences/python-basics?v=v1&t=45')}`);
     await page.getByLabel('Email', { exact: true }).fill('learner@example.test');
     await page.getByLabel('Password', { exact: true }).fill('test-password-123');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page).toHaveURL('/sequences/python-basics?v=v1&t=45');
     const action = page.getByRole('button', { name: 'Complete and continue' });
     await expect(action).toBeVisible();
     await action.click();
@@ -1625,7 +1643,13 @@ for (const surface of ['sequence', 'unit'] as const) {
             youtube_id: video.metadata.youtube_video_id, youtube_url: video.source_url })),
           curricular_units: [], verified_metadata_count: 2,
         }] });
-        if (url.pathname.endsWith('/courses')) return route.fulfill({ json: course });
+        if (url.pathname.endsWith('/courses')) {
+          const select = url.searchParams.get('select') ?? '';
+          if (select.includes('outline:curricular_units') && select.includes('selected:curricular_units')) {
+            return route.fulfill({ json: { ...course, outline: [unit], selected: [unit] } });
+          }
+          return route.fulfill({ json: course });
+        }
         if (url.pathname.endsWith('/curricular_units')) {
           return route.fulfill({ json: url.searchParams.get('id') ? unit : [unit] });
         }

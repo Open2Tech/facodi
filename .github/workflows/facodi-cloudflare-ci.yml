@@ -19,7 +19,8 @@ concurrency:
 jobs:
   quality:
     name: TypeScript, lint, tests and build
-    runs-on: ubuntu-latest
+    # Keep the browser dependency installation on a stable LTS runner.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
@@ -58,6 +59,11 @@ jobs:
           VITE_SUPABASE_URL: https://ci-build-only.invalid
           VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
         run: bunx playwright test e2e/learning-accessibility.spec.ts --project=chromium --output=test-results/learning-accessibility --reporter=list
+      - name: Shared study player and notebook browser regression tests
+        env:
+          VITE_SUPABASE_URL: https://ci-build-only.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
+        run: bunx playwright test e2e/facodi.spec.ts --project=chromium --grep "video page loads YouTube|study notebook keeps private|integrated lesson notebook|new note drafts|lesson search keeps playback|sequence navigation carries playback consent|complete and continue waits|embedded .* notebook saves" --output=test-results/study-player --reporter=list
       - name: Upload community pathways browser evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -68,6 +74,7 @@ jobs:
             test-results/playwright/
             test-results/learner-profile-playwright/
             test-results/learning-accessibility/
+            test-results/study-player/
             playwright-report/
           if-no-files-found: ignore
           retention-days: 7

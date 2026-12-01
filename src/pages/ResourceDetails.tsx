@@ -6,7 +6,7 @@ import { ResourceRelatedList } from '@/components/resource/ResourceRelatedList';
 import CourseReader from '@/components/reader/CourseReader';
 import { readerAlias, readerEditions } from '@/entities/course/lessonReader';
 import type { LearningObject } from '@/entities/course/course.types';
-import { useCallback, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PageSeo, NoIndex } from '@/components/layout/PageSeo';
@@ -26,10 +26,9 @@ import { ShareButton } from '@/components/share/ShareButton';
 import { VideoCard } from '@/components/resource/VideoCard';
 import { CreatorLearningPanel } from '@/components/resource/CreatorLearningPanel';
 import { VideoSequences } from '@/components/sequence/VideoSequences';
-import { YouTubePlayer, type YouTubePlayerHandle } from '@/components/resource/YouTubePlayer';
-import { NoteTimeline } from '@/components/notes/NoteTimeline';
+import { YouTubePlayer } from '@/components/resource/YouTubePlayer';
+import { StudyVideo } from '@/components/resource/StudyVideo';
 import { StudyNotebook } from '@/components/notes/StudyNotebook';
-import { formatTimestamp, parseStartParam } from '@/entities/notes/notes';
 import { useResourceNotes } from '@/features/notes/useNotebook';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -83,16 +82,8 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
   const channelVideos = useChannelVideos(isVideo ? info?.channel ?? null : null, resource?.id ?? '');
   const contribute = useContributePath();
   const [searchParams, setSearchParams] = useContextSearchParams();
-  const playerRef = useRef<YouTubePlayerHandle>(null);
-  const playerSection = useRef<HTMLElement>(null);
   const [engaged, setEngaged] = useState(false);
-  const [clock, setClock] = useState<{ id: string; time: number } | null>(null);
-  const resourceId = resource?.id ?? '';
-  const { notes } = useResourceNotes(resourceId);
-  const onTime = useCallback((seconds: number) => {
-    const time = Math.floor(seconds);
-    setClock(previous => previous?.id === resourceId && previous.time === time ? previous : { id: resourceId, time });
-  }, [resourceId]);
+  const { notes } = useResourceNotes(resource.id);
 
   if (!info) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
   // A previous study sequence may remain public as a historical URL alias.
@@ -127,7 +118,6 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
     ? youtubePlaylistIdFromUrl(resource.source_url) : null;
   const hasPlayer = Boolean(player || playlistId);
   const unitHref = primary ? unitPath(primary.courses.slug, primary.slug) : null;
-  const playerTime = player && clock?.id === resource.id ? clock.time : null;
   const notesOpen = searchParams.get('notes') === 'open';
 
   // The drawer state lives in the URL so dashboard links can open it, without adding history entries.
@@ -139,13 +129,6 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
     });
   }
 
-  function seek(seconds: number) {
-    playerRef.current?.seekTo(seconds);
-    // On phones the drawer covers the player; close it so the learner sees the jump.
-    if (!window.matchMedia('(min-width: 640px)').matches) setNotesOpen(false);
-    playerSection.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }
-
   const facts = [
     ['channel', info.channel],
     ['duration', info.durationSeconds ? formatDuration(info.durationSeconds) : null],
@@ -155,12 +138,12 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
 
   // On small screens a video page shows the player right after the title; the actions follow the player.
   const renderActions = (className?: string) => <div className={cn('flex flex-col gap-3', className)}>
-    {source ? <Button asChild className={learningActionClass()}><a href={source} target="_blank" rel="noopener noreferrer">{t(isVideo ? 'video.watchOnYoutube' : 'catalog.source')}<ArrowUpRight /></a></Button>
-      : resource.source_url && <p role="alert" className="text-destructive">{t('validation.url')}</p>}
-    <Button variant="outline" className={learningActionClass('secondary')} onClick={() => setNotesOpen(true)} aria-haspopup="dialog" aria-expanded={notesOpen}>
+    {!hasPlayer && (source ? <Button asChild className={learningActionClass()}><a href={source} target="_blank" rel="noopener noreferrer">{t(isVideo ? 'video.watchOnYoutube' : 'catalog.source')}<ArrowUpRight /></a></Button>
+      : resource.source_url && <p role="alert" className="text-destructive">{t('validation.url')}</p>)}
+    {!player && <Button variant="outline" className={learningActionClass('secondary')} onClick={() => setNotesOpen(true)} aria-haspopup="dialog" aria-expanded={notesOpen}>
       <NotebookPen />{t('notes.open')}
       {notes.length > 0 && <span className="ml-auto border border-foreground bg-primary px-1.5 font-mono text-xs tabular-nums text-primary-foreground">{notes.length}</span>}
-    </Button>
+    </Button>}
     <ShareButton title={resource.title} />
     <Link to={contribute} className={learningActionClass('link')}><MessageSquarePlus className="h-4 w-4" aria-hidden="true" />{t('video.suggest')}</Link>
   </div>;
@@ -194,21 +177,9 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
     <LearningContext focus="resource" />
 
     <div className="grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      {player && <section ref={playerSection} aria-label={t('video.player')} className="min-w-0 scroll-mt-24 lg:col-start-1 lg:row-start-1">
-        <div className="border border-foreground">
-          <YouTubePlayer key={resource.id} ref={playerRef} videoId={info.youtubeId!} title={resource.title} thumbnail={info.thumbnail}
-            autoPlay={engaged} onPlay={() => setEngaged(true)} start={parseStartParam(searchParams.get('t'))} onTime={onTime} />
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-ink px-4 py-3 font-mono text-xs text-ink-foreground/80">
-            <span className="min-w-0 truncate">{info.channel ?? 'YouTube'}</span>
-            <span className="flex items-center gap-4">
-              <button type="button" onClick={() => setNotesOpen(true)} className="inline-flex min-h-6 items-center gap-1.5 font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />{playerTime !== null ? t('notes.quickAddAt', { time: formatTimestamp(playerTime) }) : t('notes.quickAdd')}
-              </button>
-              {info.durationSeconds && <span className="tabular-nums">{formatDuration(info.durationSeconds)}</span>}
-            </span>
-          </div>
-          {info.durationSeconds && <NoteTimeline notes={notes} duration={info.durationSeconds} playerTime={playerTime} onSeek={seek} />}
-        </div>
+      {player && <section aria-label={t('video.player')} className="min-w-0 scroll-mt-24 lg:col-start-1 lg:row-start-1">
+        <StudyVideo key={resource.id} resource={{ id: resource.id, slug: resource.slug, title: resource.title, type: resource.object_type }}
+          videoId={player} info={info} autoPlay={engaged} onPlay={() => setEngaged(true)} />
         {renderActions('mt-6 lg:hidden')}
       </section>}
 
@@ -454,7 +425,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         {isVideo && <VideoSequences videoId={resource.id} />}
       </aside>
     </div>
-    <StudyNotebook resource={{ id: resource.id, slug: resource.slug, title: resource.title, type: resource.object_type }} timed={Boolean(player)} playerTime={playerTime}
-      onSeek={player ? seek : null} open={notesOpen} onOpenChange={setNotesOpen} />
+    {!player && <StudyNotebook resource={{ id: resource.id, slug: resource.slug, title: resource.title, type: resource.object_type }} timed={false} playerTime={null}
+      onSeek={null} open={notesOpen} onOpenChange={setNotesOpen} />}
   </article>;
 }
