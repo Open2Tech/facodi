@@ -29,6 +29,7 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
   const tables = { courses: catalogue.courses ?? [], curricular_units: catalogue.units ?? [], learning_object_relations: catalogue.relations ?? [], youtube_videos: catalogue.videos ?? [] };
   let sequenceTimeouts = catalogue.sequenceTimeouts ?? 0;
   let relationScans = 0;
+  let resourceScans = 0;
   let relationTimeouts = catalogue.relationTimeouts ?? 0;
   server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1');
@@ -74,12 +75,18 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
         response.writeHead(400).end(JSON.stringify({ error: 'Invalid cursor pagination request' }));
         return;
       }
-      if (isRelation && !cursor) relationScans++;
+      if (!cursor) {
+        if (isRelation) relationScans++;
+        else resourceScans++;
+      }
       const ordered = [...sourceRows].sort((a, b) => a.id.localeCompare(b.id));
       const remaining = ordered.filter(row => !cursor || row.id > cursor.slice(3));
       // Deliberately enforce an API cap of one row, below the requested limit.
       const page = remaining.slice(0, 1);
-      if (count) response.setHeader('content-range', page.length ? `0-0/${sourceRows.length}` : '*/0');
+      if (count) {
+        const total = sourceRows.length + (!isRelation && resourceScans <= (catalogue.resourceEarlyEofScans ?? 0) ? 1 : 0);
+        response.setHeader('content-range', page.length ? `0-0/${total}` : `*/${total}`);
+      }
       response.end(JSON.stringify(page));
       return;
     }
@@ -283,6 +290,25 @@ describe('SEO snapshot build', () => {
       ],
     });
     await expect(run(url)).rejects.toMatchObject({ stderr: expect.stringContaining('Public learning_object_relations changed during snapshot generation; retry the build.') });
+    await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('restarts the resource scan after an early EOF caused by a concurrent withdrawal', async () => {
+    await prepare();
+    const url = await serveSequences([], '*/0', [
+      { id: '00000000-0000-4000-8000-000000000004', slug: 'primeiro', title: 'Primeiro', object_type: 'article' },
+    ], { resourceEarlyEofScans: 1 });
+    const result = await run(url);
+    expect(result.stderr).toContain('Public learning_objects changed during snapshot generation; restarting scan (1/2)');
+    expect(await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).toContain('/resources/primeiro');
+  });
+
+  it('fails closed if the resource catalogue still changes after all three scans', async () => {
+    await prepare();
+    const url = await serveSequences([], '*/0', [
+      { id: '00000000-0000-4000-8000-000000000004', slug: 'primeiro', title: 'Primeiro', object_type: 'article' },
+    ], { resourceEarlyEofScans: 3 });
+    await expect(run(url)).rejects.toMatchObject({ stderr: expect.stringContaining('Public learning_objects changed during snapshot generation; retry the build.') });
     await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
