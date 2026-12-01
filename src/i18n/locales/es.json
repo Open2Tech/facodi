@@ -42,6 +42,8 @@
     "saveError": "No se pudo registrar la decisión. Actualiza la cola y comprueba la versión."
   },
   "schoolPathways": {
+    "pilotLabel": "Acceso inicial — Matemáticas",
+    "pilotNotice": "El itinerario se publica progresivamente. En esta fase solo están disponibles los módulos y asignaturas publicados; el acceso inicial no corresponde a la totalidad del currículo nacional. No otorga un diploma ni sustituye la escolarización.",
     "starter": {
       "yearSuggestion": "Matemáticas — sugerencias iniciales por curso",
       "yearLabel": "{{year}}.º curso",

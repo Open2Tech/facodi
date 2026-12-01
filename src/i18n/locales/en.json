@@ -42,6 +42,8 @@
     "saveError": "Could not record the decision. Refresh the queue and check the content version."
   },
   "schoolPathways": {
+    "pilotLabel": "Early access — Mathematics",
+    "pilotNotice": "This pathway is being released progressively. Only published modules and subjects are available at this stage; early access does not represent the full national curriculum. It does not award a diploma or replace school attendance.",
     "starter": {
       "yearSuggestion": "Mathematics — starter suggestions by year",
       "yearLabel": "Year {{year}}",

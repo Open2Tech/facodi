@@ -42,6 +42,8 @@
     "saveError": "Não foi possível registar a decisão. Atualiza a fila e confirma a versão do conteúdo."
   },
   "schoolPathways": {
+    "pilotLabel": "Acesso inicial — Matemática",
+    "pilotNotice": "O percurso está a ser disponibilizado progressivamente. Nesta fase, apenas os módulos e disciplinas publicados estão disponíveis; o acesso inicial não corresponde à totalidade do currículo nacional. Não atribui diploma nem substitui a frequência escolar.",
     "starter": {
       "yearSuggestion": "Matemática — sugestões iniciais por ano",
       "yearLabel": "{{year}}.º ano",
