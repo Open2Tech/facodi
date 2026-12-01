@@ -1,0 +1,27 @@
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { renderWithProviders } from '@/shared/test/renderWithProviders';
+import i18n from '@/i18n/config';
+import { Pagination } from './Pagination';
+
+describe('catalogue pagination', () => {
+  it('identifies the current page and never submits a surrounding form', () => {
+    const onChange = vi.fn();
+    const onSubmit = vi.fn(event => event.preventDefault());
+    renderWithProviders(<form onSubmit={onSubmit}><Pagination page={2} total={100} onChange={onChange} /></form>);
+    expect(screen.getByRole('button', { name: i18n.t('catalog.goToPage', { page: 2 }) })).toHaveAttribute('aria-current', 'page');
+    const next = screen.getByRole('button', { name: i18n.t('catalog.next') });
+    expect(next).toHaveAttribute('type', 'button');
+    fireEvent.click(next);
+    expect(onChange).toHaveBeenCalledWith(3);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('disables previous and next at the correct boundaries', () => {
+    const first = renderWithProviders(<Pagination page={1} total={24} onChange={vi.fn()} />);
+    expect(screen.getByRole('button', { name: i18n.t('catalog.previous') })).toBeDisabled();
+    first.unmount();
+    renderWithProviders(<Pagination page={2} total={24} onChange={vi.fn()} />);
+    expect(screen.getByRole('button', { name: i18n.t('catalog.next') })).toBeDisabled();
+  });
+});
