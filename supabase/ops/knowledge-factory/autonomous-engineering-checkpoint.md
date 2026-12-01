@@ -258,6 +258,25 @@ in 3225 ms including network overhead. The local/remote SQL checksums match.
 Cloudflare retries are justified now by an intervening database correction;
 still require their success before merging #553/#554/#555.
 
+### Review rejection cache scope
+
+Live review-function and trigger inspection confirmed: playlist rejection
+updates the playlist plus its mail outbox; suggestion rejection updates only
+the suggestion plus its outbox. Neither rejection modifies catalog objects.
+Approvals can publish canonical resources or add editorial drafts, so their
+existing global `['facodi']` invalidation is deliberately retained.
+
+Both rejection hooks now reuse their existing user-scoped family prefix.
+Suggestion approval no longer separately invalidates a subset already covered
+by the global prefix. No helper, query-key shape or new cache layer was added.
+Six MSW/real-QueryClient cases verify queue/mine/items refresh, preservation
+of catalog/progress/notes/editorial cache on rejection, full approval refresh,
+and explicit mutation failure without invalidation. Before the fix, three
+cases failed: both rejections caused unrelated reads, and suggestion approval
+refetched its active family twice. All six pass with the change; typecheck
+passes. In this controlled seven-query fixture, rejection refetches drop from
+7 to 3 (playlist) and 10 to 3 (suggestion), not a claim about production traffic.
+
 ### Remaining timeout and plan reuse
 
 PRs #553, #554 and #555 were subsequently integrated with every reported check
@@ -292,3 +311,28 @@ Applied as `20261201183915`; production anonymous v1 cold/warm reads returned
 Before this rollout, the 18:00–18:15 UTC Data API window had 27 5xx among
 405 catalog requests; sequence v1 had 7 failures among 11 reads. Keep that
 baseline distinct from post-rollout observations; a full build remains a gate.
+
+### Consolidation integration — 2026-12-01
+
+PRs #553–#555, #557 and #558 are integrated after green checks. The new CI
+also passed its complete preserved browser matrix via workflow dispatch
+46718151069. It removes one redundant workflow and duplicate feature-push/
+PR/unit-suite runs without removing coverage, Node, email, bundle budget,
+Playwright, scoped RLS/auth or deployed-revision gates.
+
+On unchanged `ef4d630f`, lint/types, Vitest coverage, shared Node and email
+tests, real-data build and bundle budgets passed. Real SEO output: 26 courses,
+1020 units, 7689 learning objects, 421 sequences, 7704 sitemap URLs.
+After the final SQL rollout, 196 observed API requests across 11 paths had
+zero 5xx (18:39:15–18:44:31 UTC); this is a bounded recovery observation, not
+a load certification. Browser course → UC → three-lesson sequence navigation
+rendered real catalog data without authentication or private-data mutation.
+Merged preview branch removal was verified: its URL returned 404 and the
+preview config disappeared, with native auto_delete retained.
+
+PostgreSQL helper stopped; its disposable database, extracted runtime and
+downloaded package were removed. Regression SQL and migration hashes remain
+in source/history. #556 is being revalidated against this integrated base.
+A separate mobile check found an unwrapped related-UC code overflowing the
+sequence page (603 px content in a 585 px viewport); fix that bounded layout
+case next, without redesign or clipped/hidden identifiers.

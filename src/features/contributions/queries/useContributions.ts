@@ -58,12 +58,15 @@ export function usePlaylistItems(playlistId: string | undefined) {
   });
 }
 export function useReviewPlaylist() {
+  const { user } = useAuth();
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ id, decision, note }: { id: string; decision: PlaylistDecision; note: string }) => reviewPlaylist(id, decision, note),
-    // Approval publishes catalogue resources, so public lists are refreshed too.
+    // Rejection only changes the playlist and its private mail outbox.
     onSuccess: (_result, variables) => {
-      void client.invalidateQueries({ queryKey: courseKeys.all });
+      void client.invalidateQueries({
+        queryKey: variables.decision === 'approved' ? courseKeys.all : contributionKeys.playlists(user?.id ?? ''),
+      });
       void dispatchQueuedPlaylistMail(variables.id);
     },
   });

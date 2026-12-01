@@ -79,10 +79,11 @@ export function useReviewSuggestion() {
   return useMutation({
     mutationFn: ({ id, decision, note, unitId }: { id: string; decision: SuggestionDecision; note: string; unitId?: string }) =>
       reviewSuggestion(id, decision, note, unitId),
-    // Approval adds a draft learning object, so editorial lists are refreshed too.
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: suggestionKeys.all(user?.id ?? '') });
-      void client.invalidateQueries({ queryKey: courseKeys.all });
+    // The global approval prefix already covers suggestions and editorial drafts.
+    onSuccess: (_result, variables) => {
+      void client.invalidateQueries({
+        queryKey: variables.decision === 'approved' ? courseKeys.all : suggestionKeys.all(user?.id ?? ''),
+      });
     },
   });
 }
