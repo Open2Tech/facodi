@@ -98,6 +98,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/release/direct-object-guard.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_math_pilot_release_transaction.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_math_pilot_roundtrip.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/release/review-wait-guard.sql
           python3 scripts/test-school-pilot-release-concurrency.py
 
   auth-integration:

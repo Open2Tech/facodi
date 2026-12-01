@@ -7,6 +7,7 @@ import select
 import subprocess
 import time
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 
 assert os.environ.get("PGDATABASE") == "school_editorial_schema_ci", "Disposable database only"
 COURSE = "md5('school-pt')::uuid"
@@ -129,6 +130,49 @@ try:
     operator.run("reset role;")
     assert operator.run(f"select count(*) from facodi.course_editorial_review_decisions where course_id={COURSE} and id in ('{prior}'::uuid,'{negative}'::uuid,'{fresh}'::uuid);").strip() == "3"
     operator.run("commit;")
+    # A review that really waits must fail after the release commits, not
+    # merely time out. Check both RPC and permitted direct ledger INSERT.
+    for direct in (False, True):
+        start_operator(operator)
+        operator.run(f"select pg_temp.withdraw_school_math_pilot({MODULE},'{digest}','Synthetic resumed waiting review setup');")
+        operator.run("commit;")
+        editor.begin("editor-a")
+        approval = review(editor,digest,"editorial_verified","Synthetic waiting-case approval")
+        editor.run("commit;")
+
+        start_operator(operator)
+        operator.run(f"select pg_temp.release_school_math_pilot({MODULE},'{approval}'::uuid,'{digest}');")
+        editor.begin("editor-b")
+        pid = int(editor.run("select pg_backend_pid();").strip())
+        if direct:
+            statement = f"""insert into facodi.course_editorial_review_decisions
+(course_id,issue_key,target_object_id,issue_kind,decision,review_note,reviewed_by,metadata)
+values({COURSE},'escola-v1:module:'||{MODULE},md5('school-pt-module')::uuid,'study_module','revision_required',
+'Synthetic waiting direct decision',auth.uid(),jsonb_build_object('recorded_via','record_editor_school_review_v1',
+'scope','school_original_module_content_v1','content_fingerprint','{digest}','does_not_automatically_change_publication',true));"""
+        else:
+            statement = f"perform facodi.record_editor_school_review_v1({COURSE},{MODULE},'{digest}','revision_required','Synthetic waiting RPC decision');"
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(expect_failure,editor,statement,"invalid_parameter_value or insufficient_privilege")
+            deadline = time.monotonic() + 2
+            blocked = False
+            while time.monotonic() < deadline and not future.done():
+                blocked = operator.run(f"select pg_backend_pid()=any(pg_blocking_pids({pid}));").strip() == "t"
+                if blocked:
+                    break
+                time.sleep(0.03)
+            # Always release the lock before awaiting the worker.
+            operator.run("commit;")
+            future.result(timeout=12)
+            assert blocked, "Did not observe actual waiting on the release transaction"
+        editor.run("commit;")
+        start_operator(operator)
+        assert operator.run(f"""select id::text from facodi.course_editorial_review_decisions
+where course_id={COURSE} and issue_key='escola-v1:module:'||{MODULE}
+order by reviewed_at desc,id desc limit 1;""").strip() == approval
+        operator.run("set local role anon;")
+        assert operator.run(f"select count(*) from facodi.learning_objects where slug={MODULE};").strip() == "1"
+        operator.run("commit;")
     print("school_math_pilot_release_concurrency_passed")
 finally:
     operator.close()
