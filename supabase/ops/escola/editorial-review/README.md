@@ -18,3 +18,7 @@ No DDL, grants, reviews, publication or student data changes have been applied. 
 ## Schema parity test (2026-12-01)
 
 The second workflow step builds an independent database from a schema-only snapshot of the five affected tables (exact columns, check/foreign key/unique constraints, update triggers, RLS policies including all Ifes review branches, and relevant role table grants). No real user identity, data or credentials are copied. The same contract suite runs against this snapshot. Auth functions remain synthetic and the rest of the hosted schema is not cloned; external extension-dependent indexes, if present, are documented as omitted. This is stronger than the minimal fixture, not a full Supabase integration or concurrent connection test. No production changes are performed.
+
+## Concurrent connections
+
+The schema-parity step also runs `scripts/test-school-editorial-concurrency.py` against the disposable database. Two independent psql sessions test an edit committed while an older review is open, rejection of the old fingerprint, and concurrent valid decisions on the same content. The queue orders decisions by recorded transaction timestamp (not commit order); both decisions remain in the ledger. Checks do not exercise actual hosted Supabase Auth or the future release transaction. No production execution.
