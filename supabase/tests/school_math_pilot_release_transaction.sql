@@ -58,13 +58,13 @@ end $$;
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claims',jsonb_build_object('sub',md5('reader-a')::uuid,'role','authenticated','user_metadata',jsonb_build_object('role','editor'))::text,true);
-do $ begin
+do $check$ begin
  if exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid) then raise exception 'Ordinary reader sees stale module'; end if;
-end $;
+end $check$;
 select set_config('request.jwt.claims',jsonb_build_object('sub',md5('editor-a')::uuid,'role','authenticated','app_metadata',jsonb_build_object('role','editor'))::text,true);
-do $ begin
+do $check$ begin
  if not exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid) then raise exception 'Editor cannot recover stale module'; end if;
-end $;
+end $check$;
 reset role;
 rollback;
 select 'school_math_pilot_release_transaction_passed' as result;
