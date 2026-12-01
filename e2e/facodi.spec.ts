@@ -1721,6 +1721,17 @@ for (const width of [375, 1280]) {
   test(`paused learning profile preserves campus access and optional rights at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await mockAuth(page);
+    // This signed-in scenario also sees cross-origin preflight requests. Keep
+    // them separate from actual schema-bearing REST requests.
+    const preflight = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, HEAD, POST, PATCH, DELETE, OPTIONS', 'access-control-allow-headers': '*' };
+    await page.route('**/rest/v1/**', async route => {
+      const req = route.request();
+      const path = new URL(req.url()).pathname;
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: preflight });
+      // Delegate actual requests to the existing strict harness (including known read-only RPCs).
+      if (req.method() === 'GET' || req.method() === 'HEAD' || path.includes('/rpc/')) return route.fallback();
+      throw new Error(`Unexpected non-profile REST request: ${req.method()} ${path}`);
+    });
     const session = authFixture();
     const initial = {
       user_id: session.user.id, learning_context: 'professional', primary_goal: 'digital_skills', institution_type: 'company',
@@ -1736,6 +1747,7 @@ for (const width of [375, 1280]) {
     const mutations: string[] = [];
     await page.route('**/rest/v1/learner_profiles*', async route => {
       const req = route.request();
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: preflight });
       expect(req.headers()['accept-profile'] ?? req.headers()['content-profile']).toBe('facodi');
       expect(new URL(req.url()).searchParams.get('user_id')).toBe('eq.' + session.user.id);
       if (req.method() === 'GET') return route.fulfill({ json: row ? [row] : [] });

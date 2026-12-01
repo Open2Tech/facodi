@@ -2014,6 +2014,17 @@
     "selfReview": "Como rever o teu trabalho",
     "workedSolution": "Resolução comentada",
     "conceptNote": "Antes de começar",
+    "quiz": {
+      "title": "Testa o que aprendeste",
+      "notice": "Autoavaliação sem nota oficial. As respostas ficam apenas nesta página e não são guardadas.",
+      "check": "Verificar respostas",
+      "retry": "Tentar novamente",
+      "correct": "Resposta correta.",
+      "incorrect": "Revê esta resposta.",
+      "answer": "Resposta esperada: {{answer}}",
+      "result": "{{score}}/{{total}} respostas corretas",
+      "answered": "{{count}}/{{total}} respondidas"
+    },
     "materials": "Materiais deste módulo",
     "materialsDescription": "Recursos públicos ligados ao módulo. A ordem e a qualidade das ligações são editoriais; confirma sempre a origem e as condições de utilização.",
     "groupTitles": {
