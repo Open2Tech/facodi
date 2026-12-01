@@ -473,9 +473,9 @@ export default function SequenceDetails() {
       <h2 id="sequence-units" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('sequences.units')}</h2>
       <ul className="mt-4 divide-y divide-input border-y border-input">
         {sequence.units.map(unit => <li key={`${unit.courseSlug}/${unit.unitSlug}`}>
-          <Link to={unitPath(unit.courseSlug, unit.unitSlug)} className="group flex items-baseline justify-between gap-4 py-4 hover:bg-muted sm:px-3">
-            <span className="font-medium decoration-2 underline-offset-4 group-hover:underline">{unit.unitTitle}</span>
-            <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{unit.courseCode} · {unit.unitCode}</span>
+          <Link to={unitPath(unit.courseSlug, unit.unitSlug)} className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-4 hover:bg-muted sm:px-3">
+            <span className="min-w-0 break-words font-medium decoration-2 underline-offset-4 group-hover:underline">{unit.unitTitle}</span>
+            <span className="min-w-0 break-words font-mono text-xs tabular-nums text-muted-foreground">{unit.courseCode} · {unit.unitCode}</span>
           </Link>
         </li>)}
       </ul>

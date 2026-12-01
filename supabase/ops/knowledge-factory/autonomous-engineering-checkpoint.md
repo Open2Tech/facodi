@@ -336,3 +336,21 @@ in source/history. #556 is being revalidated against this integrated base.
 A separate mobile check found an unwrapped related-UC code overflowing the
 sequence page (603 px content in a 585 px viewport); fix that bounded layout
 case next, without redesign or clipped/hidden identifiers.
+
+### Cache acceptance and mobile regression
+
+On unchanged `618265cc`, the integrated #556 passed lint/types, 907 unit tests
+with coverage, 23 Node tests, 61 email tests, the real-catalog SEO build and
+the bundle budget. The earlier failed build is not hidden; this successful
+rerun follows a separately validated production plan-cache correction.
+#556 was marked ready only after that complete run.
+
+The sequence related-UC row forced a non-shrinking code beside its title.
+Four actual Chromium reflow cases using the real IFES code lengths reproduced
+622 px document width at 320/375 px; 768/1280 px already passed. Allowing the
+existing flex row and its text to wrap fixes the cause, without truncating
+codes, hiding overflow, changing content, adding a component or redesigning.
+All four reflow cases now pass alongside the eight existing contrast/keyboard
+cases; the checks require both a page without horizontal scrolling and fully
+unclipped identifiers. Screenshots are attached to the existing Playwright
+evidence. This is Chromium viewport emulation, not physical-device/touch testing.
