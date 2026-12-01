@@ -103,6 +103,17 @@ describe('worker', () => {
     expect(response.status).toBe(200);
     expect(await response.text()).toBe('shell');
   });
+  it('reports an unavailable shell instead of a successful page or a false 404', async () => {
+    const unavailable = { ASSETS: { fetch: async () => new Response('missing', { status: 404 }) } };
+    for (const [path, method] of [['/courses/example', 'GET'], ['/unknown', 'GET'], ['/', 'HEAD']] as const) {
+      const response = await worker.fetch(new Request(`https://facodi.com${path}`, { method }), unavailable);
+      expect(response.status, `${method} ${path}`).toBe(503);
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      expect(response.headers.get('X-Robots-Tag')).toContain('noindex');
+      expect(response.headers.get('X-Frame-Options')).toBe('DENY');
+      if (method === 'HEAD') expect(await response.text()).toBe('');
+    }
+  });
   it('serves the shell with 200 for app routes, noindex for private ones', async () => {
     const page = await get('/courses/new-course');
     expect(page.status).toBe(200);
