@@ -1600,7 +1600,7 @@ test('a progress lookup failure leaves sequence playback available', async ({ pa
   await iframe.evaluate(node => node.setAttribute('data-test-session', 'original'));
   recover = true;
   try {
-    await page.getByRole('button', { name: 'Retry', exact: true }).click();
+    await page.getByRole('button', { name: 'Try again', exact: true }).click();
     await expect.poll(() => recoveryReads).toBeGreaterThan(0);
     await expect(iframe).toHaveAttribute('data-test-session', 'original');
   } finally { release(); }
