@@ -6,10 +6,11 @@ import { useNearViewport } from '@/shared/hooks/useNearViewport';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
-import { useCatalogCounts, usePublicCourses, useFeaturedVideos, useTopics } from '@/features/courses/queries/useCourses';
+import { useCatalogCounts, useCommunityCourses, usePublicCourses, useFeaturedVideos, useTopics } from '@/features/courses/queries/useCourses';
 import { VideoMosaic } from '@/components/resource/VideoMosaic';
 import { cn } from '@/lib/utils';
 import { SchoolPathways } from '@/components/course/SchoolPathways';
+import { CommunityPathways } from '@/components/course/CommunityPathways';
 import { CourseList } from '@/components/course/CourseList';
 import { HomeHero } from '@/components/home/HomeHero';
 import { LearningPathGuide } from '@/components/learning/LearningPathGuide';
@@ -44,6 +45,8 @@ export default function Home() {
   const { hash } = useLocation();
   const videoSection = useNearViewport(hash === '#featured-videos');
   const topicSection = useNearViewport(hash === '#topics');
+  const communitySection = useNearViewport(hash === '#community-pathways-heading');
+  const communityCourses = useCommunityCourses(communitySection.enabled);
   const topics = useTopics(topicSection.enabled);
   const videos = useFeaturedVideos(6, [], videoSection.enabled);
   const paths = [
@@ -79,6 +82,13 @@ export default function Home() {
     </section>
 
     <div className="mt-10"><SchoolPathways compact courses={courses.data ?? []} catalogueReady={courses.isSuccess && !courses.isError} /></div>
+    <div ref={communitySection.ref} className="mt-8 min-w-0">
+      {communityCourses.isError && !communityCourses.data?.length
+        ? <PageState level="h2" title={t('reader.communityPathways')} description={communityCourses.error.message} retry={() => void communityCourses.refetch()} />
+        : communityCourses.data?.length
+          ? <CommunityPathways editions={communityCourses.data} />
+          : communityCourses.isPending ? <div aria-hidden="true" className="min-h-28" /> : null}
+    </div>
     <div className="mt-14 sm:mt-20"><LearningPathGuide compact /></div>
 
     <div ref={videoSection.ref}>

@@ -6,8 +6,8 @@ import type { CatalogParams, ContentKind } from '@/entities/course/course.types'
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
 
-export function useCommunityCourses() {
-  return useQuery({ queryKey: courseKeys.communityCourses(), queryFn: ({ signal }) => listCommunityCourses(signal), staleTime: 5 * 60_000 });
+export function useCommunityCourses(enabled = true) {
+  return useQuery({ queryKey: courseKeys.communityCourses(), queryFn: ({ signal }) => listCommunityCourses(signal), staleTime: 5 * 60_000, enabled });
 }
 
 export function usePublicCourses() {

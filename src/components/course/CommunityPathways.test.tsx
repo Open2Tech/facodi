@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { useEffect, useState } from 'react';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import i18n from '@/i18n/config';
 import { CommunityPathways } from './CommunityPathways';
@@ -17,6 +18,12 @@ const editions: Parameters<typeof CommunityPathways>[0]['editions'] = [
   { id: 'en', slug: 'accounting', title: 'Accounting', language: 'en', description: 'Learn accounting', tags: [], metadata },
   { id: 'pt', slug: 'contabilidade', title: 'Contabilidade', language: 'pt', description: 'Aprende contabilidade', tags: [], metadata },
 ];
+
+function DelayedPathways() {
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => { setLoaded(true); }, []);
+  return <CommunityPathways editions={loaded ? editions : []} />;
+}
 
 beforeEach(async () => { overview.data = undefined; await i18n.changeLanguage('pt'); });
 
@@ -85,5 +92,20 @@ describe('CommunityPathways', () => {
   it('does not show an empty section', () => {
     renderWithProviders(<CommunityPathways editions={[]} />);
     expect(screen.queryByRole('region', { name: 'Caminhos da Comunidade' })).not.toBeInTheDocument();
+  });
+
+  it('scrolls to and focuses the section when opened with its anchor', async () => {
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView });
+    try {
+      renderWithProviders(<DelayedPathways />, { route: '/courses#community-pathways-heading' });
+      const heading = screen.getByRole('heading', { name: 'Caminhos da Comunidade' });
+      await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' }));
+      expect(document.activeElement).toBe(heading);
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', original);
+      else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+    }
   });
 });

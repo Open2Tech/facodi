@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, Calculator, ClipboardCheck, Factory, Route, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { readerEditions, readerPath } from '@/entities/course/lessonReader';
 import { useCommunityProgressOverview } from '@/features/courses/queries/useCommunityProgressOverview';
 import type { LearningObject } from '@/entities/course/course.types';
@@ -19,6 +19,7 @@ function pathwayVisual(edition: Edition) {
 
 export function CommunityPathways({ editions }: { editions: Edition[] }) {
   const { t, i18n } = useTranslation();
+  const { hash } = useLocation();
   const preferredLanguage = baseLanguage(i18n.resolvedLanguage ?? i18n.language ?? 'pt');
   const progress = useCommunityProgressOverview(editions.map(edition => edition.id));
   const groups = new Map<string, Edition[]>();
@@ -31,6 +32,8 @@ export function CommunityPathways({ editions }: { editions: Edition[] }) {
     groups.set(key, group);
   }
   const viewport = useRef<HTMLUListElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const handledAnchor = useRef(false);
   const [navigation, setNavigation] = useState({ previous: false, next: false });
   const count = groups.size;
 
@@ -52,6 +55,22 @@ export function CommunityPathways({ editions }: { editions: Edition[] }) {
     };
   }, [count]);
 
+  useEffect(() => {
+    if (hash !== '#community-pathways-heading') {
+      handledAnchor.current = false;
+      return;
+    }
+    if (!count || handledAnchor.current) return;
+    const frame = requestAnimationFrame(() => {
+      const target = heading.current;
+      if (!target) return;
+      target.scrollIntoView({ block: 'start' });
+      target.focus({ preventScroll: true });
+      handledAnchor.current = true;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [count, hash]);
+
   const move = (direction: number) => {
     const element = viewport.current;
     if (element) element.scrollBy({ left: direction * element.clientWidth });
@@ -62,7 +81,8 @@ export function CommunityPathways({ editions }: { editions: Edition[] }) {
     <section aria-labelledby="community-pathways-heading" className="mb-6 min-w-0 border-y border-input py-3 sm:py-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 id="community-pathways-heading" className="flex items-center gap-2 text-base font-semibold sm:text-lg">
+          <h2 id="community-pathways-heading" ref={heading} tabIndex={-1}
+            className="flex scroll-mt-28 items-center gap-2 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring sm:text-lg">
             <Users className="h-5 w-5 shrink-0" aria-hidden="true" />
             {t('reader.communityPathways')}
           </h2>
