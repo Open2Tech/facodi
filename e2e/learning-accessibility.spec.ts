@@ -40,4 +40,34 @@ for (const width of widths) {
       expect(results.violations, 'Selected automated axe rules').toEqual([]);
     });
   }
+
+  test(`sequence related unit identifiers reflow at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const courseCode = 'IFES-CAR-ADM-INT-2026';
+    const unitCode = 'IFESCAR-ADM26-2-MATEMATICA-FINANCEIRA';
+    await page.route('https://i.ytimg.com/**', route => route.fulfill({ status: 404, body: '' }));
+    await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({ json: [{
+      playlist_id: 'p1', playlist_slug: 'finance-math', playlist_title: 'Financial mathematics', language: 'en',
+      verified_metadata_count: 1,
+      items: [{ position: 1, video_id: 'v1', youtube_id: 'abcdefghij1', title: 'Simple interest' }],
+      curricular_units: [{
+        unit_code: unitCode, unit_slug: 'financial-mathematics', unit_title: 'Financial mathematics unit',
+        course_code: courseCode, course_slug: 'ifes-administration',
+      }],
+    }] }));
+    await page.goto('/sequences/finance-math');
+    const unit = page.getByRole('link', { name: /Financial mathematics unit/ });
+    await expect(unit).toHaveAttribute('href', '/courses/ifes-administration/units/financial-mathematics');
+    const identifiers = unit.getByText(`${courseCode} · ${unitCode}`, { exact: true });
+    await expect(identifiers).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const bounds = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+    expect(bounds.document, 'Related UC codes must not cause horizontal page scrolling').toBeLessThanOrEqual(bounds.viewport);
+    const text = await identifiers.evaluate(element => ({ content: element.scrollWidth, available: element.clientWidth }));
+    expect(text.content, 'Identifiers must wrap rather than be clipped').toBeLessThanOrEqual(text.available);
+    const screenshot = testInfo.outputPath('sequence-unit-reflow.png');
+    await page.screenshot({ path: screenshot, fullPage: true });
+    await testInfo.attach('sequence-unit-reflow', { path: screenshot, contentType: 'image/png' });
+  });
 }
