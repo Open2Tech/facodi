@@ -58,6 +58,23 @@
       "responsible_ai": "Utiliser un outil d’IA avec prudence"
     }
   },
+  "learnerDiscovery": {
+    "title": "Explore à ta façon",
+    "description": "Des raccourcis selon le contexte et l’objectif que tu as choisis. Modifie-les quand tu veux ; le catalogue reste ouvert à tous.",
+    "edit": "Modifier les préférences",
+    "destinations": {
+      "school": "FACODI École",
+      "courses": "Cours",
+      "units": "Unités d’enseignement",
+      "sequences": "Séquences d’apprentissage",
+      "technology": "Ressources technologiques",
+      "management": "Ressources de gestion",
+      "education": "Ressources éducatives",
+      "resources": "Explorer les ressources",
+      "community": "Communauté FACODI",
+      "labs": "Défis pratiques"
+    }
+  },
   "learnerProfile": {
     "impactPaused": "La participation à la mesure d’impact n’est pas encore disponible. Ton profil d’apprentissage est indépendant et tu peux continuer à étudier normalement.",
     "collectionPaused": "Le profil d’apprentissage est temporairement en préparation. Tu peux continuer à apprendre normalement et gérer tes éventuelles réponses précédentes.",

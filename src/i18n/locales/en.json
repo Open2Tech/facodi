@@ -58,6 +58,23 @@
       "responsible_ai": "Use an AI tool carefully"
     }
   },
+  "learnerDiscovery": {
+    "title": "Explore your way",
+    "description": "Shortcuts based on the context and goal you selected. Change them any time; the catalogue remains open to everyone.",
+    "edit": "Edit preferences",
+    "destinations": {
+      "school": "FACODI School",
+      "courses": "Courses",
+      "units": "Curricular units",
+      "sequences": "Learning sequences",
+      "technology": "Technology resources",
+      "management": "Management resources",
+      "education": "Education resources",
+      "resources": "Explore resources",
+      "community": "FACODI community",
+      "labs": "Practical challenges"
+    }
+  },
   "learnerProfile": {
     "impactPaused": "Participation in impact measurement is not available yet. Your learning profile is separate and you can keep learning as usual.",
     "collectionPaused": "The learning profile is temporarily being prepared. You can keep learning as usual and manage any previous answers.",
