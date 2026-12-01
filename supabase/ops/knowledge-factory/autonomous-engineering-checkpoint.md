@@ -419,3 +419,38 @@ was deployed for this recurrence. Next: isolate the remaining relation/RLS
 planning cost using the retained fixture before proposing any policy change,
 then require complete role/output equivalence, fresh anonymous thresholds,
 the unchanged full build and the actual production revision.
+
+### Isolated recurrence investigation and rejected candidates
+
+A fresh public-only fixture contains 26 courses, 1020 units, 7713 learning
+objects, 18951 relations and 2016 YouTube rows. It excludes learner records
+and uses the retained real SELECT policies. Three additional approaches were
+tested only in disposable PostgreSQL transactions:
+
+- Encapsulating the school-pilot relation predicate preserved complete visible
+  relation payloads for anon/learner/editor, but improved planning by only
+  about 1 ms; global sequences remained about 294 ms versus 290 ms warm.
+- A sequence-scoped materialized relation CTE preserved the full global
+  payload but regressed about 302 ms to 604 ms, increasing buffer hits from
+  108197 to 183862.
+- Native automatic/custom plans remained slower than the existing forced
+  generic plan (about 365–755 ms versus 320 ms warm in that comparison).
+
+None is a justified production fix; all were rolled back and no helper,
+policy, function, grant or migration was deployed. These local fixture
+timings do not certify production. Both anonymous header forms returned
+identical missing-unit payloads, while both global reads still returned
+57014 after about four seconds: removing Authorization is not a fix either.
+
+The private PostgreSQL helper was stopped. Its runtime/data/package are
+disposable; retained public snapshot inputs and experiment logs allow the
+next investigation to avoid gathering the same evidence again. Next isolate
+the actual parameterized PostgREST relation/count and nested-resource plans
+against literal/local plans before changing more SQL.
+
+All three remote #560 gates passed on `3bf4f3b8`, including its real-data
+Cloudflare preview. This does not erase the earlier failed local build or the
+failed production #559 rollout, and does not establish lasting API recovery.
+A final unchanged-commit local run remains the integration gate. The unrelated
+local `.gitignore` addition for coverage is preserved and excluded from this
+work. Do not mark the overall production incident resolved on one green build.
