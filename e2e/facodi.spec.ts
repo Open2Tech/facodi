@@ -1722,7 +1722,6 @@ for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await mockAuth(page);
     const session = authFixture();
-    await page.addInitScript(value => localStorage.setItem('sb-wvkjainfwsyiyfcmbtid-auth-token', JSON.stringify(value)), session);
     const initial = {
       user_id: session.user.id, learning_context: 'professional', primary_goal: 'digital_skills', institution_type: 'company',
       impact_opt_in: true, impact_notice_version: 'facodi-impact-v1', adult_attested: true,
@@ -1753,6 +1752,11 @@ for (const width of [375, 1280]) {
       throw new Error('Unexpected profile collection request');
     });
     await page.goto('/profile#learning');
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await page.getByLabel('Email', { exact: true }).fill(session.user.email);
+    await page.getByLabel('Password', { exact: true }).fill('test-password-123');
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page).toHaveURL('/profile#learning');
     const section = page.getByRole('region', { name: 'My learning profile' });
     await expect(section.getByText(/The learning profile is temporarily being prepared/)).toBeVisible();
     await expect(section.getByLabel('What is your main goal?')).toBeDisabled();
