@@ -16,7 +16,8 @@ export default defineConfig(({ mode }) => {
     server: { host: '::', port: 8080 },
     plugins: [
       react(),
-      visualizer({ open: false, brotliSize: true, filename: 'dist/stats.html' }),
+      // Detailed Brotli analysis is a developer diagnostic, not a deployment artifact.
+      ...(process.env.FACODI_BUILD_ANALYZE === '1' ? [visualizer({ open: false, brotliSize: true, filename: 'dist/stats.html' })] : []),
       VitePWA({
         registerType: 'autoUpdate',
         manifest: false,

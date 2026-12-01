@@ -14,6 +14,15 @@ async function fetchById(request, exactSnapshotCount, table, filters, projection
   const rows = [];
   let cursor;
   let expectedTotal;
+  const verifyCount = async () => {
+    const { contentRange } = await request(table, {
+      query: { ...filters, select: 'id', limit: '1' },
+      count: true,
+    });
+    if (exactSnapshotCount(contentRange, `public ${table}`) !== expectedTotal) {
+      throw new Error(`Public ${table} changed during snapshot generation; retry the build.`);
+    }
+  };
   do {
     const { data: page, contentRange } = await request(table, {
       query: { ...filters, select: projection, order: 'id.asc', limit: String(pageSize),
@@ -24,9 +33,7 @@ async function fetchById(request, exactSnapshotCount, table, filters, projection
       throw new Error(`Unexpected response while reading public ${table}.`);
     }
     if (expectedTotal === undefined) expectedTotal = exactSnapshotCount(contentRange, `public ${table}`);
-    if (rows.length + page.length > expectedTotal || (!page.length && rows.length < expectedTotal)) {
-      throw new Error(`Incomplete response while reading public ${table}.`);
-    }
+    const incomplete = rows.length + page.length > expectedTotal || (!page.length && rows.length < expectedTotal);
     for (const row of page) {
       if (!uuidPattern.test(row?.id ?? '') || !validateRow(row) || (cursor && row.id <= cursor)) {
         throw new Error(`Invalid or repeated cursor while reading public ${table}.`);
@@ -34,15 +41,16 @@ async function fetchById(request, exactSnapshotCount, table, filters, projection
       cursor = row.id;
       rows.push(row);
     }
+    if (incomplete) {
+      // A publication or withdrawal can invalidate the first exact count
+      // before the last page. Recount using the original scope, not the cursor.
+      // Only proven drift gets the caller's bounded full-scan retry.
+      await verifyCount();
+      throw new Error(`Incomplete response while reading public ${table}.`);
+    }
   } while (rows.length < expectedTotal);
 
-  const { contentRange } = await request(table, {
-    query: { ...filters, select: 'id', limit: '1' },
-    count: true,
-  });
-  if (exactSnapshotCount(contentRange, `public ${table}`) !== expectedTotal) {
-    throw new Error(`Public ${table} changed during snapshot generation; retry the build.`);
-  }
+  await verifyCount();
   return rows;
 }
 

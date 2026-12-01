@@ -76,3 +76,31 @@ test('does not use UUID fallback for permission errors', async () => {
 test('still refuses a persistent statement timeout in the partitioned scan', async () => {
   await assert.rejects(fetchSnapshotRelations(async()=>{throw Object.assign(new Error('statement timeout'),{code:'57014'});},count),/statement timeout/);
 });
+
+test('classifies early EOF after a withdrawal as confirmed catalogue drift', async () => {
+  const calls = [];
+  const request = async (_table, opts) => {
+    calls.push(opts);
+    if (opts.query.select === 'id') return {data:[row(1,'a')],contentRange:'1'};
+    return opts.query.id ? {data:[],contentRange:null} : {data:[row(1,'a')],contentRange:'2'};
+  };
+  await assert.rejects(fetchSnapshotResources(request,count,1),/Public learning_objects changed during snapshot generation/);
+  assert.equal(calls.length,3);
+  assert.equal(calls[2].query.id,undefined);
+  assert.equal(calls[2].query.published,'eq.true');
+  assert.equal(calls[2].count,true);
+});
+test('classifies overshoot after publication as confirmed drift, not a successful scan', async () => {
+  const request = async (_table, opts) => {
+    if (opts.query.select === 'id') return {data:[row(1,'a')],contentRange:'2'};
+    return {data:[row(1,'a'),row(2,'b')],contentRange:'1'};
+  };
+  await assert.rejects(fetchSnapshotResources(request,count,2),/changed during/);
+});
+test('an unchanged count cannot excuse a missing or surplus page', async () => {
+  const request = async (_table, opts) => {
+    if (opts.query.select === 'id') return {data:[row(1,'a')],contentRange:'1'};
+    return {data:[row(1,'a'),row(2,'b')],contentRange:'1'};
+  };
+  await assert.rejects(fetchSnapshotResources(request,count,2),/Incomplete response/);
+});
