@@ -215,11 +215,8 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
               {!!playlistLessons.data?.length && <span className="font-mono text-sm tabular-nums text-muted-foreground">{t('sequences.lessons', { count: playlistLessons.data.length })}</span>}
             </div>
             <p className="mt-2 text-sm text-muted-foreground">{t('courseMaterials.playlistNotice')}</p>
-            {playlistLessons.isPending ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
-              : playlistLessons.isError ? <div role="alert" className="mt-4 text-sm">
-                  <p>{t('common.error')}</p>
-                  <button type="button" onClick={() => void playlistLessons.refetch()} className="mt-2 font-semibold underline underline-offset-4">{t('common.retry')}</button>
-                </div>
+            {playlistLessons.isPending ? <PageState loading compact className="py-4" />
+              : playlistLessons.isError ? <PageState compact description={t('common.error')} retry={() => void playlistLessons.refetch()} />
               : <ResourceRelatedList items={playlistLessons.data ?? []} numbered descriptions={false} className="max-h-[36rem] overflow-y-auto" />}
           </section>
         )}
@@ -239,12 +236,9 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
           <h2 id="module-study-sequences" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('moduleResources.sequences')}</h2>
           <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('moduleResources.sequenceNotice')}</p>
           {moduleSequences.isPending
-            ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+            ? <PageState loading compact className="py-4" />
             : moduleSequences.isError
-              ? <div role="alert" className="mt-4 text-sm text-destructive">
-                  <p>{moduleSequences.error.message}</p>
-                  <button type="button" className="mt-2 underline underline-offset-4" onClick={() => void moduleSequences.refetch()}>{t('common.retry')}</button>
-                </div>
+              ? <PageState compact description={moduleSequences.error.message} retry={() => void moduleSequences.refetch()} />
               : moduleSequences.data?.length
                 ? <ResourceRelatedList items={moduleSequences.data} destination="sequences" numbered />
                 : <p className="mt-4 text-sm text-muted-foreground">{t('moduleResources.noSequences')}</p>}
@@ -253,15 +247,12 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
           <h2 id="module-readings" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('moduleResources.readings')}</h2>
           <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('moduleResources.readingsNotice')}</p>
           {(moduleDocuments.isPending || moduleReferences.isPending)
-            ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+            ? <PageState loading compact className="py-4" />
             : (moduleDocuments.isError || moduleReferences.isError)
-              ? <div role="alert" className="mt-4 text-sm text-destructive">
-                  <p>{moduleDocuments.error?.message ?? moduleReferences.error?.message}</p>
-                  <button type="button" className="mt-2 underline underline-offset-4" onClick={() => {
-                    void moduleDocuments.refetch();
-                    void moduleReferences.refetch();
-                  }}>{t('common.retry')}</button>
-                </div>
+              ? <PageState compact description={moduleDocuments.error?.message ?? moduleReferences.error?.message} retry={() => {
+                void moduleDocuments.refetch();
+                void moduleReferences.refetch();
+              }} />
               : (moduleDocuments.data?.length || moduleReferences.data?.length)
                 ? <ResourceRelatedList items={[...(moduleDocuments.data ?? []), ...(moduleReferences.data ?? [])]} />
                 : <p className="mt-4 text-sm text-muted-foreground">{t('moduleResources.noReadings')}</p>}
@@ -272,12 +263,9 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
             <h2 id="module-progression" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('moduleResources.progression')}</h2>
             <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('moduleResources.progressionNotice')}</p>
             {moduleProgression.isPending
-              ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+              ? <PageState loading compact className="py-4" />
               : moduleProgression.isError
-                ? <div role="alert" className="mt-4 text-sm text-destructive">
-                    <p>{moduleProgression.error.message}</p>
-                    <button type="button" className="mt-2 underline underline-offset-4" onClick={() => void moduleProgression.refetch()}>{t('common.retry')}</button>
-                  </div>
+                ? <PageState compact description={moduleProgression.error.message} retry={() => void moduleProgression.refetch()} />
                 : <div className="mt-5 grid gap-6 sm:grid-cols-2">
                     {[{ label: t('moduleResources.before'), items: moduleProgression.data?.prerequisites ?? [] },
                       { label: t('moduleResources.after'), items: moduleProgression.data?.nextModules ?? [] },
@@ -302,12 +290,9 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
             <h2 id="collection-modules" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('collectionModules.title')}</h2>
             <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('collectionModules.notice')}</p>
             {collectionModules.isPending
-              ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+              ? <PageState loading compact className="py-4" />
               : collectionModules.isError
-                ? <div role="alert" className="mt-4 text-sm text-destructive">
-                    <p>{collectionModules.error.message}</p>
-                    <button type="button" className="mt-2 underline underline-offset-4" onClick={() => void collectionModules.refetch()}>{t('common.retry')}</button>
-                  </div>
+                ? <PageState compact description={collectionModules.error.message} retry={() => void collectionModules.refetch()} />
                 : <ResourceRelatedList items={collectionModules.data ?? []} numbered />}
           </section>
         )}
@@ -316,12 +301,9 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
             <h2 id="collection-playlists" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('collectionPlaylists.title')}</h2>
             <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('collectionPlaylists.notice')}</p>
             {collectionPlaylists.isPending
-              ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+              ? <PageState loading compact className="py-4" />
               : collectionPlaylists.error
-                ? <div role="alert" className="mt-4 text-sm text-destructive">
-                    <p>{collectionPlaylists.error.message}</p>
-                    <button type="button" onClick={() => void collectionPlaylists.refetch()} className="mt-2 underline underline-offset-4">{t('common.retry')}</button>
-                  </div>
+                ? <PageState compact description={collectionPlaylists.error.message} retry={() => void collectionPlaylists.refetch()} />
                 : <ResourceRelatedList items={collectionPlaylists.data ?? []} destination="sequences" numbered />}
           </section>
         )}
@@ -329,12 +311,9 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
           <h2 id="collection-videos" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('collectionVideos.title')}</h2>
           <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('collectionVideos.notice')}</p>
           {collectionVideos.isPending
-            ? <p role="status" className="mt-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+            ? <PageState loading compact className="py-4" />
             : collectionVideos.error
-              ? <div role="alert" className="mt-4 text-sm text-destructive">
-                  <p>{collectionVideos.error.message}</p>
-                  <button type="button" className="mt-2 underline underline-offset-4" onClick={() => void collectionVideos.refetch()}>{t('common.retry')}</button>
-                </div>
+              ? <PageState compact description={collectionVideos.error.message} retry={() => void collectionVideos.refetch()} />
               : collectionVideos.data?.length
                 ? <ResourceRelatedList items={collectionVideos.data} numbered />
                 : <p className="mt-4 text-sm text-muted-foreground">{t('collectionVideos.empty')}</p>}
@@ -363,10 +342,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
       </div>
       <aside aria-label={t('video.context')} className="space-y-6 self-start lg:col-start-2 lg:row-span-2 lg:row-start-1">
         {context.isPending ? <div className="space-y-3"><Skeleton className="h-56 w-full" /><Skeleton className="h-64 w-full" /></div>
-          : context.error ? <div role="alert" className="border border-input p-5 text-sm">
-            <p>{context.error.message}</p>
-            <button type="button" className="mt-3 font-semibold underline underline-offset-4" onClick={() => void context.refetch()}>{t('common.retry')}</button>
-          </div>
+          : context.error ? <PageState compact className="my-0" description={context.error.message} retry={() => void context.refetch()} />
           : primary && unitHref ? <>
             <section aria-labelledby="video-unit" className="border border-foreground bg-primary p-5 text-brand-ink">
               <h2 id="video-unit" className="text-sm font-semibold">{t('video.unit')}</h2>

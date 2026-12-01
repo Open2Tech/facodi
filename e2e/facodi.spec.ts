@@ -1574,15 +1574,39 @@ test('sequence navigation carries playback consent between lessons until reload'
 
 test('a progress lookup failure leaves sequence playback available', async ({ page }) => {
   await mockSequenceJourney(page);
-  await page.route('**/rest/v1/editorial_playlist_progress**', route =>
-    route.fulfill({ status: 400, json: { message: 'Progress unavailable' } }));
+  let recover = false;
+  let release!: () => void;
+  const responseGate = new Promise<void>(resolve => { release = resolve; });
+  let recoveryReads = 0;
+  await page.route('**/rest/v1/editorial_playlist_progress**', async route => {
+    if (!recover || route.request().method() !== 'GET') return route.fulfill({ status: 400, json: { message: 'Progress unavailable' } });
+    recoveryReads += 1;
+    await responseGate;
+    return route.fulfill({ json: [{ playlist_id: 'p1', video_id: 'v1', completed_at: null, last_position_seconds: 45, updated_at: '2026-01-01T00:00:00Z' }] });
+  });
+  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '' }));
   await page.goto('/sequences/python-basics');
   await page.getByRole('link', { name: 'Sign in to save progress' }).click();
   await page.getByLabel('Email', { exact: true }).fill('learner@example.test');
   await page.getByLabel('Password', { exact: true }).fill('test-password-123');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByText('Could not load your progress.', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Play video: Variables' })).toBeEnabled();
+  const alert = page.getByRole('alert').filter({ hasText: 'Could not load your progress.' });
+  await expect(alert).toBeVisible();
+  const play = page.getByRole('button', { name: 'Play video: Variables' });
+  await expect(play).toBeEnabled();
+  await play.click();
+  const iframe = page.locator('iframe[title="Variables"]');
+  await expect(iframe).toBeVisible();
+  await iframe.evaluate(node => node.setAttribute('data-test-session', 'original'));
+  recover = true;
+  try {
+    await page.getByRole('button', { name: 'Try again', exact: true }).click();
+    await expect.poll(() => recoveryReads).toBeGreaterThan(0);
+    await expect(iframe).toHaveAttribute('data-test-session', 'original');
+  } finally { release(); }
+  await expect(alert).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Complete and continue' })).toBeVisible();
+  await expect(iframe).toHaveAttribute('data-test-session', 'original');
 });
 
 test('notebook sign-in keeps the visible lesson and playback context with saved progress', async ({ page }) => {
