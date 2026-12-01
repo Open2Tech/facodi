@@ -1845,6 +1845,7 @@
     "reset": "Restart sequence",
     "resetConfirm": "Clears the completed lessons and saved positions in this sequence. This cannot be undone.",
     "lessonsHeading": "Lessons in this sequence",
+    "focusMode": "Focus mode",
     "position": "Lesson {{current}} of {{total}}",
     "resumeAt": "Resumes at {{time}}",
     "completed": "Done",

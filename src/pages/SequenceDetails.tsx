@@ -6,7 +6,7 @@ import { sequenceLabKinds } from '@/entities/sequence/labCatalog';
 import { useEffect, useRef, useState } from 'react';
 import { PageSeo, NoIndex } from '@/components/layout/PageSeo';
 import { sequenceMeta } from '@/shared/seo/seo';
-import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, FlaskConical, Gauge, GraduationCap, ListVideo, LogIn, NotebookPen, RotateCcw, Target } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, FlaskConical, Gauge, GraduationCap, ListVideo, LogIn, Maximize2, Minimize2, NotebookPen, RotateCcw, Target } from 'lucide-react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -65,6 +65,8 @@ export default function SequenceDetails() {
   const readings = useLinkedCatalogAssets(query.data?.id, 'external_resource');
   const progress = useSequenceProgress(query.data?.id);
   const [params, setParams] = useContextSearchParams();
+  const [focusSlug, setFocusSlug] = useState<string | null>(null);
+  const focusMode = focusSlug === slug;
   const [playback, setPlayback] = useState<{ slug: string; videoId: string } | null>(null);
   const saved = useRef(new Map<string, number>());
   const notebook = useNotebook();
@@ -188,6 +190,7 @@ export default function SequenceDetails() {
         <li aria-current="page" className="line-clamp-1 text-foreground">{sequence.title}</li>
       </ol>
     </nav>
+    <div className={cn(focusMode && selected && "hidden")}>
     <LearningDetailHeader kind="sequence" title={sequence.title} beforeTitle={<><p className="mb-5 flex flex-wrap items-center gap-2">
           <TypeBadge type="playlist" label={t('objectTypes.playlist')} className="border border-foreground" />
           <span className="border border-foreground bg-brand-pink px-2.5 py-1 font-mono text-xs font-semibold uppercase text-brand-ink">{t('sequences.lessons', { count: items.length })}</span>
@@ -240,9 +243,17 @@ export default function SequenceDetails() {
       { hash: '#sequence-readings', label: t('unit.resources'), icon: BookOpen, visible: Boolean(readings.data?.length) },
       { hash: '#sequence-units', label: t('sequences.units'), icon: GraduationCap, visible: sequence.units.length > 0 },
     ]} />
-    {selected ? <section aria-labelledby="sequence-lessons" className="py-10">
-      <h2 id="sequence-lessons" tabIndex={-1} className="mb-5 scroll-mt-28 text-2xl font-semibold tracking-tight">{t('sequences.lessonsHeading')}</h2>
-      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    </div>
+    {selected ? <section aria-labelledby="sequence-lessons" className={focusMode ? "py-2" : "py-10"}>
+      {focusMode && <h1 className="mb-3 text-xl font-semibold tracking-tight">{sequence.title}</h1>}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="sequence-lessons" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-tight">{t('sequences.lessonsHeading')}</h2>
+        <Button type="button" variant="outline" aria-pressed={focusMode} className="min-h-11" onClick={() => setFocusSlug(focusMode ? null : slug)}>
+          {focusMode ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}{t('sequences.focusMode')}
+        </Button>
+      </div>
+      {focusMode && progress.signedIn && progressReady && !progress.isError && <SequenceProgress className="mb-5" completed={done} total={items.length} label={t('sequences.progressLabel', { title: sequence.title })} />}
+      <div className={cn("grid min-w-0 gap-6", !focusMode && "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>
         <div className="min-w-0">
           <div>
             {selected.youtubeId && (progressReady || progress.isError)
@@ -280,10 +291,10 @@ export default function SequenceDetails() {
               className="inline-flex items-center gap-2 underline underline-offset-4">{t('unit.openVideoPage')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
             {selected.youtubeUrl && !(selected.youtubeId && (progressReady || progress.isError)) && <a href={selected.youtubeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 underline underline-offset-4">{t('video.watchOnYoutube')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>}
           </p>
-          {selected.youtubeId && sequence.slug.startsWith('facodi-playlist-ifes-') &&
+          {!focusMode && selected.youtubeId && sequence.slug.startsWith('facodi-playlist-ifes-') &&
             <div className="mt-7"><CreatorLearningPanel kind="video" slug={selected.slug ?? ''} youtubeId={selected.youtubeId} /></div>}
         </div>
-        <ol aria-label={t('sequences.lessonsHeading')} className="max-h-[36rem] divide-y divide-input overflow-y-auto border-y border-input lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:self-start">
+        <ol aria-label={t('sequences.lessonsHeading')} className={cn("max-h-[36rem] divide-y divide-input overflow-y-auto border-y border-input", !focusMode && "lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:self-start")}>
           {items.map((item, position) => {
             const active = item.videoId === selected.videoId;
             const row = rows.get(item.videoId);
@@ -291,7 +302,7 @@ export default function SequenceDetails() {
             return <li key={item.videoId} className={cn('flex items-stretch', active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
               <button type="button" aria-current={active ? 'true' : undefined} onClick={() => {
                   select(item.videoId);
-                  if (!active && window.matchMedia('(max-width: 1023px)').matches) {
+                  if (!active && (focusMode || window.matchMedia('(max-width: 1023px)').matches)) {
                     const heading = document.getElementById('sequence-lessons');
                     heading?.focus({ preventScroll: true });
                     heading?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
@@ -318,7 +329,7 @@ export default function SequenceDetails() {
           })}
         </ol>
       </div>
-      {selected.activity && <section className="mt-6 border border-foreground border-t-4 border-t-brand-cyan bg-card p-5 sm:p-6" aria-labelledby="sequence-mission-heading">
+      {!focusMode && selected.activity && <section className="mt-6 border border-foreground border-t-4 border-t-brand-cyan bg-card p-5 sm:p-6" aria-labelledby="sequence-mission-heading">
             <p className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('studyMissions.eyebrow')}</p>
             <h4 id="sequence-mission-heading" className="mt-2 text-lg font-semibold">{t('studyMissions.title')}</h4>
             <p className="mt-2 text-sm leading-relaxed">{selected.activity}</p>
@@ -329,6 +340,7 @@ export default function SequenceDetails() {
           </section>}
     </section> : <PageState level="h2" title={t('sequences.noLessons')} description={t('sequences.noLessonsText')} />}
 
+    <div className={cn(focusMode && selected && 'hidden')}>
     {(goals.length > 0 || topics.length > 0) && <section id="sequence-guide" tabIndex={-1} aria-label={t(goals.length ? 'resource.objectives' : 'objectTypes.topic')} className="grid scroll-mt-28 gap-6 border-t border-input py-6 sm:grid-cols-2">
       {goals.length > 0 && <div className="min-w-0">
         <h2 className="mb-3 text-sm font-semibold">{t('resource.objectives')}</h2>
@@ -389,5 +401,6 @@ export default function SequenceDetails() {
       </ul>
     </section>}
     <p className="mt-8 max-w-prose text-xs text-muted-foreground">{t('sequences.notice')}</p>
+    </div>
   </article>;
 }

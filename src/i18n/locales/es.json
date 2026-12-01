@@ -1845,6 +1845,7 @@
     "reset": "Reiniciar secuencia",
     "resetConfirm": "Borra las clases completadas y las posiciones guardadas de esta secuencia. No se puede deshacer.",
     "lessonsHeading": "Clases de la secuencia",
+    "focusMode": "Modo de concentración",
     "position": "Clase {{current}} de {{total}}",
     "resumeAt": "Se retoma en {{time}}",
     "completed": "Completada",

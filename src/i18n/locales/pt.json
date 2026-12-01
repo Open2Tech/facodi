@@ -1845,6 +1845,7 @@
     "reset": "Recomeçar sequência",
     "resetConfirm": "Apaga as aulas concluídas e as posições guardadas nesta sequência. Não é possível desfazer.",
     "lessonsHeading": "Aulas da sequência",
+    "focusMode": "Modo de concentração",
     "position": "Aula {{current}} de {{total}}",
     "resumeAt": "Retoma em {{time}}",
     "completed": "Concluída",

@@ -1845,6 +1845,7 @@
     "reset": "Recommencer la séquence",
     "resetConfirm": "Efface les cours terminés et les positions enregistrées de cette séquence. Action irréversible.",
     "lessonsHeading": "Cours de la séquence",
+    "focusMode": "Mode concentration",
     "position": "Cours {{current}} sur {{total}}",
     "resumeAt": "Reprise à {{time}}",
     "completed": "Terminé",
