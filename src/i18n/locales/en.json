@@ -1,5 +1,16 @@
 {
   "schoolPathways": {
+    "starter": {
+      "title": "Start studying",
+      "description": "Start with existing public sequences in the FACODI library. These are supplementary materials at varied levels; complete school pathways are still being prepared. They are not an official curriculum or a diploma programme.",
+      "more": "Browse all sequences",
+      "groups": {
+        "math": "Mathematics",
+        "science": "Sciences",
+        "humanities": "Humanities and writing",
+        "languages": "Languages"
+      }
+    },
     "title": "FACODI Escola",
     "description": "Free study support, from school to university. Two pathways, one learning library.",
     "explore": "Discover FACODI Escola",

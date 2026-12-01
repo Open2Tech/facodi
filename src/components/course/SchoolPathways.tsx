@@ -1,6 +1,8 @@
 import { ArrowUpRight, GraduationCap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { SchoolStarterResources } from './SchoolStarterResources';
+import type { SequenceSummary } from '@/entities/sequence/sequence';
 import type { PublicCourse } from '@/entities/course/course.types';
 
 const countries = ['PT', 'BR'] as const;
@@ -8,8 +10,8 @@ type SchoolCourse = Pick<PublicCourse, 'slug' | 'school' | 'metadata' | 'publish
 
 // Only public catalogue data can enable a course link; the initiative announcement
 // never fetches editorial drafts or assumes that a course has been published.
-export function SchoolPathways({ courses, compact = false, catalogueReady }: {
-  courses: SchoolCourse[]; compact?: boolean; catalogueReady: boolean;
+export function SchoolPathways({ courses, compact = false, catalogueReady, sequences = [] }: {
+  courses: SchoolCourse[]; compact?: boolean; catalogueReady: boolean; sequences?: Pick<SequenceSummary, 'slug' | 'title' | 'itemCount'>[];
 }) {
   const { t } = useTranslation();
   const id = compact ? 'school-preview' : 'facodi-escola';
@@ -36,6 +38,7 @@ export function SchoolPathways({ courses, compact = false, catalogueReady }: {
         </li>;
       })}
     </ul>
+    {!compact && <SchoolStarterResources sequences={sequences} />}
     <p className="mt-3 text-xs text-muted-foreground">{t('schoolPathways.note')}</p>
   </section>;
 }
