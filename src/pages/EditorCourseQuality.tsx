@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { SchoolEditorialReview } from '@/components/course/SchoolEditorialReview';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
+import { postgresUuidSchema } from '@/shared/api/supabase/postgresUuid';
+import { ifesEditorialIssueSchema } from '@/entities/course/ifesEditorialReview.schema';
 import { ArrowLeft, ArrowRight, ClipboardCheck, ExternalLink, RefreshCcw } from 'lucide-react';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { useAuth } from '@/features/auth/useAuth';
@@ -19,20 +21,6 @@ import {
 const COURSE = 'IFES-CAR-ADM-INT-2026';
 const COURSE_SLUG = 'ifes-cariacica-administracao-integrado-2026';
 const PAGE_SIZE = 20;
-const issueSchema = z.object({
-  issue_key: z.string(),
-  issue_kind: z.string(),
-  priority: z.number(),
-  target_object_id: z.string().uuid(),
-  item_title: z.string(),
-  school_year: z.number().nullable(),
-  verification_scope: z.string().nullable(),
-  description: z.string().nullable(),
-  latest_editorial_decision: z.string().nullable(),
-  latest_editorial_note: z.string().nullable(),
-  last_reviewed_at: z.string().nullable(),
-  teacher_approved: z.boolean(),
-});
 const qualitySchema = z.object({
   course_code: z.string(),
   curriculum_units: z.number(),
@@ -41,7 +29,7 @@ const qualitySchema = z.object({
   source_pages_recheck: z.number(),
   curricular_discrepancies_open: z.number(),
 });
-type Issue = z.infer<typeof issueSchema>;
+type Issue = z.infer<typeof ifesEditorialIssueSchema>;
 type Decision = 'editorial_verified' | 'revision_required' | 'not_suitable';
 
 const labels: Record<string, string> = {
@@ -86,7 +74,7 @@ function IfesCourseQuality() {
   const qualityKey = ['facodi', 'ifes-editorial-quality', userId];
   const queue = useQuery({
     queryKey: queueKey,
-    queryFn: async () => issueSchema.array().parse(await editorRpc('list_editor_course_review_queue_v1',
+    queryFn: async () => ifesEditorialIssueSchema.array().parse(await editorRpc('list_editor_course_review_queue_v1',
       { p_course_code: COURSE, p_limit: 200, p_offset: 0 })),
     enabled: allowed,
     staleTime: 30_000,
@@ -107,7 +95,7 @@ function IfesCourseQuality() {
   const [note, setNote] = useState('');
   const review = useMutation({
     mutationFn: async (input: { key: string; decision: Decision; note: string }) => {
-      return z.string().uuid().parse(await editorRpc('record_editor_course_review_v1',
+      return postgresUuidSchema.parse(await editorRpc('record_editor_course_review_v1',
         { p_issue_key: input.key, p_decision: input.decision, p_review_note: input.note }));
     },
     onSuccess: async () => {
@@ -209,7 +197,7 @@ function IfesCourseQuality() {
 
       {queue.isPending && <p role="status" className="mt-6 text-sm">A carregar as verificações...</p>}
       {queue.error && <div role="alert" className="mt-6 border border-destructive p-5 text-sm">
-        Não foi possível consultar a fila: {queue.error.message}
+        Não foi possível consultar a fila. Atualiza a página ou tenta novamente.
         <Button className="mt-3" variant="outline" type="button" onClick={() => void queue.refetch()}>Repetir</Button>
       </div>}
       {queue.isSuccess && <p className="mt-5 font-mono text-xs text-muted-foreground" aria-live="polite">
@@ -278,7 +266,7 @@ function IfesCourseQuality() {
             placeholder="Descreve o que verificaste e quais fontes consultaste."
             className="block w-full resize-y border border-input bg-background p-3 text-sm" />
         </fieldset>
-        {review.error && <p role="alert" className="text-sm text-destructive">{review.error.message}</p>}
+        {review.error && <p role="alert" className="text-sm text-destructive">Não foi possível registar a revisão. Atualiza a fila e confirma os dados.</p>}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={review.isPending}>Cancelar</AlertDialogCancel>
           <AlertDialogAction disabled={!selected || note.trim().length < 8 || review.isPending}

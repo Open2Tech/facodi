@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { postgresUuidSchema } from '@/shared/api/supabase/postgresUuid';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 
 const courseSchema = z.object({
-  id: z.string().uuid(), title: z.string(), slug: z.string(), code: z.string(),
+  id: postgresUuidSchema, title: z.string(), slug: z.string(), code: z.string(),
   status: z.string(), published: z.boolean(),
   metadata: z.object({ batch: z.literal('facodi_escola_pt_br_v1'), country: z.enum(['PT','BR']) }),
 });
@@ -16,7 +17,7 @@ const reviewContent = z.object({
   formative_quiz: z.unknown(),
 });
 const queueSchema = z.object({
-  course_id: z.string().uuid(), module_id: z.string().uuid(), module_slug: z.string(),
+  course_id: postgresUuidSchema, module_id: postgresUuidSchema, module_slug: z.string(),
   item_title: z.string(), school_years: z.array(z.number().int()), content_fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
   review_content: reviewContent, latest_editorial_decision: decisionSchema.nullable(),
   latest_editorial_note: z.string().nullable(), last_reviewed_at: z.string().nullable(),
@@ -54,7 +55,7 @@ export async function listSchoolReviewQueue(courseId: string) {
 
 export async function recordSchoolReview(item: SchoolReviewItem, decision: SchoolReviewDecision, note: string) {
   const trimmed = z.string().trim().min(8).max(2000).parse(note);
-  return z.string().uuid().parse(await schoolRpc('record_editor_school_review_v1',{
+  return postgresUuidSchema.parse(await schoolRpc('record_editor_school_review_v1',{
     p_course_id: item.course_id, p_module_slug: item.module_slug, p_expected_fingerprint: item.content_fingerprint,
     p_decision: decisionSchema.parse(decision), p_review_note: trimmed,
   }));
