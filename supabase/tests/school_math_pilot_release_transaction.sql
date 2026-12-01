@@ -8,7 +8,7 @@ delete from facodi.learning_object_relations where parent_object_id=md5('school-
 update facodi.learning_objects set slug='facodi-escola-pratica-pt-10-matematica-a-funcoes',source_type='generated',
  objectives='["Synthetic objective one","Synthetic objective two","Synthetic objective three"]',
  metadata=metadata||'{"pilot_math_batch":"escola_math_pilot_v1","pilot_readiness_batch":"escola_math_readiness_v1","teacher_approved":false}'::jsonb||
- jsonb_build_object('formative_quiz',jsonb_build_object('version',1,'questions',jsonb_build_array(metadata->'formative_quiz'->'questions'->0,jsonb_build_object('id','q2'),jsonb_build_object('id','q3'))))
+ jsonb_build_object('formative_quiz',jsonb_build_object('version',1,'questions',jsonb_build_array(metadata->'formative_quiz'->'questions'->0,(metadata->'formative_quiz'->'questions'->0)||jsonb_build_object('id','q2'),(metadata->'formative_quiz'->'questions'->0)||jsonb_build_object('id','q3'))))
  where id=md5('school-pt-module')::uuid;
 update facodi.learning_object_relations set created_by_mechanism='manual',metadata=metadata||'{"review_status":"candidate_pending"}' where parent_object_id=md5('school-pt-parent-10')::uuid;
 -- Other existing fixture links from this unit are intentionally malformed or unrelated; remove only test fixture edges.
@@ -55,6 +55,16 @@ do $$ begin
  or exists(select 1 from facodi.learning_object_relations where child_object_id=md5('school-pt-module')::uuid)
  then raise exception 'Stale module accessible'; end if;
 end $$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims',jsonb_build_object('sub',md5('reader-a')::uuid,'role','authenticated','user_metadata',jsonb_build_object('role','editor'))::text,true);
+do $ begin
+ if exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid) then raise exception 'Ordinary reader sees stale module'; end if;
+end $;
+select set_config('request.jwt.claims',jsonb_build_object('sub',md5('editor-a')::uuid,'role','authenticated','app_metadata',jsonb_build_object('role','editor'))::text,true);
+do $ begin
+ if not exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid) then raise exception 'Editor cannot recover stale module'; end if;
+end $;
 reset role;
 rollback;
 select 'school_math_pilot_release_transaction_passed' as result;
