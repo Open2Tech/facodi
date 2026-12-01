@@ -1,3 +1,4 @@
+import { StudyReferenceText } from '@/components/course/StudyReferenceText';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -44,7 +45,7 @@ function ReviewForm({ item, userId }: { item: SchoolReviewItem; userId: string }
     <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{item.review_content.objectives.map((objective,i)=><li key={i}>{objective}</li>)}</ul>
     {contentFields.map(field=><div key={field} className="mt-5 border-t border-input pt-4">
       <h4 className="font-semibold">{t('schoolReview.fields.'+field)}</h4>
-      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{item.review_content[field]}</p>
+      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed"><StudyReferenceText text={item.review_content[field]} /></p>
     </div>)}
     <h4 className="mt-5 border-t border-input pt-4 font-semibold">{t('schoolReview.quiz')}</h4>
     {!quiz ? <p role="alert" className="mt-2 text-sm text-destructive">{t('schoolReview.invalidQuiz')}</p> : <ol className="mt-3 space-y-4">{quiz.questions.map(q=><li key={q.id}>
