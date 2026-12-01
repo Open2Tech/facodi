@@ -38,6 +38,7 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
 
   useImperativeHandle(ref, () => ({
     seekTo(seconds) {
+      lastTime.current = Math.floor(seconds);
       if (!playing) {
         setStartAt(Math.floor(seconds));
         setPlaying(true);
