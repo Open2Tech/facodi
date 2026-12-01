@@ -2049,6 +2049,7 @@
     "openSequence": "View sequence"
   },
   "curricularProgress": {
+    "chooseContext": "Choose a curricular unit to track progress",
     "title": "Your module progress"
   },
   "ifesProgress": {
