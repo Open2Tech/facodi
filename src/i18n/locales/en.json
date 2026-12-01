@@ -446,7 +446,6 @@
       "featuresLabel": "Campus tools",
       "features": {
         "sequences": {
-    "sectionIndex": "In this sequence",
           "title": "Guided sequences",
           "description": "Lessons lined up so you never lose the thread — with saved progress."
         },
@@ -1787,6 +1786,7 @@
     "withdrawSuccess": "Public credit withdrawn. Audit history preserved."
   },
   "sequences": {
+    "sectionIndex": "In this sequence",
     "simPopulation": "Explore population growth",
     "simPopulationHelp": "Compare exponential and logistic growth from 50 hypothetical individuals over 20 time units. These continuous models are not observations or forecasts.",
     "simGrowthRate": "Growth rate (r)",
