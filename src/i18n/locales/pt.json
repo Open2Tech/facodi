@@ -446,7 +446,6 @@
       "featuresLabel": "Funcionalidades do campus",
       "features": {
         "sequences": {
-    "sectionIndex": "Nesta sequência",
           "title": "Sequências guiadas",
           "description": "Aulas em ordem para maratonar sem perder o fio — com progresso guardado."
         },
@@ -1787,6 +1786,7 @@
     "withdrawSuccess": "Crédito retirado do site público. Auditoria preservada."
   },
   "sequences": {
+    "sectionIndex": "Nesta sequência",
     "simPopulation": "Explorar crescimento populacional",
     "simPopulationHelp": "Compara crescimento exponencial e logístico a partir de 50 indivíduos hipotéticos, durante 20 unidades de tempo. Os resultados são modelos contínuos, não dados observados nem previsões.",
     "simGrowthRate": "Taxa de crescimento (r)",
