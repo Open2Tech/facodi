@@ -2010,6 +2010,7 @@
     "openSequence": "View sequence"
   },
   "ifesProgress": {
+    "generalDisclaimer": "Voluntary, private, self-reported progress. It is not a grade, assessment or official certification.",
     "title": "Your pace, your progress",
     "summary": "{{completed}} of {{total}} guides completed · this year: {{yearCompleted}} of {{yearTotal}}",
     "loading": "Loading your progress…",

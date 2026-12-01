@@ -2010,6 +2010,7 @@
     "openSequence": "Voir la séquence"
   },
   "ifesProgress": {
+    "generalDisclaimer": "Progression volontaire, privée et déclarée par toi. Il ne s’agit ni d’une note, ni d’une évaluation, ni d’une certification officielle.",
     "title": "Ton rythme, ta progression",
     "summary": "{{completed}} guides sur {{total}} terminés · cette année : {{yearCompleted}} sur {{yearTotal}}",
     "loading": "Chargement de ta progression…",

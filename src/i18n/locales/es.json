@@ -2010,6 +2010,7 @@
     "openSequence": "Ver secuencia"
   },
   "ifesProgress": {
+    "generalDisclaimer": "Progreso voluntario, privado y declarado por ti. No es una nota, evaluación ni certificación oficial.",
     "title": "A tu ritmo, a tu manera",
     "summary": "{{completed}} de {{total}} guías completadas · este año: {{yearCompleted}} de {{yearTotal}}",
     "loading": "Cargando tu progreso…",
