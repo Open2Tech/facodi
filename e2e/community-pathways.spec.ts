@@ -47,6 +47,10 @@ for (const width of [375, 768, 1440]) {
 }
 
 test('signed-in community learner starts, completes, reloads and resumes a lesson', async ({ page }) => {
+  const duplicateKeyErrors: string[] = [];
+  page.on('console', message => {
+    if (message.type() === 'error' && message.text().includes('Encountered two children with the same key')) duplicateKeyErrors.push(message.text());
+  });
   const user = { id: '11111111-1111-4111-8111-111111111111', email: 'learner@example.test', aud: 'authenticated', role: 'authenticated', created_at: '2026-01-01T00:00:00Z', app_metadata: {}, user_metadata: { full_name: 'Test Learner' }, identities: [] };
   const now = Math.floor(Date.now() / 1000);
   const payload = { sub: user.id, aud: 'authenticated', role: 'authenticated', exp: now + 3600, iat: now, app_metadata: {} };
@@ -84,6 +88,7 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
   });
   await page.route('**/rest/v1/learning_object_relations*', route => {
     const params = new URL(route.request().url()).searchParams;
+    if (params.get('relation_type') !== 'eq.contains') return route.fulfill({ json: [] });
     const parent = params.get('parent_object_id') ?? '';
     const child = params.get('child_object_id') ?? '';
     return route.fulfill({ json: relations.filter(row => parent ? parent.includes(row.parent_object_id) : child ? child === 'eq.' + row.child_object_id : false) });
@@ -152,4 +157,5 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
   await notebook.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page).toHaveURL('/resources/' + course.slug + '?lesson=2');
   await expect(notebook).not.toBeVisible();
+  expect(duplicateKeyErrors).toEqual([]);
 });

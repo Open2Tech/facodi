@@ -20,6 +20,19 @@ export async function saveCommunityReviewResult(userId: string, courseId: string
   if (error) throw new Error(getSupabaseErrorMessage(error));
 }
 
+export async function listCommunityProgress(moduleIds: string[], signal?: AbortSignal) {
+  const { data, error } = await supabase.rpc('get_my_community_progress_v1', { p_module_ids: moduleIds }).abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return data;
+}
+
+export async function setCommunityProgress(moduleId: string, completed?: boolean): Promise<void> {
+  const { error } = await supabase.rpc('set_my_community_progress_v1', {
+    p_module_id: moduleId, ...(completed === undefined ? {} : { p_completed: completed }),
+  });
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+}
+
 /** SECURITY INVOKER view: grouped counts retain the caller's resource RLS. */
 export async function getCourseCoverage(courseId: string, signal?: AbortSignal) {
   const { data, error } = await supabase.from('course_unit_content_coverage')

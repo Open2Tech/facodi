@@ -52,8 +52,8 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
     {typeof metadata.suggested_deliverable === 'string' && <section><h3 className="mb-2 text-xl font-bold">{t('reader.workflow')}</h3><p className="max-w-prose leading-relaxed">{metadata.suggested_deliverable}</p>
       {screen && <OdooScreenFigure screen={screen} language={module.language} />}
     </section>}
-    <DocumentationScreens key={module.id} screens={documentationScreens} language={module.language} />
-    <ExoDocumentationGallery key={module.id} screens={exoScreens} language={module.language} />
+    <DocumentationScreens key={`${module.id}-documentation`} screens={documentationScreens} language={module.language} />
+    <ExoDocumentationGallery key={`${module.id}-exo`} screens={exoScreens} language={module.language} />
     {visualCheckpoint && (screen || documentationScreens.length > 0 || exoScreens.length > 0) && <section className="space-y-2">
       <h3 className="text-lg font-semibold">{module.language === 'pt' ? 'Desafio visual' : 'Visual challenge'}</h3>
       <p className="text-sm text-muted-foreground">{module.language === 'pt' ? 'Consulta as capturas e as respetivas legendas antes de responder.' : 'Review the screenshots and their captions before answering.'}</p>

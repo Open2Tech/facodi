@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/useAuth';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { listCommunityProgress } from '@/entities/course/course.api';
+import { courseKeys } from '@/entities/course/course.keys';
 import { pathwayProgressSummary, type PathwayProgressRow } from './useCommunityProgress';
 
 type Relation = { parent_object_id: string; child_object_id: string; position: number | null };
@@ -40,7 +42,7 @@ export function useCommunityProgressOverview(courseIds: string[]) {
   const userId = user?.id ?? '';
   const ids = [...new Set(courseIds)].sort();
   return useQuery({
-    queryKey: ['facodi', 'community-progress', userId, 'overview', ids],
+    queryKey: courseKeys.communityProgressOverview(userId, ids),
     enabled: !!userId && ids.length > 0,
     queryFn: async ({ signal }) => {
       const relations: Relation[] = [];
@@ -62,12 +64,11 @@ export function useCommunityProgressOverview(courseIds: string[]) {
         const [modules, progress] = await Promise.all([
           supabase.from('learning_objects').select('id').in('id', batch)
             .eq('object_type', 'module').eq('published', true).eq('status', 'active').abortSignal(signal),
-          supabase.rpc('get_my_community_progress_v1', { p_module_ids: batch }).abortSignal(signal),
+          listCommunityProgress(batch, signal),
         ]);
         if (modules.error) throw new Error(getSupabaseErrorMessage(modules.error));
-        if (progress.error) throw new Error(getSupabaseErrorMessage(progress.error));
         for (const module of modules.data) activeModules.add(module.id);
-        rows.push(...progress.data);
+        rows.push(...progress);
       }
       return summarizeCommunityProgress(relations, activeModules, rows);
     },

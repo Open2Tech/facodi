@@ -495,3 +495,32 @@ checks the draft after reopening, lesson changes, reload and save. The full
 This is a test synchronization correction, not evidence of a notebook bug.
 Real-data validation and actual production deployment remain separate from
 offline checks; report their results independently.
+
+On unchanged `2fea1094`, lint/types, 909 coverage tests, 23 Node tests, 61
+email tests, CI-placeholder build and bundle budgets passed locally; the
+complete GitHub CI and browser gates also passed. Its Cloudflare preview build
+failed on the public relation read during the reported Supabase instability.
+The branch remains draft: provider verification is not silently overridden.
+
+The next independent consolidation reuses existing course API functions and
+key factory for the shared community-progress RPCs in both the lesson and
+overview hooks. It preserves the exact keys/invalidation prefix, per-user
+guards, module lists, optional completion argument, error messages and
+abort signal. Two MSW cases protect RPC wire and error contracts; no new
+file, policy, dependency or cache abstraction is introduced. The 44 targeted
+tests and typecheck pass; the only initial lint warnings were in generated
+coverage output. This change is stacked on #560 and requires its own final
+validation and gates.
+
+On unchanged `3a818cab`, lint/types, 911 unit coverage cases, 23 Node cases,
+61 email cases, the offline build and bundle budgets passed. Its Cloudflare
+preview also succeeded; this is one bounded success, not proof the reported
+service instability is resolved. The four mocked community-pathway browser
+cases passed, but exposed duplicate React keys: two sibling lesson-gallery
+components both used the module ID. Their keys now include their distinct
+component roles; the lesson parent remains keyed by module, so lesson changes
+still reset state. The browser test checks for duplicate-key console errors,
+and its relations mock now respects the requested relation type. All four
+cases pass without those warnings, including start, completion, language
+switch, reload, resume and notebook navigation. Final validation must run on
+the new commit; the branch stays stacked on the still-blocked #560.
