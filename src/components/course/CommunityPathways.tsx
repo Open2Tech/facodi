@@ -9,7 +9,7 @@ import type { LearningObject, PublicCourse } from '@/entities/course/course.type
 type Edition = Pick<LearningObject, 'id' | 'slug' | 'title' | 'language' | 'description' | 'metadata' | 'tags'> & { courseSlug?: string };
 
 /** A community pathway can also be an ordinary course; it retains its canonical route. */
-export function isCommunityPathwayCourse(course: Pick<PublicCourse, 'metadata'>): boolean {
+function isCommunityPathwayCourse(course: Pick<PublicCourse, 'metadata'>): boolean {
   const metadata = course.metadata;
   return !!metadata && typeof metadata === 'object' && !Array.isArray(metadata) && metadata.community_pathway === true;
 }
