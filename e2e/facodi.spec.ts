@@ -1438,6 +1438,37 @@ for (const width of [375, 1280]) {
   });
 }
 
+test('new note drafts survive closing the panel, changing lessons and reloading the tab', async ({ page }) => {
+  await mockSequenceJourney(page);
+  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({
+    contentType: 'text/html',
+    body: '<script>addEventListener("message", e => { if (JSON.parse(e.data).event === "listening") parent.postMessage(JSON.stringify({event:"infoDelivery",info:{currentTime:42}}),"*"); });</script>',
+  }));
+  await page.goto('/sequences/python-basics?v=v1');
+  await page.getByRole('button', { name: 'Play video: Variables' }).click();
+  await page.getByRole('button', { name: 'Notes beside the video' }).click();
+  const panel = page.getByRole('complementary', { name: 'Notes beside the video' });
+  await expect(panel.getByText('00:42', { exact: true })).toBeVisible();
+  await panel.getByLabel('Title or concept').fill('Unfinished variables');
+  await panel.getByLabel('Note', { exact: true }).fill('Keep this draft.');
+  await expect(panel.getByText('Draft kept in this tab until you save.')).toBeVisible();
+  await panel.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Notes beside the video' }).click();
+  await expect(panel.getByLabel('Title or concept')).toHaveValue('Unfinished variables');
+  await page.getByRole('button', { name: 'Next lesson', exact: true }).click();
+  await expect(panel.getByLabel('Title or concept')).toHaveValue('');
+  await page.getByRole('button', { name: 'Previous lesson' }).click();
+  await expect(panel.getByLabel('Note', { exact: true })).toHaveValue('Keep this draft.');
+  await page.reload();
+  await expect(panel.getByLabel('Title or concept')).toHaveValue('Unfinished variables');
+  await expect(panel.getByLabel('Note', { exact: true })).toHaveValue('Keep this draft.');
+  await panel.getByRole('button', { name: 'Save note', exact: true }).click();
+  await expect(panel.getByRole('heading', { name: 'Unfinished variables' })).toBeVisible();
+  await expect(panel.getByLabel('Title or concept')).toHaveValue('');
+  await page.reload();
+  await expect(panel.getByLabel('Title or concept')).toHaveValue('');
+});
+
 for (const fails of [false, true]) {
   test(`complete and continue waits for the save and ${fails ? 'stays on failure' : 'advances on success'}`, async ({ page }) => {
     await mockSequenceJourney(page);

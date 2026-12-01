@@ -1399,6 +1399,8 @@
     "timelineMarker": "Aller à {{time}} : {{title}}",
     "quickAdd": "Prendre une note",
     "inlinePanel": "Notes à côté de la vidéo",
+    "draftInSession": "Brouillon conservé dans cet onglet jusqu’à l’enregistrement.",
+    "draftUnavailable": "Impossible de conserver le brouillon dans cet onglet. Enregistrez la note avant de partir.",
     "quickAddAt": "Note à {{time}}",
     "overviewTitle": "Votre carnet",
     "overviewTotals": "{{notes}} · {{resources}}",

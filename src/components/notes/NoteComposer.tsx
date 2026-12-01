@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { formatTimestamp, parseTags, type NoteDraft, type StudyNote } from '@/entities/notes/notes';
 import { noteSchema, type NoteFormValues } from '@/shared/lib/validation';
+import { clearMatchingSessionNoteDraft, hasDraftText, readSessionNoteDraft, writeSessionNoteDraft } from '@/entities/notes/notes.drafts';
 
 type Format = { key: string; icon: LucideIcon; before: string; after: string };
 const FORMATS: Format[] = [
@@ -22,19 +23,27 @@ const FORMATS: Format[] = [
  * Writes a new note or edits one. While the video plays, a new note is tied to the moment the
  * learner starts writing; the stamp can be moved to the current moment or removed.
  */
-export function NoteComposer({ note, playerTime, timed, onSubmit, onCancel }: {
+export function NoteComposer({ note, playerTime, timed, onSubmit, onCancel, draftKey }: {
   note?: StudyNote;
   playerTime: number | null;
   /** Whether this resource has a player at all; documents and links never carry stamps. */
   timed: boolean;
   onSubmit: (draft: NoteDraft) => Promise<boolean>;
   onCancel?: () => void;
+  /** Stable per owner/resource; caller remounts on identity changes. New notes only. */
+  draftKey?: string;
 }) {
   const { t } = useTranslation();
-  const [timestamp, setTimestamp] = useState<number | null>(note?.timestamp ?? null);
+  const [restored] = useState(() => !note && draftKey ? readSessionNoteDraft(draftKey) : null);
+  const [timestamp, setTimestamp] = useState<number | null>(note?.timestamp ?? restored?.timestamp ?? null);
+  const timestampRef = useRef(timestamp);
+  const [draftAvailable, setDraftAvailable] = useState(Boolean(restored));
+  const [draftFailed, setDraftFailed] = useState(false);
+  const mounted = useRef(false);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const body = useRef<HTMLTextAreaElement | null>(null);
   // Tie a new note to the moment only once per draft, so a removed mark stays removed.
-  const autoStamped = useRef(Boolean(note));
+  const autoStamped = useRef(Boolean(note) || Boolean(restored?.autoStamped));
   const [justSaved, setJustSaved] = useState(false);
   useEffect(() => {
     if (!justSaved) return;
@@ -43,15 +52,36 @@ export function NoteComposer({ note, playerTime, timed, onSubmit, onCancel }: {
   }, [justSaved]);
   const form = useForm<NoteFormValues>({
     resolver: zodResolver(noteSchema),
-    defaultValues: { title: note?.title ?? '', tags: note?.tags.map(tag => `#${tag}`).join(' ') ?? '', body: note?.body ?? '' },
+    defaultValues: restored?.values ?? { title: note?.title ?? '', tags: note?.tags.map(tag => `#${tag}`).join(' ') ?? '', body: note?.body ?? '' },
   });
   const { errors } = form.formState;
   const bodyField = form.register('body');
 
+  useEffect(() => {
+    if (!draftKey || note) return;
+    const subscription = form.watch(() => {
+      const values = form.getValues();
+      const ok = writeSessionNoteDraft(draftKey, { values, timestamp: timestampRef.current, autoStamped: autoStamped.current });
+      setDraftAvailable(ok && hasDraftText(values));
+      setDraftFailed(!ok && hasDraftText(values));
+    });
+    return () => subscription.unsubscribe();
+  }, [draftKey, form, note]);
+
+  function updateTimestamp(value: number | null) {
+    autoStamped.current = true;
+    timestampRef.current = value;
+    setTimestamp(value);
+    if (!draftKey || note) return;
+    const values = form.getValues();
+    const ok = writeSessionNoteDraft(draftKey, { values, timestamp: value, autoStamped: autoStamped.current });
+    setDraftAvailable(ok && hasDraftText(values));
+    setDraftFailed(!ok && hasDraftText(values));
+  }
+
   function captureMoment() {
     if (autoStamped.current || playerTime === null) return;
-    autoStamped.current = true;
-    setTimestamp(playerTime);
+    updateTimestamp(playerTime);
   }
 
   function applyFormat({ before, after }: Format) {
@@ -67,11 +97,17 @@ export function NoteComposer({ note, playerTime, timed, onSubmit, onCancel }: {
   }
 
   const submit = form.handleSubmit(async values => {
-    const saved = await onSubmit({ title: values.title.trim(), body: values.body.trim(), tags: parseTags(values.tags), timestamp: timed ? timestamp : null });
+    const submitted = { values: form.getValues(), timestamp: timestampRef.current, autoStamped: autoStamped.current };
+    const saved = await onSubmit({ title: values.title.trim(), body: values.body.trim(), tags: parseTags(values.tags), timestamp: timed ? timestampRef.current : null });
     if (saved && !note) {
-      form.reset({ title: '', tags: '', body: '' });
-      setTimestamp(null);
+      // Preserve text typed by a reopened composer while the earlier save was pending.
+      if (draftKey) clearMatchingSessionNoteDraft(draftKey, submitted);
+      if (!mounted.current || JSON.stringify(form.getValues()) !== JSON.stringify(submitted.values) ||
+          timestampRef.current !== submitted.timestamp || autoStamped.current !== submitted.autoStamped) return;
+      timestampRef.current = null;
       autoStamped.current = false;
+      setTimestamp(null);
+      form.reset({ title: '', tags: '', body: '' });
       setJustSaved(true);
     }
   });
@@ -96,10 +132,10 @@ export function NoteComposer({ note, playerTime, timed, onSubmit, onCancel }: {
           {timed && <span className="ml-auto flex items-center gap-1">
             {timestamp !== null && <span className="inline-flex items-center border border-foreground bg-primary font-mono text-xs tabular-nums text-primary-foreground">
               <span className="inline-flex items-center gap-1 px-2 py-1"><Timer className="h-3.5 w-3.5" aria-hidden="true" />{formatTimestamp(timestamp)}</span>
-              <button type="button" onClick={() => setTimestamp(null)} aria-label={t('notes.removeStamp', { time: formatTimestamp(timestamp) })}
+              <button type="button" onClick={() => updateTimestamp(null)} aria-label={t('notes.removeStamp', { time: formatTimestamp(timestamp) })}
                 className="grid h-7 w-7 place-items-center border-l border-foreground hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><X className="h-3.5 w-3.5" aria-hidden="true" /></button>
             </span>}
-            {playerTime !== null && playerTime !== timestamp && <button type="button" onClick={() => setTimestamp(playerTime)}
+            {playerTime !== null && playerTime !== timestamp && <button type="button" onClick={() => updateTimestamp(playerTime)}
               className="inline-flex h-8 items-center gap-1 px-2 font-mono text-xs tabular-nums transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <Timer className="h-3.5 w-3.5" aria-hidden="true" />{t('notes.markNow', { time: formatTimestamp(playerTime) })}
             </button>}
@@ -111,6 +147,7 @@ export function NoteComposer({ note, playerTime, timed, onSubmit, onCancel }: {
       </div>}
     </FormField>
 
+    {draftKey && !note && (draftFailed || draftAvailable) && <p role="status" className="text-xs text-muted-foreground">{t(draftFailed ? 'notes.draftUnavailable' : 'notes.draftInSession')}</p>}
     <div className="flex flex-wrap items-center justify-end gap-3">
       <p role="status" className="mr-auto text-xs text-muted-foreground">
         {justSaved ? <span className="inline-flex items-center gap-1.5 font-medium text-foreground"><Check className="h-3.5 w-3.5" aria-hidden="true" />{t('notes.saved')}</span> : t('notes.shortcut')}
