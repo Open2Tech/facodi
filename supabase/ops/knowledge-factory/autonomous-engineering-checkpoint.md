@@ -250,3 +250,10 @@ responses (global, ID, code, matching/mismatching combined filters, absent
 units and curricular reuse, under three roles) before/after; all matched.
 Isolated cold/warm baseline reads were 126/85/64 ms versus 54/55/55 ms for the
 candidate. Production latency and Cloudflare recovery still require verification.
+
+Applied as `20261201175431` (PR #555), after that isolated comparison. Real
+anonymous reads returned HTTP 200: v1 421 sequences in 1642 ms, v2 the same
+421 in 1223 ms, a known IFES UC one sequence in 925 ms, an unknown code `[]`
+in 3225 ms including network overhead. The local/remote SQL checksums match.
+Cloudflare retries are justified now by an intervening database correction;
+still require their success before merging #553/#554/#555.
