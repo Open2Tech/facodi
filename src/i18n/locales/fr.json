@@ -446,7 +446,6 @@
       "featuresLabel": "Outils du campus",
       "features": {
         "sequences": {
-    "sectionIndex": "Dans cette séquence",
           "title": "Séquences guidées",
           "description": "Des cours dans le bon ordre pour garder le fil — avec progression enregistrée."
         },
@@ -1787,6 +1786,7 @@
     "withdrawSuccess": "Crédit retiré du site public. Historique conservé."
   },
   "sequences": {
+    "sectionIndex": "Dans cette séquence",
     "simPopulation": "Explorer la croissance démographique",
     "simPopulationHelp": "Compare la croissance exponentielle et logistique à partir de 50 individus hypothétiques pendant 20 unités de temps. Ces modèles continus ne sont ni des observations ni des prévisions.",
     "simGrowthRate": "Taux de croissance (r)",
