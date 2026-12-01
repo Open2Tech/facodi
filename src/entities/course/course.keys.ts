@@ -1,4 +1,4 @@
-import type { CatalogParams, ContentKind } from '@/entities/course/course.types';
+import type { CatalogParams, ContentKind, ResourceTopicParams } from '@/entities/course/course.types';
 
 export const courseKeys = {
   all: ['facodi'] as const,
@@ -13,6 +13,9 @@ export const courseKeys = {
   unitFacets: () => ['facodi', 'units', 'facets', 'public'] as const,
   unit: (courseSlug: string, unitSlug: string) => ['facodi', 'unit', courseSlug, unitSlug] as const,
   counts: () => ['facodi', 'counts', 'public'] as const,
+  coverage: (courseId: string) => ['facodi', 'course-unit-coverage', courseId] as const,
+  outcomes: (learningObjectId: string) => ['facodi', 'published-study-outcomes', learningObjectId] as const,
+  resourceTopics: (params: ResourceTopicParams) => ['facodi', 'public-resource-topic-facets', params] as const,
   resourceContext: (id: string) => ['facodi', 'resource-context', id] as const,
   unitVideos: (learningObjectId: string) => ['facodi', 'unit-videos', learningObjectId] as const,
   channelVideos: (channel: string, excludeId: string) => ['facodi', 'channel-videos', channel, excludeId] as const,

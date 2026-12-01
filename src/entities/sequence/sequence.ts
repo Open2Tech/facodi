@@ -68,6 +68,13 @@ export interface SequenceProgressSummary {
   updatedAt: string;
 }
 
+/** Recent activity only: absence from the bounded overview is not evidence of zero progress. */
+export function findUnitResume(items: readonly SequenceProgressSummary[], slugs: readonly string[]) {
+  const available = new Set(slugs);
+  return items.find(item => available.has(item.slug) && item.total > 0
+    && item.started > 0 && item.completed >= 0 && item.completed < item.total) ?? null;
+}
+
 const record = (value: Json | undefined): Record<string, Json | undefined> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 const text = (value: Json | undefined) => (typeof value === 'string' && value.trim() ? value.trim() : null);

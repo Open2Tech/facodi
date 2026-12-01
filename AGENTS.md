@@ -76,7 +76,7 @@ Never expose service-role or other secrets through `VITE_*`.
 ## Catalog Rules
 
 - Public courses: `published = true AND status = 'active'`.
-- Public units: `status = 'active'` in a published, active course (unit `published` is not a privacy guarantee).
+- Public units: live RLS requires `published = true AND status = 'active'` in a published, active course. Preserve published-unit filters; verify the live policy before changing visibility assumptions.
 - Public learning objects: `published = true` with status `active` or `published`. Do not use `learning_object_relations` publicly (editor-only).
 - New editorial content starts as draft with manual origin; no hard deletes. Sanitize HTML via [src/components/course/SafeHtml.tsx](src/components/course/SafeHtml.tsx).
 - Use real empty states; no mock catalogs.

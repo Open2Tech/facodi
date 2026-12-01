@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 type SchoolPilotCourse = { school: string | null; slug: string; metadata: unknown };
 
-export function isSchoolMathPilot(course: SchoolPilotCourse) {
+function isSchoolMathPilot(course: SchoolPilotCourse) {
   const metadata = course.metadata;
   return course.school === 'FACODI Escola'
     && ['ensino-secundario-portugal','ensino-medio-brasil'].includes(course.slug)

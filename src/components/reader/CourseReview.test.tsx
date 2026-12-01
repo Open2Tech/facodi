@@ -1,7 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { describe, expect, it, vi } from 'vitest';
-import { CourseReview, courseReviewQuestions } from './CourseReview';
+import { CourseReview } from './CourseReview';
+import { courseReviewQuestions } from '@/entities/course/lessonReader';
 import type { LinkedCatalogAsset } from '@/features/courses/queries/useLinkedCatalogAssets';
 
 const checkpoint = (question: string) => ({ question, choices: [

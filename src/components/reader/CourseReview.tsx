@@ -3,18 +3,9 @@ import { BookOpenCheck, RotateCcw, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { LessonCheckpoint } from './LessonCheckpoint';
-import { readCheckpoint, readerPath, type LessonCheckpoint as Checkpoint } from '@/entities/course/lessonReader';
+import { courseReviewQuestions, readerPath, type ReviewQuestion } from '@/entities/course/lessonReader';
 import { summarizeReview, type ReviewSummary } from '@/features/courses/queries/useCommunityReviewResults';
 import type { LinkedCatalogAsset } from '@/features/courses/queries/useLinkedCatalogAssets';
-
-type ReviewQuestion = { id: string; title: string; lesson: number; checkpoint: Checkpoint };
-
-export function courseReviewQuestions(modules: LinkedCatalogAsset[]): ReviewQuestion[] {
-  return modules.flatMap((module, index) => {
-    const checkpoint = readCheckpoint(module.metadata ?? null);
-    return checkpoint ? [{ id: module.id, title: module.title.replace(/^\d+\s*·\s*/, ''), lesson: index + 1, checkpoint }] : [];
-  });
-}
 
 const copy = {
   pt: { title: 'Rever conhecimentos', intro: 'Revê as perguntas do percurso, ao teu ritmo. Esta revisão não altera o progresso das aulas.', begin: 'Começar revisão', hide: 'Ocultar revisão', resume: 'Retomar revisão', question: 'Pergunta', first: 'Respostas certas à primeira tentativa', next: 'Próxima pergunta', finish: 'Ver resultado', result: 'Revisão concluída', retry: 'Recomeçar revisão', revisit: 'Rever aula', reviewTopics: 'Temas a rever', allCorrect: 'Acertaste todas as perguntas à primeira tentativa.', questions: 'perguntas' },

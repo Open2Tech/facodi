@@ -14,7 +14,7 @@ const ACCENTS = {
 export type LearningCardTone = keyof typeof ACCENTS;
 
 /** Shared full-card focus, contrast and content-type accents. Keep row geometry with each caller. */
-export function learningCardClass(tone: LearningCardTone = 'neutral', className?: string) {
+function learningCardClass(tone: LearningCardTone = 'neutral', className?: string) {
   return cn('group flex h-full min-w-0 flex-col border border-input border-t-4 bg-card transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
     ACCENTS[tone], className);
 }

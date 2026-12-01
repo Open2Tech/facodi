@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
-import { findUnitResume, UnitResumeLearning } from './UnitResumeLearning';
+import { UnitResumeLearning } from './UnitResumeLearning';
 import { sequenceInUnitPath } from '@/entities/course/course.paths';
-import type { SequenceProgressSummary } from '@/entities/sequence/sequence';
+import { findUnitResume, type SequenceProgressSummary } from '@/entities/sequence/sequence';
 
 const item = (slug: string, completed: number, started = 2): SequenceProgressSummary => ({
   slug, title: slug, total: 3, completed, started, updatedAt: '2026-11-30T00:00:00Z',

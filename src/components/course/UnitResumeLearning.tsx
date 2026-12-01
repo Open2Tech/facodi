@@ -3,14 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { sequenceInUnitPath } from '@/entities/course/course.paths';
-import type { SequenceProgressSummary } from '@/entities/sequence/sequence';
-
-/** Recent activity only: absence from the bounded overview is not evidence of zero progress. */
-export function findUnitResume(items: readonly SequenceProgressSummary[], slugs: readonly string[]) {
-  const available = new Set(slugs);
-  return items.find(item => available.has(item.slug) && item.total > 0
-    && item.started > 0 && item.completed >= 0 && item.completed < item.total) ?? null;
-}
+import { findUnitResume, type SequenceProgressSummary } from '@/entities/sequence/sequence';
 
 export function UnitResumeLearning({ slugs, courseSlug, unitSlug, items }: {
   slugs: readonly string[]; courseSlug?: string; unitSlug?: string;

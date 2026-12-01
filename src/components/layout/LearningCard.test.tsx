@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
-import { LearningCard, LearningCardTitle, learningCardClass } from './LearningCard';
+import { LearningCard, LearningCardTitle } from './LearningCard';
 
 describe('shared learning card', () => {
   it('preserves contextual links and heading semantics', () => {
@@ -25,10 +25,15 @@ describe('shared learning card', () => {
   });
 
   it('shares content accents and visible keyboard focus', () => {
-    expect(learningCardClass('video')).toContain('border-t-brand-pink');
-    expect(learningCardClass('playlist')).toContain('border-t-brand-pink');
-    expect(learningCardClass('module')).toContain('border-t-brand-mint');
-    expect(learningCardClass('external_resource')).toContain('border-t-brand-cyan');
-    expect(learningCardClass('module')).toContain('focus-visible:ring-2');
+    renderWithProviders(<>
+      <LearningCard tone="video" to="/resources/video">Video</LearningCard>
+      <LearningCard tone="playlist" to="/sequences/playlist">Playlist</LearningCard>
+      <LearningCard tone="module" to="/modules/module">Module</LearningCard>
+      <LearningCard tone="external_resource" to="/resources/external">External</LearningCard>
+    </>);
+    expect(screen.getByRole('link', { name: 'Video' })).toHaveClass('border-t-brand-pink');
+    expect(screen.getByRole('link', { name: 'Playlist' })).toHaveClass('border-t-brand-pink');
+    expect(screen.getByRole('link', { name: 'Module' })).toHaveClass('border-t-brand-mint', 'focus-visible:ring-2');
+    expect(screen.getByRole('link', { name: 'External' })).toHaveClass('border-t-brand-cyan');
   });
 });

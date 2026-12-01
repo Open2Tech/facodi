@@ -1,11 +1,43 @@
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
-import { changePublication, getCatalogCounts, getCourse, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
+import { changePublication, getCatalogCounts, getCourse, getCourseCoverage, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listPublicResourceTopics, listUnitOutcomes, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
 import { getEnv } from '@/shared/config/env';
 
 const endpoint = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
 describe('FACODI Data API contract', () => {
+  it('retains the coverage view, outcome bounds and topic RPC contracts through the shared client', async () => {
+    server.use(
+      http.get(`${endpoint}/course_unit_content_coverage`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        expect(request.headers.get('Accept-Profile')).toBe('facodi');
+        expect(params.get('course_id')).toBe('eq.course-a');
+        expect(params.get('order')).toBe('curricular_unit_id.asc');
+        return HttpResponse.json([{ curricular_unit_id: 'unit-a', video_count: 2, reading_count: 1, coverage_status: 'covered' }]);
+      }),
+      http.get(`${endpoint}/learning_outcomes`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        expect(request.headers.get('Accept-Profile')).toBe('facodi');
+        expect(params.get('learning_object_id')).toBe('eq.object-a');
+        expect(params.get('limit')).toBe('12');
+        expect(params.get('order')).toBe('position.asc.nullslast,id.asc');
+        return HttpResponse.json([{ id: 'outcome-a', statement: 'Explain the topic', position: 1 }]);
+      }),
+      http.post(`${endpoint}/rpc/list_public_resource_topics_v1`, async ({ request }) => {
+        expect(request.headers.get('Content-Profile')).toBe('facodi');
+        expect(await request.json()).toEqual({ p_search: 'algebra', p_language: null, p_object_type: 'video', p_area: null });
+        return HttpResponse.json([{ tag: 'mathematics', item_count: 4 }]);
+      }),
+    );
+    expect(await getCourseCoverage('course-a')).toEqual([{ curricular_unit_id: 'unit-a', video_count: 2, reading_count: 1, coverage_status: 'covered' }]);
+    expect(await listUnitOutcomes('object-a')).toEqual([{ id: 'outcome-a', statement: 'Explain the topic', position: 1 }]);
+    expect(await listPublicResourceTopics({ search: 'algebra', language: '', objectType: 'video', area: '' })).toEqual([{ value: 'mathematics', count: 4 }]);
+  });
+  it('surfaces coverage failures instead of displaying an empty successful result', async () => {
+    server.use(http.get(`${endpoint}/course_unit_content_coverage`, () =>
+      HttpResponse.json({ message: 'Coverage unavailable', code: '57014' }, { status: 500 })));
+    await expect(getCourseCoverage('course-a')).rejects.toThrow('Coverage unavailable');
+  });
   it('loads published active courses with their active unit count through the FACODI profile', async () => {
     server.use(http.get(`${endpoint}/courses`, ({ request }) => {
       const url = new URL(request.url);
