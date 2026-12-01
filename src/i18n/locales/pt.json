@@ -1850,6 +1850,7 @@
     "resumeAt": "Retoma em {{time}}",
     "completed": "Concluída",
     "markComplete": "Marcar como concluída",
+    "completeAndContinue": "Concluir e avançar",
     "started": "Iniciada",
     "previous": "Aula anterior",
     "next": "Aula seguinte",

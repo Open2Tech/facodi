@@ -1409,6 +1409,48 @@ test('focus mode preserves the selected lesson and the live embed', async ({ pag
   await expect(page).toHaveURL('/sequences/python-basics?v=v1');
 });
 
+for (const fails of [false, true]) {
+  test(`complete and continue waits for the save and ${fails ? 'stays on failure' : 'advances on success'}`, async ({ page }) => {
+    await mockSequenceJourney(page);
+    let saves = 0;
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/rest/v1/editorial_playlist_progress**', async route => {
+      if (route.request().method() === 'GET') return route.fulfill({ json: [] });
+      expect(route.request().method()).toBe('PATCH');
+      const body = route.request().postDataJSON();
+      expect(body.completed_at).toBeTruthy();
+      saves += 1;
+      await pending;
+      if (fails) return route.fulfill({ status: 400, json: { message: 'Progress unavailable' } });
+      return route.fulfill({ json: [{
+        video_id: 'v1', completed_at: body.completed_at, last_position_seconds: 45, updated_at: body.completed_at,
+      }] });
+    });
+    await page.goto('/sequences/python-basics?v=v1&t=45');
+    await page.getByRole('link', { name: 'Sign in to save progress' }).click();
+    await page.getByLabel('Email', { exact: true }).fill('learner@example.test');
+    await page.getByLabel('Password', { exact: true }).fill('test-password-123');
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    const action = page.getByRole('button', { name: 'Complete and continue' });
+    await expect(action).toBeVisible();
+    await action.click();
+    try {
+      await expect.poll(() => saves).toBe(1);
+      await expect(page.getByText('Lesson 1 of 2')).toBeVisible();
+      await expect(page).toHaveURL(/v=v1&t=45/);
+    } finally { release(); }
+    if (fails) {
+      await expect(page.getByText('Could not save your progress. Try again.')).toBeVisible();
+      await expect(action).toBeEnabled();
+      await expect(page.getByText('Lesson 1 of 2')).toBeVisible();
+    } else {
+      await expect(page).toHaveURL('/sequences/python-basics?v=v2');
+      await expect(page.getByText('Lesson 2 of 2')).toBeVisible();
+    }
+  });
+}
+
 test('sequence navigation carries playback consent between lessons until reload', async ({ page }) => {
   await mockSequenceJourney(page);
   await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '' }));
