@@ -44,7 +44,13 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
   const visualCheckpoint = readVisualCheckpoint(module.metadata);
   const screen = readOdooScreen(module.metadata);
   const documentationScreens = readDocumentationScreens(module.metadata);
-  const references = readerReferences(module.metadata, module.source_url);
+  const references = new Map<string, string>(readerReferences(module.metadata, module.source_url).map(url => [url, new URL(url).hostname + new URL(url).pathname]));
+  // The canonical module relations can contain source-first readings and case studies.
+  for (const item of items) {
+    if (item.object_type !== 'external_resource') continue;
+    const url = safeExternalUrl(item.source_url);
+    if (url) references.set(url, item.title);
+  }
   const exoScreens = readExoDocumentationScreens(module.metadata, module.language);
   return <div className="space-y-7">
     <p className="max-w-prose text-lg leading-relaxed">{module.description}</p>
@@ -72,11 +78,11 @@ function Lesson({ detail }: { detail: StudyModuleDetail }) {
       {typeof metadata.self_review_criteria === 'string' && <details className="border-t border-input pt-3"><summary className="cursor-pointer py-1 font-semibold">{t('reader.answer')}</summary><p className="mt-3">{metadata.self_review_criteria}</p></details>}
     </section>}
     {checkpoint && <LessonCheckpoint key={module.id} checkpoint={checkpoint} language={module.language} />}
-    {references.length > 0 && <section className="border-t border-input pt-4">
+    {references.size > 0 && <section className="border-t border-input pt-4">
       <h3 className="mb-2 text-sm font-semibold">{t('reader.source')}</h3>
       <ul className="space-y-2">
-        {references.map(url => <li key={url}><a href={url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-start gap-2 text-sm underline underline-offset-4">
-          <span className="min-w-0 break-all">{new URL(url).hostname + new URL(url).pathname}</span><ExternalLink size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+        {Array.from(references, ([url, label]) => <li key={url}><a href={url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-start gap-2 text-sm underline underline-offset-4">
+          <span className="min-w-0 break-all">{label}</span><ExternalLink size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
         </a></li>)}
       </ul>
     </section>}
