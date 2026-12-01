@@ -12,6 +12,8 @@ export const HOME_SNAPSHOT_FILE = '__home.html';
 /** Permanently map retired public URLs to their current equivalents, without blanket SPA rewrites. */
 const LEGACY_PUBLIC_REDIRECTS: Readonly<Record<string, string>> = {
   '/pt': '/',
+  '/es': '/',
+  '/fr': '/',
   '/sobre': '/about',
   '/roadmap': '/about',
   '/unidades-curriculares': '/units',
