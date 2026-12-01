@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
 import { aboutMeta, courseMeta } from './seo';
-import { assertCompleteSequenceSnapshot, renderLlmsTxt, renderSitemap, renderSnapshotBody, renderSnapshotHtml, snapshotFilePath } from './snapshots';
+import { assertCompleteSequenceSnapshot, catalogPreviewLinks, renderLlmsTxt, renderSitemap, renderSnapshotBody, renderSnapshotHtml, snapshotFilePath } from './snapshots';
 
 describe('build-time SEO snapshots', () => {
   it('writes extensionless Worker routes as sibling .html files', () => {
@@ -68,6 +68,22 @@ describe('build-time SEO snapshots', () => {
     expect(html).toContain('<li><a href="/courses/lesti/units/calculo">Cálculo I</a></li>');
     expect(html.match(/<div id="root">/g)).toHaveLength(1);
     expect(renderSnapshotHtml('<head><!-- seo:start -->old<!-- seo:end --></head><body></body>', page)).not.toContain('<main');
+  });
+
+  it('keeps catalogue previews bounded, alphabetic and deduplicated by public path', () => {
+    const links = [
+      { name: 'Zoologia', path: '/resources/z' },
+      { name: 'Álgebra', path: '/resources/a' },
+      { name: 'Biologia', path: '/resources/b' },
+      { name: 'Álgebra', path: '/resources/a' },
+    ];
+    expect(catalogPreviewLinks(links, 2)).toEqual([links[1], links[2]]);
+    expect(catalogPreviewLinks(links.reverse(), 2).map(link => link.path))
+      .toEqual(['/resources/a', '/resources/b']);
+    expect(catalogPreviewLinks([])).toEqual([]);
+    expect(catalogPreviewLinks(Array.from({ length: 30 }, (_, i) => ({
+      name: String(i), path: '/resources/' + i,
+    })))).toHaveLength(24);
   });
 
   it('renders titled link groups, keeping curated order as an ordered list and skipping empty groups', () => {
