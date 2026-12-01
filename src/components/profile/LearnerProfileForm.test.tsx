@@ -38,7 +38,7 @@ beforeEach(() => {
 describe('paused learner profile UI', () => {
   it('does not show a new profile form or save action', () => {
     setup();
-    expect(screen.getByText('learnerProfile.collectionPaused')).toBeVisible();
+    expect(screen.getByText(/learnerProfile\.collectionPaused/)).toBeVisible();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'common.save' })).not.toBeInTheDocument();
     expect(mocks.save).not.toHaveBeenCalled();
