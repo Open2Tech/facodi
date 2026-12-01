@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { LearningCard, LearningCardTitle } from '@/components/layout/LearningCard';
 import { Film } from 'lucide-react';
 import { formatDuration, isoDuration, videoInfo, type VideoInfo } from '@/entities/course/video';
 import type { Json } from '@/integrations/supabase/types';
@@ -27,7 +27,7 @@ function ThumbnailImage({ info, zoom, sizes }: { info: VideoInfo; zoom: boolean;
     {original && !failed
       ? <img key={attempt} src={original} srcSet={srcSet} sizes={srcSet ? sizes : undefined}
         width={480} height={360} alt="" onError={() => setAttempt(value => value + 1)} loading="lazy" decoding="async"
-        className={zoom ? 'h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]' : 'h-full w-full object-cover'} />
+        className={zoom ? 'h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none' : 'h-full w-full object-cover'} />
       : <span className="grid h-full place-items-center text-muted-foreground"><Film className="h-8 w-8" aria-hidden="true" /></span>}
     {info.durationSeconds && <time dateTime={isoDuration(info.durationSeconds)} className="absolute bottom-2 right-2 bg-ink px-1.5 py-0.5 font-mono text-xs tabular-nums text-ink-foreground">{formatDuration(info.durationSeconds)}</time>}
   </div>;
@@ -37,12 +37,11 @@ function ThumbnailImage({ info, zoom, sizes }: { info: VideoInfo; zoom: boolean;
 export function VideoCard({ video, headingLevel = 3 }: { video: VideoSummary; headingLevel?: 2 | 3 }) {
   const info = videoInfo(video.metadata, video.source_url);
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
-  return <Link to={`/resources/${video.slug}`}
-    className="group flex h-full flex-col border border-input bg-background transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+  return <LearningCard to={`/resources/${video.slug}`} tone="video" className="focus-visible:ring-offset-2">
     <VideoThumbnail info={info} zoom sizes="auto, (max-width: 639px) 90vw, (max-width: 1023px) 45vw, 320px" />
     <div className="flex flex-1 flex-col gap-2 p-4">
-      <Heading className="line-clamp-2 font-semibold leading-snug decoration-2 underline-offset-4 group-hover:underline">{video.title}</Heading>
+      <LearningCardTitle as={Heading} className="line-clamp-2">{video.title}</LearningCardTitle>
       {info.channel && <p className="mt-auto truncate text-sm text-muted-foreground">{info.channel}</p>}
     </div>
-  </Link>;
+  </LearningCard>;
 }
