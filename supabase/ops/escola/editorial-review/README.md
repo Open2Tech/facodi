@@ -1,0 +1,16 @@
+# School editorial review contract — review only
+
+P0 #485. The live review table already supports INSERT/SELECT by authenticated editors, but its issue-key check and INSERT policy are Ifes-only; both existing review RPCs and the current editor page are also Ifes-only. A read-only join verified all 121 school draft modules have the expected school course/unit/module/contains-edge batch. The six math pilot modules are included. No Supabase development branch exists; no paid infrastructure was created.
+
+This candidate reuses the append-only `course_editorial_review_decisions` table. It preserves the existing Ifes policy and functions. The new invoker RPCs expose only the school original-content review queue to genuine authenticated editors. A SHA-256 content fingerprint detects changes to the exact review payload (not a signature, source playback, curricular approval or teacher approval). A stale latest decision is not shown as current. A note and real editor identity are required; a decision has no publication side effect. Sources and public links require their own review. This is intentionally outside migrations; do not run on the shared production database.
+
+## Isolated acceptance before deployment
+
+1. Reconcile live schema and grants; apply proposal in an isolated complete schema with representative school and Ifes fixtures. Run security advisors and compile checks.
+2. Anonymous role cannot execute the three functions or read drafts/review rows. Ordinary authenticated and anonymous-auth identities cannot see targets or insert decisions. Real test editor may read school drafts and review only eligible target modules within the correct course; actual test-user IDs must exist in auth.users. Do not assign new protected roles in production.
+3. Wrong course, wrong module, unrelated object, stale fingerprint, malformed note, arbitrary review metadata, forged reviewer or timestamp, and cross-course direct insert must fail. Confirm no authenticated UPDATE/DELETE grant on decisions. Exercise separate connection concurrency and stale review invalidation.
+4. Insert editorial_verified, revision_required and not_suitable as isolated fixtures only. Change original content after review; latest decision must become pending until a new explicit review. Check correct ordering and current-fingerprint matching. Preserve existing Ifes queue, insert, and visible decisions. Test shared module associated with multiple units without duplicates.
+5. Ensure no publication flags or relation approvals change; independently review sources and the release mechanism in #485. Add the school queue to existing EditorCourseQuality only after backend contract validation. Show the review payload privately, never navigate to public draft URLs. Keep teacher approval and publication separate.
+6. Rollback before application: no execution. After deployment, preserve append-only decisions; drop the school insert policy and three functions in dependency order, and leave the expanded issue-key constraint if any school decisions exist (do not delete real audit data). Reconcile rollback with release references.
+
+No DDL, grants, reviews, publication or student data changes have been applied. GitHub CI does not execute this candidate against a real PostgreSQL server.
