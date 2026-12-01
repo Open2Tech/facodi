@@ -42,6 +42,8 @@
     "saveError": "Impossible d’enregistrer la décision. Actualise la file et vérifie la version."
   },
   "schoolPathways": {
+    "pilotLabel": "Accès initial — Mathématiques",
+    "pilotNotice": "Ce parcours est publié progressivement. Seuls les modules et matières publiés sont accessibles à ce stade ; l’accès initial ne couvre pas l’ensemble du programme national. Il ne délivre pas de diplôme et ne remplace pas la scolarité.",
     "starter": {
       "yearSuggestion": "Mathématiques — suggestions initiales par année",
       "yearLabel": "Année {{year}}",

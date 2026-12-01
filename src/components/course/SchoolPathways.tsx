@@ -1,6 +1,7 @@
 import { ArrowUpRight, GraduationCap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { SchoolPilotNotice } from './SchoolPilotNotice';
 import { SchoolStarterResources, SchoolYearSuggestions } from './SchoolStarterResources';
 import type { SequenceSummary } from '@/entities/sequence/sequence';
 import type { PublicCourse } from '@/entities/course/course.types';
@@ -34,6 +35,7 @@ export function SchoolPathways({ courses, compact = false, catalogueReady, seque
             <p className="text-sm text-muted-foreground">{t(`schoolPathways.countries.${country}.years`)}</p>
             {course ? <Link to={`/courses/${encodeURIComponent(course.slug)}`} className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline underline-offset-4">{t('schoolPathways.open', { country: t(`schoolPathways.countries.${country}.name`) })}<ArrowUpRight className="size-4" aria-hidden="true" /></Link>
               : <p className="mt-2 text-sm text-muted-foreground">{t(catalogueReady ? 'schoolPathways.preparing' : 'schoolPathways.unconfirmed')}</p>}
+            {course && <SchoolPilotNotice course={course} compact />}
             {!compact && !course && <SchoolYearSuggestions country={country} sequences={sequences} />}
           </div>
         </li>;

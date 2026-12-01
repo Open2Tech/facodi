@@ -1,6 +1,7 @@
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
+import { SchoolPilotNotice } from '@/components/course/SchoolPilotNotice';
 import { CourseSectionNavigation } from '@/components/course/CourseSectionNavigation';
 import { CourseCurriculumRow } from '@/components/course/CourseCurriculumRow';
 import { readCoursePresentation } from '@/entities/course/coursePresentation';
@@ -139,6 +140,7 @@ export default function CourseDetails() {
           {t('courseMaterials.browseMaterials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink>}
       </div>
+      <SchoolPilotNotice course={course} />
     </LearningDetailHeader>
     <CourseSectionNavigation studyPlanLabel={studyPlanLabel} hasMaterials={Boolean(units.length || course.learning_object_id)}
       hasNotes={noteResources.length > 0} hasVideos={Boolean(videos.data?.length)} hasCollections={Boolean(collections.data?.length)} />
