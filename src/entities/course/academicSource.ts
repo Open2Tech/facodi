@@ -11,6 +11,13 @@ function textValue(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
+// "CCMAR" adds nothing next to "CCMAR — Universidade do Algarve".
+function repeatsPublisher(author: string | null, publisher: string | null) {
+  if (!author || !publisher) return false;
+  const [a, p] = [author.toLocaleLowerCase(), publisher.toLocaleLowerCase()];
+  return p === a || (p.startsWith(a) && !/[\p{L}\p{N}]/u.test(p.charAt(a.length)));
+}
+
 /** Classify explicit source-first metadata, never infer academic approval or a license. */
 export function readAcademicSource(metadata: unknown) {
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return null;
@@ -24,7 +31,7 @@ export function readAcademicSource(metadata: unknown) {
   return {
     kind: kind && Object.prototype.hasOwnProperty.call(KINDS, kind) ? KINDS[kind] : 'reference',
     publisher,
-    author: author !== publisher ? author : null,
+    author: repeatsPublisher(author, publisher) ? null : author,
     year: year && /^\d{4}$/.test(year) ? year : null,
     originalLinkOnly: data.publication_scope === 'original_link_only',
   };

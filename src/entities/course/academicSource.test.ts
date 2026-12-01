@@ -9,6 +9,15 @@ describe('academic source provenance', () => {
     })).toEqual({ kind: 'exam', publisher: 'OCC', author: null, year: '2025', originalLinkOnly: true });
   });
 
+  it('omits an author that only repeats the leading publisher name', () => {
+    const author = (author: string, publisher: string) =>
+      readAcademicSource({ source_first: true, author, publisher })?.author;
+    expect(author('CCMAR', 'CCMAR — Universidade do Algarve')).toBeNull();
+    expect(author('RTP', 'RTP Notícias')).toBeNull();
+    expect(author('RTP', 'RTPortugal')).toBe('RTP');
+    expect(author('Pedro Pereira', 'Turismo de Portugal — TravelBI')).toBe('Pedro Pereira');
+  });
+
   it('does not imply provenance for ordinary resources or malformed metadata', () => {
     for (const metadata of [null, [], {}, 'source_first', { source_first: 'true' }]) {
       expect(readAcademicSource(metadata)).toBeNull();
