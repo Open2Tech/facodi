@@ -20,3 +20,9 @@ O frontend deve passar o código real do curso e apresentar controlos de conclus
 5. Validar o frontend e o backend em conjunto antes de ativar o acompanhamento em novos cursos.
 
 A auditoria não constitui autorização de acesso adicional e não confirma a execução de testes autenticados de produção.
+
+## Candidato v2 — 01/12/2026
+
+O SQL em `scripts/sql-candidates/curricular_module_progress_v2.sql` não é uma migração e não deve ser aplicado em produção. A elegibilidade proposta exige uma relação curricular visível, curso/UC/módulo publicados e ativos e o booleano JSON `study_progress: true` nos metadados da relação, ou a associação IFES legada comprovada. A chave de escrita é o ID do módulo, validado no curso identificado pelo slug. O progresso continua associado ao par estudante–módulo (um módulo reutilizado mantém a mesma conclusão; resumos devem deduplicar IDs). As políticas existentes permanecem intactas, incluindo as dos caminhos comunitários.
+
+O workflow de PostgreSQL descartável valida o contrato sobre uma fixture reduzida, não sobre o esquema integral. Antes de promover o candidato: verificar a execução contra uma cópia de staging com todas as políticas reais, testar regressão dos 39 guias IFES e caminhos comunitários, revisar privilégios e desempenho, criar a migração pelo CLI, selecionar uma UC piloto e confirmar a interface autenticada. Não ativar os módulos publicados em massa por omissão.
