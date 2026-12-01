@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { confirmedCurricularModules, curricularProgressEnabled, curricularProgressRowSchema, curricularModuleContexts, resolveCurricularModuleContext, summarizeCurricularUnitProgress } from './curricularProgress';
+import { confirmedCurricularModules, curricularProgressEnabled, curricularProgressRowSchema, curricularModuleContexts, resolveCurricularModuleContext, summarizeCurricularUnitProgress, recommendCurricularModule } from './curricularProgress';
 
 const module = { id: '925da83b-efc8-4ae3-907c-f6a58ccf81c0', slug: 'module', title: 'Module' };
 const row = { module_id: module.id, module_slug: module.slug, unit_slug: 'unit', school_year: null, status: 'completed' as const, completed_at: '2026-12-01T00:00:00Z' };
@@ -51,5 +51,23 @@ describe('dashboard curricular unit summaries', () => {
   it('ignores contradictory eligibility instead of reporting invented completion', () => {
     expect(summarizeCurricularUnitProgress('unit', [row, { ...row, status: 'in_progress' }])).toBeUndefined();
     expect(summarizeCurricularUnitProgress('unit', [row, { ...row, module_slug: 'other' }])).toBeUndefined();
+  });
+});
+
+describe('curricular module recommendations', () => {
+  const units = [{ slug: 'unit', title: 'UC' }, { slug: 'other', title: 'Other UC' }];
+  const untouched = { ...row, status: null, completed_at: null };
+  const started = { ...untouched, module_id: 'b6da83b0-efc8-4ae3-907c-f6a58ccf81c0', module_slug: 'started', unit_slug: 'other', status: 'in_progress' as const };
+  it('prefers started modules over new ones, within selected eligible units', () => {
+    expect(recommendCurricularModule(units, [untouched, started])?.moduleSlug).toBe('started');
+    expect(recommendCurricularModule([units[0]], [untouched, started])?.moduleSlug).toBe('module');
+  });
+  it('never suggests completed or contradictory shared modules', () => {
+    expect(recommendCurricularModule(units, [row, untouched])).toBeUndefined();
+    expect(recommendCurricularModule(units, [started, { ...started, unit_slug: 'unit', status: 'completed' }])).toBeUndefined();
+    expect(recommendCurricularModule(units, [row])).toBeUndefined();
+  });
+  it('retains the first eligible curricular context for consistent shared modules', () => {
+    expect(recommendCurricularModule(units, [started, { ...started, unit_slug: 'unit' }])).toMatchObject({ unitSlug: 'unit', moduleSlug: 'started', started: true });
   });
 });
