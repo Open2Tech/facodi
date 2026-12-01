@@ -3,6 +3,7 @@ import { ModuleFormativeQuiz } from '@/components/course/ModuleFormativeQuiz';
 import { parseFormativeQuiz } from '@/entities/module/formativeQuiz';
 import { ModuleConceptNote } from '@/components/course/ModuleConceptNote';
 import { ModuleSelfReview } from '@/components/course/ModuleSelfReview';
+import { ModuleStudyEstimate } from '@/components/course/ModuleStudyEstimate';
 import { ModuleCurricularProgress } from '@/components/course/ModuleCurricularProgress';
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
@@ -116,6 +117,7 @@ export default function ModuleDetails() {
         <h2 id="module-practice" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold">{t('studyModules.practice')}</h2>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">{t('studyModules.practiceNotice')}</p>
+      <ModuleStudyEstimate metadata={module.metadata} />
       <dl className="mt-6 space-y-5">
         {activity && <div><dt className="text-sm font-semibold">{t('studyModules.activity')}</dt><dd className="mt-1 whitespace-pre-wrap leading-relaxed"><StudyReferenceText text={activity} /></dd></div>}
         {deliverable && <div><dt className="text-sm font-semibold">{t('studyModules.deliverable')}</dt><dd className="mt-1 whitespace-pre-wrap leading-relaxed"><StudyReferenceText text={deliverable} /></dd></div>}

@@ -2117,6 +2117,17 @@
     "deliverable": "What you can create",
     "selfReview": "How to review your work",
     "workedSolution": "Worked solution",
+    "estimate": {
+      "duration": "Suggested duration",
+      "difficulty": "Suggested difficulty",
+      "minutes": "{{count}} min",
+      "notice": "Editorial estimates, not official timings. Study at your own pace.",
+      "levels": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced"
+      }
+    },
     "conceptNote": "Before you begin",
     "quiz": {
       "title": "Test your understanding",
