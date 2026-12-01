@@ -44,3 +44,21 @@ export function embedUrl(videoId: string, origin: string, start: number | null, 
   if (start) params.set('start', String(start));
   return `${YOUTUBE_EMBED_ORIGIN}/embed/${playlist ? 'videoseries' : videoId}?${params}`;
 }
+
+/** Errors explicitly reported by the embed, not inferred from a missing heartbeat. */
+export function readPlaybackError(data: unknown): boolean {
+  if (typeof data !== 'string') return false;
+  try {
+    const { event, info } = JSON.parse(data);
+    return event === 'onError' && typeof info === 'number' && Number.isInteger(info);
+  } catch {
+    return false;
+  }
+}
+
+/** Provide an original-source escape hatch even when embedding is blocked. */
+export function watchUrl(id: string, playlist = false, start: number | null = null) {
+  const params = new URLSearchParams(playlist ? { list: id } : { v: id });
+  if (!playlist && start !== null && Number.isFinite(start) && start > 0) params.set('t', String(Math.floor(start)));
+  return `https://www.youtube.com/${playlist ? 'playlist' : 'watch'}?${params}`;
+}

@@ -52,6 +52,8 @@ export default defineConfig(({ mode }) => {
     resolve: { alias: { '@': path.resolve(__dirname, './src') } },
     build: { rollupOptions: { output: {
       manualChunks(id: string) {
+        // Keep both core locales eager and offline-capable without embedding them in the entry.
+        if (/\/src\/i18n\/locales\/(?:pt|en)\.json$/.test(id)) return 'core-locales';
         if (!id.includes('node_modules')) return;
         if (id.includes('@supabase/')) return 'supabase';
         if (id.includes('i18next')) return 'i18n';

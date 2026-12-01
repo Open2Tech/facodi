@@ -204,7 +204,6 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
                 <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />{playerTime !== null ? t('notes.quickAddAt', { time: formatTimestamp(playerTime) }) : t('notes.quickAdd')}
               </button>
               {info.durationSeconds && <span className="tabular-nums">{formatDuration(info.durationSeconds)}</span>}
-              {source && <a href={source} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center gap-1 text-primary underline-offset-4 hover:underline">YouTube<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></a>}
             </span>
           </div>
           {info.durationSeconds && <NoteTimeline notes={notes} duration={info.durationSeconds} playerTime={playerTime} onSeek={seek} />}
@@ -217,7 +216,6 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
           <YouTubePlayer key={resource.id} playlistId={playlistId} title={resource.title} thumbnail={info.thumbnail} />
           <div className="flex items-center justify-between gap-4 bg-ink px-4 py-3 font-mono text-xs text-ink-foreground/80">
             <span>YouTube</span>
-            {source && <a href={source} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center gap-1 text-primary underline-offset-4 hover:underline">YouTube<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></a>}
           </div>
         </div>
         {renderActions('mt-6 lg:hidden')}

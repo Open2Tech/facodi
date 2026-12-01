@@ -1390,6 +1390,25 @@ test('sign-in keeps the first visible lesson when the account has saved progress
   await expect(page.getByRole('button', { name: 'Continue: Functions' })).toBeVisible();
 });
 
+test('focus mode preserves the selected lesson and the live embed', async ({ page }) => {
+  await mockSequenceJourney(page);
+  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '' }));
+  await page.goto('/sequences/python-basics?v=v1');
+  await page.getByRole('button', { name: /Play video:/ }).click();
+  const iframe = page.locator('iframe[src*="youtube-nocookie.com"]');
+  await expect(iframe).toBeVisible();
+  await iframe.evaluate(node => node.setAttribute('data-test-session', 'original'));
+  const focus = page.getByRole('button', { name: 'Focus mode' });
+  await focus.click();
+  await expect(focus).toHaveAttribute('aria-pressed', 'true');
+  await expect(iframe).toHaveAttribute('data-test-session', 'original');
+  await expect(page.getByRole('list', { name: 'Lessons in this sequence' })).toBeVisible();
+  await focus.click();
+  await expect(focus).toHaveAttribute('aria-pressed', 'false');
+  await expect(iframe).toHaveAttribute('data-test-session', 'original');
+  await expect(page).toHaveURL('/sequences/python-basics?v=v1');
+});
+
 test('sequence navigation carries playback consent between lessons until reload', async ({ page }) => {
   await mockSequenceJourney(page);
   await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '' }));

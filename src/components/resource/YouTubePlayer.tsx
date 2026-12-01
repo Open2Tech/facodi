@@ -1,8 +1,8 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Play } from 'lucide-react';
+import { ArrowUpRight, Play, RotateCcw } from 'lucide-react';
 import { PlaybackNavigation } from './PlaybackNavigation';
-import { commandMessage, embedUrl, isYouTubeOrigin, listeningMessage, readCurrentTime, readPlaylistUpdate, YOUTUBE_EMBED_ORIGIN } from './youtubeBridge';
+import { commandMessage, embedUrl, isYouTubeOrigin, listeningMessage, readCurrentTime, readPlaybackError, readPlaylistUpdate, watchUrl, YOUTUBE_EMBED_ORIGIN } from './youtubeBridge';
 
 export type YouTubePlayerHandle = {
   /** Jump to a position, loading the embed first when the learner has not pressed play yet. */
@@ -28,6 +28,9 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
   const [startAt, setStartAt] = useState(start);
   const [imageFailed, setImageFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [playbackError, setPlaybackError] = useState(false);
+  const lastTime = useRef(start ?? 0);
   const [position, setPosition] = useState<{ index?: number; total?: number }>({});
   const frame = useRef<HTMLIFrameElement>(null);
   const onTimeRef = useRef(onTime);
@@ -35,6 +38,7 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
 
   useImperativeHandle(ref, () => ({
     seekTo(seconds) {
+      lastTime.current = Math.floor(seconds);
       if (!playing) {
         setStartAt(Math.floor(seconds));
         setPlaying(true);
@@ -58,14 +62,25 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
           return current.index === next.index && current.total === next.total ? current : next;
         });
       }
-      if (onTimeRef.current) {
-        const time = readCurrentTime(event.data);
-        if (time !== null) onTimeRef.current(time);
+      if (readPlaybackError(event.data)) setPlaybackError(true);
+      const time = readCurrentTime(event.data);
+      if (time !== null) {
+        lastTime.current = time;
+        onTimeRef.current?.(time);
       }
     };
     window.addEventListener('message', handler);
     return () => window.removeEventListener('message', handler);
   }, [playing, playlistId]);
+
+  function reload() {
+    // Retry only on explicit learner action, preserving the last known position for a video.
+    if (!playlistId) setStartAt(Math.floor(lastTime.current));
+    setLoaded(false);
+    setPlaybackError(false);
+    setPosition({});
+    setAttempt(current => current + 1);
+  }
 
   function move(command: 'previousVideo' | 'nextVideo') {
     frame.current?.contentWindow?.postMessage(commandMessage(command), YOUTUBE_EMBED_ORIGIN);
@@ -77,14 +92,16 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
     <div className="relative aspect-video min-h-[200px] w-full overflow-hidden bg-ink">
       {playing
         ? <iframe
+          key={attempt}
           ref={frame}
           className="absolute inset-0 h-full w-full"
           src={embedUrl(playlistId ?? videoId, window.location.origin, startAt, !!playlistId)}
           title={title}
           onLoad={event => {
             event.currentTarget.contentWindow?.postMessage(listeningMessage(), YOUTUBE_EMBED_ORIGIN);
-            if (playlistId) setLoaded(true);
+            setLoaded(true);
           }}
+          onError={() => setPlaybackError(true)}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
@@ -97,6 +114,19 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
           </span>
           <span className="absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-ink/90 to-transparent px-4 pb-3 pt-10 text-left text-xs text-ink-foreground/85 sm:block">{t('video.privacyNote')}</span>
         </button>}
+    </div>
+    <div className="border-t border-input bg-card px-3 py-2 sm:px-4">
+      {playbackError && <p role="alert" className="mb-1 text-sm text-muted-foreground">{t('video.playbackUnavailable')}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <a href={watchUrl(playlistId ?? videoId, !!playlistId, startAt)} target="_blank" rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {t('video.watchOnYoutube')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        </a>
+        {playing && <button type="button" onClick={reload}
+          className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />{t('video.reloadPlayer')}
+        </button>}
+      </div>
     </div>
     {playlistId && <div className="space-y-2 border-t border-input bg-card px-3 py-3 sm:px-4">
       <PlaybackNavigation kind="video"
