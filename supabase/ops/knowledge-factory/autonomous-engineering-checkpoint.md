@@ -524,3 +524,35 @@ and its relations mock now respects the requested relation type. All four
 cases pass without those warnings, including start, completion, language
 switch, reload, resume and notebook navigation. Final validation must run on
 the new commit; the branch stays stacked on the still-blocked #560.
+
+## Consolidation and deployment continuity — 2026-12-01 20:03 UTC
+
+The #560 Cloudflare retry `f372bd54-826f-4407-8a33-f5771a31422c` passed
+without code or timeout changes. All three PR checks passed; #560 merged as
+`332a52c35e7dc3d652209b1561bd8f440bdde5f8` and that revision was observed
+in production. The read-only Workers smoke passed; it verifies HTML shells
+and assets, not actual Supabase rendering.
+
+On #562 head `e952ce6a8ac7d138c48415007e188c7f4690d046`, lint, typecheck,
+911 unit coverage tests, 23 Node tests, 61 email tests, offline build and
+bundle budgets passed. The real-data preview and CI passed. Since retargeting
+to `facodi` did not trigger the browser workflow, manual run 46732321726
+executed its complete browser matrix on the exact head and passed, including
+the production read-only smoke. #562 merged as
+`af5482970a396839c061851f974f531e64aa3eea`.
+
+The #562 production build `62556ab3-798b-4ce4-83f1-3819e13957ba` failed
+on the `learning_object_relations` snapshot read with PostgreSQL `57014`
+statement timeout; deployment verification run 46732919220 correctly
+failed on that provider result. The observed production revision remained
+`332a52c`. The user reports Supabase instability; these observations do not
+establish a code defect or a root cause. Issue #561 remains open. Do not
+claim #562 is deployed or actual data rendering has recovered without
+independent evidence.
+
+Next: inspect current production build and revision, await the #562 push
+browser workflow, and only after service recovery use a bounded deployment
+retry and verify the matching revision plus real-data browser rendering.
+Continue independent consolidation without changing RLS, permissions,
+timeouts or educational data speculatively. Independent editorial review,
+authorization and the previously recorded content gates remain pending.
