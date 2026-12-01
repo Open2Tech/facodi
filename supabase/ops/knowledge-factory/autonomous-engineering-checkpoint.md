@@ -233,3 +233,27 @@ the RPC timed out; a read-only 15-second diagnostic measured 6146 ms for year
 one alone. No RLS, grants or educational records changed. Sequence timeouts
 remain a separate issue; do not treat this successful RPC check as a launch
 sign-off or a successful Cloudflare preview.
+
+### Sequence RPC planning follow-up
+
+A grouped-CTE rewrite of the sequence RPC was tested and discarded: its
+isolated warm execution was slower (about 88 ms vs 74 ms), so it is not being
+shipped. The smaller candidate preserves the original SELECT and all curation,
+donor and publication checks. A static PL/pgSQL `EXECUTE ... USING` binds the
+two typed parameters without interpolation, allowing a custom plan to omit
+unused unit-filter branches instead of planning their nested RLS subqueries.
+No new helper, view, endpoint, privilege or policy is introduced.
+
+The disposable fixture now also has 2016 public YouTube references and their
+current RLS. `supabase/tests/sequence_catalog_custom_plan.sql` compared 30 full
+responses (global, ID, code, matching/mismatching combined filters, absent
+units and curricular reuse, under three roles) before/after; all matched.
+Isolated cold/warm baseline reads were 126/85/64 ms versus 54/55/55 ms for the
+candidate. Production latency and Cloudflare recovery still require verification.
+
+Applied as `20261201175431` (PR #555), after that isolated comparison. Real
+anonymous reads returned HTTP 200: v1 421 sequences in 1642 ms, v2 the same
+421 in 1223 ms, a known IFES UC one sequence in 925 ms, an unknown code `[]`
+in 3225 ms including network overhead. The local/remote SQL checksums match.
+Cloudflare retries are justified now by an intervening database correction;
+still require their success before merging #553/#554/#555.
