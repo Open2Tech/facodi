@@ -50,7 +50,7 @@ export default defineConfig(({ mode }) => {
         },
       }),
     ],
-    resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+    resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
     build: { rollupOptions: { output: {
       manualChunks(id: string) {
         // Keep both core locales eager and offline-capable without embedding them in the entry.
