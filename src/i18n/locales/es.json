@@ -1,4 +1,25 @@
 {
+  "schoolPathways": {
+    "title": "FACODI Escola",
+    "description": "Apoyo gratuito al estudio, de la escuela a la universidad. Dos itinerarios, una biblioteca de aprendizaje.",
+    "explore": "Conocer FACODI Escola",
+    "open": "Explorar {{country}}",
+    "preparing": "En preparación",
+    "unconfirmed": "Disponibilidad por confirmar",
+    "note": "Itinerarios libres de apoyo escolar, sin expedición de diplomas.",
+    "countries": {
+      "PT": {
+        "name": "Portugal",
+        "title": "Enseñanza secundaria superior — Portugal",
+        "years": "10.º, 11.º y 12.º cursos"
+      },
+      "BR": {
+        "name": "Brasil",
+        "title": "Enseñanza media — Brasil",
+        "years": "1.º, 2.º y 3.º cursos"
+      }
+    }
+  },
   "impactAssessment": {
     "preview": "Demostración · no se guarda nada",
     "title": "Tu punto de partida",
