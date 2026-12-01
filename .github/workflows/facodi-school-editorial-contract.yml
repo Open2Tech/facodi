@@ -7,6 +7,7 @@ on:
       - 'supabase/ops/escola/release/**'
       - 'supabase/tests/school_math_pilot_public_link_contract.sql'
       - 'supabase/tests/school_math_pilot_release_transaction.sql'
+      - 'supabase/tests/school_math_pilot_roundtrip.sql'
       - 'scripts/fixtures/school_editorial_review_fixture.sql'
       - 'scripts/fixtures/school_editorial_schema_snapshot.sql'
       - 'scripts/fixtures/school_editorial_schema_seed.sql'
@@ -25,6 +26,7 @@ on:
       - 'supabase/ops/escola/release/**'
       - 'supabase/tests/school_math_pilot_public_link_contract.sql'
       - 'supabase/tests/school_math_pilot_release_transaction.sql'
+      - 'supabase/tests/school_math_pilot_roundtrip.sql'
       - 'scripts/fixtures/school_editorial_review_fixture.sql'
       - 'scripts/fixtures/school_editorial_schema_snapshot.sql'
       - 'scripts/fixtures/school_editorial_schema_seed.sql'
@@ -93,6 +95,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_math_pilot_public_link_contract.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/release/direct-object-guard.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_math_pilot_release_transaction.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_math_pilot_roundtrip.sql
 
   auth-integration:
     name: Local Supabase Auth and PostgREST
