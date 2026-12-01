@@ -11,7 +11,10 @@ on:
       - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - 'supabase/tests/school_editorial_review_contract.sql'
       - 'scripts/test-school-editorial-concurrency.py'
+      - 'scripts/test-school-editorial-auth.py'
       - '.github/workflows/facodi-school-editorial-contract.yml'
+      - 'bun.lock'
+      - 'package.json'
   push:
     branches: [facodi]
     paths:
@@ -23,7 +26,10 @@ on:
       - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - 'supabase/tests/school_editorial_review_contract.sql'
       - 'scripts/test-school-editorial-concurrency.py'
+      - 'scripts/test-school-editorial-auth.py'
       - '.github/workflows/facodi-school-editorial-contract.yml'
+      - 'bun.lock'
+      - 'package.json'
 permissions:
   contents: read
 concurrency:
@@ -77,3 +83,36 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/editorial-review/proposal.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_editorial_review_contract.sql
           python3 scripts/test-school-editorial-concurrency.py
+
+  auth-integration:
+    name: Local Supabase Auth and PostgREST
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - name: Run disposable local stack and real Auth integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli="$GITHUB_WORKSPACE/node_modules/.bin/supabase"
+          work="$(mktemp -d /tmp/facodi-school-auth-XXXXXX)"
+          cd "$work"
+          trap '"$cli" stop --no-backup >/dev/null 2>&1 || true; cd /tmp; rm -rf "$work"' EXIT
+          "$cli" init
+          python3 - <<'PY'
+          import pathlib,re
+          p=pathlib.Path("supabase/config.toml")
+          s=p.read_text()
+          s,n=re.subn(r'^schemas\s*=.*$', 'schemas = ["public", "facodi"]', s, count=1, flags=re.M)
+          assert n==1
+          s,n=re.subn(r'^enable_anonymous_sign_ins\s*=.*$', 'enable_anonymous_sign_ins = true', s, count=1, flags=re.M)
+          assert n==1
+          p.write_text(s)
+          PY
+          # Never link this workdir to a remote project. Suppress local secret output.
+          "$cli" start -x studio,imgproxy >"$work/start.log" 2>&1 || { echo "Local Supabase start failed"; exit 1; }
+          python3 "$GITHUB_WORKSPACE/scripts/test-school-editorial-auth.py"
