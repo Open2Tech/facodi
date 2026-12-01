@@ -30,6 +30,9 @@ describe('FACODI query isolation', () => {
   });
   it('scopes contribution and review queues to the signed-in account', () => {
     expect(courseKeys.communityReviewResults('alice')).not.toEqual(courseKeys.communityReviewResults('bob'));
+    expect(courseKeys.communityProgress('alice', 'course', ['module']).slice(0, 3)).toEqual(courseKeys.communityProgressAll('alice'));
+    expect(courseKeys.communityProgressOverview('alice', ['course']).slice(0, 3)).toEqual(courseKeys.communityProgressAll('alice'));
+    expect(courseKeys.communityProgressOverview('alice', ['course'])).not.toEqual(courseKeys.communityProgressOverview('bob', ['course']));
     expect(contributionKeys.myPlaylists('alice')).not.toEqual(contributionKeys.myPlaylists('bob'));
     expect(contributionKeys.pendingPlaylists('alice')).not.toEqual(contributionKeys.pendingPlaylists('bob'));
     expect(contributionKeys.blueprintPage('alice', 'draft', 1)).not.toEqual(contributionKeys.blueprintPage('alice', 'accepted', 1));

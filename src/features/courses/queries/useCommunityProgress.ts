@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/useAuth';
-import { supabase } from '@/shared/api/supabase/supabaseClient';
-import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { listCommunityProgress, setCommunityProgress } from '@/entities/course/course.api';
+import { courseKeys } from '@/entities/course/course.keys';
 
 export type PathwayProgressRow = { module_id: string; status: string; completed_at: string | null; updated_at: string };
 
@@ -18,30 +18,24 @@ export function useCommunityProgress(courseId: string, ids: string[]) {
   const { user } = useAuth();
   const client = useQueryClient();
   const userId = user?.id ?? '';
-  const key = ['facodi', 'community-progress', userId, courseId, ids];
+  const key = courseKeys.communityProgress(userId, courseId, ids);
   const query = useQuery({
     queryKey: key,
     enabled: !!userId && ids.length > 0,
-    queryFn: async ({ signal }) => {
-      const { data, error } = await supabase.rpc('get_my_community_progress_v1', { p_module_ids: ids }).abortSignal(signal);
-      if (error) throw new Error(getSupabaseErrorMessage(error));
-      return data;
-    },
+    queryFn: ({ signal }) => listCommunityProgress(ids, signal),
   });
-  const refresh = () => client.invalidateQueries({ queryKey: ['facodi', 'community-progress', userId] });
+  const refresh = () => client.invalidateQueries({ queryKey: courseKeys.communityProgressAll(userId) });
   const start = useMutation({
     mutationFn: async (moduleId: string) => {
       if (!userId || !ids.includes(moduleId)) return;
-      const { error } = await supabase.rpc('set_my_community_progress_v1', { p_module_id: moduleId });
-      if (error) throw new Error(getSupabaseErrorMessage(error));
+      await setCommunityProgress(moduleId);
     },
     onSuccess: refresh,
   });
   const toggle = useMutation({
     mutationFn: async ({ moduleId, completed }: { moduleId: string; completed: boolean }) => {
       if (!userId || !ids.includes(moduleId)) throw new Error('progress_not_saved');
-      const { error } = await supabase.rpc('set_my_community_progress_v1', { p_module_id: moduleId, p_completed: completed });
-      if (error) throw new Error(getSupabaseErrorMessage(error));
+      await setCommunityProgress(moduleId, completed);
     },
     onSuccess: refresh,
   });

@@ -3,10 +3,44 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { changePublication, getCatalogCounts, getCourse, getCourseCoverage, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listPublicResourceTopics, listUnitOutcomes, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
 import { getEnv } from '@/shared/config/env';
-import { listCommunityReviewResults, saveCommunityReviewResult } from '@/entities/course/course.api';
+import { listCommunityProgress, listCommunityReviewResults, saveCommunityReviewResult, setCommunityProgress } from '@/entities/course/course.api';
 
 const endpoint = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
 describe('FACODI Data API contract', () => {
+  it('preserves private progress RPC arguments including the optional completion flag', async () => {
+    const writes: unknown[] = [];
+    server.use(
+      http.post(`${endpoint}/rpc/get_my_community_progress_v1`, async ({ request }) => {
+        expect(request.headers.get('Content-Profile')).toBe('facodi');
+        expect(await request.json()).toEqual({ p_module_ids: ['module-a', 'module-b'] });
+        return HttpResponse.json([{ module_id: 'module-a', status: 'in_progress', completed_at: null, updated_at: '2026-12-01' }]);
+      }),
+      http.post(`${endpoint}/rpc/set_my_community_progress_v1`, async ({ request }) => {
+        expect(request.headers.get('Content-Profile')).toBe('facodi');
+        writes.push(await request.json());
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    expect(await listCommunityProgress(['module-a', 'module-b'])).toEqual([
+      { module_id: 'module-a', status: 'in_progress', completed_at: null, updated_at: '2026-12-01' },
+    ]);
+    await setCommunityProgress('module-a');
+    await setCommunityProgress('module-a', false);
+    await setCommunityProgress('module-b', true);
+    expect(writes).toEqual([
+      { p_module_id: 'module-a' },
+      { p_module_id: 'module-a', p_completed: false },
+      { p_module_id: 'module-b', p_completed: true },
+    ]);
+  });
+  it('propagates private progress read and write errors', async () => {
+    server.use(
+      http.post(`${endpoint}/rpc/get_my_community_progress_v1`, () => HttpResponse.json({ message: 'Progress unavailable' }, { status: 500 })),
+      http.post(`${endpoint}/rpc/set_my_community_progress_v1`, () => HttpResponse.json({ message: 'Progress denied' }, { status: 403 })),
+    );
+    await expect(listCommunityProgress(['module-a'])).rejects.toThrow('Progress unavailable');
+    await expect(setCommunityProgress('module-a', false)).rejects.toThrow('Progress denied');
+  });
   it('preserves private review filtering, ordering and per-course upserts through the FACODI profile', async () => {
     const summary = { question_count: 3, correct_count: 2, missed_module_ids: ['module-b'] };
     const result = { course_id: 'course-a', ...summary, updated_at: '2026-12-01T00:00:00.000Z' };
