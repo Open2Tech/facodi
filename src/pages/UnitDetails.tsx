@@ -40,7 +40,7 @@ import { ShareButton } from '@/components/share/ShareButton';
 import { VideoThumbnail } from '@/components/resource/VideoCard';
 import { StudyVideo } from '@/components/resource/StudyVideo';
 import { Skeleton } from '@/components/ui/skeleton';
-import { sequenceInUnitPath, unitPath } from '@/entities/course/course.paths';
+import { moduleInUnitPath, sequenceInUnitPath, unitPath } from '@/entities/course/course.paths';
 import { formatDuration, videoInfo } from '@/entities/course/video';
 import { ExamRevision } from '@/components/course/ExamRevision';
 import { OfficialFucStudyGuide } from '@/components/course/OfficialFucStudyGuide';
@@ -298,7 +298,7 @@ export default function UnitDetails() {
                 </div>
               : !!extraModules.length && <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                 {extraModules.map(module => <UnitMaterialCard key={module.id} kind="module"
-                  to={`/modules/${encodeURIComponent(module.slug)}`} title={module.title} description={module.description}
+                  to={moduleInUnitPath(module.slug, course.slug, unit.slug)} title={module.title} description={module.description}
                   action={t('studyModules.open')} />)}
               </ul>}
         </UnitSection>}
