@@ -69,7 +69,7 @@ jobs:
       PGPASSWORD: local_ci_only
       PGDATABASE: school_editorial_ci
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Validate school editorial contract in disposable fixture
         env:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
