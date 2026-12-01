@@ -70,3 +70,23 @@ export function summarizeCurricularUnitProgress(unitSlug: string, rows: readonly
   if (!eligible.length) return undefined;
   return { total: eligible.length, completed: eligible.filter(row => row.status === 'completed').length };
 }
+
+/** One suggestion from the selected, opted-in catalogue page; not an inferred prerequisite order.
+ * A shared module has one completion state across UCs, so inconsistent identities/statuses fail closed.
+ */
+export function recommendCurricularModule(
+  units: readonly { slug: string; title: string }[],
+  rows: readonly CurricularProgressRow[],
+) {
+  const identities = new Map<string, CurricularProgressRow>();
+  const ambiguous = new Set<string>();
+  for (const row of rows) {
+    const prior = identities.get(row.module_id);
+    if (prior && (prior.module_slug !== row.module_slug || prior.status !== row.status)) ambiguous.add(row.module_id);
+    identities.set(row.module_id, row);
+  }
+  const eligible = units.flatMap(unit => rows
+    .filter(row => row.unit_slug === unit.slug && row.status !== 'completed' && row.module_slug.trim() && !ambiguous.has(row.module_id))
+    .map(row => ({ moduleId: row.module_id, moduleSlug: row.module_slug, unitSlug: unit.slug, unitTitle: unit.title, started: row.status === 'in_progress' })));
+  return eligible.find(item => item.started) ?? eligible[0];
+}
