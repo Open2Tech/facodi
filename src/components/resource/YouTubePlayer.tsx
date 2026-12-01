@@ -2,6 +2,7 @@ import { useEffect, useId, useImperativeHandle, useRef, useState, type KeyboardE
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Play, RotateCcw } from 'lucide-react';
 import { PlaybackNavigation } from './PlaybackNavigation';
+import { readPreferredRate, savePreferredRate } from './playbackPreference';
 import { commandMessage, embedUrl, isYouTubeOrigin, listeningMessage, readCurrentTime, readPlaybackError, readPlaybackSnapshot, readPlaylistUpdate, playbackShortcut, readPlaybackRates, adjacentPlaybackRate, type PlaybackRates, watchUrl, YOUTUBE_EMBED_ORIGIN, type PlaybackSnapshot } from './youtubeBridge';
 
 export type YouTubePlayerHandle = {
@@ -40,6 +41,8 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
   const shortcutHint = useId();
   const snapshot = useRef<PlaybackSnapshot>({});
   const ratesRef = useRef<PlaybackRates>({});
+  const preferenceAttempted = useRef(false);
+  const requestedRate = useRef<number | undefined>(undefined);
   const [rates, setRates] = useState<PlaybackRates>({});
   useEffect(() => { if (focusOnMount) keyboardSurface.current?.focus({ preventScroll: true }); }, [focusOnMount]);
   const playlistIndex = useRef<number | undefined>(undefined);
@@ -71,6 +74,8 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
         if (index !== undefined && index !== playlistIndex.current) {
           snapshot.current = {};
           ratesRef.current = {};
+          preferenceAttempted.current = false;
+          requestedRate.current = undefined;
           setRates({});
           playlistIndex.current = index;
         }
@@ -87,7 +92,26 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
         ratesRef.current = { ...currentRates, ...incomingRates };
         setRates(ratesRef.current);
       }
-      if (readPlaybackError(event.data)) setPlaybackError(true);
+      if (readPlaybackError(event.data)) {
+        preferenceAttempted.current = true;
+        requestedRate.current = undefined;
+        setPlaybackError(true);
+      } else {
+        const reported = ratesRef.current;
+        if (incomingRates.rate !== undefined && requestedRate.current === incomingRates.rate) {
+          savePreferredRate(incomingRates.rate);
+          requestedRate.current = undefined;
+        }
+        // Attempt restoration only once per video, only after the iframe reports its options.
+        // Never send a guessed rate or repeatedly override native YouTube controls.
+        if (!preferenceAttempted.current && reported.rate !== undefined && reported.available?.length) {
+          preferenceAttempted.current = true;
+          const preferred = readPreferredRate();
+          if (preferred !== undefined && preferred !== reported.rate && reported.available.includes(preferred)) {
+            frame.current?.contentWindow?.postMessage(commandMessage('setPlaybackRate', [preferred]), YOUTUBE_EMBED_ORIGIN);
+          }
+        }
+      }
       const time = readCurrentTime(event.data);
       if (time !== null) {
         lastTime.current = time;
@@ -104,6 +128,8 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
     setLoaded(false);
     snapshot.current = {};
     ratesRef.current = {};
+    preferenceAttempted.current = false;
+    requestedRate.current = undefined;
     setRates({});
     playlistIndex.current = undefined;
     setPlaybackError(false);
@@ -116,6 +142,8 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
   }
   function changeRate(rate: number) {
     if (!playing || !loaded || playbackError || !ratesRef.current.available?.includes(rate)) return;
+    preferenceAttempted.current = true;
+    requestedRate.current = rate;
     frame.current?.contentWindow?.postMessage(commandMessage('setPlaybackRate', [rate]), YOUTUBE_EMBED_ORIGIN);
     // Keep the displayed rate tied to the iframe's confirmation, not the command.
   }
