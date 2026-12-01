@@ -22,3 +22,7 @@ The second workflow step builds an independent database from a schema-only snaps
 ## Concurrent connections
 
 The schema-parity step also runs `scripts/test-school-editorial-concurrency.py` against the disposable database. Two independent psql sessions test an edit committed while an older review is open, rejection of the old fingerprint, and concurrent valid decisions on the same content. The queue orders decisions by recorded transaction timestamp (not commit order); both decisions remain in the ledger. Checks do not exercise actual hosted Supabase Auth or the future release transaction. No production execution.
+
+## Local Auth integration
+
+The Auth integration job starts a disposable Supabase CLI project in a temporary directory, using the repository's locked CLI. It uses actual local Auth sign-ins, signed tokens and PostgREST rather than setting JWT claims manually. Test accounts are created only on the local stack; test editor role is assigned via local admin API and never in production. The schema snapshot excludes synthetic Auth functions. The test verifies editor queue and decision, ordinary and anonymous-auth denial (including user-editable metadata), stale content rejection and public draft isolation. No hosted credentials, real users, linked project or production writes. This is not a full hosted project clone. Check CI results before moving the proposal into migrations.
