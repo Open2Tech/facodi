@@ -876,6 +876,16 @@ test('study notebook keeps private, timed notes beside the video and exports the
   await drawer.getByRole('button', { name: 'Close' }).click();
   await expect(drawer).toBeHidden();
   await expect(page).toHaveURL('/resources/derivatives#main');
+  const iframe = page.locator('iframe[title="Derivatives"]');
+  await iframe.evaluate(node => node.setAttribute('data-test-session', 'original'));
+  await page.getByRole('button', { name: 'Notes beside the video' }).click();
+  const panel = page.getByRole('complementary', { name: 'Notes beside the video' });
+  await expect(panel.getByRole('heading', { name: 'Chain rule' })).toBeVisible();
+  await expect(iframe).toHaveAttribute('data-test-session', 'original');
+  await expect(page).toHaveURL('/resources/derivatives?notes=side#main');
+  await panel.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(panel).toBeHidden();
+  await expect(iframe).toHaveAttribute('data-test-session', 'original');
 
   // Notes persist in this browser and the URL can reopen the drawer.
   await page.setViewportSize({ width: 375, height: 800 });
