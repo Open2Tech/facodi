@@ -12,7 +12,7 @@ import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
 import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems } from './seo-catalog-pagination.mjs';
 import { writeSocialCover } from './generate-facodi-social-covers.mjs';
 import {
-  assertCompleteSequenceSnapshot, exactSnapshotCount, renderLlmsTxt, renderSitemap, renderSnapshotHtml, snapshotFilePath,
+  assertCompleteSequenceSnapshot, catalogPreviewLinks, exactSnapshotCount, renderLlmsTxt, renderSitemap, renderSnapshotHtml, snapshotFilePath,
 } from '../src/shared/seo/snapshots.ts';
 
 const outputDirectory = path.resolve('dist');
@@ -201,6 +201,15 @@ if (isBuildPlaceholder) {
   for (const [coursePage, list] of courseUnits) addSection(coursePage, { title: pt.catalog.units, links: list });
   addSection('/courses', { links: llmsCourses.map(({ name, path: href }) => ({ name, path: href })) });
 
+  addSection('/units', {
+    title: pt.catalog.units,
+    links: catalogPreviewLinks(publicUnits.map(unit => ({ name: unit.name, path: unit.page })), 48),
+  });
+  addSection('/units', {
+    title: pt.nav.courses,
+    links: llmsCourses.map(({ name, path }) => ({ name, path })),
+  });
+
   const sequenceSlugs = new Set(sequences.map(sequence => sequence.playlist_slug));
   const publicCourseObjectIds = new Set(courses.map(course => course.learning_object_id).filter(Boolean));
   const publicUnitObjectIds = new Set(units.map(unit => unit.learning_object_id).filter(Boolean));
@@ -224,6 +233,20 @@ if (isBuildPlaceholder) {
     );
     addPage(page);
     objectPages.set(resource.id, { name: resource.title, path: page.path });
+  }
+
+  // Match the public library's supported discovery types; all links are derived
+  // from the already-filtered, canonical snapshot graph, never from draft data.
+  for (const type of ['module', 'document', 'external_resource', 'video']) {
+    addSection('/resources', {
+      title: pt.objectTypes[type],
+      links: catalogPreviewLinks(resources
+        .filter(resource => resource.object_type === type)
+        .flatMap(resource => {
+          const link = objectPages.get(resource.id);
+          return link && pages.has(link.path) ? [link] : [];
+        })),
+    });
   }
 
   // Curated reading order: a unit's approved video trail, a module's materials, and the units containing each video.
@@ -300,6 +323,13 @@ if (isBuildPlaceholder) {
   addSection('/sequences', { links: llmsSequences.map(({ name, path: href }) => ({ name, path: href })) });
   console.log(`FACODI SEO snapshots: ${courses.length} courses, ${units.length} units, ${resources.length} learning objects, ${sequences.length} sequences.`);
 }
+
+// The same navigation is offered by the public resource explorer.
+addSection('/resources', {
+  title: pt.resourceExplorer.guidedTitle,
+  links: staticPages.filter(page => ['/sequences', '/labs', '/courses', '/units'].includes(page.path))
+    .map(page => ({ name: page.title, path: page.path })),
+});
 
 // Generate only the covers declared by public page metadata, then verify the emitted PNG.
 const generatedCovers = [...pages.values()].filter(page => page.image?.generatedCover);
