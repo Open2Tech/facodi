@@ -39,12 +39,14 @@ seed = (root / "scripts/fixtures/school_editorial_schema_seed.sql").read_text()
 start = seed.index("insert into auth.users")
 end = seed.index("insert into facodi.courses", start)
 seed = seed[:start] + seed[end:]
-sql("create schema facodi; grant usage on schema facodi to anon,authenticated,service_role;\n" + snapshot + seed + (root / "supabase/ops/escola/editorial-review/proposal.sql").read_text() + "\nnotify pgrst, 'reload schema';")
+sql("create schema if not exists facodi; grant usage on schema facodi to anon,authenticated,service_role;\n" + snapshot + seed + (root / "supabase/ops/escola/editorial-review/proposal.sql").read_text() + "\nnotify pgrst, 'reload schema';")
 
 def request(path, token, body=None, admin=False):
     key = admin_key if admin else anon_key
     headers = {"apikey": key, "Authorization": "Bearer " + token,
-               "Content-Type": "application/json", "Accept-Profile": "facodi", "Content-Profile": "facodi"}
+               "Content-Type": "application/json"}
+    if path.startswith("/rest/v1/"):
+        headers.update({"Accept-Profile": "facodi", "Content-Profile": "facodi"})
     req = urllib.request.Request(api.rstrip("/") + path,
                                  data=None if body is None else json.dumps(body).encode(), headers=headers)
     try:
@@ -59,7 +61,7 @@ def ok(response, label):
     return data
 
 def account(label, editor=False):
-    email = f"{label}@example.invalid"
+    email = f"{label}@example.com"
     password = secrets.token_urlsafe(24)
     body = {"email": email, "password": password, "email_confirm": True,
             "app_metadata": {"role": "editor"} if editor else {},
