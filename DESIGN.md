@@ -274,6 +274,8 @@ all have sharp corners. The only curves come from icons and the F favicon.
   removable chips show a visible ✕ with an accessible name.
 
 ### Cards / Containers
+- Use `LearningCard` and `LearningCardTitle` for linked learning materials. Preserve compact sequence/module rows with shared `learningRowFocus`; keep separate tag/filter controls outside full-card links. Content accents follow `contentTone`, and external sources use validated HTTP(S) URLs.
+- Use `PageState` for loading, empty and recoverable error states; do not describe failed queries as empty results. Keep retry and navigation actions outside the live announcement.
 - `VideoCard`: a white or paper container with a field-edge border, a
   real 16:9 YouTube thumbnail, a mono duration on an ink tag, and a title
   clamped to two lines. Hover darkens the border to navy and underlines the
@@ -288,6 +290,8 @@ all have sharp corners. The only curves come from icons and the F favicon.
   debounce).
 
 ### Navigation
+- In-page learning navigation uses `StudySectionIndex` and `SectionLink`: preserve search parameters and router state, identify the current fragment with `aria-current="location"`, and move focus to the target without adding a tab stop. Paginated controls wrap on narrow screens and use explicit non-submit buttons.
+- Shared skeletons, buttons, fields and card effects respect the visitor’s reduced-motion preference. Keep visible keyboard focus in both themes.
 - The header shows the FACODI wordmark with a cyan full stop and the F favicon.
   Desktop links use text labels; mobile links pair icons with labels. The active
   link is a sun block. Mobile uses an outline icon button to open a labelled
