@@ -80,7 +80,7 @@ AS $function$
     AND edge.relation_type='contains'
     AND (SELECT auth.uid()) IS NOT NULL
   ORDER BY u.year,u.position,u.title;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION facodi.set_my_study_module_completion_v1(p_module_slug text, p_completed boolean)
  RETURNS TABLE(module_id uuid, completed boolean, updated_at timestamp with time zone)
@@ -119,6 +119,6 @@ BEGIN
  SET status=EXCLUDED.status,completed_at=EXCLUDED.completed_at
  RETURNING st.module_id,st.status='completed',st.updated_at;
 END;
-$function$
+$function$;
 
 -- Existing authenticated-only RPC ACLs and existing owner SELECT/DELETE + column grants remain unchanged.
