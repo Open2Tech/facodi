@@ -8,7 +8,7 @@ beforeEach(async () => { await i18n.changeLanguage('pt'); });
 
 describe('ModuleConceptNote', () => {
   it('renders the explanation as text with an accessible section anchor', () => {
-    renderWithProviders(<ModuleConceptNote note="A energia flui.\nA matéria circula." />);
+    renderWithProviders(<ModuleConceptNote note={'A energia flui.\nA matéria circula.'} />);
     expect(screen.getByRole('heading', { name: 'Antes de começar' })).toHaveAttribute('id', 'module-concept');
     expect(screen.getByText('A energia flui. A matéria circula.')).toBeInTheDocument();
   });
