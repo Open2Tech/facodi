@@ -1,0 +1,56 @@
+name: FACODI / Curricular module progress SQL contract
+on:
+  pull_request:
+    branches: [facodi]
+    paths:
+      - 'scripts/sql-candidates/curricular_module_progress_v2.sql'
+      - 'scripts/fixtures/curricular_module_progress_fixture.sql'
+      - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
+      - 'supabase/tests/curricular_module_progress_contract.sql'
+      - '.github/workflows/facodi-curricular-progress-contract.yml'
+  push:
+    branches: [facodi]
+    paths:
+      - 'scripts/sql-candidates/curricular_module_progress_v2.sql'
+      - 'scripts/fixtures/curricular_module_progress_fixture.sql'
+      - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
+      - 'supabase/tests/curricular_module_progress_contract.sql'
+      - '.github/workflows/facodi-curricular-progress-contract.yml'
+permissions:
+  contents: read
+concurrency:
+  group: curricular-progress-contract-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sql-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: curricular_progress_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d curricular_progress_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: local_ci_only
+      PGDATABASE: curricular_progress_ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate candidate against disposable fixture
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/lab_challenge_progress_fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/curricular_module_progress_fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/sql-candidates/curricular_module_progress_v2.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/curricular_module_progress_contract.sql
