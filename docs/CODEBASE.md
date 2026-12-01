@@ -249,6 +249,15 @@ contratos Data API, validação, navegação e HTML. MSW simula respostas HTTP,
 sem necessidade de utilizadores remotos. Playwright cobre navegação e
 responsividade. Estes testes não substituem a matriz RLS com sessões reais.
 
+O workflow `CI` concentra lint, tipos, cobertura Vitest, testes Node, emails e
+orçamentos do bundle. Corre em todos os PRs e nos pushes para `facodi`, evitando
+repetir a mesma suite no push da branch de um PR. `test` e `test:coverage`
+partilham `test:node`; a cobertura substitui, em vez de duplicar, a execução
+unitária no CI. Para um teste isolado usa `bunx vitest run <caminho>`.
+O workflow Cloudflare mantém o build e toda a matriz Playwright, sem repetir
+lint, tipos e testes unitários. O antigo workflow `FACODI validation` foi
+retirado porque todos os seus checks já estão cobertos por estes dois.
+
 Após cada push em `facodi`, o workflow de smoke espera pelo check bem-sucedido
 da Cloudflare para o mesmo commit e confirma que `/build-revision.txt` serve
 esse SHA antes de testar as rotas. O ficheiro é gerado apenas em Workers Builds

@@ -245,7 +245,7 @@ unused unit-filter branches instead of planning their nested RLS subqueries.
 No new helper, view, endpoint, privilege or policy is introduced.
 
 The disposable fixture now also has 2016 public YouTube references and their
-current RLS. `supabase/tests/sequence_catalog_custom_plan.sql` compared 30 full
+current RLS. `supabase/tests/sequence_catalog_equivalence.sql` compares 30 full
 responses (global, ID, code, matching/mismatching combined filters, absent
 units and curricular reuse, under three roles) before/after; all matched.
 Isolated cold/warm baseline reads were 126/85/64 ms versus 54/55/55 ms for the
@@ -276,3 +276,63 @@ cases failed: both rejections caused unrelated reads, and suggestion approval
 refetched its active family twice. All six pass with the change; typecheck
 passes. In this controlled seven-query fixture, rejection refetches drop from
 7 to 3 (playlist) and 10 to 3 (suggestion), not a claim about production traffic.
+
+### Remaining timeout and plan reuse
+
+PRs #553, #554 and #555 were subsequently integrated with every reported check
+green. The #553 preview retry succeeded after the sequence migration. Remote
+type generation still matches source. The read-only Worker smoke passed all
+routes/assets; these shell checks alone do not prove live data rendering.
+
+Cache work is preserved separately in draft #556: unchanged `3466c6ab` passed
+lint, types, 907 Vitest cases / 182 files and all Node cases, but its real-data
+build still failed on sequence timeouts. Initial course → UC navigation also
+reported 500s; a fresh UC reload completed without a 500 in a bounded 25-second
+observation. Therefore the incident is intermittent, not closed by one good
+response or an empty health-advisor result.
+
+Additional shared-relation materialization/aggregation candidates were tested
+only in isolation and discarded (about 98–550 ms versus 52 ms baseline).
+They are not shipped. The smaller follow-up preserves the canonical SELECT
+but uses a static PL/pgSQL statement with a function-local generic plan so the
+expanded RLS plan can be reused rather than rebuilt on every invocation.
+Claims remain runtime values; SECURITY INVOKER, predicates, result shape,
+ordering, limits and grants are unchanged. Thirty complete role/filter
+responses matched again, including learner → editor claims changes in the
+same session. Cold/warm global reads were 79/42/42 ms, selected UC 45 ms,
+unknown UC 4 ms. This is modest local evidence, not proof of production
+recovery; require anonymous rollout verification and a complete real-data
+build before marking #556 ready.
+
+Applied as `20261201183915`; production anonymous v1 cold/warm reads returned
+421 identical rows in 1876/736 ms; v2 returned the same complete payload in
+750 ms, the selected UC one sequence in 433 ms, and an unknown UC `[]` in
+135 ms. All five reads passed an explicit 3000 ms wall-clock threshold.
+Before this rollout, the 18:00–18:15 UTC Data API window had 27 5xx among
+405 catalog requests; sequence v1 had 7 failures among 11 reads. Keep that
+baseline distinct from post-rollout observations; a full build remains a gate.
+
+### Consolidation integration — 2026-12-01
+
+PRs #553–#555, #557 and #558 are integrated after green checks. The new CI
+also passed its complete preserved browser matrix via workflow dispatch
+46718151069. It removes one redundant workflow and duplicate feature-push/
+PR/unit-suite runs without removing coverage, Node, email, bundle budget,
+Playwright, scoped RLS/auth or deployed-revision gates.
+
+On unchanged `ef4d630f`, lint/types, Vitest coverage, shared Node and email
+tests, real-data build and bundle budgets passed. Real SEO output: 26 courses,
+1020 units, 7689 learning objects, 421 sequences, 7704 sitemap URLs.
+After the final SQL rollout, 196 observed API requests across 11 paths had
+zero 5xx (18:39:15–18:44:31 UTC); this is a bounded recovery observation, not
+a load certification. Browser course → UC → three-lesson sequence navigation
+rendered real catalog data without authentication or private-data mutation.
+Merged preview branch removal was verified: its URL returned 404 and the
+preview config disappeared, with native auto_delete retained.
+
+PostgreSQL helper stopped; its disposable database, extracted runtime and
+downloaded package were removed. Regression SQL and migration hashes remain
+in source/history. #556 is being revalidated against this integrated base.
+A separate mobile check found an unwrapped related-UC code overflowing the
+sequence page (603 px content in a 585 px viewport); fix that bounded layout
+case next, without redesign or clipped/hidden identifiers.
