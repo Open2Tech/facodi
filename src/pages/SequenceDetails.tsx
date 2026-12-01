@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/useAuth';
 import { useSequence, useSequenceProgress } from '@/features/sequences/useSequences';
-import { completedCount, nextItem, type SequenceItem } from '@/entities/sequence/sequence';
+import { completedCount, nextItem, filterSequenceLessons, type LessonFilter, type SequenceItem } from '@/entities/sequence/sequence';
 import { formatDuration, youtubePlaylistIdFromUrl, type VideoInfo } from '@/entities/course/video';
 import { unitPath } from '@/entities/course/course.paths';
 import { catalogReturnPath, safeExternalUrl } from '@/shared/lib/navigation';
@@ -37,6 +37,7 @@ import { VisualSchematic } from '@/components/sequence/VisualSchematic';
 import { ConceptDiagram } from '@/components/sequence/ConceptDiagram';
 import { ScientificPlot } from '@/components/sequence/ScientificPlot';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { plainText } from '@/shared/lib/text';
 import { cn } from '@/lib/utils';
@@ -67,6 +68,7 @@ export default function SequenceDetails() {
   const progress = useSequenceProgress(query.data?.id);
   const [params, setParams] = useContextSearchParams();
   const [advancingVideo, setAdvancingVideo] = useState<string | null>(null);
+  const [lessonFilters, setLessonFilters] = useState<{ slug: string; search: string; filter: LessonFilter }>({ slug: '', search: '', filter: 'all' });
   const [focusSlug, setFocusSlug] = useState<string | null>(null);
   const focusMode = focusSlug === slug;
   const [playback, setPlayback] = useState<{ slug: string; videoId: string } | null>(null);
@@ -113,6 +115,11 @@ export default function SequenceDetails() {
   const rows = progress.data ?? new Map();
   const progressReady = !progress.signedIn || progress.isSuccess;
   const done = completedCount(items, rows);
+  const canFilterProgress = progress.signedIn && progressReady && !progress.isError;
+  const lessonSearch = lessonFilters.slug === slug ? lessonFilters.search : '';
+  const lessonFilter = lessonFilters.slug === slug && canFilterProgress ? lessonFilters.filter : 'all';
+  const visibleLessons = filterSequenceLessons(items, rows, lessonSearch, lessonFilter);
+  const setLessonFilter = (search: string, filter: LessonFilter) => setLessonFilters({ slug, search, filter });
   const resumeItem = nextItem(items, rows);
   const selected = items.find(item => item.videoId === params.get('v')) ?? resumeItem;
   const keepPlaying = playback?.slug === slug && playback.videoId === selected?.videoId;
@@ -329,8 +336,22 @@ export default function SequenceDetails() {
           {!focusMode && selected.youtubeId && sequence.slug.startsWith('facodi-playlist-ifes-') &&
             <div className="mt-7"><CreatorLearningPanel kind="video" slug={selected.slug ?? ''} youtubeId={selected.youtubeId} /></div>}
         </div>
-        <ol aria-label={t('sequences.lessonsHeading')} className={cn("max-h-[36rem] divide-y divide-input overflow-y-auto border-y border-input", !focusMode && "lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:self-start")}>
-          {items.map((item, position) => {
+        <div className={cn('flex min-w-0 flex-col gap-3', !focusMode && 'lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:self-start')}>
+          {items.length > 1 && <div className="space-y-2">
+            <label htmlFor="sequence-lesson-search" className="text-sm font-semibold">{t('sequences.lessonSearch')}</label>
+            <Input id="sequence-lesson-search" type="search" value={lessonSearch} onChange={event => setLessonFilter(event.target.value, lessonFilter)} placeholder={t('sequences.lessonSearchPlaceholder')} />
+            {canFilterProgress && <div className="flex flex-wrap gap-1" role="group" aria-label={t('sequences.lessonFilterLabel')}>
+              {(['all', 'remaining', 'completed'] as const).map(filter => <Button key={filter} type="button" size="sm" variant={lessonFilter === filter ? 'default' : 'outline'} aria-pressed={lessonFilter === filter}
+                className="min-h-11" onClick={() => setLessonFilter(lessonSearch, filter)}>{t('sequences.lessonFilter.' + filter)}</Button>)}
+            </div>}
+            <p role="status" className="text-xs text-muted-foreground">{t('sequences.lessonResults', { visible: visibleLessons.length, total: items.length })}</p>
+          </div>}
+          {!visibleLessons.length && <div className="border border-dashed border-input p-4 text-sm">
+            <p>{t('sequences.lessonNoMatches')}</p>
+            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => setLessonFilter('', 'all')}>{t('sequences.lessonClear')}</Button>
+          </div>}
+          <ol aria-label={t('sequences.lessonsHeading')} className="min-h-0 max-h-[36rem] divide-y divide-input overflow-y-auto border-y border-input">
+          {visibleLessons.map(({ item, index: position }) => {
             const active = item.videoId === selected.videoId;
             const row = rows.get(item.videoId);
             const complete = !!row?.completedAt;
@@ -362,7 +383,8 @@ export default function SequenceDetails() {
               </button>}
             </li>;
           })}
-        </ol>
+          </ol>
+        </div>
       </div>
       {!focusMode && selected.activity && <section className="mt-6 border border-foreground border-t-4 border-t-brand-cyan bg-card p-5 sm:p-6" aria-labelledby="sequence-mission-heading">
             <p className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('studyMissions.eyebrow')}</p>
