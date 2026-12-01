@@ -17,6 +17,9 @@ describe('FACODI query isolation', () => {
   });
   it('separates identities and editorial domains from public results', () => {
     const params = { page: 1, search: '', language: '' };
+    expect(courseKeys.curricularProgress('alice', 'a')).not.toEqual(courseKeys.curricularProgress('bob', 'a'));
+    expect(courseKeys.curricularProgress('alice', 'a')).not.toEqual(courseKeys.curricularProgress('alice', 'b'));
+    expect(courseKeys.curricularProgress('alice', 'a').slice(0, 4)).toEqual(courseKeys.curricularProgressAll('alice'));
     expect(courseKeys.editor('alice', 'courses', params)).not.toEqual(courseKeys.editor('bob', 'courses', params));
     expect(courseKeys.editor('alice', 'courses', params)).not.toEqual(courseKeys.editor('alice', 'learning_objects', params));
     expect(courseKeys.editor('alice', 'courses', params)).not.toEqual(courseKeys.publicCourses());
