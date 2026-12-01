@@ -17,3 +17,8 @@ export function sequenceInUnitPath(sequenceSlug: string, courseSlug: string, uni
   if (videoId) params.set('v', videoId);
   return '/sequences/' + encodeURIComponent(sequenceSlug) + '?' + params.toString();
 }
+
+/** Keep the curricular context when reading a module, without changing its canonical URL. */
+export function moduleInUnitPath(moduleSlug: string, courseSlug: string, unitSlug: string) {
+  return '/modules/' + encodeURIComponent(moduleSlug) + '?' + new URLSearchParams({ course: courseSlug, unit: unitSlug }).toString();
+}
