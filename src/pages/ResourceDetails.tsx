@@ -1,3 +1,4 @@
+import { AcademicSource } from '@/components/course/AcademicSource';
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
@@ -255,6 +256,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         <section aria-labelledby="resource-about">
           <h2 id="resource-about" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t(isVideo ? 'video.about' : 'resource.about')}</h2>
           {resource.description && <div className="mt-4"><SafeHtml html={resource.description} /></div>}
+          {resource.object_type === 'external_resource' && <AcademicSource metadata={resource.metadata} />}
           <LearningFacts layout="grid" facts={facts.map(([key, value]) => ({ key, label: t(`video.facts.${key}`), value }))} />
           {!!studyTopics(resource.tags).length && <ul className="mt-6 flex flex-wrap gap-2">{studyTopics(resource.tags).map(tag => <li key={tag}>
             <Link to={`/resources?tag=${encodeURIComponent(tag)}`} className="inline-block border border-input px-3 py-1 text-sm transition-colors hover:border-foreground hover:bg-primary hover:text-primary-foreground">{tag}</Link>

@@ -1,4 +1,15 @@
 {
+  "academicSource": {
+    "kinds": {
+      "practice": "Prática e exercícios",
+      "exam": "Prova de referência",
+      "project": "Projeto ou laboratório",
+      "caseStudy": "Estudo de caso",
+      "research": "Investigação académica",
+      "reference": "Material de referência"
+    },
+    "originalLinkNotice": "Material complementar: consulta a fonte original. A referência não constitui avaliação oficial nem validação docente."
+  },
   "schoolReview": {
     "pilotGroup": "Piloto de lançamento — Matemática",
     "otherGroup": "Restantes módulos",
