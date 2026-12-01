@@ -1481,6 +1481,27 @@ for (const fails of [false, true]) {
   });
 }
 
+test('lesson search keeps playback and original lesson numbering intact', async ({ page }) => {
+  await mockSequenceJourney(page);
+  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '' }));
+  await page.goto('/sequences/python-basics?v=v1');
+  await page.getByRole('button', { name: 'Play video: Variables' }).click();
+  const iframe = page.locator('iframe[src*="youtube-nocookie.com"]');
+  await iframe.evaluate(node => node.setAttribute('data-test-session', 'original'));
+  const search = page.getByRole('searchbox', { name: 'Search lessons' });
+  const list = page.getByRole('list', { name: 'Lessons in this sequence' });
+  await search.fill('functions');
+  await expect(list.getByRole('listitem')).toHaveCount(1);
+  await expect(list.getByRole('listitem')).toContainText('02');
+  await expect(iframe).toHaveAttribute('data-test-session', 'original');
+  await expect(page.getByText('Lesson 1 of 2')).toBeVisible();
+  await search.fill('not-found');
+  await expect(list.getByRole('listitem')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Clear lesson filters' }).click();
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  await expect(iframe).toHaveAttribute('data-test-session', 'original');
+});
+
 test('sequence navigation carries playback consent between lessons until reload', async ({ page }) => {
   await mockSequenceJourney(page);
   await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '' }));

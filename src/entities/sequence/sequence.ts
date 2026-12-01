@@ -133,6 +133,19 @@ export function parseSequenceUnits(value: Json): SequenceUnit[] {
   });
 }
 
+export type LessonFilter = 'all' | 'remaining' | 'completed';
+
+/** Keep original positions and ordering; filtering never changes playback or next/previous navigation. */
+export function filterSequenceLessons(items: SequenceItem[], progress: ReadonlyMap<string, VideoProgress>, search: string, filter: LessonFilter) {
+  const tokens = foldText(search.trim()).split(/\s+/).filter(Boolean);
+  return items.map((item, index) => ({ item, index })).filter(({ item }) => {
+    const complete = Boolean(progress.get(item.videoId)?.completedAt);
+    if (filter === 'remaining' && complete || filter === 'completed' && !complete) return false;
+    const searchable = foldText([item.title, item.channel ?? ''].join(' '));
+    return tokens.every(token => searchable.includes(token));
+  });
+}
+
 /** Where to pick up: the first lesson not yet completed, or the first lesson once everything is done. */
 export function nextItem(items: SequenceItem[], progress: ReadonlyMap<string, VideoProgress>) {
   return items.find(item => !progress.get(item.videoId)?.completedAt) ?? items[0] ?? null;
