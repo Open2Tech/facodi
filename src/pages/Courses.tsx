@@ -64,7 +64,7 @@ export default function Courses() {
   return <>
     <StaticPageSeo path="/courses" />
     <CatalogHeader title={t('catalog.title')} description={t('catalog.description')} total={chips.length ? undefined : query.data?.length} />
-    {page === 1 && !institution && !degree && <CommunityPathways editions={editions} />}
+    {page === 1 && !institution && !degree && <CommunityPathways editions={editions} courses={matching} />}
     {showSchool && <div className="mb-6"><SchoolPathways courses={courses} catalogueReady={query.isSuccess && !query.isError} sequences={schoolSequences.isSuccess && !schoolSequences.isError ? schoolSequences.data : []} /></div>}
     <LearningContext focus="course" />
     <CatalogToolbar search={search} language={language} onFilter={filter}
