@@ -93,6 +93,9 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_math_pilot_public_link_contract.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/release/direct-object-guard.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_math_pilot_release_transaction.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/release/fresh-review-queue.sql
+          # Last test intentionally commits synthetic decisions in the disposable CI database.
+          psql -X -v ON_ERROR_STOP=1 -v school_republish=1 -f supabase/tests/school_math_pilot_release_transaction.sql
 
   auth-integration:
     name: Local Supabase Auth and PostgREST
