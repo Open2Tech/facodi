@@ -1437,6 +1437,7 @@ for (const fails of [false, true]) {
     await action.click();
     try {
       await expect.poll(() => saves).toBe(1);
+      await expect(action).toBeDisabled();
       await expect(page.getByText('Lesson 1 of 2')).toBeVisible();
       await expect(page).toHaveURL(/v=v1&t=45/);
     } finally { release(); }

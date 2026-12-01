@@ -66,6 +66,7 @@ export default function SequenceDetails() {
   const readings = useLinkedCatalogAssets(query.data?.id, 'external_resource');
   const progress = useSequenceProgress(query.data?.id);
   const [params, setParams] = useContextSearchParams();
+  const [advancingVideo, setAdvancingVideo] = useState<string | null>(null);
   const [focusSlug, setFocusSlug] = useState<string | null>(null);
   const focusMode = focusSlug === slug;
   const [playback, setPlayback] = useState<{ slug: string; videoId: string } | null>(null);
@@ -162,9 +163,11 @@ export default function SequenceDetails() {
     if (!selected || !following || selectedRow?.completedAt || !progress.signedIn || !progressReady
       || progress.isError || progress.toggle.isPending || progress.reset.isPending) return;
     // Keep this lesson pinned while the optimistic update is being saved.
+    setAdvancingVideo(selected.videoId);
     select(selected.videoId);
     progress.toggle.mutate({ videoId: selected.videoId, completed: true }, {
       onError: () => toast.error(t('sequences.saveFailed')),
+      onSettled: () => setAdvancingVideo(null),
       onSuccess: () => {
         // A successful save must not pull the learner away from a lesson or page they chose meanwhile.
         const current = new URLSearchParams(window.location.search);
@@ -307,7 +310,7 @@ export default function SequenceDetails() {
               const complete = !!selectedRow?.completedAt;
               const busy = progress.toggle.isPending || progress.reset.isPending;
               return <>
-                {!complete && following && <Button type="button" disabled={busy} onClick={completeAndContinue}>
+                {(!complete || advancingVideo === selected.videoId) && following && <Button type="button" disabled={busy} aria-busy={advancingVideo === selected.videoId || undefined} onClick={completeAndContinue}>
                   <Check aria-hidden="true" />{t('sequences.completeAndContinue')}<ArrowRight aria-hidden="true" />
                 </Button>}
                 <Button type="button" variant={complete || following ? 'outline' : 'default'} aria-pressed={complete} disabled={busy} onClick={() => toggle(selected)}>
