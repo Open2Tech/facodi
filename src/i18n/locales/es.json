@@ -1,5 +1,16 @@
 {
   "schoolPathways": {
+    "starter": {
+      "title": "Empieza a estudiar",
+      "description": "Acceso inicial a secuencias ya públicas de la biblioteca FACODI. Son materiales complementarios de distintos niveles; los itinerarios escolares completos siguen en preparación. No constituyen un currículo oficial ni otorgan diplomas.",
+      "more": "Explorar todas las secuencias",
+      "groups": {
+        "math": "Matemáticas",
+        "science": "Ciencias",
+        "humanities": "Humanidades y redacción",
+        "languages": "Lenguas"
+      }
+    },
     "title": "FACODI Escola",
     "description": "Apoyo gratuito al estudio, de la escuela a la universidad. Dos itinerarios, una biblioteca de aprendizaje.",
     "explore": "Conocer FACODI Escola",

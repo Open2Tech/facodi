@@ -7,7 +7,7 @@ const cors = {
 };
 const readOnlyRpcs = new Set([
   'list_public_sequences_for_video_v1', 'get_public_course_creator_video_study_v1',
-  'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1',
+  'get_my_community_progress_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1',
   'list_public_editorial_sequences_v2', 'list_public_resource_topics_v1',
 ]);
 
@@ -20,6 +20,10 @@ test.beforeEach(async ({ page }) => {
     const req = route.request();
     const path = new URL(req.url()).pathname;
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    if (path === '/rest/v1/rpc/get_public_catalog_counts_v1') {
+      expect(await req.headerValue('content-profile')).toBe('facodi');
+      return route.fulfill({ json: [{ courses: 0, units: 0, resources: 0, videos: 0 }], headers: cors });
+    }
     if (path.includes('/rpc/')) {
       if (!readOnlyRpcs.has(path.split('/').pop() ?? '')) throw new Error(`Unexpected RPC in profile fixture: ${path}`);
     } else if (req.method() !== 'GET' && req.method() !== 'HEAD') {
@@ -44,8 +48,8 @@ async function mockAuth(page: Page, role?: string) {
     const url = new URL(route.request().url());
     if (url.pathname.endsWith('/signup')) return route.fulfill({ json: { user: session.user, session: null } });
     if (url.pathname.endsWith('/recover') || url.pathname.endsWith('/logout')) return route.fulfill({ json: {} });
-    if (url.pathname.endsWith('/user')) return route.fulfill({ json: session.user });
-    if (url.pathname.endsWith('/token')) return route.fulfill({ json: session });
+    if (url.pathname.endsWith('/user')) return route.fulfill({ json: session.user, headers: cors });
+    if (url.pathname.endsWith('/token')) return route.fulfill({ json: session, headers: cors });
     throw new Error(`Unexpected Auth request ${url.pathname}`);
   });
 }

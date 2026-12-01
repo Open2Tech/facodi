@@ -21,6 +21,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { moduleResourcePath } from '@/entities/module/module.api';
 import { videoInfo } from '@/entities/course/video';
 import { VideoThumbnail } from '@/components/resource/VideoCard';
+import { LearningCardTitle, learningRowFocus } from '@/components/layout/LearningCard';
 import { useCatalogParams, type CatalogParamKey } from '@/shared/hooks/useCatalogParams';
 import { plainText } from '@/shared/lib/text';
 import { cn } from '@/lib/utils';
@@ -140,7 +141,7 @@ export default function Resources() {
               <ul className="divide-y divide-input border-y border-input" aria-label={t('studyModules.title')}>
                 {query.data.items.map(module => <li key={module.id}>
                   <Link to={moduleResourcePath(module.object_type, module.slug)} state={state}
-                    className="group flex items-start gap-4 px-2 py-5 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                    className={cn('group flex items-start gap-4 px-2 py-5 hover:bg-muted/50', learningRowFocus)}>
                     <span className="grid h-11 w-11 shrink-0 place-items-center border border-foreground bg-brand-mint text-ink">
                       <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
                     </span>
@@ -149,7 +150,7 @@ export default function Resources() {
                         <span>{t('objectTypes.module')}</span>
                         <span lang={module.language}>{module.language}</span>
                       </span>
-                      <span className="block text-lg font-semibold leading-snug group-hover:underline group-hover:underline-offset-4">{module.title}</span>
+                      <LearningCardTitle className="block text-lg">{module.title}</LearningCardTitle>
                       {module.description && <span className="mt-2 line-clamp-2 block max-w-3xl text-sm leading-relaxed text-muted-foreground">
                         {plainText(module.description)}
                       </span>}
@@ -174,7 +175,7 @@ export default function Resources() {
                         <TypeBadge type={resource.object_type} label={typeLabel(resource.object_type)} />
                         <span lang={resource.language}>{resource.language}</span>
                       </p>
-                      <h3 className="text-base font-semibold leading-snug sm:text-lg"><Link to={href} state={state} className="decoration-2 underline-offset-4 hover:underline">{resource.title}</Link></h3>
+                      <LearningCardTitle as="h3" className="text-base sm:text-lg"><Link to={href} state={state} className="decoration-2 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{resource.title}</Link></LearningCardTitle>
                       {isVideo && info.channel && <p className="mt-1 truncate text-sm text-muted-foreground sm:mt-2">{info.channel}</p>}
                       {excerpt && <p className="mt-2 line-clamp-2 text-sm text-muted-foreground sm:line-clamp-3">{excerpt}</p>}
                       {!!studyTopics(resource.tags).length && <div className="mt-4 hidden flex-wrap gap-1.5 sm:flex" role="group" aria-label={t('resources.filterByTag')}>
