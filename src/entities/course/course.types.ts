@@ -20,6 +20,10 @@ export interface CatalogParams {
   course?: string; year?: number; semester?: number; sort?: UnitSort;
   status?: EditorialStatus; objectType?: string;
 }
+export type ResourceTopicParams = Pick<CatalogParams, 'search' | 'language'> & { objectType: string; area: string };
+export type ResourceTopicFacet = { value: string; count: number };
+/** Editorial study objectives, not institutional learning outcomes. */
+export type UnitOutcome = Pick<Tables['learning_outcomes']['Row'], 'id' | 'statement' | 'position'>;
 export const EDITORIAL_STATUSES = ['draft', 'active', 'published', 'archived'] as const;
 export type EditorialStatus = typeof EDITORIAL_STATUSES[number];
 export const PAGE_SIZE = 12;

@@ -14,6 +14,10 @@ describe('FACODI query isolation', () => {
     expect(courseKeys.resources(base)).not.toEqual(courseKeys.resources({ ...base, tag: 'logic' }));
     expect(courseKeys.units(base)).not.toEqual(courseKeys.resources(base));
     expect(courseKeys.units(base)).not.toEqual(courseKeys.publicCourses());
+    const topics = { search: '', language: '', objectType: '', area: '' };
+    expect(courseKeys.resourceTopics(topics)).not.toEqual(courseKeys.resourceTopics({ ...topics, area: 'science' }));
+    expect(courseKeys.outcomes('unit-a')).not.toEqual(courseKeys.outcomes('unit-b'));
+    expect(courseKeys.coverage('course-a')).not.toEqual(courseKeys.coverage('course-b'));
   });
   it('separates identities and editorial domains from public results', () => {
     const params = { page: 1, search: '', language: '' };

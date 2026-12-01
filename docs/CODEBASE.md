@@ -48,7 +48,13 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   desativar só a IA: limite `0`. Detalhes em
   [suggest-ai-analysis-plan.md](suggest-ai-analysis-plan.md).
 - [src/entities/course](../src/entities/course): tipos, APIs e keys do catálogo
-  público, incluindo unidades e objetos educativos associados. `/courses`
+  público, incluindo unidades e objetos educativos associados.
+  `getCourseCoverage`, `listUnitOutcomes` e `listPublicResourceTopics` mantêm
+  o acesso ao Supabase nesta camada; os hooks apenas configuram execução,
+  cache e cancelamento. As respetivas keys estão em `course.keys.ts`, sem
+  alterar os formatos anteriores. A RLS pública atual exige também
+  `curricular_units.published IS TRUE`; mocks HTTP não demonstram permissões
+  reais. `/courses`
   carrega uma vez os cursos públicos (`listPublicCourses`, até 500, com a
   contagem de UCs ativas via embed `curricular_units(count)`) e filtra no
   cliente com `course.catalog.ts`: pesquisa sem acentos em título, código,

@@ -3,6 +3,41 @@ import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import { videoInfo } from '@/entities/course/video';
 import { unitPath } from '@/entities/course/course.paths';
 import { EDITORIAL_STATUSES, PAGE_SIZE, type CatalogParams, type ContentKind, type EditorialStatus, type CourseInsert, type UnitInsert, type ResourceInsert, type LearningObject, type PublicCourse } from '@/entities/course/course.types';
+import type { ResourceTopicFacet, ResourceTopicParams, UnitOutcome } from '@/entities/course/course.types';
+
+/** SECURITY INVOKER view: grouped counts retain the caller's resource RLS. */
+export async function getCourseCoverage(courseId: string, signal?: AbortSignal) {
+  const { data, error } = await supabase.from('course_unit_content_coverage')
+    .select('curricular_unit_id, video_count, reading_count, coverage_status')
+    .eq('course_id', courseId)
+    .order('curricular_unit_id')
+    .abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return data ?? [];
+}
+
+export async function listUnitOutcomes(learningObjectId: string, signal?: AbortSignal): Promise<UnitOutcome[]> {
+  const { data, error } = await supabase.from('learning_outcomes')
+    .select('id, statement, position')
+    .eq('learning_object_id', learningObjectId)
+    .order('position', { nullsFirst: false })
+    .order('id')
+    .limit(12)
+    .abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return data ?? [];
+}
+
+export async function listPublicResourceTopics(params: ResourceTopicParams, signal?: AbortSignal): Promise<ResourceTopicFacet[]> {
+  const { data, error } = await supabase.rpc('list_public_resource_topics_v1', {
+    p_search: params.search,
+    p_language: params.language || null,
+    p_object_type: params.objectType || null,
+    p_area: params.area || null,
+  }).abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return (data ?? []).map(row => ({ value: row.tag, count: row.item_count }));
+}
 
 export function searchPattern(search: string) {
   return `%${search.trim().replace(/[\\%_]/g, '\\$&')}%`;

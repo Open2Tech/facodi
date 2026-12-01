@@ -49,6 +49,16 @@ export type OdooScreen = z.infer<typeof odooScreen>;
 export function readCheckpoint(metadata: Json) {
   return z.object({ checkpoint }).safeParse(metadata).data?.checkpoint;
 }
+
+export type ReviewQuestion = { id: string; title: string; lesson: number; checkpoint: LessonCheckpoint };
+
+export function courseReviewQuestions(modules: { id: string; title: string; metadata?: Json | null }[]): ReviewQuestion[] {
+  return modules.flatMap((module, index) => {
+    const checkpoint = readCheckpoint(module.metadata ?? null);
+    return checkpoint ? [{ id: module.id, title: module.title.replace(/^\d+\s*·\s*/, ''), lesson: index + 1, checkpoint }] : [];
+  });
+}
+
 export function readOdooScreen(metadata: Json) {
   return z.object({ odoo_screen: odooScreen }).safeParse(metadata).data?.odoo_screen;
 }

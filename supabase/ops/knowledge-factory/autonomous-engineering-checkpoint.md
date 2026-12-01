@@ -150,3 +150,50 @@ changes RLS visibility. #550 was withdrawn after that policy was verified.
 Playlist review invalidates `courseKeys.all`, whose `['facodi']` prefix also
 refreshes the private pending queue; narrowing it requires a complete inventory
 of affected catalogue keys, not just an extra queue invalidation.
+
+## Backend consolidation baseline — 2026-12-01, 17:30 UTC
+
+Read-only production inventory: `facodi` has 58 tables, 11 views, no
+materialized views, 189 routines and 36 non-internal triggers. All 147 local
+migration versions are registered remotely (607 total, 460 remote-only,
+including shared Tube history). The latest remote-only migration
+`20261201162709` restricts shared `public` trigger-function execution; it is
+not a missing FACODI migration and must not be replayed or copied blindly.
+Supabase CLI type generation for `facodi` matches the committed types exactly.
+
+Canonical/reusable mechanisms and consumers:
+
+| Mechanism | Classification and action |
+| --- | --- |
+| Shared schema-configured client, entity APIs and generated types | Canonical; retained. Move coverage, study outcomes and topic facets from three hooks into the existing course API/key/type modules, preserving query shapes, bounds, stale times and cancellation. |
+| `review_playlist` and `publish_approved_playlist_content` | Canonical transactional publication. Approval changes items, unit videos, learning objects, YouTube records, relations, sources and tags. Rejection changes playlist state and queues email only. Keep broad approval invalidation until all catalog consumers are mapped. |
+| `review_resource_suggestion` | Canonical review; approval creates/reuses an object and may link it to a UC. Rejection changes suggestion state and queues email, not the catalog. Candidate for scoped rejection invalidation with regression tests. |
+| `facodi-email-notifications` / `facodi-suggestion-analysis` | Canonical, separate outbox delivery and analysis workers. Deployed source files (including shared mail layout) match local files exactly. Preserve the two independent minute schedulers. |
+| 53 deployed Edge Functions / 16 locally maintained entrypoints | Shared-project inventory, not evidence that 37 functions can be deleted. All 16 local entrypoints exist remotely. Frontend still calls only the two approved FACODI endpoints. `v2_*` wrappers already reuse shared handlers; do not build a parallel pipeline. |
+| Reader review-question selection / unit resume selection | Reusable pure derivations moved to existing lesson-reader/sequence domain modules. No new abstraction or files. Private card-class and school-notice helpers no longer escape React modules. |
+| Impeccable artifacts | Doctor found a stale design sidecar and long DESIGN.md, no automatic repair. Record only; no redesign or tooling update. |
+
+Lint warnings fell from four to zero without rule suppression. Three hooks no
+longer access Supabase directly; no request, component, schema object or
+pedagogical content was deleted. Focused UI/API/key tests pass; these do not
+replace a complete unchanged-commit validation or authenticated RLS testing.
+
+Production health needs follow-up before declaring launch stability:
+at 17:27 UTC the advisor reported 46.67% Data API 5xx in its ten-minute window.
+Logs from 17:10–17:29 show statement timeouts (`57014`) on educational
+relations, coverage and IFES/year/sequence RPCs. An anonymous read reproduced
+`get_public_course_year_journey_v1('IFES-CAR-ADM-INT-2026')` timing out;
+creator playlists returned 12 rows and sequences 421. JIT is already off,
+so changing JIT is not a justified fix. Investigate repeated relation/RLS
+scans in the year journey; preserve RLS and compare output and timing in an
+isolated database before a production migration. Docker socket access is
+denied for the current user; PostgreSQL 17 binaries are available and no
+Supabase preview branch exists. Do not silently add paid infrastructure.
+
+Advisors are findings, not authorization to weaken policies: 13 private
+operational/outbox tables intentionally have RLS without client policies;
+public community completion counts use a fixed month/sequence allowlist and
+a ten-learner threshold. Performance warnings include six initplan policies
+and overlapping role policies; unused-index counters alone do not justify
+dropping indexes. See the [database advisor reference](https://supabase.com/docs/guides/database/database-linter)
+and [health troubleshooting](https://supabase.com/docs/guides/platform/troubleshooting).
