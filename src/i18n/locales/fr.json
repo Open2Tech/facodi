@@ -1388,6 +1388,7 @@
     "timeline": "Vos notes dans la vidéo",
     "timelineMarker": "Aller à {{time}} : {{title}}",
     "quickAdd": "Prendre une note",
+    "inlinePanel": "Notes à côté de la vidéo",
     "quickAddAt": "Note à {{time}}",
     "overviewTitle": "Votre carnet",
     "overviewTotals": "{{notes}} · {{resources}}",
