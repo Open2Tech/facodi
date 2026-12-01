@@ -52,16 +52,18 @@ async function request(pathname, { method = 'GET', query = {}, body, count = fal
   const response = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   if (!response.ok) {
     const detail = await response.text();
+    let code;
+    try { code = JSON.parse(detail)?.code; } catch { /* Preserve the original response error. */ }
     if ((method === 'GET' || retryStatementTimeout) && response.status === 500 && timeoutAttempt < 2) {
-      let code;
-      try { code = JSON.parse(detail)?.code; } catch { /* Preserve the original response error. */ }
       if (code === '57014') {
         console.warn(`SEO snapshot read timed out: ${pathname}; retrying (${timeoutAttempt + 1}/2).`);
         await delay(750 * (timeoutAttempt + 1));
         return request(pathname, { method, query, body, count, retryStatementTimeout, timeoutAttempt: timeoutAttempt + 1 });
       }
     }
-    throw new Error(`SEO snapshot request ${method} ${url.pathname} failed (${response.status}): ${detail.slice(0, 500)}`);
+    const error = new Error(`SEO snapshot request ${method} ${url.pathname} failed (${response.status}): ${detail.slice(0, 500)}`);
+    if (response.status === 500 && code === '57014') error.code = code;
+    throw error;
   }
   return { data: await response.json(), contentRange: response.headers.get('content-range') };
 }

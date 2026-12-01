@@ -53,10 +53,42 @@ export async function fetchSnapshotResources(request, exactSnapshotCount, pageSi
 }
 
 export async function fetchSnapshotRelations(request, exactSnapshotCount, pageSize = 500) {
-  const rows = await fetchById(request, exactSnapshotCount, 'learning_object_relations',
-    { relation_type: 'eq.contains' }, 'id,parent_object_id,child_object_id,position,review_status:metadata->>review_status,review_scope:metadata->>review_scope',
-    row => typeof row.parent_object_id === 'string' && typeof row.child_object_id === 'string' &&
-      (row.position === null || Number.isInteger(row.position)), pageSize);
+  const table = 'learning_object_relations';
+  const baseFilters = { relation_type: 'eq.contains' };
+  const select = 'id,parent_object_id,child_object_id,position,review_status:metadata->>review_status,review_scope:metadata->>review_scope';
+  const valid = row => typeof row.parent_object_id === 'string' && typeof row.child_object_id === 'string' &&
+    (row.position === null || Number.isInteger(row.position));
+  let rows;
+  try {
+    rows = await fetchById(request, exactSnapshotCount, table, baseFilters, select, valid, pageSize);
+  } catch (error) {
+    // Only the explicit PostgreSQL statement timeout may trigger this fallback.
+    // Permission errors, malformed rows and incomplete responses must fail closed.
+    if (error?.code !== '57014') throw error;
+    console.warn('Public learning_object_relations scan timed out; retrying in four disjoint UUID ranges.');
+    rows = [];
+    const ranges = ['0', '4', '8', 'c'].map(prefix => prefix + '0000000-0000-0000-0000-000000000000');
+    const partitions = [];
+    for (let index = 0; index < ranges.length; index++) {
+      const lower = ranges[index];
+      const upper = ranges[index + 1];
+      const filters = { ...baseFilters, and: '(id.gte.' + lower + (upper ? ',id.lt.' + upper : '') + ')' };
+      const part = await fetchById(request, exactSnapshotCount, table, filters, select,
+        row => valid(row) && row.id >= lower && (!upper || row.id < upper), Math.min(pageSize, 250));
+      rows.push(...part);
+      partitions.push({ filters, count: part.length });
+    }
+    // A partition already scanned can change while a later one is read.
+    // Recheck each range; never emit a partial catalogue or broaden public RLS.
+    for (const partition of partitions) {
+      const { contentRange } = await request(table, {
+        query: { ...partition.filters, select: 'id', limit: '1' }, count: true,
+      });
+      if (exactSnapshotCount(contentRange, 'public ' + table) !== partition.count) {
+        throw new Error('Public ' + table + ' changed during snapshot generation; retry the build.');
+      }
+    }
+  }
   // Preserve the previous database order including NULLS LAST; relation IDs are
   // only a pagination cursor, not an editorial ordering key.
   return rows.sort((a, b) => a.parent_object_id.localeCompare(b.parent_object_id) ||
