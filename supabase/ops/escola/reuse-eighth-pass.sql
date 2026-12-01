@@ -1,0 +1,34 @@
+-- Draft-only eighth reference pass. Institutional source pages are not teaching completion.
+DO $round$
+DECLARE s record; u record; rid uuid; n int; pos int; kind text; refs jsonb;
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtext('facodi_escola_pt_br_v1_pass8'));
+ FOR s IN SELECT a->>0 as unit_slug,a->>1 as key,a->>2 as title,a->>3 as url,a->>4 as rationale FROM jsonb_array_elements($sources$[["ensino-secundario-portugal-11-latim-a","dge-latim-a","DGE — Latim A (10.º e 11.º anos)","https://www.dge.mec.pt/node/1181","Página disciplinar; selecionar o referencial em vigor na matriz oficial, não utilizar as metas revogadas."],["ensino-secundario-portugal-11-literatura-portuguesa","dge-literatura-ch","DGE — Literatura Portuguesa (10.º e 11.º anos)","https://www.dge.mec.pt/literatura-portuguesa-ch-lh","Referencial da disciplina; confirmar edição e calendário de aplicação antes de mapear obras."],["ensino-secundario-portugal-12-ciencia-politica","dge-ciencia-politica","DGE — Ciência Política, 12.º ano","https://curriculonacional.dge.mec.pt/organizacao-curricular/ciencia-politica","Referencial para organização curricular, incluindo Estado, democracia e cidadania. Não constitui uma aula."],["ensino-secundario-portugal-12-classicos-literatura","dge-classicos-literatura","DGE — Clássicos da Literatura, 12.º ano","https://www.dge.mec.pt/classicos-da-literatura","Página disciplinar com referencial; seleção de obras e recursos didáticos por realizar."],["ensino-secundario-portugal-12-geografia-c","dge-geografia-c","DGE — Geografia C, 12.º ano","https://curriculonacional.dge.mec.pt/organizacao-curricular/geografia-c","Referencial curricular para análise geográfica do mundo; confirmar dados atuais nas fontes originais."],["ensino-secundario-portugal-12-grego","dge-grego","DGE — Grego, 12.º ano","https://curriculonacional.dge.mec.pt/organizacao-curricular/grego-12o-ano","Referencial para introdução à língua e cultura gregas; recursos de prática a selecionar."],["ensino-secundario-portugal-12-materiais-tecnologias","dge-materiais-tecnologias","DGE — Materiais e Tecnologias, 12.º ano","https://curriculonacional.dge.mec.pt/organizacao-curricular/materiais-e-tecnologias-12o-ano","Referencial de materiais, tecnologia e projeto. Atividades práticas devem respeitar orientação e condições de segurança."],["ensino-secundario-portugal-12-teatro","dge-pna-teatro","DGE — Recursos educativos do Plano Nacional das Artes","https://apoioescolas.dge.mec.pt/recursos/recursos-educativos-plano-nacional-das-artes","Catálogo transversal com Teatro no secundário; selecionar atividades específicas e adequadas à idade."]]$sources$::jsonb) a LOOP
+  SELECT id,learning_object_id INTO STRICT u FROM facodi.curricular_units WHERE slug=s.unit_slug AND metadata->>'batch'='facodi_escola_pt_br_v1' AND status='draft' AND NOT published FOR UPDATE;
+  SELECT count(*) INTO n FROM facodi.learning_objects WHERE object_type='external_resource' AND rtrim(source_url,'/')=rtrim(s.url,'/');
+  IF n>1 THEN RAISE EXCEPTION 'Ambiguous canonical URL %',s.url; END IF;
+  IF n=1 THEN SELECT id INTO STRICT rid FROM facodi.learning_objects WHERE object_type='external_resource' AND rtrim(source_url,'/')=rtrim(s.url,'/');
+  ELSE
+   rid:=md5('facodi:escola:v1:ref:'||s.key)::uuid;
+   IF EXISTS(SELECT 1 FROM facodi.learning_objects WHERE id=rid OR (object_type='external_resource' AND slug='facodi-escola-ref-'||s.key)) THEN RAISE EXCEPTION 'Identity collision %',s.key; END IF;
+   INSERT INTO facodi.learning_objects(id,object_type,title,slug,description,language,status,published,source_type,source_url,source_id,metadata)
+   VALUES(rid,'external_resource',s.title,'facodi-escola-ref-'||s.key,s.rationale,'pt-PT','draft',false,'manual',s.url,'facodi:escola:v1:ref:'||s.key,jsonb_build_object('batch','facodi_escola_pt_br_v1','pass','8','provider','Direção-Geral da Educação','source_checked_on','2026-12-01','verification_scope','provider page indexed; exact in-force edition and linked materials still to review','reference_only',true,'review_status','pending'));
+  END IF;
+  SELECT coalesce(max(position),0)+1 INTO pos FROM facodi.learning_object_relations WHERE parent_object_id=u.learning_object_id AND relation_type='contains';
+  INSERT INTO facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) VALUES(u.learning_object_id,rid,'contains',pos,'manual',jsonb_build_object('batch','facodi_escola_pt_br_v1','pass','8','review_status','reference_pending','reference_only',true,'evidence_scope','provider landing page, not item-level curriculum review','rationale',s.rationale)) ON CONFLICT(parent_object_id,child_object_id,relation_type) DO NOTHING;
+ END LOOP;
+ FOR s IN SELECT a->>0 as unit_slug,a->>1 as resource_slug,a->>2 as rationale FROM jsonb_array_elements($reuse$[["ensino-secundario-portugal-12-geografia-c","facodi-ciencias-sociais-globalizacao-desigualdades","Globalização como complemento interdisciplinar; não substitui análise espacial."],["ensino-secundario-portugal-12-materiais-tecnologias","facodi-ref-ufop-materiais-aulas-teoricas","Propriedades de materiais como complemento; selecionar segmentos introdutórios, não atividades laboratoriais."]]$reuse$::jsonb) a LOOP
+  SELECT id,learning_object_id,metadata INTO STRICT u FROM facodi.curricular_units WHERE slug=s.unit_slug AND metadata->>'batch'='facodi_escola_pt_br_v1' AND status='draft' AND NOT published FOR UPDATE;
+  SELECT id,object_type INTO STRICT rid,kind FROM facodi.learning_objects WHERE slug=s.resource_slug AND object_type IN ('playlist','external_resource') AND published AND status='active';
+  SELECT coalesce(max(position),0)+1 INTO pos FROM facodi.learning_object_relations WHERE parent_object_id=u.learning_object_id AND relation_type='contains';
+  INSERT INTO facodi.learning_object_relations(parent_object_id,child_object_id,relation_type,position,created_by_mechanism,metadata) VALUES(u.learning_object_id,rid,'contains',pos,'manual',jsonb_build_object('batch','facodi_escola_pt_br_v1','pass','8','review_status','candidate_pending','reuse_existing_identity',true,'rationale',s.rationale,'evidence_scope','catalog title only; no playback, grade equivalence or independent review')) ON CONFLICT(parent_object_id,child_object_id,relation_type) DO NOTHING;
+  IF kind='playlist' THEN
+   refs:=coalesce(u.metadata->'candidate_playlist_slugs','[]'::jsonb);
+   IF NOT refs ? s.resource_slug THEN
+    refs:=refs||jsonb_build_array(s.resource_slug);
+    UPDATE facodi.curricular_units SET metadata=jsonb_set(metadata,'{candidate_playlist_slugs}',refs) WHERE id=u.id AND status='draft';
+    UPDATE facodi.learning_objects SET metadata=jsonb_set(metadata,'{candidate_playlist_slugs}',refs) WHERE id=u.learning_object_id AND status='draft' AND NOT published;
+   END IF;
+  END IF;
+ END LOOP;
+END $round$;
