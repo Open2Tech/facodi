@@ -5,7 +5,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/useAuth';
 import { useCommunityCourses } from '@/features/courses/queries/useCourses';
-import { useCommunityReviewResults, type CommunityReviewResult } from '@/features/courses/queries/useCommunityReviewResults';
+import { useCommunityReviewResults } from '@/features/courses/queries/useCommunityReviewResults';
+import type { CommunityReviewResult } from '@/entities/course/course.types';
 import { useLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { readerPath } from '@/entities/course/lessonReader';
 

@@ -3,7 +3,22 @@ import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import { videoInfo } from '@/entities/course/video';
 import { unitPath } from '@/entities/course/course.paths';
 import { EDITORIAL_STATUSES, PAGE_SIZE, type CatalogParams, type ContentKind, type EditorialStatus, type CourseInsert, type UnitInsert, type ResourceInsert, type LearningObject, type PublicCourse } from '@/entities/course/course.types';
-import type { ResourceTopicFacet, ResourceTopicParams, UnitOutcome } from '@/entities/course/course.types';
+import type { CommunityReviewResult, ResourceTopicFacet, ResourceTopicParams, ReviewSummary, UnitOutcome } from '@/entities/course/course.types';
+
+export async function listCommunityReviewResults(userId: string, signal?: AbortSignal): Promise<CommunityReviewResult[]> {
+  const { data, error } = await supabase.from('community_review_results')
+    .select('course_id,question_count,correct_count,missed_module_ids,updated_at')
+    .eq('user_id', userId).order('updated_at', { ascending: false }).abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return data;
+}
+
+export async function saveCommunityReviewResult(userId: string, courseId: string, summary: ReviewSummary): Promise<void> {
+  const { error } = await supabase.from('community_review_results').upsert({
+    user_id: userId, course_id: courseId, ...summary, updated_at: new Date().toISOString(),
+  }, { onConflict: 'user_id,course_id' });
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+}
 
 /** SECURITY INVOKER view: grouped counts retain the caller's resource RLS. */
 export async function getCourseCoverage(courseId: string, signal?: AbortSignal) {

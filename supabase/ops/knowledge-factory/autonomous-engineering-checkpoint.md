@@ -362,3 +362,30 @@ candidate gate; do not remove the cast or enable it as a speculative cleanup.
 The next bounded API-boundary task is the existing community review
 read/upsert hook: preserve its private-user filtering, conflict target,
 error propagation and cache shape while reusing entity API/types/keys.
+
+### Community review boundary consolidation
+
+The final #559 commit `7b441db0` passed unchanged local lint/types, 907 unit
+coverage cases, 23 Node cases, 61 email cases, all 12 accessibility/reflow
+Chromium cases, real-catalog build and bundle budgets. Persisted 320 px
+screenshots were inspected: the complete related-UC identifier wraps without
+horizontal overflow. CI and Cloudflare preview are green; the GitHub browser
+matrix is still pending, so #559 is not yet integrated.
+
+The next bounded change moves both private review requests into the existing
+course API, derives both result/summary types from the generated table, reuses
+the course key factory with the exact existing key shape, and places the pure
+summary beside the existing reader domain functions. The orchestration hook
+shrinks from 39 to 22 lines; two direct feature-layer data calls and two manual
+row definitions are removed, not duplicated. No runtime file or dependency
+is added. Two existing pure tests move to the existing reader suite, removing
+their old feature test file. Two MSW cases protect the actual read/upsert
+profile, user filter, ordering, conflict target, payload and explicit failures.
+All 43 targeted cases and typecheck pass. The initial lint found only three
+warnings in generated coverage JavaScript; remove that disposable output
+before the final unchanged-commit run, rather than altering lint configuration.
+
+No schema, grants, RLS, learner data, content publication, query-key shape,
+cache policy, UI copy or layout is changed by this extraction. Full validation
+and remote gates remain required; real authenticated learner/editor E2E is
+still unavailable and is not substituted with these MSW contracts.

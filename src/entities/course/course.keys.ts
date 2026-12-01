@@ -7,6 +7,7 @@ export const courseKeys = {
   curricularProgressAll: (userId: string) => ['facodi', 'private', userId, 'curricular-progress'] as const,
   curricularProgress: (userId: string, courseSlug: string) => ['facodi', 'private', userId, 'curricular-progress', courseSlug] as const,
   communityCourses: () => ['facodi', 'courses', 'community'] as const,
+  communityReviewResults: (userId: string) => ['facodi', 'community-review-results', userId] as const,
   publicCourses: () => ['facodi', 'courses', 'public'] as const,
   units: (params: CatalogParams) => ['facodi', 'units', 'public', params] as const,
   resources: (params: CatalogParams) => ['facodi', 'resources', 'public', params] as const,

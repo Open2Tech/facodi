@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 import type { Json } from '@/integrations/supabase/types';
+import type { ReviewSummary } from '@/entities/course/course.types';
 
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 const amount = z.number().finite().nonnegative();
@@ -51,6 +52,12 @@ export function readCheckpoint(metadata: Json) {
 }
 
 export type ReviewQuestion = { id: string; title: string; lesson: number; checkpoint: LessonCheckpoint };
+
+export function summarizeReview(ids: string[], answers: Record<string, boolean>): ReviewSummary | null {
+  if (!ids.length || new Set(ids).size !== ids.length || ids.some(id => typeof answers[id] !== 'boolean')) return null;
+  const missed = ids.filter(id => answers[id] === false);
+  return { question_count: ids.length, correct_count: ids.length - missed.length, missed_module_ids: missed };
+}
 
 export function courseReviewQuestions(modules: { id: string; title: string; metadata?: Json | null }[]): ReviewQuestion[] {
   return modules.flatMap((module, index) => {

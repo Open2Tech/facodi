@@ -24,6 +24,8 @@ export type ResourceTopicParams = Pick<CatalogParams, 'search' | 'language'> & {
 export type ResourceTopicFacet = { value: string; count: number };
 /** Editorial study objectives, not institutional learning outcomes. */
 export type UnitOutcome = Pick<Tables['learning_outcomes']['Row'], 'id' | 'statement' | 'position'>;
+export type CommunityReviewResult = Omit<Tables['community_review_results']['Row'], 'user_id'>;
+export type ReviewSummary = Pick<CommunityReviewResult, 'question_count' | 'correct_count' | 'missed_module_ids'>;
 export const EDITORIAL_STATUSES = ['draft', 'active', 'published', 'archived'] as const;
 export type EditorialStatus = typeof EDITORIAL_STATUSES[number];
 export const PAGE_SIZE = 12;
