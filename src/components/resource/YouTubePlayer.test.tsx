@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { YouTubePlayer } from './YouTubePlayer';
 import { YOUTUBE_EMBED_ORIGIN } from './youtubeBridge';
+import { PLAYBACK_RATE_KEY } from './playbackPreference';
+
+beforeEach(() => localStorage.removeItem(PLAYBACK_RATE_KEY));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -97,8 +100,10 @@ describe('speed and editorial navigation', () => {
     fireEvent.change(speed, { target: { value: '1.5' } });
     expect(post).toHaveBeenLastCalledWith(expect.stringContaining('"func":"setPlaybackRate","args":[1.5]'), YOUTUBE_EMBED_ORIGIN);
     expect(speed).toHaveValue('1');
+    expect(localStorage.getItem(PLAYBACK_RATE_KEY)).toBeNull();
     info({ event: 'onPlaybackRateChange', info: 1.5 });
     expect(speed).toHaveValue('1.5');
+    expect(localStorage.getItem(PLAYBACK_RATE_KEY)).toBe('1.5');
     fireEvent.keyDown(screen.getByRole('group', {name:'video.keyboardPlayer'}), {key:'>',shiftKey:true});
     expect(post).toHaveBeenLastCalledWith(expect.stringContaining('"func":"setPlaybackRate","args":[2]'), YOUTUBE_EMBED_ORIGIN);
   });
@@ -111,5 +116,24 @@ describe('speed and editorial navigation', () => {
     expect(next).toHaveBeenCalledTimes(1);
     expect(previous).toHaveBeenCalledTimes(1);
     expect(container.querySelector('iframe')).toBeNull();
+  });
+});
+
+describe('remembered playback speed', () => {
+  it.each([true, false])('restores a preference only when supported (%s)', supported => {
+    localStorage.setItem(PLAYBACK_RATE_KEY, '1.5');
+    const { container } = render(<YouTubePlayer videoId="abcdefghijk" title="Study lesson" thumbnail={null} />);
+    expect(container.querySelector('iframe')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'video.play' }));
+    const frame = container.querySelector('iframe')!;
+    fireEvent.load(frame);
+    const post = vi.spyOn(frame.contentWindow!, 'postMessage');
+    const info = () => fireEvent(window, new MessageEvent('message', { source: frame.contentWindow, origin: YOUTUBE_EMBED_ORIGIN, data: JSON.stringify({ event: 'infoDelivery', info: { playbackRate: 1, availablePlaybackRates: supported ? [1, 1.5, 2] : [1, 2] } }) }));
+    info();
+    info();
+    expect(post).toHaveBeenCalledTimes(supported ? 1 : 0);
+    if (supported) expect(post).toHaveBeenCalledWith(expect.stringContaining('"func":"setPlaybackRate","args":[1.5]'), YOUTUBE_EMBED_ORIGIN);
+    expect(screen.getByRole('combobox')).toHaveValue('1');
+    expect(localStorage.getItem(PLAYBACK_RATE_KEY)).toBe('1.5');
   });
 });
