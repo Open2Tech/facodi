@@ -1,6 +1,10 @@
 {
   "schoolPathways": {
     "starter": {
+      "yearSuggestion": "Matemáticas — sugerencias iniciales por curso",
+      "yearLabel": "{{year}}.º curso",
+      "yearLink": "{{year}}.º curso — {{title}}",
+      "chooseArea": "Elegir área de estudio",
       "title": "Empieza a estudiar",
       "description": "Acceso inicial a secuencias ya públicas de la biblioteca FACODI. Son materiales complementarios de distintos niveles; los itinerarios escolares completos siguen en preparación. No constituyen un currículo oficial ni otorgan diplomas.",
       "more": "Explorar todas las secuencias",
