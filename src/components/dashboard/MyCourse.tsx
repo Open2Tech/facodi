@@ -5,10 +5,10 @@ import { ArrowRight } from 'lucide-react';
 import { CourseEmblem } from '@/components/course/CourseEmblem';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/useAuth';
-import { usePublicCourses, useUnits } from '@/features/courses/queries/useCourses';
+import { usePublicCourses, useUnits, useResource } from '@/features/courses/queries/useCourses';
 import { courseYears, readStudyChoice, saveStudyChoice, type StudyChoice } from '@/entities/auth/studyChoice';
-import { unitPath } from '@/entities/course/course.paths';
-import { curricularProgressEnabled, summarizeCurricularUnitProgress } from '@/entities/course/curricularProgress';
+import { unitPath, moduleInUnitPath } from '@/entities/course/course.paths';
+import { curricularProgressEnabled, summarizeCurricularUnitProgress, recommendCurricularModule } from '@/entities/course/curricularProgress';
 import { useCurricularProgress } from '@/features/courses/queries/useCurricularProgress';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { cn } from '@/lib/utils';
@@ -44,6 +44,14 @@ export function MyCourse({ className }: { className?: string }) {
       if (summary) progressByUnit.set(unit.id, summary);
     }
   }
+  const recommendation = progressUser && progress.isSuccess
+    ? recommendCurricularModule(optedUnits, progress.data) : undefined;
+  const suggestedModule = useResource(recommendation?.moduleSlug ?? '', !!recommendation);
+  const suggested = recommendation && suggestedModule.isSuccess && suggestedModule.data?.id === recommendation.moduleId &&
+    suggestedModule.data.object_type === 'module' && suggestedModule.data.published && suggestedModule.data.status === 'active'
+    ? { title: suggestedModule.data.title, unitTitle: recommendation.unitTitle, started: recommendation.started,
+        href: moduleInUnitPath(recommendation.moduleSlug, choice!.course, recommendation.unitSlug) }
+    : undefined;
   if (!user) return null;
   const save = async (next: StudyChoice | null) => {
     setSaving(true); setError(null);
@@ -53,12 +61,13 @@ export function MyCourse({ className }: { className?: string }) {
   };
   return <MyCourseView className={className} courses={courses.data ?? []} choice={choice} editing={editing || !choice}
     units={choice && units.data ? units.data.items : null} unitsTotal={units.data?.total ?? 0} unitsLoading={!!choice && units.isPending}
-    progressByUnit={progressByUnit} saving={saving} error={error} onSave={save} onEdit={() => setEditing(true)} onCancel={choice ? () => setEditing(false) : undefined} />;
+    progressByUnit={progressByUnit} suggested={suggested} saving={saving} error={error} onSave={save} onEdit={() => setEditing(true)} onCancel={choice ? () => setEditing(false) : undefined} />;
 }
 
-export function MyCourseView({ className, courses, choice, editing, units, unitsTotal, unitsLoading, progressByUnit, saving, error, onSave, onEdit, onCancel }: {
+export function MyCourseView({ className, courses, choice, editing, units, unitsTotal, unitsLoading, progressByUnit, suggested, saving, error, onSave, onEdit, onCancel }: {
   className?: string; courses: MyCourseOption[]; choice: StudyChoice | null; editing: boolean;
   units: MyCourseUnit[] | null; unitsTotal: number; unitsLoading: boolean; saving: boolean; error: string | null;
+  suggested?: { title: string; unitTitle: string; started: boolean; href: string };
   progressByUnit?: ReadonlyMap<string, { total: number; completed: number }>;
   onSave: (choice: StudyChoice | null) => void; onEdit: () => void; onCancel?: () => void;
 }) {
@@ -121,6 +130,13 @@ export function MyCourseView({ className, courses, choice, editing, units, units
       </div>
       <button type="button" onClick={onEdit} className="min-h-11 text-sm font-semibold underline underline-offset-4">{t('myCourse.change')}</button>
     </div>
+    {suggested && <div className="mt-6 border border-input border-l-4 border-l-brand-mint bg-card p-4">
+      <h3 className="text-sm font-semibold">{t('curricularProgress.suggestion')}</h3>
+      <p className="mt-1 text-xs text-muted-foreground">{suggested.unitTitle} · {t(suggested.started ? 'curricularProgress.resumeReason' : 'curricularProgress.exploreReason')}</p>
+      <Link to={suggested.href} className="group mt-2 flex min-h-11 items-center justify-between gap-3 font-semibold underline underline-offset-4 focus-visible:outline-ring">
+        <span className="min-w-0 break-words">{suggested.title}</span><ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+      </Link>
+    </div>}
     {unitsLoading
       ? <p role="status" className="mt-6 text-sm text-muted-foreground">{t('common.loading')}</p>
       : units?.length
