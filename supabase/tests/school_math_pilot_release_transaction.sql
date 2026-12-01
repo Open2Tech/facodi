@@ -87,6 +87,54 @@ do $check$ begin
  then raise exception 'Withdrawn unchanged module still public'; end if;
 end $check$;
 reset role;
+-- Optional roundtrip runs last in the disposable schema, with real commits.
+\if :{?school_republish}
+-- Restore the synthetic sibling to its initial draft state for exact release.
+update facodi.curricular_units set status='draft',published=false where id=md5('school-pt-unit-11')::uuid;
+commit;
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims',jsonb_build_object('sub',md5('editor-a')::uuid,'role','authenticated','app_metadata',jsonb_build_object('role','editor'))::text,true);
+do $check$ begin
+ if not exists(select 1 from facodi.list_editor_school_review_queue_v1(md5('school-pt')::uuid) where module_id=md5('school-pt-module')::uuid and latest_editorial_decision is null)
+ then raise exception 'Withdrawn unchanged module not pending review'; end if;
+end $check$;
+select content_fingerprint as fresh_hash from facodi.list_editor_school_review_targets_v1(md5('school-pt')::uuid) where module_id=md5('school-pt-module')::uuid \gset
+select facodi.record_editor_school_review_v1(md5('school-pt')::uuid,'facodi-escola-pratica-pt-10-matematica-a-funcoes',:'fresh_hash','revision_required','Synthetic negative fresh review') as negative_id \gset
+reset role;
+commit;
+begin;
+set local lock_timeout='3s';
+select set_config('facodi.test_negative_id',:'negative_id',true);
+select set_config('facodi.test_fresh_hash',:'fresh_hash',true);
+do $check$ begin
+ begin
+ perform pg_temp.release_school_math_pilot('facodi-escola-pratica-pt-10-matematica-a-funcoes',current_setting('facodi.test_negative_id')::uuid,current_setting('facodi.test_fresh_hash'));
+ raise exception 'Negative decision allowed republication';
+ exception when invalid_parameter_value then null;
+ end;
+end $check$;
+commit;
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims',jsonb_build_object('sub',md5('editor-a')::uuid,'role','authenticated','app_metadata',jsonb_build_object('role','editor'))::text,true);
+select facodi.record_editor_school_review_v1(md5('school-pt')::uuid,'facodi-escola-pratica-pt-10-matematica-a-funcoes',:'fresh_hash','editorial_verified','Synthetic fresh positive review') as positive_id \gset
+reset role;
+commit;
+begin;
+set local lock_timeout='3s';
+select pg_temp.release_school_math_pilot('facodi-escola-pratica-pt-10-matematica-a-funcoes',:'positive_id'::uuid,:'fresh_hash');
+set local role anon;
+do $check$ begin
+ if not exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid)
+ or (select count(*) from facodi.learning_object_relations where child_object_id=md5('school-pt-module')::uuid)<>1
+ or exists(select 1 from facodi.learning_object_relations where parent_object_id=md5('school-pt-module')::uuid)
+ then raise exception 'Fresh review did not restore exact public graph'; end if;
+end $check$;
+reset role;
+rollback;
+select 'school_math_pilot_fresh_review_roundtrip_passed' as result;
+\else
 rollback to savepoint unchanged_withdrawal;
 release savepoint unchanged_withdrawal;
 update facodi.learning_objects set metadata=metadata||jsonb_build_object('concept_note','Changed post-release theory') where id=md5('school-pt-module')::uuid;
@@ -134,3 +182,5 @@ end $check$;
 reset role;
 rollback;
 select 'school_math_pilot_release_transaction_passed' as result;
+
+\endif
