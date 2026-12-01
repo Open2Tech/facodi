@@ -1,3 +1,4 @@
+import { ModuleCurricularProgress } from '@/components/course/ModuleCurricularProgress';
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { useEffect } from 'react';
@@ -90,6 +91,7 @@ export default function ModuleDetails() {
         </SectionLink>
         <ShareButton title={module.title} /><StudyNotesAction scope="module" resource={{ id: module.id, slug: module.slug, title: module.title, type: 'module', href: `/modules/${encodeURIComponent(module.slug)}` }} /></div>
     </LearningDetailHeader>
+    <ModuleCurricularProgress module={module} units={units} />
     <StudySectionIndex label={t('studyModules.title')} sections={[
       { hash: '#module-practice', label: t('studyModules.practice'), icon: ClipboardList, visible: Boolean(activity || deliverable || selfReview) },
       { hash: '#module-materials', label: t('studyModules.materials'), icon: BookOpen, count: items.length },
