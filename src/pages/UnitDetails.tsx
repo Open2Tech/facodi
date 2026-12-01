@@ -1,3 +1,5 @@
+import { curricularProgressEnabled } from '@/entities/course/curricularProgress';
+import { UnitCurricularProgress } from '@/components/course/UnitCurricularProgress';
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
@@ -181,6 +183,8 @@ export default function UnitDetails() {
       hasNotes={noteResources.length > 0}
     />
     {(studyPath || composedPath) && sequences.isSuccess && knownSequences.size > 0 && <UnitProgressOverview sequences={unitSequences} />}
+    {curricularProgressEnabled(unit.metadata) && modulesQuery.isSuccess && !!modulesQuery.data?.length &&
+      <UnitCurricularProgress courseSlug={course.slug} unitSlug={unit.slug} modules={modulesQuery.data} />}
     <div className="grid gap-12 py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0 space-y-10">
         {composedPending && <UnitClassroom title={t('composedPath.title')} busy>
