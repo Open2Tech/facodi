@@ -36,7 +36,7 @@ export async function listSchoolReviewCourses() {
   ).sort((a,b) => b.metadata.country.localeCompare(a.metadata.country));
 }
 
-// Candidate RPCs are not yet in generated types. The backend remains the authorization boundary.
+// Responses are validated with zod; the backend remains the authorization boundary.
 async function schoolRpc(name: string, args: Record<string, unknown>) {
   const client = supabase as unknown as { rpc: (method: string, params: Record<string, unknown>) =>
     Promise<{ data: unknown; error: { message: string } | null }> };

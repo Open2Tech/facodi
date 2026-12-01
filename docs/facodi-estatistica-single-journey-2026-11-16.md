@@ -14,7 +14,7 @@
 
 ## Implementação
 
-A migração `20261116211500_facodi_estatistica_single_study_path_presentation.sql` configura unicamente `curricular_units.metadata.facodi_study_path_v1`, depois de validar exatamente os 13 IDs YouTube, a playlist, as sequências suplementares, o guia e o recurso avulso.
+A migração `20261116215109_facodi_estatistica_single_study_path_presentation.sql` configura unicamente `curricular_units.metadata.facodi_study_path_v1`, depois de validar exatamente os 13 IDs YouTube, a playlist, as sequências suplementares, o guia e o recurso avulso.
 
 O frontend interpreta esta configuração opcional com `parseStudyPath`, verifica que a sequência pública continua a corresponder **exatamente** aos vídeos associados aos três grupos e apresenta `UnitStudyPath`.
 

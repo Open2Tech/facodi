@@ -3,7 +3,7 @@
 ## Objetivo e âmbito
 
 Continuação dos pilotos de Estatística do Ifes e das cinco UCs de LESTI/CTeSP.
-A migração `20261116225000_facodi_gestao_3_units_composed_study_paths.sql` aplica **apenas metadados de apresentação** `facodi_study_path_v2` a três UCs publicadas do curso UAlg `LGEST`.
+A migração `20261116225326_facodi_gestao_3_units_composed_study_paths.sql` aplica **apenas metadados de apresentação** `facodi_study_path_v2` a três UCs publicadas do curso UAlg `LGEST`.
 
 | UC | Código | Playlists públicas | Vídeos diretos | Vídeos diretos apenas fora das playlists |
 | --- | --- | ---: | ---: | ---: |

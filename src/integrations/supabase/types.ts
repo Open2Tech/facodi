@@ -21,15 +21,16 @@ export type Database = {
           id: string
           job_id: string
           message: string | null
-          metadata: Json
+          metadata: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
           id?: string
           job_id: string
           message?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -37,7 +38,7 @@ export type Database = {
           id?: string
           job_id?: string
           message?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -58,7 +59,7 @@ export type Database = {
           error_code: string | null
           error_message: string | null
           id: string
-          input_payload: Json
+          input_payload: NonNullable<Json>
           input_url: string | null
           job_type: string
           learning_object_id: string | null
@@ -68,13 +69,14 @@ export type Database = {
           request_source: string
           requested_by: string | null
           resource_suggestion_id: string | null
-          result_payload: Json
+          result_payload: NonNullable<Json>
           started_at: string | null
           status: string
           updated_at: string
           video_id: string | null
           youtube_video_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           completed_at?: string | null
@@ -83,7 +85,7 @@ export type Database = {
           error_code?: string | null
           error_message?: string | null
           id?: string
-          input_payload?: Json
+          input_payload?: NonNullable<Json>
           input_url?: string | null
           job_type?: string
           learning_object_id?: string | null
@@ -93,7 +95,7 @@ export type Database = {
           request_source?: string
           requested_by?: string | null
           resource_suggestion_id?: string | null
-          result_payload?: Json
+          result_payload?: NonNullable<Json>
           started_at?: string | null
           status?: string
           updated_at?: string
@@ -108,7 +110,7 @@ export type Database = {
           error_code?: string | null
           error_message?: string | null
           id?: string
-          input_payload?: Json
+          input_payload?: NonNullable<Json>
           input_url?: string | null
           job_type?: string
           learning_object_id?: string | null
@@ -118,7 +120,7 @@ export type Database = {
           request_source?: string
           requested_by?: string | null
           resource_suggestion_id?: string | null
-          result_payload?: Json
+          result_payload?: NonNullable<Json>
           started_at?: string | null
           status?: string
           updated_at?: string
@@ -126,6 +128,20 @@ export type Database = {
           youtube_video_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "analysis_jobs_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "analysis_jobs_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "analysis_jobs_learning_object_id_fkey"
             columns: ["learning_object_id"]
@@ -156,19 +172,20 @@ export type Database = {
           id: string
           job_id: string | null
           learning_object_id: string
-          payload: Json
+          payload: NonNullable<Json>
           provider: string | null
           provider_model: string | null
           result_type: string
           summary: string | null
         }
+        ComputedFields: never
         Insert: {
           confidence_score?: number | null
           created_at?: string
           id?: string
           job_id?: string | null
           learning_object_id: string
-          payload?: Json
+          payload?: NonNullable<Json>
           provider?: string | null
           provider_model?: string | null
           result_type: string
@@ -180,7 +197,7 @@ export type Database = {
           id?: string
           job_id?: string | null
           learning_object_id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           provider?: string | null
           provider_model?: string | null
           result_type?: string
@@ -193,6 +210,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "analysis_jobs"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "analysis_results_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "analysis_results_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
           },
           {
             foreignKeyName: "analysis_results_learning_object_id_fkey"
@@ -217,6 +248,7 @@ export type Database = {
           reviewed_by: string | null
           submitted_by: string
         }
+        ComputedFields: never
         Insert: {
           consent_to_contact?: boolean
           created_at?: string
@@ -245,6 +277,56 @@ export type Database = {
         }
         Relationships: []
       }
+      community_review_results: {
+        Row: {
+          correct_count: number
+          course_id: string
+          missed_module_ids: string[]
+          question_count: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          correct_count: number
+          course_id: string
+          missed_module_ids?: string[]
+          question_count: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          correct_count?: number
+          course_id?: string
+          missed_module_ids?: string[]
+          question_count?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_review_results_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_review_results_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "community_review_results_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       competencies: {
         Row: {
           code: string | null
@@ -253,10 +335,11 @@ export type Database = {
           id: string
           learning_object_id: string | null
           level: string | null
-          metadata: Json
+          metadata: NonNullable<Json>
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code?: string | null
           created_at?: string
@@ -264,7 +347,7 @@ export type Database = {
           id?: string
           learning_object_id?: string | null
           level?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           title: string
           updated_at?: string
         }
@@ -275,11 +358,25 @@ export type Database = {
           id?: string
           learning_object_id?: string | null
           level?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           title?: string
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "competencies_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "competencies_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "competencies_learning_object_id_fkey"
             columns: ["learning_object_id"]
@@ -292,28 +389,29 @@ export type Database = {
       course_curriculum_archives: {
         Row: {
           academic_year: string
-          comparison: Json
+          comparison: NonNullable<Json>
           course_id: string
           created_at: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           official_source_url: string
-          plan: Json
+          plan: NonNullable<Json>
           programme_ects: number | null
           published: boolean
           status: string
           unique_unit_count: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_year: string
-          comparison?: Json
+          comparison?: NonNullable<Json>
           course_id: string
           created_at?: string
           id: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           official_source_url: string
-          plan?: Json
+          plan?: NonNullable<Json>
           programme_ects?: number | null
           published?: boolean
           status: string
@@ -322,13 +420,13 @@ export type Database = {
         }
         Update: {
           academic_year?: string
-          comparison?: Json
+          comparison?: NonNullable<Json>
           course_id?: string
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           official_source_url?: string
-          plan?: Json
+          plan?: NonNullable<Json>
           programme_ects?: number | null
           published?: boolean
           status?: string
@@ -359,19 +457,20 @@ export type Database = {
           id: string
           issue_key: string
           issue_kind: string
-          metadata: Json
+          metadata: NonNullable<Json>
           review_note: string
           reviewed_at: string
           reviewed_by: string
           target_object_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           decision: string
           id?: string
           issue_key: string
           issue_kind: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           review_note: string
           reviewed_at?: string
           reviewed_by: string
@@ -383,7 +482,7 @@ export type Database = {
           id?: string
           issue_key?: string
           issue_kind?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           review_note?: string
           reviewed_at?: string
           reviewed_by?: string
@@ -408,6 +507,20 @@ export type Database = {
             foreignKeyName: "course_editorial_review_decisions_target_object_id_fkey"
             columns: ["target_object_id"]
             isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_editorial_review_decisions_target_object_id_fkey"
+            columns: ["target_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "course_editorial_review_decisions_target_object_id_fkey"
+            columns: ["target_object_id"]
+            isOneToOne: false
             referencedRelation: "learning_objects"
             referencedColumns: ["id"]
           },
@@ -427,7 +540,7 @@ export type Database = {
           institution: string | null
           language: string | null
           learning_object_id: string | null
-          metadata: Json
+          metadata: NonNullable<Json>
           normalized_title: string | null
           plan_url: string | null
           published: boolean
@@ -440,6 +553,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code?: string | null
           created_at?: string
@@ -453,7 +567,7 @@ export type Database = {
           institution?: string | null
           language?: string | null
           learning_object_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           normalized_title?: string | null
           plan_url?: string | null
           published?: boolean
@@ -479,7 +593,7 @@ export type Database = {
           institution?: string | null
           language?: string | null
           learning_object_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           normalized_title?: string | null
           plan_url?: string | null
           published?: boolean
@@ -493,6 +607,20 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "courses_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courses_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "courses_learning_object_id_fkey"
             columns: ["learning_object_id"]
@@ -514,7 +642,7 @@ export type Database = {
           id: string
           language: string | null
           learning_object_id: string | null
-          metadata: Json
+          metadata: NonNullable<Json>
           normalized_title: string | null
           plan_url: string | null
           position: number | null
@@ -529,6 +657,7 @@ export type Database = {
           updated_at: string
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           code?: string | null
           course_id: string
@@ -540,7 +669,7 @@ export type Database = {
           id?: string
           language?: string | null
           learning_object_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           normalized_title?: string | null
           plan_url?: string | null
           position?: number | null
@@ -566,7 +695,7 @@ export type Database = {
           id?: string
           language?: string | null
           learning_object_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           normalized_title?: string | null
           plan_url?: string | null
           position?: number | null
@@ -600,6 +729,20 @@ export type Database = {
             foreignKeyName: "curricular_units_learning_object_id_fkey"
             columns: ["learning_object_id"]
             isOneToOne: true
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
             referencedRelation: "learning_objects"
             referencedColumns: ["id"]
           },
@@ -612,20 +755,21 @@ export type Database = {
           id: string
           language: string
           learning_object_id: string | null
-          metadata: Json
+          metadata: NonNullable<Json>
           mime_type: string | null
           source_url: string | null
           storage_path: string | null
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           checksum?: string | null
           created_at?: string
           id?: string
           language?: string
           learning_object_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           mime_type?: string | null
           source_url?: string | null
           storage_path?: string | null
@@ -638,7 +782,7 @@ export type Database = {
           id?: string
           language?: string
           learning_object_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           mime_type?: string | null
           source_url?: string | null
           storage_path?: string | null
@@ -646,6 +790,20 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "documents_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "documents_learning_object_id_fkey"
             columns: ["learning_object_id"]
@@ -666,6 +824,7 @@ export type Database = {
           user_id: string
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           completion_source?: string
@@ -691,8 +850,36 @@ export type Database = {
             foreignKeyName: "editorial_playlist_progress_playlist_id_fkey"
             columns: ["playlist_id"]
             isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "editorial_playlist_progress_playlist_id_fkey"
+            columns: ["playlist_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "editorial_playlist_progress_playlist_id_fkey"
+            columns: ["playlist_id"]
+            isOneToOne: false
             referencedRelation: "learning_objects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "editorial_playlist_progress_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "editorial_playlist_progress_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
           },
           {
             foreignKeyName: "editorial_playlist_progress_video_id_fkey"
@@ -708,7 +895,7 @@ export type Database = {
           attempts: number
           created_at: string
           event_key: string
-          event_payload: Json
+          event_payload: NonNullable<Json>
           failure_code: string | null
           first_attempt_at: string | null
           id: string
@@ -723,11 +910,12 @@ export type Database = {
           template_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
           event_key: string
-          event_payload?: Json
+          event_payload?: NonNullable<Json>
           failure_code?: string | null
           first_attempt_at?: string | null
           id?: string
@@ -746,7 +934,7 @@ export type Database = {
           attempts?: number
           created_at?: string
           event_key?: string
-          event_payload?: Json
+          event_payload?: NonNullable<Json>
           failure_code?: string | null
           first_attempt_at?: string | null
           id?: string
@@ -792,6 +980,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           audience?: string
           body_html: string
@@ -825,21 +1014,22 @@ export type Database = {
           content_hash: string | null
           created_at: string
           dimensions: number | null
-          embedding: Json
+          embedding: NonNullable<Json>
           id: string
           learning_object_id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           model: string
           provider: string
         }
+        ComputedFields: never
         Insert: {
           content_hash?: string | null
           created_at?: string
           dimensions?: number | null
-          embedding: Json
+          embedding: NonNullable<Json>
           id?: string
           learning_object_id: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           model: string
           provider: string
         }
@@ -847,14 +1037,28 @@ export type Database = {
           content_hash?: string | null
           created_at?: string
           dimensions?: number | null
-          embedding?: Json
+          embedding?: NonNullable<Json>
           id?: string
           learning_object_id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           model?: string
           provider?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "embeddings_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "embeddings_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "embeddings_learning_object_id_fkey"
             columns: ["learning_object_id"]
@@ -873,6 +1077,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           enrolled_at?: string
@@ -913,19 +1118,20 @@ export type Database = {
           id: string
           imported_at: string | null
           learning_object_id: string | null
-          metadata: Json
+          metadata: NonNullable<Json>
           source_type: string
           source_url: string | null
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           external_id?: string | null
           id?: string
           imported_at?: string | null
           learning_object_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           source_type: string
           source_url?: string | null
           title?: string | null
@@ -937,13 +1143,27 @@ export type Database = {
           id?: string
           imported_at?: string | null
           learning_object_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           source_type?: string
           source_url?: string | null
           title?: string | null
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "external_sources_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "external_sources_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "external_sources_learning_object_id_fkey"
             columns: ["learning_object_id"]
@@ -960,17 +1180,18 @@ export type Database = {
           checked_at: string
           id: string
           learning_object_id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           notes: string
           observed_title: string | null
         }
+        ComputedFields: never
         Insert: {
           check_method: string
           check_status: string
           checked_at?: string
           id?: string
           learning_object_id: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           notes?: string
           observed_title?: string | null
         }
@@ -980,11 +1201,25 @@ export type Database = {
           checked_at?: string
           id?: string
           learning_object_id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           notes?: string
           observed_title?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "external_url_checks_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "external_url_checks_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "external_url_checks_learning_object_id_fkey"
             columns: ["learning_object_id"]
@@ -1000,8 +1235,8 @@ export type Database = {
           created_by: string | null
           generated_by: string | null
           id: string
-          prompt: Json
-          result: Json
+          prompt: NonNullable<Json>
+          result: NonNullable<Json>
           review_note: string | null
           reviewed_at: string | null
           reviewed_by: string | null
@@ -1010,13 +1245,14 @@ export type Database = {
           structure_type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
           generated_by?: string | null
           id?: string
-          prompt?: Json
-          result?: Json
+          prompt?: NonNullable<Json>
+          result?: NonNullable<Json>
           review_note?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -1030,8 +1266,8 @@ export type Database = {
           created_by?: string | null
           generated_by?: string | null
           id?: string
-          prompt?: Json
-          result?: Json
+          prompt?: NonNullable<Json>
+          result?: NonNullable<Json>
           review_note?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -1041,6 +1277,20 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "generated_structures_root_object_id_fkey"
+            columns: ["root_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "generated_structures_root_object_id_fkey"
+            columns: ["root_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "generated_structures_root_object_id_fkey"
             columns: ["root_object_id"]
@@ -1057,18 +1307,19 @@ export type Database = {
           keyword: string
           language: string
           learning_object_id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           normalized_keyword: string
           source: string
           weight: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           keyword: string
           language?: string
           learning_object_id: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           normalized_keyword: string
           source?: string
           weight?: number
@@ -1079,7 +1330,7 @@ export type Database = {
           keyword?: string
           language?: string
           learning_object_id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           normalized_keyword?: string
           source?: string
           weight?: number
@@ -1089,6 +1340,381 @@ export type Database = {
             foreignKeyName: "keywords_learning_object_id_fkey"
             columns: ["learning_object_id"]
             isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keywords_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "keywords_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kf_bridge_capabilities: {
+        Row: {
+          enabled: boolean
+          expires_at: string
+          source_task_id: number
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          expires_at: string
+          source_task_id: number
+          token_hash: string
+        }
+        Update: {
+          enabled?: boolean
+          expires_at?: string
+          source_task_id?: number
+          token_hash?: string
+        }
+        Relationships: []
+      }
+      kf_bridge_receipts: {
+        Row: {
+          created_at: string
+          event_key: string
+          id: string
+          payload: NonNullable<Json>
+          source_task_id: number
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_key: string
+          id?: string
+          payload: NonNullable<Json>
+          source_task_id: number
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          event_key?: string
+          id?: string
+          payload?: NonNullable<Json>
+          source_task_id?: number
+          status?: string
+        }
+        Relationships: []
+      }
+      kf_daily_indicators: {
+        Row: {
+          automatically_released: number
+          courses: number
+          covered: number
+          mirror_channels: number
+          mirror_slides: number
+          observation_day: string
+          observed_at: string
+          released: number
+          reviewed: number
+          units: number
+          with_playlist: number
+        }
+        ComputedFields: never
+        Insert: {
+          automatically_released: number
+          courses: number
+          covered: number
+          mirror_channels: number
+          mirror_slides: number
+          observation_day: string
+          observed_at: string
+          released: number
+          reviewed: number
+          units: number
+          with_playlist: number
+        }
+        Update: {
+          automatically_released?: number
+          courses?: number
+          covered?: number
+          mirror_channels?: number
+          mirror_slides?: number
+          observation_day?: string
+          observed_at?: string
+          released?: number
+          reviewed?: number
+          units?: number
+          with_playlist?: number
+        }
+        Relationships: []
+      }
+      kf_mirror_remote_audit: {
+        Row: {
+          audit_day: string
+          observed_at: string
+          result: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          audit_day: string
+          observed_at?: string
+          result: NonNullable<Json>
+        }
+        Update: {
+          audit_day?: string
+          observed_at?: string
+          result?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      kf_mirror_slide_audit: {
+        Row: {
+          differences: string[]
+          expected_channel_id: number | null
+          expected_hash: string
+          external_id: string
+          observed_at: string
+          outcome: string
+          remote_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          differences?: string[]
+          expected_channel_id?: number | null
+          expected_hash: string
+          external_id: string
+          observed_at?: string
+          outcome: string
+          remote_id: number
+        }
+        Update: {
+          differences?: string[]
+          expected_channel_id?: number | null
+          expected_hash?: string
+          external_id?: string
+          observed_at?: string
+          outcome?: string
+          remote_id?: number
+        }
+        Relationships: []
+      }
+      kf_mrp_evidence_manifest: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          evidence_hash: string
+          expected_qty: number
+          product_code: string
+          receipt_id: string
+          recipe_code: string
+          task_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          evidence_hash: string
+          expected_qty: number
+          product_code: string
+          receipt_id: string
+          recipe_code: string
+          task_id: number
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          evidence_hash?: string
+          expected_qty?: number
+          product_code?: string
+          receipt_id?: string
+          recipe_code?: string
+          task_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kf_mrp_evidence_manifest_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: true
+            referencedRelation: "kf_bridge_receipts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kf_native_production_snapshot: {
+        Row: {
+          fetched_at: string
+          observed_at: string
+          orders: NonNullable<Json>
+          singleton: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          fetched_at: string
+          observed_at: string
+          orders: NonNullable<Json>
+          singleton?: boolean
+        }
+        Update: {
+          fetched_at?: string
+          observed_at?: string
+          orders?: NonNullable<Json>
+          singleton?: boolean
+        }
+        Relationships: []
+      }
+      kf_odoo_mirror_state: {
+        Row: {
+          active: boolean
+          channel_key: string | null
+          content_hash: string
+          external_id: string
+          model: string
+          released: boolean
+          remote_id: number
+          synced_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          channel_key?: string | null
+          content_hash: string
+          external_id: string
+          model: string
+          released?: boolean
+          remote_id: number
+          synced_at?: string
+        }
+        Update: {
+          active?: boolean
+          channel_key?: string | null
+          content_hash?: string
+          external_id?: string
+          model?: string
+          released?: boolean
+          remote_id?: number
+          synced_at?: string
+        }
+        Relationships: []
+      }
+      kf_production_demands: {
+        Row: {
+          evidence: NonNullable<Json>
+          first_seen_at: string
+          last_seen_at: string
+          resolved_at: string | null
+          route: string
+          signal_type: string
+          subject_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          evidence: NonNullable<Json>
+          first_seen_at?: string
+          last_seen_at?: string
+          resolved_at?: string | null
+          route: string
+          signal_type: string
+          subject_id: string
+        }
+        Update: {
+          evidence?: NonNullable<Json>
+          first_seen_at?: string
+          last_seen_at?: string
+          resolved_at?: string | null
+          route?: string
+          signal_type?: string
+          subject_id?: string
+        }
+        Relationships: []
+      }
+      kf_release_authorizations: {
+        Row: {
+          authorized_at: string
+          expires_at: string
+          payload_hash: string
+          receipt_id: string
+          revoked_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          authorized_at?: string
+          expires_at: string
+          payload_hash: string
+          receipt_id: string
+          revoked_at?: string | null
+        }
+        Update: {
+          authorized_at?: string
+          expires_at?: string
+          payload_hash?: string
+          receipt_id?: string
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kf_release_authorizations_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: true
+            referencedRelation: "kf_bridge_receipts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kf_youtube_source_health: {
+        Row: {
+          consecutive_unavailable_days: number
+          http_status: number | null
+          last_unavailable_day: string | null
+          learning_object_id: string
+          next_check_at: string
+          observed_at: string
+          outcome: string
+          youtube_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          consecutive_unavailable_days?: number
+          http_status?: number | null
+          last_unavailable_day?: string | null
+          learning_object_id: string
+          next_check_at: string
+          observed_at: string
+          outcome: string
+          youtube_id: string
+        }
+        Update: {
+          consecutive_unavailable_days?: number
+          http_status?: number | null
+          last_unavailable_day?: string | null
+          learning_object_id?: string
+          next_check_at?: string
+          observed_at?: string
+          outcome?: string
+          youtube_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kf_youtube_source_health_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kf_youtube_source_health_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "kf_youtube_source_health_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
             referencedRelation: "learning_objects"
             referencedColumns: ["id"]
           },
@@ -1101,6 +1727,7 @@ export type Database = {
           model_kind: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           challenge_id: string
           completed_at?: string
@@ -1133,6 +1760,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           adult_attested?: boolean
           age_band?: string | null
@@ -1177,13 +1805,14 @@ export type Database = {
           created_by: string | null
           created_by_mechanism: string | null
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           parent_object_id: string
           position: number | null
           relation_type: string
           updated_at: string
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           child_object_id: string
           confidence_score?: number | null
@@ -1191,7 +1820,7 @@ export type Database = {
           created_by?: string | null
           created_by_mechanism?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           parent_object_id: string
           position?: number | null
           relation_type: string
@@ -1205,7 +1834,7 @@ export type Database = {
           created_by?: string | null
           created_by_mechanism?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           parent_object_id?: string
           position?: number | null
           relation_type?: string
@@ -1217,8 +1846,36 @@ export type Database = {
             foreignKeyName: "learning_object_relations_child_object_id_fkey"
             columns: ["child_object_id"]
             isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_child_object_id_fkey"
+            columns: ["child_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_child_object_id_fkey"
+            columns: ["child_object_id"]
+            isOneToOne: false
             referencedRelation: "learning_objects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_parent_object_id_fkey"
+            columns: ["parent_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_parent_object_id_fkey"
+            columns: ["parent_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
           },
           {
             foreignKeyName: "learning_object_relations_parent_object_id_fkey"
@@ -1235,6 +1892,7 @@ export type Database = {
           learning_object_id: string
           tag_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           learning_object_id: string
@@ -1246,6 +1904,20 @@ export type Database = {
           tag_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "learning_object_tags_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_object_tags_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "learning_object_tags_learning_object_id_fkey"
             columns: ["learning_object_id"]
@@ -1270,9 +1942,9 @@ export type Database = {
           id: string
           keywords: string[]
           language: string
-          metadata: Json
+          metadata: NonNullable<Json>
           object_type: string
-          objectives: Json
+          objectives: NonNullable<Json>
           published: boolean
           slug: string
           source_id: string | null
@@ -1283,6 +1955,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1290,9 +1963,9 @@ export type Database = {
           id?: string
           keywords?: string[]
           language?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           object_type: string
-          objectives?: Json
+          objectives?: NonNullable<Json>
           published?: boolean
           slug: string
           source_id?: string | null
@@ -1310,9 +1983,9 @@ export type Database = {
           id?: string
           keywords?: string[]
           language?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           object_type?: string
-          objectives?: Json
+          objectives?: NonNullable<Json>
           published?: boolean
           slug?: string
           source_id?: string | null
@@ -1331,17 +2004,18 @@ export type Database = {
           created_at: string
           id: string
           learning_object_id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           position: number | null
           statement: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           competency_id?: string | null
           created_at?: string
           id?: string
           learning_object_id: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           position?: number | null
           statement: string
           updated_at?: string
@@ -1351,7 +2025,7 @@ export type Database = {
           created_at?: string
           id?: string
           learning_object_id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           position?: number | null
           statement?: string
           updated_at?: string
@@ -1363,6 +2037,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "competencies"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_outcomes_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_outcomes_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
           },
           {
             foreignKeyName: "learning_outcomes_learning_object_id_fkey"
@@ -1381,9 +2069,10 @@ export type Database = {
           legacy_id: string
           legacy_schema: string
           legacy_table: string
-          metadata: Json
+          metadata: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1391,7 +2080,7 @@ export type Database = {
           legacy_id: string
           legacy_schema: string
           legacy_table: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -1401,10 +2090,24 @@ export type Database = {
           legacy_id?: string
           legacy_schema?: string
           legacy_table?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "legacy_object_links_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legacy_object_links_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "legacy_object_links_learning_object_id_fkey"
             columns: ["learning_object_id"]
@@ -1425,6 +2128,7 @@ export type Database = {
           video_id: string | null
           youtube_video_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1474,6 +2178,7 @@ export type Database = {
           updated_at: string
           youtube_playlist_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           curricular_unit_id: string
@@ -1484,7 +2189,7 @@ export type Database = {
           review_note?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
-          source_url?: string | null
+          source_url?: never
           status?: string
           submitted_at?: string
           submitted_by: string
@@ -1502,7 +2207,7 @@ export type Database = {
           review_note?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
-          source_url?: string | null
+          source_url?: never
           status?: string
           submitted_at?: string
           submitted_by?: string
@@ -1543,6 +2248,7 @@ export type Database = {
           reviewed_at: string
           reviewed_by: string
         }
+        ComputedFields: never
         Insert: {
           consent_basis: string
           id?: string
@@ -1577,6 +2283,7 @@ export type Database = {
           revoked_at: string
           revoked_by: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           profile_id: string
@@ -1613,10 +2320,11 @@ export type Database = {
           sort_order: number
           summary: string
           title: string
-          translations: Json
+          translations: NonNullable<Json>
           updated_at: string
           verification_state: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_label: string
@@ -1628,7 +2336,7 @@ export type Database = {
           sort_order?: number
           summary: string
           title: string
-          translations?: Json
+          translations?: NonNullable<Json>
           updated_at?: string
           verification_state?: string
         }
@@ -1643,7 +2351,7 @@ export type Database = {
           sort_order?: number
           summary?: string
           title?: string
-          translations?: Json
+          translations?: NonNullable<Json>
           updated_at?: string
           verification_state?: string
         }
@@ -1655,7 +2363,7 @@ export type Database = {
           created_at: string
           description: string
           display_name: string
-          editorial_metadata: Json
+          editorial_metadata: NonNullable<Json>
           entity_kind: string
           headline: string
           id: string
@@ -1667,17 +2375,18 @@ export type Database = {
           role_label: string
           slug: string
           sort_order: number
-          translations: Json
+          translations: NonNullable<Json>
           updated_at: string
           verification_state: string
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           consent_for_public_credit?: boolean
           created_at?: string
           description: string
           display_name: string
-          editorial_metadata?: Json
+          editorial_metadata?: NonNullable<Json>
           entity_kind: string
           headline: string
           id?: string
@@ -1689,7 +2398,7 @@ export type Database = {
           role_label: string
           slug: string
           sort_order?: number
-          translations?: Json
+          translations?: NonNullable<Json>
           updated_at?: string
           verification_state?: string
           website_url?: string | null
@@ -1699,7 +2408,7 @@ export type Database = {
           created_at?: string
           description?: string
           display_name?: string
-          editorial_metadata?: Json
+          editorial_metadata?: NonNullable<Json>
           entity_kind?: string
           headline?: string
           id?: string
@@ -1711,7 +2420,7 @@ export type Database = {
           role_label?: string
           slug?: string
           sort_order?: number
-          translations?: Json
+          translations?: NonNullable<Json>
           updated_at?: string
           verification_state?: string
           website_url?: string | null
@@ -1723,18 +2432,19 @@ export type Database = {
           created_at: string
           expires_at: string | null
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           reason: string | null
           recommendation_type: string
           recommended_object_id: string
           score: number
           subject_object_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           reason?: string | null
           recommendation_type: string
           recommended_object_id: string
@@ -1745,7 +2455,7 @@ export type Database = {
           created_at?: string
           expires_at?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           reason?: string | null
           recommendation_type?: string
           recommended_object_id?: string
@@ -1757,12 +2467,87 @@ export type Database = {
             foreignKeyName: "recommendations_recommended_object_id_fkey"
             columns: ["recommended_object_id"]
             isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recommendations_recommended_object_id_fkey"
+            columns: ["recommended_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "recommendations_recommended_object_id_fkey"
+            columns: ["recommended_object_id"]
+            isOneToOne: false
             referencedRelation: "learning_objects"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "recommendations_subject_object_id_fkey"
             columns: ["subject_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recommendations_subject_object_id_fkey"
+            columns: ["subject_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "recommendations_subject_object_id_fkey"
+            columns: ["subject_object_id"]
+            isOneToOne: false
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resource_feedback: {
+        Row: {
+          created_at: string
+          helpful: boolean
+          learning_object_id: string
+          owner_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          helpful: boolean
+          learning_object_id: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          helpful?: boolean
+          learning_object_id?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resource_feedback_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resource_feedback_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "resource_feedback_learning_object_id_fkey"
+            columns: ["learning_object_id"]
             isOneToOne: false
             referencedRelation: "learning_objects"
             referencedColumns: ["id"]
@@ -1788,7 +2573,7 @@ export type Database = {
           review_note: string | null
           reviewed_at: string | null
           reviewed_by: string | null
-          screening: Json
+          screening: NonNullable<Json>
           status: string
           submitted_by: string
           tags: string[]
@@ -1797,6 +2582,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           attribution_declared: boolean
           author?: string | null
@@ -1815,7 +2601,7 @@ export type Database = {
           review_note?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
-          screening?: Json
+          screening?: NonNullable<Json>
           status?: string
           submitted_by?: string
           tags?: string[]
@@ -1842,7 +2628,7 @@ export type Database = {
           review_note?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
-          screening?: Json
+          screening?: NonNullable<Json>
           status?: string
           submitted_by?: string
           tags?: string[]
@@ -1881,6 +2667,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "resource_suggestions_curricular_unit_id_fkey"
+            columns: ["curricular_unit_id"]
+            isOneToOne: false
+            referencedRelation: "kf_curricular_depth_rows_v1"
+            referencedColumns: ["unit_id"]
+          },
+          {
+            foreignKeyName: "resource_suggestions_curricular_unit_id_fkey"
+            columns: ["curricular_unit_id"]
+            isOneToOne: false
+            referencedRelation: "kf_curricular_triage_v1"
+            referencedColumns: ["unit_id"]
+          },
+          {
+            foreignKeyName: "resource_suggestions_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resource_suggestions_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
             foreignKeyName: "resource_suggestions_learning_object_id_fkey"
             columns: ["learning_object_id"]
             isOneToOne: false
@@ -1895,26 +2709,27 @@ export type Database = {
           confidence_score: number | null
           created_at: string
           created_by_mechanism: string | null
-          evidence: Json
+          evidence: NonNullable<Json>
           explanation: string | null
           id: string
           match_type: string
-          metadata: Json
+          metadata: NonNullable<Json>
           score: number
           source_object_id: string
           target_object_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           algorithm_version?: string | null
           confidence_score?: number | null
           created_at?: string
           created_by_mechanism?: string | null
-          evidence?: Json
+          evidence?: NonNullable<Json>
           explanation?: string | null
           id?: string
           match_type?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           score: number
           source_object_id: string
           target_object_id: string
@@ -1925,17 +2740,31 @@ export type Database = {
           confidence_score?: number | null
           created_at?: string
           created_by_mechanism?: string | null
-          evidence?: Json
+          evidence?: NonNullable<Json>
           explanation?: string | null
           id?: string
           match_type?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           score?: number
           source_object_id?: string
           target_object_id?: string
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "semantic_matches_source_object_id_fkey"
+            columns: ["source_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "semantic_matches_source_object_id_fkey"
+            columns: ["source_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "semantic_matches_source_object_id_fkey"
             columns: ["source_object_id"]
@@ -1947,40 +2776,19 @@ export type Database = {
             foreignKeyName: "semantic_matches_target_object_id_fkey"
             columns: ["target_object_id"]
             isOneToOne: false
-            referencedRelation: "learning_objects"
+            referencedRelation: "kf_odoo_mirror_objects_v1"
             referencedColumns: ["id"]
           },
-        ]
-      }
-      community_review_results: {
-        Row: {
-          correct_count: number
-          course_id: string
-          missed_module_ids: string[]
-          question_count: number
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          correct_count: number
-          course_id: string
-          missed_module_ids?: string[]
-          question_count: number
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          correct_count?: number
-          course_id?: string
-          missed_module_ids?: string[]
-          question_count?: number
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
           {
-            foreignKeyName: "community_review_results_course_id_fkey"
-            columns: ["course_id"]
+            foreignKeyName: "semantic_matches_target_object_id_fkey"
+            columns: ["target_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "semantic_matches_target_object_id_fkey"
+            columns: ["target_object_id"]
             isOneToOne: false
             referencedRelation: "learning_objects"
             referencedColumns: ["id"]
@@ -1997,6 +2805,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           completion_source?: string
@@ -2020,6 +2829,20 @@ export type Database = {
             foreignKeyName: "study_module_progress_module_id_fkey"
             columns: ["module_id"]
             isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_module_progress_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "study_module_progress_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
             referencedRelation: "learning_objects"
             referencedColumns: ["id"]
           },
@@ -2038,6 +2861,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -2067,6 +2891,20 @@ export type Database = {
             foreignKeyName: "study_notes_learning_object_id_fkey"
             columns: ["learning_object_id"]
             isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_notes_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "study_notes_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
             referencedRelation: "learning_objects"
             referencedColumns: ["id"]
           },
@@ -2083,6 +2921,7 @@ export type Database = {
           notify_on_review: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ai_fallback_enabled?: boolean
           auto_publish_enabled?: boolean
@@ -2111,16 +2950,17 @@ export type Database = {
           id: string
           label: string
           language: string
-          metadata: Json
+          metadata: NonNullable<Json>
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           label: string
           language?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           slug: string
           updated_at?: string
         }
@@ -2129,7 +2969,7 @@ export type Database = {
           id?: string
           label?: string
           language?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           slug?: string
           updated_at?: string
         }
@@ -2141,17 +2981,18 @@ export type Database = {
           created_by: string | null
           curricular_unit_id: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           position: number
           title_override: string | null
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
           curricular_unit_id: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           position?: number
           title_override?: string | null
           video_id: string
@@ -2161,7 +3002,7 @@ export type Database = {
           created_by?: string | null
           curricular_unit_id?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           position?: number
           title_override?: string | null
           video_id?: string
@@ -2181,6 +3022,20 @@ export type Database = {
             referencedRelation: "curricular_units"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "unit_videos_curricular_unit_id_fkey"
+            columns: ["curricular_unit_id"]
+            isOneToOne: false
+            referencedRelation: "kf_curricular_depth_rows_v1"
+            referencedColumns: ["unit_id"]
+          },
+          {
+            foreignKeyName: "unit_videos_curricular_unit_id_fkey"
+            columns: ["curricular_unit_id"]
+            isOneToOne: false
+            referencedRelation: "kf_curricular_triage_v1"
+            referencedColumns: ["unit_id"]
+          },
         ]
       }
       video_classifications: {
@@ -2190,10 +3045,10 @@ export type Database = {
           course_id: string | null
           created_at: string
           curricular_unit_id: string | null
-          evidence: Json
+          evidence: NonNullable<Json>
           id: string
           justification: string | null
-          metadata: Json
+          metadata: NonNullable<Json>
           model_run_id: string | null
           needs_review: boolean
           reviewed_at: string | null
@@ -2202,16 +3057,17 @@ export type Database = {
           updated_at: string
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           confidence?: number
           confidence_level?: string | null
           course_id?: string | null
           created_at?: string
           curricular_unit_id?: string | null
-          evidence?: Json
+          evidence?: NonNullable<Json>
           id?: string
           justification?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           model_run_id?: string | null
           needs_review?: boolean
           reviewed_at?: string | null
@@ -2226,10 +3082,10 @@ export type Database = {
           course_id?: string | null
           created_at?: string
           curricular_unit_id?: string | null
-          evidence?: Json
+          evidence?: NonNullable<Json>
           id?: string
           justification?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           model_run_id?: string | null
           needs_review?: boolean
           reviewed_at?: string | null
@@ -2268,6 +3124,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "video_classifications_curricular_unit_id_fkey"
+            columns: ["curricular_unit_id"]
+            isOneToOne: false
+            referencedRelation: "kf_curricular_depth_rows_v1"
+            referencedColumns: ["unit_id"]
+          },
+          {
+            foreignKeyName: "video_classifications_curricular_unit_id_fkey"
+            columns: ["curricular_unit_id"]
+            isOneToOne: false
+            referencedRelation: "kf_curricular_triage_v1"
+            referencedColumns: ["unit_id"]
+          },
+          {
             foreignKeyName: "video_classifications_video_id_fkey"
             columns: ["video_id"]
             isOneToOne: false
@@ -2284,6 +3154,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           last_position_seconds?: number
@@ -2316,11 +3187,12 @@ export type Database = {
           id: string
           language: string | null
           learning_object_id: string | null
-          metadata: Json
+          metadata: NonNullable<Json>
           title: string | null
           updated_at: string
           youtube_channel_id: string
         }
+        ComputedFields: never
         Insert: {
           canonical_url?: string | null
           created_at?: string
@@ -2328,7 +3200,7 @@ export type Database = {
           id?: string
           language?: string | null
           learning_object_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           title?: string | null
           updated_at?: string
           youtube_channel_id: string
@@ -2340,12 +3212,26 @@ export type Database = {
           id?: string
           language?: string | null
           learning_object_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           title?: string | null
           updated_at?: string
           youtube_channel_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "youtube_channels_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "youtube_channels_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "youtube_channels_learning_object_id_fkey"
             columns: ["learning_object_id"]
@@ -2359,7 +3245,7 @@ export type Database = {
         Row: {
           checked_at: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           method: string
           observed_thumbnail_url: string | null
           observed_title: string
@@ -2368,10 +3254,11 @@ export type Database = {
           verification_result: string
           youtube_video_id: string
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           method: string
           observed_thumbnail_url?: string | null
           observed_title: string
@@ -2383,7 +3270,7 @@ export type Database = {
         Update: {
           checked_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           method?: string
           observed_thumbnail_url?: string | null
           observed_title?: string
@@ -2413,15 +3300,16 @@ export type Database = {
           id: string
           language: string | null
           learning_object_id: string | null
-          metadata: Json
+          metadata: NonNullable<Json>
           published_at: string | null
           status: string
           tags: string[]
-          thumbnails: Json
+          thumbnails: NonNullable<Json>
           title: string | null
           updated_at: string
           youtube_video_id: string
         }
+        ComputedFields: never
         Insert: {
           canonical_url: string
           channel_id?: string | null
@@ -2432,11 +3320,11 @@ export type Database = {
           id?: string
           language?: string | null
           learning_object_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           published_at?: string | null
           status?: string
           tags?: string[]
-          thumbnails?: Json
+          thumbnails?: NonNullable<Json>
           title?: string | null
           updated_at?: string
           youtube_video_id: string
@@ -2451,16 +3339,30 @@ export type Database = {
           id?: string
           language?: string | null
           learning_object_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           published_at?: string | null
           status?: string
           tags?: string[]
-          thumbnails?: Json
+          thumbnails?: NonNullable<Json>
           title?: string | null
           updated_at?: string
           youtube_video_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "youtube_videos_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "youtube_videos_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "youtube_videos_learning_object_id_fkey"
             columns: ["learning_object_id"]
@@ -2490,7 +3392,22 @@ export type Database = {
           video_count: number | null
           year: number | null
         }
+        ComputedFields: never
         Relationships: [
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["curricular_unit_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["curricular_unit_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
           {
             foreignKeyName: "curricular_units_learning_object_id_fkey"
             columns: ["curricular_unit_object_id"]
@@ -2500,6 +3417,224 @@ export type Database = {
           },
         ]
       }
+      kf_curation_candidate_snapshots_v1: {
+        Row: {
+          candidate_rank: number | null
+          resource_id: string | null
+          snapshot: Json | null
+          unit_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      kf_curricular_depth_rows_v1: {
+        Row: {
+          av: number | null
+          course_slug: string | null
+          course_title: string | null
+          editorial: number | null
+          language: string | null
+          learning_object_id: string | null
+          materials: number | null
+          modality_specific: boolean | null
+          source_url: string | null
+          structured: number | null
+          unit_code: string | null
+          unit_id: string | null
+          unit_title: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kf_curricular_triage_v1: {
+        Row: {
+          course_slug: string | null
+          course_title: string | null
+          language: string | null
+          learning_object_id: string | null
+          public_direct_relations: number | null
+          route: string | null
+          source_url: string | null
+          unit_id: string | null
+          unit_title: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: true
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kf_odoo_mirror_channels_v1: {
+        Row: {
+          description: string | null
+          external_id: string | null
+          priority: number | null
+          title: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      kf_odoo_mirror_links_v1: {
+        Row: {
+          child_object_id: string | null
+          parent_object_id: string | null
+          position: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "learning_object_relations_child_object_id_fkey"
+            columns: ["child_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_child_object_id_fkey"
+            columns: ["child_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_child_object_id_fkey"
+            columns: ["child_object_id"]
+            isOneToOne: false
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_parent_object_id_fkey"
+            columns: ["parent_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_parent_object_id_fkey"
+            columns: ["parent_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_parent_object_id_fkey"
+            columns: ["parent_object_id"]
+            isOneToOne: false
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kf_odoo_mirror_objects_v1: {
+        Row: {
+          canonical_url: string | null
+          description: string | null
+          id: string | null
+          language: string | null
+          metadata: Json | null
+          object_type: string | null
+          slug: string | null
+          source_url: string | null
+          title: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      kf_odoo_mirror_slides_v1: {
+        Row: {
+          channel_key: string | null
+          external_id: string | null
+          html_content: string | null
+          priority: number | null
+          seq: number | null
+          title: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      kf_resource_candidates_v1: {
+        Row: {
+          candidate_rank: number | null
+          course_slug: string | null
+          donor_course: string | null
+          evidence: string | null
+          object_type: string | null
+          resource_id: string | null
+          resource_language: string | null
+          resource_slug: string | null
+          resource_title: string | null
+          score: number | null
+          source_url: string | null
+          unit_id: string | null
+          unit_title: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      kf_youtube_source_scope_v1: {
+        Row: {
+          learning_object_id: string | null
+          slug: string | null
+          source_url: string | null
+          youtube_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          learning_object_id?: string | null
+          slug?: string | null
+          source_url?: string | null
+          youtube_id?: string | null
+        }
+        Update: {
+          learning_object_id?: string | null
+          slug?: string | null
+          source_url?: string | null
+          youtube_id?: string | null
+        }
+        Relationships: []
+      }
       public_youtube_creator_catalog_v1: {
         Row: {
           catalogued_public_videos: number | null
@@ -2508,6 +3643,7 @@ export type Database = {
           newly_verified_creator_videos: number | null
           verified_channel_handle: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -2555,6 +3691,13 @@ export type Database = {
         Args: { p_license: string }
         Returns: string
       }
+      community_module_equivalents_v1: {
+        Args: { p_module_ids: string[] }
+        Returns: {
+          equivalent_id: string
+          module_id: string
+        }[]
+      }
       create_course_structure: {
         Args: {
           p_child_object_ids?: string[]
@@ -2573,9 +3716,9 @@ export type Database = {
           id: string
           keywords: string[]
           language: string
-          metadata: Json
+          metadata: NonNullable<Json>
           object_type: string
-          objectives: Json
+          objectives: NonNullable<Json>
           published: boolean
           slug: string
           source_id: string | null
@@ -2619,9 +3762,9 @@ export type Database = {
           id: string
           keywords: string[]
           language: string
-          metadata: Json
+          metadata: NonNullable<Json>
           object_type: string
-          objectives: Json
+          objectives: NonNullable<Json>
           published: boolean
           slug: string
           source_id: string | null
@@ -2657,9 +3800,9 @@ export type Database = {
           id: string
           keywords: string[]
           language: string
-          metadata: Json
+          metadata: NonNullable<Json>
           object_type: string
-          objectives: Json
+          objectives: NonNullable<Json>
           published: boolean
           slug: string
           source_id: string | null
@@ -2695,9 +3838,9 @@ export type Database = {
           id: string
           keywords: string[]
           language: string
-          metadata: Json
+          metadata: NonNullable<Json>
           object_type: string
-          objectives: Json
+          objectives: NonNullable<Json>
           published: boolean
           slug: string
           source_id: string | null
@@ -2715,9 +3858,18 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      dispatch_contributor_email: { Args: { p_dry_run?: boolean }; Returns: number }
-      dispatch_resource_suggestion_analysis: { Args: never; Returns: number }
-      enqueue_kf_curation_access_alert: { Args: never; Returns: boolean }
+      dispatch_contributor_email: {
+        Args: { p_dry_run?: boolean }
+        Returns: number
+      }
+      dispatch_resource_suggestion_analysis: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      enqueue_kf_curation_access_alert: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       enrich_auto_published_object: {
         Args: { p_evidence: Json; p_job_id: string; p_object: string }
         Returns: boolean
@@ -2812,17 +3964,14 @@ export type Database = {
           relation_type: string
         }[]
       }
-      community_module_equivalents_v1: {
-        Args: { p_module_ids: string[] }
-        Returns: { module_id: string; equivalent_id: string }[]
-      }
       get_my_community_progress_v1: {
         Args: { p_module_ids: string[] }
-        Returns: { module_id: string; status: string; completed_at: string | null; updated_at: string }[]
-      }
-      set_my_community_progress_v1: {
-        Args: { p_module_id: string; p_completed?: boolean }
-        Returns: undefined
+        Returns: {
+          completed_at: string
+          module_id: string
+          status: string
+          updated_at: string
+        }[]
       }
       get_my_course_study_modules_v1: {
         Args: { p_course_code: string }
@@ -2856,7 +4005,7 @@ export type Database = {
         }[]
       }
       get_public_catalog_counts_v1: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           courses: number
           resources: number
@@ -2968,6 +4117,10 @@ export type Database = {
           video_lessons: Json
         }[]
       }
+      get_public_sequence_community_completions_v1: {
+        Args: { p_from: string; p_slug: string; p_to: string }
+        Returns: number
+      }
       get_public_study_module_v1: {
         Args: { p_module_slug: string }
         Returns: {
@@ -3002,7 +4155,371 @@ export type Database = {
           video_playlists: Json
         }[]
       }
-      is_facodi_editor: { Args: never; Returns: boolean }
+      is_facodi_editor: { Args: Record<PropertyKey, never>; Returns: boolean }
+      kf_assemble_quality_lesson_v1: {
+        Args: { p_receipt: string }
+        Returns: Json
+      }
+      kf_audit_odoo_mirror_remote_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_audit_odoo_slides_v1: { Args: { p_limit?: number }; Returns: Json }
+      kf_audit_youtube_sources_v1: { Args: { p_limit?: number }; Returns: Json }
+      kf_authorize_curation_editorial_v1: {
+        Args: { p_confirm: boolean; p_receipt: string; p_version: string }
+        Returns: Json
+      }
+      kf_av_confirmation_health_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_backend_trace_v1: { Args: Record<PropertyKey, never>; Returns: Json }
+      kf_capture_daily_indicators_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_check_public_course_structure_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_claim_curricular_reuse_review_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_claim_private_av_v2: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_curation_assessment_valid_v1: {
+        Args: {
+          j: Omit<
+            Database["facodi"]["Tables"]["analysis_jobs"]["Row"],
+            Database["facodi"]["Tables"]["analysis_jobs"]["ComputedFields"]
+          >
+          s: Json
+        }
+        Returns: boolean
+      }
+      kf_curation_assurance_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_curation_candidate_snapshot_v1: {
+        Args: { p_resource: string; p_unit: string }
+        Returns: Json
+      }
+      kf_curation_manufacturing_manifest_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_curation_pending_receipts_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_curation_planning_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_curation_release_receipts_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_curricular_depth_metrics_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_curricular_reuse_discovery_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_curricular_reuse_review_metrics_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_dashboard_v1: { Args: { p_days?: number }; Returns: Json }
+      kf_demand_plan_v1: { Args: Record<PropertyKey, never>; Returns: Json }
+      kf_dispatch_curricular_reuse_review_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_dispatch_private_av_v2: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_editor_live_role_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      kf_feedback_review_plan_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_finish_curricular_reuse_review_v1: {
+        Args: { p_job: string; p_result: Json; p_token: string }
+        Returns: Json
+      }
+      kf_finish_private_av_v2: {
+        Args: {
+          p_job: string
+          p_result: Json
+          p_status: number
+          p_token: string
+        }
+        Returns: Json
+      }
+      kf_learning_usage_metrics_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_legacy_source_receipt_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_list_curation_editorial_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_mirror_escape: { Args: { v: string }; Returns: string }
+      kf_mirror_expected_html_v1: { Args: { p_html: string }; Returns: string }
+      kf_mirror_health_v1: { Args: Record<PropertyKey, never>; Returns: Json }
+      kf_mirror_slide_audit_health_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_mrp_resource_av_assurance_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_mrp_source_evidence_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_odoo_elearning_sync_v1: { Args: { p_limit?: number }; Returns: Json }
+      kf_odoo_mirror_load_v1: {
+        Args: { p_data: Json; p_fields: Json; p_model: string }
+        Returns: Json
+      }
+      kf_operational_indicators_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_prepare_curation_receipts_from_odoo_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_prepare_curation_release_v1: {
+        Args: { p_mission: number; p_resource: string; p_unit: string }
+        Returns: Json
+      }
+      kf_prepare_private_av_lexical_queue_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_prepare_reference_delivery_v1: {
+        Args: { p_context: string; p_relation: string; p_task: number }
+        Returns: string
+      }
+      kf_private_av_candidate_admitted_v1: {
+        Args: { p_metadata: Json; p_object: string; p_source: string }
+        Returns: boolean
+      }
+      kf_production_metrics_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_project_private_av_evidence_v2: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_publish_approved_youtube_references: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      kf_pull_diagnosis_delivery_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_pull_odoo_outbox_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_pull_reference_delivery_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_pull_reference_intake_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_push_operational_snapshot:
+        | { Args: Record<PropertyKey, never>; Returns: number }
+        | { Args: { p_curation_probe: Json }; Returns: number }
+      kf_read_native_production_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_receive_editorial_receipt: {
+        Args: { p_hash: string; p_payload: Json }
+        Returns: Json
+      }
+      kf_record_curation_assessment_v1: {
+        Args: {
+          p_decision: string
+          p_notes: string
+          p_resource: string
+          p_sources: Json
+          p_unit: string
+        }
+        Returns: Json
+      }
+      kf_record_curation_editorial_v1: {
+        Args: {
+          p_attested: boolean
+          p_decision: string
+          p_evidence: string
+          p_order_id: string
+          p_qc_ids: Json
+          p_receipt: string
+          p_syllabus_url: string
+          p_version: string
+        }
+        Returns: Json
+      }
+      kf_reference_delivery_manifest_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_reference_intake_candidates_v1: {
+        Args: { p_since?: string }
+        Returns: Json
+      }
+      kf_refresh_production_demands_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_release_bom_revision: {
+        Args: { p_hash: string; p_payload: Json }
+        Returns: Json
+      }
+      kf_release_checkpoint_question_v1: {
+        Args: { p_dry_run?: boolean; p_receipt: string }
+        Returns: Json
+      }
+      kf_release_confirmed_curricular_reuse_v1: {
+        Args: { p_dry_run?: boolean; p_job: string }
+        Returns: Json
+      }
+      kf_release_curation_association_v1: {
+        Args: { p_dry_run?: boolean; p_receipt: string }
+        Returns: Json
+      }
+      kf_release_reconciliation_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_release_reviewed_curricular_reuse_v1: {
+        Args: { p_dry_run?: boolean; p_job: string; p_note: string }
+        Returns: Json
+      }
+      kf_resource_public_review_scope_v1: {
+        Args: { p_object: string }
+        Returns: boolean
+      }
+      kf_review_v2_classification_v1: {
+        Args: {
+          p_action: string
+          p_actor: string
+          p_classification: string
+          p_course?: string
+          p_notes?: string
+          p_unit?: string
+        }
+        Returns: Json
+      }
+      kf_review_video_candidate_v1: {
+        Args: { p_video_id: string }
+        Returns: Json
+      }
+      kf_revoke_curation_editorial_v1: {
+        Args: { p_receipt: string; p_version: string }
+        Returns: Json
+      }
+      kf_run_approved_curation_release_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_run_approved_release_queue_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_run_confirmed_curricular_reuse_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_run_diagnosis_delivery_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_run_lesson_assembly_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_run_odoo_elearning_sync_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_run_outbox_sync_v1: { Args: Record<PropertyKey, never>; Returns: Json }
+      kf_run_private_av_review_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_run_remote_channel_audit_v2: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_run_slide_audit_v1: { Args: Record<PropertyKey, never>; Returns: Json }
+      kf_run_v2_reference_queue_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_v2_enqueue_channel_v1: {
+        Args: {
+          p_actor?: string
+          p_course_id?: string
+          p_start?: boolean
+          p_youtube_ids: string[]
+        }
+        Returns: Json
+      }
+      kf_v2_ingest_reference_v1: {
+        Args: { p_actor?: string; p_course_id?: string; p_youtube_id: string }
+        Returns: Json
+      }
+      kf_v2_process_reference_v1: {
+        Args: { p_job: string; p_retry?: boolean; p_stages?: string[] }
+        Returns: Json
+      }
+      kf_validate_community_course_v1: {
+        Args: { p_expected_modules: number; p_slug: string }
+        Returns: Json
+      }
+      kf_verified_title_lexical_support_v1: {
+        Args: { p_course: string; p_title: string; p_unit: string }
+        Returns: Json
+      }
+      kf_verify_legacy_video_source_v1: {
+        Args: { p_id: string }
+        Returns: Json
+      }
+      kf_verify_odoo_curation_preflight_v1: {
+        Args: { p_order_id: string; p_qcs: Json; p_receipt: string }
+        Returns: Json
+      }
+      kf_youtube_source_health_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       link_learning_objects: {
         Args: {
           p_child_object_id: string
@@ -3022,7 +4539,7 @@ export type Database = {
           created_by: string | null
           created_by_mechanism: string | null
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           parent_object_id: string
           position: number | null
           relation_type: string
@@ -3080,6 +4597,33 @@ export type Database = {
           review_priority: number
         }[]
       }
+      list_editor_school_review_queue_v1: {
+        Args: { p_course_id: string }
+        Returns: {
+          content_fingerprint: string
+          course_id: string
+          item_title: string
+          last_reviewed_at: string
+          latest_editorial_decision: string
+          latest_editorial_note: string
+          module_id: string
+          module_slug: string
+          review_content: Json
+          school_years: number[]
+        }[]
+      }
+      list_editor_school_review_targets_v1: {
+        Args: { p_course_id: string }
+        Returns: {
+          content_fingerprint: string
+          course_id: string
+          item_title: string
+          module_id: string
+          module_slug: string
+          review_content: Json
+          school_years: number[]
+        }[]
+      }
       list_editor_science_review_queue_v1: {
         Args: { p_limit?: number; p_offset?: number }
         Returns: {
@@ -3106,6 +4650,13 @@ export type Database = {
           source_url: string
           video_title: string
           youtube_id: string
+        }[]
+      }
+      list_my_editorial_sequences_v1: {
+        Args: { p_limit?: number; p_user_id: string }
+        Returns: {
+          items: Json
+          total: number
         }[]
       }
       list_public_course_creator_channels_v1: {
@@ -3270,13 +4821,6 @@ export type Database = {
           unit_code: string
         }[]
       }
-      list_my_editorial_sequences_v1: {
-        Args: { p_limit?: number; p_user_id: string }
-        Returns: {
-          items: Json
-          total: number
-        }[]
-      }
       list_public_editorial_sequences_v1: {
         Args: { p_unit_code?: string }
         Returns: {
@@ -3346,7 +4890,7 @@ export type Database = {
           error_code: string | null
           error_message: string | null
           id: string
-          input_payload: Json
+          input_payload: NonNullable<Json>
           input_url: string | null
           job_type: string
           learning_object_id: string | null
@@ -3356,7 +4900,7 @@ export type Database = {
           request_source: string
           requested_by: string | null
           resource_suggestion_id: string | null
-          result_payload: Json
+          result_payload: NonNullable<Json>
           started_at: string | null
           status: string
           updated_at: string
@@ -3412,7 +4956,7 @@ export type Database = {
           id: string
           job_id: string | null
           learning_object_id: string
-          payload: Json
+          payload: NonNullable<Json>
           provider: string | null
           provider_model: string | null
           result_type: string
@@ -3427,6 +4971,16 @@ export type Database = {
       }
       record_editor_course_review_v1: {
         Args: { p_decision: string; p_issue_key: string; p_review_note: string }
+        Returns: string
+      }
+      record_editor_school_review_v1: {
+        Args: {
+          p_course_id: string
+          p_decision: string
+          p_expected_fingerprint: string
+          p_module_slug: string
+          p_review_note: string
+        }
         Returns: string
       }
       record_semantic_match: {
@@ -3447,11 +5001,11 @@ export type Database = {
           confidence_score: number | null
           created_at: string
           created_by_mechanism: string | null
-          evidence: Json
+          evidence: NonNullable<Json>
           explanation: string | null
           id: string
           match_type: string
-          metadata: Json
+          metadata: NonNullable<Json>
           score: number
           source_object_id: string
           target_object_id: string
@@ -3570,6 +5124,10 @@ export type Database = {
         }
         Returns: Json
       }
+      set_my_community_progress_v1: {
+        Args: { p_completed?: boolean; p_module_id: string }
+        Returns: undefined
+      }
       set_my_study_module_completion_v1: {
         Args: { p_completed: boolean; p_module_slug: string }
         Returns: {
@@ -3627,9 +5185,9 @@ export type Database = {
           id: string
           keywords: string[]
           language: string
-          metadata: Json
+          metadata: NonNullable<Json>
           object_type: string
-          objectives: Json
+          objectives: NonNullable<Json>
           published: boolean
           slug: string
           source_id: string | null
