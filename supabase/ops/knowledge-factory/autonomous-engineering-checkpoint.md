@@ -389,3 +389,33 @@ No schema, grants, RLS, learner data, content publication, query-key shape,
 cache policy, UI copy or layout is changed by this extraction. Full validation
 and remote gates remain required; real authenticated learner/editor E2E is
 still unavailable and is not substituted with these MSW contracts.
+
+### Reopened production catalog incident — 2026-12-01 19:16 UTC
+
+#559 merged as `1b4b9947` after all three PR gates passed, but its production
+build `57b28884-8763-4314-a341-cb88cb3f95bf` failed while reading public
+relations, including the existing disjoint-range recovery. The deployed
+revision remains `5d1ce453`; do not claim the mobile fix is deployed.
+
+On unchanged community-review commit `bbda738a`, lint/types, 909 coverage
+cases / 181 files, 23 Node cases and 61 email cases passed, but the live build
+failed after all existing bounded sequence retries. Keep this refactor draft
+and unmerged. Do not retry provider builds blindly or raise timeouts.
+
+The sequence v2 body still exactly matches the deployed migration
+(whitespace-normalized body MD5 `80be1f1e03ee3ee082d10cc4eb5c075e`), retains
+its generic-plan setting, and no newer migration exists. Anonymous timeout
+remains 3 s. Four finite anonymous client probes (exact-count v1, ordinary v1,
+global v2 and nonexistent-unit v2) all exceeded an explicit 3000 ms wall-clock
+budget. The public Auth health endpoint still answered in 139 ms, a minimal
+catalog read in 1000 ms, and an isolated anonymous database execution of the
+missing-unit RPC took 672 ms. This distinguishes client-wall-clock failures
+from SQL-only timings; it does not establish a single root cause.
+
+The 19:07–19:16 UTC log window includes 39 relation 500s, eight coverage 500s
+and four sequence-v1 500s. The earlier zero-5xx observation was bounded and
+must not be treated as lasting recovery. No new SQL or permissions change
+was deployed for this recurrence. Next: isolate the remaining relation/RLS
+planning cost using the retained fixture before proposing any policy change,
+then require complete role/output equivalence, fresh anonymous thresholds,
+the unchanged full build and the actual production revision.
