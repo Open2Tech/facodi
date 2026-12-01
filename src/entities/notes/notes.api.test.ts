@@ -49,7 +49,12 @@ describe('curricular notebook API integration', () => {
       }),
       http.get(`${root}/rest/v1/curricular_units`, ({ request }) => {
         expect(request.headers.get('Accept-Profile')).toBe('facodi');
-        expect(new URL(request.url).searchParams.get('select')).toContain('courses!inner(slug)');
+        const params = new URL(request.url).searchParams;
+        expect(params.get('select')).toContain('courses!inner(slug)');
+        expect(params.get('status')).toBe('eq.active');
+        expect(params.get('courses.published')).toBe('eq.true');
+        expect(params.get('courses.status')).toBe('eq.active');
+        if (params.get('published') === 'eq.true') return HttpResponse.json([]);
         return HttpResponse.json([{ learning_object_id: 'uc-obj', slug: '140064284', courses: { slug: 'bioquimica' } }]);
       }),
     );

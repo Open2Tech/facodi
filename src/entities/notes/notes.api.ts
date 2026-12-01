@@ -63,7 +63,7 @@ export async function listMyNotes(signal?: AbortSignal): Promise<StudyNote[]> {
     const { data: units, error: unitError } = await supabase.from('curricular_units')
       .select('learning_object_id, slug, courses!inner(slug)')
       .in('learning_object_id', unitIds)
-      .eq('published', true).eq('status', 'active')
+      .eq('status', 'active')
       .eq('courses.published', true).eq('courses.status', 'active').abortSignal(signal);
     if (!unitError) for (const unit of units ?? []) {
       if (unit.learning_object_id && unit.courses?.slug) {
