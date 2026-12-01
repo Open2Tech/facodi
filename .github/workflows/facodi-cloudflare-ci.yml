@@ -60,7 +60,7 @@ jobs:
         run: bunx playwright test e2e/facodi.spec.ts --project=chromium --grep "video page loads YouTube|study notebook keeps private|integrated lesson notebook|new note drafts|lesson search keeps playback|sequence navigation carries playback consent|complete and continue waits|a progress lookup failure|embedded .* notebook saves" --output=test-results/study-player --reporter=list
       - name: Upload community pathways browser evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: community-pathways-browser-evidence
           path: |

@@ -45,7 +45,7 @@ jobs:
       PGPASSWORD: local_ci_only
       PGDATABASE: curricular_progress_ci
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Validate candidate against disposable fixture
         env:
           PGPORT: ${{ job.services.postgres.ports[5432] }}

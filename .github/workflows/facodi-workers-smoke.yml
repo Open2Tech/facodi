@@ -24,10 +24,11 @@ jobs:
         run: |
           echo "::error::Run this workflow on the facodi branch."
           exit 1
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
+          package-manager-cache: false
       - name: Wait for the matching deployment
         env:
           GITHUB_TOKEN: ${{ github.token }}
