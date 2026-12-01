@@ -2049,6 +2049,7 @@
     "openSequence": "Ver secuencia"
   },
   "curricularProgress": {
+    "chooseContext": "Elige la asignatura para seguir tu progreso",
     "title": "Tu progreso en los módulos"
   },
   "ifesProgress": {
