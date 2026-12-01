@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
 import { getSequence, listMySequences, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
-import { completionPercent, filterSequences, nextItem, type SequenceItem, type SequenceSummary, type VideoProgress } from '@/entities/sequence/sequence';
+import { completionPercent, filterSequences, nextItem, sequenceStudyDuration, validLessonDuration, type SequenceItem, type SequenceSummary, type VideoProgress } from '@/entities/sequence/sequence';
 
 const base = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
 const progressRow = { video_id: 'v1', completed_at: '2026-11-14T10:00:00Z', last_position_seconds: 0, updated_at: '2026-11-14T10:00:00Z' };
@@ -93,7 +93,7 @@ describe('FACODI editorial sequences', () => {
     server.use(
       http.post(`${base}/rpc/get_public_editorial_playlist_v2`, () => HttpResponse.json([{
         playlist_id: 'p1', playlist_slug: 'a', playlist_title: 'A', playlist_description: '', language: 'pt', item_count: 2, verified_metadata_count: 2,
-        items: [{ position: 1, video_id: 'v1', title: 'One', slug: 'one', activity: 'Read and reflect.' }, { position: 2, video_id: 'v2', title: 'Two', slug: 'two', activity: null }],
+        items: [{ position: 1, video_id: 'v1', title: 'One', slug: 'one', activity: 'Read and reflect.', duration_seconds: 420 }, { position: 2, video_id: 'v2', title: 'Two', slug: 'two', activity: null }],
         curricular_units: [],
       }])),
       http.get(`${base}/learning_objects`, () => { extraRequests++; return HttpResponse.json([]); }),
@@ -101,6 +101,7 @@ describe('FACODI editorial sequences', () => {
     );
     const sequence = await getSequence('a');
     expect(sequence?.items.map(lesson => [lesson.slug, lesson.activity])).toEqual([['one', 'Read and reflect.'], ['two', null]]);
+    expect(sequence?.items.map(lesson => lesson.durationSeconds)).toEqual([420, null]);
     expect(extraRequests).toBe(0);
   });
 
@@ -171,5 +172,22 @@ describe('FACODI editorial sequences', () => {
     expect(completionPercent(199, 200)).toBe(99);
     expect(completionPercent(2, 2)).toBe(100);
     expect(completionPercent(0, 0)).toBe(0);
+  });
+});
+
+describe('sequence study duration', () => {
+  it('reports only known totals and excludes completed lessons from remaining time', () => {
+    const items = [{ ...item('a'), durationSeconds: 100 }, { ...item('b'), durationSeconds: 200 }, item('c')];
+    const progress = new Map<string, VideoProgress>([
+      ['a', { videoId: 'a', completedAt: 'x', lastPosition: 0, updatedAt: 'x' }],
+      ['b', { videoId: 'b', completedAt: null, lastPosition: 50, updatedAt: 'x' }],
+    ]);
+    expect(sequenceStudyDuration(items, progress)).toEqual({ totalSeconds: 300, remainingSeconds: 150, knownLessons: 2, unknownRemaining: 1, remainingLessons: 2 });
+  });
+  it('clamps stored positions and does not invent unknown durations', () => {
+    expect([0, -1, null, '120', Infinity, 1.5].map(validLessonDuration)).toEqual([null,null,null,null,null,null]);
+    const items = [{ ...item('a'), durationSeconds: 100 }, item('b')];
+    const progress = new Map<string, VideoProgress>([['a', { videoId: 'a', completedAt: null, lastPosition: 300, updatedAt: 'x' }]]);
+    expect(sequenceStudyDuration(items, progress)).toMatchObject({ remainingSeconds: 0, unknownRemaining: 1, remainingLessons: 2 });
   });
 });
