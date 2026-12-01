@@ -511,3 +511,16 @@ file, policy, dependency or cache abstraction is introduced. The 44 targeted
 tests and typecheck pass; the only initial lint warnings were in generated
 coverage output. This change is stacked on #560 and requires its own final
 validation and gates.
+
+On unchanged `3a818cab`, lint/types, 911 unit coverage cases, 23 Node cases,
+61 email cases, the offline build and bundle budgets passed. Its Cloudflare
+preview also succeeded; this is one bounded success, not proof the reported
+service instability is resolved. The four mocked community-pathway browser
+cases passed, but exposed duplicate React keys: two sibling lesson-gallery
+components both used the module ID. Their keys now include their distinct
+component roles; the lesson parent remains keyed by module, so lesson changes
+still reset state. The browser test checks for duplicate-key console errors,
+and its relations mock now respects the requested relation type. All four
+cases pass without those warnings, including start, completion, language
+switch, reload, resume and notebook navigation. Final validation must run on
+the new commit; the branch stays stacked on the still-blocked #560.
