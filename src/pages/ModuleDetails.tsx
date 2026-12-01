@@ -1,3 +1,4 @@
+import { ModuleConceptNote } from '@/components/course/ModuleConceptNote';
 import { ModuleSelfReview } from '@/components/course/ModuleSelfReview';
 import { ModuleCurricularProgress } from '@/components/course/ModuleCurricularProgress';
 import { learningActionClass } from '@/components/layout/learningActionClass';
@@ -56,6 +57,7 @@ export default function ModuleDetails() {
   const deliverable = metaText(module.metadata,'suggested_deliverable');
   const selfReview = metaText(module.metadata,'self_review_criteria');
   const workedSolution = metaText(module.metadata,'worked_solution');
+  const conceptNote = metaText(module.metadata,'concept_note');
   const grouped = GROUPS.map(type => ({
     type, items: items.filter(item => item.object_type === type),
   })).filter(group => group.items.length > 0);
@@ -95,10 +97,12 @@ export default function ModuleDetails() {
     </LearningDetailHeader>
     <ModuleCurricularProgress module={module} units={units} />
     <StudySectionIndex label={t('studyModules.title')} sections={[
+      { hash: '#module-concept', label: t('studyModules.conceptNote'), icon: BookOpen, visible: Boolean(conceptNote) },
       { hash: '#module-practice', label: t('studyModules.practice'), icon: ClipboardList, visible: Boolean(activity || deliverable || selfReview || workedSolution) },
       { hash: '#module-materials', label: t('studyModules.materials'), icon: BookOpen, count: items.length },
       { hash: '#module-curricular-context', label: t('studyModules.linkedUnits'), icon: GraduationCap, count: units.length, visible: units.length > 0 },
     ]} />
+    <ModuleConceptNote note={conceptNote} />
     {(activity || deliverable || selfReview || workedSolution) && <section aria-labelledby="module-practice" className="mt-10 border border-foreground border-t-4 border-t-primary bg-card p-6 sm:p-8">
       <div className="flex items-center gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center border border-foreground bg-primary text-brand-ink" aria-hidden="true">
