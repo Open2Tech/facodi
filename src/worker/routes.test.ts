@@ -61,6 +61,15 @@ describe('worker', () => {
     expect(head.headers.get('Location')).toBe('https://facodi.com/about');
   });
 
+  it('redirects retired locale home URLs without rewriting unknown localized paths', async () => {
+    for (const path of ['/pt', '/es', '/fr/']) {
+      const response = await get(path);
+      expect(response.status, path).toBe(301);
+      expect(response.headers.get('Location'), path).toBe('https://facodi.com/');
+    }
+    expect((await get('/es/unknown')).status).toBe(404);
+  });
+
   it('redirects historical editorial bookmarks to the recovered archive without leaking query data', async () => {
     const destinations = {
       "/blog": "https://edu-facodi.odoo.com/en/noticias",
