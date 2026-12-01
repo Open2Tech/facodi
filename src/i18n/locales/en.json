@@ -1,4 +1,15 @@
 {
+  "academicSource": {
+    "kinds": {
+      "practice": "Practice and exercises",
+      "exam": "Reference exam",
+      "project": "Project or lab",
+      "caseStudy": "Case study",
+      "research": "Academic research",
+      "reference": "Reference material"
+    },
+    "originalLinkNotice": "Supplementary material: consult the original source. This reference is not an official assessment or teacher approval."
+  },
   "schoolReview": {
     "pilotGroup": "Launch pilot — Mathematics",
     "otherGroup": "Other modules",
