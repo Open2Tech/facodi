@@ -454,3 +454,26 @@ failed production #559 rollout, and does not establish lasting API recovery.
 A final unchanged-commit local run remains the integration gate. The unrelated
 local `.gitignore` addition for coverage is preserved and excluded from this
 work. Do not mark the overall production incident resolved on one green build.
+
+### Release gate remains closed — issue #561
+
+The final unchanged local run on `45fe0760` again passed lint/types, 909 unit
+coverage cases, 23 Node cases and 61 email cases, then failed after all
+existing sequence retries. Its real preview sequence route also rendered the
+explicit 57014 error at about 19:26 UTC rather than lessons. Therefore #560
+remains draft and unmerged, even though its preceding revision had three
+green remote checks. Issue #561 records the P0 learner-facing incident,
+rejected approaches, exact next investigation and acceptance requirements.
+
+The production revision remains `5d1ce453`. #559 is integrated, not deployed.
+Native Cloudflare preview cleanup was reverified after its GitHub branch
+disappeared: its config is absent and its preview URL returns 404. All 25
+remaining preview configurations retain `auto_delete=true`; the active #560
+preview is not a stale merged deployment.
+
+The disposable PostgreSQL process/socket, extracted runtime, database and
+downloaded package have been removed. Public fixture inputs, loader, rollback
+experiments and logs remain in the session workspace for continuity. There is
+no background engineering runner. The unrelated local `.gitignore` change
+remains untouched. Do not restart broad refactoring or retry production
+builds merely to obtain a green result before resolving #561.
