@@ -4,7 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ClipboardCheck, ExternalLink, RefreshCcw, ShieldCheck } from 'lucide-react';
 import { z } from 'zod';
 import { useAuth } from '@/features/auth/useAuth';
-import { supabase } from '@/shared/api/supabase/supabaseClient';
+import {
+  authorizeCurationEditorial, listCurationEditorialReceipts, recordCurationEditorial, revokeCurationEditorial,
+} from '@/entities/knowledgeFactory/knowledgeFactory.api';
+import { knowledgeFactoryKeys } from '@/entities/knowledgeFactory/knowledgeFactory.keys';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -29,14 +32,6 @@ const receiptSchema = z.object({
 type Receipt = z.infer<typeof receiptSchema>;
 type Decision = 'pass' | 'revision_required' | 'reject';
 
-async function rpc(name: string, params: Record<string, unknown> = {}) {
-  const client = supabase as unknown as { rpc: (method: string, args: Record<string, unknown>) =>
-    Promise<{ data: unknown; error: { message: string } | null }> };
-  const { data, error } = await client.rpc(name, params);
-  if (error) throw new Error(error.message);
-  return data;
-}
-
 function ReceiptCard({ item, refresh }: { item: Receipt; refresh: () => Promise<void> }) {
   const [decision, setDecision] = useState<Decision>('revision_required');
   const [note, setNote] = useState('');
@@ -54,15 +49,15 @@ function ReceiptCard({ item, refresh }: { item: Receipt; refresh: () => Promise<
   const mutation = useMutation({
     mutationFn: async (action: 'review' | 'authorize' | 'revoke') => {
       const common = { p_receipt: item.receipt_id, p_version: item.version };
-      if (action === 'review') return rpc('kf_record_curation_editorial_v1', {
+      if (action === 'review') return recordCurationEditorial({
         ...common, p_decision: decision, p_evidence: note.trim(),
         p_syllabus_url: decision === 'pass' ? syllabus.trim() : null,
         p_order_id: decision === 'pass' ? order.trim() : null,
         p_qc_ids: decision === 'pass' ? parsedIds.map(Number) : null,
         p_attested: decision === 'pass' && attested,
       });
-      if (action === 'authorize') return rpc('kf_authorize_curation_editorial_v1', { ...common, p_confirm: confirm });
-      return rpc('kf_revoke_curation_editorial_v1', common);
+      if (action === 'authorize') return authorizeCurationEditorial({ ...common, p_confirm: confirm });
+      return revokeCurationEditorial(common);
     },
     onSuccess: async (_, action) => {
       setMessage(action === 'authorize' ? 'Autorização registada. A fila ainda verifica os controlos nativos do Odoo.' :
@@ -141,9 +136,9 @@ function ReceiptCard({ item, refresh }: { item: Receipt; refresh: () => Promise<
 export default function EditorKnowledgeFactory() {
   const { user } = useAuth();
   const client = useQueryClient();
-  const key = ['facodi', 'kf-curation-editorial', user?.id ?? ''];
+  const key = knowledgeFactoryKeys.curationEditorial(user?.id ?? '');
   const query = useQuery({ queryKey: key, enabled: !!user,
-    queryFn: async () => receiptSchema.array().parse(await rpc('kf_list_curation_editorial_v1')) });
+    queryFn: async () => receiptSchema.array().parse(await listCurationEditorialReceipts()) });
   const refresh = async () => { await client.invalidateQueries({ queryKey: key }); };
   const items = query.data ?? [];
   return <div className="space-y-7">
