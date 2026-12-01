@@ -1,8 +1,8 @@
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { useEffect, useId, useImperativeHandle, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Play, RotateCcw } from 'lucide-react';
 import { PlaybackNavigation } from './PlaybackNavigation';
-import { commandMessage, embedUrl, isYouTubeOrigin, listeningMessage, readCurrentTime, readPlaybackError, readPlaylistUpdate, watchUrl, YOUTUBE_EMBED_ORIGIN } from './youtubeBridge';
+import { commandMessage, embedUrl, isYouTubeOrigin, listeningMessage, readCurrentTime, readPlaybackError, readPlaybackSnapshot, readPlaylistUpdate, playbackShortcut, watchUrl, YOUTUBE_EMBED_ORIGIN, type PlaybackSnapshot } from './youtubeBridge';
 
 export type YouTubePlayerHandle = {
   /** Jump to a position, loading the embed first when the learner has not pressed play yet. */
@@ -33,12 +33,17 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
   const lastTime = useRef(start ?? 0);
   const [position, setPosition] = useState<{ index?: number; total?: number }>({});
   const frame = useRef<HTMLIFrameElement>(null);
+  const keyboardSurface = useRef<HTMLDivElement>(null);
+  const shortcutHint = useId();
+  const snapshot = useRef<PlaybackSnapshot>({});
+  const playlistIndex = useRef<number | undefined>(undefined);
   const onTimeRef = useRef(onTime);
   useEffect(() => { onTimeRef.current = onTime; }, [onTime]);
 
   useImperativeHandle(ref, () => ({
     seekTo(seconds) {
       lastTime.current = Math.floor(seconds);
+      snapshot.current.time = seconds;
       if (!playing) {
         setStartAt(Math.floor(seconds));
         setPlaying(true);
@@ -57,11 +62,16 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
       if (event.source !== frame.current?.contentWindow || !isYouTubeOrigin(event.origin)) return;
       if (playlistId) {
         const { index, total } = readPlaylistUpdate(event.data);
+        if (index !== undefined && index !== playlistIndex.current) {
+          snapshot.current = {};
+          playlistIndex.current = index;
+        }
         if (index !== undefined || total !== undefined) setPosition(current => {
           const next = { index: index ?? current.index, total: total ?? current.total };
           return current.index === next.index && current.total === next.total ? current : next;
         });
       }
+      snapshot.current = { ...snapshot.current, ...readPlaybackSnapshot(event.data) };
       if (readPlaybackError(event.data)) setPlaybackError(true);
       const time = readCurrentTime(event.data);
       if (time !== null) {
@@ -77,6 +87,8 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
     // Retry only on explicit learner action, preserving the last known position for a video.
     if (!playlistId) setStartAt(Math.floor(lastTime.current));
     setLoaded(false);
+    snapshot.current = {};
+    playlistIndex.current = undefined;
     setPlaybackError(false);
     setPosition({});
     setAttempt(current => current + 1);
@@ -85,11 +97,46 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
   function move(command: 'previousVideo' | 'nextVideo') {
     frame.current?.contentWindow?.postMessage(commandMessage(command), YOUTUBE_EMBED_ORIGIN);
   }
+  function handleKeyboard(event: KeyboardEvent<HTMLDivElement>) {
+    // Character shortcuts are scoped to this focused surface, not the document.
+    // The iframe itself handles native shortcuts; child buttons keep their usual keyboard behaviour.
+    if (event.target !== event.currentTarget || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    const key = event.shiftKey
+      ? (event.key.toLowerCase() === 'n' ? 'Shift+N' : event.key.toLowerCase() === 'p' ? 'Shift+P' : '')
+      : event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (!key) return;
+    if (event.repeat && ['k', ' ', 'm', 'f', 'Shift+N', 'Shift+P'].includes(key)) { event.preventDefault(); return; }
+    if (!playing && (key === 'k' || key === ' ')) {
+      event.preventDefault();
+      setPlaying(true);
+      onPlay?.();
+      return;
+    }
+    if (!playing || playbackError) return;
+    if (key === 'f') {
+      if (document.fullscreenElement === keyboardSurface.current && document.exitFullscreen) {
+        event.preventDefault();
+        void document.exitFullscreen().catch(() => undefined);
+      } else if (!document.fullscreenElement && document.fullscreenEnabled && keyboardSurface.current?.requestFullscreen) {
+        event.preventDefault();
+        void keyboardSurface.current.requestFullscreen().catch(() => undefined);
+      }
+      return;
+    }
+    if (!loaded || !frame.current?.contentWindow) return;
+    const action = playbackShortcut(key, snapshot.current, playlistId ? position : undefined);
+    if (!action) return;
+    event.preventDefault();
+    frame.current.contentWindow.postMessage(commandMessage(action.command, action.args), YOUTUBE_EMBED_ORIGIN);
+    if (action.update) snapshot.current = { ...snapshot.current, ...action.update };
+  }
+
   const { index, total } = position;
   const knownPosition = index !== undefined && total !== undefined && index < total;
 
   return <>
-    <div className="relative aspect-video min-h-[200px] w-full overflow-hidden bg-ink">
+    <div ref={keyboardSurface} role="group" aria-label={t('video.keyboardPlayer', { title })} aria-describedby={shortcutHint} tabIndex={0} onKeyDown={handleKeyboard}
+      className="relative aspect-video min-h-[200px] w-full overflow-hidden bg-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&:fullscreen]:aspect-auto [&:fullscreen]:h-full">
       {playing
         ? <iframe
           key={attempt}
@@ -106,7 +153,7 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
           referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
         />
-        : <button type="button" onClick={() => { setPlaying(true); onPlay?.(); }} aria-label={t(playlistId ? 'video.playPlaylist' : 'video.play', { title })}
+        : <button type="button" onClick={event => { if (event.detail === 0) keyboardSurface.current?.focus(); setPlaying(true); onPlay?.(); }} aria-label={t(playlistId ? 'video.playPlaylist' : 'video.play', { title })}
           className="group absolute inset-0 block h-full w-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-primary">
           {thumbnail && !imageFailed && <img src={thumbnail} alt="" decoding="async" onError={() => setImageFailed(true)} className="h-full w-full object-cover opacity-75 transition-opacity duration-300 group-hover:opacity-95" />}
           <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center bg-primary text-primary-foreground shadow-[0_10px_30px_rgb(0_0_0/0.45)] transition-transform duration-200 ease-out group-hover:scale-105 sm:h-20 sm:w-20">
@@ -116,6 +163,11 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
         </button>}
     </div>
     <div className="border-t border-input bg-card px-3 py-2 sm:px-4">
+      <details className="mb-1 text-xs text-muted-foreground">
+        <summary className="min-h-8 cursor-pointer py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('video.keyboardShortcuts')}</summary>
+        <p id={shortcutHint} className="pb-2 leading-relaxed">{t('video.keyboardHint')}{playlistId && <> {t('video.keyboardPlaylistHint')}</>}</p>
+        <button type="button" onClick={() => keyboardSurface.current?.focus()} className="min-h-11 font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('video.keyboardFocus')}</button>
+      </details>
       {playbackError && <p role="alert" className="mb-1 text-sm text-muted-foreground">{t('video.playbackUnavailable')}</p>}
       <div className="flex flex-wrap items-center justify-between gap-x-4">
         <a href={watchUrl(playlistId ?? videoId, !!playlistId, startAt)} target="_blank" rel="noopener noreferrer"
