@@ -1,15 +1,14 @@
 import { HOME_SNAPSHOT_FILE, isAppRoute, isPrivateRoute, legacyPublicRedirect, NOINDEX, SECURITY_HEADERS } from './routes';
+import { isPreviewHost } from '../shared/seo/indexingPolicy';
 
 /** Cloudflare Workers static assets binding (only the part this Worker uses). */
 interface AssetsBinding { fetch(request: Request): Promise<Response> }
 export interface Env { ASSETS: AssetsBinding }
 
-const PREVIEW_HOST = /\.workers\.dev$/;
-
 function respond(source: Response, status: number, url: URL, noindex: boolean) {
   const headers = new Headers(source.headers);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
-  if (noindex || PREVIEW_HOST.test(url.hostname)) headers.set('X-Robots-Tag', NOINDEX);
+  if (noindex || isPreviewHost(url.hostname)) headers.set('X-Robots-Tag', NOINDEX);
   return new Response(source.body, { status, statusText: status === 404 ? 'Not Found' : 'OK', headers });
 }
 
