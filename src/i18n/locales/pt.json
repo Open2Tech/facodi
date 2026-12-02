@@ -3772,5 +3772,73 @@
     "playlists": "Playlists",
     "outcomes": "Objetivos",
     "notes": "Caderno"
+  },
+  "coverage": {
+    "title": "Cobertura educacional",
+    "description": "Diagnóstico curricular, profundidade dos materiais e prioridades de enriquecimento.",
+    "observed": "Atualizado",
+    "refresh": "Atualizar",
+    "scope": "Âmbito curricular",
+    "institution": "Instituição",
+    "course": "Curso",
+    "all": "Todos",
+    "scopeSummary": "{{total}} UCs públicas · {{measured}} medidas · {{unmeasured}} sem medição",
+    "definition": "Cobertura básica significa pelo menos um material direto reconhecido pelas regras KF. Audiovisual, sequências editoriais e materiais estruturados são dimensões distintas, não certificações pedagógicas. Objetivos contam registos de learning_outcomes; unidades sem medição são excluídas das quatro taxas de materiais.",
+    "courses": "Matriz por curso",
+    "total": "Total",
+    "units": "Fila de enriquecimento curricular",
+    "search": "Pesquisar UC, código ou curso",
+    "gaps": "Lacunas",
+    "results": "{{count}} resultados",
+    "reset": "Limpar filtros",
+    "noResults": "Nenhuma UC corresponde aos filtros.",
+    "unit": "Unidade curricular",
+    "status": "Prioridade sugerida",
+    "previous": "Anterior",
+    "next": "Seguinte",
+    "inventory": "Inventário global de objetos",
+    "inventoryDescription": "Independente dos filtros curriculares. Sem pai público indica ausência de uma relação direta contains com um objeto público; não é prova de que o material seja inacessível.",
+    "published": "Publicados",
+    "draft": "Rascunhos",
+    "noParent": "Sem pai público",
+    "type": "Tipo",
+    "metric": {
+      "covered": "UCs com materiais",
+      "empty": "UCs sem materiais",
+      "av": "Audiovisual",
+      "editorial": "Sequência editorial",
+      "structured": "Material estruturado",
+      "outcomes": "Objetivos registados",
+      "materials": "Materiais"
+    },
+    "filter": {
+      "all": "Todas as UCs",
+      "empty": "Sem materiais",
+      "av": "Sem audiovisual",
+      "editorial": "Sem sequência editorial",
+      "structured": "Sem material estruturado",
+      "outcomes": "Sem objetivos registados",
+      "modality": "Modalidade específica",
+      "unmeasured": "Sem medição"
+    },
+    "priority": {
+      "0": "Investigar medição",
+      "1": "P0 · Sem materiais",
+      "2": "P1 · Rever modalidade",
+      "3": "P1 · Enriquecer",
+      "4": "P2 · Objetivos",
+      "5": "Monitorizar"
+    },
+    "types": {
+      "course": "Curso",
+      "curricular_unit": "UC",
+      "collection": "Coleção",
+      "document": "Documento",
+      "external_resource": "Referência externa",
+      "module": "Módulo",
+      "playlist": "Playlist",
+      "topic": "Tópico",
+      "video": "Vídeo"
+    }
   }
 }
