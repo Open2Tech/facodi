@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 const execFileAsync = promisify(execFile);
 const script = path.resolve('scripts/generate-seo-snapshots.mjs');
+const sequenceId = '00000000-0000-4000-8000-000000000101';
 const shell = '<head><!-- seo:start -->old<!-- seo:end --></head><body><div id="root"></div></body>';
 let directory;
 let server;
@@ -26,6 +27,7 @@ function run(url, key = 'test-key') {
 }
 
 async function serveSequences(rows, contentRange, resources = [], catalogue = {}) {
+  rows = rows.map(row => ({ playlist_id: sequenceId, ...row }));
   const tables = { courses: catalogue.courses ?? [], curricular_units: catalogue.units ?? [], learning_object_relations: catalogue.relations ?? [], youtube_videos: catalogue.videos ?? [] };
   let sequenceTimeouts = catalogue.sequenceTimeouts ?? 0;
   let relationScans = 0;
@@ -49,6 +51,19 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
       let sourceRows = isRelation ? tables.learning_object_relations.map((row, index) => ({
         ...row, id: `00000000-0000-4000-9000-${String(index + 1).padStart(12, '0')}`,
       })) : resources;
+      if (isRelation) {
+        const scope = url.searchParams.get('parent_object_id');
+        if (!scope?.startsWith('in.(') || !scope.endsWith(')')) {
+          response.writeHead(400).end(JSON.stringify({ error: 'Scoped parent filter required' }));
+          return;
+        }
+        const parents = scope.slice(4, -1).split(',');
+        if (parents.length > 64 || parents.some(id => !/^[0-9a-f-]{36}$/.test(id))) {
+          response.writeHead(400).end(JSON.stringify({ error: 'Invalid parent scope' }));
+          return;
+        }
+        sourceRows = sourceRows.filter(row => parents.includes(row.parent_object_id));
+      }
       const range = url.searchParams.get('and');
       if (isRelation && range) {
         const [lower, upper] = range.slice(1,-1).split(',').map(value => value.replace(/^id\.(?:gte|lt)\./, ''));
@@ -176,7 +191,7 @@ describe('SEO snapshot build', () => {
   it('links units, videos and sequences to each other in plain HTML, in curated order', async () => {
     await prepare();
     const url = await serveSequences([{
-      playlist_id: 'sequence-lo', playlist_slug: 'calculo-derivadas', playlist_title: 'Cálculo — derivadas', playlist_description: 'Vídeos externos ordenados por tema.',
+      playlist_id: '00000000-0000-4000-8000-000000000101', playlist_slug: 'calculo-derivadas', playlist_title: 'Cálculo — derivadas', playlist_description: 'Vídeos externos ordenados por tema.',
       language: 'pt', item_count: 2, unit_codes: ['101'], cover_youtube_id: 'aaaaaaaaaaa',
     }], '0-0/1', [
       { id: '00000000-0000-4000-8000-000000000001', slug: 'limites', title: 'Limites', object_type: 'video', status: 'active', description: 'Vídeo externo do canal X.', metadata: { youtube_video_id: 'aaaaaaaaaaa' } },
@@ -184,14 +199,14 @@ describe('SEO snapshot build', () => {
       { id: '00000000-0000-4000-8000-000000000003', slug: 'pendente', title: 'Pendente', object_type: 'video', status: 'active', metadata: {} },
     ], {
       courses: [{ slug: 'lesti', title: 'LESTI', learning_object_id: 'course-lo' }],
-      units: [{ slug: '101', code: '101', title: 'Análise I', learning_object_id: 'unit-lo', courses: { slug: 'lesti', title: 'LESTI' } }],
+      units: [{ slug: '101', code: '101', title: 'Análise I', learning_object_id: '00000000-0000-4000-8000-000000000102', courses: { slug: 'lesti', title: 'LESTI' } }],
       relations: [
-        { parent_object_id: 'unit-lo', child_object_id: '00000000-0000-4000-8000-000000000002', position: 2, review_status: 'approved' },
-        { parent_object_id: 'unit-lo', child_object_id: '00000000-0000-4000-8000-000000000001', position: 1, review_status: 'approved' },
-        { parent_object_id: 'unit-lo', child_object_id: '00000000-0000-4000-8000-000000000003', position: 3, review_status: 'pending' },
-        { parent_object_id: 'sequence-lo', child_object_id: '00000000-0000-4000-8000-000000000002', position: 2, review_status: 'approved', review_scope: 'title_and_channel_only' },
-        { parent_object_id: 'sequence-lo', child_object_id: '00000000-0000-4000-8000-000000000001', position: 1, review_status: 'approved', review_scope: 'title_and_channel_only' },
-        { parent_object_id: 'sequence-lo', child_object_id: '00000000-0000-4000-8000-000000000003', position: 3, review_status: 'pending', review_scope: 'title_and_channel_only' },
+        { parent_object_id: '00000000-0000-4000-8000-000000000102', child_object_id: '00000000-0000-4000-8000-000000000002', position: 2, review_status: 'approved' },
+        { parent_object_id: '00000000-0000-4000-8000-000000000102', child_object_id: '00000000-0000-4000-8000-000000000001', position: 1, review_status: 'approved' },
+        { parent_object_id: '00000000-0000-4000-8000-000000000102', child_object_id: '00000000-0000-4000-8000-000000000003', position: 3, review_status: 'pending' },
+        { parent_object_id: '00000000-0000-4000-8000-000000000101', child_object_id: '00000000-0000-4000-8000-000000000002', position: 2, review_status: 'approved', review_scope: 'title_and_channel_only' },
+        { parent_object_id: '00000000-0000-4000-8000-000000000101', child_object_id: '00000000-0000-4000-8000-000000000001', position: 1, review_status: 'approved', review_scope: 'title_and_channel_only' },
+        { parent_object_id: '00000000-0000-4000-8000-000000000101', child_object_id: '00000000-0000-4000-8000-000000000003', position: 3, review_status: 'pending', review_scope: 'title_and_channel_only' },
       ],
       videos: [
         { id: 'video-1', learning_object_id: '00000000-0000-4000-8000-000000000001', youtube_video_id: 'aaaaaaaaaaa' },
@@ -237,26 +252,23 @@ describe('SEO snapshot build', () => {
 
   it('fails closed after two retries of a persistent SQL statement timeout', async () => {
     await prepare();
-    const url = await serveSequences([], '*/0', [], { relationTimeouts: 100 });
+    const url = await serveSequences([{ playlist_id: sequenceId, playlist_slug: 'historia', playlist_title: 'História', item_count: 0, cover_youtube_id: null }], '0-0/1', [], { relationTimeouts: 100 });
     await expect(run(url)).rejects.toMatchObject({ stderr: expect.stringContaining('statement timeout') });
     await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   }, 15000);
 
-  it('recovers a persistent unpartitioned relation timeout using bounded UUID ranges', async () => {
+  it('ignores relations whose parents are not in the public SEO graph', async () => {
     await prepare();
-    const url = await serveSequences([{
-      playlist_slug: 'historia', playlist_title: 'História', item_count: 0, cover_youtube_id: null,
-    }], '0-0/1', [], { relationTimeouts: 3, relations: [
-      { parent_object_id: 'parent-1', child_object_id: 'child-1', position: 1, review_status: 'approved' },
+    const url = await serveSequences([{ playlist_id: sequenceId, playlist_slug: 'historia', playlist_title: 'História', item_count: 0, cover_youtube_id: null }], '0-0/1', [], { relations: [
+      { parent_object_id: '00000000-0000-4000-8000-000000000103', child_object_id: '00000000-0000-4000-8000-000000000104', position: 1, review_status: 'approved', review_scope: 'title_and_channel_only' },
     ] });
-    const result = await run(url);
-    expect(result.stderr).toContain('retrying in four disjoint UUID ranges');
+    await run(url);
     expect(await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).toContain('/sequences/historia');
-  }, 15000);
+  });
 
   it('does not retry denied relation reads', async () => {
     await prepare();
-    const url = await serveSequences([], '*/0', [], { relationForbidden: true });
+    const url = await serveSequences([{ playlist_id: sequenceId, playlist_slug: 'historia', playlist_title: 'História', item_count: 0, cover_youtube_id: null }], '0-0/1', [], { relationForbidden: true });
     const error = await run(url).catch(e => e);
     expect(error.stderr).toContain('permission denied');
     expect(error.stderr).not.toMatch(/^SEO snapshot read timed out: .*; retrying \([12]\/2\)\.$/m);
@@ -271,8 +283,8 @@ describe('SEO snapshot build', () => {
     }], '0-0/1', [], {
       relationDrift: 1,
       relations: [
-        { parent_object_id: 'parent-1', child_object_id: 'child-1', position: 1, review_status: 'approved' },
-        { parent_object_id: 'parent-1', child_object_id: 'child-2', position: 2, review_status: 'approved' },
+        { parent_object_id: sequenceId, child_object_id: 'child-1', position: 1, review_status: 'approved' },
+        { parent_object_id: sequenceId, child_object_id: 'child-2', position: 2, review_status: 'approved' },
       ],
     });
     const result = await run(url);
@@ -282,11 +294,11 @@ describe('SEO snapshot build', () => {
 
   it('fails closed when relation count drift persists across all three scans', async () => {
     await prepare();
-    const url = await serveSequences([], '*/0', [], {
+    const url = await serveSequences([{ playlist_id: sequenceId, playlist_slug: 'historia', playlist_title: 'História', item_count: 0, cover_youtube_id: null }], '0-0/1', [], {
       relationDrift: 3,
       relations: [
-        { parent_object_id: 'parent-1', child_object_id: 'child-1', position: 1, review_status: 'approved' },
-        { parent_object_id: 'parent-1', child_object_id: 'child-2', position: 2, review_status: 'approved' },
+        { parent_object_id: sequenceId, child_object_id: 'child-1', position: 1, review_status: 'approved' },
+        { parent_object_id: sequenceId, child_object_id: 'child-2', position: 2, review_status: 'approved' },
       ],
     });
     await expect(run(url)).rejects.toMatchObject({ stderr: expect.stringContaining('Public learning_object_relations changed during snapshot generation; retry the build.') });
@@ -327,7 +339,7 @@ describe('SEO snapshot build', () => {
   it('refuses to publish when bulk lesson counts do not match the public sequence list', async () => {
     await prepare();
     const url = await serveSequences([{
-      playlist_id: 'missing-lo', playlist_slug: 'missing', playlist_title: 'Missing lesson',
+      playlist_id: '00000000-0000-4000-8000-000000000103', playlist_slug: 'missing', playlist_title: 'Missing lesson',
       item_count: 1, cover_youtube_id: 'aaaaaaaaaaa',
     }], '0-0/1');
     await expect(run(url)).rejects.toMatchObject({ stderr: expect.stringContaining('Public sequence items changed during snapshot generation: missing') });

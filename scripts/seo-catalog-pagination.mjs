@@ -60,14 +60,56 @@ export async function fetchSnapshotResources(request, exactSnapshotCount, pageSi
   return rows.sort((a, b) => a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : a.id.localeCompare(b.id));
 }
 
-export async function fetchSnapshotRelations(request, exactSnapshotCount, pageSize = 500) {
+/** Only parent types consumed by the SEO graph. All IDs come from public reads. */
+export function snapshotRelationParents(units, resources, sequences) {
+  return [...new Set([
+    ...units.map(unit => unit.learning_object_id).filter(Boolean),
+    ...resources.filter(resource => resource.object_type === 'module').map(resource => resource.id),
+    ...sequences.map(sequence => sequence.playlist_id),
+  ])].sort();
+}
+
+/** Scope each exact count to indexed parent IDs rather than counting all relation
+ * types under public RLS. Keep bounded, disjoint batches and recheck all counts
+ * after the scan so a withdrawal cannot silently produce incomplete pages. */
+async function fetchRelationsForParents(request, exactSnapshotCount, table, baseFilters, select, valid, pageSize, parentIds) {
+  if (!Array.isArray(parentIds) || !parentIds.every(id => typeof id === 'string' && uuidPattern.test(id))) {
+    throw new Error('Invalid public relation parent scope.');
+  }
+  const parents = [...new Set(parentIds.map(id => id.toLowerCase()))].sort();
+  const rows = [];
+  const partitions = [];
+  const batchSize = 64;
+  for (let offset = 0; offset < parents.length; offset += batchSize) {
+    const ids = parents.slice(offset, offset + batchSize);
+    const allowed = new Set(ids);
+    const filters = { ...baseFilters, parent_object_id: 'in.(' + ids.join(',') + ')' };
+    const part = await fetchById(request, exactSnapshotCount, table, filters, select,
+      row => valid(row) && allowed.has(row.parent_object_id), Math.min(pageSize, 250));
+    rows.push(...part);
+    partitions.push({ filters, count: part.length });
+  }
+  for (const partition of partitions) {
+    const { contentRange } = await request(table, {
+      query: { ...partition.filters, select: 'id', limit: '1' }, count: true,
+    });
+    if (exactSnapshotCount(contentRange, 'public ' + table) !== partition.count) {
+      throw new Error('Public ' + table + ' changed during snapshot generation; retry the build.');
+    }
+  }
+  return rows;
+}
+
+export async function fetchSnapshotRelations(request, exactSnapshotCount, pageSize = 500, parentIds) {
   const table = 'learning_object_relations';
   const baseFilters = { relation_type: 'eq.contains' };
   const select = 'id,parent_object_id,child_object_id,position,review_status:metadata->>review_status,review_scope:metadata->>review_scope';
   const valid = row => typeof row.parent_object_id === 'string' && typeof row.child_object_id === 'string' &&
     (row.position === null || Number.isInteger(row.position));
   let rows;
-  try {
+  if (parentIds !== undefined) {
+    rows = await fetchRelationsForParents(request, exactSnapshotCount, table, baseFilters, select, valid, pageSize, parentIds);
+  } else try {
     rows = await fetchById(request, exactSnapshotCount, table, baseFilters, select, valid, pageSize);
   } catch (error) {
     // Only the explicit PostgreSQL statement timeout may trigger this fallback.
