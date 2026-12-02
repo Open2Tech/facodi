@@ -87,6 +87,7 @@ export default function UnitDetails() {
   if (!query.data) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
   const { course, unit, outline } = query.data;
   const hasLearningObject = Boolean(unit.learning_object_id);
+  const hasDescription = Boolean(unit.description_html?.trim());
   const presentation = readCoursePresentation(course.metadata);
   const officialFuc = unit.code ? readOfficialFuc(unit.metadata, unit.code) : null;
   const composedCandidate = !studyPath ? parseComposedStudyPath(unit.metadata) : null;
@@ -179,6 +180,7 @@ export default function UnitDetails() {
       readingCount={readingsQuery.data?.length ?? 0}
       playlistCount={externalPlaylists.length}
       hasOfficialFuc={Boolean(officialFuc)}
+      hasDescription={hasDescription}
       outcomeCount={outcomesQuery.data?.length ?? 0}
       hasNotes={noteResources.length > 0}
     />
@@ -282,7 +284,9 @@ export default function UnitDetails() {
         <ExamRevision institution={course.institution} semester={unit.semester} lessons={videoList.length}
           href={hasPath ? '#unit-study-path' : '#unit-resources'} />
         {officialFuc && <OfficialFucStudyGuide metadata={unit.metadata} courseSlug={course.slug} unitSlug={unit.slug} unitCode={unit.code} />}
-        {unit.description_html && <SafeHtml html={unit.description_html} />}
+        {hasDescription && <UnitSection id="unit-description" title={t('unitNavigation.description')}>
+          <div className="mt-4"><SafeHtml html={unit.description_html} /></div>
+        </UnitSection>}
         {((hasLearningObject && modulesQuery.isPending) || modulesQuery.error || !!extraModules.length) && <UnitSection id="unit-modules" title={t('studyModules.forUnit')} description={t('studyModules.forUnitText')}>
           {(hasLearningObject && modulesQuery.isPending)
             ? <PageState loading compact className="py-4" />
