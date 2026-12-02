@@ -94,6 +94,7 @@ describe('FACODI Data API contract', () => {
         const params = new URL(request.url).searchParams;
         expect(request.headers.get('Accept-Profile')).toBe('facodi');
         expect(params.get('learning_object_id')).toBe('eq.object-a');
+        expect(params.get('select')).toBe('id,statement,position,metadata');
         expect(params.get('limit')).toBe('12');
         expect(params.get('order')).toBe('position.asc.nullslast,id.asc');
         return HttpResponse.json([{ id: 'outcome-a', statement: 'Explain the topic', position: 1 }]);
