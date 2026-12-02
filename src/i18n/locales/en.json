@@ -2173,7 +2173,8 @@
     "forUnitText": "Topic-based guides linked to this curricular unit, with resources and practice for independent learning.",
     "guidedAssessment": "Guided self-assessment",
     "guidedAssessmentNotice": "Optional activities using original references; no automatic grading or synchronization of external results.",
-    "assessmentReferences": "Self-assessment references"
+    "assessmentReferences": "Self-assessment references",
+    "assessmentVideo": "Reference lesson video"
   },
   "yearJourney": {
     "eyebrow": "FACODI · Independent study",
