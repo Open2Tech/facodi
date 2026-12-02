@@ -46,7 +46,7 @@ export async function getCourseCoverage(courseId: string, signal?: AbortSignal) 
 
 export async function listUnitOutcomes(learningObjectId: string, signal?: AbortSignal): Promise<UnitOutcome[]> {
   const { data, error } = await supabase.from('learning_outcomes')
-    .select('id, statement, position')
+    .select('id, statement, position, metadata')
     .eq('learning_object_id', learningObjectId)
     .order('position', { nullsFirst: false })
     .order('id')
