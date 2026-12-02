@@ -1212,7 +1212,12 @@
   "unitReadings": {
     "title": "Readings and documentation",
     "notice": "Supplementary public references. Links open the publishers' original sites; these resources were neither copied nor approved by the university.",
-    "openSource": "Explore reference"
+    "openSource": "Explore reference",
+    "priority": {
+      "recommended": "Recommended resources",
+      "complementary": "Supplementary resources",
+      "other": "Other resources"
+    }
   },
   "authPanel": {
     "title": "The campus stays wide open.",

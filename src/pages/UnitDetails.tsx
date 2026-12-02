@@ -30,6 +30,7 @@ import { StudyNotesReview } from '@/components/notes/StudyNotesReview';
 import type { StudyNoteContextResource } from '@/entities/notes/studyNoteContext';
 import { UnitOutcomeItem } from '@/components/course/UnitOutcomeItem';
 import { useUnitOutcomes } from '@/features/courses/queries/useUnitOutcomes';
+import { groupReadingsByPriority } from '@/entities/course/readingPriority';
 import { useUnitReadings } from '@/features/courses/queries/useUnitReadings';
 import { useUnitLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { useUnitSequences } from '@/features/sequences/useSequences';
@@ -304,11 +305,14 @@ export default function UnitDetails() {
             ? <PageState loading compact className="py-4" />
             : readingsQuery.error
               ? <PageState compact description={readingsQuery.error.message} retry={() => void readingsQuery.refetch()} />
-              : !!readingsQuery.data?.length && <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {readingsQuery.data.map(reading => <UnitMaterialCard key={reading.id} kind="reading"
-                    to={`/resources/${encodeURIComponent(reading.slug)}`} title={reading.title} description={reading.description} metadata={reading.metadata}
-                    action={t('unitReadings.openSource')} />)}
-                </ul>}
+              : !!readingsQuery.data?.length && groupReadingsByPriority(readingsQuery.data).map(group => <div key={group.priority ?? 'legacy'} className="mt-5">
+                  {group.priority && <h3 className="mb-3 text-base font-semibold">{t(`unitReadings.priority.${group.priority}`)}</h3>}
+                  <ul className="grid gap-3 sm:grid-cols-2">
+                    {group.items.map(reading => <UnitMaterialCard key={reading.id} kind="reading"
+                      to={`/resources/${encodeURIComponent(reading.slug)}`} title={reading.title} description={reading.description} metadata={reading.metadata}
+                      action={t('unitReadings.openSource')} />)}
+                  </ul>
+                </div>)}
         </UnitSection>}
         {((hasLearningObject && playlistsQuery.isPending) || playlistsQuery.error || !!externalPlaylists.length) && <UnitSection id="unit-playlists" title={t('unitPlaylists.title')}>
           {(hasLearningObject && playlistsQuery.isPending)
