@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import staticHeaders from '../../../public/_headers?raw';
 import { isPrivateRoute, isPreviewHost, NOINDEX, PRIVATE_ROUTE_PREFIXES } from './indexingPolicy';
 
 describe('shared indexing policy', () => {
   it('keeps private route prefixes aligned with static asset headers', () => {
-    const staticHeaders = readFileSync('public/_headers', 'utf8');
     const prefixes = [...staticHeaders.matchAll(/^(\/[^\s*]+)\*\r?\n\s+X-Robots-Tag: noindex, nofollow, noarchive\s*$/gm)]
       .map(match => match[1]).sort();
     expect(prefixes).toEqual([...PRIVATE_ROUTE_PREFIXES].sort());
