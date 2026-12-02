@@ -60,8 +60,12 @@ do $$declare r uuid:='00000000-0000-4000-8000-000000000004';begin
 end$$;
 reset role;
 select facodi.assert_true(not has_function_privilege('anon','facodi.kf_claim_curricular_reuse_review_correlated_v1(uuid)','EXECUTE') and not has_function_privilege('authenticated','facodi.kf_read_curricular_dispatch_receipt_v1(uuid)','EXECUTE') and not has_table_privilege('authenticated','facodi.kf_curricular_dispatch_receipts','SELECT'),'learner ACL denied');
+\if :{?keep_fixture}
+  \echo 'Keeping disposable fixture for independent-session checks'
+\else
 -- No rollback of existing jobs; drop only proposal objects in disposable fixture.
 drop function facodi.kf_read_curricular_dispatch_receipt_v1(uuid);
 drop function facodi.kf_claim_curricular_reuse_review_correlated_v1(uuid);
 drop table facodi.kf_curricular_dispatch_receipts;
 select facodi.assert_true(to_regprocedure('facodi.kf_claim_curricular_reuse_review_v1()') is not null and (select count(*)=1 from facodi.analysis_jobs),'rollback preserves original queue');
+\endif
