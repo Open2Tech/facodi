@@ -47,3 +47,28 @@ describe('UnitProgressOverview', () => {
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 });
+
+describe('optional review suggestion', () => {
+  const reviewHref = '/modules/language-study?course=course&unit=unit#module-practice';
+  it('suggests optional review only after all published sequences are confirmed complete', () => {
+    mock.overview.mockReturnValue({ isSuccess: true, data: { items: [row('a', 5), row('b', 5)] } });
+    renderWithProviders(<UnitProgressOverview sequences={[seq('a'), seq('b')]} reviewHref={reviewHref} />);
+    expect(screen.getByText(i18n.t('unitProgress.reviewSuggestion'))).toBeVisible();
+    expect(screen.getByRole('link', { name: i18n.t('studyModules.guidedAssessment') })).toHaveAttribute('href', reviewHref);
+  });
+  it('does not recommend review when progress is incomplete', () => {
+    mock.overview.mockReturnValue({ isSuccess: true, data: { items: [row('a', 4), row('b', 5)] } });
+    renderWithProviders(<UnitProgressOverview sequences={[seq('a'), seq('b')]} reviewHref={reviewHref} />);
+    expect(screen.queryByRole('link', { name: i18n.t('studyModules.guidedAssessment') })).not.toBeInTheDocument();
+  });
+  it('does not mistake missing progress for completion', () => {
+    mock.overview.mockReturnValue({ isSuccess: true, data: { items: [row('a', 5)] } });
+    renderWithProviders(<UnitProgressOverview sequences={[seq('a'), seq('b')]} reviewHref={reviewHref} />);
+    expect(screen.queryByRole('link', { name: i18n.t('studyModules.guidedAssessment') })).not.toBeInTheDocument();
+  });
+  it('preserves the old presentation when there is no linked review', () => {
+    mock.overview.mockReturnValue({ isSuccess: true, data: { items: [row('a', 5)] } });
+    renderWithProviders(<UnitProgressOverview sequences={[seq('a')]} />);
+    expect(screen.queryByRole('link', { name: i18n.t('studyModules.guidedAssessment') })).not.toBeInTheDocument();
+  });
+});
