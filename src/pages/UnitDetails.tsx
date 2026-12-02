@@ -338,7 +338,7 @@ export default function UnitDetails() {
               ? <PageState compact description={outcomesQuery.error.message} retry={() => void outcomesQuery.refetch()} />
               : outcomesQuery.data?.length
                 ? <ol className="mt-5 space-y-3">
-                  {outcomesQuery.data.map((outcome, i) => <UnitOutcomeItem key={outcome.id} outcome={outcome} index={i} />)}
+                  {outcomesQuery.data.map((outcome, i) => <UnitOutcomeItem key={outcome.id} outcome={outcome} index={i} context={{ courseSlug: course.slug, unitSlug: unit.slug, knownSequences }} />)}
                 </ol>
                 : <p className="mt-5 text-sm text-muted-foreground">{t('unitOutcomes.empty')}</p>}
         </UnitSection>
