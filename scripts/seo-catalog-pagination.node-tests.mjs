@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems, snapshotRelationParents } from './seo-catalog-pagination.mjs';
 
 const row = (n, slug) => ({ id: `00000000-0000-0000-0000-${String(n).padStart(12,'0')}`, slug });
 const count = value => Number(value);
@@ -103,4 +103,48 @@ test('an unchanged count cannot excuse a missing or surplus page', async () => {
     return {data:[row(1,'a'),row(2,'b')],contentRange:'1'};
   };
   await assert.rejects(fetchSnapshotResources(request,count,2),/Incomplete response/);
+});
+
+test('scopes SEO relations to public curricular units, modules and sequences only', () => {
+  const ids = [row(1,'a').id, row(2,'b').id, row(3,'c').id, row(4,'d').id];
+  assert.deepEqual(snapshotRelationParents(
+    [{learning_object_id:ids[1]}, {learning_object_id:null}],
+    [{id:ids[0],object_type:'module'}, {id:ids[3],object_type:'video'}, {id:ids[1],object_type:'module'}],
+    [{playlist_id:ids[2]}],
+  ), ids.slice(0,3));
+});
+
+test('scans disjoint parent batches with exact counts and no global relation query', async () => {
+  const ids = Array.from({length:65}, (_,i)=>row(i+1,'p').id);
+  const rows = ids.map((id,i)=>({id:row(i+100,'r').id,parent_object_id:id,child_object_id:row(i+200,'c').id,position:1}));
+  const calls = [];
+  const request = async (_table, opts) => {
+    calls.push(opts);
+    assert.ok(opts.query.parent_object_id.startsWith('in.('));
+    const parents = opts.query.parent_object_id.slice(4,-1).split(',');
+    assert.ok(parents.length <= 64);
+    assert.equal(opts.query.relation_type,'eq.contains');
+    const scoped = rows.filter(r=>parents.includes(r.parent_object_id));
+    const cursor = opts.query.id?.slice(3);
+    return {data:scoped.filter(r=>!cursor||r.id>cursor).slice(0,Number(opts.query.limit)),contentRange:opts.count?String(scoped.length):null};
+  };
+  assert.deepEqual(await fetchSnapshotRelations(request,count,10,[...ids,ids[0]]),rows);
+  assert.equal(calls.filter(c=>c.count).length,6);
+});
+
+test('rejects invalid scope and out-of-scope returned rows', async () => {
+  await assert.rejects(fetchSnapshotRelations(async()=>{throw new Error('unexpected request');},count,10,['invalid']),/Invalid public relation parent scope/);
+  const parent = row(1,'p').id;
+  await assert.rejects(fetchSnapshotRelations(async()=>({data:[{id:row(2,'r').id,parent_object_id:row(3,'other').id,child_object_id:row(4,'c').id,position:1}],contentRange:'1'}),count,10,[parent]),/Invalid or repeated cursor/);
+});
+
+test('rechecks scoped exact counts and refuses drift after a batch is scanned', async () => {
+  const id = row(1,'p').id;
+  let calls = 0;
+  const rel = {id:row(2,'r').id,parent_object_id:id,child_object_id:row(3,'c').id,position:1};
+  await assert.rejects(fetchSnapshotRelations(async()=>({data:[rel],contentRange:String(++calls === 3 ? 2 : 1)}),count,10,[id]),/changed during/);
+});
+
+test('does not request unscoped relations for an empty explicit parent set', async () => {
+  assert.deepEqual(await fetchSnapshotRelations(async()=>{throw new Error('unexpected request');},count,10,[]),[]);
 });

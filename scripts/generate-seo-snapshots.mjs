@@ -9,7 +9,7 @@ import {
 } from '../src/shared/seo/seo.ts';
 import { STATIC_SEO_PATHS, staticRouteMeta } from '../src/shared/seo/staticPages.ts';
 import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
-import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems, snapshotRelationParents } from './seo-catalog-pagination.mjs';
 import { writeSocialCover } from './generate-facodi-social-covers.mjs';
 import {
   assertCompleteSequenceSnapshot, catalogPreviewLinks, exactSnapshotCount, renderLlmsTxt, renderSitemap, renderSnapshotHtml, snapshotFilePath,
@@ -174,11 +174,12 @@ if (isBuildPlaceholder) {
   });
   const sequenceResponse = await request('rpc/list_public_editorial_sequences_v1', { method: 'POST', body: {}, count: true, retryStatementTimeout: true });
   const resources = await retryCatalogScan('learning_objects', () => fetchSnapshotResources(request, exactSnapshotCount));
-  // Same public rows the SPA reads: unit trails use only approved links, module materials use every visible one.
-  const relations = await retryCatalogScan('learning_object_relations', () => fetchSnapshotRelations(request, exactSnapshotCount));
-
   const { data: sequences, contentRange } = sequenceResponse;
   assertCompleteSequenceSnapshot(sequences, contentRange);
+  // Only unit trails, module materials and public sequence lessons are consumed below.
+  // Read these same public relations under anon RLS in bounded parent-index batches.
+  const parentIds = snapshotRelationParents(units, resources, sequences);
+  const relations = await retryCatalogScan('learning_object_relations', () => fetchSnapshotRelations(request, exactSnapshotCount, 500, parentIds));
   if (!courses.length && !units.length && !resources.length && !sequences.length) {
     throw new Error('Supabase returned no public catalogue rows; refusing to publish a static-only sitemap for a configured project.');
   }
