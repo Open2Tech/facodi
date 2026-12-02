@@ -29,6 +29,7 @@ import { UnitStudyPath } from '@/components/course/UnitStudyPath';
 import { StudyNotesAction } from '@/components/notes/StudyNotesAction';
 import { StudyNotesReview } from '@/components/notes/StudyNotesReview';
 import type { StudyNoteContextResource } from '@/entities/notes/studyNoteContext';
+import { resolveUnitReviewPath } from '@/entities/course/outcomePractice';
 import { UnitOutcomeItem } from '@/components/course/UnitOutcomeItem';
 import { useUnitOutcomes } from '@/features/courses/queries/useUnitOutcomes';
 import { groupReadingsByPriority } from '@/entities/course/readingPriority';
@@ -104,6 +105,9 @@ export default function UnitDetails() {
   const externalPlaylists = (playlistsQuery.data ?? []).filter(item => !knownSequences.has(item.slug));
   const extraModules = (modulesQuery.data ?? []).filter(item => !composedPath?.guideModuleSlugs.includes(item.slug) && item.slug !== studyPath?.guideModuleSlug);
   const progression = readUnitProgression(unit.learning_objects);
+  const reviewHref = progression && modulesQuery.isSuccess && outcomesQuery.isSuccess
+    ? resolveUnitReviewPath(outcomesQuery.data ?? [], modulesQuery.data ?? [], course.slug, unit.slug, knownSequences)
+    : undefined;
   const { previous, next } = resolveUnitNeighbors(outline, unit.id, progression);
   const flexibleProgression = progression?.pathType === 'flexible_specialization';
   // Unscheduled electives are alternatives, not all peers in one academic term.
@@ -191,7 +195,7 @@ export default function UnitDetails() {
       outcomeCount={outcomesQuery.data?.length ?? 0}
       hasNotes={noteResources.length > 0}
     />
-    {(studyPath || composedPath) && sequences.isSuccess && knownSequences.size > 0 && <UnitProgressOverview sequences={unitSequences} />}
+    {(studyPath || composedPath) && sequences.isSuccess && knownSequences.size > 0 && <UnitProgressOverview sequences={unitSequences} reviewHref={reviewHref} />}
     {curricularProgressEnabled(unit.metadata) && modulesQuery.isSuccess && !!modulesQuery.data?.length &&
       <UnitCurricularProgress courseSlug={course.slug} unitSlug={unit.slug} modules={modulesQuery.data} />}
     <div className="grid gap-12 py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
