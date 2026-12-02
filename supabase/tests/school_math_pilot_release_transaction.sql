@@ -59,7 +59,7 @@ create temp table incremental_sibling_before as
 -- A newly public module must not expose an unreviewed structured link of its own.
 update facodi.learning_object_relations set created_by_mechanism='structured_catalog_import'
  where parent_object_id=md5('school-pt-module')::uuid and child_object_id=md5('school-test-donor')::uuid;
-do $ begin
+do $incremental$ begin
  if (select readiness from pg_temp.school_math_pilot_preflight where module_slug='facodi-escola-pratica-pt-10-matematica-a-funcoes') IS DISTINCT FROM 'support_scope_changed'
  then raise exception 'Unexpected module support link not detected'; end if;
  begin
@@ -67,60 +67,60 @@ do $ begin
  raise exception 'Unexpected module support link release succeeded';
  exception when invalid_parameter_value then null;
  end;
-end $;
+end $incremental$;
 update facodi.learning_object_relations set created_by_mechanism='manual'
  where parent_object_id=md5('school-pt-module')::uuid and child_object_id=md5('school-test-donor')::uuid;
-do $ begin
+do $incremental$ begin
  if not exists(select 1 from pg_temp.school_math_pilot_preflight where module_slug='facodi-escola-pratica-pt-10-matematica-a-funcoes' and parents_already_public and readiness='eligible_for_explicit_release_review')
  then raise exception 'Incremental preflight failed'; end if;
-end $;
+end $incremental$;
 set local role anon;
-do $ begin
+do $incremental$ begin
  if not exists(select 1 from facodi.learning_object_relations where parent_object_id=md5('school-pt-parent-10')::uuid and child_object_id=md5('school-test-donor')::uuid)
  or exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid)
  then raise exception 'Incorrect pre-release visibility'; end if;
-end $;
+end $incremental$;
 reset role;
 select pg_temp.release_school_math_pilot('facodi-escola-pratica-pt-10-matematica-a-funcoes',current_setting('facodi.test_release_decision')::uuid,current_setting('facodi.test_release_fingerprint'));
 set local role anon;
-do $ begin
+do $incremental$ begin
  if not exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid and metadata->>'school_release_parent_mode'='preserve_existing_public')
  or (select count(*) from facodi.learning_object_relations where child_object_id=md5('school-pt-module')::uuid)<>1
  or exists(select 1 from facodi.learning_object_relations where parent_object_id=md5('school-pt-module')::uuid)
  or not exists(select 1 from facodi.learning_object_relations where parent_object_id=md5('school-pt-parent-10')::uuid and child_object_id=md5('school-test-donor')::uuid)
  then raise exception 'Incorrect incremental visibility'; end if;
-end $;
+end $incremental$;
 reset role;
-do $ begin
+do $incremental$ begin
  if exists((select * from incremental_parent_state) except (select * from incremental_parent_before))
  or exists((select * from incremental_parent_before) except (select * from incremental_parent_state))
  or not exists(select 1 from facodi.learning_object_relations r join incremental_sibling_before b on b.payload=to_jsonb(r)
   where r.parent_object_id=md5('school-pt-parent-10')::uuid and r.child_object_id=md5('school-test-donor')::uuid)
  then raise exception 'Incremental release mutated pre-existing public graph'; end if;
-end $;
+end $incremental$;
 -- If the existing sibling disappears independently, withdrawal still must never unpublish parents.
 savepoint sibling_removed;
 delete from facodi.learning_object_relations where parent_object_id=md5('school-pt-parent-10')::uuid and child_object_id=md5('school-test-donor')::uuid;
 select pg_temp.withdraw_school_math_pilot('facodi-escola-pratica-pt-10-matematica-a-funcoes',current_setting('facodi.test_release_fingerprint'),'Synthetic incremental withdrawal without sibling');
-do $ begin
+do $incremental$ begin
  if exists((select * from incremental_parent_state) except (select * from incremental_parent_before))
  or exists((select * from incremental_parent_before) except (select * from incremental_parent_state))
  then raise exception 'Incremental withdrawal mutated pre-existing parents'; end if;
  if not exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid and not published and status='draft' and not (metadata ? 'school_release_parent_mode'))
  then raise exception 'Incremental module not withdrawn'; end if;
-end $;
+end $incremental$;
 rollback to savepoint sibling_removed;
 release savepoint sibling_removed;
 select pg_temp.withdraw_school_math_pilot('facodi-escola-pratica-pt-10-matematica-a-funcoes',current_setting('facodi.test_release_fingerprint'),'Synthetic incremental withdrawal with sibling');
 set local role anon;
-do $ begin
+do $incremental$ begin
  if exists(select 1 from facodi.learning_objects where id=md5('school-pt-module')::uuid)
  or exists(select 1 from facodi.learning_object_relations where child_object_id=md5('school-pt-module')::uuid)
  or not exists(select 1 from facodi.learning_object_relations where parent_object_id=md5('school-pt-parent-10')::uuid and child_object_id=md5('school-test-donor')::uuid)
  then raise exception 'Incorrect incremental withdrawal visibility'; end if;
-end $;
+end $incremental$;
 reset role;
-do $ begin
+do $incremental$ begin
  if exists((select * from incremental_parent_state) except (select * from incremental_parent_before))
  or exists((select * from incremental_parent_before) except (select * from incremental_parent_state))
  or not exists(select 1 from facodi.learning_object_relations r join incremental_sibling_before b on b.payload=to_jsonb(r)
@@ -131,7 +131,7 @@ do $ begin
  raise exception 'Old decision reused after incremental withdrawal';
  exception when invalid_parameter_value then null;
  end;
-end $;
+end $incremental$;
 rollback to savepoint incremental_public_parents;
 release savepoint incremental_public_parents;
 -- Original draft-parent release and withdrawal coverage continues unchanged.
