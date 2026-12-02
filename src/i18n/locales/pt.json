@@ -11,6 +11,8 @@
     "originalLinkNotice": "Material complementar: consulta a fonte original. A referência não constitui avaliação oficial nem validação docente."
   },
   "schoolReview": {
+    "openActivity": "Atividade aberta",
+    "openActivityNotice": "Este módulo utiliza uma entrega fundamentada e critérios de autocorreção, sem questionário obrigatório. Revê a atividade, a resolução e os critérios antes de decidir.",
     "pilotGroup": "Piloto de lançamento — Matemática",
     "otherGroup": "Restantes módulos",
     "tab": "FACODI Escola",
