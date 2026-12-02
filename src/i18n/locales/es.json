@@ -2173,7 +2173,8 @@
     "forUnitText": "Guías temáticas vinculadas a esta asignatura, con recursos y actividades para estudiar a tu ritmo.",
     "guidedAssessment": "Autoevaluación guiada",
     "guidedAssessmentNotice": "Actividades opcionales con referencias originales; no hay calificación automática ni sincronización de resultados externos.",
-    "assessmentReferences": "Referencias de autoevaluación"
+    "assessmentReferences": "Referencias de autoevaluación",
+    "assessmentVideo": "Videolección de referencia"
   },
   "yearJourney": {
     "eyebrow": "FACODI · Estudio independiente",
