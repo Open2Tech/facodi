@@ -1,3 +1,5 @@
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { SectionLink } from '@/components/layout/SectionLink';
@@ -5,7 +7,7 @@ import { useMySequences } from '@/features/sequences/useSequences';
 import { unitSequenceCoverage } from '@/entities/course/unitSequenceProgress';
 import type { SequenceSummary } from '@/entities/sequence/sequence';
 
-export function UnitProgressOverview({ sequences }: { sequences: readonly SequenceSummary[] }) {
+export function UnitProgressOverview({ sequences, reviewHref }: { sequences: readonly SequenceSummary[]; reviewHref?: string }) {
   const { t } = useTranslation();
   // Shares the same owner-keyed cache as the composed classroom and resume action.
   const overview = useMySequences(100);
@@ -28,5 +30,11 @@ export function UnitProgressOverview({ sequences }: { sequences: readonly Sequen
           <p className="font-semibold">{t('unitProgress.confirmed', { completed, total })}</p>
           <p className="mt-2 text-sm text-muted-foreground">{t('unitProgress.partial', { known, total })}</p>
         </div>}
+    {reviewHref && known === total && completed === total && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-input pt-4">
+      <p className="min-w-0 max-w-prose text-sm text-muted-foreground">{t('unitProgress.reviewSuggestion')}</p>
+      <Link to={reviewHref} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {t('studyModules.guidedAssessment')}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+      </Link>
+    </div>}
   </section>;
 }
