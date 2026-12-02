@@ -115,6 +115,9 @@ for (const width of [375, 1280]) {
       language: 'en', item_count: 2, unit_codes: ['L1'], cover_youtube_id: null,
     }] }));
     await page.goto('/courses?search=logic&language=en');
+    const courseCard = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Logic', exact: true }) });
+    await expect(courseCard.locator('a[href="/courses/logic"]')).toHaveCount(1);
+    await expect(courseCard.locator('a[href="/units?course=logic"]')).toHaveCount(1);
     await page.getByRole('link', { name: 'Logic', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Logic', level: 1, exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'Explore course materials' }).click();

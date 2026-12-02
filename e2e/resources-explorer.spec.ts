@@ -119,6 +119,8 @@ test('a resource returns to the filtered library, with a fallback for direct vis
   await page.route('**/rest/v1/learning_objects*', route => route.fulfill({ json: resource }));
   const search = '/resources?type=video&search=lesson+01&language=pt';
   await page.goto(search);
+  const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: resource.title, exact: true }) });
+  await expect(card.getByRole('link')).toHaveCount(1);
   await page.getByRole('heading', { name: resource.title }).getByRole('link').click();
   await expect(page.getByRole('heading', { level: 1, name: resource.title })).toBeVisible();
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Resources' }).click();

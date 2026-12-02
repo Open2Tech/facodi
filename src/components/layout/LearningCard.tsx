@@ -21,6 +21,10 @@ function learningCardClass(tone: LearningCardTone = 'neutral', className?: strin
 
 export const learningRowFocus = 'transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none';
 
+/** A single primary link fills a relative card; independent secondary controls sit above it. */
+export const learningCardPrimaryLink = 'decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring';
+export const learningCardSecondaryControl = 'relative z-10';
+
 type CardProps = Omit<LinkProps, 'to' | 'children' | 'className'> & {
   to: string; tone?: LearningCardTone; children: ReactNode; className?: string; external?: string;
 };
@@ -36,5 +40,5 @@ export function LearningCard({ to, tone, children, className, external, ...props
 export function LearningCardTitle({ as: Tag = 'span', children, className }: {
   as?: 'span' | 'h2' | 'h3' | 'h4'; children: ReactNode; className?: string;
 }) {
-  return <Tag className={cn('break-words font-semibold leading-snug decoration-2 underline-offset-4 group-hover:underline', className)}>{children}</Tag>;
+  return <Tag className={cn('break-words font-semibold leading-snug decoration-2 underline-offset-4 group-hover:underline group-focus-within:underline', className)}>{children}</Tag>;
 }
