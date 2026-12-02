@@ -30,4 +30,5 @@ jobs:
         run: |
           set -euo pipefail
           docker cp supabase/ops/knowledge-factory/proposals/. "$CONTAINER:/tmp/kf-proposals"
-          docker exec "$CONTAINER" psql -X -U postgres -d kf_rehearsal -v ON_ERROR_STOP=1 -f /tmp/kf-proposals/curricular-dispatch-receipt-rehearsal.sql
+          docker exec "$CONTAINER" psql -X -U postgres -d kf_rehearsal -v ON_ERROR_STOP=1 -v keep_fixture=1 -f /tmp/kf-proposals/curricular-dispatch-receipt-rehearsal.sql
+          bash supabase/ops/knowledge-factory/proposals/curricular-dispatch-receipt-concurrency.sh
