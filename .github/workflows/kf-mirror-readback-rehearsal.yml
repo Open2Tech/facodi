@@ -1,0 +1,33 @@
+name: KF mirror readback rehearsal
+on:
+  pull_request:
+    paths:
+      - 'supabase/ops/knowledge-factory/proposals/odoo-mirror-ambiguous-readback*'
+      - '.github/workflows/kf-mirror-readback-rehearsal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: kf_rehearsal
+        options: >-
+          --health-cmd "pg_isready -U postgres -d kf_rehearsal"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run isolated SQL rehearsal
+        env:
+          CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker cp supabase/ops/knowledge-factory/proposals/. "$CONTAINER:/tmp/kf-proposals"
+          docker exec "$CONTAINER" psql -X -U postgres -d kf_rehearsal -v ON_ERROR_STOP=1 -f /tmp/kf-proposals/odoo-mirror-ambiguous-readback-rehearsal.sql
