@@ -20,11 +20,11 @@ export function CatalogToolbar({ search, language, onFilter, withLanguage = true
 }) {
   const { t } = useTranslation();
   return <div className="mb-8 mt-9 flex flex-col gap-5 border-t border-input pt-5 sm:flex-row">
-    <label className="flex-1 space-y-2 text-sm font-medium"><span className="block">{searchLabel ?? t('catalog.search')}</span>
-      <SearchInput value={search} onSearch={value => onFilter('search', value)} placeholder={searchPlaceholder ?? t('catalog.searchPlaceholder')} />
+    <label className="min-w-0 flex-1 space-y-2 text-sm font-medium"><span className="block">{searchLabel ?? t('catalog.search')}</span>
+      <SearchInput className="min-h-11" value={search} onSearch={value => onFilter('search', value)} placeholder={searchPlaceholder ?? t('catalog.searchPlaceholder')} />
     </label>
     {withLanguage && <label className="space-y-2 text-sm font-medium"><span className="block">{t('common.language')}</span>
-      <select className="h-10 w-full border border-input bg-background px-3 sm:w-48" value={language} onChange={e => onFilter('language', e.target.value)}>
+      <select className="h-11 w-full min-w-0 border border-input bg-background px-3 sm:w-48" value={language} onChange={e => onFilter('language', e.target.value)}>
         <option value="">{t('catalog.allLanguages')}</option>
         {!['', ...LANGUAGES.map(([code]) => code)].includes(language) && <option value={language}>{language}</option>}
         {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
@@ -38,11 +38,11 @@ export function CatalogHeader({ title, description, total, accent = 'courses', a
 }) {
   const { t } = useTranslation();
   const style = ACCENT_STYLES[accent];
-  return <header className={cn('grid gap-6 border-t-4 pt-6 lg:grid-cols-[1fr_auto] lg:items-end', style.rule)}>
-    <div><h1 className="max-w-3xl text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">{title}</h1>
+  return <header className={cn('grid gap-6 border-t-4 pt-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end', style.rule)}>
+    <div className="min-w-0"><h1 className="max-w-3xl break-words text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">{title}</h1>
       <p className="mt-4 max-w-prose text-lg text-muted-foreground">{description}</p></div>
-    {(total != null || action) && <div className="flex flex-wrap items-center gap-3 lg:justify-end">
-      {total != null && <p className={cn('w-fit border border-foreground px-3.5 py-1.5 font-mono text-sm font-semibold tabular-nums', style.badge)}>{t('catalog.count', { count: total })}</p>}
+    {(total != null || action) && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3 lg:max-w-sm lg:justify-end">
+      {total != null && <p className={cn('w-fit max-w-full break-words border border-foreground px-3.5 py-1.5 font-mono text-sm font-semibold tabular-nums', style.badge)}>{t('catalog.count', { count: total })}</p>}
       {action}
     </div>}
   </header>;

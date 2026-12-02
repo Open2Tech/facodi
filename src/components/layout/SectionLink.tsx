@@ -15,7 +15,20 @@ export function SectionLink({ hash, onClick, ...props }: SectionLinkProps) {
     if (!target) return;
     // Headings and sections are not normally focusable. Keep them out of the tab order.
     if (!target.hasAttribute('tabindex') && target.tabIndex < 0) target.setAttribute('tabindex', '-1');
-    target.scrollIntoView?.();
-    target.focus({ preventScroll: true });
+    // The sticky header can wrap at intermediate widths and with longer translations.
+    // Respect existing section spacing, but keep the destination below the actual header.
+    const header = document.querySelector<HTMLElement>('header[data-site-header]');
+    const previousMargin = target.style.scrollMarginTop;
+    if (header) {
+      const currentMargin = Number.parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+      const requiredMargin = header.getBoundingClientRect().height + 16;
+      if (requiredMargin > currentMargin) target.style.scrollMarginTop = `${requiredMargin}px`;
+    }
+    try {
+      target.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+      target.focus({ preventScroll: true });
+    } finally {
+      target.style.scrollMarginTop = previousMargin;
+    }
   }} />;
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, screen, within, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
@@ -95,6 +95,16 @@ describe('SiteHeader', () => {
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+  });
+
+  it('does not steal slash from custom text editors or IME composition', async () => {
+    renderWithProviders(<><SiteHeader /><div role="textbox" aria-label="Custom editor" tabIndex={0}><span>Editing</span></div></>);
+    fireEvent.keyDown(screen.getByText('Editing'), { key: '/' });
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    fireEvent.keyDown(window, { key: '/', isComposing: true });
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    fireEvent.keyDown(window, { key: '/' });
+    expect(screen.getByRole('searchbox')).toBeVisible();
   });
 
   it('signs out from the account menu', async () => {
