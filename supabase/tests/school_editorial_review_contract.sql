@@ -150,7 +150,7 @@ select 'school_editorial_contract_passed' as result;
 -- Open-activity extension: test the exact candidate against the existing fixture.
 -- This entire block rolls back, so subsequent concurrency/release tests see original fixtures.
 begin;
-\ir ../ops/escola/editorial-review/open-activities-proposal.sql
+\ir ../ops/escola/editorial-review/open-activities-deploy.sql
 update facodi.curricular_units set slug='ensino-secundario-portugal-10-emr' where id=md5('school-pt-unit-10')::uuid;
 insert into facodi.learning_objects(id,slug,object_type,published,status,metadata,title,language,objectives)
  select md5(k)::uuid,k,'module',false,'draft',
@@ -246,5 +246,19 @@ do $$ begin
  if has_function_privilege('anon','facodi.list_editor_school_review_targets_v1(uuid)','EXECUTE')
  then raise exception 'Open activity extension changed anonymous grants'; end if;
 end $$;
+-- Verify the rollback restores the original contract and retains the review ledger.
+\ir ../ops/escola/editorial-review/open-activities-rollback.sql
+do $rollback_ledger$ begin
+ if not exists(select 1 from facodi.course_editorial_review_decisions
+  where issue_key='escola-v1:module:facodi-escola-pratica-pt-10-emr-dignidade-direitos')
+ then raise exception 'Open activity rollback deleted editorial history'; end if;
+end $rollback_ledger$;
+set local role authenticated;
+do $rollback_queue$ begin
+ if (select count(*) from facodi.list_editor_school_review_queue_v1(md5('school-pt')::uuid))<>1
+ or (select count(*) from facodi.list_editor_school_review_queue_v1(md5('school-br')::uuid))<>1
+ then raise exception 'Original review queue not restored'; end if;
+end $rollback_queue$;
+reset role;
 rollback;
 select 'school_open_activity_contract_passed' as result;
