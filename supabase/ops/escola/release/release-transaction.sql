@@ -27,12 +27,17 @@ WITH expected(course_slug,unit_slug,module_slug) AS (VALUES
  AND e.metadata->>'batch'='facodi_escola_pt_br_v1'
  AND e.created_by_mechanism='manual' AND e.metadata->>'review_status'='candidate_pending'
  AND m.status='draft' AND NOT m.published
- AND u.status='draft' AND NOT u.published AND up.status='draft' AND NOT up.published
+ AND ((u.status='draft' AND NOT u.published AND up.status='draft' AND NOT up.published) OR (c.status='active' AND c.published AND cp.status='active' AND cp.published AND u.status='active' AND u.published AND up.status='active' AND up.published))
  AND ((c.status='draft' AND NOT c.published AND cp.status='draft' AND NOT cp.published)
  OR (c.status='active' AND c.published AND cp.status='active' AND cp.published)),false) AS exact_draft_graph,
+ coalesce((c.status='active' AND c.published AND cp.status='active' AND cp.published AND u.status='active' AND u.published AND up.status='active' AND up.published),false) parents_already_public,
  (select count(*) from facodi.learning_object_relations r where r.parent_object_id=m.id and r.relation_type='contains') child_links,
- (select count(*) from facodi.learning_object_relations r where r.parent_object_id in (m.id,u.learning_object_id) and r.relation_type='contains' and r.id is distinct from e.id
- and (r.created_by_mechanism<>'manual' or coalesce(r.metadata->>'review_status','') NOT IN ('candidate_pending','reference_pending'))) unexpected_support_links
+ (select count(*) from facodi.learning_object_relations r where r.id is distinct from e.id AND (
+   (r.parent_object_id=m.id AND (r.relation_type IS DISTINCT FROM 'contains' OR r.created_by_mechanism IS DISTINCT FROM 'manual' OR coalesce(r.metadata->>'review_status','') NOT IN ('candidate_pending','reference_pending')))
+   OR r.child_object_id=m.id
+   OR (NOT coalesce((c.status='active' AND c.published AND cp.status='active' AND cp.published AND u.status='active' AND u.published AND up.status='active' AND up.published),false) AND r.parent_object_id=u.learning_object_id AND r.relation_type='contains'
+     AND (r.created_by_mechanism IS DISTINCT FROM 'manual' OR coalesce(r.metadata->>'review_status','') NOT IN ('candidate_pending','reference_pending')))
+ )) unexpected_support_links
  FROM expected x
  LEFT JOIN facodi.courses c ON c.slug=x.course_slug
  LEFT JOIN facodi.curricular_units u ON u.course_id=c.id AND u.slug=x.unit_slug
@@ -41,7 +46,7 @@ WITH expected(course_slug,unit_slug,module_slug) AS (VALUES
  LEFT JOIN facodi.learning_objects m ON m.slug=x.module_slug AND m.object_type='module'
  LEFT JOIN facodi.learning_object_relations e ON e.parent_object_id=up.id AND e.child_object_id=m.id AND e.relation_type='contains'
 )
-SELECT x.course_slug,x.unit_slug,x.module_slug,x.fingerprint,x.exact_draft_graph,x.child_links,x.unexpected_support_links,
+SELECT x.course_slug,x.unit_slug,x.module_slug,x.fingerprint,x.exact_draft_graph,x.parents_already_public,x.child_links,x.unexpected_support_links,
  CASE WHEN NOT x.exact_draft_graph THEN 'graph_mismatch_or_already_released'
  WHEN x.unexpected_support_links<>0 THEN 'support_scope_changed'
  WHEN d.id IS NULL THEN 'awaiting_independent_review'
@@ -90,13 +95,16 @@ BEGIN
  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='facodi' AND policyname='facodi_public_read_reviewed_school_math_pilot_links')
  OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='facodi' AND policyname='facodi_guard_school_math_pilot_current_content')
  THEN RAISE EXCEPTION 'Release policies unavailable' USING ERRCODE='22023'; END IF;
+ -- Already-public parents are not owned by this release. Leave all four rows untouched.
+ IF NOT x.parents_already_public THEN
  UPDATE facodi.courses SET status='active',published=true,metadata=metadata||jsonb_build_object('school_release_scope','original_school_math_pilot') WHERE id=c.id;
  GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Course not updated'; END IF;
  UPDATE facodi.curricular_units SET status='active',published=true,metadata=metadata||jsonb_build_object('school_release_scope','original_school_math_pilot') WHERE id=u.id;
  GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Unit not updated'; END IF;
  UPDATE facodi.learning_objects SET status='active',published=true WHERE id IN (c.learning_object_id,u.learning_object_id);
  GET DIAGNOSTICS n=ROW_COUNT; IF n<>2 THEN RAISE EXCEPTION 'Parent objects not updated'; END IF;
- UPDATE facodi.learning_objects SET status='active',published=true,metadata=(metadata-'school_withdrawn_at')||jsonb_build_object('school_release_scope','original_school_math_pilot','school_release_fingerprint',p_expected_fingerprint) WHERE id=m.id AND status='draft' AND NOT published;
+ END IF;
+ UPDATE facodi.learning_objects SET status='active',published=true,metadata=(metadata-'school_withdrawn_at'-'school_release_parent_mode')||jsonb_build_object('school_release_scope','original_school_math_pilot','school_release_fingerprint',p_expected_fingerprint)||CASE WHEN x.parents_already_public THEN jsonb_build_object('school_release_parent_mode','preserve_existing_public') ELSE '{}'::jsonb END WHERE id=m.id AND status='draft' AND NOT published;
  GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Module not updated'; END IF;
  UPDATE facodi.learning_object_relations SET created_by_mechanism='school_curriculum_release_v1',metadata=metadata||jsonb_build_object('review_status','approved','review_scope','school_curriculum_module_review_v1','publication_scope','original_school_math_pilot','content_fingerprint',p_expected_fingerprint) WHERE id=e.id;
  GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Module link not updated'; END IF;
@@ -125,9 +133,10 @@ BEGIN
  -- Match stored release fingerprint, not current content: a stale public module
  -- must remain withdrawable after its direct-object guard has hidden it.
  IF NOT coalesce(c.school='FACODI Escola' AND c.published AND c.status='active'
- AND c.metadata->>'batch'='facodi_escola_pt_br_v1' AND c.metadata->>'school_release_scope'='original_school_math_pilot'
+ AND c.metadata->>'batch'='facodi_escola_pt_br_v1' AND (m.metadata->>'school_release_parent_mode'='preserve_existing_public' OR c.metadata->>'school_release_scope'='original_school_math_pilot')
  AND u.published AND u.status='active' AND u.metadata->>'batch'='facodi_escola_pt_br_v1'
- AND u.metadata->>'school_release_scope'='original_school_math_pilot'
+ AND (m.metadata->>'school_release_parent_mode'='preserve_existing_public' OR u.metadata->>'school_release_scope'='original_school_math_pilot')
+ AND (NOT (m.metadata ? 'school_release_parent_mode') OR m.metadata->>'school_release_parent_mode'='preserve_existing_public')
  AND m.published AND m.status='active' AND m.metadata->>'batch'='facodi_escola_pt_br_v1'
  AND m.metadata->>'school_release_scope'='original_school_math_pilot'
  AND m.metadata->>'school_release_fingerprint'=p_expected_release_fingerprint
@@ -146,11 +155,14 @@ BEGIN
  OR (SELECT count(*) FROM facodi.curricular_units WHERE learning_object_id=u.learning_object_id)<>1
  THEN RAISE EXCEPTION 'Withdrawal blocked: shared parent' USING ERRCODE='22023'; END IF;
  UPDATE facodi.learning_objects SET status='draft',published=false,
- metadata=(metadata-'school_release_scope'-'school_release_fingerprint')||jsonb_build_object('school_withdrawn_at',clock_timestamp()) WHERE id=m.id;
+ metadata=(metadata-'school_release_scope'-'school_release_fingerprint'-'school_release_parent_mode')||jsonb_build_object('school_withdrawn_at',clock_timestamp()) WHERE id=m.id;
  GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Module not withdrawn'; END IF;
  UPDATE facodi.learning_object_relations SET created_by_mechanism='manual',
  metadata=(metadata-'review_scope'-'publication_scope'-'content_fingerprint')||jsonb_build_object('review_status','candidate_pending') WHERE id=e.id;
  GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Edge not withdrawn'; END IF;
+ -- The incremental release never owned the parents: do not withdraw them, even if
+ -- their last other public child has since been removed.
+ IF m.metadata->>'school_release_parent_mode'='preserve_existing_public' THEN RETURN m.id; END IF;
  -- Conservative cleanup: any potentially public sibling material prevents parent
  -- deactivation. Pending manual suggestions are not public relationships.
  IF NOT EXISTS (SELECT 1 FROM facodi.learning_object_relations r JOIN facodi.learning_objects o ON o.id=r.child_object_id
