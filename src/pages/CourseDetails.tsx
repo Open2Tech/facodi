@@ -3,6 +3,7 @@ import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { SchoolPilotNotice } from '@/components/course/SchoolPilotNotice';
 import { CourseSectionNavigation } from '@/components/course/CourseSectionNavigation';
+import { readEditorialStudyTarget } from '@/entities/course/unitProgression';
 import { CourseCurriculumRow } from '@/components/course/CourseCurriculumRow';
 import { readCoursePresentation } from '@/entities/course/coursePresentation';
 import { CourseEmblem } from '@/components/course/CourseEmblem';
@@ -156,6 +157,7 @@ export default function CourseDetails() {
         {enrichedCoverage.some(unit => unit.guide_count > 0) && <> · {t('course.guideCoverage', { count: enrichedCoverage.filter(unit => unit.guide_count > 0).length })}</>}
       </p>}
       {map.ready && !!units.length && <CourseMapSummary explored={countExplored(units, map.explored)} total={units.length} />}
+      {isEditorialStudyPath && units.some(unit => readEditorialStudyTarget(unit.metadata)) && <p className="mt-3 max-w-prose text-sm text-muted-foreground">{t('unit.progression.recommendedNotice')}</p>}
       {!units.length && <PageState level="h3" title={t('catalog.noUnits')} description={t('catalog.noUnitsDescription')} />}
       {(presentation.curriculum === 'placements' || hasCurriculumPlacements(units)) ? (
         <UalgCurriculum program={course.code} courseSlug={course.slug} units={units} coverage={enrichedCoverage} coverageReady={!coverageLoading && !coverageError} explored={map.explored} />
@@ -182,6 +184,7 @@ export default function CourseDetails() {
                 <CourseCurriculumRow key={unit.id} courseSlug={course.slug} unit={unit}
                   coverage={coverageById.get(unit.id)} coverageReady={!coverageLoading && !coverageError}
                   explored={Boolean(unit.code && map.explored.has(unit.code))}
+                  studyTarget={isEditorialStudyPath ? readEditorialStudyTarget(unit.metadata) : null}
                   credits={ectsVerificationPending(unit.metadata) ? t('ualgCurriculum.ectsPending')
                     : unit.ects != null ? `${unit.ects} ECTS`
                     : unitHours(unit.metadata) != null ? `${unitHours(unit.metadata)} h` : null} />

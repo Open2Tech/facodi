@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readUnitProgression, resolveUnitNeighbors } from '@/entities/course/unitProgression';
+import { readEditorialStudyTarget, readUnitProgression, resolveUnitNeighbors } from '@/entities/course/unitProgression';
 
 const base = { path_type: 'recommended_linear', study_target: 'A2', prerequisite_enforced: false, certification: false };
 const mirror = (progression: unknown) => ({ metadata: { progression } });
@@ -26,5 +26,17 @@ describe('unit progression', () => {
     const progression = readUnitProgression(mirror({ ...base, path_type: 'flexible_specialization', recommended_previous_unit: 'base', suggested_next_unit: 'technology' }));
     expect(resolveUnitNeighbors(outline, 'c', progression)).toEqual({ previous: outline[0], next: null });
     expect(resolveUnitNeighbors(outline, 'a', readUnitProgression(mirror({ ...base, path_type: 'flexible_specialization' })))).toEqual({ previous: null, next: null });
+  });
+});
+
+describe('editorial study targets', () => {
+  it('preserves the published target and its qualifiers', () => {
+    expect(readEditorialStudyTarget({ study_level: ' B1–B2 (objetivo) ' })).toBe('B1–B2 (objetivo)');
+    expect(readEditorialStudyTarget({ study_level: 'Iniciação' })).toBe('Iniciação');
+  });
+  it('does not infer targets from legacy or malformed metadata', () => {
+    for (const metadata of [undefined, null, [], {}, { level: 'A2' }, { study_level: 2 }, { study_level: ' ' }]) {
+      expect(readEditorialStudyTarget(metadata)).toBeNull();
+    }
   });
 });
