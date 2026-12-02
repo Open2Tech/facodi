@@ -1,5 +1,5 @@
 import { groupReadingsByPriority } from '@/entities/course/readingPriority';
-import { readGuidedAssessment, studyDescription, resolveAssessmentReferences } from '@/entities/module/guidedAssessment';
+import { readGuidedAssessment, studyDescription, resolveAssessmentReferences, readAssessmentVideo, assessmentVideoPath } from '@/entities/module/guidedAssessment';
 import { StudyReferenceText } from '@/components/course/StudyReferenceText';
 import { ModuleFormativeQuiz } from '@/components/course/ModuleFormativeQuiz';
 import { parseFormativeQuiz } from '@/entities/module/formativeQuiz';
@@ -63,6 +63,7 @@ export default function ModuleDetails() {
   const activity = metaText(module.metadata,'activity_prompt');
   const deliverable = metaText(module.metadata,'suggested_deliverable');
   const guidedAssessment = readGuidedAssessment(module.metadata);
+  const guidedVideo = readAssessmentVideo(module.metadata);
   const guidedReferences = guidedAssessment ? resolveAssessmentReferences(guidedAssessment, items) : [];
   const selfReview = [metaText(module.metadata,'self_review_criteria'), guidedAssessment?.review].filter((value): value is string => Boolean(value)).filter((value, index, values) => values.indexOf(value) === index).join('\n\n');
   const workedSolution = metaText(module.metadata,'worked_solution');
@@ -141,6 +142,10 @@ export default function ModuleDetails() {
         <h3 id="module-guided-assessment" className="font-semibold">{t('studyModules.guidedAssessment')}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('studyModules.guidedAssessmentNotice')}</p>
         <p className="mt-3 whitespace-pre-wrap leading-relaxed"><StudyReferenceText text={guidedAssessment.attempt} /></p>
+        {guidedVideo && <div className="mt-4 border border-input p-3">
+          <p className="text-xs font-semibold text-muted-foreground">{t('studyModules.assessmentVideo')}</p>
+          <Link to={assessmentVideoPath(guidedVideo, units, location.search)} state={location.state} className="mt-1 inline-flex items-start gap-2 text-sm font-medium underline underline-offset-4"><span className="break-words">{guidedVideo.title}</span><ArrowRight className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /></Link>
+        </div>}
         {!!guidedReferences.length && <ul aria-label={t('studyModules.assessmentReferences')} className="mt-4 space-y-2">
           {guidedReferences.map(item => <li key={item.id}><Link to={moduleResourcePath(item.object_type, item.slug)} className="inline-flex items-start gap-2 text-sm font-medium underline underline-offset-4"><span className="break-words">{item.title}</span><ArrowRight className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /></Link></li>)}
         </ul>}
