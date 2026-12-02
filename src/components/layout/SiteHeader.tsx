@@ -67,7 +67,7 @@ export function SiteHeader() {
   }, []);
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      const target = event.target as HTMLElement | null;
+      const target = event.target instanceof HTMLElement ? event.target : null;
       const typing = !!target && (target.isContentEditable || Boolean(target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="searchbox"], [role="combobox"]')));
       if (event.key === '/' && !event.isComposing && !event.repeat && !typing && !open && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.altKey) {
         event.preventDefault();
