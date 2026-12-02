@@ -1,5 +1,5 @@
 import { parseAssessmentVideo } from '@/entities/course/assessmentVideo';
-import { sequenceInUnitPath } from '@/entities/course/course.paths';
+import { moduleInUnitPath, sequenceInUnitPath } from '@/entities/course/course.paths';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 
 export interface OutcomePractice {
@@ -26,4 +26,18 @@ export function readOutcomeVideo(metadata: unknown, courseSlug: string, unitSlug
   const video = parseAssessmentVideo(data.assessment_video_reference);
   if (!video || !knownSequences.has(video.sequenceSlug)) return null;
   return { title: video.title, href: sequenceInUnitPath(video.sequenceSlug, courseSlug, unitSlug, video.videoObjectId) };
+}
+
+/** A review is an optional next step, not a completion requirement or an inferred skill score. */
+export function resolveUnitReviewPath(outcomes: readonly { metadata?: unknown }[], modules: readonly { slug: string }[], courseSlug: string, unitSlug: string, knownSequences: ReadonlySet<string>): string | undefined {
+  const candidates = new Set<string>();
+  for (const outcome of outcomes) {
+    if (!readOutcomeVideo(outcome.metadata, courseSlug, unitSlug, knownSequences)) continue;
+    const metadata = outcome.metadata as Record<string, unknown>;
+    const slug = metadata.source_module_slug;
+    if (typeof slug === 'string' && modules.some(module => module.slug === slug)) candidates.add(slug);
+  }
+  if (candidates.size !== 1) return undefined;
+  const slug = [...candidates][0];
+  return moduleInUnitPath(slug, courseSlug, unitSlug) + '#module-practice';
 }

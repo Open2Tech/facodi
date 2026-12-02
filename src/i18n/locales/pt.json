@@ -3757,7 +3757,8 @@
     "title": "Progresso nas sequências da UC",
     "scope": "Acompanhamento dos conteúdos associados, não uma classificação académica.",
     "confirmed": "{{completed}} de {{total}} sequências com conclusão confirmada",
-    "partial": "Dados confirmados para {{known}} de {{total}} sequências. As restantes podem ter progresso não incluído nesta consulta."
+    "partial": "Dados confirmados para {{known}} de {{total}} sequências. As restantes podem ter progresso não incluído nesta consulta.",
+    "reviewSuggestion": "As sequências estão marcadas como concluídas. Podes agora rever as competências com a autoavaliação opcional do módulo."
   },
   "unitNavigation": {
     "description": "Descrição da disciplina",

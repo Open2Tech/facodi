@@ -3757,7 +3757,8 @@
     "title": "Progreso en las secuencias de la asignatura",
     "scope": "Seguimiento de los contenidos asociados, no una calificación académica.",
     "confirmed": "{{completed}} de {{total}} secuencias con finalización confirmada",
-    "partial": "Progreso confirmado para {{known}} de {{total}} secuencias. Las demás pueden tener progreso no incluido en esta consulta."
+    "partial": "Progreso confirmado para {{known}} de {{total}} secuencias. Las demás pueden tener progreso no incluido en esta consulta.",
+    "reviewSuggestion": "Las secuencias están marcadas como completadas. Puedes repasar las competencias con la autoevaluación opcional del módulo."
   },
   "unitNavigation": {
     "description": "Descripción de la asignatura",

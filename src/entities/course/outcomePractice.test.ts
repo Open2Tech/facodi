@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readOutcomePractice, readOutcomeVideo } from '@/entities/course/outcomePractice';
+import { readOutcomePractice, readOutcomeVideo, resolveUnitReviewPath } from '@/entities/course/outcomePractice';
 
 const metadata = {
   assessment_is_optional: true,
@@ -40,5 +40,20 @@ describe('readOutcomeVideo', () => {
     expect(readOutcomeVideo(outcome, 'course', 'unit', new Set())).toBeNull();
     expect(readOutcomeVideo({ ...outcome, official_learning_outcome: true }, 'course', 'unit', sequences)).toBeNull();
     expect(readOutcomeVideo({ ...outcome, assessment_video_reference: { ...reference, source_url: 'https://example.org' } }, 'course', 'unit', sequences)).toBeNull();
+  });
+});
+
+describe('resolveUnitReviewPath', () => {
+  const reference = { scope: 'existing_public_catalogue_association_and_title', sequence_slug: 'language-sequence', video_object_id: '79f34f55-04f9-422d-ac8b-cceeb6cba6df', video_id: '1HlZOUeP5aw', title: 'Reference lesson', source_url: 'https://www.youtube.com/watch?v=1HlZOUeP5aw' };
+  const practice = { ...metadata, source_module_slug: 'language-study', assessment_video_reference: reference };
+  const modules = [{ slug: 'language-study' }, { slug: 'other-study' }];
+  const sequences = new Set(['language-sequence']);
+  it('resolves a uniquely linked public review module with curricular context', () => {
+    expect(resolveUnitReviewPath([{ metadata: practice }], modules, 'course', 'unit', sequences)).toBe('/modules/language-study?course=course&unit=unit#module-practice');
+  });
+  it('ignores unknown modules, sequences and ambiguous review destinations', () => {
+    expect(resolveUnitReviewPath([{ metadata: practice }], [], 'course', 'unit', sequences)).toBeUndefined();
+    expect(resolveUnitReviewPath([{ metadata: practice }], modules, 'course', 'unit', new Set())).toBeUndefined();
+    expect(resolveUnitReviewPath([{ metadata: practice }, { metadata: { ...practice, source_module_slug: 'other-study' } }], modules, 'course', 'unit', sequences)).toBeUndefined();
   });
 });

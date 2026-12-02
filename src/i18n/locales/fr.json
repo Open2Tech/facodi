@@ -3757,7 +3757,8 @@
     "title": "Progression dans les séquences de l’unité",
     "scope": "Suivi des contenus associés, et non une note académique.",
     "confirmed": "{{completed}} séquences sur {{total}} terminées de manière confirmée",
-    "partial": "Progression confirmée pour {{known}} séquences sur {{total}}. Les autres peuvent avoir une progression non incluse dans cette vue."
+    "partial": "Progression confirmée pour {{known}} séquences sur {{total}}. Les autres peuvent avoir une progression non incluse dans cette vue.",
+    "reviewSuggestion": "Les séquences sont marquées comme terminées. Tu peux maintenant revoir les compétences avec l’autoévaluation facultative du module."
   },
   "unitNavigation": {
     "description": "Description de l’unité",
