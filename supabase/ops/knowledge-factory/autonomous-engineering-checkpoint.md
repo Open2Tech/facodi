@@ -588,3 +588,40 @@ catalog and authenticated learner-flow verification without compensating for
 provider instability through speculative SQL/RLS changes. Preserve the
 unrelated local `.gitignore` change (`coverage/`); do not recreate or re-review
 the merged PR work.
+
+## KF scheduled integration recovery — 2026-12-02 07:59 UTC
+
+All 13 existing KF cron jobs were found disabled; the Odoo snapshot webhook and both APIs remained available. Cause of the original deactivation is unknown. The last earlier successful scheduled snapshot was 2026-12-01 20:45 UTC. No identity/progress sync, permissions, RLS or credentials were changed. Reuse existing jobs and preserve all evidence.
+
+- Restored all 13 existing jobs by name (no new jobs). Operational snapshot and outbox keep their original schedules. Manual snapshot returned HTTP 200 and Odoo task 109 write timestamp advanced at 07:50 UTC. Native production read returned 27 orders. Outbox returned empty, not an error.
+- Mirror job 12: first resumed 50-record slide batch failed with transport_exception at 07:52 UTC. A bounded 10-record batch succeeded. The job now runs at minutes 2,7,12,17,22,27,32,37,42,47,52,57 with the same existing lock/ledger and explicit error propagation. First automatic run at 07:57 UTC succeeded in 8.4 seconds. No root cause for transport error established.
+- Job 14: prior HTTP request timed out after ~5 seconds; an isolated 25-second session timeout test returned HTTP 202. Job reactivated on its existing 11:10/15:10/19:10 UTC schedule with session-local timeout. The accepted work returned to candidate_review_required, not full audiovisual validation. Preserve provider cooldown, daily cap, one lease, QC and retry policy; no additional provider entitlement assumed.
+- Other schedule changes: approved YouTube references at minute 54; slide audit at minutes 4,34; V2 reference queue at minutes 6,36. Other existing jobs retain their schedules. These reduce coincident execution during reported service instability.
+- At observation: 6,200 of 9,735 desired articles matched locally and in remote article-field audit; 1,925 drifted, 1,610 missing, no duplicate remote IDs. 27 of 77 channels fully matched. A 20-article audit passed 20/20. Demand refresh reconciled 34 of 65 previously open signals; 24 discovery and seven modality review demands remain. A new reference receipt was prepared but awaits native closure. Do not mark historical received receipts as applied without evidence.
+
+### Reproducible operational settings (already applied, not an automatic migration)
+
+Inspect names, IDs, commands, schedules, and current platform health first. Only use these targeted changes for the same verified existing jobs, after operator review. No blanket reactivation of intentionally paused jobs. SQL is operational documentation, not a bootstrap or unattended watchdog.
+
+```sql
+select jobid, jobname, schedule, active
+from cron.job where jobname like 'facodi-kf-%' order by jobid;
+
+select cron.alter_job(12,
+  schedule := '2,7,12,17,22,27,32,37,42,47,52,57 * * * *',
+  command := $job$do $sync$ declare r jsonb; begin
+    r:=facodi.kf_odoo_elearning_sync_v1(10);
+    if r->>'ok' is distinct from 'true' then
+      raise exception 'Mirror sync failed in phase %: %',r->>'phase',r->>'reason';
+    end if;
+  end $sync$;$job$);
+select cron.alter_job(14,
+  command := 'set local http.curlopt_timeout_ms = ''25000''; select facodi.kf_dispatch_private_av_v2();');
+select cron.alter_job(15,schedule := '54 * * * *');
+select cron.alter_job(20,schedule := '4,34 * * * *');
+select cron.alter_job(21,schedule := '6,36 * * * *');
+```
+
+Previous commands/schedules for selective rollback (do not erase real processed records or restore aggressive schedules during instability): mirror `select facodi.kf_run_odoo_elearning_sync_v1();` (50 records) every two minutes; AV `select facodi.kf_dispatch_private_av_v2();` on same hours; jobs 15,20,21 at 52, 3/13/23/33/43/53, and 6/21/36/51 respectively. Disable only a demonstrably failing job when necessary; verify before restoring.
+
+Next: check first recurring outcomes for each job (including semantic results), reconcile pending mirror articles, distinguish legacy evidence receipts from genuine publishable deliveries, and advance native review of eligible missions. Keep alert-only drift detection separate from any approved pause or automatic restart. No claim of sustained recovery, full AV verification, or all publications complete.
