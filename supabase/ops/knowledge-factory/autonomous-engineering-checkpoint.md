@@ -657,3 +657,28 @@ end $sync$;$job$);
 At 08:19 UTC the local ledger showed 6,223 matched out of 9,772 desired slides, 1,902 drifted, 1,647 missing, and zero duplicate remote IDs. Subsequent targeted remote article-field audit returned 13/13 matched, zero missing/mismatch. This checks article fields only, not learner journeys, AV playback or semantic content. The first automatic three-record run and sustained transport recovery remain unverified at this checkpoint.
 
 Next: observe recurring runs; keep batch size three until a sustained success window is established, then cautiously consider increasing to five or ten. If failure persists even with small batches, capture only sanitized diagnostic categories or SQLSTATE in a separately reviewed change; never log auth headers, secrets, request body or raw responses. Existing failure propagation must remain strict. Leave release gates intact and avoid manual retries while an automatic mirror cycle holds the lock. No migration or new scheduled job is introduced by this documentation.
+
+
+## KF post-deployment recovery — 2026-12-02 09:36 UTC
+
+- PR #585 merged as `8037188fb92875127946c5834be381ef26165fa6` after CI, frontend quality, and PostgreSQL 17 rehearsal passed (23 scenarios, ACL check and exact rollback). Its guarded SQL proposal was applied after the original function hash and lock were checked. Existing loader, invoker permissions and learner boundary unchanged. The fallback handles only ambiguous slide writes for 1–3 existing released articles with verified article and parent identities and full field comparison. Unknown or partially matching batches fail closed. No evidence yet distinguishes a production fallback success from a normal import success; do not close #584 on cron status alone.
+- Mirror job 12: seven consecutive successes 09:02–09:32 UTC after the patch; first manual post-deploy cycle also processed three and audit matched 3/3. At 09:36, 6,251/9,835 desired articles matched both ledger and remote field audit, 1,874 drifted and 1,710 missing locally; zero audit discrepancies, unchecked matched articles or duplicate remote IDs. 32/77 channels fully matched; 68 published. Keep batch 3 because one cycle took ~86 seconds and the catalog is changing concurrently.
+- Issue #589: the original combined demand/release/dispatch job failed at 08:23 but durable advisory jobs appeared at 08:23 and 08:26. Do not retry paid calls solely because the HTTP acknowledgment was lost. At 09:08, job 19 was restricted to the two local operations; one independent job 24 was configured at :25 for the existing dispatcher. This is a separate transaction, not extra hourly dispatch capacity. All 14 KF jobs active at readback. The first independent job19 at 09:23 succeeded (2.06 s), job24 at 09:25 succeeded (3.31 s), and a durable needs_review assessment was created at 09:25:01 and completed at 09:25:05. Primary result strong grounded, confirmation deferred, no publication. Existing quota/cooldown and release requirements remain. Stable per-request correlation and recovery of ambiguous acknowledgments remain open.
+- Editorial backlog: 14 open signals (7 discovery, 7 modality) at 09:36, and 11 received bridge receipts awaiting reconciliation. Do not interpret modality placeholders as missing compulsory video courses, or change historical receipt statuses without native evidence.
+
+### Current cron settings and selective rollback
+
+Job 19 `facodi-kf-production-demands`, schedule `23 * * * *`:
+```sql
+select facodi.kf_refresh_production_demands_v1();
+select facodi.kf_run_confirmed_curricular_reuse_v1();
+```
+
+Job 24 `facodi-kf-curricular-reuse-dispatch`, schedule `25 * * * *`:
+```sql
+select facodi.kf_dispatch_curricular_reuse_review_v1();
+```
+
+These settings are already applied, not an automatic migration. Only if rollback is warranted, confirm exact existing job identities, commands, schedules, one active dispatch schedule and no running jobs; acquire the existing dispatch advisory lock and use supported cron APIs in a single transaction to unschedule job24 and restore job19's original combined command. Do not change scheduler privileges or restore the combined command just to recover an acknowledgment. The mirror rollback is the exact guarded script in PR #585; do not undo processed ledger entries. No blanket restart or reactivation.
+
+Next: observe multiple independent scheduled pairs, add sanitized per-request correlation and tested acknowledgment recovery for #589, and expose actual fallback outcomes for #584 without raw HTTP payloads. Keep independent remote audit and bounded throughput. Continue source-first curricular work without inflating coverage or claiming full audiovisual review.
