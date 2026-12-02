@@ -36,3 +36,11 @@ Preflight de leitura com papel authenticated confirmou na UC Gestão de Recursos
 ## Ação de conclusão na página de módulo
 
 A página de módulo usa a consulta curricular privada e o mesmo botão de conclusão da UC. Os metadados de apresentação das UCs relacionadas são obtidos na consulta de contexto existente. O par curso–UC da URL é apenas uma indicação de navegação: tem de corresponder a uma UC efetivamente associada e configurada. Quando há vários contextos disponíveis, o estudante escolhe explicitamente; um contexto único pode ser selecionado automaticamente. O RPC continua a confirmar a elegibilidade do módulo. A URL canónica e as rotas do leitor existentes permanecem intactas. O código permanece inativo sem opt-in; nenhuma relação ou UC piloto foi ativada nesta alteração.
+
+## Preflight Idiomas — 02/12/2026
+
+A leitura anónima da ronda 48 confirmou 33 UCs publicadas nos nove cursos de idiomas, nenhuma com `presentation.curricular_progress: true`, e a ausência das funções de leitura e escrita v2 no catálogo de funções do esquema facodi. Na ronda 49 foi localizado o candidato já integrado no PR #459 e a listagem de branches de desenvolvimento retornou vazia. As duas consultas adicionais de preflight de esquema/privilégios e elegibilidade falharam por timeout; não se presume compatibilidade de produção. Nenhuma migração, política, opt-in ou registo pessoal foi alterado.
+
+A recomendação de autoavaliação do PR #595 foi integrada com CI e qualidade Cloudflare aprovados. Usa exclusivamente o progresso audiovisual confirmado e não equivale a conclusão de módulo ou proficiência. As ligações aos guias nos percursos simples e compostos devem preservar o contexto curso–UC quando disponível, mantendo a rota canónica quando incompleto.
+
+Próximo passo de backend: reutilizar o candidato numa cópia isolada do esquema integral, executar o contrato com identidades sintéticas, rever regressões IFES/comunidade, privilégios e desempenho, e só então promover a migração e selecionar uma UC piloto. Não ativar os 33 módulos em massa nem contornar a ausência de staging.
