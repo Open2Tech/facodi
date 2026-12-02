@@ -1212,7 +1212,12 @@
   "unitReadings": {
     "title": "Lecturas y documentación",
     "notice": "Referencias públicas complementarias. Los enlaces llevan a los sitios originales; los contenidos no se han copiado ni homologado por la universidad.",
-    "openSource": "Explorar referencia"
+    "openSource": "Explorar referencia",
+    "priority": {
+      "recommended": "Recursos recomendados",
+      "complementary": "Recursos complementarios",
+      "other": "Otros recursos"
+    }
   },
   "authPanel": {
     "title": "El campus sigue con las puertas abiertas.",
