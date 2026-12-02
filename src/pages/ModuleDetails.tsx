@@ -26,7 +26,7 @@ import { ShareButton } from '@/components/share/ShareButton';
 import { StudyNotesAction } from '@/components/notes/StudyNotesAction';
 import { resourceMeta } from '@/shared/seo/seo';
 import { TypeBadge } from '@/components/catalog/TypeBadge';
-import { plainText } from '@/shared/lib/text';
+import { plainText, stringList } from '@/shared/lib/text';
 import { catalogReturnPath } from '@/shared/lib/navigation';
 
 const GROUPS = ['module','topic','playlist','video','document','external_resource'] as const;
@@ -55,6 +55,7 @@ export default function ModuleDetails() {
   if (!query.data) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
 
   const { module, units, items } = query.data;
+  const objectives = [...new Set(stringList(module.objectives).map(objective => objective.trim()))];
   const catalog = catalogReturnPath(location.state, '/resources?type=module');
   const catalogType = new URL(catalog, 'https://internal.invalid').searchParams.get('type');
   const alias = readerAlias(module.metadata);
@@ -106,12 +107,22 @@ export default function ModuleDetails() {
     </LearningDetailHeader>
     <ModuleCurricularProgress module={module} units={units} />
     <StudySectionIndex label={t('studyModules.title')} sections={[
+      { hash: '#module-objectives', label: t('resource.objectives'), icon: BookOpenCheck, visible: objectives.length > 0 },
       { hash: '#module-concept', label: t('studyModules.conceptNote'), icon: BookOpen, visible: Boolean(conceptNote) },
       { hash: '#module-practice', label: t('studyModules.practice'), icon: ClipboardList, visible: Boolean(activity || deliverable || selfReview || workedSolution || guidedAssessment) },
       { hash: '#module-quiz', label: t('studyModules.quiz.title'), icon: ClipboardList, visible: Boolean(formativeQuiz) },
       { hash: '#module-materials', label: t('studyModules.materials'), icon: BookOpen, count: items.length },
       { hash: '#module-curricular-context', label: t('studyModules.linkedUnits'), icon: GraduationCap, count: units.length, visible: units.length > 0 },
     ]} />
+    {!!objectives.length && <section aria-labelledby="module-objectives" className="mt-10 border-t border-input pt-9">
+      <h2 id="module-objectives" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-tight">{t('resource.objectives')}</h2>
+      <ol className="mt-4 space-y-3">
+        {objectives.map((objective, index) => <li key={objective} className="flex items-start gap-4 leading-relaxed">
+          <span aria-hidden="true" className="shrink-0 font-mono text-sm text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
+          <span className="min-w-0 break-words">{objective}</span>
+        </li>)}
+      </ol>
+    </section>}
     <ModuleConceptNote note={conceptNote} />
     {(activity || deliverable || selfReview || workedSolution || guidedAssessment) && <section aria-labelledby="module-practice" className="mt-10 border border-foreground border-t-4 border-t-primary bg-card p-6 sm:p-8">
       <div className="flex items-center gap-3">
