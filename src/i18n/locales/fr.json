@@ -11,6 +11,8 @@
     "originalLinkNotice": "Ressource complémentaire : consulte la source originale. Cette référence ne constitue ni une évaluation officielle ni une validation pédagogique."
   },
   "schoolReview": {
+    "openActivity": "Activité ouverte",
+    "openActivityNotice": "Ce module utilise un travail argumenté et des critères d’autocorrection, sans questionnaire obligatoire. Relis l’activité, la correction et les critères avant de décider.",
     "pilotGroup": "Pilote de lancement — Mathématiques",
     "otherGroup": "Autres modules",
     "tab": "FACODI Escola",

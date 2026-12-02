@@ -54,4 +54,41 @@ describe('SchoolEditorialReview',()=>{
    fireEvent.click(save);
    await waitFor(()=>expect(recordSchoolReview).toHaveBeenCalledWith(item,'revision_required','Exemplo de revisão sintética'));
  });
+
+ it.each([
+   ['facodi-escola-pratica-pt-10-emr-dignidade-direitos',10],
+   ['facodi-escola-pratica-pt-11-emr-etica-economia-pobreza',11],
+   ['facodi-escola-pratica-pt-12-emr-ciencia-etica-ia',12],
+ ] as const)('supports the exact open-activity module %s without inventing a quiz',async(module_slug,year)=>{
+   const openItem={...item,module_slug,school_years:[year],review_content:{...item.review_content,formative_quiz:null}};
+   vi.mocked(listSchoolReviewQueue).mockResolvedValue([openItem]);
+   vi.mocked(recordSchoolReview).mockResolvedValue('00000000-0000-4000-8000-000000000003');
+   renderWithProviders(<SchoolEditorialReview userId="editor-a"/>);
+   fireEvent.change(await screen.findByLabelText('Módulo'),{target:{value:item.module_id}});
+   expect(screen.getByRole('heading',{name:'Atividade aberta'})).toBeInTheDocument();
+   expect(screen.queryByText('Questionário inválido: requer correção.')).not.toBeInTheDocument();
+   const verified=screen.getByRole('radio',{name:'Verificado editorialmente'});
+   expect(verified).toBeEnabled();
+   fireEvent.click(verified);
+   const save=screen.getByRole('button',{name:'Registar decisão'});
+   fireEvent.change(screen.getByLabelText('Justificação (8–2000 caracteres)'),{target:{value:'Revisão sintética dos critérios'}});
+   expect(save).toBeDisabled();
+   fireEvent.click(screen.getByRole('checkbox'));
+   expect(save).toBeEnabled();
+   fireEvent.click(save);
+   await waitFor(()=>expect(recordSchoolReview).toHaveBeenCalledWith(openItem,'editorial_verified','Revisão sintética dos critérios'));
+ });
+ it.each([
+   ['unrelated',10,null,'Resolução'],
+   ['facodi-escola-pratica-pt-10-emr-dignidade-direitos',11,null,'Resolução'],
+   ['facodi-escola-pratica-pt-10-emr-dignidade-direitos',10,{questions:[]},'Resolução'],
+   ['facodi-escola-pratica-pt-10-emr-dignidade-direitos',10,null,'  '],
+ ] as const)('keeps invalid assessments blocked: %s (%s)',async(module_slug,year,formative_quiz,worked_solution)=>{
+   vi.mocked(listSchoolReviewQueue).mockResolvedValue([{...item,module_slug,school_years:[year],review_content:{...item.review_content,formative_quiz,worked_solution}}]);
+   renderWithProviders(<SchoolEditorialReview userId="editor-a"/>);
+   fireEvent.change(await screen.findByLabelText('Módulo'),{target:{value:item.module_id}});
+   expect(screen.getByText('Questionário inválido: requer correção.')).toBeInTheDocument();
+   expect(screen.getByRole('radio',{name:'Verificado editorialmente'})).toBeDisabled();
+   expect(recordSchoolReview).not.toHaveBeenCalled();
+ });
 });

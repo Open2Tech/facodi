@@ -20,6 +20,18 @@ const isPilot = (item: SchoolReviewItem) => pilotModules.has(item.module_slug);
 
 const decisions: SchoolReviewDecision[] = ['revision_required','editorial_verified','not_suitable'];
 const contentFields = ['concept_note','activity_prompt','suggested_deliverable','self_review_criteria','worked_solution'] as const;
+// Mirror the narrow open-activity contract. The backend remains the authorization boundary.
+const openActivityYears = new Map<string, number>([
+  ['facodi-escola-pratica-pt-10-emr-dignidade-direitos',10],
+  ['facodi-escola-pratica-pt-11-emr-etica-economia-pobreza',11],
+  ['facodi-escola-pratica-pt-12-emr-ciencia-etica-ia',12],
+]);
+const isOpenActivity = (item: SchoolReviewItem) => {
+  const year = openActivityYears.get(item.module_slug);
+  return year !== undefined && item.school_years.length === 1 && item.school_years[0] === year &&
+    item.review_content.formative_quiz === null &&
+    contentFields.every(field => item.review_content[field].trim().length > 0);
+};
 
 function ReviewForm({ item, userId }: { item: SchoolReviewItem; userId: string }) {
   const { t } = useTranslation();
@@ -28,6 +40,8 @@ function ReviewForm({ item, userId }: { item: SchoolReviewItem; userId: string }
   const [note,setNote] = useState('');
   const [confirmed,setConfirmed] = useState(false);
   const quiz = parseFormativeQuiz(item.review_content);
+  const openActivity = isOpenActivity(item);
+  const assessmentValid = !!quiz || openActivity;
   const mutation = useMutation({
     mutationFn: () => recordSchoolReview(item,decision,note),
     onSuccess: async () => {
@@ -36,7 +50,7 @@ function ReviewForm({ item, userId }: { item: SchoolReviewItem; userId: string }
     },
   });
   const eligible = confirmed && note.trim().length >= 8 && note.trim().length <= 2000 &&
-    (decision !== 'editorial_verified' || !!quiz);
+    (decision !== 'editorial_verified' || assessmentValid);
   return <section aria-labelledby="school-review-content" className="mt-5 border border-input p-4 sm:p-6">
     <h3 id="school-review-content" className="text-xl font-semibold">{item.item_title}</h3>
     <p className="mt-2 text-sm text-muted-foreground">{t('schoolReview.fingerprint')}: <span className="break-all font-mono">{item.content_fingerprint}</span></p>
@@ -47,8 +61,8 @@ function ReviewForm({ item, userId }: { item: SchoolReviewItem; userId: string }
       <h4 className="font-semibold">{t('schoolReview.fields.'+field)}</h4>
       <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed"><StudyReferenceText text={item.review_content[field]} /></p>
     </div>)}
-    <h4 className="mt-5 border-t border-input pt-4 font-semibold">{t('schoolReview.quiz')}</h4>
-    {!quiz ? <p role="alert" className="mt-2 text-sm text-destructive">{t('schoolReview.invalidQuiz')}</p> : <ol className="mt-3 space-y-4">{quiz.questions.map(q=><li key={q.id}>
+    <h4 className="mt-5 border-t border-input pt-4 font-semibold">{t(openActivity ? 'schoolReview.openActivity' : 'schoolReview.quiz')}</h4>
+    {openActivity ? <p className="mt-2 text-sm text-muted-foreground">{t('schoolReview.openActivityNotice')}</p> : !quiz ? <p role="alert" className="mt-2 text-sm text-destructive">{t('schoolReview.invalidQuiz')}</p> : <ol className="mt-3 space-y-4">{quiz.questions.map(q=><li key={q.id}>
       <p className="font-medium">{q.prompt}</p>
       <ul className="mt-2 space-y-1 text-sm">{q.options.map((option,i)=><li key={i}>{i===q.correct ? <strong>{t('schoolReview.correctAnswer')}: {option}</strong> : option}</li>)}</ul>
       <p className="mt-2 text-sm text-muted-foreground">{q.explanation}</p>
@@ -62,7 +76,7 @@ function ReviewForm({ item, userId }: { item: SchoolReviewItem; userId: string }
         <legend className="font-semibold">{t('schoolReview.decision')}</legend>
         {decisions.map(value=><label key={value} className="flex items-start gap-3 text-sm">
           <input type="radio" name="school-review-decision" value={value} checked={decision===value}
-            disabled={value==='editorial_verified' && !quiz} onChange={()=>{setDecision(value);setConfirmed(false);}} />
+            disabled={value==='editorial_verified' && !assessmentValid} onChange={()=>{setDecision(value);setConfirmed(false);}} />
           {t('schoolReview.decisions.'+value)}
         </label>)}
         <label className="block text-sm font-medium">{t('schoolReview.note')}
