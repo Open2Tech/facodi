@@ -16,7 +16,8 @@ describe('public module visibility', () => {
         expect(params.get('status')).toBe('in.(active,published)');
         if (params.has('slug')) {
           expect(params.get('object_type')).toBe('eq.module');
-          return HttpResponse.json({ id: 'm1', slug: 'published-module', title: 'Module', metadata: {} });
+          expect(params.get('select')).toBe('id,slug,title,description,source_url,language,tags,metadata,objectives');
+          return HttpResponse.json({ id: 'm1', slug: 'published-module', title: 'Module', metadata: {}, objectives: ['Understand the topic', 'Apply the concept'] });
         }
         expect(params.get('id')).toBe('in.(child-2,child-1)');
         return HttpResponse.json([
@@ -41,6 +42,7 @@ describe('public module visibility', () => {
     );
     const result = await getModule('published-module');
     expect(result?.module.slug).toBe('published-module');
+    expect(result?.module.objectives).toEqual(['Understand the topic', 'Apply the concept']);
     expect(result?.items.map(item => item.id)).toEqual(['child-2', 'child-1']);
     expect(result?.items.map(item => item.editorialPriority)).toEqual(['recommended', undefined]);
     expect(result?.units).toEqual([]);
