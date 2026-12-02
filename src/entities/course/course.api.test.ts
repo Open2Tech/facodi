@@ -218,7 +218,7 @@ describe('FACODI Data API contract', () => {
         expect(params.has('selected.published')).toBe(false);
         expect(params.get('outline.order')).toBe('year.asc.nullslast,semester.asc.nullslast,position.asc.nullslast,title.asc,id.asc');
         expect(params.get('select')).toContain('outline:curricular_units(');
-        expect(params.get('select')).toContain('selected:curricular_units(*,learning_objects(');
+        expect(params.get('select')).toContain('selected:curricular_units(*,learning_objects(id,slug,title,published,status,metadata))');
         if (params.get('slug') !== 'eq.lesti') return HttpResponse.json(null);
         return HttpResponse.json({
           id: 'c1', slug: 'lesti',
