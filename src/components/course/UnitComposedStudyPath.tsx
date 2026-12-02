@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { SequenceSummary } from '@/entities/sequence/sequence';
 import type { ComposedStudyPath } from '@/entities/course/composedStudyPath';
-import { sequenceInUnitPath } from '@/entities/course/course.paths';
+import { moduleInUnitPath, sequenceInUnitPath } from '@/entities/course/course.paths';
 import type { LinkedCatalogAsset } from '@/features/courses/queries/useLinkedCatalogAssets';
 
 /** Curriculum -> thematic sections -> existing editorial playlists.
@@ -85,7 +85,7 @@ export function UnitComposedStudyPath({
         {config.guideModuleSlugs.map(slug => {
           const module = modules.find(module => module.slug === slug);
           return module && <li key={slug}>
-            <Link to={`/modules/${encodeURIComponent(slug)}`}
+            <Link to={moduleInUnitPath(slug, courseSlug, unitSlug)}
               className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
               {module.title}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>

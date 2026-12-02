@@ -3,7 +3,7 @@ import { UnitClassroom, UnitClassroomChapter } from './UnitClassroom';
 import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { ArrowRight, BookOpenCheck, CheckCircle2, ListVideo, PlayCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { sequenceInUnitPath } from '@/entities/course/course.paths';
+import { moduleInUnitPath, sequenceInUnitPath } from '@/entities/course/course.paths';
 import { useTranslation } from 'react-i18next';
 import { PageState } from '@/components/layout/PageState';
 import { useSequence, useSequenceProgress } from '@/features/sequences/useSequences';
@@ -98,7 +98,7 @@ export function UnitStudyPath({
     <div className="mt-8 border border-input p-5">
       <h3 className="flex items-center gap-2 text-lg font-semibold"><BookOpenCheck className="h-5 w-5" aria-hidden="true" />{t('studyPath.practice')}</h3>
       <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('studyPath.practiceDescription')}</p>
-      <Link to={`/modules/${encodeURIComponent(config.guideModuleSlug)}`} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
+      <Link to={moduleInUnitPath(config.guideModuleSlug, courseSlug, unitSlug)} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
         {t('studyPath.openGuide')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </div>
