@@ -28,6 +28,7 @@ import { UnitStudyPath } from '@/components/course/UnitStudyPath';
 import { StudyNotesAction } from '@/components/notes/StudyNotesAction';
 import { StudyNotesReview } from '@/components/notes/StudyNotesReview';
 import type { StudyNoteContextResource } from '@/entities/notes/studyNoteContext';
+import { UnitOutcomeItem } from '@/components/course/UnitOutcomeItem';
 import { useUnitOutcomes } from '@/features/courses/queries/useUnitOutcomes';
 import { useUnitReadings } from '@/features/courses/queries/useUnitReadings';
 import { useUnitLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
@@ -324,11 +325,7 @@ export default function UnitDetails() {
               ? <PageState compact description={outcomesQuery.error.message} retry={() => void outcomesQuery.refetch()} />
               : outcomesQuery.data?.length
                 ? <ol className="mt-5 space-y-3">
-                  {outcomesQuery.data.map((outcome, i) => <li key={outcome.id}
-                    className="flex items-start gap-4 border-b border-input pb-3 text-sm leading-relaxed">
-                    <span className="shrink-0 font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
-                    <span>{outcome.statement}</span>
-                  </li>)}
+                  {outcomesQuery.data.map((outcome, i) => <UnitOutcomeItem key={outcome.id} outcome={outcome} index={i} />)}
                 </ol>
                 : <p className="mt-5 text-sm text-muted-foreground">{t('unitOutcomes.empty')}</p>}
         </UnitSection>
