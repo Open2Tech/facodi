@@ -1134,7 +1134,17 @@
     "videoChip_one": "{{count}} video",
     "videoChip_many": "{{count}} videos",
     "videoChip_other": "{{count}} videos",
-    "editorialStudyStep": "FACODI study stage"
+    "editorialStudyStep": "FACODI study stage",
+    "progression": {
+      "studyTarget": "Target level",
+      "recommendedNotice": "Recommended study path with no enforced prerequisites. Not a certification.",
+      "flexibleNotice": "Independent specializations. The foundation is recommended, not required. Not a certification.",
+      "navigation": "Recommended progression",
+      "previous": "Recommended previous stage",
+      "next": "Suggested next stage",
+      "flexibleLabel": "Flexible study path",
+      "exploreSpecializations": "Explore specializations"
+    }
   },
   "objectTypes": {
     "video": "Video",

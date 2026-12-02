@@ -236,7 +236,7 @@ export async function getUnit(courseSlug: string, unitSlug: string, signal?: Abo
   // Embed the narrow navigation outline and the selected full unit separately.
   // Both embeds use the same parent and caller RLS; no other full unit is transferred.
   const { data, error } = await supabase.from('courses')
-    .select('id, slug, code, title, institution, school, degree_type, metadata, outline:curricular_units(id, slug, title, code, ects, metadata, year, semester, position), selected:curricular_units(*, learning_objects(id, slug, title, published, status))')
+    .select('id, slug, code, title, institution, school, degree_type, metadata, outline:curricular_units(id, slug, title, code, ects, metadata, year, semester, position), selected:curricular_units(*, learning_objects(id, slug, title, published, status, metadata))')
     .eq('slug', courseSlug).eq('published', true).eq('status', 'active')
     .eq('outline.status', 'active')
     .eq('selected.status', 'active').eq('selected.slug', unitSlug)
