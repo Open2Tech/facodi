@@ -21,7 +21,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { moduleResourcePath } from '@/entities/module/module.api';
 import { videoInfo } from '@/entities/course/video';
 import { VideoThumbnail } from '@/components/resource/VideoCard';
-import { LearningCardTitle, learningRowFocus } from '@/components/layout/LearningCard';
+import { LearningCardTitle, learningRowFocus, learningCardPrimaryLink, learningCardSecondaryControl } from '@/components/layout/LearningCard';
 import { useCatalogParams, type CatalogParamKey } from '@/shared/hooks/useCatalogParams';
 import { plainText } from '@/shared/lib/text';
 import { cn } from '@/lib/utils';
@@ -63,7 +63,7 @@ export default function Resources() {
   };
   const tagButton = (value: string) => <button key={value} type="button" aria-pressed={value === tag}
     onClick={() => filter('tag', value === tag ? '' : value)}
-    className={cn('min-h-7 px-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+    className={cn(learningCardSecondaryControl, 'min-h-7 px-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
       value === tag ? 'bg-primary font-semibold text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-foreground hover:text-background')}>
     {value}
   </button>;
@@ -168,23 +168,22 @@ export default function Resources() {
                   const excerpt = isVideo ? null : plainText(resource.description);
                   const action = resource.object_type === 'module' ? t('studyModules.open') : t('resources.open');
                   // Phones get a compact row (thumbnail beside the text) so several results fit on one screen.
-                  return <li key={resource.id} className="relative -ml-px -mt-px flex border border-input transition-colors hover:z-10 hover:border-foreground sm:flex-col">
-                    {isVideo && <Link to={href} state={state} tabIndex={-1} aria-hidden="true" className="block w-32 shrink-0 self-start p-3 pr-0 sm:w-auto sm:self-auto sm:p-0"><VideoThumbnail info={info} /></Link>}
+                  return <li key={resource.id} className="group relative isolate -ml-px -mt-px flex min-w-0 border border-input transition-colors hover:z-10 hover:border-foreground motion-reduce:transition-none sm:flex-col">
+                    {isVideo && <div aria-hidden="true" className="block w-32 shrink-0 self-start p-3 pr-0 sm:w-auto sm:self-auto sm:p-0"><VideoThumbnail info={info} /></div>}
                     <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-6">
                       <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs uppercase text-muted-foreground sm:mb-3">
                         <TypeBadge type={resource.object_type} label={typeLabel(resource.object_type)} />
                         <span lang={resource.language}>{resource.language}</span>
                       </p>
-                      <LearningCardTitle as="h3" className="text-base sm:text-lg"><Link to={href} state={state} className="decoration-2 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{resource.title}</Link></LearningCardTitle>
+                      <LearningCardTitle as="h3" className="text-base sm:text-lg"><Link to={href} state={state} className={learningCardPrimaryLink}>{resource.title}</Link></LearningCardTitle>
                       {isVideo && info.channel && <p className="mt-1 truncate text-sm text-muted-foreground sm:mt-2">{info.channel}</p>}
                       {excerpt && <p className="mt-2 line-clamp-2 text-sm text-muted-foreground sm:line-clamp-3">{excerpt}</p>}
                       {!!studyTopics(resource.tags).length && <div className="mt-4 hidden flex-wrap gap-1.5 sm:flex" role="group" aria-label={t('resources.filterByTag')}>
                         {studyTopics(resource.tags).slice(0, 3).map(tagButton)}
                       </div>}
-                      <Link to={href} state={state} aria-label={action + ': ' + resource.title}
-                        className="mt-auto hidden items-center gap-2 pt-5 text-sm font-semibold underline underline-offset-4 sm:inline-flex">
+                      <span aria-hidden="true" className="pointer-events-none mt-auto hidden items-center gap-2 pt-5 text-sm font-semibold underline underline-offset-4 sm:inline-flex">
                         {action}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
+                      </span>
                     </div>
                   </li>;
                 })}
