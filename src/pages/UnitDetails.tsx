@@ -12,6 +12,7 @@ import { UnitLabs } from '@/components/course/UnitLabs';
 import { unitLabGroups } from '@/entities/sequence/labCatalog';
 import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
+import { readUnitProgression, resolveUnitNeighbors } from '@/entities/course/unitProgression';
 import { readCoursePresentation } from '@/entities/course/coursePresentation';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Building2, Calendar, CalendarRange, ChevronRight, Clock, Hash, Languages, PlayCircle, type LucideIcon } from 'lucide-react';
@@ -102,9 +103,9 @@ export default function UnitDetails() {
   const openVideoLibrary = hash === '#unit-resources' || Boolean(params.get('v'));
   const externalPlaylists = (playlistsQuery.data ?? []).filter(item => !knownSequences.has(item.slug));
   const extraModules = (modulesQuery.data ?? []).filter(item => !composedPath?.guideModuleSlugs.includes(item.slug) && item.slug !== studyPath?.guideModuleSlug);
-  const index = outline.findIndex(item => item.id === unit.id);
-  const previous = index > 0 ? outline[index - 1] : null;
-  const next = index >= 0 && index < outline.length - 1 ? outline[index + 1] : null;
+  const progression = readUnitProgression(unit.learning_objects);
+  const { previous, next } = resolveUnitNeighbors(outline, unit.id, progression);
+  const flexibleProgression = progression?.pathType === 'flexible_specialization';
   // Unscheduled electives are alternatives, not all peers in one academic term.
   const siblings = unit.year == null || unit.semester == null ? [] : outline.filter(item => item.id !== unit.id && item.year === unit.year && item.semester === unit.semester);
   const videoList = videos.data ?? [];
@@ -162,6 +163,10 @@ export default function UnitDetails() {
         <Link to={`/courses/${course.slug}`} state={location.state} className="font-semibold underline decoration-2 underline-offset-4">{course.title}</Link>
       </p>
       {unit.summary && <p className="mt-4 max-w-prose text-lg leading-relaxed text-muted-foreground">{unit.summary}</p>}
+      {progression && <p className="mt-3 text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">{t('unit.progression.studyTarget')}: {progression.studyTarget}</span>
+        <span className="block mt-1">{t(flexibleProgression ? 'unit.progression.flexibleNotice' : 'unit.progression.recommendedNotice')}</span>
+      </p>}
       <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
         <ShareButton title={unit.title} />
         {unit.learning_object_id && <StudyNotesAction scope="unit" resource={{ id: unit.learning_object_id, slug: unit.slug, title: unit.title, type: 'curricular_unit', href: unitPath(course.slug, unit.slug) }} />}
@@ -359,15 +364,19 @@ export default function UnitDetails() {
         <Link to={`/units?course=${encodeURIComponent(course.slug)}`} className="flex items-center justify-between gap-2 border-t border-input px-5 py-3 text-sm font-semibold transition-colors hover:bg-primary hover:text-brand-ink">{t('unit.allInCourse')}<ArrowRight className="h-4 w-4" /></Link>
       </aside>
     </div>
-    {(previous || next) && <nav aria-label={t('unit.sequence')} className="grid gap-4 border-t border-foreground pt-8 sm:grid-cols-2">
+    {(previous || next || flexibleProgression) && <nav aria-label={t(progression ? 'unit.progression.navigation' : 'unit.sequence')} className="grid gap-4 border-t border-foreground pt-8 sm:grid-cols-2">
       {previous ? <CurricularUnitLink courseSlug={course.slug} unitSlug={previous.slug} state={location.state} className="group flex flex-col gap-1 border border-input border-t-4 border-t-brand-orange bg-card p-5 transition-colors hover:border-foreground hover:bg-brand-orange/10">
-        <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" />{t('unit.previous')}</span>
+        <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" />{t(progression ? 'unit.progression.previous' : 'unit.previous')}</span>
         <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{previous.title}</span>
       </CurricularUnitLink> : <span />}
       {next && <CurricularUnitLink courseSlug={course.slug} unitSlug={next.slug} state={location.state} className="group flex flex-col gap-1 border border-input border-t-4 border-t-brand-orange bg-card p-5 text-right transition-colors hover:border-foreground hover:bg-brand-orange/10">
-        <span className="inline-flex items-center justify-end gap-2 text-sm text-muted-foreground">{t('unit.next')}<ArrowRight className="h-4 w-4" /></span>
+        <span className="inline-flex items-center justify-end gap-2 text-sm text-muted-foreground">{t(progression ? 'unit.progression.next' : 'unit.next')}<ArrowRight className="h-4 w-4" /></span>
         <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{next.title}</span>
       </CurricularUnitLink>}
+      {flexibleProgression && <Link to={`/courses/${encodeURIComponent(course.slug)}`} state={location.state} className="group flex flex-col gap-1 border border-input border-t-4 border-t-brand-orange bg-card p-5 text-right transition-colors hover:border-foreground hover:bg-brand-orange/10">
+        <span className="inline-flex items-center justify-end gap-2 text-sm text-muted-foreground">{t('unit.progression.flexibleLabel')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+        <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{t('unit.progression.exploreSpecializations')}</span>
+      </Link>}
     </nav>}
   </article>;
 }
