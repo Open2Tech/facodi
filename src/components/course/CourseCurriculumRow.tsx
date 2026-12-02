@@ -11,13 +11,14 @@ export interface CurriculumRowCoverage {
   guide_count?: number;
 }
 
-export function CourseCurriculumRow({ courseSlug, unit, coverage, coverageReady, explored, credits }: {
+export function CourseCurriculumRow({ courseSlug, unit, coverage, coverageReady, explored, credits, studyTarget }: {
   courseSlug: string;
   unit: { slug: string; title: string; code: string | null };
   coverage?: CurriculumRowCoverage;
   coverageReady: boolean;
   explored: boolean;
   credits?: string | null;
+  studyTarget?: string | null;
 }) {
   const { t } = useTranslation();
   const { state } = useLocation();
@@ -34,6 +35,7 @@ export function CourseCurriculumRow({ courseSlug, unit, coverage, coverageReady,
         </span>}
         {explored && <ExploredMark />}
         {unit.code && <span className="block font-mono text-xs text-muted-foreground">{unit.code}</span>}
+        {studyTarget && <span className="mt-1 block break-words text-xs text-muted-foreground"><span className="font-medium">{t('unit.progression.studyTarget')}:</span> {studyTarget}</span>}
         <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {!!media?.video_count && <span>{t('unit.videoChip', { count: media.video_count })}</span>}
           {!!media?.playlist_count && <span>{t('course.playlistChip', { count: media.playlist_count })}</span>}
