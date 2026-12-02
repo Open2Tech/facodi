@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { courseMaterialsPath, sequenceInUnitPath, unitPath } from './course.paths';
+import { courseMaterialsPath, moduleInUnitPath, sequenceInUnitPath, unitPath } from './course.paths';
 
 describe('FACODI course material deep links', () => {
   it('opens the course materials section', () => {
@@ -57,5 +57,19 @@ describe('contextual sequence navigation', () => {
     expect(url.searchParams.get('course')).toBe('course & other');
     expect(url.searchParams.get('unit')).toBe('uc/1');
     expect(url.searchParams.has('v')).toBe(false);
+  });
+});
+
+describe('contextual module navigation', () => {
+  it('keeps the complete course and unit context', () => {
+    const url = new URL(moduleInUnitPath('language-study', 'course & other', 'uc/1'), 'https://facodi.com');
+    expect(url.pathname).toBe('/modules/language-study');
+    expect(url.searchParams.get('course')).toBe('course & other');
+    expect(url.searchParams.get('unit')).toBe('uc/1');
+  });
+  it('uses the canonical route when context is incomplete', () => {
+    expect(moduleInUnitPath('language-study')).toBe('/modules/language-study');
+    expect(moduleInUnitPath('language-study', 'course')).toBe('/modules/language-study');
+    expect(moduleInUnitPath('language-study', undefined, 'uc')).toBe('/modules/language-study');
   });
 });
