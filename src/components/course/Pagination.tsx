@@ -8,6 +8,12 @@ import { pageWindow } from '@/shared/lib/pagination';
 export function Pagination({ page, total, onChange }: { page: number; total: number; onChange: (page: number) => void }) {
   const { t } = useTranslation();
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (page > pages) return <nav aria-label={t('catalog.pagination')} className="mt-8 flex flex-wrap items-center gap-4">
+    <Button type="button" variant="outline" className="min-h-11 whitespace-normal" onClick={() => onChange(pages)}>
+      {t('catalog.goToPage', { page: pages })}
+    </Button>
+  </nav>;
+  if (total === 0) return null;
   return <nav aria-label={t('catalog.pagination')} className="mt-8 flex flex-wrap items-center justify-between gap-4">
     <p className="text-sm text-muted-foreground" aria-live="polite">{t('catalog.page', { page, pages, total })}</p>
     {pages > 1 && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, SlidersHorizontal, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -47,6 +47,12 @@ export default function Units() {
   const params = useCatalogParams();
   const { page, search, course, year, semester, sort, filter, reset, faceted } = params;
   const query = useUnits({ page, search, language: '', course, year, semester, sort });
+  const results = useRef<HTMLDivElement>(null);
+  const changePage = (value: number) => {
+    filter('page', String(value));
+    results.current?.scrollIntoView?.({ block: 'start' });
+    results.current?.focus({ preventScroll: true });
+  };
   const activeCount = [course, year, semester].filter(Boolean).length;
   const [filtersOpen, setFiltersOpen] = useState(() => typeof window === 'undefined' || !window.matchMedia || window.matchMedia(DESKTOP).matches);
   useEffect(() => {
@@ -91,6 +97,7 @@ export default function Units() {
           <span className="text-muted-foreground" aria-live="polite">{query.data ? t('units.matching', { count: query.data.total }) : t('common.loading')}</span>
           <Button variant="ghost" size="sm" className="h-8 px-2" onClick={reset}><X className="mr-1 h-4 w-4" />{t('units.clearFilters')}</Button>
         </div>}
+        <div ref={results} tabIndex={-1} aria-label={t('units.title')} className="scroll-mt-24 outline-none" aria-busy={query.isFetching || undefined}>
         {query.isPending ? <PageState loading /> : query.error ? <PageState level="h2" title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} /> : <>
           {query.data.items.length ? <ol className="mt-6 divide-y divide-input border-y border-input">
             {query.data.items.map(unit => {
@@ -102,7 +109,7 @@ export default function Units() {
                     <span className="font-semibold text-foreground">{unit.courses.code || unit.courses.title}</span>
                   </p>
                   <h2 className="text-xl font-semibold leading-snug">
-                    <Link to={href} state={{ catalogReturn: location.pathname + location.search + location.hash }} className="decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:underline focus-visible:outline-none">{unit.title}</Link>
+                    <Link to={href} state={{ catalogReturn: location.pathname + location.search + location.hash }} className="decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:underline focus-visible:outline-none after:focus-visible:ring-2 after:focus-visible:ring-inset after:focus-visible:ring-ring">{unit.title}</Link>
                   </h2>
                 </div>
                 <dl className="flex flex-wrap items-start gap-2 text-sm sm:max-w-56 sm:justify-end">
@@ -121,8 +128,9 @@ export default function Units() {
               {t('units.searchLibrary', { term: search.trim() })}<ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>}
           </>}
-          <Pagination page={page} total={query.data.total} onChange={value => filter('page', String(value))} />
+          {!query.isPlaceholderData && <Pagination page={page} total={query.data.total} onChange={changePage} />}
         </>}
+        </div>
         <section aria-labelledby="units-contribute" className="mt-12 flex flex-col gap-6 border border-foreground bg-brand-orange px-6 py-8 text-brand-ink sm:flex-row sm:items-end sm:justify-between lg:hidden">
           <div><h2 id="units-contribute" className="text-2xl font-semibold tracking-[-0.02em]">{t('units.howTitle')}</h2>
             <p className="mt-2 max-w-prose text-sm leading-relaxed text-brand-ink/90">{t('units.howText')}</p></div>

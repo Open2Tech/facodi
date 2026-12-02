@@ -87,7 +87,7 @@ export default function Courses() {
         : pageItems.length ? <CourseList courses={pageItems} className={chips.length ? 'border-t-0' : undefined} />
         : chips.length || page > 1 ? <PageState level="h2" title={t('catalog.noMatches')} description={t('catalog.noMatchesText')} />
         : <PageState level="h2" title={t('catalog.empty')} description={t('catalog.emptyDescription')} />}
-      {pageItems.length > 0 && <Pagination page={page} total={matching.length} onChange={changePage} />}
+      {query.isSuccess && !query.isError && <Pagination page={page} total={matching.length} onChange={changePage} />}
     </div>
   </>;
 }
