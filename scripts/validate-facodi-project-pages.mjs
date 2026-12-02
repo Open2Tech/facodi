@@ -72,7 +72,12 @@ assert.ok(communityApi.includes("review_status: action") && editorialCommunity.i
 assert.ok(routes.includes('path="/community/join"'), 'Missing private join route');
 assert.ok(routes.includes('path="/editor/community"'), 'Missing editor review route');
 assert.ok(community.includes("'/community/join'"), 'Community CTA must lead to opt-in intake');
-assert.ok(layout.includes("location.pathname.startsWith('/community/join')"),
+const indexingPolicy = read('src/shared/seo/indexingPolicy.ts');
+assert.ok(layout.includes("from '@/shared/seo/indexingPolicy'") &&
+  layout.includes('isPrivateRoute(location.pathname)') &&
+  layout.includes('content={NOINDEX}') &&
+  indexingPolicy.includes("'/community/join'") &&
+  indexingPolicy.includes("'noindex, nofollow, noarchive'"),
   'Private join route must not be indexed');
 for (const code of [join,editorialCommunity,communityApi]) {
   assert.ok(!/sendEmail|send_draft|supabase.functions.invoke\(['"]send|email_outbox/i.test(code),
