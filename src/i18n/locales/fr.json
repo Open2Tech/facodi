@@ -3772,5 +3772,73 @@
     "playlists": "Listes de lecture",
     "outcomes": "Objectifs",
     "notes": "Carnet"
+  },
+  "coverage": {
+    "title": "Couverture éducative",
+    "description": "Diagnostic des cursus, profondeur des ressources et priorités d’enrichissement.",
+    "observed": "Mis à jour",
+    "refresh": "Actualiser",
+    "scope": "Périmètre du cursus",
+    "institution": "Établissement",
+    "course": "Formation",
+    "all": "Tous",
+    "scopeSummary": "{{total}} unités publiques · {{measured}} mesurées · {{unmeasured}} non mesurées",
+    "definition": "La couverture de base signifie au moins une ressource directe reconnue par les règles KF. Audiovisuel, séquences éditoriales et ressources structurées sont des dimensions distinctes, pas des certifications pédagogiques. Les objectifs comptent les enregistrements learning_outcomes ; les unités non mesurées sont exclues des quatre taux de ressources.",
+    "courses": "Matrice par formation",
+    "total": "Total",
+    "units": "File d’enrichissement des cursus",
+    "search": "Rechercher unité, code ou formation",
+    "gaps": "Lacunes",
+    "results": "{{count}} résultats",
+    "reset": "Effacer les filtres",
+    "noResults": "Aucune unité ne correspond aux filtres.",
+    "unit": "Unité d’enseignement",
+    "status": "Priorité suggérée",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "inventory": "Inventaire global des objets",
+    "inventoryDescription": "Indépendant des filtres du cursus. Sans parent public signifie l’absence de relation directe contains depuis un objet public ; cela ne prouve pas que la ressource soit inaccessible.",
+    "published": "Publiés",
+    "draft": "Brouillons",
+    "noParent": "Sans parent public",
+    "type": "Type",
+    "metric": {
+      "covered": "Unités avec ressources",
+      "empty": "Unités sans ressources",
+      "av": "Audiovisuel",
+      "editorial": "Séquence éditoriale",
+      "structured": "Ressource structurée",
+      "outcomes": "Objectifs enregistrés",
+      "materials": "Ressources"
+    },
+    "filter": {
+      "all": "Toutes les unités",
+      "empty": "Sans ressources",
+      "av": "Sans audiovisuel",
+      "editorial": "Sans séquence éditoriale",
+      "structured": "Sans ressource structurée",
+      "outcomes": "Sans objectifs enregistrés",
+      "modality": "Modalité spécifique",
+      "unmeasured": "Non mesurée"
+    },
+    "priority": {
+      "0": "Vérifier la mesure",
+      "1": "P0 · Sans ressources",
+      "2": "P1 · Revoir la modalité",
+      "3": "P1 · Enrichir",
+      "4": "P2 · Objectifs",
+      "5": "Surveiller"
+    },
+    "types": {
+      "course": "Formation",
+      "curricular_unit": "Unité",
+      "collection": "Collection",
+      "document": "Document",
+      "external_resource": "Référence externe",
+      "module": "Module",
+      "playlist": "Liste de lecture",
+      "topic": "Sujet",
+      "video": "Vidéo"
+    }
   }
 }
