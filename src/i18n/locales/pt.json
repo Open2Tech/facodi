@@ -1134,7 +1134,17 @@
     "videoChip_one": "{{count}} vídeo",
     "videoChip_many": "{{count}} vídeos",
     "videoChip_other": "{{count}} vídeos",
-    "editorialStudyStep": "Etapa de estudo FACODI"
+    "editorialStudyStep": "Etapa de estudo FACODI",
+    "progression": {
+      "studyTarget": "Objetivo de nível",
+      "recommendedNotice": "Percurso recomendado, sem pré-requisitos obrigatórios. Não equivale a uma certificação.",
+      "flexibleNotice": "Especializações de acesso independente. A base é recomendada, não obrigatória. Não equivale a uma certificação.",
+      "navigation": "Progressão recomendada",
+      "previous": "Etapa anterior recomendada",
+      "next": "Próxima etapa sugerida",
+      "flexibleLabel": "Percurso flexível",
+      "exploreSpecializations": "Explorar especializações"
+    }
   },
   "objectTypes": {
     "video": "Vídeo",
