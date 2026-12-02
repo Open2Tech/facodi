@@ -13,6 +13,11 @@ function nonempty(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
+/** The course outline already carries the editorial target; do not infer it from titles or exam names. */
+export function readEditorialStudyTarget(metadata: unknown): string | null {
+  return nonempty(record(metadata)?.study_level);
+}
+
 /** Read only explicitly non-blocking editorial progression from the selected public learning object. */
 export function readUnitProgression(learningObject: unknown): UnitProgression | null {
   const data = record(record(record(learningObject)?.metadata)?.progression);
