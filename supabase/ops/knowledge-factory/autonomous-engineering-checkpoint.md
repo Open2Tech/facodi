@@ -625,3 +625,35 @@ select cron.alter_job(21,schedule := '6,36 * * * *');
 Previous commands/schedules for selective rollback (do not erase real processed records or restore aggressive schedules during instability): mirror `select facodi.kf_run_odoo_elearning_sync_v1();` (50 records) every two minutes; AV `select facodi.kf_dispatch_private_av_v2();` on same hours; jobs 15,20,21 at 52, 3/13/23/33/43/53, and 6/21/36/51 respectively. Disable only a demonstrably failing job when necessary; verify before restoring.
 
 Next: check first recurring outcomes for each job (including semantic results), reconcile pending mirror articles, distinguish legacy evidence receipts from genuine publishable deliveries, and advance native review of eligible missions. Keep alert-only drift detection separate from any approved pause or automatic restart. No claim of sustained recovery, full AV verification, or all publications complete.
+
+## KF mirror bounded stability follow-up — 2026-12-02 08:19 UTC
+
+The operational snapshot job completed automatically at 08:15 UTC; Odoo task 109 was read back with a matching write timestamp. Outbox, assembly, slide audit, V2 reference queue and YouTube source audit also have successful recurring runs after recovery. Keep the 13 existing jobs active unless an operator explicitly pauses one. The reference mission 175 was observed in Pronto, but the diagnosis/delivery runner still reports awaiting_native_closure; do not treat stage alone as a verified release.
+
+Mirror job 12 had three successful 10-record automatic batches (07:57, 08:02, 08:07 UTC), followed by transport_exception at 08:12 and 08:17 UTC. The existing kf_odoo_mirror_load_v1 catches all exceptions and returns transport_exception, so the recorded label does not distinguish network errors, timeout, malformed responses or other exceptions. This is not evidence of a particular provider root cause. Do not retry aggressively, increase concurrency or change credentials, RLS or permissions.
+
+A manual three-record batch returned ok=true, phase=slides, processed=3. The existing job 12 was updated to use a three-record limit with the same five-minute cadence, existing advisory lock and explicit failure propagation. Readback confirmed the change. This supersedes the earlier 10-record limit only; the remaining documented schedules and rollback constraints are unchanged.
+
+```sql
+-- Read-only operational check. A disabled job is an alert, not an instruction to reactivate.
+select j.jobname, j.active, j.schedule, d.status, d.start_time, d.end_time
+from cron.job j
+left join lateral (
+  select status, start_time, end_time
+  from cron.job_run_details d where d.jobid=j.jobid
+  order by runid desc limit 1
+) d on true
+where j.jobname like 'facodi-kf-%' order by j.jobname;
+
+-- Already applied; reproduce only after confirming job identity and current command.
+select cron.alter_job(12, command := $job$do $sync$ declare r jsonb; begin
+  r:=facodi.kf_odoo_elearning_sync_v1(3);
+  if r->>'ok' is distinct from 'true' then
+    raise exception 'Mirror sync failed in phase %: %',r->>'phase',r->>'reason';
+  end if;
+end $sync$;$job$);
+```
+
+At 08:19 UTC the local ledger showed 6,223 matched out of 9,772 desired slides, 1,902 drifted, 1,647 missing, and zero duplicate remote IDs. Subsequent targeted remote article-field audit returned 13/13 matched, zero missing/mismatch. This checks article fields only, not learner journeys, AV playback or semantic content. The first automatic three-record run and sustained transport recovery remain unverified at this checkpoint.
+
+Next: observe recurring runs; keep batch size three until a sustained success window is established, then cautiously consider increasing to five or ten. If failure persists even with small batches, capture only sanitized diagnostic categories or SQLSTATE in a separately reviewed change; never log auth headers, secrets, request body or raw responses. Existing failure propagation must remain strict. Leave release gates intact and avoid manual retries while an automatic mirror cycle holds the lock. No migration or new scheduled job is introduced by this documentation.
