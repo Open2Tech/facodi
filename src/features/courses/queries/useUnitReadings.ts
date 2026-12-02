@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { readReadingPriority, type ReadingPriority } from '@/entities/course/readingPriority';
 import type { Json } from '@/integrations/supabase/types';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
@@ -12,6 +13,7 @@ export interface UnitReading {
   language?: string | null;
   metadata?: Json | null;
   objectives?: Json | null;
+  editorialPriority?: ReadingPriority;
 }
 
 /** RLS allows only publicly approved external reading links and published objects.
@@ -19,7 +21,7 @@ export interface UnitReading {
 async function loadUnitReadings(unitObjectId: string, signal?: AbortSignal): Promise<UnitReading[]> {
   const { data: links, error: linkError } = await supabase
     .from('learning_object_relations')
-    .select('child_object_id, position')
+    .select('child_object_id, position, metadata')
     .eq('parent_object_id', unitObjectId)
     .eq('relation_type', 'contains')
     .order('position', { nullsFirst: false })
@@ -60,7 +62,7 @@ async function loadUnitReadings(unitObjectId: string, signal?: AbortSignal): Pro
     const match = selected.get(link.child_object_id);
     if (!match || seen.has(match.id)) return [];
     seen.add(match.id);
-    return [match];
+    return [{ ...match, editorialPriority: readReadingPriority(link.metadata) }];
   });
 }
 
