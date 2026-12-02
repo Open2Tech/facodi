@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowUpRight, RefreshCcw } from 'lucide-react';
 import { useEducationalCoverage } from '@/features/courses/queries/useEducationalCoverage';
-import { gapFilters, matchesGap, priority, summarizeCoverage, type GapFilter } from '@/entities/knowledgeFactory/educationalCoverage';
+import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, type GapFilter } from '@/entities/knowledgeFactory/educationalCoverage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageState } from '@/components/layout/PageState';
@@ -44,6 +44,10 @@ export default function EducationalCoverageDashboard() {
     { key:'outcomes', value:totals.outcomes, denom:totals.total, filter:'outcomes' },
   ] as const;
   const inventory = data?.inventory ?? [];
+  const matrix = useMemo(() => courses.filter(c => !course || c.course_slug === course).map(c => {
+    const rows = scope.filter(u => u.course_slug === c.course_slug);
+    return { course: c, total: rows.length, cells: materialTypes.map(type => summarizeMaterialType(rows,type)) };
+  }), [courses, course, scope]);
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Button variant="ghost" asChild><Link to="/dashboard"><ArrowLeft aria-hidden="true"/>{t('nav.dashboard')}</Link></Button>
@@ -94,6 +98,32 @@ export default function EducationalCoverageDashboard() {
           </TableRow>)}</TableBody>
         </Table>
       </section>
+      <section className="space-y-4" aria-labelledby="coverage-material-types">
+        <h2 id="coverage-material-types" className="text-xl font-semibold">{t('coverage.materialMatrix')}</h2>
+        <p className="text-sm text-muted-foreground">{t('coverage.materialMatrixDescription')}</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {materialTypes.map(type => {
+            const s = summarizeMaterialType(scope,type);
+            return <button key={type} type="button" onClick={()=>filter(type)} className="min-w-0 border border-border bg-card p-4 text-left hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+              <span className="block text-sm font-medium">{t('coverage.types.'+type)}</span>
+              <span className="mt-2 block text-2xl font-semibold tabular-nums">{percent(s.covered,s.measured)}</span>
+              <progress className="mt-2 h-2 w-full accent-brand-cyan" max={s.measured||1} value={s.covered} aria-label={t('coverage.types.'+type)}/>
+              <span className="block text-xs text-muted-foreground">{t('coverage.typeCounts',{covered:fmt(s.covered),missing:fmt(s.missing),unknown:fmt(s.unknown)})}</span>
+            </button>;
+          })}
+        </div>
+        <Table>
+          <TableHeader><TableRow><TableHead>{t('coverage.course')}</TableHead><TableHead className="text-right">{t('coverage.total')}</TableHead>{materialTypes.map(type=><TableHead key={type} className="text-right">{t('coverage.types.'+type)}</TableHead>)}</TableRow></TableHeader>
+          <TableBody>{matrix.map(row=><TableRow key={row.course.course_slug}>
+            <TableCell className="font-medium">{row.course.course_title}</TableCell><TableCell className="text-right tabular-nums">{fmt(row.total)}</TableCell>
+            {row.cells.map((cell,i)=><TableCell key={materialTypes[i]} className="text-right">
+              <button type="button" className="text-right tabular-nums underline underline-offset-4" onClick={()=>{setCourse(row.course.course_slug);filter(materialTypes[i]);}} aria-label={row.course.course_title+' · '+t('coverage.filter.'+materialTypes[i])}>
+                {percent(cell.covered,cell.measured)}<span className="block text-xs text-muted-foreground">{fmt(cell.covered)}/{fmt(cell.measured)} · {fmt(cell.associations)}</span>
+              </button>
+            </TableCell>)}
+          </TableRow>)}</TableBody>
+        </Table>
+      </section>
       <section className="space-y-3" aria-labelledby="coverage-units">
         <h2 id="coverage-units" className="text-xl font-semibold">{t('coverage.units')}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -104,7 +134,7 @@ export default function EducationalCoverageDashboard() {
         {!filtered.length ? <p className="border border-border p-4 text-sm text-muted-foreground">{t('coverage.noResults')}</p> : <Table>
           <TableHeader><TableRow><TableHead>{t('coverage.unit')}</TableHead>{numberKeys.map(k=><TableHead key={k} className="text-right">{t('coverage.metric.'+k)}</TableHead>)}<TableHead>{t('coverage.status')}</TableHead></TableRow></TableHeader>
           <TableBody>{filtered.slice(activePage*pageSize,(activePage+1)*pageSize).map(u=><TableRow key={u.unit_id}>
-            <TableCell className="min-w-44"><Link className="font-medium underline underline-offset-4" to={u.unit_slug ? '/courses/'+encodeURIComponent(u.course_slug)+'/units/'+encodeURIComponent(u.unit_slug) : '/courses/'+encodeURIComponent(u.course_slug)}>{u.unit_title}</Link><span className="block text-xs text-muted-foreground">{u.course_title} · {u.unit_code}</span></TableCell>
+            <TableCell className="min-w-44"><Link className="font-medium underline underline-offset-4" to={u.unit_slug ? '/courses/'+encodeURIComponent(u.course_slug)+'/units/'+encodeURIComponent(u.unit_slug) : '/courses/'+encodeURIComponent(u.course_slug)}>{u.unit_title}</Link><span className="block text-xs text-muted-foreground">{u.course_title} · {u.unit_code}</span><span className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">{materialTypes.map(type=><span key={type}>{t('coverage.types.'+type)}: {materialCount(u,type)===null?'—':fmt(materialCount(u,type)!)}</span>)}</span></TableCell>
             {numberKeys.map(k=><TableCell className="text-right tabular-nums" key={k}>{k!=='outcomes'&&!u.measured?'—':fmt(u[k])}</TableCell>)}
             <TableCell className="text-sm">{t('coverage.priority.'+priority(u))}{u.modality_specific&&<span className="block text-xs text-muted-foreground">{t('coverage.filter.modality')}</span>}</TableCell>
           </TableRow>)}</TableBody>

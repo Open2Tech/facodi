@@ -1889,7 +1889,11 @@
     "lessonSearch": "Search lessons",
     "lessonSearchPlaceholder": "Title or channel",
     "lessonFilterLabel": "Filter by progress",
-    "lessonFilter": {"all":"All","remaining":"Remaining","completed":"Completed"},
+    "lessonFilter": {
+      "all": "All",
+      "remaining": "Remaining",
+      "completed": "Completed"
+    },
     "lessonResults": "{{visible}} of {{total}} lessons",
     "lessonDuration": "Duration: {{time}}",
     "totalStudyTime": "Total duration: {{time}}",
@@ -3819,7 +3823,12 @@
       "structured": "No structured material",
       "outcomes": "No recorded outcomes",
       "modality": "Specific modality",
-      "unmeasured": "Unmeasured"
+      "unmeasured": "Unmeasured",
+      "video": "No direct video",
+      "playlist": "No playlist",
+      "module": "No module",
+      "document": "No document",
+      "external_resource": "No external reference"
     },
     "priority": {
       "0": "Investigate measurement",
@@ -3839,6 +3848,9 @@
       "playlist": "Playlist",
       "topic": "Topic",
       "video": "Video"
-    }
+    },
+    "materialMatrix": "Object type matrix",
+    "materialMatrixDescription": "Share of units with at least one recognized direct association. Each cell shows covered/measured units and total associations; select to investigate gaps.",
+    "typeCounts": "{{covered}} covered · {{missing}} without association · {{unknown}} unmeasured"
   }
 }

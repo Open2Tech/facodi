@@ -1889,7 +1889,11 @@
     "lessonSearch": "Pesquisar aulas",
     "lessonSearchPlaceholder": "Título ou canal",
     "lessonFilterLabel": "Filtrar por progresso",
-    "lessonFilter": {"all":"Todas","remaining":"Por concluir","completed":"Concluídas"},
+    "lessonFilter": {
+      "all": "Todas",
+      "remaining": "Por concluir",
+      "completed": "Concluídas"
+    },
     "lessonResults": "{{visible}} de {{total}} aulas",
     "lessonDuration": "Duração: {{time}}",
     "totalStudyTime": "Duração total: {{time}}",
@@ -3819,7 +3823,12 @@
       "structured": "Sem material estruturado",
       "outcomes": "Sem objetivos registados",
       "modality": "Modalidade específica",
-      "unmeasured": "Sem medição"
+      "unmeasured": "Sem medição",
+      "video": "Sem vídeo direto",
+      "playlist": "Sem playlist",
+      "module": "Sem módulo",
+      "document": "Sem documento",
+      "external_resource": "Sem referência externa"
     },
     "priority": {
       "0": "Investigar medição",
@@ -3839,6 +3848,9 @@
       "playlist": "Playlist",
       "topic": "Tópico",
       "video": "Vídeo"
-    }
+    },
+    "materialMatrix": "Matriz por tipo de objeto",
+    "materialMatrixDescription": "Percentagem de UCs com pelo menos uma associação direta reconhecida. Cada célula mostra UCs cobertas/medidas e total de associações; clique para investigar lacunas.",
+    "typeCounts": "{{covered}} cobertas · {{missing}} sem associação · {{unknown}} sem medição"
   }
 }
