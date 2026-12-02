@@ -1,4 +1,6 @@
 import { sequenceInUnitPath } from '@/entities/course/course.paths';
+import { parseAssessmentVideo, type AssessmentVideo } from '@/entities/course/assessmentVideo';
+export type { AssessmentVideo } from '@/entities/course/assessmentVideo';
 
 export interface GuidedAssessment {
   attempt: string;
@@ -39,22 +41,9 @@ export function resolveAssessmentReferences<T extends { slug: string; object_typ
   });
 }
 
-export interface AssessmentVideo {
-  sequenceSlug: string;
-  videoObjectId: string;
-  title: string;
-}
-
 export function readAssessmentVideo(metadata: unknown): AssessmentVideo | null {
   if (!readGuidedAssessment(metadata)) return null;
-  const video = record(record(record(metadata)?.self_assessment)?.video_reference);
-  if (!video || video.scope !== 'existing_public_catalogue_association_and_title' ||
-      !nonblank(video.sequence_slug) || !/^[a-z0-9][a-z0-9-]*$/.test(video.sequence_slug) ||
-      !nonblank(video.video_object_id) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(video.video_object_id) ||
-      !nonblank(video.video_id) || !/^[A-Za-z0-9_-]{11}$/.test(video.video_id) ||
-      video.source_url !== 'https://www.youtube.com/watch?v=' + video.video_id ||
-      !nonblank(video.title)) return null;
-  return { sequenceSlug: video.sequence_slug, videoObjectId: video.video_object_id, title: video.title.trim() };
+  return parseAssessmentVideo(record(record(metadata)?.self_assessment)?.video_reference);
 }
 
 /** Select the learning-object UUID, not the YouTube ID. Preserve only a known curricular context. */

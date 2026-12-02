@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readOutcomePractice } from '@/entities/course/outcomePractice';
+import { readOutcomePractice, readOutcomeVideo } from '@/entities/course/outcomePractice';
 
 const metadata = {
   assessment_is_optional: true,
@@ -25,5 +25,20 @@ describe('readOutcomePractice', () => {
   });
   it('allows references without optional guidance', () => {
     expect(readOutcomePractice({ ...metadata, assessment_activity_guidance: null })?.guidance).toBeNull();
+  });
+});
+
+describe('readOutcomeVideo', () => {
+  const reference = { scope: 'existing_public_catalogue_association_and_title', sequence_slug: 'language-sequence', video_object_id: '79f34f55-04f9-422d-ac8b-cceeb6cba6df', video_id: '1HlZOUeP5aw', title: 'Reference lesson', source_url: 'https://www.youtube.com/watch?v=1HlZOUeP5aw' };
+  const sequences = new Set(['language-sequence']);
+  const outcome = { ...metadata, assessment_video_reference: reference };
+  it('links an optional reference to the correct reader item within the UC', () => {
+    expect(readOutcomeVideo(outcome, 'course', 'unit', sequences)).toEqual({ title: 'Reference lesson', href: '/sequences/language-sequence?course=course&unit=unit&v=79f34f55-04f9-422d-ac8b-cceeb6cba6df' });
+  });
+  it('does not expose missing, unrelated or malformed references', () => {
+    expect(readOutcomeVideo(metadata, 'course', 'unit', sequences)).toBeNull();
+    expect(readOutcomeVideo(outcome, 'course', 'unit', new Set())).toBeNull();
+    expect(readOutcomeVideo({ ...outcome, official_learning_outcome: true }, 'course', 'unit', sequences)).toBeNull();
+    expect(readOutcomeVideo({ ...outcome, assessment_video_reference: { ...reference, source_url: 'https://example.org' } }, 'course', 'unit', sequences)).toBeNull();
   });
 });
