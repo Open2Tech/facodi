@@ -3772,5 +3772,73 @@
     "playlists": "Playlists",
     "outcomes": "Objectives",
     "notes": "Notebook"
+  },
+  "coverage": {
+    "title": "Educational coverage",
+    "description": "Curricular diagnostics, material depth and enrichment priorities.",
+    "observed": "Updated",
+    "refresh": "Refresh",
+    "scope": "Curricular scope",
+    "institution": "Institution",
+    "course": "Course",
+    "all": "All",
+    "scopeSummary": "{{total}} public units · {{measured}} measured · {{unmeasured}} unmeasured",
+    "definition": "Basic coverage means at least one direct material recognized by KF rules. Audiovisual, editorial sequences and structured materials are distinct dimensions, not pedagogical certifications. Outcomes count learning_outcomes records; unmeasured units are excluded from the four material rates.",
+    "courses": "Course matrix",
+    "total": "Total",
+    "units": "Curricular enrichment queue",
+    "search": "Search unit, code or course",
+    "gaps": "Gaps",
+    "results": "{{count}} results",
+    "reset": "Clear filters",
+    "noResults": "No units match the filters.",
+    "unit": "Curricular unit",
+    "status": "Suggested priority",
+    "previous": "Previous",
+    "next": "Next",
+    "inventory": "Global object inventory",
+    "inventoryDescription": "Independent of curricular filters. No public parent means no direct contains relation from a public object; it does not prove that the material is inaccessible.",
+    "published": "Published",
+    "draft": "Draft",
+    "noParent": "No public parent",
+    "type": "Type",
+    "metric": {
+      "covered": "Units with materials",
+      "empty": "Units without materials",
+      "av": "Audiovisual",
+      "editorial": "Editorial sequence",
+      "structured": "Structured material",
+      "outcomes": "Recorded outcomes",
+      "materials": "Materials"
+    },
+    "filter": {
+      "all": "All units",
+      "empty": "No materials",
+      "av": "No audiovisual",
+      "editorial": "No editorial sequence",
+      "structured": "No structured material",
+      "outcomes": "No recorded outcomes",
+      "modality": "Specific modality",
+      "unmeasured": "Unmeasured"
+    },
+    "priority": {
+      "0": "Investigate measurement",
+      "1": "P0 · No materials",
+      "2": "P1 · Review modality",
+      "3": "P1 · Enrich",
+      "4": "P2 · Outcomes",
+      "5": "Monitor"
+    },
+    "types": {
+      "course": "Course",
+      "curricular_unit": "Unit",
+      "collection": "Collection",
+      "document": "Document",
+      "external_resource": "External reference",
+      "module": "Module",
+      "playlist": "Playlist",
+      "topic": "Topic",
+      "video": "Video"
+    }
   }
 }
