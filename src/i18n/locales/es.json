@@ -3741,6 +3741,7 @@
     "partial": "Progreso confirmado para {{known}} de {{total}} secuencias. Las demás pueden tener progreso no incluido en esta consulta."
   },
   "unitNavigation": {
+    "description": "Descripción de la asignatura",
     "officialFuc": "Ficha curricular",
     "title": "En esta unidad curricular",
     "sequences": "Secuencias",

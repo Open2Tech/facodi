@@ -15,6 +15,12 @@ describe('UnitStudyNavigation',()=>{
     renderWithProviders(<UnitStudyNavigation {...empty} hasOfficialFuc/>,{route:'/courses/c/units/u?v=video'});
     expect(screen.getByRole('link',{name:'Ficha curricular'})).toHaveAttribute('href','/courses/c/units/u?v=video#official-fuc');
   });
+  it('links to the unit description without suggesting an official syllabus',()=>{
+    renderWithProviders(<UnitStudyNavigation {...empty} hasDescription/>,{route:'/courses/c/units/u?v=video#unit-description'});
+    expect(screen.getByRole('link',{name:'Descrição da disciplina'})).toHaveAttribute('href','/courses/c/units/u?v=video#unit-description');
+    expect(screen.getByRole('link',{name:'Descrição da disciplina'})).toHaveAttribute('aria-current','location');
+    expect(screen.queryByRole('link',{name:'Ficha curricular'})).not.toBeInTheDocument();
+  });
   it('links to available sections while preserving the current study context',()=>{
     renderWithProviders(<UnitStudyNavigation {...empty} hasPath sequenceCount={2} labCount={1} videoCount={8} hasNotes/>,{route:'/courses/c/units/u?v=video'});
     expect(screen.getByRole('link',{name:'Sequências 2'})).toHaveAttribute('href','/courses/c/units/u?v=video#unit-study-path');
@@ -22,6 +28,7 @@ describe('UnitStudyNavigation',()=>{
     expect(screen.getByRole('link',{name:'Vídeos 8'})).toBeInTheDocument();
     expect(screen.getByRole('link',{name:'Caderno'})).toBeInTheDocument();
     expect(screen.queryByRole('link',{name:/Leituras/})).not.toBeInTheDocument();
+    expect(screen.queryByRole('link',{name:'Descrição da disciplina'})).not.toBeInTheDocument();
     expect(screen.queryByRole('link',{name:'Ficha curricular'})).not.toBeInTheDocument();
     expect(screen.getByRole('navigation',{name:i18n.t('unitNavigation.title')})).toBeVisible();
   });

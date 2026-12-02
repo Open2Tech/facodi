@@ -3741,6 +3741,7 @@
     "partial": "Progress confirmed for {{known}} of {{total}} sequences. Other sequences may have progress not included in this overview."
   },
   "unitNavigation": {
+    "description": "Unit description",
     "officialFuc": "Official syllabus",
     "title": "In this curricular unit",
     "sequences": "Sequences",
