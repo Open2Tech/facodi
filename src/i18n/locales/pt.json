@@ -3739,6 +3739,7 @@
     "partial": "Dados confirmados para {{known}} de {{total}} sequências. As restantes podem ter progresso não incluído nesta consulta."
   },
   "unitNavigation": {
+    "description": "Descrição da disciplina",
     "officialFuc": "Ficha curricular",
     "title": "Nesta unidade curricular",
     "sequences": "Sequências",
