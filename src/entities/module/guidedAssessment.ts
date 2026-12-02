@@ -1,0 +1,38 @@
+export interface GuidedAssessment {
+  attempt: string;
+  review: string;
+  referenceSlugs: string[];
+}
+
+function record(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
+}
+
+function nonblank(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+/** External or self-review only; do not interpret this metadata as a score or certification. */
+export function readGuidedAssessment(metadata: unknown): GuidedAssessment | null {
+  const data = record(record(metadata)?.self_assessment);
+  if (!data || data.score_sync !== false || data.certification !== false ||
+      data.scoring !== 'external_or_self_review_only' ||
+      !nonblank(data.attempt_guidance) || !nonblank(data.review_guidance) ||
+      !Array.isArray(data.reference_slugs) || !data.reference_slugs.every(nonblank)) return null;
+  return { attempt: data.attempt_guidance.trim(), review: data.review_guidance.trim(), referenceSlugs: [...new Set(data.reference_slugs)] };
+}
+
+/** Remove only the exact duplicated suffix from the historical description, preserving all other prose. */
+export function studyDescription(description: string | null, assessment: GuidedAssessment | null): string | null {
+  if (!description || !assessment) return description;
+  const suffix = '\n\nAutoavaliação orientada (FACODI): ' + assessment.attempt + ' ' + assessment.review;
+  return description.endsWith(suffix) ? description.slice(0, -suffix.length) : description;
+}
+
+/** Use only resources already returned by the module's public content query. */
+export function resolveAssessmentReferences<T extends { slug: string; object_type: string }>(assessment: GuidedAssessment, items: readonly T[]): T[] {
+  return assessment.referenceSlugs.flatMap(slug => {
+    const item = items.find(item => item.slug === slug && item.object_type === 'external_resource');
+    return item ? [item] : [];
+  });
+}

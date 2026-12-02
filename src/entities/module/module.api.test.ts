@@ -29,8 +29,9 @@ describe('public module visibility', () => {
         expect(params.get('relation_type')).toBe('eq.contains');
         if (params.has('parent_object_id')) {
           expect(params.get('parent_object_id')).toBe('eq.m1');
+          expect(params.get('select')).toBe('child_object_id,position,metadata');
           return HttpResponse.json([
-            { child_object_id: 'child-2', position: 1 },
+            { child_object_id: 'child-2', position: 1, metadata: { editorial_priority: 'recommended' } },
             { child_object_id: 'child-1', position: 2 },
           ]);
         }
@@ -41,6 +42,7 @@ describe('public module visibility', () => {
     const result = await getModule('published-module');
     expect(result?.module.slug).toBe('published-module');
     expect(result?.items.map(item => item.id)).toEqual(['child-2', 'child-1']);
+    expect(result?.items.map(item => item.editorialPriority)).toEqual(['recommended', undefined]);
     expect(result?.units).toEqual([]);
   });
 

@@ -1,3 +1,5 @@
+import { groupReadingsByPriority } from '@/entities/course/readingPriority';
+import { readGuidedAssessment, studyDescription, resolveAssessmentReferences } from '@/entities/module/guidedAssessment';
 import { StudyReferenceText } from '@/components/course/StudyReferenceText';
 import { ModuleFormativeQuiz } from '@/components/course/ModuleFormativeQuiz';
 import { parseFormativeQuiz } from '@/entities/module/formativeQuiz';
@@ -59,7 +61,9 @@ export default function ModuleDetails() {
   if (alias) return <Navigate replace to={alias + (new URLSearchParams(location.search).get('notes') === 'module' ? '&notes=module' : '')} />;
   const activity = metaText(module.metadata,'activity_prompt');
   const deliverable = metaText(module.metadata,'suggested_deliverable');
-  const selfReview = metaText(module.metadata,'self_review_criteria');
+  const guidedAssessment = readGuidedAssessment(module.metadata);
+  const guidedReferences = guidedAssessment ? resolveAssessmentReferences(guidedAssessment, items) : [];
+  const selfReview = [metaText(module.metadata,'self_review_criteria'), guidedAssessment?.review].filter((value): value is string => Boolean(value)).filter((value, index, values) => values.indexOf(value) === index).join('\n\n');
   const workedSolution = metaText(module.metadata,'worked_solution');
   const conceptNote = metaText(module.metadata,'concept_note');
   const formativeQuiz = parseFormativeQuiz(module.metadata);
@@ -92,7 +96,7 @@ export default function ModuleDetails() {
         <span className="font-mono text-xs text-muted-foreground">{t('studyModules.resourceCount',{count:items.length})}</span>
       </div></>}>
       {module.description && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground">
-        {plainText(module.description)}
+        {plainText(studyDescription(module.description, guidedAssessment))}
       </p>}
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <SectionLink hash="#module-materials" className={learningActionClass()}>
@@ -103,13 +107,13 @@ export default function ModuleDetails() {
     <ModuleCurricularProgress module={module} units={units} />
     <StudySectionIndex label={t('studyModules.title')} sections={[
       { hash: '#module-concept', label: t('studyModules.conceptNote'), icon: BookOpen, visible: Boolean(conceptNote) },
-      { hash: '#module-practice', label: t('studyModules.practice'), icon: ClipboardList, visible: Boolean(activity || deliverable || selfReview || workedSolution) },
+      { hash: '#module-practice', label: t('studyModules.practice'), icon: ClipboardList, visible: Boolean(activity || deliverable || selfReview || workedSolution || guidedAssessment) },
       { hash: '#module-quiz', label: t('studyModules.quiz.title'), icon: ClipboardList, visible: Boolean(formativeQuiz) },
       { hash: '#module-materials', label: t('studyModules.materials'), icon: BookOpen, count: items.length },
       { hash: '#module-curricular-context', label: t('studyModules.linkedUnits'), icon: GraduationCap, count: units.length, visible: units.length > 0 },
     ]} />
     <ModuleConceptNote note={conceptNote} />
-    {(activity || deliverable || selfReview || workedSolution) && <section aria-labelledby="module-practice" className="mt-10 border border-foreground border-t-4 border-t-primary bg-card p-6 sm:p-8">
+    {(activity || deliverable || selfReview || workedSolution || guidedAssessment) && <section aria-labelledby="module-practice" className="mt-10 border border-foreground border-t-4 border-t-primary bg-card p-6 sm:p-8">
       <div className="flex items-center gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center border border-foreground bg-primary text-brand-ink" aria-hidden="true">
           <ClipboardList className="h-5 w-5" />
@@ -122,6 +126,14 @@ export default function ModuleDetails() {
         {activity && <div><dt className="text-sm font-semibold">{t('studyModules.activity')}</dt><dd className="mt-1 whitespace-pre-wrap leading-relaxed"><StudyReferenceText text={activity} /></dd></div>}
         {deliverable && <div><dt className="text-sm font-semibold">{t('studyModules.deliverable')}</dt><dd className="mt-1 whitespace-pre-wrap leading-relaxed"><StudyReferenceText text={deliverable} /></dd></div>}
       </dl>
+      {guidedAssessment && <section aria-labelledby="module-guided-assessment" className="mt-6 border-t border-input pt-5">
+        <h3 id="module-guided-assessment" className="font-semibold">{t('studyModules.guidedAssessment')}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('studyModules.guidedAssessmentNotice')}</p>
+        <p className="mt-3 whitespace-pre-wrap leading-relaxed"><StudyReferenceText text={guidedAssessment.attempt} /></p>
+        {!!guidedReferences.length && <ul aria-label={t('studyModules.assessmentReferences')} className="mt-4 space-y-2">
+          {guidedReferences.map(item => <li key={item.id}><Link to={moduleResourcePath(item.object_type, item.slug)} className="inline-flex items-start gap-2 text-sm font-medium underline underline-offset-4"><span className="break-words">{item.title}</span><ArrowRight className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /></Link></li>)}
+        </ul>}
+      </section>}
       <ModuleSelfReview key={module.id} criteria={selfReview} solution={workedSolution} />
     </section>}
     {formativeQuiz && <ModuleFormativeQuiz key={module.id} quiz={formativeQuiz} />}
@@ -133,8 +145,10 @@ export default function ModuleDetails() {
           <h3 className="mb-4 text-lg font-semibold">{t(`studyModules.groupTitles.${group.type}`,{defaultValue:t(`objectTypes.${group.type}`,{defaultValue:group.type})})}
             <span className="ml-2 font-mono text-sm font-normal text-muted-foreground">({group.items.length})</span>
           </h3>
+          {(group.type === 'external_resource' ? groupReadingsByPriority(group.items) : [{ priority: undefined, items: group.items }]).map(subgroup => <div key={subgroup.priority ?? 'legacy'} className="mt-4">
+            {subgroup.priority && <h4 className="mb-2 text-sm font-semibold">{t(`unitReadings.priority.${subgroup.priority}`)}</h4>}
           <ol className="divide-y divide-input border-y border-input">
-            {group.items.map((item: LearningItem) => <li key={item.id}>
+            {subgroup.items.map((item: LearningItem) => <li key={item.id}>
               <Link className="group flex min-h-12 items-start justify-between gap-3 px-2 py-4 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:gap-4"
                 to={moduleResourcePath(item.object_type,item.slug)}>
                 <span className="min-w-0 flex-1">
@@ -148,6 +162,7 @@ export default function ModuleDetails() {
               </Link>
             </li>)}
           </ol>
+          </div>)}
         </section>)}
       </div> : <PageState level="h3" title={t('studyModules.noMaterials')} description={t('studyModules.noMaterialsText')} />}
     </section>

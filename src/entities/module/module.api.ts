@@ -1,3 +1,4 @@
+import { readReadingPriority } from '@/entities/course/readingPriority';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 
@@ -22,7 +23,7 @@ export async function getModule(slug: string, signal?: AbortSignal) {
 
   const [{ data: contained, error: contentsError }, { data: parents, error: parentsError }] = await Promise.all([
     supabase.from('learning_object_relations')
-      .select('child_object_id,position')
+      .select('child_object_id,position,metadata')
       .eq('parent_object_id', module.id).eq('relation_type','contains')
       .order('position', { nullsFirst: false }).limit(100).abortSignal(signal),
     supabase.from('learning_object_relations')
@@ -56,7 +57,7 @@ export async function getModule(slug: string, signal?: AbortSignal) {
   const byId = new Map((childReply.data ?? []).map(item => [item.id, item]));
   const items = (contained ?? []).flatMap(relation => {
     const item = byId.get(relation.child_object_id);
-    return item ? [item] : [];
+    return item ? [{ ...item, editorialPriority: readReadingPriority(relation.metadata) }] : [];
   });
   return { module, items, units: unitReply.data ?? [] };
 }
