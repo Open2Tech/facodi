@@ -3739,6 +3739,7 @@
     "partial": "Progression confirmée pour {{known}} séquences sur {{total}}. Les autres peuvent avoir une progression non incluse dans cette vue."
   },
   "unitNavigation": {
+    "description": "Description de l’unité",
     "officialFuc": "Fiche officielle",
     "title": "Dans cette unité d’enseignement",
     "sequences": "Séquences",
