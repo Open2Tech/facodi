@@ -17,6 +17,26 @@ describe('catalogue pagination', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('offers a direct recovery action for an out-of-range catalogue URL', () => {
+    const onChange = vi.fn();
+    renderWithProviders(<Pagination page={100} total={24} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('catalog.goToPage', { page: 2 }) }));
+    expect(onChange).toHaveBeenCalledWith(2);
+    expect(screen.queryByRole('button', { name: i18n.t('catalog.previous') })).not.toBeInTheDocument();
+  });
+
+  it('recovers stale URLs even when the catalogue is empty', () => {
+    const onChange = vi.fn();
+    renderWithProviders(<Pagination page={5} total={0} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('catalog.goToPage', { page: 1 }) }));
+    expect(onChange).toHaveBeenCalledWith(1);
+  });
+
+  it('does not show pagination for an empty first page', () => {
+    renderWithProviders(<Pagination page={1} total={0} onChange={vi.fn()} />);
+    expect(screen.queryByRole('navigation', { name: i18n.t('catalog.pagination') })).not.toBeInTheDocument();
+  });
+
   it('disables previous and next at the correct boundaries', () => {
     const first = renderWithProviders(<Pagination page={1} total={24} onChange={vi.fn()} />);
     expect(screen.getByRole('button', { name: i18n.t('catalog.previous') })).toBeDisabled();

@@ -58,10 +58,10 @@ export default function Sequences() {
     <div ref={results} tabIndex={-1} aria-label={t('sequences.results')} className="scroll-mt-24 outline-none">
       {query.isPending ? <PageState loading />
         : query.error ? <PageState level="h2" title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />
-        : matching.length ? <SequenceList sequences={pageItems} />
-        : chips.length ? <PageState level="h2" title={t('sequences.noMatches')} description={t('sequences.noMatchesText')} />
+        : pageItems.length ? <SequenceList sequences={pageItems} />
+        : chips.length || page > 1 ? <PageState level="h2" title={t('sequences.noMatches')} description={t('sequences.noMatchesText')} />
         : <PageState level="h2" title={t('sequences.empty')} description={t('sequences.emptyText')} />}
-      {matching.length > 0 && <Pagination page={page} total={matching.length} onChange={changePage} />}
+      {query.isSuccess && !query.isError && <Pagination page={page} total={matching.length} onChange={changePage} />}
     </div>
     {query.isSuccess && <div className="mt-8 space-y-5">
       {!matching.length && <Link to={`/resources?${videoFilters}`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">

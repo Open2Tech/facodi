@@ -189,10 +189,10 @@ export default function Resources() {
                   </li>;
                 })}
               </ul>
-            ) : chips.length
+            ) : chips.length || page > 1
               ? <PageState level="h2" title={t('resources.noMatches')} description={t('resources.noResults')} />
               : <PageState level="h2" title={t('resources.empty')} description={t('resources.emptyDescription')} />}
-            {!!query.data.items.length && <Pagination page={page} total={query.data.total} onChange={changePage} />}
+            {!query.isPlaceholderData && <Pagination page={page} total={query.data.total} onChange={changePage} />}
           </div>}
     </div>
     {query.isSuccess && !query.isPlaceholderData && <div className="mt-8">
