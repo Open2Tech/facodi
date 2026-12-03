@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay } from './seo-catalog-pagination.mjs';
 
 const row = (n, slug) => ({ id: `00000000-0000-0000-0000-${String(n).padStart(12,'0')}`, slug });
 const count = value => Number(value);
@@ -219,4 +219,37 @@ test('backs off transient gateway failures only for bounded safe reads', () => {
   assert.equal(snapshotGatewayRetryDelay({...args, method: 'POST'}), null);
   assert.equal(snapshotGatewayRetryDelay({...args, method: 'POST', pathname: 'rpc/list_public_editorial_sequences_v1', retryStatementTimeout: true}), 3000);
   assert.equal(snapshotGatewayRetryDelay({...args, method: 'POST', pathname: 'rpc/other', retryStatementTimeout: true}), null);
+});
+
+
+test('scans courses, units and videos by UUID with bounded exact counts', async () => {
+  const rows = [row(1,'z'),row(2,'a'),row(3,'a'),row(4,'b'),row(5,'c')];
+  const calls = [];
+  const request = async (table, opts) => {
+    calls.push({table,...opts});
+    if (opts.query.select === 'id') return { data: [rows[0]], contentRange: '5' };
+    const cursor = opts.query.id?.slice(3);
+    return { data: rows.filter(r=>!cursor||r.id>cursor).slice(0,Number(opts.query.limit)), contentRange:opts.count?'5':null };
+  };
+  assert.deepEqual(await fetchSnapshotRows(request,count,'curricular_units',{select:'slug,title,courses!inner(slug)',order:'slug.asc',status:'eq.active'},2),
+    [rows[1],rows[2],rows[3],rows[4],rows[0]]);
+  assert.equal(calls.filter(c=>c.count).length,2);
+  assert.equal(calls.length,4);
+  assert.ok(calls.every(c=>!('offset' in c.query)&&c.query.status==='eq.active'));
+  assert.ok(calls.slice(0,-1).every(c=>c.query.order==='id.asc'&&c.query.select.startsWith('id,')));
+  calls.length=0;
+  assert.deepEqual(await fetchSnapshotRows(request,count,'youtube_videos',{select:'id,learning_object_id,youtube_video_id',order:'id.asc'},10),rows);
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].query.select,'id,learning_object_id,youtube_video_id');
+});
+
+test('rejects invalid rows and verifies multi-page catalogue drift', async () => {
+  const rows=[row(1,'a'),row(2,'b')];
+  const filters={select:'slug,title',order:'slug.asc',published:'eq.true'};
+  await assert.rejects(fetchSnapshotRows(async()=>({data:[{id:'bad',slug:'a'}],contentRange:'1'}),count,'courses',filters),/Invalid or repeated cursor/);
+  const request=async (_table,opts)=>opts.query.select==='id'
+    ? {data:[rows[0]],contentRange:'1'}
+    : {data:opts.query.id?[rows[1]]:[rows[0]],contentRange:'2'};
+  await assert.rejects(fetchSnapshotRows(request,count,'courses',filters,1),/changed during/);
+  await assert.rejects(fetchSnapshotRows(request,count,'other',filters),/Unsupported/);
 });
