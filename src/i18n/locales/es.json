@@ -3828,7 +3828,10 @@
       "playlist": "Sin lista de reproducción",
       "module": "Sin módulo",
       "document": "Sin documento",
-      "external_resource": "Sin referencia externa"
+      "external_resource": "Sin referencia externa",
+      "outcome_official": "Objetivos sin indicación oficial",
+      "outcome_teacher": "Objetivos sin validación docente",
+      "outcome_unclassified": "Objetivos sin clasificación positiva"
     },
     "priority": {
       "0": "Investigar medición",
@@ -3851,6 +3854,26 @@
     },
     "materialMatrix": "Matriz por tipo de objeto",
     "materialMatrixDescription": "Porcentaje de unidades con al menos una asociación directa reconocida. Cada celda muestra unidades cubiertas/medidas y asociaciones totales; pulse para investigar carencias.",
-    "typeCounts": "{{covered}} cubiertas · {{missing}} sin asociación · {{unknown}} sin medición"
+    "typeCounts": "{{covered}} cubiertas · {{missing}} sin asociación · {{unknown}} sin medición",
+    "evidenceTitle": "Procedencia de objetivos",
+    "evidenceDescription": "{{total}} objetivos registrados · {{measured}} medidos · {{unknown}} sin medición. Las categorías positivas pueden solaparse; los indicadores reflejan solo metadatos explícitos.",
+    "alignmentNotMeasured": "Alineación objetivo–recurso no medida: la presencia de recursos u objetivos no demuestra correspondencia pedagógica. No se infiere aprobación.",
+    "evidence": {
+      "official": "Oficiales",
+      "teacher_validated": "Validados por docentes",
+      "editorial_proposal": "Propuestas editoriales",
+      "unclassified": "Sin clasificación positiva"
+    },
+    "outcomeCell": "{{official}} oficiales · {{teacher}} validados",
+    "historyTitle": "Historial global KF",
+    "historyDescription": "Hasta 30 observaciones diarias reales, independientes de los filtros. Metodología original KF de recursos y listas; no equivale a la matriz actual de tipos reconocidos.",
+    "historyEmpty": "Sin observaciones históricas.",
+    "history": {
+      "date": "Fecha UTC",
+      "courses": "Cursos",
+      "units": "Unidades",
+      "covered": "Cubiertas",
+      "playlist": "Con lista"
+    }
   }
 }

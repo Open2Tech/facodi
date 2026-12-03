@@ -1,16 +1,18 @@
 import { z } from 'zod';
 
 const count = z.number().int().nonnegative();
+const outcomeEvidence = z.object({ official: count, teacher_validated: count, editorial_proposal: count, unclassified: count });
+const historyRow = z.object({ observation_day: z.string(), observed_at: z.string(), courses: count, units: count, covered: count, with_playlist: count });
 const course = z.object({ course_slug: z.string(), course_title: z.string(), institution: z.string(), degree_type: z.string() });
 const unit = course.extend({
   unit_id: z.string(), unit_slug: z.string().nullable(), unit_title: z.string(), unit_code: z.string(), language: z.string(),
   materials: count, av: count, editorial: count, structured: count, outcomes: count,
-  modality_specific: z.boolean(), measured: z.boolean(),
+  modality_specific: z.boolean(), measured: z.boolean(), outcome_evidence: outcomeEvidence.nullish(),
   video_count: count.nullish(), playlist_count: count.nullish(), module_count: count.nullish(), document_count: count.nullish(), external_resource_count: count.nullish(),
 });
 export const coverageSchema = z.object({
   contract: z.literal('kf_educational_coverage.v1'), generated_at: z.string(),
-  courses: z.array(course), units: z.array(unit),
+  courses: z.array(course), units: z.array(unit), history: z.array(historyRow).optional(),
   inventory: z.array(z.object({ object_type: z.string(), total: count, published: count, draft: count, no_public_parent: count })),
 });
 export type CoverageUnit = z.infer<typeof unit>;
@@ -31,13 +33,26 @@ export function summarizeMaterialType(rows: readonly CoverageUnit[], type: Mater
   }
   return { measured, covered, missing: measured - covered, unknown: rows.length - measured, associations };
 }
-export const gapFilters = ['all', 'empty', 'av', 'editorial', 'structured', 'outcomes', 'modality', 'unmeasured', ...materialTypes] as const;
+export function summarizeOutcomeEvidence(rows: readonly CoverageUnit[]) {
+  const result = { total: 0, measured: 0, unknown: 0, official: 0, teacher_validated: 0, editorial_proposal: 0, unclassified: 0 };
+  for (const row of rows) {
+    result.total += row.outcomes;
+    if (!row.outcome_evidence) { result.unknown += row.outcomes; continue; }
+    result.measured += row.outcomes;
+    for (const key of ['official','teacher_validated','editorial_proposal','unclassified'] as const) result[key] += row.outcome_evidence[key];
+  }
+  return result;
+}
+export const gapFilters = ['all', 'empty', 'av', 'editorial', 'structured', 'outcomes', 'outcome_official', 'outcome_teacher', 'outcome_unclassified', 'modality', 'unmeasured', ...materialTypes] as const;
 export type GapFilter = typeof gapFilters[number];
 
 export function matchesGap(row: CoverageUnit, filter: GapFilter) {
   if (filter === 'all') return true;
   if (filter === 'unmeasured') return !row.measured;
   if (filter === 'outcomes') return row.outcomes === 0;
+  if (filter === 'outcome_official') return !!row.outcome_evidence && row.outcomes > row.outcome_evidence.official;
+  if (filter === 'outcome_teacher') return !!row.outcome_evidence && row.outcomes > row.outcome_evidence.teacher_validated;
+  if (filter === 'outcome_unclassified') return (row.outcome_evidence?.unclassified ?? 0) > 0;
   if (filter === 'modality') return row.modality_specific;
   if (!row.measured) return false;
   switch (filter) {

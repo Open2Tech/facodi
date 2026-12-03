@@ -3828,7 +3828,10 @@
       "playlist": "No playlist",
       "module": "No module",
       "document": "No document",
-      "external_resource": "No external reference"
+      "external_resource": "No external reference",
+      "outcome_official": "Outcomes without official indication",
+      "outcome_teacher": "Outcomes without teacher validation",
+      "outcome_unclassified": "Outcomes without positive classification"
     },
     "priority": {
       "0": "Investigate measurement",
@@ -3851,6 +3854,26 @@
     },
     "materialMatrix": "Object type matrix",
     "materialMatrixDescription": "Share of units with at least one recognized direct association. Each cell shows covered/measured units and total associations; select to investigate gaps.",
-    "typeCounts": "{{covered}} covered · {{missing}} without association · {{unknown}} unmeasured"
+    "typeCounts": "{{covered}} covered · {{missing}} without association · {{unknown}} unmeasured",
+    "evidenceTitle": "Outcome provenance",
+    "evidenceDescription": "{{total}} recorded outcomes · {{measured}} measured · {{unknown}} unmeasured. Positive categories may overlap; indicators reflect explicit metadata only.",
+    "alignmentNotMeasured": "Outcome–resource alignment not measured: the presence of resources or outcomes does not demonstrate pedagogical alignment. No approval is inferred.",
+    "evidence": {
+      "official": "Official",
+      "teacher_validated": "Teacher validated",
+      "editorial_proposal": "Editorial proposals",
+      "unclassified": "No positive classification"
+    },
+    "outcomeCell": "{{official}} official · {{teacher}} validated",
+    "historyTitle": "Global KF history",
+    "historyDescription": "Up to 30 actual daily observations, independent of filters. Original KF material and playlist methodology; not equivalent to the current recognized type matrix.",
+    "historyEmpty": "No historical observations.",
+    "history": {
+      "date": "UTC date",
+      "courses": "Courses",
+      "units": "Units",
+      "covered": "Covered",
+      "playlist": "With playlist"
+    }
   }
 }

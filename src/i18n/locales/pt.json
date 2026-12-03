@@ -3828,7 +3828,10 @@
       "playlist": "Sem playlist",
       "module": "Sem módulo",
       "document": "Sem documento",
-      "external_resource": "Sem referência externa"
+      "external_resource": "Sem referência externa",
+      "outcome_official": "Com objetivos sem indicação oficial",
+      "outcome_teacher": "Com objetivos sem validação docente",
+      "outcome_unclassified": "Com objetivos sem classificação positiva"
     },
     "priority": {
       "0": "Investigar medição",
@@ -3851,6 +3854,26 @@
     },
     "materialMatrix": "Matriz por tipo de objeto",
     "materialMatrixDescription": "Percentagem de UCs com pelo menos uma associação direta reconhecida. Cada célula mostra UCs cobertas/medidas e total de associações; clique para investigar lacunas.",
-    "typeCounts": "{{covered}} cobertas · {{missing}} sem associação · {{unknown}} sem medição"
+    "typeCounts": "{{covered}} cobertas · {{missing}} sem associação · {{unknown}} sem medição",
+    "evidenceTitle": "Proveniência dos objetivos",
+    "evidenceDescription": "{{total}} objetivos registados · {{measured}} analisados · {{unknown}} sem medição. As categorias positivas podem sobrepor-se; os indicadores refletem apenas metadados explícitos.",
+    "alignmentNotMeasured": "Alinhamento objetivo–recurso não medido: presença de materiais ou objetivos não demonstra correspondência pedagógica. Nenhuma aprovação é inferida.",
+    "evidence": {
+      "official": "Oficiais",
+      "teacher_validated": "Validados por docente",
+      "editorial_proposal": "Propostas editoriais",
+      "unclassified": "Sem classificação positiva"
+    },
+    "outcomeCell": "{{official}} oficiais · {{teacher}} validados",
+    "historyTitle": "Histórico global KF",
+    "historyDescription": "Até 30 observações diárias reais, independentes dos filtros. Metodologia original KF de materiais e playlists; não equivale à matriz atual de tipos reconhecidos.",
+    "historyEmpty": "Sem observações históricas.",
+    "history": {
+      "date": "Data UTC",
+      "courses": "Cursos",
+      "units": "UCs",
+      "covered": "Cobertas",
+      "playlist": "Com playlist"
+    }
   }
 }

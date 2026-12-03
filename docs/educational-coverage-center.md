@@ -9,3 +9,7 @@ Migration applied to Supabase under name kf_educational_coverage_v1; SQL in supa
 ## Object type matrix
 
 The existing depth view now exposes exact distinct direct material counts by type. The original classification and permissions are unchanged. The RPC adds nullable fields for unmeasured units; older responses remain compatible. Each cell counts UCs with a type over UCs measured for that type; summed associations may count reused objects once per UC. Zero associations are not necessarily pedagogical gaps. The Odoo mirror is not used as a coverage source because its scope differs. Applied SQL: `supabase/ops/knowledge-factory/history/kf_coverage_object_type_matrix_v1.sql`.
+
+## Outcome provenance and historical observations
+
+Outcome counts distinguish explicit boolean metadata flags: official_learning_outcome, teacher_validated or teacher_approved, editorial_proposal. Flags can overlap. Unclassified means none of these are true, not necessarily absent metadata or an invalid objective. Older RPC responses have unknown provenance, not zero validated outcomes. No objective-resource alignment is inferred. Global history reuses up to 30 recorded KF daily indicators with their original material/playlist definitions, independent of course filters. No synthetic observations, new scheduler or AI calls. SQL: `supabase/ops/knowledge-factory/history/kf_coverage_outcome_evidence_history_v1.sql`.

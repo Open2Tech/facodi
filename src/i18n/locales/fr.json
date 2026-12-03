@@ -3828,7 +3828,10 @@
       "playlist": "Sans liste de lecture",
       "module": "Sans module",
       "document": "Sans document",
-      "external_resource": "Sans référence externe"
+      "external_resource": "Sans référence externe",
+      "outcome_official": "Objectifs sans indication officielle",
+      "outcome_teacher": "Objectifs sans validation enseignante",
+      "outcome_unclassified": "Objectifs sans classification positive"
     },
     "priority": {
       "0": "Vérifier la mesure",
@@ -3851,6 +3854,26 @@
     },
     "materialMatrix": "Matrice par type d’objet",
     "materialMatrixDescription": "Part des unités avec au moins une association directe reconnue. Chaque cellule montre les unités couvertes/mesurées et les associations totales ; cliquez pour examiner les lacunes.",
-    "typeCounts": "{{covered}} couvertes · {{missing}} sans association · {{unknown}} non mesurées"
+    "typeCounts": "{{covered}} couvertes · {{missing}} sans association · {{unknown}} non mesurées",
+    "evidenceTitle": "Provenance des objectifs",
+    "evidenceDescription": "{{total}} objectifs enregistrés · {{measured}} mesurés · {{unknown}} non mesurés. Les catégories positives peuvent se chevaucher ; seuls les métadonnées explicites sont comptées.",
+    "alignmentNotMeasured": "Alignement objectif–ressource non mesuré : la présence de ressources ou d’objectifs ne démontre pas la correspondance pédagogique. Aucune approbation n’est déduite.",
+    "evidence": {
+      "official": "Officiels",
+      "teacher_validated": "Validés par un enseignant",
+      "editorial_proposal": "Propositions éditoriales",
+      "unclassified": "Sans classification positive"
+    },
+    "outcomeCell": "{{official}} officiels · {{teacher}} validés",
+    "historyTitle": "Historique global KF",
+    "historyDescription": "Jusqu’à 30 observations quotidiennes réelles, indépendantes des filtres. Méthode KF originale des ressources et listes ; différente de la matrice actuelle des types reconnus.",
+    "historyEmpty": "Aucune observation historique.",
+    "history": {
+      "date": "Date UTC",
+      "courses": "Formations",
+      "units": "Unités",
+      "covered": "Couvertes",
+      "playlist": "Avec liste"
+    }
   }
 }
