@@ -92,6 +92,9 @@ describe('Ifes optional private progress', () => {
       expect.anything(),
     );
     expect(screen.getByText(/0 de 1 guias concluídos/i)).toBeInTheDocument();
+    const bar = screen.getByRole('progressbar');
+    expect(bar).toHaveAttribute('aria-valuemax','1');
+    expect(bar).toHaveAttribute('aria-valuenow','0');
     expect(screen.getByText(/não é uma nota, avaliação nem certificação oficial/i)).toBeInTheDocument();
   });
 

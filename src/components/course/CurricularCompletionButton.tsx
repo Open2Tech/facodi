@@ -8,7 +8,7 @@ export function CurricularCompletionButton({ title, completed, disabled, working
   const { t } = useTranslation();
   const label = t(completed ? 'ifesProgress.reopen' : 'ifesProgress.complete');
   return <button type="button" aria-pressed={completed} aria-label={title + ' · ' + label}
-    disabled={disabled} className={learningActionClass('secondary')} onClick={onToggle}>
+    aria-busy={working} disabled={disabled || working} className={learningActionClass('secondary')} onClick={onToggle}>
     {completed ? <RotateCcw className="h-4 w-4" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
     {working ? t('common.working') : label}
   </button>;
