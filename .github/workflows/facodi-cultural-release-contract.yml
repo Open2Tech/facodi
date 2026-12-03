@@ -59,7 +59,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/negative-tests.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/transaction-tests.sql
           python3 supabase/ops/culture/reviewed-release/concurrency-test.py
-          withdrawal_migration=supabase/migrations/20261203223928_facodi_reviewed_cultural_withdrawal_v1.sql
+          withdrawal_migration=supabase/migrations/20261203225843_facodi_reviewed_cultural_withdrawal_v1.sql
           cmp "$withdrawal_migration" supabase/ops/culture/reviewed-release/withdrawal-candidate.sql
           psql -X -v ON_ERROR_STOP=1 -f "$withdrawal_migration"
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/withdrawal-tests.sql
@@ -74,32 +74,6 @@ jobs:
         with:
           bun-version: 1.3.14
       - run: bun install --frozen-lockfile
-      - name: Generate withdrawal migration using pinned Supabase CLI
-        shell: bash
-        run: |
-          set -euo pipefail
-          cli="$GITHUB_WORKSPACE/node_modules/.bin/supabase"
-          work="$(mktemp -d /tmp/facodi-culture-withdrawal-XXXXXX)"
-          trap 'cd /tmp; rm -rf "$work"' EXIT
-          cd "$work"
-          "$cli" init
-          "$cli" migration new --help
-          "$cli" migration new facodi_reviewed_cultural_withdrawal_v1
-          shopt -s nullglob
-          files=(supabase/migrations/*_facodi_reviewed_cultural_withdrawal_v1.sql)
-          test "${#files[@]}" -eq 1
-          migration="${files[0]}"
-          cp "$GITHUB_WORKSPACE/supabase/ops/culture/reviewed-release/withdrawal-candidate.sql" "$migration"
-          cmp "$migration" "$GITHUB_WORKSPACE/supabase/ops/culture/reviewed-release/withdrawal-candidate.sql"
-          mkdir -p "$RUNNER_TEMP/culture-withdrawal-migration"
-          cp "$migration" "$RUNNER_TEMP/culture-withdrawal-migration/"
-      - name: Upload withdrawal migration
-        uses: actions/upload-artifact@v4
-        with:
-          name: culture-withdrawal-migration
-          path: ${{ runner.temp }}/culture-withdrawal-migration/*.sql
-          if-no-files-found: error
-          retention-days: 7
       - name: Run disposable local stack and real Auth integration
         shell: bash
         run: |
