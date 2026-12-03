@@ -105,11 +105,11 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
       response.end(JSON.stringify(page));
       return;
     }
-    if (request.headers.prefer !== 'count=exact') {
-      response.writeHead(400).end(JSON.stringify({ error: 'Exact count required' }));
-      return;
-    }
     if (pathname === '/rest/v1/rpc/list_public_editorial_sequences_v1') {
+      if (request.headers.prefer !== 'count=exact') {
+        response.writeHead(400).end(JSON.stringify({ error: 'Exact count required' }));
+        return;
+      }
       if (sequenceTimeouts > 0) {
         sequenceTimeouts--;
         response.writeHead(500).end(JSON.stringify({ code: '57014', message: 'statement timeout' }));
@@ -121,14 +121,29 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
     }
     const table = pathname.replace('/rest/v1/', '');
     if (table in tables) {
-      const list = tables[table] ?? [];
-      if (table === 'youtube_videos' && (url.searchParams.get('status') !== 'eq.published' || url.searchParams.get('order') !== 'id.asc')) {
-        response.writeHead(400).end(JSON.stringify({ error: 'Expected published videos in id order' }));
+      const list = [...(tables[table] ?? [])].sort((a,b) => a.id.localeCompare(b.id));
+      const count = request.headers.prefer === 'count=exact';
+      if (table === 'youtube_videos' && url.searchParams.get('status') !== 'eq.published') {
+        response.writeHead(400).end(JSON.stringify({ error: 'Expected published videos' }));
         return;
       }
-      const offset = Number(url.searchParams.get('offset') ?? 0);
-      const page = table === 'youtube_videos' ? list.slice(offset, offset + 1) : list;
-      response.setHeader('content-range', page.length ? `${offset}-${offset + page.length - 1}/${list.length}` : `*/${list.length}`);
+      if (url.searchParams.get('select') === 'id') {
+        if (!count) {
+          response.writeHead(400).end(JSON.stringify({ error: 'Final exact count required' }));
+          return;
+        }
+        response.setHeader('content-range', list.length ? `0-0/${list.length}` : '*/0');
+        response.end(JSON.stringify(list.slice(0,1).map(({id}) => ({id}))));
+        return;
+      }
+      const cursor = url.searchParams.get('id');
+      if (url.searchParams.get('order') !== 'id.asc' || url.searchParams.has('offset') ||
+          (cursor ? !cursor.startsWith('gt.') || count : !count)) {
+        response.writeHead(400).end(JSON.stringify({ error: 'Invalid cursor pagination request' }));
+        return;
+      }
+      const page = list.filter(row => !cursor || row.id > cursor.slice(3)).slice(0,1);
+      if (count) response.setHeader('content-range', page.length ? `0-0/${list.length}` : '*/0');
       response.end(JSON.stringify(page));
       return;
     }
@@ -198,8 +213,8 @@ describe('SEO snapshot build', () => {
       { id: '00000000-0000-4000-8000-000000000002', slug: 'derivadas', title: 'Derivadas', object_type: 'video', status: 'active', description: 'Vídeo externo do canal X.', metadata: { youtube_video_id: 'bbbbbbbbbbb' } },
       { id: '00000000-0000-4000-8000-000000000003', slug: 'pendente', title: 'Pendente', object_type: 'video', status: 'active', metadata: {} },
     ], {
-      courses: [{ slug: 'lesti', title: 'LESTI', learning_object_id: 'course-lo' }],
-      units: [{ slug: '101', code: '101', title: 'Análise I', learning_object_id: '00000000-0000-4000-8000-000000000102', courses: { slug: 'lesti', title: 'LESTI' } }],
+      courses: [{ id: '00000000-0000-4000-8000-000000000201', slug: 'lesti', title: 'LESTI', learning_object_id: 'course-lo' }],
+      units: [{ id: '00000000-0000-4000-8000-000000000202', slug: '101', code: '101', title: 'Análise I', learning_object_id: '00000000-0000-4000-8000-000000000102', courses: { slug: 'lesti', title: 'LESTI' } }],
       relations: [
         { parent_object_id: '00000000-0000-4000-8000-000000000102', child_object_id: '00000000-0000-4000-8000-000000000002', position: 2, review_status: 'approved' },
         { parent_object_id: '00000000-0000-4000-8000-000000000102', child_object_id: '00000000-0000-4000-8000-000000000001', position: 1, review_status: 'approved' },
@@ -209,8 +224,8 @@ describe('SEO snapshot build', () => {
         { parent_object_id: '00000000-0000-4000-8000-000000000101', child_object_id: '00000000-0000-4000-8000-000000000003', position: 3, review_status: 'pending', review_scope: 'title_and_channel_only' },
       ],
       videos: [
-        { id: 'video-1', learning_object_id: '00000000-0000-4000-8000-000000000001', youtube_video_id: 'aaaaaaaaaaa' },
-        { id: 'video-2', learning_object_id: '00000000-0000-4000-8000-000000000002', youtube_video_id: 'bbbbbbbbbbb' },
+        { id: '00000000-0000-4000-8000-000000000203', learning_object_id: '00000000-0000-4000-8000-000000000001', youtube_video_id: 'aaaaaaaaaaa' },
+        { id: '00000000-0000-4000-8000-000000000204', learning_object_id: '00000000-0000-4000-8000-000000000002', youtube_video_id: 'bbbbbbbbbbb' },
       ],
     });
     await run(url);
