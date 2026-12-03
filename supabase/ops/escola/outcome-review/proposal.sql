@@ -18,7 +18,7 @@ AS $fn$
  JOIN facodi.courses c ON c.id=u.course_id
  JOIN facodi.learning_objects parent ON parent.id=u.learning_object_id
  WHERE o.id=p_outcome_id AND (SELECT auth.uid()) IS NOT NULL
- AND NOT coalesce((SELECT auth.jwt()->>'is_anonymous')='true',false)
+ AND NOT coalesce(((SELECT auth.jwt()) ->> 'is_anonymous')='true',false)
  AND c.code IN ('FACODI-ESCOLA-BR','FACODI-ESCOLA-PT')
  AND c.published AND c.status='active' AND u.published AND u.status='active'
  AND parent.published AND parent.status='active' AND parent.object_type='curricular_unit'
@@ -95,9 +95,9 @@ REVOKE ALL ON TABLE facodi.school_outcome_review_checks FROM PUBLIC,anon,authent
 GRANT SELECT,DELETE ON TABLE facodi.school_outcome_review_checks TO authenticated;
 GRANT INSERT(outcome_id,content_fingerprint,criterion_index) ON TABLE facodi.school_outcome_review_checks TO authenticated;
 CREATE POLICY school_outcome_checks_owner_select ON facodi.school_outcome_review_checks FOR SELECT TO authenticated
- USING (user_id=(SELECT auth.uid()) AND NOT coalesce((SELECT auth.jwt()->>'is_anonymous')='true',false));
+ USING (user_id=(SELECT auth.uid()) AND NOT coalesce(((SELECT auth.jwt()) ->> 'is_anonymous')='true',false));
 CREATE POLICY school_outcome_checks_owner_insert ON facodi.school_outcome_review_checks FOR INSERT TO authenticated
- WITH CHECK (user_id=(SELECT auth.uid()) AND NOT coalesce((SELECT auth.jwt()->>'is_anonymous')='true',false)
+ WITH CHECK (user_id=(SELECT auth.uid()) AND NOT coalesce(((SELECT auth.jwt()) ->> 'is_anonymous')='true',false)
  AND content_fingerprint=facodi.school_outcome_review_fingerprint_v1(outcome_id));
 CREATE POLICY school_outcome_checks_owner_delete ON facodi.school_outcome_review_checks FOR DELETE TO authenticated
- USING (user_id=(SELECT auth.uid()) AND NOT coalesce((SELECT auth.jwt()->>'is_anonymous')='true',false));
+ USING (user_id=(SELECT auth.uid()) AND NOT coalesce(((SELECT auth.jwt()) ->> 'is_anonymous')='true',false));
