@@ -310,13 +310,27 @@ export async function listEditorial(kind: ContentKind, { page, search, status, o
   };
   let query = scope(supabase.from(kind).select('*', { count: 'exact' }));
   if (status) query = query.eq('status', status);
-  const [list, ...counts] = await Promise.all([
+  const [list, aggregated] = await Promise.all([
     query.order('updated_at', { ascending: false }).order('id')
       .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1).abortSignal(signal),
-    ...EDITORIAL_STATUSES.map(state => scope(supabase.from(kind).select('id', { count: 'exact', head: true }))
-      .eq('status', state).abortSignal(signal)),
+    supabase.rpc('get_editorial_status_counts_v1', {
+      p_kind: kind,
+      ...(search.trim() ? { p_title_pattern: searchPattern(search) } : {}),
+      ...(objectType && kind === 'learning_objects' ? { p_object_type: objectType } : {}),
+    }).abortSignal(signal),
   ]);
-  for (const result of [list, ...counts]) if (result.error) throw new Error(getSupabaseErrorMessage(result.error));
+  if (list.error) throw new Error(getSupabaseErrorMessage(list.error));
+  if (!aggregated.error) {
+    const row = aggregated.data?.[0];
+    if (!row) throw new Error('Missing editorial status counts');
+    const statusCounts = Object.fromEntries(EDITORIAL_STATUSES.map(state => [state, Number(row[state])])) as Record<EditorialStatus, number>;
+    return { items: list.data ?? [], total: list.count ?? 0, statusCounts };
+  }
+  // Old deployments only; permission and service failures must stay visible.
+  if (aggregated.error.code !== 'PGRST202') throw new Error(getSupabaseErrorMessage(aggregated.error));
+  const counts = await Promise.all(EDITORIAL_STATUSES.map(state => scope(supabase.from(kind).select('id', { count: 'exact', head: true }))
+    .eq('status', state).abortSignal(signal)));
+  for (const result of counts) if (result.error) throw new Error(getSupabaseErrorMessage(result.error));
   const statusCounts = Object.fromEntries(EDITORIAL_STATUSES.map((state, index) => [state, counts[index].count ?? 0])) as Record<EditorialStatus, number>;
   return { items: list.data ?? [], total: list.count ?? 0, statusCounts };
 }
