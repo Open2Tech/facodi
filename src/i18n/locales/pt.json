@@ -3964,6 +3964,28 @@
         "review_required": "Revisão por incidentes repetidos",
         "overdue": "Verificação em atraso"
       }
+    },
+    "readiness": {
+      "title": "Prontidão da expansão oEmbed",
+      "description": "Diagnóstico global de identidade. Candidatos corroborados pelo registo publicado e URL canónico não são ainda admitidos nem verificados pelo auditor.",
+      "outside_scope": "Fora do âmbito",
+      "registry_confirmed": "Identidade corroborada",
+      "youtube_candidates": "Origem YouTube",
+      "tube_candidates": "Origem Tube",
+      "uncorroborated": "Sem corroboração",
+      "native_conflict": "Conflito de ID nativo",
+      "registry_conflict": "Conflito no registo"
+    },
+    "auditWorker": {
+      "title": "Saúde do auditor audiovisual",
+      "description": "Execuções registadas nas últimas {{hours}} horas. Uma execução bem-sucedida não equivale a cinco verificações concluídas.",
+      "active": "Agendamento ativo",
+      "inactive": "Agendamento inativo",
+      "runs": "Execuções registadas",
+      "succeeded": "Sucesso",
+      "failed": "Falhas",
+      "other": "Outros estados",
+      "latest_success": "Último sucesso"
     }
   }
 }

@@ -3964,6 +3964,28 @@
         "review_required": "Révision pour incidents répétés",
         "overdue": "Vérification en retard"
       }
+    },
+    "readiness": {
+      "title": "Préparation de l’extension oEmbed",
+      "description": "Diagnostic global d’identité. Les candidats corroborés par le registre publié et l’URL canonique ne sont pas encore admis ni vérifiés par l’auditeur.",
+      "outside_scope": "Hors périmètre",
+      "registry_confirmed": "Identité corroborée",
+      "youtube_candidates": "Source YouTube",
+      "tube_candidates": "Source Tube",
+      "uncorroborated": "Non corroborée",
+      "native_conflict": "Conflit d’identifiant natif",
+      "registry_conflict": "Conflit de registre"
+    },
+    "auditWorker": {
+      "title": "Santé de l’auditeur audiovisuel",
+      "description": "Exécutions enregistrées au cours des {{hours}} dernières heures. Une exécution réussie ne signifie pas cinq vérifications terminées.",
+      "active": "Planification active",
+      "inactive": "Planification inactive",
+      "runs": "Exécutions enregistrées",
+      "succeeded": "Réussies",
+      "failed": "Échecs",
+      "other": "Autres états",
+      "latest_success": "Dernier succès"
     }
   }
 }
