@@ -4,6 +4,7 @@ on:
     branches: [facodi]
     paths:
       - 'supabase/ops/culture/reviewed-release/**'
+      - 'supabase/migrations/*_facodi_reviewed_cultural_video_v1.sql'
       - '.github/workflows/facodi-cultural-release-contract.yml'
       - 'bun.lock'
       - 'package.json'
@@ -11,6 +12,7 @@ on:
     branches: [facodi]
     paths:
       - 'supabase/ops/culture/reviewed-release/**'
+      - 'supabase/migrations/*_facodi_reviewed_cultural_video_v1.sql'
       - '.github/workflows/facodi-cultural-release-contract.yml'
       - 'bun.lock'
       - 'package.json'
@@ -49,7 +51,9 @@ jobs:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: |
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/fixture.sql
-          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/candidate.sql
+          migration=supabase/migrations/20261203221905_facodi_reviewed_cultural_video_v1.sql
+          cmp "$migration" supabase/ops/culture/reviewed-release/candidate.sql
+          psql -X -v ON_ERROR_STOP=1 -f "$migration"
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/negative-tests.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/transaction-tests.sql
           python3 supabase/ops/culture/reviewed-release/concurrency-test.py
