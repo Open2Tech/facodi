@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { learningActionClass } from './learningActionClass';
 import { cn } from '@/lib/utils';
 
 export function PageState({ loading, title, description, retry, level = 'h1', compact = false, action, className }: {
@@ -28,10 +29,10 @@ export function PageState({ loading, title, description, retry, level = 'h1', co
     retry ? 'border-t-brand-coral' : 'border-t-brand-cyan', className,
   )}>
     <div role={retry ? 'alert' : 'status'}>
-      {title && <Heading className={cn('break-words font-semibold tracking-tight', compact ? 'text-lg' : 'text-2xl')}>{title}</Heading>}
-      {description && <p className={cn('max-w-prose break-words text-muted-foreground', title && 'mt-3')}>{description}</p>}
+      {title && <Heading className={cn('[overflow-wrap:anywhere] font-semibold tracking-tight', compact ? 'text-lg' : 'text-2xl')}>{title}</Heading>}
+      {description && <p className={cn('max-w-prose [overflow-wrap:anywhere] text-muted-foreground', title && 'mt-3')}>{description}</p>}
     </div>
-    {retry && <Button type="button" className="mt-4 h-auto min-h-11 whitespace-normal text-sm font-semibold normal-case tracking-normal" variant="outline" onClick={retry}>{t('common.retry')}</Button>}
+    {retry && <Button type="button" className={learningActionClass('secondary', 'mt-4')} variant="outline" onClick={retry}>{t('common.retry')}</Button>}
     {action && <div className="mt-3">{action}</div>}
   </Container>;
 }

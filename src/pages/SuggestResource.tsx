@@ -15,6 +15,8 @@ import { resourceSuggestionSchema, type ResourceSuggestionFormValues } from '@/s
 import { LANGUAGES } from '@/components/catalog/CatalogToolbar';
 import { TypeBadge } from '@/components/catalog/TypeBadge';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
+import { formSelectClass } from '@/components/auth/formSelectClass';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { FormField } from '@/components/auth/FormField';
 import { PageState } from '@/components/layout/PageState';
 import { RecognitionPipeline } from '@/components/suggestion/RecognitionPipeline';
@@ -29,7 +31,7 @@ import { LegalRichText } from '@/components/legal/LegalRichText';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 
-const SELECT = 'h-11 w-full border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50';
+
 /** A word-overlap match is preselected only when it shares at least half of the vocabulary. */
 const PRESELECT_SCORE = 50;
 const EMPTY: ResourceSuggestionFormValues = {
@@ -141,13 +143,13 @@ export default function SuggestResource() {
 
   return <div>
     <Link to={contextUnit ? unitPath(contextUnit.course.slug, contextUnit.slug) : '/about#contribute'}
-      className="mb-8 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
+      className={learningActionClass('link', 'mb-6')}>
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t(contextUnit ? 'suggest.backToUnit' : 'suggest.back')}
     </Link>
     <header className="mb-10 max-w-3xl border-t-4 border-t-brand-cyan pt-6">
       <div className="mb-3 flex items-center gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center border border-foreground bg-brand-cyan text-brand-ink"><Lightbulb className="h-6 w-6" aria-hidden="true" /></span>
-        <h1 className="text-3xl font-semibold sm:text-4xl">{t('suggest.title')}</h1>
+        <h1 className="min-w-0 text-3xl font-semibold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-4xl">{t('suggest.title')}</h1>
       </div>
       <p className="max-w-prose text-muted-foreground">{t('suggest.description')}</p>
       {contextUnit && <p className="mt-4 max-w-prose border border-foreground bg-primary px-4 py-2.5 text-sm font-medium text-brand-ink">
@@ -160,9 +162,9 @@ export default function SuggestResource() {
           <label htmlFor="suggest-url" className="block text-sm font-semibold">{t('suggest.url')}</label>
           <div className="mt-2 flex flex-col gap-3 sm:flex-row">
             <Input id="suggest-url" type="url" inputMode="url" maxLength={2048} value={urlDraft} placeholder="https://" disabled={busy}
-              aria-invalid={urlError} aria-describedby="suggest-url-hint" className="font-mono"
+              aria-invalid={urlError} aria-describedby="suggest-url-hint" className="min-h-11 min-w-0 font-mono"
               onChange={event => { setUrlDraft(event.target.value); setUrlError(false); }} />
-            <Button type="submit" size="lg" className="shrink-0" disabled={!urlDraft.trim() || busy}>
+            <Button type="submit" className={learningActionClass('primary', 'shrink-0')} disabled={!urlDraft.trim() || busy}>
               <FileSearch aria-hidden="true" />{t('suggest.analyse')}
             </Button>
           </div>
@@ -196,7 +198,7 @@ export default function SuggestResource() {
           {units.error && <PageState level="h3" title={t('common.error')} description={units.error.message} retry={() => void units.refetch()} />}
         </section>}
 
-        {showForm && <form onSubmit={onSubmit} noValidate className="space-y-8 motion-safe:animate-rise" aria-labelledby="suggest-details">
+        {showForm && <form onSubmit={onSubmit} noValidate aria-busy={busy} className="space-y-8 motion-safe:animate-rise" aria-labelledby="suggest-details">
           <h2 id="suggest-details" className="text-xl font-semibold">{t('suggest.details')}</h2>
           <div className="grid gap-6 sm:grid-cols-[10rem_minmax(0,1fr)]">
             <div className="aspect-video w-full overflow-hidden border border-input bg-muted sm:aspect-square">
@@ -215,23 +217,23 @@ export default function SuggestResource() {
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField label={t('suggest.fields.license')} error={errors.license?.message} hint={t('suggest.licenseHint')}>
-              {props => <div className="flex items-center gap-2">
-                <Input {...props} maxLength={80} className="font-mono" placeholder="CC BY 4.0" {...form.register('license')} />
+              {props => <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <Input {...props} maxLength={80} className="min-w-0 flex-1 basis-32 font-mono" placeholder="CC BY 4.0" {...form.register('license')} />
                 <span className={cn('shrink-0 px-2 py-1 text-xs font-semibold text-ink', LICENSE_FILLS[licenseClass])} aria-live="polite">
                   {t(`suggest.licenseClass.${licenseClass}`)}
                 </span>
               </div>}
             </FormField>
             <FormField label={t('suggest.fields.type')}>
-              {props => <div className="flex items-center gap-2">
-                <select {...props} className={SELECT} {...form.register('objectType')}>
+              {props => <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <select {...props} className={formSelectClass} {...form.register('objectType')}>
                   {(recognition?.youtubeId ? ['video' as const] : SUGGESTION_TYPES).map(type => <option key={type} value={type}>{t(`objectTypes.${type}`)}</option>)}
                 </select>
                 <TypeBadge type={form.watch('objectType')} label={t(`objectTypes.${form.watch('objectType')}`)} className="hidden shrink-0 sm:inline-flex" />
               </div>}
             </FormField>
             <FormField label={t('suggest.fields.language')}>
-              {props => <select {...props} className={SELECT} {...form.register('language')}>
+              {props => <select {...props} className={formSelectClass} {...form.register('language')}>
                 <option value="">{t('suggest.languageUnknown')}</option>
                 {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
               </select>}
@@ -262,10 +264,10 @@ export default function SuggestResource() {
             {t(`suggest.errors.${errorCode}`, { defaultValue: errorCode || t('common.error') })}
           </p>}
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" size="lg" disabled={busy || alreadyMine}>
+            <Button type="submit" className={learningActionClass()} disabled={busy || alreadyMine}>
               <ShieldCheck aria-hidden="true" />{busy ? t('suggest.sending') : t('suggest.send')}
             </Button>
-            <Button type="button" variant="outline" size="lg" onClick={restart} disabled={busy}>{t('suggest.restart')}</Button>
+            <Button type="button" variant="outline" className={learningActionClass('secondary')} onClick={restart} disabled={busy}>{t('suggest.restart')}</Button>
           </div>
         </form>}
 
@@ -280,7 +282,7 @@ export default function SuggestResource() {
           {verdict.status === 'pending' && <p className="mt-2 max-w-prose text-muted-foreground">{t('suggest.verdict.analysis')}</p>}
           <ScreeningSignals className="mt-5" screening={screening} provider={verdict.provider} />
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal text-left" onClick={restart}>
+            <Button type="button" variant="outline" className={learningActionClass('secondary')} onClick={restart}>
               <RotateCcw aria-hidden="true" />{t('suggest.another')}
             </Button>
             <a href="#suggest-history" className="inline-flex min-h-11 items-center px-2 text-sm font-semibold underline underline-offset-4">

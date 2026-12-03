@@ -17,6 +17,7 @@ describe('PageState', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Error' })).toBeVisible();
     const button = screen.getByRole('button', { name: i18n.t('common.retry') });
     expect(button).toHaveAttribute('type', 'button');
+    expect(button).toHaveClass('min-h-11', 'whitespace-normal', 'focus-visible:ring-2');
     fireEvent.click(button);
     expect(retry).toHaveBeenCalledTimes(1);
   });
