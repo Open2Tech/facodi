@@ -2,7 +2,7 @@
 
 Depends on #642. Separate from module/video/lab progress and community quiz results: checked criteria are voluntary self-reports, not marks, credit, course completion or mastery. No Odoo sync. No free text, answers, or attempts stored.
 
-Candidate SQL uses one row per owner/outcome/content fingerprint/criterion index. The fingerprint includes the exact current criteria, original guidance and worked check. Clients fetch the server fingerprint before saving; read only matching current-version rows; old rows remain owner-readable/deletable, never credited toward the current version. Insert with conflict-ignore; uncheck via exact-key delete. RLS uses auth.uid(), excludes anonymous-auth, validates the published school outcome and its public linked reference; clients cannot supply another owner or timestamp. No UPDATE grant. No privileged function. Existing tables/policies untouched.
+Candidate SQL uses one row per owner/outcome/content fingerprint/criterion index. The fingerprint includes the exact current criteria, original guidance, worked check and reference identity/title/URL. Clients fetch the server fingerprint before saving; read only matching current-version rows; old rows remain owner-readable/deletable, never credited toward the current version. Insert with conflict-ignore; uncheck via exact-key delete. RLS uses auth.uid(), excludes anonymous-auth, validates the published school outcome and its public linked reference; clients cannot supply another owner or timestamp. No UPDATE grant. No privileged function. Existing tables/policies untouched.
 
 ## Release gate
 
@@ -13,4 +13,4 @@ Candidate SQL uses one row per owner/outcome/content fingerprint/criterion index
 - Dashboard aggregates only own current-version self-reports, clearly distinct from course completion. No automatic score or recommendation based solely on a tick.
 - No production schema or learner data changes made by this PR. Do not delete learner records to roll back a later frontend release; disable feature first and preserve rows.
 
-Status: pending isolated PostgreSQL/Supabase test environment. #642 GitHub checks passed at inspection; Workers build pending. #615 remains blocked by Workers build.
+Status (2026-12-03): #642 merged; post-merge GitHub checks succeeded, production verification pending. #615 remains blocked. No hosted development branch found. The dedicated GitHub Actions SQL job runs PostgreSQL 17 with synthetic catalog/auth fixtures and rollback-only security tests, not actual Supabase Auth/PostgREST. Live read-only anon verification returned 414/414 linked outcomes using verified_external_reading_curation + external_landing_page after replacing a timed-out text-cast join with indexed UUID identity. Proposal now requires that exact scope and safely rejects malformed UUIDs. CI result, real isolated Auth/PostgREST integration and advisors remain pending; no production DDL.
