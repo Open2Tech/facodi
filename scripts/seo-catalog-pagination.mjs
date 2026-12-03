@@ -14,6 +14,7 @@ async function fetchById(request, exactSnapshotCount, table, filters, projection
   const rows = [];
   let cursor;
   let expectedTotal;
+  let pageCount = 0;
   const verifyCount = async () => {
     const { contentRange } = await request(table, {
       query: { ...filters, select: 'id', limit: '1' },
@@ -29,6 +30,7 @@ async function fetchById(request, exactSnapshotCount, table, filters, projection
         ...(cursor ? { id: `gt.${cursor}` } : {}) },
       count: expectedTotal === undefined,
     });
+    pageCount++;
     if (!Array.isArray(page) || page.length > pageSize) {
       throw new Error(`Unexpected response while reading public ${table}.`);
     }
@@ -50,7 +52,7 @@ async function fetchById(request, exactSnapshotCount, table, filters, projection
     }
   } while (rows.length < expectedTotal);
 
-  if (verifyAfter) await verifyCount();
+  if (verifyAfter === true || (verifyAfter === 'multiPage' && pageCount > 1)) await verifyCount();
   return rows;
 }
 
@@ -60,6 +62,24 @@ export async function fetchSnapshotResources(request, exactSnapshotCount, pageSi
   return rows.sort((a, b) => a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : a.id.localeCompare(b.id));
 }
 
+/** Other public SEO tables use the same stable UUID cursor. A one-page
+ * response includes its exact count in the same SQL statement; multi-page
+ * scans verify the original scope at the end. Sort only after all pages pass.
+ */
+export async function fetchSnapshotRows(request, exactSnapshotCount, table, filters, pageSize = 500) {
+  const { select, order, ...scope } = filters;
+  if (!['courses', 'curricular_units', 'youtube_videos'].includes(table)
+      || !['slug.asc', 'id.asc'].includes(order) || typeof select !== 'string') {
+    throw new Error('Unsupported public SEO row scan.');
+  }
+  const fields = select.split(',');
+  const projection = fields.includes('id') ? select : 'id,' + select;
+  const rows = await fetchById(request, exactSnapshotCount, table, scope, projection,
+    row => order !== 'slug.asc' || typeof row.slug === 'string', pageSize, { verifyAfter: 'multiPage' });
+  if (order === 'slug.asc') rows.sort((a, b) => a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : a.id.localeCompare(b.id));
+  return rows;
+}
+
 /** Parent batches already have an adaptive split on SQLSTATE 57014. Retrying
  * the same large request twice before splitting amplifies database overload.
  * Retain existing retry behavior for singleton scopes and other reads. */
@@ -67,6 +87,15 @@ export function shouldRetrySnapshotTimeout(pathname, method, query = {}, retrySt
   if (method !== 'GET') return retryStatementTimeout;
   if (pathname !== 'learning_object_relations') return true;
   return /^in\.\([^,()]+\)$/.test(query.parent_object_id ?? '');
+}
+
+/** Gateway errors are not SQLSTATE 57014 and must not trigger parent-batch
+ * splitting. Retry only safe reads with both per-request and per-build limits.
+ * Do not retry permission, throttling or arbitrary server errors. */
+export function snapshotGatewayRetryDelay({ pathname, method, status, code, attempt, remaining, retryStatementTimeout = false }) {
+  const safeRead = method === 'GET' || (method === 'POST' && retryStatementTimeout && pathname === 'rpc/list_public_editorial_sequences_v1');
+  if (!safeRead || code === '57014' || ![502, 503, 504].includes(status) || attempt >= 2 || remaining <= 0) return null;
+  return 3000 * (2 ** attempt);
 }
 
 /** Only parent types consumed by the SEO graph. All IDs come from public reads. */
