@@ -3986,6 +3986,17 @@
       "failed": "Fallidas",
       "other": "Otros estados",
       "latest_success": "Último éxito"
+    },
+    "auditBacklog": {
+      "title": "Cola del auditor audiovisual",
+      "description": "Ámbito global del auditor. Se alternan primeras comprobaciones y revisiones vencidas. Los recuentos de 24 h y 7 días representan objetos distintos cuya última observación está en el intervalo, no el total de solicitudes HTTP.",
+      "total": "Objetos incluidos",
+      "never_checked": "Nunca comprobados",
+      "identity_changed": "Identidad modificada",
+      "due": "Revisiones vencidas",
+      "observed_last_24h": "Observados en las últimas 24 h",
+      "observed_last_7d": "Observados en los últimos 7 días",
+      "oldest_due_at": "Revisión vencida más antigua"
     }
   }
 }

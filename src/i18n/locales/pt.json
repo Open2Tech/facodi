@@ -3986,6 +3986,17 @@
       "failed": "Falhas",
       "other": "Outros estados",
       "latest_success": "Último sucesso"
+    },
+    "auditBacklog": {
+      "title": "Fila do auditor audiovisual",
+      "description": "Âmbito global do auditor. Primeiras verificações e reverificações vencidas são intercaladas. Os contadores de 24 h e 7 dias representam objetos distintos cuja última observação está no intervalo, não o total de pedidos HTTP.",
+      "total": "Objetos no âmbito",
+      "never_checked": "Nunca verificados",
+      "identity_changed": "Identidade alterada",
+      "due": "Reverificações vencidas",
+      "observed_last_24h": "Observados nas últimas 24 h",
+      "observed_last_7d": "Observados nos últimos 7 dias",
+      "oldest_due_at": "Reverificação vencida mais antiga"
     }
   }
 }
