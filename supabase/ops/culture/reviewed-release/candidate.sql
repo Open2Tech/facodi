@@ -42,7 +42,7 @@ begin
       or obj.updated_at is distinct from p_expected_object_updated_at
       or obj.source_id is null or obj.source_id !~ '^[A-Za-z0-9_-]{11}$'
       or obj.source_url is distinct from ('https://www.youtube.com/watch?v='||obj.source_id)
-    then raise exception using errcode='40001',message='culture_object_conflict'; end if;
+    then raise exception using errcode='PT409',message='culture_object_conflict'; end if;
 
   -- STRICT fails closed on zero or ambiguous rows; no alternative row is published.
   select * into strict vid from facodi.youtube_videos
@@ -57,7 +57,7 @@ begin
       or nullif(btrim(vid.metadata#>>'{source_evidence,title}'),'') is null
       or nullif(btrim(vid.channel_title),'') is null
       or vid.metadata#>>'{source_evidence,author}' is distinct from vid.channel_title
-    then raise exception using errcode='40001',message='culture_video_conflict'; end if;
+    then raise exception using errcode='PT409',message='culture_video_conflict'; end if;
 
   select * into strict src from facodi.external_sources
     where learning_object_id=obj.id and metadata->>'culture_batch'='culture-pilot-v1'
@@ -74,7 +74,7 @@ begin
       or nullif(btrim(src.metadata#>>'{rights_observation,license}'),'') is null
       or nullif(btrim(src.metadata#>>'{rights_observation,attribution}'),'') is null
       or not coalesce(src.metadata#>>'{rights_observation,source_url}' ~ '^https://[^[:space:]]+$',false)
-    then raise exception using errcode='40001',message='culture_source_conflict'; end if;
+    then raise exception using errcode='PT409',message='culture_source_conflict'; end if;
 
   if exists(select 1 from facodi.learning_objects other where other.id<>obj.id
       and other.object_type='video' and other.published
@@ -98,12 +98,12 @@ begin
       'full_content_reviewed',false,'curricular_approval',false))
   where id=src.id and updated_at=p_expected_source_updated_at;
   get diagnostics affected=row_count;
-  if affected<>1 then raise exception using errcode='40001',message='culture_source_conflict'; end if;
+  if affected<>1 then raise exception using errcode='PT409',message='culture_source_conflict'; end if;
 
   update facodi.youtube_videos set status='published'
   where id=vid.id and status='pending' and updated_at=p_expected_video_updated_at;
   get diagnostics affected=row_count;
-  if affected<>1 then raise exception using errcode='40001',message='culture_video_conflict'; end if;
+  if affected<>1 then raise exception using errcode='PT409',message='culture_video_conflict'; end if;
 
   -- Only non-identifying public provenance; no reviewer name, note or private receipt payload.
   update facodi.learning_objects set status='active',published=true,
@@ -117,7 +117,7 @@ begin
       'full_video_reviewed',false,'content_license_verified',false)
   where id=obj.id and status='draft' and not published and updated_at=p_expected_object_updated_at;
   get diagnostics affected=row_count;
-  if affected<>1 then raise exception using errcode='40001',message='culture_object_conflict'; end if;
+  if affected<>1 then raise exception using errcode='PT409',message='culture_object_conflict'; end if;
 
   return decision_id;
 end

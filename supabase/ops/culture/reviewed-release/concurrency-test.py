@@ -74,7 +74,7 @@ try:
       begin
         perform {CALL};
         raise exception 'competing publication accepted';
-      exception when serialization_failure then
+      exception when sqlstate 'PT409' then
         if sqlerrm <> 'culture_object_conflict' then raise; end if;
       end;
     end $check$;"""

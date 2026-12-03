@@ -29,7 +29,7 @@ begin
  begin
    perform facodi.release_reviewed_cultural_video_v1(obj,t,t,t,review,note);
    raise exception 'creator accepted';
- exception when serialization_failure then
+ exception when sqlstate 'PT409' then
    if sqlerrm<>'culture_object_conflict' then raise; end if;
  end;
  perform set_config('request.jwt.claims','{"sub":"20000000-0000-4000-8000-000000000002","app_metadata":{"role":"editor"}}',true);
@@ -42,19 +42,19 @@ begin
  begin
    perform facodi.release_reviewed_cultural_video_v1(obj,t-interval '1 second',t,t,review,note);
    raise exception 'stale object accepted';
- exception when serialization_failure then
+ exception when sqlstate 'PT409' then
    if sqlerrm<>'culture_object_conflict' then raise; end if;
  end;
  begin
    perform facodi.release_reviewed_cultural_video_v1(obj,t,t-interval '1 second',t,review,note);
    raise exception 'stale video accepted';
- exception when serialization_failure then
+ exception when sqlstate 'PT409' then
    if sqlerrm<>'culture_video_conflict' then raise; end if;
  end;
  begin
    perform facodi.release_reviewed_cultural_video_v1(obj,t,t,t-interval '1 second',review,note);
    raise exception 'stale source accepted';
- exception when serialization_failure then
+ exception when sqlstate 'PT409' then
    if sqlerrm<>'culture_source_conflict' then raise; end if;
  end;
  perform set_config('fixture.fail_release','yes',true);
@@ -82,7 +82,7 @@ begin
  begin
    perform facodi.release_reviewed_cultural_video_v1(obj,t,t,t,review,note);
    raise exception 'replay accepted';
- exception when serialization_failure then
+ exception when sqlstate 'PT409' then
    if sqlerrm<>'culture_object_conflict' then raise; end if;
  end;
 end $$;
