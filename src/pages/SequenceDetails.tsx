@@ -1,5 +1,5 @@
 import { learningActionClass } from '@/components/layout/learningActionClass';
-import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
+import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
 import { SectionLink } from '@/components/layout/SectionLink';
 import { sequenceLabKinds } from '@/entities/sequence/labCatalog';
@@ -223,7 +223,7 @@ export default function SequenceDetails() {
   return <article>
     <PageSeo {...sequenceMeta(sequence, { sequences: t('sequences.title') })} />
     <nav aria-label={t('unit.breadcrumb')} className="mb-8 text-sm">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground [&>li]:min-w-0 [&>li]:max-w-full [&>li]:[overflow-wrap:anywhere]">
         {activeUnit ? <>
           <li><Link className="underline underline-offset-4 hover:text-foreground" to="/courses">{t('nav.courses')}</Link></li>
           <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
@@ -232,7 +232,7 @@ export default function SequenceDetails() {
           <li><Link className="font-semibold underline underline-offset-4 hover:text-foreground" to={unitPath(activeUnit.courseSlug, activeUnit.unitSlug) + '#unit-study-path'}>{activeUnit.unitTitle}</Link></li>
         </> : <li><Link className="underline underline-offset-4 hover:text-foreground" to={catalogReturnPath(location.state, '/sequences')}>{t('sequences.title')}</Link></li>}
         <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
-        <li aria-current="page" className="line-clamp-1 text-foreground">{sequence.title}</li>
+        <li aria-current="page" className="text-foreground">{sequence.title}</li>
       </ol>
     </nav>
     <div className={cn(focusMode && selected && "hidden")}>
@@ -289,7 +289,7 @@ export default function SequenceDetails() {
     {selected ? <section aria-labelledby="sequence-lessons" className={focusMode ? "py-2" : "py-10"}>
       {focusMode && <h1 className="mb-3 text-xl font-semibold tracking-tight">{sequence.title}</h1>}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="sequence-lessons" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-tight">{t('sequences.lessonsHeading')}</h2>
+        <LearningSectionHeading id="sequence-lessons">{t('sequences.lessonsHeading')}</LearningSectionHeading>
         <Button type="button" variant="outline" aria-pressed={focusMode} className="min-h-11" onClick={() => setFocusSlug(focusMode ? null : slug)}>
           {focusMode ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}{t('sequences.focusMode')}
         </Button>
@@ -446,7 +446,7 @@ export default function SequenceDetails() {
     <div id="sequence-notes" tabIndex={-1} className="mt-4 scroll-mt-28"><StudyNotesReview kind="sequence" resources={noteResources} /></div>
 
     {!!readings.data?.length && <section aria-labelledby="sequence-readings" className="mt-10 border-t border-foreground pt-8">
-      <h2 id="sequence-readings" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unit.resources')}</h2>
+      <LearningSectionHeading id="sequence-readings">{t('unit.resources')}</LearningSectionHeading>
       <ul className="mt-4 divide-y divide-input border-y border-input">
         {readings.data.map(reading => {
           const externalUrl = safeExternalUrl(reading.sourceUrl);
@@ -470,7 +470,7 @@ export default function SequenceDetails() {
     </section>}
 
     {!!sequence.units.length && <section aria-labelledby="sequence-units" className="mt-10 border-t border-foreground pt-8">
-      <h2 id="sequence-units" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('sequences.units')}</h2>
+      <LearningSectionHeading id="sequence-units">{t('sequences.units')}</LearningSectionHeading>
       <ul className="mt-4 divide-y divide-input border-y border-input">
         {sequence.units.map(unit => <li key={`${unit.courseSlug}/${unit.unitSlug}`}>
           <Link to={unitPath(unit.courseSlug, unit.unitSlug)} className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-4 hover:bg-muted sm:px-3">

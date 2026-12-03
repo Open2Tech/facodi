@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { BookOpen } from 'lucide-react';
-import { LearningDetailHeader } from './LearningDetailHeader';
+import { LearningDetailHeader, LearningSectionHeading } from './LearningDetailHeader';
 import { LearningFacts } from './LearningFacts';
 
 describe('LearningDetailHeader', () => {
@@ -20,6 +20,23 @@ describe('LearningDetailHeader', () => {
     render(<LearningDetailHeader kind="course" title="Course title" />);
     expect(screen.getByRole('heading', { level: 1, name: 'Course title' })).toBeVisible();
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+});
+
+describe('LearningSectionHeading', () => {
+  it('keeps section landmarks addressable and programmatically focusable', () => {
+    render(<section aria-labelledby="materials"><LearningSectionHeading id="materials">Materials</LearningSectionHeading></section>);
+    const heading = screen.getByRole('heading', { level: 2, name: 'Materials' });
+    expect(screen.getByRole('region', { name: 'Materials' })).toBeVisible();
+    expect(heading).toHaveAttribute('id', 'materials');
+    expect(heading).toHaveAttribute('tabindex', '-1');
+    heading.focus();
+    expect(heading).toHaveFocus();
+  });
+
+  it('preserves the section hierarchy for a large study plan heading', () => {
+    render(<LearningSectionHeading id="units" size="large">Study plan</LearningSectionHeading>);
+    expect(screen.getByRole('heading', { level: 2, name: 'Study plan' })).toHaveClass('text-3xl');
   });
 });
 

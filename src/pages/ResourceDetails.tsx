@@ -1,7 +1,7 @@
 import { AcademicSource } from '@/components/course/AcademicSource';
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningFacts } from '@/components/layout/LearningFacts';
-import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
+import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { ResourceRelatedList } from '@/components/resource/ResourceRelatedList';
 import CourseReader from '@/components/reader/CourseReader';
 import { readerAlias, readerEditions } from '@/entities/course/lessonReader';
@@ -155,7 +155,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('sequences.backToSequence')}
     </Link>}
     <nav aria-label={t('unit.breadcrumb')} className="mb-8 text-sm">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground [&>li]:min-w-0 [&>li]:max-w-full [&>li]:[overflow-wrap:anywhere]">
         <li><Link className={CRUMB} to={catalogReturnPath(location.state, '/resources')}>{t('nav.resources')}</Link></li>
         <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
         <li><Link className={CRUMB} to={`/resources?type=${encodeURIComponent(resource.object_type)}`}>{typeLabel}</Link></li>
@@ -211,7 +211,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         {playlistId && (playlistLessons.isPending || playlistLessons.isError || !!playlistLessons.data?.length) && (
           <section aria-labelledby="known-playlist-lessons" className="border-t border-foreground pt-8">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 id="known-playlist-lessons" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('sequences.lessonsHeading')}</h2>
+              <LearningSectionHeading id="known-playlist-lessons">{t('sequences.lessonsHeading')}</LearningSectionHeading>
               {!!playlistLessons.data?.length && <span className="font-mono text-sm tabular-nums text-muted-foreground">{t('sequences.lessons', { count: playlistLessons.data.length })}</span>}
             </div>
             <p className="mt-2 text-sm text-muted-foreground">{t('courseMaterials.playlistNotice')}</p>
@@ -222,7 +222,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         )}
         <ResourceFeedback resourceId={resource.id} isVideo={isVideo} />
         <section aria-labelledby="resource-about">
-          <h2 id="resource-about" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t(isVideo ? 'video.about' : 'resource.about')}</h2>
+          <LearningSectionHeading id="resource-about">{t(isVideo ? 'video.about' : 'resource.about')}</LearningSectionHeading>
           {resource.description && <div className="mt-4"><SafeHtml html={resource.description} /></div>}
           {resource.object_type === 'external_resource' && <AcademicSource metadata={resource.metadata} />}
           <LearningFacts layout="grid" facts={facts.map(([key, value]) => ({ key, label: t(`video.facts.${key}`), value }))} />
@@ -233,7 +233,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         </section>
 
         {resource.object_type === 'module' && <section aria-labelledby="module-study-sequences">
-          <h2 id="module-study-sequences" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('moduleResources.sequences')}</h2>
+          <LearningSectionHeading id="module-study-sequences">{t('moduleResources.sequences')}</LearningSectionHeading>
           <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('moduleResources.sequenceNotice')}</p>
           {moduleSequences.isPending
             ? <PageState loading compact className="py-4" />
@@ -244,7 +244,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
                 : <p className="mt-4 text-sm text-muted-foreground">{t('moduleResources.noSequences')}</p>}
         </section>}
         {resource.object_type === 'module' && <section aria-labelledby="module-readings">
-          <h2 id="module-readings" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('moduleResources.readings')}</h2>
+          <LearningSectionHeading id="module-readings">{t('moduleResources.readings')}</LearningSectionHeading>
           <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('moduleResources.readingsNotice')}</p>
           {(moduleDocuments.isPending || moduleReferences.isPending)
             ? <PageState loading compact className="py-4" />
@@ -260,7 +260,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         {resource.object_type === 'module' && (moduleProgression.isPending || moduleProgression.isError ||
           !!moduleProgression.data?.prerequisites.length || !!moduleProgression.data?.nextModules.length || !!moduleProgression.data?.relatedModules.length) && (
           <section aria-labelledby="module-progression">
-            <h2 id="module-progression" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('moduleResources.progression')}</h2>
+            <LearningSectionHeading id="module-progression">{t('moduleResources.progression')}</LearningSectionHeading>
             <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('moduleResources.progressionNotice')}</p>
             {moduleProgression.isPending
               ? <PageState loading compact className="py-4" />
@@ -287,7 +287,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         )}
         {resource.object_type === 'collection' && (collectionModules.isPending || collectionModules.isError || !!collectionModules.data?.length) && (
           <section aria-labelledby="collection-modules">
-            <h2 id="collection-modules" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('collectionModules.title')}</h2>
+            <LearningSectionHeading id="collection-modules">{t('collectionModules.title')}</LearningSectionHeading>
             <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('collectionModules.notice')}</p>
             {collectionModules.isPending
               ? <PageState loading compact className="py-4" />
@@ -298,7 +298,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         )}
         {resource.object_type === 'collection' && (collectionPlaylists.isPending || collectionPlaylists.isError || !!collectionPlaylists.data?.length) && (
           <section aria-labelledby="collection-playlists">
-            <h2 id="collection-playlists" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('collectionPlaylists.title')}</h2>
+            <LearningSectionHeading id="collection-playlists">{t('collectionPlaylists.title')}</LearningSectionHeading>
             <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('collectionPlaylists.notice')}</p>
             {collectionPlaylists.isPending
               ? <PageState loading compact className="py-4" />
@@ -308,7 +308,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
           </section>
         )}
         {resource.object_type === 'collection' && (collectionVideos.isPending || collectionVideos.isError || !!collectionVideos.data?.length || !collectionPlaylists.data?.length) && <section aria-labelledby="collection-videos">
-          <h2 id="collection-videos" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('collectionVideos.title')}</h2>
+          <LearningSectionHeading id="collection-videos">{t('collectionVideos.title')}</LearningSectionHeading>
           <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('collectionVideos.notice')}</p>
           {collectionVideos.isPending
             ? <PageState loading compact className="py-4" />
@@ -319,7 +319,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
                 : <p className="mt-4 text-sm text-muted-foreground">{t('collectionVideos.empty')}</p>}
         </section>}
         {!!objectives.length && <section aria-labelledby="objectives">
-          <h2 id="objectives" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('resource.objectives')}</h2>
+          <LearningSectionHeading id="objectives">{t('resource.objectives')}</LearningSectionHeading>
           <ol className="mt-4 space-y-3">{objectives.map((objective, index) => <li key={objective} className="flex gap-4"><span className="font-mono text-sm text-muted-foreground">{String(index + 1).padStart(2, '0')}</span><span>{objective}</span></li>)}</ol>
         </section>}
 
@@ -336,7 +336,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         </section>}
 
         {!!channelVideos.data?.length && <section aria-labelledby="video-channel">
-          <h2 id="video-channel" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('video.moreFromChannel', { channel: info.channel })}</h2>
+          <LearningSectionHeading id="video-channel">{t('video.moreFromChannel', { channel: info.channel })}</LearningSectionHeading>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2">{channelVideos.data.map(video => <li key={video.id}><VideoCard video={video} /></li>)}</ul>
         </section>}
       </div>
