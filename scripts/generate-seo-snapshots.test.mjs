@@ -19,10 +19,10 @@ async function prepare() {
   await writeFile(path.join(directory, 'dist', 'index.html'), shell);
 }
 
-function run(url, key = 'test-key') {
+function run(url, key = 'test-key', overrides = {}) {
   return execFileAsync('bun', [script], {
     cwd: directory,
-    env: { ...process.env, VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key },
+    env: { ...process.env, WORKERS_CI: '0', FACODI_SEO_STRICT: '0', VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key, ...overrides },
   });
 }
 
@@ -181,6 +181,47 @@ describe('SEO snapshot build', () => {
     for (const unit of units) expect(sitemap).toContain('/courses/lesti/units/'+unit.slug);
   });
 
+  it('publishes only fresh static pages after a Workers timeout and recovers complete SEO on the next successful build', async () => {
+    await prepare();
+    const dist = path.join(directory, 'dist');
+    await writeFile(path.join(dist, 'sitemap.xml'), 'static fallback');
+    await writeFile(path.join(dist, 'llms.txt'), 'old catalogue');
+    const url = await serveSequences([{
+      playlist_slug: 'historia', playlist_title: 'História', item_count: 0, cover_youtube_id: null,
+    }], '0-0/1', [], { sequenceTimeouts: 3 });
+    const options = { WORKERS_CI: '1' };
+    const result = await run(url, 'test-key', options);
+    expect(result.stderr).toContain('FACODI SEO DEGRADED');
+    expect(await readFile(path.join(dist, '__seo-catalog-unavailable.txt'), 'utf8')).toContain('temporarily_unavailable');
+    expect(await readFile(path.join(dist, '__home.html'), 'utf8')).toContain('<main ');
+    expect(await readFile(path.join(dist, 'about.html'), 'utf8')).toContain('<main ');
+    for (const file of ['sitemap.xml','llms.txt','sequences/historia.html']) {
+      await expect(readFile(path.join(dist, file), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+    }
+    await run(url, 'test-key', options);
+    expect(await readFile(path.join(dist, 'sitemap.xml'), 'utf8')).toContain('/sequences/historia');
+    expect(await readFile(path.join(dist, 'llms.txt'), 'utf8')).toContain('/sequences/historia');
+    await expect(readFile(path.join(dist, '__seo-catalog-unavailable.txt'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  }, 20000);
+
+  it('refuses degraded output over old dynamic snapshots', async () => {
+    await prepare();
+    await mkdir(path.join(directory, 'dist', 'resources'));
+    await writeFile(path.join(directory, 'dist', 'resources', 'old.html'), 'old snapshot');
+    const url = await serveSequences([], '*/0', [], { sequenceTimeouts: 3 });
+    await expect(run(url, 'test-key', { WORKERS_CI: '1' })).rejects.toMatchObject({
+      stderr: expect.stringContaining('Degraded SEO requires a clean Vite output directory'),
+    });
+  }, 15000);
+
+  it('allows operators to keep Workers catalogue builds strictly fail-closed', async () => {
+    await prepare();
+    const url = await serveSequences([], '*/0', [], { sequenceTimeouts: 3 });
+    await expect(run(url, 'test-key', { WORKERS_CI: '1', FACODI_SEO_STRICT: '1' })).rejects.toMatchObject({
+      stderr: expect.stringContaining('statement timeout'),
+    });
+  }, 15000);
+
   it('only treats an explicit .invalid URL as an offline CI build', async () => {
     await prepare();
     await expect(run('https://ci-build-only.invalid')).resolves.toMatchObject({ stderr: expect.stringContaining('static pages only') });
@@ -304,8 +345,9 @@ describe('SEO snapshot build', () => {
   it('does not retry denied relation reads', async () => {
     await prepare();
     const url = await serveSequences([{ playlist_id: sequenceId, playlist_slug: 'historia', playlist_title: 'História', item_count: 0, cover_youtube_id: null }], '0-0/1', [], { relationForbidden: true });
-    const error = await run(url).catch(e => e);
+    const error = await run(url, 'test-key', { WORKERS_CI: '1' }).catch(e => e);
     expect(error.stderr).toContain('permission denied');
+    expect(error.stderr).not.toContain('FACODI SEO DEGRADED');
     expect(error.stderr).not.toMatch(/^SEO snapshot read timed out: .*; retrying \([12]\/2\)\.$/m);
     await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   });
@@ -388,7 +430,7 @@ describe('SEO snapshot build', () => {
   ])('refuses to publish incomplete sequence snapshots', async (rows, range, message) => {
     await prepare();
     const url = await serveSequences(rows, range);
-    await expect(run(url)).rejects.toMatchObject({ stderr: expect.stringContaining(message) });
+    await expect(run(url, 'test-key', { WORKERS_CI: '1' })).rejects.toMatchObject({ stderr: expect.stringContaining(message) });
     await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   });
 });

@@ -1,5 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rm, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import pt from '../src/i18n/locales/pt.json';
 import { videoInfo } from '../src/entities/course/video.ts';
@@ -8,7 +8,7 @@ import {
   sequencePath, unitMeta, unitPagePath,
 } from '../src/shared/seo/seo.ts';
 import { STATIC_SEO_PATHS, staticRouteMeta } from '../src/shared/seo/staticPages.ts';
-import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
+import { HOME_SNAPSHOT_FILE, SEO_CATALOG_UNAVAILABLE_FILE } from '../src/worker/routes.ts';
 import { fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay, createSnapshotReadBudget } from './seo-catalog-pagination.mjs';
 import { writeSocialCover } from './generate-facodi-social-covers.mjs';
 import {
@@ -35,6 +35,10 @@ if (!['http:', 'https:'].includes(projectUrl.protocol)) {
 }
 
 const isBuildPlaceholder = projectUrl.hostname.endsWith('.invalid');
+// Workers deployments may recover from infrastructure failures only. Local/CI
+// live catalogue builds remain strict, and operators can force strict Workers builds.
+const allowDegraded = process.env.WORKERS_CI === '1' && process.env.FACODI_SEO_STRICT !== '1';
+let catalogueDegraded = false;
 // A provider outage must not turn every page into a retry storm.
 let gatewayRetriesRemaining = 4;
 const readBudget = createSnapshotReadBudget();
@@ -82,6 +86,7 @@ async function request(pathname, { method = 'GET', query = {}, body, count = fal
     }
     const error = new Error(`SEO snapshot request ${method} ${url.pathname} failed (${response.status}): ${detail.slice(0, 500)}`);
     if (response.status === 500 && code === '57014') error.code = code;
+    else if ([502, 503, 504].includes(response.status) && code !== '57014') error.code = 'SEO_CATALOG_UNAVAILABLE';
     throw error;
   }
   return { data: await response.json(), contentRange: response.headers.get('content-range') };
@@ -154,9 +159,7 @@ const addPage = page => {
   pages.set(page.path, page);
 };
 
-if (isBuildPlaceholder) {
-  console.warn('FACODI SEO snapshots: Supabase environment is a CI placeholder; generating static pages only.');
-} else {
+async function readPublicCatalogue() {
   // The full public sequence RPC and exact relation counts are expensive.
   // Avoid competing catalogue scans during live Workers builds; preserve all
   // completeness checks and retry semantics, rather than publishing partial SEO.
@@ -179,6 +182,41 @@ if (isBuildPlaceholder) {
   if (!courses.length && !units.length && !resources.length && !sequences.length) {
     throw new Error('Supabase returned no public catalogue rows; refusing to publish a static-only sitemap for a configured project.');
   }
+
+  const videos = await fetchRows('youtube_videos', {
+    select: 'id,learning_object_id,youtube_video_id',
+    status: 'eq.published', order: 'id.asc',
+  });
+  return { courses, units, sequences, resources, relations, videos };
+}
+
+// Vite cleans dist before this script. Never publish degraded output over a
+// directory containing old dynamic snapshots, even if invoked independently.
+async function assertCleanCatalogueOutput() {
+  for (const directory of ['courses', 'resources', 'modules', 'sequences']) {
+    const entries = await readdir(path.join(outputDirectory, directory)).catch(error => {
+      if (error?.code === 'ENOENT') return [];
+      throw error;
+    });
+    if (entries.length) throw new Error('Degraded SEO requires a clean Vite output directory.');
+  }
+}
+
+let catalogue;
+if (isBuildPlaceholder) {
+  console.warn('FACODI SEO snapshots: Supabase environment is a CI placeholder; generating static pages only.');
+} else {
+  try {
+    catalogue = await readPublicCatalogue();
+  } catch (error) {
+    if (!allowDegraded || !['57014', 'SEO_CATALOG_UNAVAILABLE'].includes(error?.code)) throw error;
+    await assertCleanCatalogueOutput();
+    catalogueDegraded = true;
+    console.error('FACODI SEO DEGRADED: public catalogue temporarily unavailable; publishing fresh SPA and static pages only. Sitemap and llms.txt will return 503 until a complete build succeeds.');
+  }
+}
+if (catalogue) {
+  const { courses, units, sequences, resources, relations, videos } = catalogue;
 
   for (const course of courses) {
     addPage(courseMeta(course, { courses: pt.nav.courses }));
@@ -281,10 +319,7 @@ if (isBuildPlaceholder) {
   for (const [videoPage, list] of videoUnits) addSection(videoPage, { title: pt.video.unit, links: unique(list) });
 
   // Each public sequence with its lessons in order, so the ItemList and the plain HTML match what people see.
-  const videos = await fetchRows('youtube_videos', {
-    select: 'id,learning_object_id,youtube_video_id',
-    status: 'eq.published', order: 'id.asc',
-  });
+
   const sequenceDetails = assembleSnapshotSequenceItems(sequences, resources, relations, videos);
   const unitsByCode = new Map();
   for (const unit of publicUnits) if (unit.code) unitsByCode.set(unit.code, [...(unitsByCode.get(unit.code) ?? []), { name: unit.name, path: unit.page }]);
@@ -367,6 +402,17 @@ const llmsTxt = renderLlmsTxt(
     { title: pt.footer.project, links: staticPages.filter(page => ['/about', '/community'].includes(page.path)).map(staticLink) },
   ],
 );
-await writeFile(path.join(outputDirectory, 'llms.txt'), llmsTxt, 'utf8');
-await writeFile(path.join(outputDirectory, 'sitemap.xml'), renderSitemap([...pages.keys()]), 'utf8');
-console.log(`FACODI SEO snapshots: wrote ${pages.size - 1} HTML snapshots plus the home (${HOME_SNAPSHOT_FILE}), ${pages.size} sitemap URLs and llms.txt.`);
+const degradedMarker = path.join(outputDirectory, SEO_CATALOG_UNAVAILABLE_FILE);
+if (catalogueDegraded) {
+  // Remove Vite's bundled static sitemap too; an incomplete sitemap must not
+  // masquerade as a successful response. The Worker serves a retryable 503.
+  await rm(path.join(outputDirectory, 'sitemap.xml'), { force: true });
+  await rm(path.join(outputDirectory, 'llms.txt'), { force: true });
+  await writeFile(degradedMarker, 'catalogue_temporarily_unavailable\n', 'utf8');
+  console.warn(`FACODI SEO DEGRADED: wrote ${pages.size - 1} static HTML snapshots plus home; catalogue sitemap unavailable.`);
+} else {
+  await writeFile(path.join(outputDirectory, 'llms.txt'), llmsTxt, 'utf8');
+  await writeFile(path.join(outputDirectory, 'sitemap.xml'), renderSitemap([...pages.keys()]), 'utf8');
+  await rm(degradedMarker, { force: true });
+  console.log(`FACODI SEO snapshots: wrote ${pages.size - 1} HTML snapshots plus the home (${HOME_SNAPSHOT_FILE}), ${pages.size} sitemap URLs and llms.txt.`);
+}

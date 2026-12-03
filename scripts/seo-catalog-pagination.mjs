@@ -118,7 +118,7 @@ export function createSnapshotReadBudget(maxTimeouts = 12) {
     statementTimeout() {
       counts.statementTimeouts++;
       if (counts.statementTimeouts >= maxTimeouts) {
-        throw new Error('SEO snapshot SQL timeout budget exhausted; aborting build without publishing partial catalogue.');
+        throw Object.assign(new Error('SEO snapshot SQL timeout budget exhausted; aborting catalogue scan without publishing partial catalogue.'), { code: 'SEO_CATALOG_UNAVAILABLE' });
       }
     },
     gatewayRetry() { counts.gatewayRetries++; },
