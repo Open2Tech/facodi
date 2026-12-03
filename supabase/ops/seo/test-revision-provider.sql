@@ -45,7 +45,7 @@ DECLARE before_rev jsonb := (SELECT revision FROM baseline);
 DECLARE after_rev jsonb := facodi_seo_private.catalogue_revision_v1();
 BEGIN
  IF after_rev->'dependencies'->>'courses'=before_rev->'dependencies'->>'courses'
-   OR (after_rev->'dependencies'-'courses') IS DISTINCT FROM (before_rev->'dependencies'-'courses')
+   OR ((after_rev->'dependencies')-'courses'::text) IS DISTINCT FROM ((before_rev->'dependencies')-'courses'::text)
    OR (SELECT generation FROM facodi_seo_private.revision_state WHERE dependency='courses')<>1 THEN
    RAISE EXCEPTION 'Statement trigger did not isolate dependency or fired per row';
  END IF;
