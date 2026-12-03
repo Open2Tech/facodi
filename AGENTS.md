@@ -11,7 +11,11 @@ Fast-start guide for AI coding agents in this repository. Keep changes small, fo
 - Source of truth: [README.md](README.md), [AI_RULES.md](AI_RULES.md), [docs/CODEBASE.md](docs/CODEBASE.md), and scoped rules in [.github/instructions](.github/instructions).
 - Supabase project ref: `wvkjainfwsyiyfcmbtid`. No Odoo integration, no `public` schema data. FACODI Edge Functions: `facodi-submit-playlist` and `facodi-email-notifications` (invoked from `src/entities/contribution`); `facodi-email-notifications` also drains the private contributor outbox every minute via authenticated cron, independently of the cron-driven analysis worker `facodi-suggestion-analysis`; never call legacy Tube O2 functions.
 
-## Continuous engineering — Knowledge Factory
+## Operational priority — 2026-12-03
+
+The founder has suspended Knowledge Factory automation and Odoo integrations to reduce shared Supabase load. Do not reactivate KF/Odoo cron jobs, webhooks, synchronization or scheduled production without an explicit new instruction. Keep direct curricular and audiovisual enrichment running concurrently, preserving publication rules. Use private on-demand indicator snapshots for administrative metrics; do not introduce periodic refresh jobs. Historical KF instructions below are retained for reference and do not override this decision.
+
+## Continuous engineering — Knowledge Factory (suspended)
 
 When the task is the autonomous evolution of FACODI, a progress report is not a stopping condition. Start with [the operational checkpoint](supabase/ops/knowledge-factory/autonomous-engineering-checkpoint.md) and [KF operations](supabase/ops/knowledge-factory/README.md); verify the current branch, open PRs, actual production state and scoped instructions. The existing frontend prohibition on Odoo calls remains in force: Odoo is a server-side operational integration only.
 
