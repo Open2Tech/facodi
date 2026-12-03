@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
-import { changePublication, getCatalogCounts, getOverview, getCourse, getCourseCoverage, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listPublicResourceTopics, listUnitOutcomes, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
+import { getObjectTypeFacets, changePublication, getCatalogCounts, getOverview, getCourse, getCourseCoverage, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listPublicResourceTopics, listUnitOutcomes, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
 import { getEnv } from '@/shared/config/env';
 import { listCommunityProgress, listCommunityReviewResults, saveCommunityReviewResult, setCommunityProgress } from '@/entities/course/course.api';
 
@@ -460,5 +460,24 @@ describe('administrative content overview', () => {
     server.use(http.post(`${endpoint}/rpc/get_admin_content_overview_v1`, () =>
       HttpResponse.json({code:'42501',message:'Administrator required'}, {status:403})));
     await expect(getOverview()).rejects.toThrow();
+  });
+});
+
+
+describe('editorial object type facets', () => {
+  it('uses exact aggregate counts without transferring object rows', async () => {
+    let calls = 0;
+    server.use(http.post(`${endpoint}/rpc/get_editorial_object_type_facets_v1`, ({ request }) => {
+      calls++;
+      expect(request.headers.get('Content-Profile')).toBe('facodi');
+      return HttpResponse.json([{ value: 'video', item_count: 6001 }, { value: 'module', item_count: 800 }]);
+    }));
+    expect(await getObjectTypeFacets()).toEqual([{ value: 'video', count: 6001 }, { value: 'module', count: 800 }]);
+    expect(calls).toBe(1);
+  });
+  it('does not fall back on denied access', async () => {
+    server.use(http.post(`${endpoint}/rpc/get_editorial_object_type_facets_v1`, () =>
+      HttpResponse.json({ code: '42501', message: 'Editor required' }, { status: 403 })));
+    await expect(getObjectTypeFacets()).rejects.toThrow();
   });
 });

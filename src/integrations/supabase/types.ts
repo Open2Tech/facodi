@@ -4022,6 +4022,10 @@ export type Database = {
           total: number
         }[]
       }
+      get_editorial_object_type_facets_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: { value: string; item_count: number }[]
+      }
       get_public_catalog_counts_v1: {
         Args: Record<PropertyKey, never>
         Returns: {

@@ -65,6 +65,10 @@ async function fixture(page: Page, role: 'user' | 'editor' | 'admin', width: num
         kind, total: 0, draft: 0, active: 0, published_state: 0, archived: 0, published: 0,
       })), headers: cors });
     }
+    if (path.endsWith('/rpc/get_editorial_object_type_facets_v1') && role !== 'user') {
+      expect(await req.headerValue('content-profile')).toBe('facodi');
+      return route.fulfill({ json: [], headers: cors });
+    }
     if (path.endsWith('/rpc/get_public_catalog_counts_v1')) return route.fulfill({ json: [{ courses: 0, units: 0, resources: 0, videos: 0 }], headers: cors });
     if (path.includes('/rpc/') && publicRpcs.has(path.split('/').pop() ?? '')) return route.fulfill({ json: [], headers: cors });
     if (req.method() === 'GET' || req.method() === 'HEAD') {
