@@ -5,7 +5,7 @@ import {
   BookOpen,
   CheckCircle2,
   Compass,
-   Globe,
+  Globe,
   Lightbulb,
   ListOrdered,
   ListVideo,
@@ -132,7 +132,7 @@ export function HomeHero({ counts }: HomeHeroProps) {
   return (
     <section className="grid gap-10 pb-14 pt-4 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,1fr)] lg:gap-12 xl:gap-14 lg:pb-20">
       <div className="flex min-w-0 flex-col">
-        <h1 className="max-w-3xl text-balance text-[2.45rem] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-6xl xl:text-[4.15rem]">
+        <h1 className="max-w-3xl [overflow-wrap:anywhere] text-balance text-3xl font-semibold leading-[1.1] tracking-[-0.04em] sm:text-6xl xl:text-[4.15rem]">
           <Trans
             i18nKey="home.title"
             components={{ mark: <mark className="box-decoration-clone bg-primary px-1.5 text-primary-foreground" /> }}
@@ -141,7 +141,7 @@ export function HomeHero({ counts }: HomeHeroProps) {
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{t('home.description')}</p>
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Button size="lg" className="px-6" asChild>
+          <Button size="lg" className="h-auto min-h-11 max-w-full whitespace-normal px-5 py-3 text-left [overflow-wrap:anywhere]" asChild>
             <Link to="/courses">
               <BookOpen aria-hidden="true" />
               {t('home.explore')}
@@ -151,7 +151,7 @@ export function HomeHero({ counts }: HomeHeroProps) {
           <Button
             size="lg"
             variant="outline"
-            className="border-foreground bg-card px-6 hover:border-brand-cyan hover:bg-brand-cyan hover:text-ink"
+            className="h-auto min-h-11 max-w-full whitespace-normal border-foreground bg-card px-5 py-3 text-left [overflow-wrap:anywhere] hover:border-brand-cyan hover:bg-brand-cyan hover:text-ink"
             asChild
           >
             <Link to="/suggest">
@@ -163,7 +163,7 @@ export function HomeHero({ counts }: HomeHeroProps) {
           <Button
             size="lg"
             variant="ghost"
-            className="px-3 underline decoration-input underline-offset-4 hover:bg-brand-mint hover:text-brand-ink hover:no-underline"
+            className="h-auto min-h-11 max-w-full whitespace-normal px-3 py-3 text-left [overflow-wrap:anywhere] underline decoration-input underline-offset-4 hover:bg-brand-mint hover:text-brand-ink hover:no-underline"
             asChild
           >
             <Link to="/how-it-works">
@@ -238,7 +238,7 @@ export function HomeHero({ counts }: HomeHeroProps) {
             )}
           >
             <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{t('home.notebook')}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{t('home.notebook')}</span>
           </button>
           <button
             ref={suggestTabRef}
@@ -258,20 +258,20 @@ export function HomeHero({ counts }: HomeHeroProps) {
             )}
           >
             <Lightbulb className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{t('suggest.nav')}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{t('suggest.nav')}</span>
           </button>
         </div>
 
-        {mode === 'explore' ? (
           <div
             id="hero-panel-explore"
             role="tabpanel"
             aria-labelledby="hero-tab-explore"
-            className="flex flex-1 flex-col"
+            hidden={mode !== 'explore'}
+            className={cn('min-w-0 flex-1 flex-col', mode === 'explore' ? 'flex' : 'hidden')}
           >
-            <form role="search" onSubmit={submitSearch} className="flex flex-1 flex-col justify-center gap-5 px-6 py-8 sm:px-8 sm:py-10">
-              <div className="flex items-baseline justify-between gap-4">
-                <label htmlFor="home-search" className="max-w-sm text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink-foreground sm:text-3xl">
+            <form role="search" onSubmit={submitSearch} className="flex flex-1 flex-col justify-center gap-5 px-4 py-6 sm:px-8 sm:py-10">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <label htmlFor="home-search" className="min-w-0 max-w-sm text-2xl font-semibold leading-tight [overflow-wrap:anywhere] tracking-[-0.02em] text-ink-foreground sm:text-3xl">
                   {t('home.question')}
                 </label>
                 <span className="shrink-0 font-mono text-xs text-ink-foreground/65" aria-hidden="true">
@@ -290,7 +290,7 @@ export function HomeHero({ counts }: HomeHeroProps) {
                 />
                 <button
                   type="submit"
-                  className="grid w-12 shrink-0 place-items-center border-l border-ink/20 bg-primary text-ink transition-[filter] hover:brightness-95 focus-visible:outline-none"
+                  className="grid w-12 shrink-0 place-items-center border-l border-ink/20 bg-primary text-ink transition-[filter] hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink"
                   aria-label={t('home.searchButton')}
                 >
                   <ArrowRight className="h-5 w-5" aria-hidden="true" />
@@ -306,7 +306,7 @@ export function HomeHero({ counts }: HomeHeroProps) {
                       type="button"
                       onClick={() => runQuickPrompt(prompt)}
                       className={cn(
-                        'border border-ink-foreground/25 bg-ink-foreground/[0.06] px-2.5 py-1 text-xs font-medium text-ink-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                        'border border-ink-foreground/25 bg-ink-foreground/[0.06] min-h-11 max-w-full px-2.5 py-2 text-xs font-medium text-ink-foreground [overflow-wrap:anywhere] transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                         PROMPT_HOVER_TONES[index % PROMPT_HOVER_TONES.length],
                       )}
                     >
@@ -329,23 +329,23 @@ export function HomeHero({ counts }: HomeHeroProps) {
               <button
                 type="button"
                 onClick={openSuggestMode}
-                className="inline-flex shrink-0 items-center gap-1.5 self-start font-semibold text-primary underline decoration-primary/50 underline-offset-4 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:self-auto"
+                className="inline-flex min-h-11 max-w-full items-center gap-1.5 self-start font-semibold text-primary [overflow-wrap:anywhere] underline decoration-primary/50 underline-offset-4 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:self-auto"
               >
                 <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t('home.hero.trySuggestTab')}</span>
               </button>
             </div>
           </div>
-        ) : (
           <div
             id="hero-panel-suggest"
             role="tabpanel"
             aria-labelledby="hero-tab-suggest"
-            className="flex flex-1 flex-col"
+            hidden={mode !== 'suggest'}
+            className={cn('min-w-0 flex-1 flex-col', mode === 'suggest' ? 'flex' : 'hidden')}
           >
-            <form onSubmit={submitSuggestion} noValidate className="flex flex-1 flex-col justify-center gap-4 px-6 py-8 sm:px-8 sm:py-10">
-              <div className="flex items-baseline justify-between gap-4">
-                <label htmlFor="hero-suggest-url" className="max-w-sm text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink-foreground sm:text-3xl">
+            <form onSubmit={submitSuggestion} noValidate className="flex flex-1 flex-col justify-center gap-4 px-4 py-6 sm:px-8 sm:py-10">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <label htmlFor="hero-suggest-url" className="min-w-0 max-w-sm text-2xl font-semibold leading-tight [overflow-wrap:anywhere] tracking-[-0.02em] text-ink-foreground sm:text-3xl">
                   {t('home.hero.suggestHeading')}
                 </label>
                 <span className="shrink-0 font-mono text-xs text-ink-foreground/65" aria-hidden="true">
@@ -371,10 +371,10 @@ export function HomeHero({ counts }: HomeHeroProps) {
                 />
                 <button
                   type="submit"
-                  className="inline-flex shrink-0 items-center gap-1.5 border-l border-ink/20 bg-brand-cyan px-4 text-sm font-semibold text-ink transition-[filter] hover:brightness-95 focus-visible:outline-none"
+                  className="inline-flex min-w-12 shrink-0 items-center justify-center gap-1.5 border-l border-ink/20 bg-brand-cyan px-3 text-sm font-semibold text-ink transition-[filter] hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink"
                   aria-label={t('home.hero.suggestSubmit')}
                 >
-                  <span>{t('suggest.analyse')}</span>
+                  <span className="hidden sm:inline">{t('suggest.analyse')}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
@@ -444,7 +444,6 @@ export function HomeHero({ counts }: HomeHeroProps) {
               </Link>
             </div>
           </div>
-        )}
       </div>
     </section>
   );

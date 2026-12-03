@@ -13,6 +13,8 @@ import { LEARNER_PROFILE_COLLECTION_ENABLED } from '@/entities/learner/learnerPr
 import { LearnerProfileInvitation } from '@/components/profile/LearnerProfileInvitation';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 
+const footerLink = 'inline-flex min-h-11 max-w-full items-center [overflow-wrap:anywhere] font-medium underline-offset-4 transition-colors motion-reduce:transition-none hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+
 export default function FacodiLayout() {
   const { t, i18n } = useTranslation();
   const { user, role } = useAuth();
@@ -55,32 +57,32 @@ export default function FacodiLayout() {
         <span className="bg-brand-mint" />
         <span className="bg-brand-coral" />
       </div>
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 text-sm sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:py-14 text-sm sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] lg:px-8">
         <div>
-          <Link to="/" className="inline-flex items-center gap-2 text-2xl font-bold tracking-tight"><img src="/favicon.svg" alt="" width="28" height="28" /><span>FACODI<span className="text-primary" aria-hidden="true">.</span></span></Link>
+          <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-2xl font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><img src="/favicon.svg" alt="" width="28" height="28" /><span>FACODI<span className="text-primary" aria-hidden="true">.</span></span></Link>
           <p className="mt-4 max-w-xs leading-relaxed text-ink-foreground/80">{t('brand.footer')}</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Link to="/suggest" className="inline-flex items-center gap-1.5 border border-ink-foreground/25 bg-brand-cyan px-3 py-1.5 text-xs font-semibold text-ink transition-[filter] hover:brightness-95">
+            <Link to="/suggest" className="inline-flex min-h-11 max-w-full items-center gap-1.5 border border-ink-foreground/25 bg-brand-cyan px-3 py-1.5 text-xs font-semibold text-ink transition-[filter] motion-reduce:transition-none hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               {t('suggest.nav')}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
-            <a href={SOCIAL_PROFILES[0]} target="_blank" rel="me noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-ink-foreground/85 underline-offset-4 transition-colors hover:text-primary hover:underline">
+            <a href={SOCIAL_PROFILES[0]} target="_blank" rel="me noopener noreferrer" className={`${footerLink} gap-1 text-ink-foreground/85`}>
               {t('footer.instagram')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
         </div>
-        {footer.map(column => <nav key={column.title} aria-label={column.title}>
+        {footer.map(column => <nav key={column.title} aria-label={column.title} className="min-w-0">
           <h2 className={`mb-4 flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.12em] ${column.textTone}`}>
             <span className={`h-2.5 w-2.5 shrink-0 ${column.swatch}`} aria-hidden="true" />
             {column.title}
           </h2>
-          <ul className="space-y-3">{column.links.map(link => <li key={link.to}><Link to={link.to} className="font-medium text-ink-foreground/85 underline-offset-4 transition-colors hover:text-primary hover:underline">{link.title}</Link></li>)}</ul>
+          <ul className="space-y-0.5">{column.links.map(link => <li key={link.to}><Link to={link.to} className={`${footerLink} text-ink-foreground/85`}>{link.title}</Link></li>)}</ul>
         </nav>)}
       </div>
       <div className="border-t border-ink-foreground/15">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-5 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <p className="font-mono text-xs text-ink-foreground/70">{t('footer.note')}</p>
           <nav aria-label={t('footer.legal')}>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs">{legalLinks.map(link => <li key={link.to}><Link to={link.to} className="text-ink-foreground/80 underline-offset-4 transition-colors hover:text-primary hover:underline">{link.title}</Link></li>)}</ul>
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs">{legalLinks.map(link => <li key={link.to}><Link to={link.to} className={`${footerLink} text-ink-foreground/80`}>{link.title}</Link></li>)}</ul>
           </nav>
         </div>
       </div>
