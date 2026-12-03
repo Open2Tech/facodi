@@ -32,3 +32,30 @@ test('counts entry and unique module preloads, excludes lazy and external chunks
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('measures unique local initial styles and exposes the largest JS assets', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'facodi-budget-css-'));
+  try {
+    mkdirSync(join(dir, 'assets'));
+    const entry = 'console.log("entry");';
+    const css = 'body { color: navy; }';
+    writeFileSync(join(dir, 'assets/index.js'), entry);
+    writeFileSync(join(dir, 'assets/index.css'), css);
+    writeFileSync(join(dir, 'index.html'), '<script type="module" src="/assets/index.js"></script>' +
+      '<link rel="stylesheet" href="/assets/index.css"><link href="/assets/index.css" rel="stylesheet">' +
+      '<link rel="stylesheet" href="https://example.com/remote.css">');
+    const result = measureBuild(dir);
+    assert.equal(result.initialCssGzip, gzipSync(css).length);
+    assert.equal(result.initialCssChunks, 1);
+    assert.deepEqual(result.initialStyles, [{ asset: join('assets', 'index.css'), gzipBytes: gzipSync(css).length }]);
+    assert.deepEqual(result.largestJavaScript, [{ asset: join('assets', 'index.js'), gzipBytes: gzipSync(entry).length }]);
+    assert.equal(checkBudgets(result, { initialCssGzip: 1 }).length, 1);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('fails closed for missing, negative and non-finite budget measurements', () => {
+  for (const metrics of [{}, { entryGzip: NaN }, { entryGzip: Infinity }, { entryGzip: -1 }]) {
+    assert.deepEqual(checkBudgets(metrics, { entryGzip: 100 }), ['entryGzip: missing or invalid measurement']);
+  }
+  assert.deepEqual(checkBudgets({ entryGzip: 100 }, { entryGzip: 100 }), []);
+});
