@@ -9,6 +9,7 @@ import { useResendEmailChange, useUpdateAccount } from '@/features/auth/queries/
 import { profileSchema } from '@/shared/lib/validation';
 import { FormField } from '@/components/auth/FormField';
 import { Input } from '@/components/ui/input';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { Button } from '@/components/ui/button';
 
 type Values = { name: string; email: string };
@@ -35,8 +36,8 @@ export function AccountDetailsForm() {
     {pendingEmail && <div role="status" className="flex gap-3 border border-input bg-muted p-4 text-sm">
       <MailWarning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <div className="min-w-0">
-        <p className="break-words">{t('profile.emailChangePending', { email: pendingEmail, current: user?.email })}</p>
-        <Button type="button" variant="link" className="mt-1 h-auto p-0" disabled={resend.isPending} onClick={async () => {
+        <p className="[overflow-wrap:anywhere]">{t('profile.emailChangePending', { email: pendingEmail, current: user?.email })}</p>
+        <Button type="button" variant="link" className={learningActionClass('link', 'mt-1')} disabled={resend.isPending} onClick={async () => {
           setError(''); setResent(false);
           try { await resend.mutateAsync(pendingEmail); setResent(true); }
           catch (cause) { setError(authErrorKey(cause)); }
@@ -53,13 +54,13 @@ export function AccountDetailsForm() {
       } catch (cause) { setError(authErrorKey(cause)); }
       finally { updateAccount.reset(); }
     })}>
-      <FormField label={t('auth.name')} hint={t('profile.nameHint')} error={form.formState.errors.name?.message}>{props => <Input {...props} {...form.register('name')} autoComplete="name" />}</FormField>
-      <FormField label={t('auth.email')} hint={t('profile.emailHint')} error={form.formState.errors.email?.message}>{props => <Input {...props} {...form.register('email')} type="email" autoComplete="email" />}</FormField>
+      <FormField label={t('auth.name')} hint={t('profile.nameHint')} error={form.formState.errors.name?.message}>{props => <Input {...props} {...form.register('name')} autoComplete="name" disabled={isSubmitting} />}</FormField>
+      <FormField label={t('auth.email')} hint={t('profile.emailHint')} error={form.formState.errors.email?.message}>{props => <Input {...props} {...form.register('email')} type="email" autoComplete="email" disabled={isSubmitting} />}</FormField>
       {error && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
       {saved && <p role="status" className="text-sm">{t(saved === 'email' ? 'profile.emailChangeSent' : 'profile.saved')}</p>}
       <div className="flex flex-wrap gap-3">
-        <Button disabled={!isDirty || isSubmitting}>{t(isSubmitting ? 'common.working' : 'common.save')}</Button>
-        {isDirty && !isSubmitting && <Button type="button" variant="outline" onClick={() => { form.reset(); setError(''); }}>{t('common.cancel')}</Button>}
+        <Button type="submit" className={learningActionClass()} disabled={!isDirty || isSubmitting} aria-busy={isSubmitting}>{t(isSubmitting ? 'common.working' : 'common.save')}</Button>
+        {isDirty && !isSubmitting && <Button type="button" variant="outline" className={learningActionClass('secondary')} onClick={() => { form.reset(); setError(''); setSaved(''); }}>{t('common.cancel')}</Button>}
       </div>
     </form>
   </div>;

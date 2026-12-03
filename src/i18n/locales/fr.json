@@ -3831,7 +3831,14 @@
       "external_resource": "Sans référence externe",
       "outcome_official": "Objectifs sans indication officielle",
       "outcome_teacher": "Objectifs sans validation enseignante",
-      "outcome_unclassified": "Objectifs sans classification positive"
+      "outcome_unclassified": "Objectifs sans classification positive",
+      "alignment_missing": "Unités avec objectifs sans candidats",
+      "alignment_found": "Unités avec candidats",
+      "alignment_unknown": "Unités avec objectifs non mesurés",
+      "health_attention": "Unités avec ressources à revoir",
+      "health_unchecked": "Unités avec ressources sans preuve",
+      "health_stale": "Unités avec preuve ancienne",
+      "health_unknown": "Unités sans mesure de santé"
     },
     "priority": {
       "0": "Vérifier la mesure",
@@ -3874,6 +3881,43 @@
       "units": "Unités",
       "covered": "Couvertes",
       "playlist": "Avec liste"
+    },
+    "alignment": {
+      "title": "Candidats par objectif",
+      "description": "Signaux textuels des métadonnées et titres des ressources directes reconnues. Ils ne constituent pas une validation sémantique ou pédagogique ; l’absence de candidat ne prouve pas l’absence de ressource pertinente.",
+      "found": "Avec candidat",
+      "missing": "Sans candidat textuel",
+      "unknown": "Non mesurés",
+      "pairs": "Paires objectif–ressource",
+      "summary": "{{measured}} sur {{total}} objectifs mesurés · {{rate}} avec candidats · {{units}} unités avec candidats",
+      "details": "{{matched}}/{{total}} avec candidats — voir les objectifs",
+      "candidateCount": "{{count}} candidats (jusqu’à 3 exemples)",
+      "basis": {
+        "objective_exact": "Objectif exact dans les métadonnées",
+        "topic_exact": "Sujet exact dans les métadonnées",
+        "title_phrase": "Expression thématique dans le titre"
+      },
+      "validationNotice": "La validation pédagogique reste indépendante des signaux textuels ; aucune approbation n’est déduite.",
+      "loading": "Chargement des objectifs…",
+      "loadError": "Impossible de charger les objectifs.",
+      "notAvailable": "Détails indisponibles pour cette unité."
+    },
+    "health": {
+      "title": "Santé des ressources",
+      "description": "Dernière preuve enregistrée pour les vidéos et références externes reconnues. Une preuve de plus de {{days}} jours doit être actualisée ; elle ne prouve ni disponibilité actuelle ni lecture. L’absence de preuve n’est pas un échec.",
+      "global": "Inventaire global des objets distincts (indépendant des filtres). Les cartes comptent les unités du périmètre sélectionné ; un objet peut affecter plusieurs unités.",
+      "unavailable": "Mesure de santé indisponible.",
+      "type": "Type",
+      "total": "Total",
+      "checked": "Vérifiés",
+      "positive": "Preuve positive",
+      "review": "À revoir",
+      "inconclusive": "Non concluants",
+      "other": "Autres états",
+      "unchecked": "Sans preuve",
+      "stale": "Preuve ancienne",
+      "latest_evidence": "Dernière preuve",
+      "unitSummary": "{{checked}}/{{total}} avec preuve · {{attention}} à revoir · {{stale}} anciennes"
     }
   }
 }

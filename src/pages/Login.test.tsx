@@ -25,6 +25,9 @@ describe('Google sign-in entry', () => {
     expect(screen.getByRole('button', { name: 'Opening Google…' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
     expect(screen.getByLabelText('Email')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Create an account' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Create an account' }));
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
     expect(useAuth().signIn).not.toHaveBeenCalled();
   });
 
@@ -48,6 +51,7 @@ describe('Google sign-in entry', () => {
     expect(screen.queryByText('Raw provider error')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
     expect(screen.getByLabelText('Email')).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Create an account' })).toBeEnabled();
     expect(signInWithGoogle).toHaveBeenCalledExactlyOnceWith('/dashboard');
     vi.mocked(signInWithGoogle).mockReturnValue(new Promise(() => {}));
     await user.click(screen.getByRole('button', { name: 'Continue with Google' }));

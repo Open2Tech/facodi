@@ -24,15 +24,15 @@ export function ProfileSummary() {
       <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center border border-foreground bg-primary text-xl font-bold text-brand-ink">{initials(name) || '·'}</span>
       <div className="min-w-0">
         <h2 id="profile-summary" className="sr-only">{t('profile.summary')}</h2>
-        <p className="break-words font-semibold">{name}</p>
+        <p className="[overflow-wrap:anywhere] font-semibold">{name}</p>
         {user?.email && name !== user.email && <p className="break-all text-sm text-muted-foreground">{user.email}</p>}
       </div>
     </div>
     <dl className="divide-y divide-input text-sm">
-      {facts.map(({ icon: Icon, label, value }) => <div key={label} className="flex items-start gap-3 px-5 py-3">
+      {facts.map(({ icon: Icon, label, value }) => <div key={label} className="grid min-w-0 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1 px-4 py-3 sm:px-5">
         <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <dt className="text-muted-foreground">{label}</dt>
-        <dd className="ml-auto min-w-0 break-words text-right font-medium tabular-nums">{value}</dd>
+        <dt className="min-w-0 text-muted-foreground [overflow-wrap:anywhere]">{label}</dt>
+        <dd className="col-start-2 min-w-0 [overflow-wrap:anywhere] font-medium tabular-nums">{value}</dd>
       </div>)}
     </dl>
 

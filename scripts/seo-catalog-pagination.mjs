@@ -80,23 +80,47 @@ async function fetchRelationsForParents(request, exactSnapshotCount, table, base
   const rows = [];
   const partitions = [];
   const batchSize = 64;
-  for (let offset = 0; offset < parents.length; offset += batchSize) {
-    const ids = parents.slice(offset, offset + batchSize);
+  const scopedFilters = ids => ({ ...baseFilters, parent_object_id: 'in.(' + ids.join(',') + ')' });
+  const drift = () => new Error('Public ' + table + ' changed during snapshot generation; retry the build.');
+  // A busy public database may handle smaller indexed parent scopes even when
+  // a 64-parent count/page repeatedly times out. Split only on SQLSTATE 57014,
+  // discard the failed attempt, and retain every successful disjoint leaf.
+  async function scan(ids) {
     const allowed = new Set(ids);
-    const filters = { ...baseFilters, parent_object_id: 'in.(' + ids.join(',') + ')' };
-    const part = await fetchById(request, exactSnapshotCount, table, filters, select,
-      row => valid(row) && allowed.has(row.parent_object_id), Math.min(pageSize, 250));
-    rows.push(...part);
-    partitions.push({ filters, count: part.length });
-  }
-  for (const partition of partitions) {
-    const { contentRange } = await request(table, {
-      query: { ...partition.filters, select: 'id', limit: '1' }, count: true,
-    });
-    if (exactSnapshotCount(contentRange, 'public ' + table) !== partition.count) {
-      throw new Error('Public ' + table + ' changed during snapshot generation; retry the build.');
+    try {
+      const part = await fetchById(request, exactSnapshotCount, table, scopedFilters(ids), select,
+        row => valid(row) && allowed.has(row.parent_object_id), Math.min(pageSize, 250));
+      const counts = new Map(ids.map(id => [id, 0]));
+      for (const row of part) counts.set(row.parent_object_id, counts.get(row.parent_object_id) + 1);
+      rows.push(...part);
+      partitions.push({ ids, counts });
+    } catch (error) {
+      if (error?.code !== '57014' || ids.length === 1) throw error;
+      const middle = Math.ceil(ids.length / 2);
+      console.warn('Public ' + table + ' parent batch timed out (' + ids.length + ' parents); splitting into smaller scopes.');
+      await scan(ids.slice(0, middle));
+      await scan(ids.slice(middle));
     }
   }
+  async function verify(ids, counts) {
+    try {
+      const { contentRange } = await request(table, {
+        query: { ...scopedFilters(ids), select: 'id', limit: '1' }, count: true,
+      });
+      const expected = ids.reduce((total, id) => total + counts.get(id), 0);
+      if (exactSnapshotCount(contentRange, 'public ' + table) !== expected) throw drift();
+    } catch (error) {
+      if (error?.code !== '57014' || ids.length === 1) throw error;
+      const middle = Math.ceil(ids.length / 2);
+      console.warn('Public ' + table + ' verification timed out (' + ids.length + ' parents); verifying smaller scopes.');
+      await verify(ids.slice(0, middle), counts);
+      await verify(ids.slice(middle), counts);
+    }
+  }
+  for (let offset = 0; offset < parents.length; offset += batchSize) {
+    await scan(parents.slice(offset, offset + batchSize));
+  }
+  for (const { ids, counts } of partitions) await verify(ids, counts);
   return rows;
 }
 

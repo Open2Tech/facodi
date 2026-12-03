@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowUpRight, RefreshCcw } from 'lucide-react';
-import { useEducationalCoverage } from '@/features/courses/queries/useEducationalCoverage';
-import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, summarizeOutcomeEvidence, type GapFilter } from '@/entities/knowledgeFactory/educationalCoverage';
+import { useEducationalCoverage, useEducationalCoverageUnit } from '@/features/courses/queries/useEducationalCoverage';
+import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, type GapFilter, type CoverageUnit } from '@/entities/knowledgeFactory/educationalCoverage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageState } from '@/components/layout/PageState';
@@ -45,6 +45,8 @@ export default function EducationalCoverageDashboard() {
   ] as const;
   const inventory = data?.inventory ?? [];
   const evidence = summarizeOutcomeEvidence(scope);
+  const alignment = summarizeAlignment(scope);
+  const health = summarizeResourceHealth(scope);
   const matrix = useMemo(() => courses.filter(c => !course || c.course_slug === course).map(c => {
     const rows = scope.filter(u => u.course_slug === c.course_slug);
     return { course: c, total: rows.length, cells: materialTypes.map(type => summarizeMaterialType(rows,type)) };
@@ -135,7 +137,41 @@ export default function EducationalCoverageDashboard() {
             return target ? <button type="button" key={key} className="border border-border bg-card p-4 text-left hover:border-primary focus-visible:ring-2 focus-visible:ring-ring" onClick={()=>filter(target)}>{content}<span className="mt-2 block text-xs">{t('coverage.filter.'+target)}</span></button> : <div key={key} className="border border-border bg-card p-4">{content}</div>;
           })}
         </div>
-        <p className="border-l-4 border-brand-cyan pl-3 text-sm text-muted-foreground">{t('coverage.alignmentNotMeasured')}</p>
+        <p className="border-l-4 border-brand-cyan pl-3 text-sm text-muted-foreground">{t('coverage.alignment.validationNotice')}</p>
+      </section>
+      <section className="space-y-4" aria-labelledby="coverage-alignment">
+        <h2 id="coverage-alignment" className="text-xl font-semibold">{t('coverage.alignment.title')}</h2>
+        <p className="text-sm text-muted-foreground">{t('coverage.alignment.description')}</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {([
+            ['found',alignment.matched,'alignment_found'],
+            ['missing',alignment.withoutCandidates,'alignment_missing'],
+            ['unknown',alignment.unknown,'alignment_unknown'],
+          ] as const).map(([label,value,target])=><button type="button" key={label} onClick={()=>filter(target)} className="border border-border bg-card p-4 text-left hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+            <span className="block text-sm font-medium">{t('coverage.alignment.'+label)}</span>
+            <span className="mt-2 block text-2xl font-semibold tabular-nums">{fmt(value)}</span>
+          </button>)}
+          <div className="border border-border bg-card p-4"><span className="block text-sm font-medium">{t('coverage.alignment.pairs')}</span><span className="mt-2 block text-2xl font-semibold tabular-nums">{fmt(alignment.pairs)}</span></div>
+        </div>
+        <p className="text-sm text-muted-foreground">{t('coverage.alignment.summary',{measured:fmt(alignment.measured),total:fmt(alignment.total),rate:percent(alignment.matched,alignment.measured),units:fmt(alignment.unitsWithCandidates)})}</p>
+      </section>
+      <section className="space-y-4" aria-labelledby="coverage-resource-health">
+        <h2 id="coverage-resource-health" className="text-xl font-semibold">{t('coverage.health.title')}</h2>
+        <p className="text-sm text-muted-foreground">{t('coverage.health.description',{days:data.resource_health?.stale_days??14})}</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {([['attention','health_attention'],['unchecked','health_unchecked'],['stale','health_stale'],['unknown','health_unknown']] as const).map(([key,target])=>
+            <button type="button" key={key} className="border border-border bg-card p-4 text-left hover:border-primary focus-visible:ring-2 focus-visible:ring-ring" onClick={()=>filter(target)}>
+              <span className="block text-sm font-medium">{t('coverage.filter.'+target)}</span><span className="mt-2 block text-2xl font-semibold tabular-nums">{fmt(health[key])}</span>
+            </button>)}
+        </div>
+        <p className="text-sm text-muted-foreground">{t('coverage.health.global')}</p>
+        {!data.resource_health?<p className="text-sm text-muted-foreground">{t('coverage.health.unavailable')}</p>:<Table>
+          <TableHeader><TableRow><TableHead>{t('coverage.health.type')}</TableHead>{['total','checked','positive','review','inconclusive','other','unchecked','stale','latest_evidence'].map(key=><TableHead className="text-right" key={key}>{t('coverage.health.'+key)}</TableHead>)}</TableRow></TableHeader>
+          <TableBody>{data.resource_health.types.map(h=><TableRow key={h.object_type}><TableCell className="font-medium">{t('coverage.types.'+h.object_type)}</TableCell>
+            {(['total','checked','positive','review','inconclusive','other','unchecked','stale'] as const).map(key=><TableCell className="text-right tabular-nums" key={key}>{fmt(h[key])}{key==='checked'&&<span className="block text-xs text-muted-foreground">{percent(h.checked,h.total)}</span>}</TableCell>)}
+            <TableCell className="text-right">{h.latest_evidence?<time dateTime={h.latest_evidence}>{new Date(h.latest_evidence).toLocaleDateString(i18n.language)}</time>:'—'}</TableCell>
+          </TableRow>)}</TableBody>
+        </Table>}
       </section>
       <section className="space-y-3" aria-labelledby="coverage-units">
         <h2 id="coverage-units" className="text-xl font-semibold">{t('coverage.units')}</h2>
@@ -147,8 +183,8 @@ export default function EducationalCoverageDashboard() {
         {!filtered.length ? <p className="border border-border p-4 text-sm text-muted-foreground">{t('coverage.noResults')}</p> : <Table>
           <TableHeader><TableRow><TableHead>{t('coverage.unit')}</TableHead>{numberKeys.map(k=><TableHead key={k} className="text-right">{t('coverage.metric.'+k)}</TableHead>)}<TableHead>{t('coverage.status')}</TableHead></TableRow></TableHeader>
           <TableBody>{filtered.slice(activePage*pageSize,(activePage+1)*pageSize).map(u=><TableRow key={u.unit_id}>
-            <TableCell className="min-w-44"><Link className="font-medium underline underline-offset-4" to={u.unit_slug ? '/courses/'+encodeURIComponent(u.course_slug)+'/units/'+encodeURIComponent(u.unit_slug) : '/courses/'+encodeURIComponent(u.course_slug)}>{u.unit_title}</Link><span className="block text-xs text-muted-foreground">{u.course_title} · {u.unit_code}</span><span className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">{materialTypes.map(type=><span key={type}>{t('coverage.types.'+type)}: {materialCount(u,type)===null?'—':fmt(materialCount(u,type)!)}</span>)}</span></TableCell>
-            {numberKeys.map(k=><TableCell className="text-right tabular-nums" key={k}>{k!=='outcomes'&&!u.measured?'—':fmt(u[k])}{k==='outcomes'&&u.outcome_evidence&&<span className="block text-xs text-muted-foreground">{t('coverage.outcomeCell',{official:fmt(u.outcome_evidence.official),teacher:fmt(u.outcome_evidence.teacher_validated)})}</span>}</TableCell>)}
+            <TableCell className="min-w-44"><Link className="font-medium underline underline-offset-4" to={u.unit_slug ? '/courses/'+encodeURIComponent(u.course_slug)+'/units/'+encodeURIComponent(u.unit_slug) : '/courses/'+encodeURIComponent(u.course_slug)}>{u.unit_title}</Link><span className="block text-xs text-muted-foreground">{u.course_title} · {u.unit_code}</span><span className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">{materialTypes.map(type=><span key={type}>{t('coverage.types.'+type)}: {materialCount(u,type)===null?'—':fmt(materialCount(u,type)!)}</span>)}</span>{u.resource_health&&u.resource_health.total>0&&<span className="mt-1 block text-xs text-muted-foreground">{t('coverage.health.unitSummary',{checked:fmt(u.resource_health.checked),total:fmt(u.resource_health.total),attention:fmt(u.resource_health.review+u.resource_health.inconclusive+u.resource_health.other),stale:fmt(u.resource_health.stale)})}</span>}</TableCell>
+            {numberKeys.map(k=><TableCell className="text-right tabular-nums" key={k}>{k!=='outcomes'&&!u.measured?'—':fmt(u[k])}{k==='outcomes'&&u.outcome_evidence&&<span className="block text-xs text-muted-foreground">{t('coverage.outcomeCell',{official:fmt(u.outcome_evidence.official),teacher:fmt(u.outcome_evidence.teacher_validated)})}</span>}{k==='outcomes'&&u.alignment&&u.alignment.total>0&&<CoverageObjectiveDetails unit={u} format={fmt}/>}</TableCell>)}
             <TableCell className="text-sm">{t('coverage.priority.'+priority(u))}{u.modality_specific&&<span className="block text-xs text-muted-foreground">{t('coverage.filter.modality')}</span>}</TableCell>
           </TableRow>)}</TableBody>
         </Table>}
@@ -176,4 +212,17 @@ export default function EducationalCoverageDashboard() {
       </section>
     </>}
   </div>;
+}
+
+
+function CoverageObjectiveDetails({unit,format}:{unit:CoverageUnit;format:(value:number)=>string}) {
+  const {t}=useTranslation();
+  const [open,setOpen]=useState(false);
+  const query=useEducationalCoverageUnit(unit.unit_id,open);
+  return <details className="mt-2 max-w-md text-left text-xs" onToggle={event=>setOpen(event.currentTarget.open)}>
+    <summary className="cursor-pointer font-medium underline underline-offset-4">{t('coverage.alignment.details',{matched:format(unit.alignment?.matched??0),total:format(unit.alignment?.total??0)})}</summary>
+    {open&&<div aria-live="polite">
+      {query.isPending?<p className="mt-2 text-muted-foreground">{t('coverage.alignment.loading')}</p>:query.isError?<div className="mt-2"><p>{t('coverage.alignment.loadError')}</p><Button size="sm" variant="outline" onClick={()=>void query.refetch()}>{t('coverage.refresh')}</Button></div>:!query.data?<p className="mt-2 text-muted-foreground">{t('coverage.alignment.notAvailable')}</p>:<ul className="mt-2 space-y-3">{query.data.objectives.map(o=><li key={o.outcome_id} className="border-l-2 border-border pl-2"><p className="font-medium">{o.statement}</p><p className="text-muted-foreground">{t('coverage.alignment.candidateCount',{count:o.candidates})}</p>{o.examples.length>0&&<ul className="mt-1 space-y-1">{o.examples.map(e=><li key={e.material_id}>{e.title}<span className="block text-muted-foreground">{t('coverage.alignment.basis.'+e.basis)}</span></li>)}</ul>}</li>)}</ul>}
+    </div>}
+  </details>;
 }

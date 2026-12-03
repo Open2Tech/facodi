@@ -17,6 +17,7 @@ import {
 } from '@/entities/notes/notes';
 import { useNotebook } from '@/features/notes/useNotebook';
 import { useNoteActions } from '@/features/notes/useNoteActions';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { cn } from '@/lib/utils';
 
 const TAG_LIMIT = 16;
@@ -62,15 +63,15 @@ export default function Notebook() {
 
   return <>
     <header className="flex flex-wrap items-end justify-between gap-6 border-b border-foreground border-t-4 border-t-brand-mint pb-8 pt-6">
-      <div className="max-w-2xl">
-        <h1 className="flex items-start gap-3 text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:items-center sm:text-5xl">
+      <div className="min-w-0 max-w-2xl">
+        <h1 className="flex items-start gap-3 text-3xl font-semibold leading-[1.05] tracking-[-0.03em] sm:items-center sm:text-5xl">
           <span className="grid h-12 w-12 shrink-0 place-items-center border border-foreground bg-brand-mint text-brand-ink" aria-hidden="true"><NotebookPen className="h-6 w-6" strokeWidth={1.75} /></span>
-          <span className="min-w-0 break-words [text-wrap:balance]">{t('notebookPage.title')}</span>
+          <span className="min-w-0 [overflow-wrap:anywhere] [text-wrap:balance]">{t('notebookPage.title')}</span>
         </h1>
         <p className="mt-4 text-muted-foreground">{t('notebookPage.description')}</p>
       </div>
-      {notebook.ready && notebook.all.length > 0 && <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" onClick={exportAll}><Download />{t('notebookPage.exportAll')}</Button>
+      {notebook.ready && !notebook.failed && notebook.all.length > 0 && <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" className={learningActionClass('secondary')} onClick={exportAll}><Download />{t('notebookPage.exportAll')}</Button>
         <ExportNotesPdfButton notes={notebook.all} />
       </div>}
     </header>
@@ -121,24 +122,24 @@ export default function Notebook() {
                   <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       {group.type && <TypeBadge type={group.type} label={t(`objectTypes.${group.type}`, { defaultValue: group.type })} className="mb-2" />}
-                      <h2 id={`group-${group.resourceId}`} className="break-words text-xl font-semibold tracking-[-0.02em]">
+                      <h2 id={`group-${group.resourceId}`} className="[overflow-wrap:anywhere] text-xl font-semibold tracking-[-0.02em]">
                         {href ? <Link to={href} className="decoration-2 underline-offset-4 hover:underline">{group.title}</Link> : t('notes.resourceUnavailable')}
                       </h2>
                       <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">{t('notes.count', { count: group.notes.length })}</p>
                     </div>
-                    {href && <Link to={group.openHref!} className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold underline underline-offset-4">
+                    {href && <Link to={group.openHref!} className={learningActionClass('link')}>
                       {t('notebookPage.openNotebook')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </Link>}
                   </header>
                   <ul className="grid items-start gap-3 lg:grid-cols-2">
-                    {group.notes.map(note => <li key={note.id}>
+                    {group.notes.map(note => <li key={note.id} className="min-w-0">
                       {editing === note.id
                         ? <div className="border border-foreground p-4">
                           <h3 className="mb-4 text-sm font-semibold">{t('notes.composerEdit')}</h3>
                           <NoteComposer note={note} playerTime={null} timed={note.timestamp !== null} onCancel={() => setEditing(null)}
                             onSubmit={async draft => {
                               const saved = await persist(() => notebook.update(note.id, draft), t('notes.updated'));
-                              if (saved) setEditing(null);
+                              if (saved) setEditing(current => current === note.id ? null : current);
                               return saved;
                             }} />
                         </div>
