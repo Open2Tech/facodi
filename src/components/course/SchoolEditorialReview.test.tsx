@@ -92,3 +92,21 @@ describe('SchoolEditorialReview',()=>{
    expect(recordSchoolReview).not.toHaveBeenCalled();
  });
 });
+
+it('rejects duplicate form submissions while a decision is being recorded', async()=>{
+ let finish!: (value:string)=>void;
+ vi.mocked(recordSchoolReview).mockImplementation(()=>new Promise<string>(resolve=>{finish=resolve;}));
+ renderWithProviders(<SchoolEditorialReview userId="editor-a"/>);
+ fireEvent.change(await screen.findByLabelText('Módulo'),{target:{value:item.module_id}});
+ fireEvent.change(screen.getByLabelText('Justificação (8–2000 caracteres)'),{target:{value:'Exemplo de revisão sintética'}});
+ fireEvent.click(screen.getByRole('checkbox'));
+ const save=screen.getByRole('button',{name:'Registar decisão'});
+ const form=save.closest('form')!;
+ fireEvent.submit(form); fireEvent.submit(form);
+ await waitFor(()=>expect(recordSchoolReview).toHaveBeenCalledTimes(1));
+ expect(form).toHaveAttribute('aria-busy','true');
+ expect(screen.getByLabelText('Módulo')).toBeDisabled();
+ finish('00000000-0000-4000-8000-000000000003');
+ await waitFor(()=>expect(form).toHaveAttribute('aria-busy','false'));
+ expect(screen.getByLabelText('Módulo')).toBeEnabled();
+});

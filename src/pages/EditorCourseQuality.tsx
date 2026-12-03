@@ -14,6 +14,8 @@ import { editorialKeys } from '@/entities/editorial/editorial.keys';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
 import { safeExternalUrl } from '@/shared/lib/navigation';
+import { learningActionClass } from '@/components/layout/learningActionClass';
+import { formSelectClass } from '@/components/auth/formSelectClass';
 import { Button } from '@/components/ui/button';
 import { PageState } from '@/components/layout/PageState';
 import {
@@ -118,7 +120,13 @@ function IfesCourseQuality() {
     },
   });
   const kinds = [...new Set(all.map(item => item.issue_kind))];
-  const stats = quality.data?.[0];
+  const stats = quality.isSuccess ? quality.data?.[0] : undefined;
+  const activePage = Math.min(page, maxPage);
+  const currentTarget = selected && queue.isSuccess ? queue.data.find(item => item.issue_key === selected.issue_key) : undefined;
+  const confirmationCurrent = !!selected && !!currentTarget && !queue.isFetching &&
+    currentTarget.target_object_id === selected.target_object_id &&
+    currentTarget.last_reviewed_at === selected.last_reviewed_at &&
+    currentTarget.latest_editorial_decision === selected.latest_editorial_decision;
 
   function changeFilters(set: (value: string) => void, value: string) {
     set(value);
@@ -128,28 +136,28 @@ function IfesCourseQuality() {
   if (!allowed) return <PageState title="Acesso reservado" description="Esta área exige o perfil editorial da FACODI." />;
 
   return <div>
-    <Link to="/editor" className="mb-7 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
+    <Link to="/editor" className={learningActionClass('link', 'mb-6')}>
       <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar à equipa editorial
     </Link>
     <header className="flex flex-wrap items-start justify-between gap-4">
-      <div className="max-w-3xl">
+      <div className="min-w-0 max-w-3xl">
         <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">FACODI · Revisão académica</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Qualidade editorial — Ifes Cariacica</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">Qualidade editorial — Ifes Cariacica</h1>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
           Verifica conteúdos complementares do PPC 2026 e regista decisões justificadas.
           Uma decisão editorial não representa aprovação docente, não altera automaticamente
           conteúdos públicos e não resolve divergências institucionais.
         </p>
       </div>
-      <Button variant="outline" type="button" disabled={queue.isFetching} onClick={() => {
+      <Button variant="outline" type="button" className={learningActionClass('secondary')} disabled={queue.isFetching || quality.isFetching || review.isPending} onClick={() => {
         void queue.refetch(); void quality.refetch();
       }}><RefreshCcw className="h-4 w-4" aria-hidden="true" /> Atualizar</Button>
     </header>
 
     <div className="mt-8 grid gap-3 sm:grid-cols-3" aria-label="Indicadores editoriais">
       {[
-        ['Itens na fila', all.length],
-        ['Aguardam decisão', all.filter(item => !item.latest_editorial_decision).length],
+        ['Itens na fila', queue.isSuccess ? all.length : '—'],
+        ['Aguardam decisão', queue.isSuccess ? all.filter(item => !item.latest_editorial_decision).length : '—'],
         ['Fontes a confirmar', stats?.source_pages_recheck ?? '—'],
       ].map(([label, value]) => <div key={label} className="border border-input p-5">
         <p className="font-mono text-2xl font-semibold tabular-nums">{value}</p>
@@ -160,24 +168,24 @@ function IfesCourseQuality() {
     <section className="mt-9" aria-labelledby="ifes-queue-heading">
       <h2 id="ifes-queue-heading" className="text-2xl font-semibold">Pendências e decisões</h2>
       <div className="mt-5 grid gap-4 sm:grid-cols-3">
-        <label className="space-y-1 text-sm font-medium">Tipo de conteúdo
+        <label className="min-w-0 space-y-1 text-sm font-medium">Tipo de conteúdo
           <select value={kind} onChange={e => changeFilters(setKind, e.target.value)}
-            className="block w-full border border-input bg-background px-3 py-2">
+            className={formSelectClass}>
             <option value="all">Todos</option>
             {kinds.map(value => <option key={value} value={value}>{labels[value] ?? value}</option>)}
           </select>
         </label>
-        <label className="space-y-1 text-sm font-medium">Estado da revisão
+        <label className="min-w-0 space-y-1 text-sm font-medium">Estado da revisão
           <select value={status} onChange={e => changeFilters(setStatus, e.target.value)}
-            className="block w-full border border-input bg-background px-3 py-2">
+            className={formSelectClass}>
             <option value="pending">Por rever</option>
             <option value="all">Todos os estados</option>
             {decisions.map(value => <option key={value.value} value={value.value}>{value.label}</option>)}
           </select>
         </label>
-        <label className="space-y-1 text-sm font-medium">Ano curricular
+        <label className="min-w-0 space-y-1 text-sm font-medium">Ano curricular
           <select value={year} onChange={e => changeFilters(setYear, e.target.value)}
-            className="block w-full border border-input bg-background px-3 py-2">
+            className={formSelectClass}>
             <option value="all">Todos os anos</option>
             {[1, 2, 3].map(value => <option key={value} value={value}>{value}º ano</option>)}
           </select>
@@ -187,13 +195,13 @@ function IfesCourseQuality() {
       {queue.isPending && <p role="status" className="mt-6 text-sm">A carregar as verificações...</p>}
       {queue.error && <div role="alert" className="mt-6 border border-destructive p-5 text-sm">
         Não foi possível consultar a fila. Atualiza a página ou tenta novamente.
-        <Button className="mt-3" variant="outline" type="button" onClick={() => void queue.refetch()}>Repetir</Button>
+        <Button className={learningActionClass('secondary', 'mt-3')} variant="outline" type="button" onClick={() => void queue.refetch()}>Repetir</Button>
       </div>}
       {queue.isSuccess && <p className="mt-5 font-mono text-xs text-muted-foreground" aria-live="polite">
         {filtered.length} itens encontrados · {Math.min(page, maxPage)} / {maxPage}
       </p>}
 
-      <ul className="mt-3 divide-y divide-input border-y border-input">
+      {queue.isSuccess && <ul className="mt-3 divide-y divide-input border-y border-input">
         {visible.map(item => {
           const target = targets.data?.get(item.target_object_id);
           const href = resourceHref(item) ?? (target?.slug ? `/resources/${encodeURIComponent(target.slug)}` : null);
@@ -205,7 +213,7 @@ function IfesCourseQuality() {
                 {labels[item.issue_kind] ?? item.issue_kind}{item.school_year ? ` · ${item.school_year}º ano` : ''}
                 {' · '}{item.latest_editorial_decision ? 'Revisão registada' : 'Pendente'}
               </p>
-              <h3 className="mt-2 text-lg font-semibold">{item.item_title}</h3>
+              <h3 className="mt-2 text-lg font-semibold [overflow-wrap:anywhere]">{item.item_title}</h3>
               {item.verification_scope && <p className="mt-2 text-xs text-muted-foreground">{item.verification_scope}</p>}
               {item.description && <p className="mt-2 max-w-prose text-sm text-muted-foreground">{item.description}</p>}
               {item.latest_editorial_note && <blockquote className="mt-3 border-l-2 border-input pl-3 text-sm">
@@ -216,19 +224,19 @@ function IfesCourseQuality() {
               </Link>}
               {originalSource && <a href={originalSource} target="_blank" rel="noopener noreferrer" className="ml-4 mt-3 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4">Fonte original <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a>}
             </div>
-            <Button variant="outline" size="sm" disabled={review.isPending} onClick={() => {
+            <Button variant="outline" className={learningActionClass('secondary')} disabled={review.isPending || queue.isFetching} onClick={() => {
               review.reset(); setSelected(item); setDecision('revision_required'); setNote('');
             }}><ClipboardCheck className="h-4 w-4" aria-hidden="true" />
               {item.latest_editorial_decision ? 'Nova revisão' : 'Rever'}
             </Button>
           </div>
         </li>; })}
-      </ul>
+      </ul>}
       {queue.isSuccess && !filtered.length && <p className="mt-5 text-sm text-muted-foreground">Nenhum item corresponde aos filtros escolhidos.</p>}
-      {maxPage > 1 && <nav className="mt-5 flex items-center justify-end gap-3" aria-label="Paginação da fila">
-        <Button type="button" size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Anterior</Button>
-        <span className="font-mono text-xs tabular-nums">{page} / {maxPage}</span>
-        <Button type="button" size="sm" variant="outline" disabled={page >= maxPage} onClick={() => setPage(p => Math.min(maxPage, p + 1))}>
+      {queue.isSuccess && maxPage > 1 && <nav className="mt-5 flex flex-wrap items-center justify-end gap-3" aria-label="Paginação da fila">
+        <Button type="button" className={learningActionClass('secondary')} variant="outline" disabled={activePage <= 1} onClick={() => setPage(Math.max(1, activePage - 1))}>Anterior</Button>
+        <span className="font-mono text-xs tabular-nums">{activePage} / {maxPage}</span>
+        <Button type="button" className={learningActionClass('secondary')} variant="outline" disabled={activePage >= maxPage} onClick={() => setPage(Math.min(maxPage, activePage + 1))}>
           Próxima <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </nav>}
@@ -255,13 +263,14 @@ function IfesCourseQuality() {
             placeholder="Descreve o que verificaste e quais fontes consultaste."
             className="block w-full resize-y border border-input bg-background p-3 text-sm" />
         </fieldset>
+        {selected && !confirmationCurrent && <p role="alert" className="text-sm text-destructive">A fila foi atualizada. Fecha a confirmação e revê os dados.</p>}
         {review.error && <p role="alert" className="text-sm text-destructive">Não foi possível registar a revisão. Atualiza a fila e confirma os dados.</p>}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={review.isPending}>Cancelar</AlertDialogCancel>
-          <AlertDialogAction disabled={!selected || note.trim().length < 8 || review.isPending}
+          <AlertDialogAction disabled={!confirmationCurrent || note.trim().length < 8 || review.isPending}
             onClick={event => {
               event.preventDefault();
-              if (selected && note.trim().length >= 8 && !review.isPending) {
+              if (selected && confirmationCurrent && note.trim().length >= 8 && !review.isPending) {
                 review.mutate({ key: selected.issue_key, decision, note: note.trim() });
               }
             }}>{review.isPending ? 'A guardar…' : 'Confirmar e guardar'}</AlertDialogAction>
@@ -278,8 +287,8 @@ export default function EditorCourseQuality() {
   if (!user || user.is_anonymous || !canAccessFacodiRoute(role,'editor')) return <PageState title="Acesso reservado" description="Esta área exige o perfil editorial da FACODI." />;
   return <>
     <div role="group" aria-label={t('schoolReview.title')} className="mb-5 flex flex-wrap gap-2">
-      <Button type="button" variant={view==='ifes'?'default':'outline'} aria-pressed={view==='ifes'} onClick={()=>setView('ifes')}>{t('schoolReview.legacy')}</Button>
-      <Button type="button" variant={view==='school'?'default':'outline'} aria-pressed={view==='school'} onClick={()=>setView('school')}>{t('schoolReview.tab')}</Button>
+      <Button type="button" variant={view==='ifes'?'default':'outline'} className={learningActionClass(view==='ifes'?'primary':'secondary')} aria-pressed={view==='ifes'} onClick={()=>setView('ifes')}>{t('schoolReview.legacy')}</Button>
+      <Button type="button" variant={view==='school'?'default':'outline'} className={learningActionClass(view==='school'?'primary':'secondary')} aria-pressed={view==='school'} onClick={()=>setView('school')}>{t('schoolReview.tab')}</Button>
     </div>
     {view==='school' ? <SchoolEditorialReview key={user.id} userId={user.id} /> : <IfesCourseQuality />}
   </>;
