@@ -15,10 +15,12 @@ describe('YouTubePlayer recovery', () => {
     const onPlay = vi.fn();
     const { container } = render(<YouTubePlayer videoId="abcdefghijk" title="Study lesson" thumbnail={null} start={30} onPlay={onPlay} />);
     expect(container.querySelector('iframe')).toBeNull();
+    expect(screen.getByRole('group', { name: 'video.keyboardPlayer' })).toHaveClass('aspect-video', 'min-h-[200px]');
     expect(screen.getByRole('link', { name: 'video.watchOnYoutube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abcdefghijk&t=30');
     expect(screen.queryByRole('button', { name: 'video.reloadPlayer' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'video.play' }));
     expect(container.querySelector('iframe')).toHaveAttribute('src', expect.stringContaining('start=30'));
+    expect(screen.getByRole('group', { name: 'video.keyboardPlayer' })).toHaveClass('min-h-[200px]');
     expect(onPlay).toHaveBeenCalledTimes(1);
   });
 
