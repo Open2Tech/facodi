@@ -143,3 +143,67 @@ test('administrator can open the labelled counts table and editorial routes', as
   await assertReflow(page, 'light');
   expect(unexpected).toEqual([]);
 });
+
+
+// Synthetic browser-only release, with every REST/Auth request intercepted.
+for (const width of [320, 1280]) {
+  test(`cultural editorial decision at ${width}px`, async ({ page }) => {
+    const { unexpected } = await fixture(page, 'editor', width, 'light');
+    const stamp = '2026-01-01T00:00:00.123456Z';
+    const id = '10000000-0000-4000-8000-000000000001';
+    const row = {
+      id, title: 'Synthetic cultural film', created_by: null, updated_at: stamp, published: false, status: 'draft',
+      source_id: 'TEST_ONLY01', source_url: 'https://www.youtube.com/watch?v=TEST_ONLY01',
+      metadata: { culture: { version: 1, batch: 'culture-pilot-v1', theme: 'cinema' } },
+      youtube_videos: [{ youtube_video_id: 'TEST_ONLY01', canonical_url: 'https://www.youtube.com/watch?v=TEST_ONLY01', status: 'pending', updated_at: stamp,
+        channel_title: 'Synthetic producer', metadata: { metadata_verified_from_youtube_oembed: true, source_evidence: { method: 'youtube_oembed', status: 200, title: 'Synthetic work', author: 'Synthetic producer' } } }],
+      external_sources: [{ updated_at: stamp, metadata: { origin: 'tube-o2', culture_batch: 'culture-pilot-v1', youtube_id: 'TEST_ONLY01',
+        provider_observation: { method: 'youtube_oembed', outcome: 'metadata_found', http_status: 200, observed_title: 'Synthetic work', observed_author: 'Synthetic producer' },
+        rights_observation: { scope: 'publisher_project_license', license: 'TEST ONLY', attribution: 'Synthetic producer', source_url: 'https://example.invalid/licence' } } }],
+    };
+    let calls = 0;
+    let published = false;
+    await page.route('**/rest/v1/learning_objects*', async route => {
+      const req = route.request();
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      if (req.method() !== 'GET' || !new URL(req.url()).searchParams.get('select')?.includes('external_sources(')) return route.fallback();
+      expect(await req.headerValue('accept-profile')).toBe('facodi');
+      const current = published ? { ...row, published: true, status: 'active', youtube_videos: row.youtube_videos.map(video => ({ ...video, status: 'published' })) } : row;
+      return route.fulfill({ json: [current], headers: { ...cors, 'content-range': '0-0/1' } });
+    });
+    await page.route('**/rest/v1/rpc/release_reviewed_cultural_video_v1', async route => {
+      const req = route.request();
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      expect(req.method()).toBe('POST');
+      expect(await req.headerValue('content-profile')).toBe('facodi');
+      expect(req.postDataJSON()).toEqual({
+        p_object: id, p_expected_object_updated_at: stamp, p_expected_video_updated_at: stamp,
+        p_expected_source_updated_at: stamp, p_note: 'Synthetic independent editorial decision.',
+        p_review: { identity_confirmed: true, publisher_rights_confirmed: true, audience_checked: true, framing_checked: true, original_source_access_checked: true, independent_review_attested: true },
+      });
+      calls++;
+      published = true;
+      return route.fulfill({ json: '10000000-0000-4000-8000-000000000002', headers: cors });
+    });
+    await signIn(page, '/editor/culture');
+    await page.getByRole('button', { name: 'Editorial decision', exact: true }).click();
+    const form = page.getByRole('form');
+    const submit = form.getByRole('button', { name: 'Publish reviewed reference' });
+    await expect(submit).toBeDisabled();
+    const checks = form.getByRole('checkbox');
+    await expect(checks).toHaveCount(6);
+    for (const check of await checks.all()) {
+      await expect(check).not.toBeChecked();
+      await check.click();
+    }
+    await expect(submit).toBeDisabled();
+    await form.getByRole('textbox').fill('Synthetic independent editorial decision.');
+    await expect(submit).toBeEnabled();
+    await assertReflow(page, 'light');
+    await submit.click();
+    await expect(page.getByText('The publication operation has completed. Synthetic cultural film')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Editorial decision', exact: true })).toHaveCount(0);
+    expect(calls).toBe(1);
+    expect(unexpected).toEqual([]);
+  });
+}
