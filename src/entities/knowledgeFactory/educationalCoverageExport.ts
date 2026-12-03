@@ -13,7 +13,13 @@ export const coverageCsvColumns = [
 /** Neutralize spreadsheet formula prefixes, including leading control/space characters, then quote RFC 4180 fields. */
 export function coverageCsvCell(value: CsvCell): string {
   let raw=value==null?'':String(value);
-  if (typeof value==='string' && (/^[\s\u0000-\u001f\u007f]*[=+\-@＝＋－＠]/u.test(raw) || /^[\t\r\n]/.test(raw))) raw="'"+raw;
+  if (typeof value==='string') {
+    // Ignore leading whitespace and ASCII controls when detecting formula prefixes.
+    // The exported text itself is preserved, including legitimate line breaks.
+    let first=0;
+    while (first<raw.length && (/\s/u.test(raw[first]) || raw.charCodeAt(first)<=31 || raw.charCodeAt(first)===127)) first++;
+    if (/^[=+\-@＝＋－＠]/u.test(raw.slice(first)) || /^[\t\r\n]/.test(raw)) raw="'"+raw;
+  }
   return '"'+raw.replace(/"/g,'""')+'"';
 }
 
