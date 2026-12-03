@@ -82,6 +82,9 @@ rpc = "/rest/v1/rpc/school_outcome_review_fingerprint_v1"
 def fingerprint(token):
     return request(rpc, token, {"p_outcome_id": outcome})
 
+def context(token):
+    return request("/rest/v1/rpc/school_outcome_review_context_v1", token, {"p_outcome_id": outcome})
+
 def rows(token, extra=""):
     return request(table + "?select=user_id,outcome_id,content_fingerprint,criterion_index&outcome_id=eq." + outcome + extra, token)
 
@@ -102,6 +105,15 @@ for _ in range(10):
 version = ok(response, "fingerprint")
 assert isinstance(version, str) and len(version) == 64
 assert ok(fingerprint(b), "second fingerprint") == version
+old_context = ok(context(a), "initial context")
+assert old_context["content_fingerprint"] == version
+assert old_context["outcome_id"] == outcome
+assert old_context["criteria"] == ["First criterion", "Second criterion", "Third criterion"]
+assert old_context["guidance"] == "Synthetic guidance"
+assert old_context["reference_url"] == "https://example.invalid/practice"
+assert ok(context(b), "second context") == old_context
+assert context(anon_key)[0] in (401, 403, 404)
+assert ok(context(guest), "guest context") is None
 assert fingerprint(anon_key)[0] in (401, 403, 404)
 assert rows(anon_key)[0] in (401, 403, 404)
 assert ok(fingerprint(guest), "guest fingerprint") is None
@@ -125,6 +137,11 @@ assert len(ok(rows(b), "second owner rows")) == 1
 sql("UPDATE facodi.learning_outcomes SET metadata=jsonb_set(metadata,'{facodi_formative_review_v1,criteria,0}',to_jsonb('Revised local criterion'::text)) WHERE id=md5('outcome-fixture-objective')::uuid;")
 fresh = ok(fingerprint(a), "new fingerprint")
 assert isinstance(fresh, str) and fresh != version
+new_context = ok(context(a), "revised context")
+assert new_context["content_fingerprint"] == fresh
+assert new_context["criteria"][0] == "Revised local criterion"
+assert new_context["criteria"][1:] == old_context["criteria"][1:]
+assert save(a, old_context["content_fingerprint"], index=1)[0] in (401, 403)
 assert ok(rows(a, "&content_fingerprint=eq." + fresh), "current version rows") == []
 assert save(a, version, index=1)[0] in (401, 403)
 ok(save(a, fresh, index=1), "current version check")
@@ -134,6 +151,7 @@ assert len(ok(rows(b), "other owner retained")) == 1
 
 sql("UPDATE facodi.learning_objects SET published=false WHERE id=md5('outcome-fixture-reference')::uuid;")
 assert ok(fingerprint(a), "withdrawn fingerprint") is None
+assert ok(context(a), "withdrawn context") is None
 assert save(a, fresh, index=2)[0] in (401, 403)
 ok(clear(a, version), "owner history removal")
 assert ok(rows(a), "history removed") == []
