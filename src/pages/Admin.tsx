@@ -5,6 +5,8 @@ import { useOverview } from '@/features/courses/queries/useCourses';
 import { kindTone } from '@/components/catalog/contentTone';
 import { StateSwatch } from '@/components/editorial/StatusBadge';
 import { stateSwatch } from '@/components/editorial/statusTone';
+import { learningActionClass } from '@/components/layout/learningActionClass';
+import { managementTableRegion, managementHeading } from '@/components/layout/managementLayout';
 import { PageState } from '@/components/layout/PageState';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -31,10 +33,10 @@ export default function Admin() {
     return { ...row, other, states: { active: row.active, published: row.publishedState, draft: row.draft, archived: row.archived, other } };
   });
   return <>
-    <h1 className="text-3xl font-semibold">{t('admin.heading')}</h1><p className="mb-8 mt-4 max-w-prose text-muted-foreground">{t('admin.description')}</p>
-    {query.isPending ? <PageState loading /> : query.error || !rows ? <PageState title={t('common.error')} description={query.error?.message} retry={() => void query.refetch()} /> : <>
+    <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('admin.heading')}</h1><p className="mb-8 mt-4 max-w-prose text-muted-foreground">{t('admin.description')}</p>
+    {query.isPending ? <PageState loading /> : query.error || !rows ? <PageState level="h2" title={t('common.error')} description={query.error?.message} retry={() => void query.refetch()} /> : <>
       <section aria-labelledby="admin-composition" className="mb-12">
-        <h2 id="admin-composition" className="mb-4 text-xl font-semibold">{t('admin.composition')}</h2>
+        <h2 id="admin-composition" className={`${managementHeading} mb-4`}>{t('admin.composition')}</h2>
         <ul className="divide-y divide-input border-y border-input">
           {rows.map(row => {
             const { icon: Icon, fill } = kindTone(row.kind);
@@ -57,8 +59,8 @@ export default function Admin() {
           {BAR_STATES.map(state => <li key={state} className="inline-flex items-center gap-2"><StateSwatch status={state} />{t(state === 'other' ? 'admin.other' : `states.${state}`)}</li>)}
         </ul>
       </section>
-      <h2 id="admin-table" className="mb-4 text-xl font-semibold">{t('admin.table')}</h2>
-      <Table containerProps={{ role: 'region', 'aria-labelledby': 'admin-table', tabIndex: 0, className: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' }}>
+      <h2 id="admin-table" className={`${managementHeading} mb-4`}>{t('admin.table')}</h2>
+      <Table containerProps={managementTableRegion('admin-table')}>
         <TableHeader><TableRow><TableHead>{t('admin.content')}</TableHead>{COLUMNS.map(column => <TableHead key={column} className="text-right">{t(`admin.${column}`)}</TableHead>)}</TableRow></TableHeader>
         <TableBody>{rows.map(row => {
           const { icon: Icon } = kindTone(row.kind);
@@ -70,7 +72,7 @@ export default function Admin() {
               const status = COLUMN_STATUS[column];
               return <TableCell key={column} className="text-right font-mono tabular-nums">
                 {status !== undefined && value > 0
-                  ? <Link to={editorPath(row.kind, status)} className="underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground" aria-label={`${t(`content.${row.kind}`)} · ${t(`admin.${column}`)}: ${value}`}>{value}</Link>
+                  ? <Link to={editorPath(row.kind, status)} className={learningActionClass('link', 'justify-end min-w-11')} aria-label={`${t(`content.${row.kind}`)} · ${t(`admin.${column}`)}: ${value}`}>{value}</Link>
                   : value}
               </TableCell>;
             })}
@@ -79,6 +81,6 @@ export default function Admin() {
       </Table>
     </>}
     <p className="mt-6 max-w-prose text-sm text-muted-foreground">{t('admin.visibility')}</p>
-    <div className="mt-8 flex flex-wrap gap-3"><Button variant="outline" asChild><Link to="/dashboard?view=coverage">{t('coverage.title')}<ArrowRight /></Link></Button><Button asChild><Link to="/editor">{t('nav.editor')}<ArrowRight /></Link></Button><Button variant="outline" asChild><Link to="/editor/knowledge-factory">Knowledge Factory · Revisão e autorização</Link></Button></div>
+    <div className="mt-8 flex flex-wrap gap-3"><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/dashboard?view=coverage">{t('coverage.title')}<ArrowRight /></Link></Button><Button className={learningActionClass()} asChild><Link to="/editor">{t('nav.editor')}<ArrowRight /></Link></Button><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/editor/knowledge-factory">Knowledge Factory · Revisão e autorização</Link></Button></div>
   </>;
 }
