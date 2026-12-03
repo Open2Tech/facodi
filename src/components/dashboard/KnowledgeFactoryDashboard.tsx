@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { learningActionClass } from '@/components/layout/learningActionClass';
+import { managementHeading } from '@/components/layout/managementLayout';
 import { PageState } from '@/components/layout/PageState';
 
 const n = z.number().int().nonnegative();
@@ -48,16 +50,16 @@ async function read(days:number) {
   return schema.parse(await fetchKnowledgeFactoryDashboard(days));
 }
 function Panel({title,description,children}:{title:string;description?:string;children:ReactNode}) {
-  return <section className="min-w-0 border border-border bg-card p-4 sm:p-6"><h2 className="text-lg font-semibold">{title}</h2>{description&&<p className="mt-1 text-sm text-muted-foreground">{description}</p>}<div className="mt-4">{children}</div></section>;
+  return <section className="min-w-0 border border-border bg-card p-4 sm:p-6"><h2 className={managementHeading}>{title}</h2>{description&&<p className="mt-1 text-sm text-muted-foreground">{description}</p>}<div className="mt-4">{children}</div></section>;
 }
 function Meter({value,total}:{value:number;total:number}) {
   return <div className="h-2 overflow-hidden rounded-full bg-muted" role="meter" aria-label="Proporção" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct(value,total))}><div className="h-full bg-brand-cyan" style={{width:pct(value,total)+'%'}}/></div>;
 }
 function Metric({title,value,detail,onClick}:{title:string;value:string;detail:string;onClick:()=>void}) {
-  return <button type="button" onClick={onClick} className="group min-w-0 border border-border bg-card p-4 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5"><span className="flex items-start justify-between gap-2 text-sm text-muted-foreground">{title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true"/></span><span className="mt-2 block text-3xl font-semibold tabular-nums tracking-tight">{value}</span><span className="mt-2 block text-xs text-muted-foreground">{detail}</span></button>;
+  return <button type="button" onClick={onClick} className="group min-w-0 border border-border bg-card p-4 text-left [overflow-wrap:anywhere] transition-colors motion-reduce:transition-none hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5"><span className="flex items-start justify-between gap-2 text-sm text-muted-foreground">{title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true"/></span><span className="mt-2 block text-3xl font-semibold tabular-nums tracking-tight">{value}</span><span className="mt-2 block text-xs text-muted-foreground">{detail}</span></button>;
 }
 function External({href,children}:{href:string;children:ReactNode}) {
-  return <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium underline decoration-border underline-offset-4 hover:decoration-current">{children}<ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/></a>;
+  return <a href={href} target="_blank" rel="noopener noreferrer" className={learningActionClass('link', 'gap-1')}>{children}<ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/></a>;
 }
 function Empty(){return <p className="py-4 text-sm text-muted-foreground">Sem registos neste intervalo ou filtro.</p>}
 function Timeline({data}:{data:Data}){
@@ -109,12 +111,12 @@ export default function KnowledgeFactoryDashboard(){
     <header className="relative overflow-hidden border border-foreground bg-brand-ink p-5 text-white sm:p-8">
       <div className="absolute inset-y-0 right-0 w-2 bg-brand-cyan" aria-hidden="true"/>
       <p className="font-mono text-xs uppercase tracking-widest text-brand-cyan">FACODI / Knowledge Factory</p>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Control Tower</h1><p className="mt-2 max-w-xl text-sm text-white/75">Operação, conhecimento e evolução num só lugar.</p></div><Button variant="secondary" onClick={()=>void query.refetch()} disabled={query.isFetching}><RefreshCcw className="h-4 w-4" />{query.isFetching?'A atualizar…':'Atualizar'}</Button></div>
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-4"><div className="min-w-0"><h1 className="text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">Control Tower</h1><p className="mt-2 max-w-xl text-sm text-white/75">Operação, conhecimento e evolução num só lugar.</p></div><Button variant="secondary" className="h-auto min-h-11 max-w-full whitespace-normal" onClick={()=>void query.refetch()} disabled={query.isFetching}><RefreshCcw className="h-4 w-4" />{query.isFetching?'A atualizar…':'Atualizar'}</Button></div>
       <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/20 pt-4 text-xs text-white/80"><span>{data?'Dados consultados: '+date(data.generated_at):'A consultar dados'}</span><span>Atualização automática a cada 2 minutos</span><span>Área editorial privada</span></div>
     </header>
-    <div className="flex flex-wrap items-center justify-between gap-3"><Link to="/dashboard" className="text-sm font-medium underline underline-offset-4">Voltar ao painel de aprendizagem</Link><div className="flex flex-wrap items-center gap-1" aria-label="Intervalo de histórico"><span className="mr-2 text-xs text-muted-foreground">Histórico UTC</span>{[1,7,30].map(d=><Button key={d} size="sm" variant={days===d?'default':'outline'} aria-pressed={days===d} onClick={()=>setDays(d)}>{d===1?'Hoje':d+' dias'}</Button>)}</div></div>
-    {query.isPending?<PageState loading/>:query.error?<PageState title="Não foi possível carregar a Control Tower" description="Verifica a sessão e as permissões editoriais. Nenhum indicador estimado é apresentado." retry={()=>void query.refetch()}/>:data&&<Tabs value={tab} onValueChange={v=>setTab(v as Tab)}>
-      <TabsList className="h-auto w-full flex-wrap justify-start gap-1">{tabs.map(({value,title,icon:Icon})=><TabsTrigger key={value} value={value} className="gap-2 px-3 py-2"><Icon className="h-4 w-4" aria-hidden="true"/>{title}</TabsTrigger>)}</TabsList>
+    <div className="flex flex-wrap items-center justify-between gap-3"><Link to="/dashboard" className={learningActionClass('link')}>Voltar ao painel de aprendizagem</Link><div className="flex flex-wrap items-center gap-1" aria-label="Intervalo de histórico"><span className="mr-2 text-xs text-muted-foreground">Histórico UTC</span>{[1,7,30].map(d=><Button key={d} className="min-h-11" variant={days===d?'default':'outline'} aria-pressed={days===d} onClick={()=>setDays(d)}>{d===1?'Hoje':d+' dias'}</Button>)}</div></div>
+    {query.isPending?<PageState loading/>:query.error?<PageState level="h2" title="Não foi possível carregar a Control Tower" description="Verifica a sessão e as permissões editoriais. Nenhum indicador estimado é apresentado." retry={()=>void query.refetch()}/>:data&&<Tabs value={tab} onValueChange={v=>setTab(v as Tab)}>
+      <TabsList className="h-auto w-full flex-wrap justify-start gap-1">{tabs.map(({value,title,icon:Icon})=><TabsTrigger key={value} value={value} className="min-h-11 max-w-full gap-2 whitespace-normal px-3 py-2 text-left [overflow-wrap:anywhere]"><Icon className="h-4 w-4" aria-hidden="true"/>{title}</TabsTrigger>)}</TabsList>
       <TabsContent value="overview" className="mt-5 space-y-5">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Metric title="Sucesso técnico · 24h" value={ratio(data.ops.cron_successes,data.ops.cron_runs)} detail={fmt(data.ops.cron_runs)+' execuções SQL · '+fmt(data.ops.cron_failures)+' falhas'} onClick={()=>setTab('automation')}/>

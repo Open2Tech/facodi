@@ -6,11 +6,13 @@ import { useEducationalCoverage, useEducationalCoverageUnit, useResourceMaintena
 import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, type GapFilter, type CoverageUnit, maintenanceStatuses, maintenanceTypes, maintenancePageSize, safeMaintenanceUrl, type MaintenanceStatus, type MaintenanceType } from '@/entities/knowledgeFactory/educationalCoverage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { learningActionClass } from '@/components/layout/learningActionClass';
+import { managementHeading, managementTableRegion } from '@/components/layout/managementLayout';
 import { PageState } from '@/components/layout/PageState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const pageSize = 40;
-const selectClass = 'h-10 min-w-0 w-full rounded-md border border-input bg-background px-3 text-sm';
+const selectClass = 'h-11 min-w-0 w-full max-w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const numberKeys = ['materials', 'av', 'editorial', 'structured', 'outcomes'] as const;
 
 export default function EducationalCoverageDashboard() {
@@ -53,32 +55,32 @@ export default function EducationalCoverageDashboard() {
   }), [courses, course, scope]);
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Button variant="ghost" asChild><Link to="/dashboard"><ArrowLeft aria-hidden="true"/>{t('nav.dashboard')}</Link></Button>
-      <Button variant="outline" asChild><Link to="/dashboard?view=knowledge-factory">Control Tower<ArrowUpRight aria-hidden="true"/></Link></Button>
+      <Button variant="ghost" className={learningActionClass('link')} asChild><Link to="/dashboard"><ArrowLeft aria-hidden="true"/>{t('nav.dashboard')}</Link></Button>
+      <Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/dashboard?view=knowledge-factory">Control Tower<ArrowUpRight aria-hidden="true"/></Link></Button>
     </div>
-    <header className="border border-foreground border-t-4 border-t-brand-cyan bg-card p-6 sm:p-8">
+    <header className="border border-foreground border-t-4 border-t-brand-cyan bg-card p-4 sm:p-8">
       <p className="text-sm font-semibold text-muted-foreground">FACODI · Educational Coverage Center</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{t('coverage.title')}</h1>
+      <h1 className="mt-2 min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('coverage.title')}</h1>
       <p className="mt-3 max-w-prose text-muted-foreground">{t('coverage.description')}</p>
       {data && <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
         <time dateTime={data.generated_at}>{t('coverage.observed')}: {new Date(data.generated_at).toLocaleString(i18n.language)}</time>
         <Button size="sm" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCcw aria-hidden="true"/>{t('coverage.refresh')}</Button>
       </div>}
     </header>
-    {query.isPending ? <PageState loading/> : query.error || !data ? <PageState title={t('common.error')} description={query.error?.message} retry={() => void query.refetch()}/> : <>
+    {query.isPending ? <PageState loading/> : query.error || !data ? <PageState level="h2" title={t('common.error')} description={query.error?.message} retry={() => void query.refetch()}/> : <>
       <section className="space-y-4" aria-labelledby="coverage-scope">
-        <h2 id="coverage-scope" className="text-xl font-semibold">{t('coverage.scope')}</h2>
+        <h2 id="coverage-scope" className={managementHeading}>{t('coverage.scope')}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-sm font-medium"><span>{t('coverage.institution')}</span><select className={selectClass} value={institution} onChange={e => {setInstitution(e.target.value); setCourse(''); setPage(0);}}>
+          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.institution')}</span><select className={selectClass} value={institution} onChange={e => {setInstitution(e.target.value); setCourse(''); setPage(0);}}>
             <option value="">{t('coverage.all')}</option>{[...new Set(data.courses.map(c=>c.institution).filter(Boolean))].sort().map(v=><option key={v}>{v}</option>)}
           </select></label>
-          <label className="space-y-1 text-sm font-medium"><span>{t('coverage.course')}</span><select className={selectClass} value={course} onChange={e => {setCourse(e.target.value);setPage(0);}}>
+          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.course')}</span><select className={selectClass} value={course} onChange={e => {setCourse(e.target.value);setPage(0);}}>
             <option value="">{t('coverage.all')}</option>{courses.map(c=><option key={c.course_slug} value={c.course_slug}>{c.course_title}</option>)}
           </select></label>
         </div>
         <p className="text-sm text-muted-foreground">{t('coverage.scopeSummary',{total:fmt(totals.total),measured:fmt(totals.measured),unmeasured:fmt(totals.unmeasured)})}</p>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-          {metrics.map(m => <button key={m.key} type="button" onClick={()=>filter(m.filter)} className="min-w-0 border border-border bg-card p-4 text-left hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+        <div className="grid gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3">
+          {metrics.map(m => <button key={m.key} type="button" onClick={()=>filter(m.filter)} className="min-w-0 border border-border bg-card p-4 text-left [overflow-wrap:anywhere] hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
             <span className="block text-sm text-muted-foreground">{t('coverage.metric.'+m.key)}</span>
             <span className="mt-2 block text-2xl font-semibold tabular-nums">{fmt(m.value)} <span className="text-sm font-normal text-muted-foreground">{percent(m.value,m.denom)}</span></span>
             <progress className="mt-3 h-2 w-full accent-brand-cyan" max={m.denom || 1} value={m.value} aria-label={t('coverage.metric.'+m.key)}/>
@@ -88,11 +90,11 @@ export default function EducationalCoverageDashboard() {
         <p className="text-sm text-muted-foreground">{t('coverage.definition')}</p>
       </section>
       <section className="space-y-3" aria-labelledby="coverage-courses">
-        <h2 id="coverage-courses" className="text-xl font-semibold">{t('coverage.courses')}</h2>
-        <Table>
+        <h2 id="coverage-courses" className={managementHeading}>{t('coverage.courses')}</h2>
+        <Table containerProps={managementTableRegion('coverage-courses')}>
           <TableHeader><TableRow><TableHead>{t('coverage.course')}</TableHead><TableHead className="text-right">{t('coverage.total')}</TableHead><TableHead className="text-right">{t('coverage.metric.covered')}</TableHead><TableHead className="text-right">{t('coverage.metric.editorial')}</TableHead><TableHead className="text-right">{t('coverage.metric.structured')}</TableHead><TableHead className="text-right">{t('coverage.metric.empty')}</TableHead></TableRow></TableHeader>
           <TableBody>{courses.map(c=>({c,s:summarizeCoverage(data.units.filter(u=>u.course_slug===c.course_slug))})).sort((a,b)=>b.s.empty-a.s.empty || a.c.course_title.localeCompare(b.c.course_title)).map(({c,s})=><TableRow key={c.course_slug}>
-            <TableCell><button type="button" className="text-left font-medium underline underline-offset-4" onClick={()=>{setCourse(c.course_slug);setPage(0);}}>{c.course_title}</button></TableCell>
+            <TableCell><button type="button" className={learningActionClass('link')} onClick={()=>{setCourse(c.course_slug);setPage(0);}}>{c.course_title}</button></TableCell>
             <TableCell className="text-right tabular-nums">{fmt(s.total)}</TableCell>
             <TableCell className="text-right tabular-nums">{percent(s.covered,s.measured)}</TableCell>
             <TableCell className="text-right tabular-nums">{percent(s.editorial,s.measured)}</TableCell>
@@ -102,12 +104,12 @@ export default function EducationalCoverageDashboard() {
         </Table>
       </section>
       <section className="space-y-4" aria-labelledby="coverage-material-types">
-        <h2 id="coverage-material-types" className="text-xl font-semibold">{t('coverage.materialMatrix')}</h2>
+        <h2 id="coverage-material-types" className={managementHeading}>{t('coverage.materialMatrix')}</h2>
         <p className="text-sm text-muted-foreground">{t('coverage.materialMatrixDescription')}</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {materialTypes.map(type => {
             const s = summarizeMaterialType(scope,type);
-            return <button key={type} type="button" onClick={()=>filter(type)} className="min-w-0 border border-border bg-card p-4 text-left hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+            return <button key={type} type="button" onClick={()=>filter(type)} className="min-w-0 border border-border bg-card p-4 text-left [overflow-wrap:anywhere] hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
               <span className="block text-sm font-medium">{t('coverage.types.'+type)}</span>
               <span className="mt-2 block text-2xl font-semibold tabular-nums">{percent(s.covered,s.measured)}</span>
               <progress className="mt-2 h-2 w-full accent-brand-cyan" max={s.measured||1} value={s.covered} aria-label={t('coverage.types.'+type)}/>
@@ -115,12 +117,12 @@ export default function EducationalCoverageDashboard() {
             </button>;
           })}
         </div>
-        <Table>
+        <Table containerProps={managementTableRegion('coverage-material-types')}>
           <TableHeader><TableRow><TableHead>{t('coverage.course')}</TableHead><TableHead className="text-right">{t('coverage.total')}</TableHead>{materialTypes.map(type=><TableHead key={type} className="text-right">{t('coverage.types.'+type)}</TableHead>)}</TableRow></TableHeader>
           <TableBody>{matrix.map(row=><TableRow key={row.course.course_slug}>
             <TableCell className="font-medium">{row.course.course_title}</TableCell><TableCell className="text-right tabular-nums">{fmt(row.total)}</TableCell>
             {row.cells.map((cell,i)=><TableCell key={materialTypes[i]} className="text-right">
-              <button type="button" className="text-right tabular-nums underline underline-offset-4" onClick={()=>{setCourse(row.course.course_slug);filter(materialTypes[i]);}} aria-label={row.course.course_title+' · '+t('coverage.filter.'+materialTypes[i])}>
+              <button type="button" className={learningActionClass('link', 'inline-flex flex-col items-end justify-center gap-0 text-right tabular-nums')} onClick={()=>{setCourse(row.course.course_slug);filter(materialTypes[i]);}} aria-label={row.course.course_title+' · '+t('coverage.filter.'+materialTypes[i])}>
                 {percent(cell.covered,cell.measured)}<span className="block text-xs text-muted-foreground">{fmt(cell.covered)}/{fmt(cell.measured)} · {fmt(cell.associations)}</span>
               </button>
             </TableCell>)}
@@ -128,26 +130,26 @@ export default function EducationalCoverageDashboard() {
         </Table>
       </section>
       <section className="space-y-4" aria-labelledby="coverage-outcome-evidence">
-        <h2 id="coverage-outcome-evidence" className="text-xl font-semibold">{t('coverage.evidenceTitle')}</h2>
+        <h2 id="coverage-outcome-evidence" className={managementHeading}>{t('coverage.evidenceTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t('coverage.evidenceDescription',{total:fmt(evidence.total),measured:fmt(evidence.measured),unknown:fmt(evidence.unknown)})}</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(['official','teacher_validated','editorial_proposal','unclassified'] as const).map(key=>{
             const target = key==='official'?'outcome_official':key==='teacher_validated'?'outcome_teacher':key==='unclassified'?'outcome_unclassified':null;
             const content = <><span className="block text-sm font-medium">{t('coverage.evidence.'+key)}</span><span className="mt-2 block text-2xl font-semibold tabular-nums">{evidence.measured ? fmt(evidence[key]) : '—'}</span><span className="block text-xs text-muted-foreground">{percent(evidence[key],evidence.measured)}</span></>;
-            return target ? <button type="button" key={key} className="border border-border bg-card p-4 text-left hover:border-primary focus-visible:ring-2 focus-visible:ring-ring" onClick={()=>filter(target)}>{content}<span className="mt-2 block text-xs">{t('coverage.filter.'+target)}</span></button> : <div key={key} className="border border-border bg-card p-4">{content}</div>;
+            return target ? <button type="button" key={key} className="border border-border bg-card p-4 text-left [overflow-wrap:anywhere] hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={()=>filter(target)}>{content}<span className="mt-2 block text-xs">{t('coverage.filter.'+target)}</span></button> : <div key={key} className="border border-border bg-card p-4">{content}</div>;
           })}
         </div>
         <p className="border-l-4 border-brand-cyan pl-3 text-sm text-muted-foreground">{t('coverage.alignment.validationNotice')}</p>
       </section>
       <section className="space-y-4" aria-labelledby="coverage-alignment">
-        <h2 id="coverage-alignment" className="text-xl font-semibold">{t('coverage.alignment.title')}</h2>
+        <h2 id="coverage-alignment" className={managementHeading}>{t('coverage.alignment.title')}</h2>
         <p className="text-sm text-muted-foreground">{t('coverage.alignment.description')}</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {([
             ['found',alignment.matched,'alignment_found'],
             ['missing',alignment.withoutCandidates,'alignment_missing'],
             ['unknown',alignment.unknown,'alignment_unknown'],
-          ] as const).map(([label,value,target])=><button type="button" key={label} onClick={()=>filter(target)} className="border border-border bg-card p-4 text-left hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+          ] as const).map(([label,value,target])=><button type="button" key={label} onClick={()=>filter(target)} className="border border-border bg-card p-4 text-left [overflow-wrap:anywhere] hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
             <span className="block text-sm font-medium">{t('coverage.alignment.'+label)}</span>
             <span className="mt-2 block text-2xl font-semibold tabular-nums">{fmt(value)}</span>
           </button>)}
@@ -156,16 +158,16 @@ export default function EducationalCoverageDashboard() {
         <p className="text-sm text-muted-foreground">{t('coverage.alignment.summary',{measured:fmt(alignment.measured),total:fmt(alignment.total),rate:percent(alignment.matched,alignment.measured),units:fmt(alignment.unitsWithCandidates)})}</p>
       </section>
       <section className="space-y-4" aria-labelledby="coverage-resource-health">
-        <h2 id="coverage-resource-health" className="text-xl font-semibold">{t('coverage.health.title')}</h2>
+        <h2 id="coverage-resource-health" className={managementHeading}>{t('coverage.health.title')}</h2>
         <p className="text-sm text-muted-foreground">{t('coverage.health.description',{days:data.resource_health?.stale_days??14})}</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {([['attention','health_attention'],['unchecked','health_unchecked'],['stale','health_stale'],['unknown','health_unknown']] as const).map(([key,target])=>
-            <button type="button" key={key} className="border border-border bg-card p-4 text-left hover:border-primary focus-visible:ring-2 focus-visible:ring-ring" onClick={()=>filter(target)}>
+            <button type="button" key={key} className="border border-border bg-card p-4 text-left [overflow-wrap:anywhere] hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={()=>filter(target)}>
               <span className="block text-sm font-medium">{t('coverage.filter.'+target)}</span><span className="mt-2 block text-2xl font-semibold tabular-nums">{fmt(health[key])}</span>
             </button>)}
         </div>
         <p className="text-sm text-muted-foreground">{t('coverage.health.global')}</p>
-        {!data.resource_health?<p className="text-sm text-muted-foreground">{t('coverage.health.unavailable')}</p>:<Table>
+        {!data.resource_health?<p className="text-sm text-muted-foreground">{t('coverage.health.unavailable')}</p>:<Table containerProps={managementTableRegion('coverage-resource-health')}>
           <TableHeader><TableRow><TableHead>{t('coverage.health.type')}</TableHead>{['total','checked','positive','review','inconclusive','other','unchecked','stale','latest_evidence'].map(key=><TableHead className="text-right" key={key}>{t('coverage.health.'+key)}</TableHead>)}</TableRow></TableHeader>
           <TableBody>{data.resource_health.types.map(h=><TableRow key={h.object_type}><TableCell className="font-medium">{t('coverage.types.'+h.object_type)}</TableCell>
             {(['total','checked','positive','review','inconclusive','other','unchecked','stale'] as const).map(key=><TableCell className="text-right tabular-nums" key={key}>{fmt(h[key])}{key==='checked'&&<span className="block text-xs text-muted-foreground">{percent(h.checked,h.total)}</span>}</TableCell>)}
@@ -181,13 +183,13 @@ export default function EducationalCoverageDashboard() {
       </section>
       <ResourceMaintenanceQueue key={JSON.stringify([institution,course])} institution={institution} course={course}/>
       <section className="space-y-3" aria-labelledby="coverage-units">
-        <h2 id="coverage-units" className="text-xl font-semibold">{t('coverage.units')}</h2>
+        <h2 id="coverage-units" className={managementHeading}>{t('coverage.units')}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-sm font-medium"><span>{t('coverage.search')}</span><Input value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}} placeholder={t('coverage.search')}/></label>
-          <label className="space-y-1 text-sm font-medium"><span>{t('coverage.gaps')}</span><select className={selectClass} value={gap} onChange={e=>filter(e.target.value as GapFilter)}>{gapFilters.map(g=><option key={g} value={g}>{t('coverage.filter.'+g)}</option>)}</select></label>
+          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.search')}</span><Input className="min-h-11" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}} placeholder={t('coverage.search')}/></label>
+          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.gaps')}</span><select className={selectClass} value={gap} onChange={e=>filter(e.target.value as GapFilter)}>{gapFilters.map(g=><option key={g} value={g}>{t('coverage.filter.'+g)}</option>)}</select></label>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3"><p aria-live="polite" className="text-sm text-muted-foreground">{t('coverage.results',{count:filtered.length})}</p><Button variant="ghost" size="sm" onClick={reset}>{t('coverage.reset')}</Button></div>
-        {!filtered.length ? <p className="border border-border p-4 text-sm text-muted-foreground">{t('coverage.noResults')}</p> : <Table>
+        {!filtered.length ? <p className="border border-border p-4 text-sm text-muted-foreground">{t('coverage.noResults')}</p> : <Table containerProps={managementTableRegion('coverage-units')}>
           <TableHeader><TableRow><TableHead>{t('coverage.unit')}</TableHead>{numberKeys.map(k=><TableHead key={k} className="text-right">{t('coverage.metric.'+k)}</TableHead>)}<TableHead>{t('coverage.status')}</TableHead></TableRow></TableHeader>
           <TableBody>{filtered.slice(activePage*pageSize,(activePage+1)*pageSize).map(u=><TableRow key={u.unit_id}>
             <TableCell className="min-w-44"><Link className="font-medium underline underline-offset-4" to={u.unit_slug ? '/courses/'+encodeURIComponent(u.course_slug)+'/units/'+encodeURIComponent(u.unit_slug) : '/courses/'+encodeURIComponent(u.course_slug)}>{u.unit_title}</Link><span className="block text-xs text-muted-foreground">{u.course_title} · {u.unit_code}</span><span className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">{materialTypes.map(type=><span key={type}>{t('coverage.types.'+type)}: {materialCount(u,type)===null?'—':fmt(materialCount(u,type)!)}</span>)}</span>{u.resource_health&&u.resource_health.total>0&&<span className="mt-1 block text-xs text-muted-foreground">{t('coverage.health.unitSummary',{checked:fmt(u.resource_health.checked),total:fmt(u.resource_health.total),attention:fmt(u.resource_health.review+u.resource_health.inconclusive+u.resource_health.other),stale:fmt(u.resource_health.stale)})}</span>}</TableCell>
@@ -198,9 +200,9 @@ export default function EducationalCoverageDashboard() {
         <div className="flex flex-wrap items-center justify-between gap-3"><Button variant="outline" disabled={!activePage} onClick={()=>setPage(activePage-1)}>{t('coverage.previous')}</Button><span className="text-sm text-muted-foreground">{fmt(activePage+1)} / {fmt(Math.max(1,Math.ceil(filtered.length/pageSize)))}</span><Button variant="outline" disabled={(activePage+1)*pageSize>=filtered.length} onClick={()=>setPage(activePage+1)}>{t('coverage.next')}</Button></div>
       </section>
       <section className="space-y-3" aria-labelledby="coverage-history">
-        <h2 id="coverage-history" className="text-xl font-semibold">{t('coverage.historyTitle')}</h2>
+        <h2 id="coverage-history" className={managementHeading}>{t('coverage.historyTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t('coverage.historyDescription')}</p>
-        {!data.history?.length ? <p className="text-sm text-muted-foreground">{t('coverage.historyEmpty')}</p> : <Table>
+        {!data.history?.length ? <p className="text-sm text-muted-foreground">{t('coverage.historyEmpty')}</p> : <Table containerProps={managementTableRegion('coverage-history')}>
           <TableHeader><TableRow>{['date','courses','units','covered','playlist'].map(key=><TableHead key={key} className={key==='date'?'':'text-right'}>{t('coverage.history.'+key)}</TableHead>)}</TableRow></TableHeader>
           <TableBody>{data.history.map(row=><TableRow key={row.observation_day}>
             <TableCell><time dateTime={row.observed_at}>{row.observation_day}</time></TableCell>
@@ -211,9 +213,9 @@ export default function EducationalCoverageDashboard() {
         </Table>}
       </section>
       <section className="space-y-3" aria-labelledby="coverage-inventory">
-        <h2 id="coverage-inventory" className="text-xl font-semibold">{t('coverage.inventory')}</h2>
+        <h2 id="coverage-inventory" className={managementHeading}>{t('coverage.inventory')}</h2>
         <p className="text-sm text-muted-foreground">{t('coverage.inventoryDescription')} · {fmt(inventory.reduce((s,r)=>s+r.published,0))} {t('coverage.published')}</p>
-        <Table><TableHeader><TableRow>{['type','total','published','draft','noParent'].map(k=><TableHead key={k} className={k==='type'?'':'text-right'}>{t('coverage.'+k)}</TableHead>)}</TableRow></TableHeader>
+        <Table containerProps={managementTableRegion('coverage-inventory')}><TableHeader><TableRow>{['type','total','published','draft','noParent'].map(k=><TableHead key={k} className={k==='type'?'':'text-right'}>{t('coverage.'+k)}</TableHead>)}</TableRow></TableHeader>
           <TableBody>{inventory.map(r=><TableRow key={r.object_type}><TableCell>{t('coverage.types.'+r.object_type,{defaultValue:r.object_type})}</TableCell>{[r.total,r.published,r.draft,r.no_public_parent].map((n,i)=><TableCell key={i} className="text-right tabular-nums">{fmt(n)}</TableCell>)}</TableRow>)}</TableBody>
         </Table>
       </section>
@@ -227,7 +229,7 @@ function CoverageObjectiveDetails({unit,format}:{unit:CoverageUnit;format:(value
   const [open,setOpen]=useState(false);
   const query=useEducationalCoverageUnit(unit.unit_id,open);
   return <details className="mt-2 max-w-md text-left text-xs" onToggle={event=>setOpen(event.currentTarget.open)}>
-    <summary className="cursor-pointer font-medium underline underline-offset-4">{t('coverage.alignment.details',{matched:format(unit.alignment?.matched??0),total:format(unit.alignment?.total??0)})}</summary>
+    <summary className="min-h-11 cursor-pointer py-3 font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('coverage.alignment.details',{matched:format(unit.alignment?.matched??0),total:format(unit.alignment?.total??0)})}</summary>
     {open&&<div aria-live="polite">
       {query.isPending?<p className="mt-2 text-muted-foreground">{t('coverage.alignment.loading')}</p>:query.isError?<div className="mt-2"><p>{t('coverage.alignment.loadError')}</p><Button size="sm" variant="outline" onClick={()=>void query.refetch()}>{t('coverage.refresh')}</Button></div>:!query.data?<p className="mt-2 text-muted-foreground">{t('coverage.alignment.notAvailable')}</p>:<ul className="mt-2 space-y-3">{query.data.objectives.map(o=><li key={o.outcome_id} className="border-l-2 border-border pl-2"><p className="font-medium">{o.statement}</p><p className="text-muted-foreground">{t('coverage.alignment.candidateCount',{count:o.candidates})}</p>{o.examples.length>0&&<ul className="mt-1 space-y-1">{o.examples.map(e=><li key={e.material_id}>{e.title}<span className="block text-muted-foreground">{t('coverage.alignment.basis.'+e.basis)}</span></li>)}</ul>}</li>)}</ul>}
     </div>}
@@ -243,18 +245,18 @@ function ResourceMaintenanceQueue({institution,course}:{institution:string;cours
   const query=useResourceMaintenance({institution,course,status,type,page},open);
   const fmt=(n:number)=>new Intl.NumberFormat(i18n.language).format(n);
   return <section className="space-y-3" aria-labelledby="coverage-maintenance">
-    <h2 id="coverage-maintenance" className="text-xl font-semibold">{t('coverage.maintenance.title')}</h2>
+    <h2 id="coverage-maintenance" className={managementHeading}>{t('coverage.maintenance.title')}</h2>
     <p className="text-sm text-muted-foreground">{t('coverage.maintenance.description')}</p>
     <details className="border border-border bg-card p-4" onToggle={event=>setOpen(event.currentTarget.open)}>
-      <summary className="cursor-pointer font-medium">{t('coverage.maintenance.open')}</summary>
+      <summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('coverage.maintenance.open')}</summary>
       {open&&<div className="mt-4 space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-sm font-medium"><span>{t('coverage.status')}</span><select className={selectClass} value={status} onChange={event=>{setStatus(event.target.value as MaintenanceStatus);setPage(0);}}>{maintenanceStatuses.map(s=><option key={s} value={s}>{t('coverage.maintenance.filter.'+s)}</option>)}</select></label>
-          <label className="space-y-1 text-sm font-medium"><span>{t('coverage.health.type')}</span><select className={selectClass} value={type} onChange={event=>{setType(event.target.value as MaintenanceType);setPage(0);}}>{maintenanceTypes.map(s=><option key={s} value={s}>{s==='all'?t('coverage.all'):t('coverage.types.'+s)}</option>)}</select></label>
+          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.status')}</span><select className={selectClass} value={status} onChange={event=>{setStatus(event.target.value as MaintenanceStatus);setPage(0);}}>{maintenanceStatuses.map(s=><option key={s} value={s}>{t('coverage.maintenance.filter.'+s)}</option>)}</select></label>
+          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.health.type')}</span><select className={selectClass} value={type} onChange={event=>{setType(event.target.value as MaintenanceType);setPage(0);}}>{maintenanceTypes.map(s=><option key={s} value={s}>{s==='all'?t('coverage.all'):t('coverage.types.'+s)}</option>)}</select></label>
         </div>
-        {query.isPending?<PageState loading/>:query.error||!query.data?<PageState title={t('common.error')} description={query.error?.message} retry={()=>void query.refetch()}/>:<>
+        {query.isPending?<PageState loading/>:query.error||!query.data?<PageState level="h2" title={t('common.error')} description={query.error?.message} retry={()=>void query.refetch()}/>:<>
           <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted-foreground">{t('coverage.maintenance.total',{total:fmt(query.data.total)})}</p><Button variant="outline" size="sm" onClick={()=>void query.refetch()} disabled={query.isFetching}>{t('coverage.refresh')}</Button></div>
-          {query.data.rows.length===0?<p className="text-sm text-muted-foreground">{t('coverage.maintenance.empty')}</p>:<Table>
+          {query.data.rows.length===0?<p className="text-sm text-muted-foreground">{t('coverage.maintenance.empty')}</p>:<Table containerProps={managementTableRegion('coverage-maintenance')}>
             <TableHeader><TableRow><TableHead>{t('coverage.maintenance.resource')}</TableHead><TableHead>{t('coverage.status')}</TableHead><TableHead className="text-right">{t('coverage.maintenance.impact')}</TableHead><TableHead>{t('coverage.health.latest_evidence')}</TableHead></TableRow></TableHeader>
             <TableBody>{query.data.rows.map(r=>{const url=safeMaintenanceUrl(r.source_url);return <TableRow key={r.id}>
               <TableCell className="min-w-52">{url?<a className="font-medium underline underline-offset-4" href={url} target="_blank" rel="noopener noreferrer">{r.title}</a>:<span className="font-medium">{r.title}</span>}<span className="block text-xs text-muted-foreground">{t('coverage.types.'+r.object_type)}</span>

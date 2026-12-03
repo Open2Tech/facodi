@@ -26,6 +26,8 @@ describe('Knowledge Factory operations dashboard',()=>{
    const view=render(<QueryClientProvider client={client}><MemoryRouter><KnowledgeFactoryDashboard/></MemoryRouter></QueryClientProvider>);
    await screen.findByRole('button',{name:/UCs com materiais/});
    expect(rpc).toHaveBeenCalledWith('kf_dashboard_v1',{p_days:7});
+   expect(screen.getByRole('tab',{name:'Catálogo'})).toHaveClass('min-h-11','whitespace-normal');
+   expect(screen.getByRole('button',{name:'30 dias'})).toHaveClass('min-h-11');
    fireEvent.click(screen.getByRole('button',{name:/UCs com materiais/}));
    expect(await screen.findByRole('link',{name:'Curso A'})).toHaveAttribute('href','/courses/one');
    fireEvent.click(screen.getByRole('button',{name:'Apenas com lacunas'}));
