@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay } from './seo-catalog-pagination.mjs';
 
 const row = (n, slug) => ({ id: `00000000-0000-0000-0000-${String(n).padStart(12,'0')}`, slug });
 const count = value => Number(value);
@@ -202,4 +202,21 @@ test('avoids repeated timeouts before adaptive relation splits', () => {
   assert.equal(shouldRetrySnapshotTimeout('courses','GET',{}),true);
   assert.equal(shouldRetrySnapshotTimeout('rpc/list_public_editorial_sequences_v1','POST',{},true),true);
   assert.equal(shouldRetrySnapshotTimeout('rpc/other','POST',{}),false);
+});
+
+
+test('backs off transient gateway failures only for bounded safe reads', () => {
+  const args = { pathname: 'courses', method: 'GET', status: 504, attempt: 0, remaining: 4 };
+  assert.equal(snapshotGatewayRetryDelay(args), 3000);
+  assert.equal(snapshotGatewayRetryDelay({...args, status: 502, attempt: 1}), 6000);
+  assert.equal(snapshotGatewayRetryDelay({...args, status: 503}), 3000);
+  assert.equal(snapshotGatewayRetryDelay({...args, attempt: 2}), null);
+  assert.equal(snapshotGatewayRetryDelay({...args, remaining: 0}), null);
+  for (const status of [400, 401, 403, 429, 500, 501]) {
+    assert.equal(snapshotGatewayRetryDelay({...args, status}), null);
+  }
+  assert.equal(snapshotGatewayRetryDelay({...args, code: '57014'}), null);
+  assert.equal(snapshotGatewayRetryDelay({...args, method: 'POST'}), null);
+  assert.equal(snapshotGatewayRetryDelay({...args, method: 'POST', pathname: 'rpc/list_public_editorial_sequences_v1', retryStatementTimeout: true}), 3000);
+  assert.equal(snapshotGatewayRetryDelay({...args, method: 'POST', pathname: 'rpc/other', retryStatementTimeout: true}), null);
 });
