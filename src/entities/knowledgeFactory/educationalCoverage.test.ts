@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema, externalMaintenancePilotSchema } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema, externalMaintenancePilotSchema, externalTaskObservationSchema } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -119,4 +119,13 @@ it('accepts deterministic database UUIDs in maintenance rows while rejecting mal
  const r={id:'18fba50a-0600-d92b-b665-2f0f02c28a16',object_type:'external_resource',title:'Reference',source_url:'https://example.org/',checked_at:null,health_status:'unchecked',priority:1,unit_count:1,course_count:1,examples:[{unit_id:'2a83a7a2-0fab-d10c-8b81-bf60ea572c95',unit_title:'Arte',course_slug:'course',unit_code:'1'}]};
  expect(maintenanceSchema.safeParse({contract:'kf_resource_maintenance.v1',total:1,rows:[r]}).success).toBe(true);
  expect(maintenanceSchema.safeParse({contract:'kf_resource_maintenance.v1',total:1,rows:[{...r,id:'bad-id'}]}).success).toBe(false);
+});
+
+describe('external task observation',()=>{
+ it('validates observed native task without treating absence as recovery',()=>{
+  const task={task_id:178,stage_id:15,stage_name:'Triagem',active:true,recorded_at:'2026-12-03T12:04:01Z',remote_write_date:'2026-12-03 11:56:38'};
+  expect(externalTaskObservationSchema.parse(task)).toEqual(task);
+  expect(externalTaskObservationSchema.safeParse({...task,task_id:0}).success).toBe(false);
+  expect(externalTaskObservationSchema.safeParse({...task,active:'true'}).success).toBe(false);
+ });
 });
