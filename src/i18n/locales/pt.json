@@ -4060,6 +4060,26 @@
     }
   },
   "culture": {
+    "review": {
+      "open": "Revisão cultural",
+      "title": "Curadoria cultural",
+      "description": "Consulta as referências do Tube O2 e a evidência recolhida antes da decisão editorial.",
+      "checklist": "Antes de publicar",
+      "identity": "Confirma que o vídeo corresponde à obra e ao canal indicado.",
+      "rights": "Confirma a proveniência e as condições de acesso do titular ou distribuidor.",
+      "audience": "Verifica a adequação ao público e a classificação etária.",
+      "framing": "Revê o enquadramento cultural e a exatidão dos metadados.",
+      "fallback": "Verifica a reprodução ou a ligação alternativa à fonte original.",
+      "noAutoApproval": "A observação técnica não é aprovação editorial. A decisão é tomada no editor existente.",
+      "observed": "Metadados observados",
+      "pending": "Observação pendente",
+      "observedTitle": "Título observado",
+      "observedAuthor": "Canal observado",
+      "original": "Vídeo original",
+      "publisher": "Fonte do produtor",
+      "additional": "Referência complementar",
+      "existingEditor": "Abrir no editor"
+    },
     "nav": "Cultura",
     "title": "FACODI Cultura",
     "description": "O conhecimento não acaba na sala de aula. Descobre cinema, documentários, arte e outras perspetivas sobre o mundo.",

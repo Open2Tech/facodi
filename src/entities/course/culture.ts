@@ -32,3 +32,23 @@ export function cultureInfo(metadata: Json | null | undefined) {
     ? 'https://open2.tech/playlists/' + culture.playlist_id : null;
   return { theme, collection, director, year, playlist };
 }
+
+/** Observations are factual source checks, never a proxy for an independent approval. */
+export function cultureSourceEvidence(metadata: Json | null | undefined) {
+  const root = record(metadata);
+  const observation = record(root.provider_observation);
+  const documentation = record(root.source_documentation);
+  const stringValue = (value: Json | undefined) => typeof value === 'string' && value.trim() ? value.slice(0, 2048) : null;
+  const external = (value: Json | undefined) => {
+    const text = stringValue(value);
+    if (!text) return null;
+    try { const url = new URL(text); return url.protocol === 'https:' && !url.username && !url.password ? url.href : null; }
+    catch { return null; }
+  };
+  return {
+    observed: observation.method === 'youtube_oembed' && observation.outcome === 'metadata_found' && observation.http_status === 200 && !!stringValue(observation.observed_title) && !!stringValue(observation.observed_author),
+    title: stringValue(observation.observed_title), author: stringValue(observation.observed_author), checkedAt: stringValue(observation.checked_at),
+    publisher: external(documentation.publisher_url), additional: external(documentation.additional_url),
+    license: stringValue(documentation.publisher_license_statement), sourceNotes: stringValue(root.source_notes),
+  };
+}

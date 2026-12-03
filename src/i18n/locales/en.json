@@ -4060,6 +4060,26 @@
     }
   },
   "culture": {
+    "review": {
+      "open": "Cultural review",
+      "title": "Cultural curation",
+      "description": "Consult Tube O2 references and collected evidence before making an editorial decision.",
+      "checklist": "Before publishing",
+      "identity": "Confirm that the video matches the work and its channel.",
+      "rights": "Check the rightsholder or distributor provenance and access conditions.",
+      "audience": "Check audience suitability and age classification.",
+      "framing": "Review cultural framing and metadata accuracy.",
+      "fallback": "Check playback or a fallback link to the original source.",
+      "noAutoApproval": "Technical observation is not editorial approval. Make the decision in the existing editor.",
+      "observed": "Metadata observed",
+      "pending": "Observation pending",
+      "observedTitle": "Observed title",
+      "observedAuthor": "Observed channel",
+      "original": "Original video",
+      "publisher": "Producer source",
+      "additional": "Additional reference",
+      "existingEditor": "Open in editor"
+    },
     "nav": "Culture",
     "title": "FACODI Culture",
     "description": "Learning doesn't end in the classroom. Discover films, documentaries, art and new perspectives on the world.",
