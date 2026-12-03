@@ -1,10 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import pt from '../src/i18n/locales/pt.json';
-import en from '../src/i18n/locales/en.json';
-import es from '../src/i18n/locales/es.json';
-import fr from '../src/i18n/locales/fr.json';
+import { createRequire } from 'node:module';
 
-const locales = { pt, en, es, fr };
+const require = createRequire(import.meta.url);
+const locales = {
+  pt: require('../src/i18n/locales/pt.json'),
+  en: require('../src/i18n/locales/en.json'),
+  es: require('../src/i18n/locales/es.json'),
+  fr: require('../src/i18n/locales/fr.json'),
+} as const;
 // Pairwise coverage: all supported locales, both themes, all four viewport
 // widths; every locale is checked once at phone width and once at a larger width.
 const cases = [
