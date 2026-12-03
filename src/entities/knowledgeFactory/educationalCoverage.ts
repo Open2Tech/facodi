@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 const count = z.number().int().nonnegative();
+// PostgreSQL UUIDs can be deterministically derived without RFC version/variant bits.
+const databaseUuid = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
 const outcomeEvidence = z.object({ official: count, teacher_validated: count, editorial_proposal: count, unclassified: count });
 const historyRow = z.object({ observation_day: z.string(), observed_at: z.string(), courses: count, units: count, covered: count, with_playlist: count });
 const candidateExample = z.object({material_id:z.string(), title:z.string(), object_type:z.string(), basis:z.enum(['objective_exact','topic_exact','title_phrase'])});
@@ -14,7 +16,7 @@ export const oembedObservationSchema=z.object({status:z.enum(['available','unver
 export const youtubeReadinessSchema=z.object({outside_scope:count,registry_confirmed:count,uncorroborated:count,native_conflict:count,registry_conflict:count,youtube_candidates:count,tube_candidates:count});
 export const youtubeAuditWorkerSchema=z.object({active:z.boolean(),window_hours:count,runs:count,succeeded:count,failed:count,other:count,latest_success:z.string().nullable()});
 export const youtubeAuditBacklogSchema=z.object({total:count,never_checked:count,identity_changed:count,due:count,oldest_due_at:z.string().nullable(),observed_last_24h:count,observed_last_7d:count});
-export const externalMaintenancePilotSchema=z.object({scope:z.literal('external_reference_review_pilot_v1'),open:count,inactive:count,rows:z.array(z.object({subject_id:z.string().uuid(),title:z.string(),source_url:z.string(),check_status:z.enum(['requires_review','timeout_inconclusive','source_changed']),checked_at:z.string(),affected_units:count,affected_courses:count,first_seen_at:z.string(),last_seen_at:z.string(),incident_key:z.string().regex(/^[a-f0-9]{64}$/)})).max(6)});
+export const externalMaintenancePilotSchema=z.object({scope:z.literal('external_reference_review_pilot_v1'),open:count,inactive:count,rows:z.array(z.object({subject_id:databaseUuid,title:z.string(),source_url:z.string(),check_status:z.enum(['requires_review','timeout_inconclusive','source_changed']),checked_at:z.string(),affected_units:count,affected_courses:count,first_seen_at:z.string(),last_seen_at:z.string(),incident_key:z.string().regex(/^[a-f0-9]{64}$/)})).max(6)});
 const course = z.object({ course_slug: z.string(), course_title: z.string(), institution: z.string(), degree_type: z.string() });
 const unit = course.extend({
   unit_id: z.string(), unit_slug: z.string().nullable(), unit_title: z.string(), unit_code: z.string(), language: z.string(),
@@ -134,11 +136,11 @@ export type MaintenanceFilters={course:string;institution:string;status:Maintena
 export const maintenancePageSize=20;
 export const maintenanceSchema=z.object({
   contract:z.literal('kf_resource_maintenance.v1'),total:count,rows:z.array(z.object({
-    id:z.string().uuid(),object_type:z.enum(['video','external_resource']),title:z.string(),
+    id:databaseUuid,object_type:z.enum(['video','external_resource']),title:z.string(),
     source_url:z.string().nullable(),checked_at:z.string().nullable(),youtube_oembed:oembedObservationSchema.nullish(),
     health_status:z.enum(['unchecked','positive','review','inconclusive','other']),
     priority:z.number().int().min(0).max(2),unit_count:count,course_count:count,
-    examples:z.array(z.object({unit_id:z.string().uuid(),unit_title:z.string(),course_slug:z.string(),unit_code:z.string().nullable()})).max(5)
+    examples:z.array(z.object({unit_id:databaseUuid,unit_title:z.string(),course_slug:z.string(),unit_code:z.string().nullable()})).max(5)
   })).max(50)
 });
 export function safeMaintenanceUrl(value:string|null) {

@@ -114,3 +114,9 @@ describe('external maintenance pilot',()=>{
   expect(externalMaintenancePilotSchema.safeParse({...p,rows:Array(7).fill(r)}).success).toBe(false);
  });
 });
+
+it('accepts deterministic database UUIDs in maintenance rows while rejecting malformed identifiers',()=>{
+ const r={id:'18fba50a-0600-d92b-b665-2f0f02c28a16',object_type:'external_resource',title:'Reference',source_url:'https://example.org/',checked_at:null,health_status:'unchecked',priority:1,unit_count:1,course_count:1,examples:[{unit_id:'2a83a7a2-0fab-d10c-8b81-bf60ea572c95',unit_title:'Arte',course_slug:'course',unit_code:'1'}]};
+ expect(maintenanceSchema.safeParse({contract:'kf_resource_maintenance.v1',total:1,rows:[r]}).success).toBe(true);
+ expect(maintenanceSchema.safeParse({contract:'kf_resource_maintenance.v1',total:1,rows:[{...r,id:'bad-id'}]}).success).toBe(false);
+});
