@@ -2,6 +2,9 @@ import type { CatalogParams, ContentKind, ResourceTopicParams } from '@/entities
 
 export const courseKeys = {
   all: ['facodi'] as const,
+  outcomeReviewAll: (userId: string) => ['facodi', 'private', userId, 'outcome-review'] as const,
+  outcomeReviewContext: (userId: string, outcomeId: string) => ['facodi', 'private', userId, 'outcome-review', outcomeId, 'context'] as const,
+  outcomeReviewChecks: (userId: string, outcomeId: string, fingerprint: string) => ['facodi', 'private', userId, 'outcome-review', outcomeId, 'checks', fingerprint] as const,
   schoolReviewCourses: (userId: string) => ['facodi','private',userId,'school-review-courses'] as const,
   schoolReviewQueue: (userId: string, courseId: string) => ['facodi','private',userId,'school-review-queue',courseId] as const,
   curricularProgressAll: (userId: string) => ['facodi', 'private', userId, 'curricular-progress'] as const,
