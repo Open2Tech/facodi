@@ -78,3 +78,28 @@ for (const [locale, width, theme] of cases) {
     }
   });
 }
+
+test('loads the selected locale on demand and keeps it across navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('i18nextLng')) sessionStorage.setItem('i18nextLng', 'en');
+  });
+  await page.route('**/rest/v1/**', route => route.fulfill({
+    json: new URL(route.request().url()).pathname.endsWith('/get_public_catalog_counts_v1')
+      ? [{ courses: 0, units: 0, resources: 0, videos: 0 }] : [],
+    headers: { 'content-range': '0-0/0', 'access-control-expose-headers': 'content-range' },
+  }));
+  await page.route('**/auth/v1/**', route => route.fulfill({ status: 401, json: { message: 'Offline fixture' } }));
+  await page.goto('/');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText(locales.en.home.title.replace(/<\/?mark>/g, ''));
+  const language = page.locator('header select').filter({ has: page.locator('option[value="pt"]') });
+  await language.selectOption('pt');
+  await expect(title).toHaveText(locales.pt.home.title.replace(/<\/?mark>/g, ''));
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt');
+  await page.reload();
+  await expect(title).toHaveText(locales.pt.home.title.replace(/<\/?mark>/g, ''));
+  await language.selectOption('en');
+  await expect(title).toHaveText(locales.en.home.title.replace(/<\/?mark>/g, ''));
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
