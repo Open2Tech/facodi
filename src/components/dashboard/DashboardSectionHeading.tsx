@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { sectionTitleClass } from '@/components/layout/surfaceClass';
 import { cn } from '@/lib/utils';
 
 const accents = {
@@ -14,7 +15,7 @@ export function DashboardSectionHeading({ id, title, icon: Icon, accent, aside }
   id: string; title: string; icon: LucideIcon; accent: keyof typeof accents; aside?: ReactNode;
 }) {
   return <div className="flex min-w-0 flex-wrap items-end justify-between gap-3 border-b border-foreground pb-3">
-    <h2 id={id} tabIndex={-1} className="flex min-w-0 scroll-mt-28 items-center gap-3 text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+    <h2 id={id} tabIndex={-1} className={cn(sectionTitleClass, 'flex scroll-mt-28 items-center gap-3 text-xl sm:text-2xl')}>
       <span className={cn('grid h-9 w-9 shrink-0 place-items-center border border-foreground text-brand-ink', accents[accent])} aria-hidden="true">
         <Icon className="h-5 w-5" strokeWidth={1.75} />
       </span>

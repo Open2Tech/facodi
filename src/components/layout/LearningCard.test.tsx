@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
-import { LearningCard, LearningCardTitle } from './LearningCard';
+import { LearningCard, LearningCardTitle, learningCardPrimaryLink } from './LearningCard';
 
 describe('shared learning card', () => {
   it('preserves contextual links and heading semantics', () => {
@@ -11,6 +11,8 @@ describe('shared learning card', () => {
     expect(screen.getByRole('heading', { name: 'Guide', level: 3 })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Guide' })).toHaveAttribute('href', '/modules/guide?course=course-a&unit=unit-a');
     expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Guide' })).toHaveClass('[overflow-wrap:anywhere]');
+    expect(screen.getByRole('link', { name: 'Guide' })).toHaveClass('bg-card', 'text-card-foreground');
   });
 
   it('preserves safe external navigation and falls back for unsafe destinations', () => {
@@ -36,4 +38,9 @@ describe('shared learning card', () => {
     expect(screen.getByRole('link', { name: 'Module' })).toHaveClass('border-t-brand-mint', 'focus-visible:ring-2');
     expect(screen.getByRole('link', { name: 'External' })).toHaveClass('border-t-brand-cyan');
   });
+});
+
+it('keeps the stretched-link keyboard ring on the focused link pseudo-element', () => {
+  expect(learningCardPrimaryLink.split(' ')).toEqual(expect.arrayContaining(['after:inset-0', 'focus-visible:after:ring-2', 'focus-visible:after:ring-inset']));
+  expect(learningCardPrimaryLink.split(' ')).not.toContain('after:focus-visible:ring-2');
 });

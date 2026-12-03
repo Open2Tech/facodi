@@ -280,7 +280,8 @@ all have sharp corners. The only curves come from icons and the F favicon.
   real 16:9 YouTube thumbnail, a mono duration on an ink tag, and a title
   clamped to two lines. Hover darkens the border to navy and underlines the
   title.
-- Panels and summaries use a bordered box, never a coloured side stripe.
+- Panels and summaries use a bordered box, never a coloured side stripe. Static sheets do not gain hover elevation; interactive cards communicate focus and hover through borders, title underlines and marker accents.
+- Shared composition utilities in `src/components/layout/surfaceClass.ts` keep sheet surfaces and page, section and content titles bounded on narrow screens. Geometry and type scale remain owned by the relevant component. Use `learningCardPrimaryLink` for stretched catalogue links, with separate secondary controls above the hit area.
 
 ### Inputs / Fields
 - 40px tall, white sheet, a 1.5px field-edge border. Focus moves the border to

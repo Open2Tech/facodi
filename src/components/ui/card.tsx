@@ -1,12 +1,13 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { sheetSurfaceClass, sectionTitleClass } from "@/components/layout/surfaceClass";
 
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
-      "border-[1.5px] border-border bg-card text-card-foreground transition-shadow duration-150 shadow-sm hover:shadow-md outline outline-1 outline-offset-0 outline-black/20 dark:outline-white/10",
+      sheetSurfaceClass, "border-[1.5px] border-border outline outline-1 outline-offset-0 outline-black/20 dark:outline-white/10",
       className
     )}
     {...props}
@@ -21,16 +22,16 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 );
 CardHeader.displayName = "CardHeader";
 
-const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
+const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn("text-2xl font-semibold leading-none tracking-tight", className)} {...props} />
+    <h3 ref={ref} className={cn(sectionTitleClass, "text-2xl leading-snug", className)} {...props} />
   ),
 );
 CardTitle.displayName = "CardTitle";
 
 const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
   ({ className, ...props }, ref) => (
-    <p ref={ref} className={cn("text-sm text-muted-foreground", className)} {...props} />
+    <p ref={ref} className={cn("min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]", className)} {...props} />
   ),
 );
 CardDescription.displayName = "CardDescription";

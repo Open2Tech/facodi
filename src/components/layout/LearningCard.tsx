@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
+import { sheetSurfaceClass, contentTitleClass } from './surfaceClass';
 import { cn } from '@/lib/utils';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 
@@ -15,7 +16,7 @@ export type LearningCardTone = keyof typeof ACCENTS;
 
 /** Shared full-card focus, contrast and content-type accents. Keep row geometry with each caller. */
 function learningCardClass(tone: LearningCardTone = 'neutral', className?: string) {
-  return cn('group flex h-full min-w-0 flex-col border border-input border-t-4 bg-card transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+  return cn(sheetSurfaceClass, 'group flex h-full flex-col border-t-4 transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
     ACCENTS[tone], className);
 }
 
@@ -40,5 +41,5 @@ export function LearningCard({ to, tone, children, className, external, ...props
 export function LearningCardTitle({ as: Tag = 'span', children, className }: {
   as?: 'span' | 'h2' | 'h3' | 'h4'; children: ReactNode; className?: string;
 }) {
-  return <Tag className={cn('break-words font-semibold leading-snug decoration-2 underline-offset-4 group-hover:underline group-focus-within:underline', className)}>{children}</Tag>;
+  return <Tag className={cn(contentTitleClass, 'decoration-2 underline-offset-4 group-hover:underline group-focus-within:underline', className)}>{children}</Tag>;
 }

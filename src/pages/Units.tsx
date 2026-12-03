@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useUnitFacets, useUnits } from '@/features/courses/queries/useCourses';
 import { Pagination } from '@/components/course/Pagination';
+import { LearningCardTitle, learningCardPrimaryLink } from '@/components/layout/LearningCard';
 import { PageState } from '@/components/layout/PageState';
 import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { CatalogHeader } from '@/components/catalog/CatalogToolbar';
@@ -102,17 +103,17 @@ export default function Units() {
           {query.data.items.length ? <ol className="mt-6 divide-y divide-input border-y border-input">
             {query.data.items.map(unit => {
               const href = unitPath(unit.courses.slug, unit.slug);
-              return <li key={unit.id} className="group relative grid gap-x-8 gap-y-3 px-3 py-6 -mx-3 transition-colors hover:bg-brand-orange/10 sm:grid-cols-[minmax(0,1fr)_auto]">
+              return <li key={unit.id} className="group relative isolate grid min-w-0 gap-x-8 gap-y-3 px-3 py-6 -mx-3 transition-colors hover:bg-brand-orange/10 motion-reduce:transition-none sm:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="min-w-0">
                   <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-wide text-muted-foreground">
                     {unit.code && <span>{unit.code}</span>}
                     <span className="font-semibold text-foreground">{unit.courses.code || unit.courses.title}</span>
                   </p>
-                  <h2 className="text-xl font-semibold leading-snug">
-                    <Link to={href} state={{ catalogReturn: location.pathname + location.search + location.hash }} className="decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:underline focus-visible:outline-none after:focus-visible:ring-2 after:focus-visible:ring-inset after:focus-visible:ring-ring">{unit.title}</Link>
-                  </h2>
+                  <LearningCardTitle as="h2" className="text-xl">
+                    <Link to={href} state={{ catalogReturn: location.pathname + location.search + location.hash }} className={learningCardPrimaryLink}>{unit.title}</Link>
+                  </LearningCardTitle>
                 </div>
-                <dl className="flex flex-wrap items-start gap-2 text-sm sm:max-w-56 sm:justify-end">
+                <dl className="flex min-w-0 flex-wrap items-start gap-2 text-sm [overflow-wrap:anywhere] sm:max-w-56 sm:justify-end">
                   {unit.year != null && <div className="border border-input bg-card px-3 py-1"><dt className="sr-only">{t('course.yearLabel')}</dt><dd>{t('catalog.year', { value: unit.year })}</dd></div>}
                   {unit.semester != null && <div className="border border-input bg-card px-3 py-1"><dt className="sr-only">{t('course.semesterLabel')}</dt><dd>{t('catalog.semester', { value: unit.semester })}</dd></div>}
                   {ectsVerificationPending(unit.metadata)
