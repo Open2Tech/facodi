@@ -20,7 +20,7 @@ export function CampusDiscovery({ discovery }: { discovery: Discovery }) {
     <button type="button" aria-label={t(`discoveries.hints.${discovery}`)} aria-expanded={open} aria-controls={messageId}
       className="grid size-11 shrink-0 place-items-center border border-foreground bg-brand-mint text-brand-ink hover:bg-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       onClick={() => { if (!open) reward(discovery); setOpen(!open); }}>
-      <Icon className="size-6 motion-safe:transition-transform motion-safe:duration-300" style={{ transform: open ? 'rotate(-16deg)' : undefined }} aria-hidden="true" />
+      <Icon className={open ? "size-6 motion-safe:-rotate-[16deg] motion-safe:transition-transform motion-safe:duration-300" : "size-6 motion-safe:transition-transform motion-safe:duration-300"} aria-hidden="true" />
     </button>
     <p id={messageId} hidden={!open} className="max-w-prose flex-1 basis-52 text-sm">{t(`discoveries.messages.${discovery}`)}</p>
   </div>;

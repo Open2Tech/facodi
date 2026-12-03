@@ -27,7 +27,7 @@ function ThumbnailImage({ info, zoom, sizes }: { info: VideoInfo; zoom: boolean;
     {original && !failed
       ? <img key={attempt} src={original} srcSet={srcSet} sizes={srcSet ? sizes : undefined}
         width={480} height={360} alt="" onError={() => setAttempt(value => value + 1)} loading="lazy" decoding="async"
-        className={zoom ? 'h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none' : 'h-full w-full object-cover'} />
+        className={zoom ? 'h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.03]' : 'h-full w-full object-cover'} />
       : <span className="grid h-full place-items-center text-muted-foreground"><Film className="h-8 w-8" aria-hidden="true" /></span>}
     {info.durationSeconds && <time dateTime={isoDuration(info.durationSeconds)} className="absolute bottom-2 right-2 bg-ink px-1.5 py-0.5 font-mono text-xs tabular-nums text-ink-foreground">{formatDuration(info.durationSeconds)}</time>}
   </div>;

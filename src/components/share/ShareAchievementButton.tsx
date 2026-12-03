@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Share2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -10,7 +10,10 @@ import { canonicalUrl } from '@/shared/seo/seo';
 export function ShareAchievementButton({ title, path, lessons, kind = 'sequence' }: { title: string; path: string; lessons: number; kind?: 'sequence' | 'community' }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
+  const sharing = useRef(false);
   async function share() {
+    if (sharing.current) return;
+    sharing.current = true;
     setBusy(true);
     try {
       const url = canonicalUrl(path);
@@ -39,10 +42,11 @@ export function ShareAchievementButton({ title, path, lessons, kind = 'sequence'
     } catch {
       toast.error(t('shareCard.failed'));
     } finally {
+      sharing.current = false;
       setBusy(false);
     }
   }
-  return <Button type="button" size="sm" className="mt-4" disabled={busy} onClick={() => void share()}>
-    <Share2 aria-hidden="true" />{t('shareCard.button')}
+  return <Button type="button" size="sm" className="mt-4 min-h-11 max-w-full whitespace-normal" disabled={busy} aria-busy={busy} onClick={() => void share()}>
+    <Share2 aria-hidden="true" />{busy ? t('common.working') : t('shareCard.button')}
   </Button>;
 }

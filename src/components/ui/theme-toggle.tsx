@@ -14,6 +14,7 @@ export const ThemeToggle = () => {
 
   return (
     <Button
+      type="button"
       variant="ghost"
       size="icon"
       onClick={handleToggle}
@@ -22,9 +23,9 @@ export const ThemeToggle = () => {
       title={isDark ? t("header.switchToLight") : t("header.switchToDark")}
     >
       {isDark ? (
-        <Sun className="h-5 w-5 text-primary" />
+        <Sun className="h-5 w-5 text-primary" aria-hidden="true" />
       ) : (
-        <Moon className="h-5 w-5 text-primary" />
+        <Moon className="h-5 w-5 text-foreground" aria-hidden="true" />
       )}
     </Button>
   );
