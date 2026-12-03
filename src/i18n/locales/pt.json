@@ -4189,5 +4189,9 @@
     "about": "Referências culturais complementares, sem equivalência curricular automática. Os vídeos permanecem nas fontes originais; a curadoria não certifica a revisão integral nem concede créditos académicos.",
     "back": "Voltar à Cultura",
     "originalCollection": "Coleção original no Tube O2"
+  },
+  "coverageCsv": {
+    "download": "Exportar CSV",
+    "description": "Exporta todas as {{count}} UCs do filtro atual, não apenas esta página. Inclui data da observação, contagens e critérios indicativos; campos sem medição ficam vazios."
   }
 }
