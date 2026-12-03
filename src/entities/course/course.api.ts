@@ -456,6 +456,22 @@ export async function changePublication(kind: ContentKind, id: string, action: '
 }
 
 export async function getOverview(signal?: AbortSignal) {
+  const { data, error } = await supabase.rpc('get_admin_content_overview_v1').abortSignal(signal);
+  if (!error) {
+    const rows = data ?? [];
+    const kinds = ['courses', 'curricular_units', 'learning_objects'] as const;
+    return kinds.map(kind => {
+      const row = rows.find(item => item.kind === kind);
+      if (!row) throw new Error('Missing administrative content overview');
+      return { kind, total: Number(row.total), draft: Number(row.draft), active: Number(row.active), publishedState: Number(row.published_state), archived: Number(row.archived), published: Number(row.published) };
+    });
+  }
+  // Support older deployments, but never mask authorization or availability errors.
+  if (error.code !== 'PGRST202') throw new Error(getSupabaseErrorMessage(error));
+  return getOverviewLegacy(signal);
+}
+
+async function getOverviewLegacy(signal?: AbortSignal) {
   return Promise.all((['courses', 'curricular_units', 'learning_objects'] as const).map(async (kind) => {
     const count = async (status?: string, published?: boolean) => {
       let query = supabase.from(kind).select('id', { count: 'exact', head: true });
