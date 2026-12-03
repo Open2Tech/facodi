@@ -4,7 +4,7 @@ import { safeExternalUrl } from '@/shared/lib/navigation';
 const uuid = z.string().uuid();
 const fingerprint = z.string().regex(/^[0-9a-f]{64}$/);
 const nonBlank = z.string().trim().min(1);
-const criteria = z.tuple([nonBlank, nonBlank, nonBlank]).refine(items => new Set(items).size === 3);
+const criteria = z.array(nonBlank).length(3).refine(items => new Set(items).size === 3);
 export const criterionIndex = z.union([z.literal(0), z.literal(1), z.literal(2)]);
 export type CriterionIndex = z.infer<typeof criterionIndex>;
 
@@ -38,7 +38,7 @@ export function parseSchoolOutcomeReviewContext(raw: unknown, expectedOutcomeId:
     throw new Error('Invalid school outcome review context');
   }
   return {
-    outcomeId: data.outcome_id, fingerprint: data.content_fingerprint, criteria: data.criteria,
+    outcomeId: data.outcome_id, fingerprint: data.content_fingerprint, criteria: [data.criteria[0]!, data.criteria[1]!, data.criteria[2]!],
     guidance: data.guidance, workedCheck: data.worked_check,
     reference: { title: data.reference_title, href, objectId: data.reference_object_id, relationId: data.reference_relation_id },
   };
