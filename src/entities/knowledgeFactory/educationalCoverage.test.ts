@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema, externalMaintenancePilotSchema, externalTaskObservationSchema, coverageUnitPath, coverageProfile, baselineState, baselineMissing, summarizeBaselines } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema, externalMaintenancePilotSchema, externalTaskObservationSchema, coverageUnitPath, coverageProfile, baselineState, baselineMissing, summarizeBaselines, reviewedModality, choiceGuidance, summarizeChoiceGuidance } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -162,5 +162,36 @@ describe('advisory modality baselines',()=>{
     expect(summarizeBaselines(rows).states).toEqual({met:1,below:1,choice:1,review:1,unknown:1});
     expect(summarizeBaselines(rows).evaluated).toBe(2);
     expect(rows.map(r=>matchesGap(r,'baseline_below'))).toEqual([false,true,false,false,false]);
+  });
+});
+
+describe('bounded catalogue modality review',()=>{
+  it('uses the exact course, code and title only for measured flagged units',()=>{
+    const r=row({course_slug:'engenharia-civil',unit_code:'14491100',unit_title:'Projeto de Estruturas Regulares',modality_specific:true});
+    expect(reviewedModality(r)?.reason).toBe('engineering');
+    expect(coverageProfile(r)).toBe('practice');
+    expect(reviewedModality({...r,course_slug:'other'})).toBeUndefined();
+    expect(reviewedModality({...r,unit_title:'Changed title'})).toBeUndefined();
+    expect(reviewedModality({...r,measured:false})).toBeUndefined();
+  });
+  it('retains unresolved modalities without interpreting editorial material as official approval',()=>{
+    const r=row({course_slug:'gestao',unit_code:'14181194',unit_title:'Projeto de Investimento',modality_specific:true});
+    expect(reviewedModality(r)?.reason).toBe('investment');
+    expect(baselineState(r)).toBe('review');
+    expect(coverageProfile({...r,course_slug:'other'})).toBe('review');
+  });
+});
+
+describe('choice-slot guidance',()=>{
+  it('distinguishes existing guidance from material coverage and never marks a choice as a met baseline',()=>{
+    const r=row({course_slug:'biologia',unit_code:'140064315',unit_title:'Opção a Escolher na Escola/Faculdade',modality_specific:true,materials:0});
+    const lesti=row({course_slug:'lesti',unit_code:'19411037',unit_title:'Opção I UAlg/ISE',modality_specific:true,materials:1});
+    expect(choiceGuidance(r)?.kind).toBe('faculty');
+    expect(choiceGuidance(lesti)?.kind).toBe('lesti');
+    expect(baselineState(r)).toBe('choice');
+    expect(summarizeChoiceGuidance([r,lesti,row()])).toEqual({total:2,guided:2,withMaterials:1});
+    expect(choiceGuidance({...r,unit_code:'other'})).toBeUndefined();
+    expect(choiceGuidance({...r,unit_title:'Opção a Escolher Nova'})).toBeUndefined();
+    expect(choiceGuidance({...r,measured:false})).toBeUndefined();
   });
 });

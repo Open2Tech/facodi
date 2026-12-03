@@ -4056,6 +4056,30 @@
         "practice": "Materials, structure and recorded outcomes; audiovisual and sequence not mandatory.",
         "choice": "Confirm options and guidance; no automatic baseline.",
         "review": "Confirm syllabus and modality before assigning a baseline."
+      },
+      "reviewed": {
+        "title": "Editorial catalogue review",
+        "notice": "Evidence reviewed on 2026-12-03: catalogue summary, outcomes and structured materials. Provisional profile; institutional syllabus not verified in this review.",
+        "plan": "View institutional plan",
+        "reason": {
+          "engineering": "Technical project with deliverables and supervised review.",
+          "simulation": "Business simulation with integrated tasks and results analysis.",
+          "research": "Supervised research with topic and methodology.",
+          "professional": "Professional practice with supervised observation, intervention and reflection.",
+          "investment": "Investment analysis content; modality and assessment remain unconfirmed.",
+          "seminar": "Research, discussion or presentation; assessment requirements remain unconfirmed."
+        }
+      },
+      "choiceGuidance": {
+        "title": "Choice-slot guidance",
+        "summary": "{{guided}} of {{total}} slots with identified editorial guidance · {{withMaterials}} with recognized materials.",
+        "notice": "Guidance based on the catalogue on 2026-12-03; current offerings and eligibility are not confirmed. Confirm the actual unit before selecting materials.",
+        "kind": {
+          "faculty": "Confirm option group, credits and registration with the faculty.",
+          "annual": "Confirm the annual offer with the ISE or course director.",
+          "request": "Confirm eligibility and application procedure via UALGNET.",
+          "lesti": "Consult UAlg/ISE alternatives and the selected subject syllabus."
+        }
       }
     }
   },

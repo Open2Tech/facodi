@@ -4056,6 +4056,30 @@
         "practice": "Materiais, estrutura e objetivos registados; audiovisual e sequência não obrigatórios.",
         "choice": "Confirmar opções e orientações; não atribuir meta automática.",
         "review": "Confirmar programa e modalidade antes de aplicar uma meta."
+      },
+      "reviewed": {
+        "title": "Revisão editorial do catálogo",
+        "notice": "Evidências consultadas em 03/12/2026: resumo, objetivos e materiais estruturados do catálogo. Perfil provisório; a ficha institucional não foi verificada nesta revisão.",
+        "plan": "Consultar plano institucional",
+        "reason": {
+          "engineering": "Projeto técnico com entregáveis e revisão orientada.",
+          "simulation": "Simulação empresarial com tarefas integradas e análise de resultados.",
+          "research": "Investigação com orientação, tema e metodologia.",
+          "professional": "Práticas profissionais com observação, intervenção e reflexão supervisionadas.",
+          "investment": "Conteúdo analítico de investimento; modalidade e avaliação por confirmar.",
+          "seminar": "Investigação, discussão ou apresentação; requisitos de avaliação por confirmar."
+        }
+      },
+      "choiceGuidance": {
+        "title": "Orientação dos espaços de escolha",
+        "summary": "{{guided}} de {{total}} espaços com orientação editorial identificada · {{withMaterials}} com materiais reconhecidos.",
+        "notice": "Orientação baseada no catálogo em 03/12/2026; não confirma a oferta nem a elegibilidade atuais. Confirma a UC concreta antes de selecionar materiais.",
+        "kind": {
+          "faculty": "Confirmar o grupo de opções, ECTS e inscrição com a faculdade.",
+          "annual": "Confirmar a oferta anual com o ISE ou direção do curso.",
+          "request": "Confirmar a elegibilidade e o procedimento de requerimento na UALGNET.",
+          "lesti": "Consultar as alternativas UAlg/ISE e a ficha da disciplina escolhida."
+        }
       }
     }
   },

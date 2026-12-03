@@ -87,7 +87,57 @@ export const coverageProfiles = ['standard','practice','choice','review'] as con
 export type CoverageProfile = typeof coverageProfiles[number];
 export const baselineStates = ['met','below','choice','review','unknown'] as const;
 export type BaselineState = typeof baselineStates[number];
+// Bounded editorial review of catalogue evidence on 2026-12-03. Not official modality approval.
+type ModalityReview = {title:string;profile:'practice'|'review';reason:'engineering'|'simulation'|'research'|'professional'|'investment'|'seminar';planUrl:string};
+const modalityReviews: Readonly<Record<string,ModalityReview>> = {
+  "engenharia-civil:14491100": {title:"Projeto de Estruturas Regulares",profile:'practice',reason:'engineering',planUrl:'https://www.ualg.pt/curso/1449/plano'},
+  "engenharia-eletrotecnica-computadores:15241282": {title:"Projeto de Instalações Elétricas I",profile:'practice',reason:'engineering',planUrl:'https://www.ualg.pt/curso/1524/plano'},
+  "engenharia-eletrotecnica-computadores:15241287": {title:"Projeto de Instalações Elétricas II",profile:'practice',reason:'engineering',planUrl:'https://www.ualg.pt/curso/1524/plano'},
+  "engenharia-civil:14491101": {title:"Projeto de Reabilitação Urbana",profile:'practice',reason:'engineering',planUrl:'https://www.ualg.pt/curso/1449/plano'},
+  "ctesp-contabilidade:18021037": {title:"Projeto de Simulação Empresarial",profile:'practice',reason:'simulation',planUrl:'https://www.ualg.pt/curso/1802/plano'},
+  "gestao:14181164": {title:"Projeto de Simulação Empresarial",profile:'practice',reason:'simulation',planUrl:'https://www.ualg.pt/curso/1418/plano'},
+  "patrimonio-cultural-arqueologia:16851134": {title:"Seminário de Investigação (área ARQ)",profile:'practice',reason:'research',planUrl:'https://www.ualg.pt/curso/1685/plano'},
+  "patrimonio-cultural-arqueologia:16851148": {title:"Seminário de Investigação (área H)",profile:'practice',reason:'research',planUrl:'https://www.ualg.pt/curso/1685/plano'},
+  "patrimonio-cultural-arqueologia:16851154": {title:"Seminário de Investigação (área HA)",profile:'practice',reason:'research',planUrl:'https://www.ualg.pt/curso/1685/plano'},
+  "ciencias-educacao-formacao:14481011": {title:"Seminário de Projeto – Práticas Profissionais em Educação I",profile:'practice',reason:'professional',planUrl:'https://www.ualg.pt/curso/1448/plano'},
+  "ciencias-educacao-formacao:14481016": {title:"Seminário de Projeto – Práticas Profissionais em Educação II",profile:'practice',reason:'professional',planUrl:'https://www.ualg.pt/curso/1448/plano'},
+  "ciencias-educacao-formacao:14481022": {title:"Seminário de Projeto – Práticas Profissionais em Educação III",profile:'practice',reason:'professional',planUrl:'https://www.ualg.pt/curso/1448/plano'},
+  "ciencias-educacao-formacao:14481125": {title:"Seminário de Projeto – Práticas Profissionais em Educação IV",profile:'practice',reason:'professional',planUrl:'https://www.ualg.pt/curso/1448/plano'},
+  "gestao:14181194": {title:"Projeto de Investimento",profile:'review',reason:'investment',planUrl:'https://www.ualg.pt/curso/1418/plano'},
+  "ldcom:14541028": {title:"Seminário",profile:'review',reason:'seminar',planUrl:'https://www.ualg.pt/curso/1454/plano'},
+  "economia:14401088": {title:"Seminário de Economia Aplicada",profile:'review',reason:'seminar',planUrl:'https://www.ualg.pt/curso/1440/plano'},
+};
+export function reviewedModality(row: CoverageUnit): ModalityReview | undefined {
+  const review=modalityReviews[row.course_slug+':'+row.unit_code];
+  return row.measured && row.modality_specific && review?.title===row.unit_title ? review : undefined;
+}
+
+// Choice slots have catalogue guidance, not a prescribed syllabus. Exact identity only.
+type ChoiceGuidance = {title:string;kind:'faculty'|'annual'|'request'|'lesti';planUrl:string};
+const choiceGuidanceRows: Readonly<Record<string,ChoiceGuidance>> = {
+  "biologia:140064315": {title:"Opção a Escolher na Escola/Faculdade",kind:'faculty',planUrl:'https://www.ualg.pt/curso/1413/plano'},
+  "engenharia-civil:14491104": {title:"Outra (definida anualmente pela UO)",kind:'annual',planUrl:'https://www.ualg.pt/curso/1449/plano'},
+  "matematica-aplicada-economia-gestao:140064482": {title:"Opção a Escolher por Requerimento na UALGNET",kind:'request',planUrl:'https://www.ualg.pt/curso/1839/plano'},
+  "lesti:19411037": {title:"Opção I UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+  "lesti:19411038": {title:"Opção II UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+  "lesti:19411039": {title:"Opção III UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+  "lesti:19411040": {title:"Opção IV UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+  "lesti:19411041": {title:"Opção V UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+  "lesti:19411042": {title:"Opção VI UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+  "lesti:19411043": {title:"Opção VII UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+};
+export function choiceGuidance(row: CoverageUnit): ChoiceGuidance | undefined {
+  const guidance=choiceGuidanceRows[row.course_slug+':'+row.unit_code];
+  return row.measured && row.modality_specific && guidance?.title===row.unit_title && coverageProfile(row)==='choice' ? guidance : undefined;
+}
+export function summarizeChoiceGuidance(rows:readonly CoverageUnit[]) {
+  const choices=rows.filter(r=>baselineState(r)==='choice');
+  return {total:choices.length,guided:choices.filter(r=>choiceGuidance(r)).length,withMaterials:choices.filter(r=>r.materials>0).length};
+}
+
 export function coverageProfile(row: CoverageUnit): CoverageProfile {
+  const reviewed=reviewedModality(row);
+  if (reviewed) return reviewed.profile;
   const title=row.unit_title.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   if (/^opcao a escolher(\s|$)/.test(title) || /^opcao [ivx]+ ualg\/ise$/.test(title) || /^outra \(definida anualmente pela uo\)$/.test(title)) return 'choice';
   if (!row.modality_specific || (row.course_slug==='ensino-secundario-portugal' && /\bopcao especifica\b/.test(title))) return 'standard';
