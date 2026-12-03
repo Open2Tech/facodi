@@ -26,6 +26,24 @@ select count(*) as pilot_count,
 from facodi.learning_objects o join facodi.youtube_videos y on y.learning_object_id=o.id and y.youtube_video_id=o.source_id
 join facodi.external_sources s on s.learning_object_id=o.id and s.metadata->>'culture_batch'='culture-pilot-v1'
 where o.metadata#>>'{culture,batch}'='culture-pilot-v1';
+-- Verify cardinality of the exact locked rows, not just joined counts.
+with pilot as (
+ select o.id, o.source_id, o.source_url from facodi.learning_objects o
+ where o.metadata#>>'{culture,batch}'='culture-pilot-v1'
+)
+select count(*) as pilot_objects,
+ count(*) filter(where (select count(*) from facodi.youtube_videos y where y.learning_object_id=p.id)=1) as unique_video_rows,
+ count(*) filter(where (select count(*) from facodi.external_sources s where s.learning_object_id=p.id and s.metadata->>'culture_batch'='culture-pilot-v1' and s.metadata->>'origin'='tube-o2')=1) as unique_provenance_rows,
+ count(*) filter(where exists(select 1 from facodi.learning_objects other where other.id<>p.id and other.object_type='video' and other.published and (other.source_id=p.source_id or other.source_url=p.source_url))) as duplicate_public_references
+from pilot p;
+-- Check actual state constraints and timestamp-maintenance triggers before installation.
+select conrelid::regclass::text as table_name, conname, pg_get_constraintdef(oid) as definition
+from pg_constraint where conrelid in ('facodi.learning_objects'::regclass,'facodi.youtube_videos'::regclass,'facodi.external_sources'::regclass)
+and contype in ('c','u') order by 1,2;
+select event_object_table,trigger_name,action_statement from information_schema.triggers
+where event_object_schema='facodi' and event_object_table in ('learning_objects','youtube_videos','external_sources')
+and event_manipulation='UPDATE' order by 1,2;
+select to_regprocedure('facodi.release_reviewed_cultural_video_v1(uuid,timestamptz,timestamptz,timestamptz,jsonb,text)') is not null as rpc_installed;
 set local role anon;
 select current_user as role,
  (select count(*) from facodi.learning_objects where metadata#>>'{culture,batch}'='culture-pilot-v1' and not published) as visible_drafts,
