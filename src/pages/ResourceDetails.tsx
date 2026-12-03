@@ -1,4 +1,5 @@
 import { AcademicSource } from '@/components/course/AcademicSource';
+import { cultureInfo } from '@/entities/course/culture';
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
@@ -102,6 +103,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
   // Course and unit mirror objects have their own pages; avoid flashing this layout while resolving them.
   if (MIRRORS.includes(resource.object_type) && context.isPending) return <PageState loading />;
 
+  const cultural = resource.source_type === 'tube' ? cultureInfo(resource.metadata) : null;
   const source = safeExternalUrl(resource.source_url);
   const objectives = stringList(resource.objectives);
   const typeLabel = t(`objectTypes.${resource.object_type}`, { defaultValue: resource.object_type });
@@ -154,6 +156,11 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
       className="mb-5 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('sequences.backToSequence')}
     </Link>}
+    {cultural && <aside className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-foreground border-l-4 border-l-brand-cyan p-4">
+      <Link to={catalogReturnPath(location.state, '/cultura')} className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"><ArrowLeft className="size-4" aria-hidden="true" />{t('culture.back')}</Link>
+      {cultural.playlist && <a href={cultural.playlist} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('culture.originalCollection')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
+      <p className="w-full text-sm text-muted-foreground">{t('culture.about')}</p>
+    </aside>}
     <nav aria-label={t('unit.breadcrumb')} className="mb-8 text-sm">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground [&>li]:min-w-0 [&>li]:max-w-full [&>li]:[overflow-wrap:anywhere]">
         <li><Link className={CRUMB} to={catalogReturnPath(location.state, '/resources')} state={catalogReturnLinkState(location.state, '/resources')}>{t('nav.resources')}</Link></li>

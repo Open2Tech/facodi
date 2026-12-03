@@ -13,6 +13,10 @@ describe('FACODI query isolation', () => {
     expect(courseKeys.resources(base)).not.toEqual(courseKeys.resources({ ...base, search: 'math' }));
     expect(courseKeys.resources(base)).not.toEqual(courseKeys.resources({ ...base, tag: 'logic' }));
     expect(courseKeys.units(base)).not.toEqual(courseKeys.resources(base));
+    const culture = { page: 1, search: '', theme: '' };
+    expect(courseKeys.culture(culture)).not.toEqual(courseKeys.culture({ ...culture, theme: 'history' }));
+    expect(courseKeys.culture(culture)).not.toEqual(courseKeys.culture({ ...culture, page: 2 }));
+    expect(courseKeys.culture(culture)).not.toEqual(courseKeys.resources(base));
     expect(courseKeys.units(base)).not.toEqual(courseKeys.publicCourses());
     const topics = { search: '', language: '', objectType: '', area: '' };
     expect(courseKeys.resourceTopics(topics)).not.toEqual(courseKeys.resourceTopics({ ...topics, area: 'science' }));
