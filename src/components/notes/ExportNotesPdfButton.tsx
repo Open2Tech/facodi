@@ -1,6 +1,7 @@
 import { FileDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { Button } from '@/components/ui/button';
 import { groupNotesByResource, type NoteResource, type StudyNote } from '@/entities/notes/notes';
 import { openNotebookPdfPrint, resourcePdfGroups, type NotebookPdfLabels } from '@/entities/notes/notes.pdf';
@@ -46,7 +47,7 @@ export function ExportNotesPdfButton({ notes, resource, className }: {
       toast.error(t('notes.pdfFailed'), { position: 'bottom-left' });
     }
   }
-  return <Button type="button" className={className} disabled={!notes.length} onClick={exportPdf}
+  return <Button type="button" className={learningActionClass('primary', className)} disabled={!notes.length} onClick={exportPdf}
     title={t('notes.pdfPrintHint')}>
     <FileDown className="h-4 w-4" aria-hidden="true" />
     {t('notes.exportPdf')}
