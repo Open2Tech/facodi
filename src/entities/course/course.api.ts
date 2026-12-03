@@ -323,6 +323,10 @@ export async function listEditorial(kind: ContentKind, { page, search, status, o
 
 /** Object types in use, with counts. Editors see every row RLS allows; the public facet mirrors the catalogue filter. */
 export async function getObjectTypeFacets(signal?: AbortSignal) {
+  const { data: facets, error: facetError } = await supabase.rpc('get_editorial_object_type_facets_v1').abortSignal(signal);
+  if (!facetError) return (facets ?? []).map(row => ({ value: row.value, count: Number(row.item_count) }));
+  if (facetError.code !== 'PGRST202') throw new Error(getSupabaseErrorMessage(facetError));
+  // Older deployments: retain the bounded legacy response until the migration is applied.
   const { data, error } = await supabase.from('learning_objects').select('object_type').limit(5000).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   const counts = new Map<string, number>();
