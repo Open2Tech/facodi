@@ -321,6 +321,13 @@ describe('FACODI Data API contract', () => {
   });
   it('filters the editorial list by status and object type and counts each status with the same scope', async () => {
     const seen: URLSearchParams[] = [];
+    let countCalls = 0;
+    server.use(http.post(`${endpoint}/rpc/get_editorial_status_counts_v1`, async ({ request }) => {
+      countCalls++;
+      expect(request.headers.get('Content-Profile')).toBe('facodi');
+      expect(await request.json()).toEqual({ p_kind: 'learning_objects', p_title_pattern: '%algebra%', p_object_type: 'video' });
+      return HttpResponse.json([{ draft: 380, active: 2, published: 2, archived: 2 }]);
+    }));
     server.use(http.all(`${endpoint}/learning_objects`, ({ request }) => {
       const url = new URL(request.url);
       seen.push(url.searchParams);
@@ -336,9 +343,14 @@ describe('FACODI Data API contract', () => {
     const result = await listEditorial('learning_objects', { search: 'algebra', language: '', page: 1, status: 'draft', objectType: 'video' });
     expect(result.total).toBe(380);
     expect(result.statusCounts).toEqual({ draft: 380, active: 2, published: 2, archived: 2 });
-    expect(seen).toHaveLength(5);
+    expect(seen).toHaveLength(1);
+    expect(countCalls).toBe(1);
   });
   it('ignores the object type filter outside educational objects', async () => {
+    server.use(http.post(`${endpoint}/rpc/get_editorial_status_counts_v1`, async ({ request }) => {
+      expect(await request.json()).toEqual({ p_kind: 'courses' });
+      return HttpResponse.json([{ draft: 0, active: 0, published: 0, archived: 0 }]);
+    }));
     server.use(http.all(`${endpoint}/courses`, ({ request }) => {
       expect(new URL(request.url).searchParams.has('object_type')).toBe(false);
       return request.method === 'HEAD'
