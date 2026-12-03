@@ -3997,6 +3997,17 @@
       "observed_last_24h": "Observés dans les dernières 24 h",
       "observed_last_7d": "Observés dans les 7 derniers jours",
       "oldest_due_at": "Plus ancienne vérification en retard"
+    },
+    "externalPilot": {
+      "title": "Pilote de maintenance des références externes",
+      "description": "Pilote global de six références. Demandes enregistrées dans KF, et non missions Odoo ni pannes confirmées. Une demande inactive peut indiquer une sortie du périmètre ; elle ne prouve pas une récupération.",
+      "open": "Demandes ouvertes",
+      "inactive": "Demandes inactives",
+      "state": {
+        "requires_review": "Révision nécessaire",
+        "timeout_inconclusive": "Non concluant",
+        "source_changed": "Source modifiée"
+      }
     }
   }
 }

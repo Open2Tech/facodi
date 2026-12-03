@@ -198,6 +198,15 @@ export default function EducationalCoverageDashboard() {
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{(['total','never_checked','identity_changed','due','observed_last_24h','observed_last_7d'] as const).map(key=><div key={key} className="border border-border p-3"><dt className="text-xs text-muted-foreground">{t('coverage.auditBacklog.'+key)}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{fmt(data.youtube_audit_backlog![key])}</dd></div>)}</dl>
           <p className="text-sm">{t('coverage.auditBacklog.oldest_due_at')}: {data.youtube_audit_backlog.oldest_due_at?<time dateTime={data.youtube_audit_backlog.oldest_due_at}>{new Date(data.youtube_audit_backlog.oldest_due_at).toLocaleString(i18n.language)}</time>:'—'}</p>
         </div>}
+        {data.external_maintenance_pilot&&<div className="space-y-3 border border-border bg-card p-4">
+          <h3 className="font-semibold">{t('coverage.externalPilot.title')}</h3>
+          <p className="text-sm text-muted-foreground">{t('coverage.externalPilot.description')}</p>
+          <div className="grid gap-3 sm:grid-cols-2">{(['open','inactive'] as const).map(key=><div key={key} className="border border-border p-3"><p className="text-xs text-muted-foreground">{t('coverage.externalPilot.'+key)}</p><p className="mt-1 text-xl font-semibold tabular-nums">{fmt(data.external_maintenance_pilot![key])}</p></div>)}</div>
+          {data.external_maintenance_pilot.rows.length===0?<p className="text-sm text-muted-foreground">{t('coverage.maintenance.empty')}</p>:<Table>
+            <TableHeader><TableRow><TableHead>{t('coverage.maintenance.resource')}</TableHead><TableHead>{t('coverage.status')}</TableHead><TableHead className="text-right">{t('coverage.maintenance.impact')}</TableHead><TableHead>{t('coverage.health.latest_evidence')}</TableHead></TableRow></TableHeader>
+            <TableBody>{data.external_maintenance_pilot.rows.map(r=>{const url=safeMaintenanceUrl(r.source_url);return <TableRow key={r.incident_key}><TableCell className="min-w-52">{url?<a className="font-medium underline underline-offset-4" href={url} target="_blank" rel="noopener noreferrer">{r.title}</a>:r.title}<span className="block text-xs text-muted-foreground font-mono">{r.incident_key.slice(0,12)}</span></TableCell><TableCell>{t('coverage.externalPilot.state.'+r.check_status)}</TableCell><TableCell className="text-right tabular-nums">{t('coverage.maintenance.units',{count:r.affected_units})}<span className="block text-xs text-muted-foreground">{t('coverage.maintenance.courses',{count:r.affected_courses})}</span></TableCell><TableCell><time dateTime={r.checked_at}>{new Date(r.checked_at).toLocaleDateString(i18n.language)}</time></TableCell></TableRow>})}</TableBody>
+          </Table>}
+        </div>}
       </section>
       <ResourceMaintenanceQueue key={JSON.stringify([institution,course])} institution={institution} course={course}/>
       <section className="space-y-3" aria-labelledby="coverage-units">

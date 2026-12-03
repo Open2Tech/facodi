@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema, externalMaintenancePilotSchema } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -102,5 +102,15 @@ describe('audit backlog',()=>{
   expect(youtubeAuditBacklogSchema.parse(b)).toEqual(b);
   expect(youtubeAuditBacklogSchema.parse({...b,due:0,oldest_due_at:null}).oldest_due_at).toBeNull();
   expect(youtubeAuditBacklogSchema.safeParse({...b,never_checked:-1}).success).toBe(false);
+ });
+});
+
+describe('external maintenance pilot',()=>{
+ it('keeps reference review demands separate from YouTube failures and bounds the pilot',()=>{
+  const r={subject_id:'18fba50a-0600-d92b-b665-2f0f02c28a16',title:'Reference',source_url:'https://example.org/',check_status:'requires_review',checked_at:'2026-12-03T09:00:00Z',affected_units:39,affected_courses:1,first_seen_at:'2026-12-03T10:00:00Z',last_seen_at:'2026-12-03T10:00:00Z',incident_key:'a'.repeat(64)};
+  const p={scope:'external_reference_review_pilot_v1',open:1,inactive:0,rows:[r]};
+  expect(externalMaintenancePilotSchema.parse(p)).toEqual(p);
+  expect(externalMaintenancePilotSchema.safeParse({...p,rows:[{...r,check_status:'unavailable_response'}]}).success).toBe(false);
+  expect(externalMaintenancePilotSchema.safeParse({...p,rows:Array(7).fill(r)}).success).toBe(false);
  });
 });
