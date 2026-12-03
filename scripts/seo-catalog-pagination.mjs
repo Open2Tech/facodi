@@ -98,6 +98,29 @@ export function snapshotGatewayRetryDelay({ pathname, method, status, code, atte
   return 3000 * (2 ** attempt);
 }
 
+/** Bound timeout amplification across every page, retry and recursive split.
+ * Exhaustion is deliberately not SQLSTATE 57014: callers must stop, not split.
+ * Counters are aggregate only; no URLs, credentials or catalogue rows in logs.
+ */
+export function createSnapshotReadBudget(maxTimeouts = 12) {
+  if (!Number.isSafeInteger(maxTimeouts) || maxTimeouts < 1) throw new Error('Invalid SEO timeout budget.');
+  const counts = { requests: 0, exactCounts: 0, statementTimeouts: 0, gatewayRetries: 0 };
+  return {
+    request(count) {
+      counts.requests++;
+      if (count) counts.exactCounts++;
+    },
+    statementTimeout() {
+      counts.statementTimeouts++;
+      if (counts.statementTimeouts >= maxTimeouts) {
+        throw new Error('SEO snapshot SQL timeout budget exhausted; aborting build without publishing partial catalogue.');
+      }
+    },
+    gatewayRetry() { counts.gatewayRetries++; },
+    summary() { return { ...counts }; },
+  };
+}
+
 /** Only parent types consumed by the SEO graph. All IDs come from public reads. */
 export function snapshotRelationParents(units, resources, sequences) {
   return [...new Set([
