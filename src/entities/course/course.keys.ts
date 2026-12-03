@@ -2,6 +2,9 @@ import type { CatalogParams, ContentKind, ResourceTopicParams } from '@/entities
 
 export const courseKeys = {
   all: ['facodi'] as const,
+  outcomeReviewAll: (userId: string) => ['facodi', 'private', userId, 'outcome-review'] as const,
+  outcomeReviewContext: (userId: string, outcomeId: string) => ['facodi', 'private', userId, 'outcome-review', outcomeId, 'context'] as const,
+  outcomeReviewChecks: (userId: string, outcomeId: string, fingerprint: string) => ['facodi', 'private', userId, 'outcome-review', outcomeId, 'checks', fingerprint] as const,
   schoolReviewCourses: (userId: string) => ['facodi','private',userId,'school-review-courses'] as const,
   schoolReviewQueue: (userId: string, courseId: string) => ['facodi','private',userId,'school-review-queue',courseId] as const,
   curricularProgressAll: (userId: string) => ['facodi', 'private', userId, 'curricular-progress'] as const,
@@ -12,6 +15,7 @@ export const courseKeys = {
   communityProgress: (userId: string, courseId: string, ids: string[]) => ['facodi', 'community-progress', userId, courseId, ids] as const,
   communityProgressOverview: (userId: string, ids: string[]) => ['facodi', 'community-progress', userId, 'overview', ids] as const,
   publicCourses: () => ['facodi', 'courses', 'public'] as const,
+  culture: (params: { page: number; search: string; theme: string }) => ['facodi', 'culture', 'public', params] as const,
   units: (params: CatalogParams) => ['facodi', 'units', 'public', params] as const,
   resources: (params: CatalogParams) => ['facodi', 'resources', 'public', params] as const,
   unitFacets: () => ['facodi', 'units', 'facets', 'public'] as const,

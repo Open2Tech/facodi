@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems, snapshotRelationParents } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout } from './seo-catalog-pagination.mjs';
 
 const row = (n, slug) => ({ id: `00000000-0000-0000-0000-${String(n).padStart(12,'0')}`, slug });
 const count = value => Number(value);
@@ -129,7 +129,7 @@ test('scans disjoint parent batches with exact counts and no global relation que
     return {data:scoped.filter(r=>!cursor||r.id>cursor).slice(0,Number(opts.query.limit)),contentRange:opts.count?String(scoped.length):null};
   };
   assert.deepEqual(await fetchSnapshotRelations(request,count,10,[...ids,ids[0]]),rows);
-  assert.equal(calls.filter(c=>c.count).length,6);
+  assert.equal(calls.filter(c=>c.count).length,4);
 });
 
 test('rejects invalid scope and out-of-scope returned rows', async () => {
@@ -142,7 +142,7 @@ test('rechecks scoped exact counts and refuses drift after a batch is scanned', 
   const id = row(1,'p').id;
   let calls = 0;
   const rel = {id:row(2,'r').id,parent_object_id:id,child_object_id:row(3,'c').id,position:1};
-  await assert.rejects(fetchSnapshotRelations(async()=>({data:[rel],contentRange:String(++calls === 3 ? 2 : 1)}),count,10,[id]),/changed during/);
+  await assert.rejects(fetchSnapshotRelations(async()=>({data:[rel],contentRange:String(++calls === 2 ? 2 : 1)}),count,10,[id]),/changed during/);
 });
 
 test('does not request unscoped relations for an empty explicit parent set', async () => {
@@ -169,17 +169,16 @@ test('splits timed-out parent batches without losing rows, including a failed la
 test('splits verification counts on timeout and detects drift in a smaller scope', async () => {
   const ids = [row(1,'p').id,row(2,'p').id];
   const rows = ids.map((id,i)=>({id:row(i+100,'r').id,parent_object_id:id,child_object_id:row(i+200,'c').id,position:1}));
-  let verification = 0;
   let drift = false;
   const request = async (_table, opts) => {
     const parents = opts.query.parent_object_id.slice(4,-1).split(',');
     const scoped = rows.filter(r=>parents.includes(r.parent_object_id));
-    if (opts.query.select === 'id' && parents.length===2 && ++verification>1) throw Object.assign(new Error('statement timeout'),{code:'57014'});
+    if (opts.query.select === 'id' && parents.length===2) throw Object.assign(new Error('statement timeout'),{code:'57014'});
     const total = scoped.length + (drift && parents.length===1 && parents[0]===ids[0] ? 1 : 0);
     return {data:scoped.slice(0,Number(opts.query.limit)),contentRange:opts.count?String(total):null};
   };
   assert.deepEqual(await fetchSnapshotRelations(request,count,10,ids),rows);
-  verification=0; drift=true;
+  drift=true;
   await assert.rejects(fetchSnapshotRelations(request,count,10,ids),/changed during/);
 });
 
@@ -191,4 +190,16 @@ test('does not split permission errors or accept a timed-out single parent', asy
   calls=0;
   await assert.rejects(fetchSnapshotRelations(async()=>{calls++;throw Object.assign(new Error('statement timeout'),{code:'57014'});},count,10,ids),/statement timeout/);
   assert.equal(calls,2);
+});
+
+
+test('avoids repeated timeouts before adaptive relation splits', () => {
+  const parent = row(1, 'p').id;
+  const other = row(2, 'p').id;
+  assert.equal(shouldRetrySnapshotTimeout('learning_object_relations','GET',{parent_object_id:'in.('+parent+','+other+')'}),false);
+  assert.equal(shouldRetrySnapshotTimeout('learning_object_relations','GET',{}),false);
+  assert.equal(shouldRetrySnapshotTimeout('learning_object_relations','GET',{parent_object_id:'in.('+parent+')'}),true);
+  assert.equal(shouldRetrySnapshotTimeout('courses','GET',{}),true);
+  assert.equal(shouldRetrySnapshotTimeout('rpc/list_public_editorial_sequences_v1','POST',{},true),true);
+  assert.equal(shouldRetrySnapshotTimeout('rpc/other','POST',{}),false);
 });

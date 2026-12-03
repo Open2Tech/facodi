@@ -1,0 +1,34 @@
+import type { Json } from '@/integrations/supabase/types';
+
+export const CULTURE_THEMES = ['cinema', 'history', 'lusophony', 'arts', 'society'] as const;
+export type CultureTheme = typeof CULTURE_THEMES[number];
+export type CultureParams = { page: number; search: string; theme: CultureTheme | '' };
+
+function record(value: Json | undefined | null): Record<string, Json | undefined> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+}
+
+export function readCultureTheme(value: string | null | undefined): CultureTheme | '' {
+  return CULTURE_THEMES.find(theme => theme === value) ?? '';
+}
+
+export function readCultureParams(params: URLSearchParams): CultureParams {
+  const page = Number(params.get('page') ?? '1');
+  return {
+    page: Number.isSafeInteger(page) && page > 0 && page <= 10000 ? page : 1,
+    search: (params.get('q') ?? '').slice(0, 120),
+    theme: readCultureTheme(params.get('theme')),
+  };
+}
+
+export function cultureInfo(metadata: Json | null | undefined) {
+  const culture = record(record(metadata).culture);
+  const theme = typeof culture.theme === 'string' ? readCultureTheme(culture.theme) : '';
+  if (culture.version !== 1 || !theme) return null;
+  const collection = typeof culture.collection_title === 'string' ? culture.collection_title.slice(0, 240) : null;
+  const director = typeof culture.director === 'string' ? culture.director.slice(0, 240) : null;
+  const year = typeof culture.production_year === 'number' && Number.isInteger(culture.production_year) && culture.production_year >= 1888 && culture.production_year <= 2100 ? culture.production_year : null;
+  const playlist = typeof culture.playlist_id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(culture.playlist_id)
+    ? 'https://open2.tech/playlists/' + culture.playlist_id : null;
+  return { theme, collection, director, year, playlist };
+}

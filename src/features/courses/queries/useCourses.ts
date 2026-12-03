@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unitQueryOptions } from './unitQuery';
 import { courseKeys } from '@/entities/course/course.keys';
+import { listCultureResources } from '@/entities/course/course.api';
+import type { CultureParams } from '@/entities/course/culture';
 import { listCommunityCourses, getResourceContext, listChannelVideos, listFeaturedVideos, listContainedVideos, changePublication, findContentOptions, getCatalogCounts, getCourse, getObjectTypeFacets, getOverview, getUnitFacets, getResource, listPublicCourses, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
 import type { CatalogParams, ContentKind } from '@/entities/course/course.types';
 import { useAuth } from '@/features/auth/useAuth';
@@ -21,6 +23,9 @@ export function useUnitFacets() {
 }
 export function useUnit(courseSlug: string, unitSlug: string) {
   return useQuery(unitQueryOptions(courseSlug, unitSlug));
+}
+export function useCultureResources(params: CultureParams) {
+  return useQuery({ queryKey: courseKeys.culture(params), queryFn: ({ signal }) => listCultureResources(params, signal) });
 }
 export function useResources(params: CatalogParams) {
   return useQuery({ queryKey: courseKeys.resources(params), queryFn: ({ signal }) => listResources(params, signal), placeholderData: keepPreviousData });

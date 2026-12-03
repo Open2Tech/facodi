@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight } from 'lucide-react';
@@ -9,9 +9,11 @@ import { useAuth } from '@/features/auth/useAuth';
 import { SOCIAL_PROFILES } from '@/shared/seo/seo';
 import { isPrivateRoute, isPreviewHost, NOINDEX } from '@/shared/seo/indexingPolicy';
 import { SectionLink } from '@/components/layout/SectionLink';
-import { LEARNER_PROFILE_COLLECTION_ENABLED } from '@/entities/learner/learnerProfile';
-import { LearnerProfileInvitation } from '@/components/profile/LearnerProfileInvitation';
+import { LEARNER_PROFILE_COLLECTION_ENABLED } from '@/entities/learner/learnerProfileRelease';
 import { SiteHeader } from '@/components/layout/SiteHeader';
+
+// Do not pull profile collection code into the public shell while the release gate is closed.
+const LearnerProfileInvitation = lazy(() => import('@/components/profile/LearnerProfileInvitation').then(module => ({ default: module.LearnerProfileInvitation })));
 
 const footerLink = 'inline-flex min-h-11 max-w-full items-center [overflow-wrap:anywhere] font-medium underline-offset-4 transition-colors motion-reduce:transition-none hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
@@ -27,7 +29,7 @@ export default function FacodiLayout() {
   }, [location.pathname]);
   useEffect(() => { document.documentElement.lang = i18n.language; }, [i18n.language]);
   const footer = [
-    { title: t('footer.learn'), swatch: 'bg-primary', textTone: 'text-primary', links: [{ to: '/courses', title: t('content.courses') }, { to: '/units', title: t('content.curricular_units') }, { to: '/resources', title: t('nav.resources') }, { to: '/sequences', title: t('nav.sequences') }] },
+    { title: t('footer.learn'), swatch: 'bg-primary', textTone: 'text-primary', links: [{ to: '/courses', title: t('content.courses') }, { to: '/units', title: t('content.curricular_units') }, { to: '/resources', title: t('nav.resources') }, { to: '/cultura', title: t('culture.nav') }, { to: '/sequences', title: t('nav.sequences') }] },
     { title: t('footer.project'), swatch: 'bg-brand-cyan', textTone: 'text-brand-cyan', links: [{ to: '/about', title: t('nav.about') }, { to: '/how-it-works', title: t('learningGuide.nav') }, { to: '/community', title: t('projectCommunity.nav') }, { to: '/about#contribute', title: t('footer.contribute') }] },
     { title: t('footer.account'), swatch: 'bg-brand-mint', textTone: 'text-brand-mint', links: user
       ? [{ to: '/dashboard', title: t('nav.dashboard') }, { to: '/notes', title: t('nav.notes') }, { to: '/profile', title: t('nav.profile') }]
@@ -45,7 +47,7 @@ export default function FacodiLayout() {
     {/* At least one screen tall (minus the 5rem header), so the footer starts below the fold while a page loads
         its data and never jumps into view (cumulative layout shift). */}
     <main id="main" tabIndex={-1} className="mx-auto min-h-[calc(100svh-5rem)] w-full max-w-7xl flex-1 px-5 py-8 outline-none sm:py-12 lg:px-8">
-      {LEARNER_PROFILE_COLLECTION_ENABLED && user && !user.is_anonymous && role === 'user' && <LearnerProfileInvitation key={user.id} userId={user.id} />}
+      {LEARNER_PROFILE_COLLECTION_ENABLED && user && !user.is_anonymous && role === 'user' && <Suspense fallback={null}><LearnerProfileInvitation key={user.id} userId={user.id} /></Suspense>}
       <Outlet />
     </main>
     <footer className="mt-12 bg-ink text-ink-foreground">

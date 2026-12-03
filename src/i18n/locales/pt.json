@@ -2236,7 +2236,7 @@
   },
   "legal": {
     "common": {
-      "close": "Fechar",
+    "close": "Fechar",
       "updated": "Última atualização:",
       "toc": "Nesta página",
       "summary": "Em resumo",
@@ -4058,6 +4058,35 @@
         "review": "Confirmar programa e modalidade antes de aplicar uma meta."
       }
     }
+  },
+  "culture": {
+    "nav": "Cultura",
+    "title": "FACODI Cultura",
+    "description": "O conhecimento não acaba na sala de aula. Descobre cinema, documentários, arte e outras perspetivas sobre o mundo.",
+    "partnership": "Em colaboração com o Tube O2",
+    "visitTube": "Explorar o Tube O2",
+    "explore": "Explora o cinema e a cultura na FACODI",
+    "search": "Pesquisar filmes e referências culturais",
+    "themes": "Temas culturais",
+    "all": "Todos",
+    "library": "Biblioteca cultural",
+    "theme": {
+      "cinema": "Cinema",
+      "history": "História e memória",
+      "lusophony": "Mundo lusófono",
+      "arts": "Arte e criatividade",
+      "society": "Sociedade e cidadania"
+    },
+    "noMatches": "Nenhuma referência encontrada",
+    "noMatchesDescription": "Experimenta outro tema ou uma pesquisa diferente.",
+    "empty": "A curadoria cultural está a ser preparada",
+    "emptyDescription": "As referências ficam disponíveis depois da revisão editorial. Entretanto, explora o catálogo original do Tube O2.",
+    "clear": "Limpar filtros",
+    "open": "Explorar referência",
+    "aboutTitle": "Cultura, curiosidade e aprendizagem",
+    "about": "Referências culturais complementares, sem equivalência curricular automática. Os vídeos permanecem nas fontes originais; a curadoria não certifica a revisão integral nem concede créditos académicos.",
+    "back": "Voltar à Cultura",
+    "originalCollection": "Coleção original no Tube O2"
   },
   "coverageCsv": {
     "download": "Exportar CSV",

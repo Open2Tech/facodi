@@ -139,6 +139,12 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   [src/shared/theme](../src/shared/theme) em vez de escrever no `localStorage`;
   um novo armazenamento no navegador exige atualizar a política de cookies.
 - [src/i18n/locales](../src/i18n/locales): quatro idiomas, um único conjunto de keys.
+  Inglês é o fallback eager; português, espanhol e francês são importados
+  quando selecionados. O arranque aguarda `i18nReady`. PT/EN mantêm precache
+  para utilização offline; ES/FR ficam em cache após utilização. O build
+  verifica a separação dos chunks e a política de precache/preload.
+  A separação reduz o JS inicial do HTML, mas visitantes PT continuam a
+  carregar o português e o fallback inglês; não implica melhoria de LCP.
 
 Consultas públicas têm filtros explícitos mesmo em sessões editoriais.
 Consultas editoriais têm keys com identidade, cancelamento e limpeza de cache.
@@ -272,3 +278,34 @@ O frontend social Tube O2 e o adaptador Odoo foram retirados da árvore ativa.
 Documentos em `docs/features/facodi-curriculum*`, assets antigos e o servidor
 de metadata descrevem a integração anterior, não a arquitetura FACODI atual.
 Não executar/publicar configurações históricas em produção.
+
+
+## Orçamento de performance do build
+
+O CI existente executa `scripts/check-build-performance.mjs` depois do build.
+Mede bytes gzip decimais dos scripts de entrada, preloads e CSS local referenciados
+no HTML, e o total dos ficheiros JS emitidos. O relatório identifica os assets
+iniciais e os dez maiores chunks, sem incluir conteúdos ou credenciais.
+A referência de 2026-12-03 (commit `17846cec`, CI) foi 147 626 bytes de entrada,
+381 230 bytes de JS inicial, 861 452 bytes de JS total (178 chunks); Vite indicou
+18,43 kB gzip no CSS principal. Os limites são respetivamente 180, 420, 1000 e
+25 kB (CSS inicial). Não confundir o total de JS emitido com bytes transferidos
+na primeira visita: páginas e idiomas diferidos só são pedidos quando necessários,
+e a instalação PWA tem um custo próprio. A medição estática não inclui chunks
+lazy da rota, TTFB, LCP, INP, CLS nem latência do Supabase. Para estes indicadores,
+consultar o workflow público de baseline e validar a revisão medida.
+
+Não remover dependências ou primitivas com base apenas na presença de um ficheiro
+ou no tamanho de `node_modules`. Confirmar imports, entradas dinâmicas, testes e
+build, e atualizar `bun.lock` com Bun quando uma remoção estiver demonstrada.
+
+### Isolamento de funcionalidades suspensas
+
+Os gates de recolha do perfil do estudante e de impacto vivem em
+`src/entities/learner/learnerProfileRelease.ts`, sem imports de validação,
+consultas ou UI. `learnerProfile.ts` reexporta a mesma decisão; não duplicar
+flags. O layout importa apenas o gate leve e a eventual caixa de convite é
+lazy, com Suspense local. Ambas as recolhas continuam desativadas; esta
+separação não é uma autorização para reativá-las. O guard do frontend não
+substitui RLS ou as regras do servidor. Confirmar o efeito no bundle com os
+orçamentos e os testes de perfil suspenso existentes.

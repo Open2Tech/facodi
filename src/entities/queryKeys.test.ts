@@ -13,6 +13,10 @@ describe('FACODI query isolation', () => {
     expect(courseKeys.resources(base)).not.toEqual(courseKeys.resources({ ...base, search: 'math' }));
     expect(courseKeys.resources(base)).not.toEqual(courseKeys.resources({ ...base, tag: 'logic' }));
     expect(courseKeys.units(base)).not.toEqual(courseKeys.resources(base));
+    const culture = { page: 1, search: '', theme: '' };
+    expect(courseKeys.culture(culture)).not.toEqual(courseKeys.culture({ ...culture, theme: 'history' }));
+    expect(courseKeys.culture(culture)).not.toEqual(courseKeys.culture({ ...culture, page: 2 }));
+    expect(courseKeys.culture(culture)).not.toEqual(courseKeys.resources(base));
     expect(courseKeys.units(base)).not.toEqual(courseKeys.publicCourses());
     const topics = { search: '', language: '', objectType: '', area: '' };
     expect(courseKeys.resourceTopics(topics)).not.toEqual(courseKeys.resourceTopics({ ...topics, area: 'science' }));
@@ -21,6 +25,10 @@ describe('FACODI query isolation', () => {
   });
   it('separates identities and editorial domains from public results', () => {
     const params = { page: 1, search: '', language: '' };
+    expect(courseKeys.outcomeReviewContext('alice', 'o1')).not.toEqual(courseKeys.outcomeReviewContext('bob', 'o1'));
+    expect(courseKeys.outcomeReviewChecks('alice', 'o1', 'v1')).not.toEqual(courseKeys.outcomeReviewChecks('alice', 'o1', 'v2'));
+    expect(courseKeys.outcomeReviewChecks('alice', 'o1', 'v1')).not.toEqual(courseKeys.outcomeReviewChecks('alice', 'o2', 'v1'));
+    expect(courseKeys.outcomeReviewChecks('alice', 'o1', 'v1').slice(0, 4)).toEqual(courseKeys.outcomeReviewAll('alice'));
     expect(courseKeys.curricularProgress('alice', 'a')).not.toEqual(courseKeys.curricularProgress('bob', 'a'));
     expect(courseKeys.curricularProgress('alice', 'a')).not.toEqual(courseKeys.curricularProgress('alice', 'b'));
     expect(courseKeys.curricularProgress('alice', 'a').slice(0, 4)).toEqual(courseKeys.curricularProgressAll('alice'));

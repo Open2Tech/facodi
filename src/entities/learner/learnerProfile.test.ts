@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { buildLearnerProfilePatch, LEARNER_IMPACT_COLLECTION_ENABLED, assertLearnerProfileCollectionEnabled, LEARNER_PROFILE_COLLECTION_ENABLED, blankLearnerProfile, learnerProfileKeys, learnerProfileSchema } from './learnerProfile';
 
+import * as release from './learnerProfileRelease';
+
 describe('private learner profile', () => {
+  it('uses the same closed release gates in the shell and profile domain', () => {
+    expect(release.LEARNER_PROFILE_COLLECTION_ENABLED).toBe(LEARNER_PROFILE_COLLECTION_ENABLED);
+    expect(release.LEARNER_IMPACT_COLLECTION_ENABLED).toBe(LEARNER_IMPACT_COLLECTION_ENABLED);
+    expect(release.assertLearnerProfileCollectionEnabled).toBe(assertLearnerProfileCollectionEnabled);
+    expect(release.LEARNER_PROFILE_COLLECTION_ENABLED).toBe(false);
+    expect(release.LEARNER_IMPACT_COLLECTION_ENABLED).toBe(false);
+  });
   it('keeps new collection disabled until the documented release gates pass', () => {
     expect(LEARNER_PROFILE_COLLECTION_ENABLED).toBe(false);
     expect(LEARNER_IMPACT_COLLECTION_ENABLED).toBe(false);

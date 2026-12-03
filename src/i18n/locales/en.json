@@ -2236,7 +2236,7 @@
   },
   "legal": {
     "common": {
-      "close": "Close",
+    "close": "Close",
       "updated": "Last updated:",
       "toc": "On this page",
       "summary": "In short",
@@ -4058,6 +4058,35 @@
         "review": "Confirm syllabus and modality before assigning a baseline."
       }
     }
+  },
+  "culture": {
+    "nav": "Culture",
+    "title": "FACODI Culture",
+    "description": "Learning doesn't end in the classroom. Discover films, documentaries, art and new perspectives on the world.",
+    "partnership": "In collaboration with Tube O2",
+    "visitTube": "Explore Tube O2",
+    "explore": "Explore film and culture at FACODI",
+    "search": "Search films and cultural references",
+    "themes": "Cultural themes",
+    "all": "All",
+    "library": "Cultural library",
+    "theme": {
+      "cinema": "Cinema",
+      "history": "History and memory",
+      "lusophony": "Portuguese-speaking world",
+      "arts": "Art and creativity",
+      "society": "Society and citizenship"
+    },
+    "noMatches": "No references found",
+    "noMatchesDescription": "Try a different theme or search.",
+    "empty": "The cultural collection is being prepared",
+    "emptyDescription": "References become available after editorial review. Meanwhile, explore the original Tube O2 catalogue.",
+    "clear": "Clear filters",
+    "open": "Explore reference",
+    "aboutTitle": "Culture, curiosity and learning",
+    "about": "Complementary cultural references, without automatic curricular equivalence. Videos remain at their original sources; curation does not certify full review or grant academic credits.",
+    "back": "Back to Culture",
+    "originalCollection": "Original collection on Tube O2"
   },
   "coverageCsv": {
     "download": "Export CSV",

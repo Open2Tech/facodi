@@ -10,7 +10,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
  * count at the end; a changed catalogue or an incomplete response fails closed.
  * Like the previous multi-request scan, this is not a transactional snapshot.
  */
-async function fetchById(request, exactSnapshotCount, table, filters, projection, validateRow, pageSize) {
+async function fetchById(request, exactSnapshotCount, table, filters, projection, validateRow, pageSize, { verifyAfter = true } = {}) {
   const rows = [];
   let cursor;
   let expectedTotal;
@@ -50,7 +50,7 @@ async function fetchById(request, exactSnapshotCount, table, filters, projection
     }
   } while (rows.length < expectedTotal);
 
-  await verifyCount();
+  if (verifyAfter) await verifyCount();
   return rows;
 }
 
@@ -58,6 +58,15 @@ export async function fetchSnapshotResources(request, exactSnapshotCount, pageSi
   const rows = await fetchById(request, exactSnapshotCount, 'learning_objects', filters, projection,
     row => typeof row.slug === 'string', pageSize);
   return rows.sort((a, b) => a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : a.id.localeCompare(b.id));
+}
+
+/** Parent batches already have an adaptive split on SQLSTATE 57014. Retrying
+ * the same large request twice before splitting amplifies database overload.
+ * Retain existing retry behavior for singleton scopes and other reads. */
+export function shouldRetrySnapshotTimeout(pathname, method, query = {}, retryStatementTimeout = false) {
+  if (method !== 'GET') return retryStatementTimeout;
+  if (pathname !== 'learning_object_relations') return true;
+  return /^in\.\([^,()]+\)$/.test(query.parent_object_id ?? '');
 }
 
 /** Only parent types consumed by the SEO graph. All IDs come from public reads. */
@@ -89,7 +98,7 @@ async function fetchRelationsForParents(request, exactSnapshotCount, table, base
     const allowed = new Set(ids);
     try {
       const part = await fetchById(request, exactSnapshotCount, table, scopedFilters(ids), select,
-        row => valid(row) && allowed.has(row.parent_object_id), Math.min(pageSize, 250));
+        row => valid(row) && allowed.has(row.parent_object_id), Math.min(pageSize, 250), { verifyAfter: false });
       const counts = new Map(ids.map(id => [id, 0]));
       for (const row of part) counts.set(row.parent_object_id, counts.get(row.parent_object_id) + 1);
       rows.push(...part);
@@ -120,6 +129,9 @@ async function fetchRelationsForParents(request, exactSnapshotCount, table, base
   for (let offset = 0; offset < parents.length; offset += batchSize) {
     await scan(parents.slice(offset, offset + batchSize));
   }
+  // One final exact count per leaf is sufficient: the first page supplied the
+  // initial count and fetchById still verifies immediately on incomplete data.
+  // Avoid a redundant mid-scan count before this final integrity check.
   for (const { ids, counts } of partitions) await verify(ids, counts);
   return rows;
 }

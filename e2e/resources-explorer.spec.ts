@@ -158,3 +158,35 @@ test('an empty sequence search leads to videos with the same filters and to reso
   await expect(page).toHaveURL('/login?next=%2Fsuggest');
   await expect(page.getByText('Sign in or create an account to suggest a resource and follow its progress in your history.')).toBeVisible();
 });
+
+for (const width of [375, 1280]) {
+  test(`catalogue continuity restores result and viewport on return at ${width}px`, async ({ page }) => {
+    await catalogue(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height: 900 });
+    const resource = { ...videos[8], objectives: [], keywords: [], status: 'active', published: true };
+    await page.route('**/rest/v1/learning_objects*', route => route.fulfill({ json: resource }));
+    const origin = '/resources?type=video&search=algebra&language=pt';
+    await page.goto(origin);
+    const result = page.getByRole('heading', { name: resource.title, exact: true }).getByRole('link');
+    await expect(result).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const via of ['history', 'breadcrumb'] as const) {
+      // Use the real position of the anchor instead of assuming card heights.
+      await result.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const offset = await result.evaluate(element => element.getBoundingClientRect().top);
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+      await result.click();
+      await expect(page.getByRole('heading', { level: 1, name: resource.title })).toBeVisible();
+      if (via === 'history') await page.goBack();
+      else await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Resources' }).click();
+      await expect(page).toHaveURL(origin);
+      await expect(result).toBeFocused();
+      await expect.poll(async () => Math.abs(await result.evaluate(element => element.getBoundingClientRect().top) - offset)).toBeLessThan(32);
+      await expect(page.getByRole('main').getByRole('searchbox', { name: 'Search the library' })).toHaveValue('algebra');
+      await expect(result).toBeInViewport();
+    }
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
