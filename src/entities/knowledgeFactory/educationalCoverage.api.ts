@@ -16,7 +16,7 @@ export async function fetchEducationalCoverageUnit(unitId: string) {
 
 export async function fetchResourceMaintenance(filters:MaintenanceFilters) {
   const {data,error}=await supabase.rpc('kf_resource_maintenance_v1',{
-    p_course_slug:filters.course||null,p_institution:filters.institution||null,
+    p_course_slug:filters.course,p_institution:filters.institution,
     p_status:filters.status,p_type:filters.type,p_limit:maintenancePageSize,p_offset:filters.page*maintenancePageSize
   });
   if(error) throw new Error(getSupabaseErrorMessage(error));
