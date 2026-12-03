@@ -118,7 +118,7 @@ jobs:
           assert isinstance(raw,list), "Unexpected advisor output"
           candidate=[row for row in raw if "school_outcome_review" in json.dumps(row)]
           for row in candidate:
-              print("candidate advisor:",row.get("name"),row.get("level"),row.get("remediation"))
+              print("candidate advisor:",row.get("name"),row.get("level"),row.get("detail"),row.get("remediation"))
           blocking=[row for row in candidate if str(row.get("level","")).upper() in ("WARN","WARNING","ERROR")]
           assert not blocking, "Candidate-specific advisor findings require review"
           print("school_outcome_review_candidate_advisors_passed")
