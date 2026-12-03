@@ -53,8 +53,10 @@ export default defineConfig(({ mode }) => {
     resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
     build: { rollupOptions: { output: {
       manualChunks(id: string) {
-        // Keep both core locales eager and offline-capable without embedding them in the entry.
-        if (/\/src\/i18n\/locales\/(?:pt|en)\.json$/.test(id)) return 'core-locales';
+        // English is the eager fallback; Portuguese is loaded only when selected.
+        // Both chunks remain precached for offline use (only es/fr are excluded above).
+        const locale = id.match(/\/src\/i18n\/locales\/(pt|en)\.json$/)?.[1];
+        if (locale) return locale;
         if (!id.includes('node_modules')) return;
         if (id.includes('@supabase/')) return 'supabase';
         if (id.includes('i18next')) return 'i18n';
