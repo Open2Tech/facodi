@@ -29,6 +29,15 @@ function publicPath(kind: ContentKind, item: Content) {
   return null;
 }
 
+/** Pilot video transitions require the cultural transaction, including eventual withdrawal. */
+function isCulturalPilot(item: Content) {
+  if (!('object_type' in item) || item.object_type !== 'video' || item.source_type !== 'tube') return false;
+  const metadata = item.metadata;
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return false;
+  const culture = metadata.culture;
+  return !!culture && typeof culture === 'object' && !Array.isArray(culture) && culture.batch === 'culture-pilot-v1';
+}
+
 export default function Editor() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
@@ -118,9 +127,11 @@ export default function Editor() {
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
               <Button variant="outline" className={learningActionClass('secondary')} disabled={publish.isPending} onClick={() => { save.reset(); setEditing(item); }}>{t('common.edit')}</Button>
+              {isCulturalPilot(item) ? <Button asChild variant="outline" className={learningActionClass('secondary')}><Link to="/editor/culture">{t('culture.review.open')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link></Button> : <>
               <Button variant="outline" className={learningActionClass('secondary')} disabled={publish.isPending || (item.status === 'active' && item.published)} onClick={() => setConfirmation({ item, action: 'publish' })}>{t('editor.publish')}</Button>
               <Button variant="outline" className={learningActionClass('secondary')} disabled={publish.isPending || (item.status === 'draft' && !item.published)} onClick={() => setConfirmation({ item, action: 'draft' })}>{t('editor.unpublish')}</Button>
               <Button variant="outline" className={learningActionClass('secondary')} disabled={publish.isPending || item.status === 'archived'} onClick={() => setConfirmation({ item, action: 'archive' })}>{t('editor.archive')}</Button>
+              </>}
             </div>
           </li>)}
         </ul>}
@@ -131,7 +142,7 @@ export default function Editor() {
     </Tabs>
     <AlertDialog open={!!confirmation} onOpenChange={open => { if (!open) setConfirmation(null); }}>
       <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t(`editor.${confirmation?.action === 'draft' ? 'unpublish' : confirmation?.action ?? 'publish'}`)}</AlertDialogTitle><AlertDialogDescription>{confirmation?.item.title}. {t(kind === 'curricular_units' ? 'editor.unitVisibility' : 'editor.confirmChange')}</AlertDialogDescription></AlertDialogHeader>
-        <AlertDialogFooter><AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel><AlertDialogAction onClick={() => { if (confirmation) publish.mutate({ kind, id: confirmation.item.id, action: confirmation.action }); }}>{t('common.confirm')}</AlertDialogAction></AlertDialogFooter>
+        <AlertDialogFooter><AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel><AlertDialogAction onClick={() => { if (confirmation && !isCulturalPilot(confirmation.item)) publish.mutate({ kind, id: confirmation.item.id, action: confirmation.action }); }}>{t('common.confirm')}</AlertDialogAction></AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   </>;
