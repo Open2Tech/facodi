@@ -17,6 +17,7 @@ import { ScreeningSignals } from '@/components/suggestion/ScreeningSignals';
 import { SuggestionAnalysis } from '@/components/suggestion/SuggestionAnalysis';
 import { SuggestionTarget } from '@/components/suggestion/SuggestionTarget';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { PageState } from '@/components/layout/PageState';
@@ -30,6 +31,7 @@ export default function EditorSuggestions() {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const [decision, setDecision] = useState<SuggestionDecision | null>(null);
+  const [decisionTarget, setDecisionTarget] = useState<{ id: string; title: string } | null>(null);
   const [reviewNote, setReviewNote] = useState('');
   const [unitChoice, setUnitChoice] = useState('none');
   const queue = useSuggestionQueue();
@@ -50,10 +52,13 @@ export default function EditorSuggestions() {
   const reusesExisting = !!screening?.duplicate;
 
   const select = (id: string) => {
+    if (review.isPending || decision) return;
     review.reset();
     setParams(previous => { const next = new URLSearchParams(previous); next.set('id', id); return next; }, { replace: true });
   };
   const open = (next: SuggestionDecision) => {
+    if (!selected || review.isPending || queue.isError) return;
+    setDecisionTarget({ id: selected.id, title: selected.title });
     review.reset();
     setReviewNote('');
     setUnitChoice(learnerUnit?.id ?? proposedUnits.find(match => match.fit === 'strong')?.unitId ?? 'none');
@@ -66,8 +71,10 @@ export default function EditorSuggestions() {
       onError: error => toast.error(t(`suggest.errors.${error.message}`, { defaultValue: error.message })),
     });
   };
+  const targetChanged = !!decision && (selected?.id !== decisionTarget?.id || queue.isError);
   const confirm = () => {
-    if (!selected || !decision) return;
+    if (!selected || !decision || review.isPending || queue.isError || selected.id !== decisionTarget?.id) return;
+    if (decision === 'approved' && unitChoice !== 'none' && unitChoice !== learnerUnit?.id && !proposedUnits.some(match => match.unitId === unitChoice)) return;
     const unitId = decision === 'approved' && unitChoice !== 'none' && unitChoice !== learnerUnit?.id ? unitChoice : undefined;
     review.mutate({ id: selected.id, decision, note: reviewNote, unitId }, {
       onSuccess: () => {
@@ -79,18 +86,18 @@ export default function EditorSuggestions() {
   };
 
   return <div>
-    <Link to="/editor" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
+    <Link to="/editor" className={learningActionClass('link', 'mb-6')}>
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('suggestReview.back')}
     </Link>
     <header className="mb-8 max-w-3xl">
-      <h1 className="text-3xl font-semibold sm:text-4xl">{t('suggestReview.title')}</h1>
+      <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('suggestReview.title')}</h1>
       <p className="mt-4 text-muted-foreground">{t('suggestReview.description')}</p>
     </header>
     <div className="grid gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
       <aside aria-labelledby="suggestion-queue">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 id="suggestion-queue" className="font-semibold">{t('suggestReview.queue', { count: queue.data?.length ?? 0 })}</h2>
-          <Button type="button" variant="outline" size="sm" onClick={() => void queue.refetch()} disabled={queue.isFetching}>
+          <Button type="button" variant="outline" className={learningActionClass('secondary')} onClick={() => void queue.refetch()} disabled={queue.isFetching}>
             <RefreshCw className={cn('h-4 w-4', queue.isFetching && 'motion-safe:animate-spin')} aria-hidden="true" />{t('playlistReview.refresh')}
           </Button>
         </div>
@@ -98,10 +105,10 @@ export default function EditorSuggestions() {
           ? <PageState level="h3" title={t('common.error')} description={queue.error.message} retry={() => void queue.refetch()} />
           : !!queue.data.length && <ul className="divide-y divide-input border-y border-input">
             {queue.data.map(item => <li key={item.id}>
-              <button type="button" onClick={() => select(item.id)} aria-pressed={selected?.id === item.id}
-                className={cn('w-full p-4 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              <button type="button" disabled={review.isPending || !!decision} onClick={() => select(item.id)} aria-pressed={selected?.id === item.id}
+                className={cn('w-full min-h-11 p-4 text-left transition-colors motion-reduce:transition-none hover:bg-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   selected?.id === item.id && 'bg-muted')}>
-                <span className="block break-words font-medium">{item.title}</span>
+                <span className="block [overflow-wrap:anywhere] font-medium">{item.title}</span>
                 <span className="mt-1 block text-sm text-muted-foreground">{[provider(item.provider), item.curricular_units?.code ?? item.courses?.code].filter(Boolean).join(' · ')}</span>
                 <span className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <time dateTime={item.created_at} className="text-xs text-muted-foreground">{dateFormat.format(new Date(item.created_at))}</time>
@@ -120,7 +127,7 @@ export default function EditorSuggestions() {
           </div>
           <div className="mt-4 grid gap-5 sm:grid-cols-[minmax(0,1fr)_12rem]">
             <div className="min-w-0">
-              <h2 className="break-words text-2xl font-semibold">{selected.title}</h2>
+              <h2 className="[overflow-wrap:anywhere] text-2xl font-semibold">{selected.title}</h2>
               {selected.author && <p className="mt-1 text-muted-foreground">{selected.author}</p>}
               {source && <a href={source} target="_blank" rel="noopener noreferrer"
                 className="mt-3 inline-flex max-w-full items-center gap-2 break-all font-mono text-sm underline underline-offset-4">
@@ -130,12 +137,12 @@ export default function EditorSuggestions() {
             {selected.thumbnail_url && <img src={selected.thumbnail_url} alt="" referrerPolicy="no-referrer" loading="lazy" decoding="async"
               className="aspect-video w-full border border-input object-cover" />}
           </div>
-          <dl className="mt-6 grid gap-x-6 gap-y-3 border-y border-input py-4 text-sm sm:grid-cols-2">
-            <div><dt className="text-muted-foreground">{t('suggest.course')}</dt><dd className="font-medium">{selected.courses ? `${selected.courses.code} · ${selected.courses.title}` : '—'}</dd></div>
-            <div><dt className="text-muted-foreground">{t('suggest.unit')}</dt><dd className="font-medium">{selected.curricular_units ? `${selected.curricular_units.code} · ${selected.curricular_units.title}` : '—'}</dd></div>
+          <dl className="mt-6 grid gap-x-6 gap-y-3 border-y border-input py-4 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div><dt className="text-muted-foreground">{t('suggest.course')}</dt><dd className="font-medium [overflow-wrap:anywhere]">{selected.courses ? `${selected.courses.code} · ${selected.courses.title}` : '—'}</dd></div>
+            <div><dt className="text-muted-foreground">{t('suggest.unit')}</dt><dd className="font-medium [overflow-wrap:anywhere]">{selected.curricular_units ? `${selected.curricular_units.code} · ${selected.curricular_units.title}` : '—'}</dd></div>
             <div><dt className="text-muted-foreground">{t('suggest.fields.license')}</dt><dd className="font-mono font-medium">{selected.license || '—'}</dd></div>
-            <div><dt className="text-muted-foreground">{t('suggest.fields.language')}</dt><dd className="font-medium">{languageName(selected.language)}</dd></div>
-            <div><dt className="text-muted-foreground">{t('playlistReview.submitted')}</dt><dd className="font-medium"><time dateTime={selected.created_at}>{dateFormat.format(new Date(selected.created_at))}</time></dd></div>
+            <div><dt className="text-muted-foreground">{t('suggest.fields.language')}</dt><dd className="font-medium [overflow-wrap:anywhere]">{languageName(selected.language)}</dd></div>
+            <div><dt className="text-muted-foreground">{t('playlistReview.submitted')}</dt><dd className="font-medium [overflow-wrap:anywhere]"><time dateTime={selected.created_at}>{dateFormat.format(new Date(selected.created_at))}</time></dd></div>
             {!!selected.tags.length && <div className="sm:col-span-2"><dt className="text-muted-foreground">{t('suggest.fields.tags')}</dt>
               <dd className="mt-1 flex flex-wrap gap-1.5">{selected.tags.map(tag => <span key={tag} className="border border-input px-1.5 py-0.5 font-mono text-xs">{tag}</span>)}</dd></div>}
           </dl>
@@ -145,7 +152,7 @@ export default function EditorSuggestions() {
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-semibold">{t('suggest.analysis.title')}</h3>
             {(!analysis || analysis.state === 'done' || analysis.state === 'failed') &&
-              <Button type="button" variant="outline" size="sm" disabled={retry.isPending} onClick={reanalyse}>
+              <Button type="button" variant="outline" className={learningActionClass('secondary')} disabled={retry.isPending} onClick={reanalyse}>
                 <RefreshCw className={cn('h-4 w-4', retry.isPending && 'motion-safe:animate-spin')} aria-hidden="true" />
                 {t(analysis ? 'suggestReview.reanalyse' : 'suggestReview.analyse')}
               </Button>}
@@ -156,10 +163,10 @@ export default function EditorSuggestions() {
           </p>}
           <p className="mt-5 max-w-prose text-sm text-muted-foreground">{t('suggestReview.scope')}</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button variant="outline" disabled={review.isPending} onClick={() => open('rejected')}>
+            <Button variant="outline" className={learningActionClass('secondary')} disabled={review.isPending} onClick={() => open('rejected')}>
               <X className="h-4 w-4" aria-hidden="true" />{t('suggestReview.reject')}
             </Button>
-            <Button disabled={review.isPending} onClick={() => open('approved')}>
+            <Button className={learningActionClass()} disabled={review.isPending} onClick={() => open('approved')}>
               <Check className="h-4 w-4" aria-hidden="true" />{t('suggestReview.approve')}
             </Button>
           </div>
@@ -177,7 +184,7 @@ export default function EditorSuggestions() {
             const slug = parseAnalysis(item.analysis_jobs)?.published?.objectSlug;
             return <li key={item.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 py-4">
               <div className="min-w-0 flex-1">
-                <p className="break-words font-medium">{item.title}</p>
+                <p className="[overflow-wrap:anywhere] font-medium">{item.title}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {(item.curricular_units || item.courses) && <><SuggestionTarget item={item} /> · </>}
                   {item.reviewed_at && <time dateTime={item.reviewed_at}>{dateFormat.format(new Date(item.reviewed_at))}</time>}
@@ -194,12 +201,12 @@ export default function EditorSuggestions() {
     <AlertDialog open={!!decision} onOpenChange={next => { if (!next && !review.isPending) setDecision(null); }}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{decision === 'approved' ? t('suggestReview.approve') : t('suggestReview.reject')}</AlertDialogTitle>
+          <AlertDialogTitle>{decision === 'approved' ? t('suggestReview.approve') : t('suggestReview.reject')}: {decisionTarget?.title}</AlertDialogTitle>
           <AlertDialogDescription>{t(decision === 'rejected' ? 'suggestReview.confirmReject' : reusesExisting ? 'suggestReview.confirmApproveExisting' : 'suggestReview.confirmApprove')}</AlertDialogDescription>
         </AlertDialogHeader>
         {decision === 'approved' && proposedUnits.length > 0 && <fieldset className="space-y-3 text-sm">
           <legend className="mb-2 font-medium">{t('suggestReview.unitChoice')}</legend>
-          <RadioGroup value={unitChoice} onValueChange={setUnitChoice}>
+          <RadioGroup disabled={review.isPending || targetChanged} value={unitChoice} onValueChange={setUnitChoice}>
             {[
               ...(learnerUnit ? [{ id: learnerUnit.id, label: `${learnerUnit.code} · ${learnerUnit.title}`, hint: t('suggestReview.unitLearner') }] : []),
               ...proposedUnits.map(match => ({
@@ -210,20 +217,21 @@ export default function EditorSuggestions() {
               ...(learnerUnit ? [] : [{ id: 'none', label: t('suggestReview.unitNone'), hint: '' }]),
             ].map(option => <label key={option.id} className="flex cursor-pointer items-start gap-3">
               <RadioGroupItem value={option.id} className="mt-0.5" />
-              <span className="min-w-0"><span className="block break-words font-medium">{option.label}</span>
+              <span className="min-w-0"><span className="block [overflow-wrap:anywhere] font-medium">{option.label}</span>
                 {option.hint && <span className="block text-xs text-muted-foreground">{option.hint}</span>}</span>
             </label>)}
           </RadioGroup>
         </fieldset>}
         <label className="block space-y-2 text-sm font-medium"><span className="block">{t('playlistReview.note')}</span>
-          <Textarea maxLength={500} rows={3} value={reviewNote} onChange={event => setReviewNote(event.target.value)} />
+          <Textarea maxLength={500} rows={3} disabled={review.isPending || targetChanged} value={reviewNote} onChange={event => setReviewNote(event.target.value)} />
         </label>
+        {targetChanged && <p role="alert" className="text-sm text-destructive">{t('common.error')}</p>}
         {review.error && <p role="alert" className="border border-destructive p-3 text-sm text-destructive">
           {t(`suggest.errors.${review.error.message}`, { defaultValue: review.error.message })}
         </p>}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={review.isPending}>{t('common.cancel')}</AlertDialogCancel>
-          <AlertDialogAction disabled={review.isPending || !decision} onClick={event => { event.preventDefault(); confirm(); }}>
+          <AlertDialogAction disabled={review.isPending || !decision || targetChanged || (decision === 'approved' && unitChoice !== 'none' && unitChoice !== learnerUnit?.id && !proposedUnits.some(match => match.unitId === unitChoice))} onClick={event => { event.preventDefault(); confirm(); }}>
             {review.isPending ? t('common.working') : t('common.confirm')}
           </AlertDialogAction>
         </AlertDialogFooter>
