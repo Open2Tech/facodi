@@ -2178,7 +2178,12 @@
     "guidedAssessment": "Autoavaliação orientada",
     "guidedAssessmentNotice": "Atividades opcionais com referências originais; não há classificação automática nem sincronização de resultados externos.",
     "assessmentReferences": "Referências de autoavaliação",
-    "assessmentVideo": "Videoaula de referência"
+    "assessmentVideo": "Videoaula de referência",
+    "outcomeReview": {
+      "notice": "Autoavaliação opcional, sem nota. As seleções ficam apenas nesta página e não são guardadas.",
+      "checked": "{{count}} de {{total}} critérios assinalados",
+      "workedCheck": "Ver exemplo de verificação"
+    }
   },
   "yearJourney": {
     "eyebrow": "FACODI · Estudo independente",
