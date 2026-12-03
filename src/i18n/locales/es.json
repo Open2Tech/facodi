@@ -4084,6 +4084,11 @@
     }
   },
   "culture": {
+    "credit": {
+      "title": "Créditos de la obra",
+      "licence": "Licencia indicada por el productor",
+      "scope": "Consulta las condiciones y exclusiones en la fuente original. FACODI ofrece una referencia cultural, no una certificación de los derechos de reutilización."
+    },
     "release": {
       "title": "Estado de publicación",
       "videoStatus": "Registro audiovisual",
