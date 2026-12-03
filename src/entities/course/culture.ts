@@ -49,6 +49,7 @@ export function cultureSourceEvidence(metadata: Json | null | undefined) {
   const root = record(metadata);
   const observation = record(root.provider_observation);
   const documentation = record(root.source_documentation);
+  const rights = record(root.rights_observation);
   const stringValue = (value: Json | undefined) => typeof value === 'string' && value.trim() ? value.slice(0, 2048) : null;
   const external = (value: Json | undefined) => {
     const text = stringValue(value);
@@ -56,10 +57,30 @@ export function cultureSourceEvidence(metadata: Json | null | undefined) {
     try { const url = new URL(text); return url.protocol === 'https:' && !url.username && !url.password ? url.href : null; }
     catch { return null; }
   };
+  const rightsUrl = external(rights.source_url);
+  const publisherRights = rights.scope === 'publisher_project_license' && rightsUrl
+    && stringValue(rights.license) && stringValue(rights.attribution)
+    ? { url: rightsUrl, license: stringValue(rights.license)!, attribution: stringValue(rights.attribution)!, conditions: stringValue(rights.conditions) }
+    : null;
   return {
+    rights: publisherRights,
     observed: observation.method === 'youtube_oembed' && observation.outcome === 'metadata_found' && observation.http_status === 200 && !!stringValue(observation.observed_title) && !!stringValue(observation.observed_author),
     title: stringValue(observation.observed_title), author: stringValue(observation.observed_author), checkedAt: stringValue(observation.checked_at),
     publisher: external(documentation.publisher_url), additional: external(documentation.additional_url),
     license: stringValue(documentation.publisher_license_statement), sourceNotes: stringValue(root.source_notes),
   };
+}
+
+/** A publication flag alone is insufficient for a native sequence. Keep partial states explicit. */
+export function culturePublicationState(object: { published: boolean; status: string; source_id: string | null; source_url: string | null },
+  rows: readonly { youtube_video_id: string; canonical_url: string; status: string }[]) {
+  const identity = typeof object.source_id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(object.source_id)
+    && object.source_url === 'https://www.youtube.com/watch?v=' + object.source_id;
+  if (!identity || rows.length !== 1 || rows[0].youtube_video_id !== object.source_id || rows[0].canonical_url !== object.source_url) return 'identityMismatch';
+  const video = rows[0];
+  const objectPublic = object.published && (object.status === 'active' || object.status === 'published');
+  if (object.published !== objectPublic) return 'partial';
+  if (objectPublic && video.status === 'published') return 'published';
+  if (objectPublic || video.status === 'published' || video.status === 'processed') return 'partial';
+  return object.status === 'draft' && video.status === 'pending' ? 'draft' : 'other';
 }

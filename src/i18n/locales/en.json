@@ -4060,6 +4060,20 @@
     }
   },
   "culture": {
+    "release": {
+      "title": "Publication status",
+      "videoStatus": "Audiovisual record",
+      "unknown": "Unresolved identity",
+      "state": {
+        "draft": "Consistent draft. Editorial review still required.",
+        "partial": "Incomplete publication: the object and audiovisual record need consistent states.",
+        "identityMismatch": "Missing or inconsistent audiovisual identity. Investigate before publishing.",
+        "published": "Object and video published. Editorial review remains a separate check.",
+        "other": "Review or archive state; not publication authorization."
+      },
+      "rightsSource": "Publisher's stated licence",
+      "rightsPending": "Specific licence evidence pending."
+    },
     "paths": {
       "navigation": "Explore culture",
       "videos": "Cultural library",
