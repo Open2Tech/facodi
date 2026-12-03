@@ -4010,6 +4010,10 @@ export type Database = {
           total_items: number
         }[]
       }
+      get_editorial_status_counts_v1: {
+        Args: { p_kind: string; p_title_pattern?: string; p_object_type?: string }
+        Returns: { active: number; archived: number; draft: number; published: number }[]
+      }
       get_public_catalog_counts_v1: {
         Args: Record<PropertyKey, never>
         Returns: {
