@@ -3,6 +3,7 @@ import { LearningDetailHeader, LearningSectionHeading } from '@/components/layou
 import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
 import { SectionLink } from '@/components/layout/SectionLink';
 import { sequenceLabKinds } from '@/entities/sequence/labCatalog';
+import { readSequenceStudyGuide } from '@/entities/sequence/sequenceStudyGuide';
 import { useEffect, useRef, useState } from 'react';
 import { PageSeo, NoIndex } from '@/components/layout/PageSeo';
 import { sequenceMeta } from '@/shared/seo/seo';
@@ -210,16 +211,11 @@ export default function SequenceDetails() {
 
   const description = plainText(sequence.description);
   const resourceMetadata = legacyPlaylist.data?.id === sequence.id ? legacyPlaylist.data.metadata : null;
-  const rawGuide = resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata)
-    ? resourceMetadata.editorial_study_guide_v1 : null;
-  const guide = rawGuide && typeof rawGuide === 'object' && !Array.isArray(rawGuide) ? rawGuide : null;
-  const guideStrings = (value: unknown): string[] => Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === 'string').map(item => item.trim()).filter(Boolean)
-    : [];
+  const { goals, topics, activity, criteria } = readSequenceStudyGuide(resourceMetadata);
+  const hasGuide = Boolean(goals.length || topics.length || activity || criteria);
+  const guideLabel = t(goals.length ? 'resource.objectives' : topics.length ? 'objectTypes.topic' : 'studyModules.practice');
   const diagram = resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata)
     ? resourceMetadata.concept_diagram_v1 : null;
-  const goals = guideStrings(guide?.goals);
-  const topics = guideStrings(guide?.topics);
   return <article>
     <PageSeo {...sequenceMeta(sequence, { sequences: t('sequences.title') })} />
     <nav aria-label={t('unit.breadcrumb')} className="mb-8 text-sm">
@@ -279,7 +275,7 @@ export default function SequenceDetails() {
     <StudySectionIndex label={t('sequences.sectionIndex')} sections={[
       { hash: '#sequence-lessons', label: t('sequences.lessonsHeading'), icon: ListVideo, count: items.length, visible: Boolean(selected) },
       { hash: '#sequence-progress', label: t('sequences.yourProgress'), icon: Gauge },
-      { hash: '#sequence-guide', label: t(goals.length ? 'resource.objectives' : 'objectTypes.topic'), icon: Target, visible: goals.length > 0 || topics.length > 0 },
+      { hash: '#sequence-guide', label: guideLabel, icon: Target, visible: hasGuide },
       { hash: '#sequence-labs', label: t('labs.sequenceTitle'), icon: FlaskConical, visible: sequenceLabKinds(resourceMetadata).length > 0 },
       { hash: '#sequence-notes', label: t('unitNavigation.notes'), icon: NotebookPen },
       { hash: '#sequence-readings', label: t('unit.resources'), icon: BookOpen, visible: Boolean(readings.data?.length) },
@@ -421,7 +417,7 @@ export default function SequenceDetails() {
     </section> : <PageState level="h2" title={t('sequences.noLessons')} description={t('sequences.noLessonsText')} />}
 
     <div className={cn(focusMode && selected && 'hidden')}>
-    {(goals.length > 0 || topics.length > 0) && <section id="sequence-guide" tabIndex={-1} aria-label={t(goals.length ? 'resource.objectives' : 'objectTypes.topic')} className="grid scroll-mt-28 gap-6 border-t border-input py-6 sm:grid-cols-2">
+    {hasGuide && <section id="sequence-guide" tabIndex={-1} aria-label={guideLabel} className="grid scroll-mt-28 gap-6 border-t border-input py-6 sm:grid-cols-2">
       {goals.length > 0 && <div className="min-w-0">
         <h2 className="mb-3 text-sm font-semibold">{t('resource.objectives')}</h2>
         <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
@@ -433,6 +429,17 @@ export default function SequenceDetails() {
         <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
           {topics.map((topic, index) => <li key={index}>{topic}</li>)}
         </ol>
+      </div>}
+      {(activity || criteria) && <div className="min-w-0 space-y-4 sm:col-span-2">
+        {activity && <div>
+          <h2 className="mb-2 text-sm font-semibold">{t('studyModules.activity')}</h2>
+          <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{activity}</p>
+        </div>}
+        {criteria && <div>
+          <h2 className="mb-2 text-sm font-semibold">{t('studyModules.selfReview')}</h2>
+          <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{criteria}</p>
+        </div>}
+        <p className="text-xs text-muted-foreground">{t('studyMissions.notice')}</p>
       </div>}
     </section>}
     <VisualSchematic value={resourceMetadata && typeof resourceMetadata === 'object' && !Array.isArray(resourceMetadata) ? resourceMetadata.visual_schematic_v1 : null} />
