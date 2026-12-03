@@ -3839,7 +3839,12 @@
       "health_unchecked": "Unités avec ressources sans preuve",
       "health_stale": "Unités avec preuve ancienne",
       "health_unknown": "Unités sans mesure de santé",
-      "covered": "Avec ressources publiées"
+      "covered": "Avec ressources publiées",
+      "baseline_met": "Seuil atteint",
+      "baseline_below": "Sous le seuil",
+      "baseline_choice": "Choix à définir",
+      "baseline_review": "Modalité à confirmer",
+      "baseline_unknown": "Non mesuré"
     },
     "priority": {
       "0": "Vérifier la mesure",
@@ -4016,6 +4021,34 @@
         "archived": "Archivée",
         "recorded": "Enregistré le",
         "unlinked": "Aucune tâche rapprochée"
+      }
+    },
+    "baselines": {
+      "title": "Seuils opérationnels par modalité",
+      "description": "Critères minimaux provisoires de présence au catalogue, déduits du titre et du signal de modalité existant. Ils ne confirment ni la modalité pédagogique, ni la suffisance, ni la pertinence scientifique, ni la validation institutionnelle. Priorités de production, publication et couverture brute restent inchangées.",
+      "evaluated": "{{met}} atteignent le seuil sur {{evaluated}} unités évaluées · {{total}} dans le périmètre",
+      "profileTitle": "Profil indicatif",
+      "criteria": "Critère opérationnel",
+      "unassessed": "Non évaluées",
+      "missing": "Manque : {{items}}",
+      "state": {
+        "met": "Seuil atteint",
+        "below": "Sous le seuil",
+        "choice": "Choix à définir",
+        "review": "Modalité à confirmer",
+        "unknown": "Non mesuré"
+      },
+      "profile": {
+        "standard": "Matière ordinaire",
+        "practice": "Pratique ou projet",
+        "choice": "Créneau de choix",
+        "review": "Révision de modalité"
+      },
+      "rules": {
+        "standard": "Ressources, audiovisuel, séquence éditoriale, contenu structuré et objectifs enregistrés.",
+        "practice": "Ressources, structure et objectifs enregistrés ; audiovisuel et séquence non obligatoires.",
+        "choice": "Confirmer les options et orientations ; aucun seuil automatique.",
+        "review": "Confirmer le programme et la modalité avant d’appliquer un seuil."
       }
     }
   }

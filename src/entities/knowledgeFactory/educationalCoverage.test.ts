@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema, externalMaintenancePilotSchema, externalTaskObservationSchema, coverageUnitPath } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema, externalMaintenancePilotSchema, externalTaskObservationSchema, coverageUnitPath, coverageProfile, baselineState, baselineMissing, summarizeBaselines } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -139,4 +139,28 @@ it('links maintenance examples to specific units and safely falls back to the co
  expect(coverageUnitPath('course','unit')).toBe('/courses/course/units/unit');
  expect(coverageUnitPath('course',null)).toBe('/courses/course');
  expect(coverageUnitPath('course','a/b')).toBe('/courses/course/units/a%2Fb');
+});
+
+describe('advisory modality baselines',()=>{
+  it('distinguishes choice slots, named school electives and ambiguous project titles',()=>{
+    expect(coverageProfile(row({unit_title:'Opção a Escolher na Escola/Faculdade',modality_specific:true}))).toBe('choice');
+    expect(coverageProfile(row({unit_title:'Opção VII UAlg/ISE',modality_specific:true}))).toBe('choice');
+    expect(coverageProfile(row({unit_title:'Outra (definida anualmente pela UO)',modality_specific:true}))).toBe('choice');
+    expect(coverageProfile(row({unit_title:'Francês — Iniciação — opção específica — 10.º ano',course_slug:'ensino-secundario-portugal',modality_specific:true}))).toBe('standard');
+    expect(coverageProfile(row({unit_title:'Projeto de Investimento',modality_specific:true}))).toBe('review');
+    expect(coverageProfile(row({unit_title:'Projeto (área CI)',modality_specific:true}))).toBe('practice');
+  });
+  it('does not require AV or editorial sequence for practice, but keeps structural targets',()=>{
+    const internship=row({unit_title:'Estágio',modality_specific:true,av:0,editorial:0});
+    expect(baselineState(internship)).toBe('met');
+    expect(baselineMissing({...internship,structured:0,outcomes:0})).toEqual(['structured','outcomes']);
+    expect(baselineState(row({av:0}))).toBe('below');
+    expect(baselineState({...internship,measured:false})).toBe('unknown');
+  });
+  it('does not count unassessed choice slots, ambiguous modality or unknown measurements as failures or success',()=>{
+    const rows=[row(),row({outcomes:0}),row({modality_specific:true,unit_title:'Opção I UAlg/ISE',materials:0}),row({modality_specific:true,unit_title:'Seminário'}),row({measured:false})];
+    expect(summarizeBaselines(rows).states).toEqual({met:1,below:1,choice:1,review:1,unknown:1});
+    expect(summarizeBaselines(rows).evaluated).toBe(2);
+    expect(rows.map(r=>matchesGap(r,'baseline_below'))).toEqual([false,true,false,false,false]);
+  });
 });

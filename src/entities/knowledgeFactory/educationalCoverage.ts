@@ -82,11 +82,55 @@ export function summarizeResourceHealth(rows: readonly CoverageUnit[]) {
   }
   return result;
 }
-export const gapFilters = ['all', 'covered', 'empty', 'av', 'editorial', 'structured', 'outcomes', 'outcome_official', 'outcome_teacher', 'outcome_unclassified', 'alignment_missing', 'alignment_found', 'alignment_unknown', 'health_attention', 'health_unchecked', 'health_stale', 'health_unknown', 'modality', 'unmeasured', ...materialTypes] as const;
+// Advisory catalog baselines, not confirmed pedagogical modality or release gates.
+export const coverageProfiles = ['standard','practice','choice','review'] as const;
+export type CoverageProfile = typeof coverageProfiles[number];
+export const baselineStates = ['met','below','choice','review','unknown'] as const;
+export type BaselineState = typeof baselineStates[number];
+export function coverageProfile(row: CoverageUnit): CoverageProfile {
+  const title=row.unit_title.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if (/^opcao a escolher(\s|$)/.test(title) || /^opcao [ivx]+ ualg\/ise$/.test(title) || /^outra \(definida anualmente pela uo\)$/.test(title)) return 'choice';
+  if (!row.modality_specific || (row.course_slug==='ensino-secundario-portugal' && /\bopcao especifica\b/.test(title))) return 'standard';
+  if (/^(estagio|dissertacao|tese)\b/.test(title) || /^proje(c)?to($| [ivx]+$| \(area | e estagio curricular$| na empresa [ivx]+$)/.test(title) || title==='trabalho de projeto') return 'practice';
+  return 'review';
+}
+const standardBaseline=['materials','av','editorial','structured','outcomes'] as const;
+const practiceBaseline=['materials','structured','outcomes'] as const;
+export function baselineMissing(row: CoverageUnit) {
+  const profile=coverageProfile(row);
+  if (!row.measured || profile==='choice' || profile==='review') return [];
+  return (profile==='standard'?standardBaseline:practiceBaseline).filter(key=>row[key]===0);
+}
+export function baselineState(row: CoverageUnit): BaselineState {
+  if (!row.measured) return 'unknown';
+  const profile=coverageProfile(row);
+  if (profile==='choice' || profile==='review') return profile;
+  return baselineMissing(row).length?'below':'met';
+}
+export function summarizeBaselines(rows: readonly CoverageUnit[]) {
+  const profiles=coverageProfiles.map(profile=>({profile,total:0,met:0,below:0,unassessed:0}));
+  const states:Record<BaselineState,number>={met:0,below:0,choice:0,review:0,unknown:0};
+  for (const row of rows) {
+    const profile=profiles.find(p=>p.profile===coverageProfile(row))!;
+    const state=baselineState(row);
+    profile.total++;
+    states[state]++;
+    if (state==='met'||state==='below') profile[state]++;
+    else profile.unassessed++;
+  }
+  return {profiles,states,evaluated:states.met+states.below};
+}
+
+export const gapFilters = ['all', 'covered', 'empty', 'av', 'editorial', 'structured', 'outcomes', 'outcome_official', 'outcome_teacher', 'outcome_unclassified', 'alignment_missing', 'alignment_found', 'alignment_unknown', 'health_attention', 'health_unchecked', 'health_stale', 'health_unknown', 'modality', 'unmeasured', 'baseline_met', 'baseline_below', 'baseline_choice', 'baseline_review', 'baseline_unknown', ...materialTypes] as const;
 export type GapFilter = typeof gapFilters[number];
 
 export function matchesGap(row: CoverageUnit, filter: GapFilter) {
   if (filter === 'all') return true;
+  if (filter === 'baseline_met') return baselineState(row)==='met';
+  if (filter === 'baseline_below') return baselineState(row)==='below';
+  if (filter === 'baseline_choice') return baselineState(row)==='choice';
+  if (filter === 'baseline_review') return baselineState(row)==='review';
+  if (filter === 'baseline_unknown') return baselineState(row)==='unknown';
   if (filter === 'unmeasured') return !row.measured;
   if (filter === 'outcomes') return row.outcomes === 0;
   if (filter === 'outcome_official') return !!row.outcome_evidence && row.outcomes > row.outcome_evidence.official;
