@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -93,5 +93,14 @@ describe('oEmbed expansion readiness',()=>{
   expect(youtubeReadinessSchema.parse(r)).toEqual(r);
   expect(youtubeAuditWorkerSchema.parse({active:true,window_hours:24,runs:48,succeeded:33,failed:15,other:0,latest_success:null}).failed).toBe(15);
   expect(youtubeAuditWorkerSchema.safeParse({active:true,window_hours:24,runs:-1,succeeded:0,failed:0,other:0,latest_success:null}).success).toBe(false);
+ });
+});
+
+describe('audit backlog',()=>{
+ it('separates first observations, changed identities and due rechecks',()=>{
+  const b={total:1367,never_checked:402,identity_changed:0,due:2,oldest_due_at:'2026-11-30T22:48:01Z',observed_last_24h:170,observed_last_7d:965};
+  expect(youtubeAuditBacklogSchema.parse(b)).toEqual(b);
+  expect(youtubeAuditBacklogSchema.parse({...b,due:0,oldest_due_at:null}).oldest_due_at).toBeNull();
+  expect(youtubeAuditBacklogSchema.safeParse({...b,never_checked:-1}).success).toBe(false);
  });
 });
