@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
+import type { CultureWithdrawalPayload } from '@/entities/course/cultureWithdrawal';
 import type { CultureReleasePayload } from '@/entities/course/cultureRelease';
 import type { CultureParams } from '@/entities/course/culture';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
@@ -121,6 +122,13 @@ export async function releaseReviewedCulturalVideo(payload: CultureReleasePayloa
   const { data, error } = await supabase.rpc('release_reviewed_cultural_video_v1', payload);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   if (!data) throw new Error('culture_release_receipt_missing');
+  return data;
+}
+
+export async function withdrawReviewedCulturalVideo(payload: CultureWithdrawalPayload) {
+  const { data, error } = await supabase.rpc('withdraw_reviewed_cultural_video_v1', payload);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  if (!data) throw new Error('culture_withdrawal_receipt_missing');
   return data;
 }
 

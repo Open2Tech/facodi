@@ -4084,6 +4084,16 @@
     }
   },
   "culture": {
+    "withdrawal": {
+      "title": "Editorial withdrawal",
+      "scope": "Remove the reference from the public catalogue while preserving its history. No deletion or automatic republication.",
+      "reason": "Withdrawal reason",
+      "hint": "Record the reason (20–2000 characters).",
+      "confirm": "I confirm removal of this reference from the public catalogue.",
+      "submit": "Withdraw reference",
+      "reload": "Withdrawal could not be completed. Close the form and review the current state before retrying.",
+      "completed": "The reference has been withdrawn."
+    },
     "decision": {
       "title": "Editorial decision",
       "scope": "Publish only a cultural reference to the original source. This does not constitute curricular approval or certification of rights.",

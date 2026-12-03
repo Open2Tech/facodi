@@ -5,11 +5,11 @@ import i18n from '@/i18n/config';
 import EditorCulture from './EditorCulture';
 
 const mocks = vi.hoisted(() => ({
-  list: vi.fn(), release: vi.fn(), auth: { user: { id: 'editor-a', is_anonymous: false }, role: 'editor' },
+  list: vi.fn(), release: vi.fn(), withdraw: vi.fn(), auth: { user: { id: 'editor-a', is_anonymous: false }, role: 'editor' },
 }));
 vi.mock('@/features/auth/useAuth', () => ({ useAuth: () => mocks.auth }));
 vi.mock('@/entities/course/course.api', () => ({
-  listCultureReview: mocks.list, releaseReviewedCulturalVideo: mocks.release,
+  listCultureReview: mocks.list, releaseReviewedCulturalVideo: mocks.release, withdrawReviewedCulturalVideo: mocks.withdraw,
 }));
 
 const timestamp = '2026-01-01T00:00:00.123456Z';
@@ -82,4 +82,29 @@ describe('EditorCulture route', () => {
     expect(mocks.list).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: label('culture.decision.title') })).not.toBeInTheDocument();
   });
+});
+
+it('withdraws only a previously reviewed reference and reloads the queue', async () => {
+  const published = { ...row, published: true, status: 'active',
+    metadata: { ...row.metadata, publication_scope: 'original_youtube_reference', culture_release_contract: 'reviewed_video_v1' },
+    youtube_videos: [{ ...row.youtube_videos[0], id: 'video', status: 'published' }],
+    external_sources: [{ ...row.external_sources[0], metadata: { ...row.external_sources[0].metadata,
+      culture_release_receipt_v1: { id: 'release', decision: 'publish_original_reference', object_id: row.id, video_id: 'video', youtube_id: row.source_id } } }],
+  };
+  mocks.list.mockResolvedValue({ items: [published], total: 1 });
+  mocks.withdraw.mockResolvedValue('synthetic-withdrawal-receipt');
+  renderWithProviders(<EditorCulture />, { route: '/editor/culture' });
+  fireEvent.click(await screen.findByRole('button', { name: label('culture.withdrawal.title') }));
+  const form = screen.getByRole('form');
+  fireEvent.change(within(form).getByRole('textbox'), { target: { value: 'Synthetic withdrawal decision for test.' } });
+  fireEvent.click(within(form).getByRole('checkbox'));
+  fireEvent.submit(form);
+  await waitFor(() => expect(mocks.withdraw).toHaveBeenCalledTimes(1));
+  expect(mocks.withdraw).toHaveBeenCalledWith({
+    p_object: row.id, p_expected_object_updated_at: timestamp, p_expected_video_updated_at: timestamp,
+    p_expected_source_updated_at: timestamp, p_reason: 'Synthetic withdrawal decision for test.', p_confirm: true,
+  });
+  await waitFor(() => expect(screen.getByText(label('culture.withdrawal.completed') + ' ' + row.title)).toBeVisible());
+  expect(mocks.list.mock.calls.length).toBeGreaterThan(1);
+  expect(mocks.release).not.toHaveBeenCalled();
 });
