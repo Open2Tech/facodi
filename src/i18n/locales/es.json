@@ -3834,7 +3834,11 @@
       "outcome_unclassified": "Objetivos sin clasificación positiva",
       "alignment_missing": "Unidades con objetivos sin candidatos",
       "alignment_found": "Unidades con candidatos",
-      "alignment_unknown": "Unidades con objetivos sin medir"
+      "alignment_unknown": "Unidades con objetivos sin medir",
+      "health_attention": "Unidades con recursos por revisar",
+      "health_unchecked": "Unidades con recursos sin evidencia",
+      "health_stale": "Unidades con evidencia antigua",
+      "health_unknown": "Unidades sin medición de salud"
     },
     "priority": {
       "0": "Investigar medición",
@@ -3897,6 +3901,23 @@
       "loading": "Cargando objetivos…",
       "loadError": "No se pudieron cargar los objetivos.",
       "notAvailable": "Detalles no disponibles para esta unidad."
+    },
+    "health": {
+      "title": "Salud de los recursos",
+      "description": "Última evidencia registrada para vídeos y referencias externas reconocidos. La evidencia de más de {{days}} días necesita actualización; no prueba disponibilidad ni reproducción actuales. La ausencia de evidencia no es un fallo.",
+      "global": "Inventario global de objetos distintos (independiente de filtros). Las tarjetas cuentan unidades del ámbito seleccionado; un objeto puede afectar a varias unidades.",
+      "unavailable": "Medición de salud no disponible.",
+      "type": "Tipo",
+      "total": "Total",
+      "checked": "Verificados",
+      "positive": "Evidencia positiva",
+      "review": "Revisar",
+      "inconclusive": "Inconclusos",
+      "other": "Otros estados",
+      "unchecked": "Sin evidencia",
+      "stale": "Evidencia antigua",
+      "latest_evidence": "Última evidencia",
+      "unitSummary": "{{checked}}/{{total}} con evidencia · {{attention}} por revisar · {{stale}} antiguos"
     }
   }
 }

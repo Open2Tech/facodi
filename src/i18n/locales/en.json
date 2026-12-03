@@ -3834,7 +3834,11 @@
       "outcome_unclassified": "Outcomes without positive classification",
       "alignment_missing": "Units with outcomes without candidates",
       "alignment_found": "Units with candidates",
-      "alignment_unknown": "Units with unmeasured outcomes"
+      "alignment_unknown": "Units with unmeasured outcomes",
+      "health_attention": "Units with resources needing attention",
+      "health_unchecked": "Units with resources without evidence",
+      "health_stale": "Units with stale evidence",
+      "health_unknown": "Units with unmeasured resource health"
     },
     "priority": {
       "0": "Investigate measurement",
@@ -3897,6 +3901,23 @@
       "loading": "Loading outcomes…",
       "loadError": "Could not load outcomes.",
       "notAvailable": "Details unavailable for this unit."
+    },
+    "health": {
+      "title": "Resource health",
+      "description": "Latest recorded evidence for recognized videos and external references. Evidence older than {{days}} days needs refreshing; it does not prove current availability or playback. Missing evidence is not failure.",
+      "global": "Global distinct object inventory (independent of filters). Cards above count units within the selected scope; one object may affect multiple units.",
+      "unavailable": "Resource health measurement unavailable.",
+      "type": "Type",
+      "total": "Total",
+      "checked": "Checked",
+      "positive": "Positive evidence",
+      "review": "Review",
+      "inconclusive": "Inconclusive",
+      "other": "Other statuses",
+      "unchecked": "No evidence",
+      "stale": "Stale evidence",
+      "latest_evidence": "Latest evidence",
+      "unitSummary": "{{checked}}/{{total}} with evidence · {{attention}} need attention · {{stale}} stale"
     }
   }
 }

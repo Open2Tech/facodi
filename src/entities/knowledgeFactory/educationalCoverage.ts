@@ -7,16 +7,18 @@ const candidateExample = z.object({material_id:z.string(), title:z.string(), obj
 export const alignmentDetailSchema = z.object({method:z.literal('lexical_candidate_v1'),matched:count,total:count,pairs:count,objectives:z.array(z.object({outcome_id:z.string(),statement:z.string(),candidates:count,examples:z.array(candidateExample).max(3)}))});
 const alignment = alignmentDetailSchema.partial({objectives:true});
 export const alignmentSummarySchema = alignment.omit({objectives:true});
+const healthCounts = z.object({total:count,checked:count,unchecked:count,positive:count,review:count,inconclusive:count,other:count,stale:count,latest_evidence:z.string().nullable()});
+const resourceHealth = z.object({stale_days:count,types:z.array(healthCounts.extend({object_type:z.enum(['external_resource','video'])}))});
 const course = z.object({ course_slug: z.string(), course_title: z.string(), institution: z.string(), degree_type: z.string() });
 const unit = course.extend({
   unit_id: z.string(), unit_slug: z.string().nullable(), unit_title: z.string(), unit_code: z.string(), language: z.string(),
   materials: count, av: count, editorial: count, structured: count, outcomes: count,
-  modality_specific: z.boolean(), measured: z.boolean(), outcome_evidence: outcomeEvidence.nullish(), alignment: alignment.nullish(),
+  modality_specific: z.boolean(), measured: z.boolean(), outcome_evidence: outcomeEvidence.nullish(), alignment: alignment.nullish(), resource_health:healthCounts.nullish(),
   video_count: count.nullish(), playlist_count: count.nullish(), module_count: count.nullish(), document_count: count.nullish(), external_resource_count: count.nullish(),
 });
 export const coverageSchema = z.object({
   contract: z.literal('kf_educational_coverage.v1'), generated_at: z.string(),
-  courses: z.array(course), units: z.array(unit), history: z.array(historyRow).optional(),
+  courses: z.array(course), units: z.array(unit), history: z.array(historyRow).optional(), resource_health:resourceHealth.optional(),
   inventory: z.array(z.object({ object_type: z.string(), total: count, published: count, draft: count, no_public_parent: count })),
 });
 export type CoverageUnit = z.infer<typeof unit>;
@@ -59,7 +61,19 @@ export function summarizeAlignment(rows: readonly CoverageUnit[]) {
   }
   return {...result,withoutCandidates:result.measured-result.matched};
 }
-export const gapFilters = ['all', 'empty', 'av', 'editorial', 'structured', 'outcomes', 'outcome_official', 'outcome_teacher', 'outcome_unclassified', 'alignment_missing', 'alignment_found', 'alignment_unknown', 'modality', 'unmeasured', ...materialTypes] as const;
+export function summarizeResourceHealth(rows: readonly CoverageUnit[]) {
+  const result={measured:0,unknown:0,attention:0,unchecked:0,stale:0};
+  for (const row of rows) {
+    const h=row.resource_health;
+    if (!row.measured || !h) { result.unknown++; continue; }
+    result.measured++;
+    if (h.review+h.inconclusive+h.other>0) result.attention++;
+    if (h.unchecked>0) result.unchecked++;
+    if (h.stale>0) result.stale++;
+  }
+  return result;
+}
+export const gapFilters = ['all', 'empty', 'av', 'editorial', 'structured', 'outcomes', 'outcome_official', 'outcome_teacher', 'outcome_unclassified', 'alignment_missing', 'alignment_found', 'alignment_unknown', 'health_attention', 'health_unchecked', 'health_stale', 'health_unknown', 'modality', 'unmeasured', ...materialTypes] as const;
 export type GapFilter = typeof gapFilters[number];
 
 export function matchesGap(row: CoverageUnit, filter: GapFilter) {
@@ -72,6 +86,10 @@ export function matchesGap(row: CoverageUnit, filter: GapFilter) {
   if (filter === 'alignment_missing') return !!row.alignment && row.alignment.total > row.alignment.matched;
   if (filter === 'alignment_found') return (row.alignment?.matched ?? 0)>0;
   if (filter === 'alignment_unknown') return row.outcomes>0 && !row.alignment;
+  if (filter === 'health_unknown') return !row.measured || !row.resource_health;
+  if (filter === 'health_attention') return !!row.measured && !!row.resource_health && row.resource_health.review+row.resource_health.inconclusive+row.resource_health.other>0;
+  if (filter === 'health_unchecked') return !!row.measured && (row.resource_health?.unchecked ?? 0)>0;
+  if (filter === 'health_stale') return !!row.measured && (row.resource_health?.stale ?? 0)>0;
   if (filter === 'modality') return row.modality_specific;
   if (!row.measured) return false;
   switch (filter) {
