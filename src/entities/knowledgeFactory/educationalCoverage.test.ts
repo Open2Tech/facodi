@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, type CoverageUnit } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, type CoverageUnit } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -24,6 +24,14 @@ describe('educational coverage',()=>{
     const rows=[row({video_count:2}),row({video_count:0}),row({video_count:null}),row({measured:false,video_count:0})];
     expect(summarizeMaterialType(rows,'video')).toEqual({measured:2,covered:1,missing:1,unknown:2,associations:2});
     expect(rows.map(r=>matchesGap(r,'video'))).toEqual([false,true,false,false]);
+  });
+  it('does not interpret absent evidence as a negative or equate editorial proposals with academic validation',()=>{
+    const known=row({outcomes:3,outcome_evidence:{official:0,teacher_validated:0,editorial_proposal:2,unclassified:1}});
+    const unknown=row({outcomes:2});
+    expect(summarizeOutcomeEvidence([known,unknown])).toEqual({total:5,measured:3,unknown:2,official:0,teacher_validated:0,editorial_proposal:2,unclassified:1});
+    expect(matchesGap(known,'outcome_teacher')).toBe(true);
+    expect(matchesGap(unknown,'outcome_teacher')).toBe(false);
+    expect(matchesGap(known,'outcome_unclassified')).toBe(true);
   });
   it('does not divide by zero or mix identities',()=>{
     expect(summarizeCoverage([])).toMatchObject({total:0,measured:0,covered:0,empty:0});

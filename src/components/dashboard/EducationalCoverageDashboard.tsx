@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowUpRight, RefreshCcw } from 'lucide-react';
 import { useEducationalCoverage } from '@/features/courses/queries/useEducationalCoverage';
-import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, type GapFilter } from '@/entities/knowledgeFactory/educationalCoverage';
+import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, summarizeOutcomeEvidence, type GapFilter } from '@/entities/knowledgeFactory/educationalCoverage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageState } from '@/components/layout/PageState';
@@ -44,6 +44,7 @@ export default function EducationalCoverageDashboard() {
     { key:'outcomes', value:totals.outcomes, denom:totals.total, filter:'outcomes' },
   ] as const;
   const inventory = data?.inventory ?? [];
+  const evidence = summarizeOutcomeEvidence(scope);
   const matrix = useMemo(() => courses.filter(c => !course || c.course_slug === course).map(c => {
     const rows = scope.filter(u => u.course_slug === c.course_slug);
     return { course: c, total: rows.length, cells: materialTypes.map(type => summarizeMaterialType(rows,type)) };
@@ -124,6 +125,18 @@ export default function EducationalCoverageDashboard() {
           </TableRow>)}</TableBody>
         </Table>
       </section>
+      <section className="space-y-4" aria-labelledby="coverage-outcome-evidence">
+        <h2 id="coverage-outcome-evidence" className="text-xl font-semibold">{t('coverage.evidenceTitle')}</h2>
+        <p className="text-sm text-muted-foreground">{t('coverage.evidenceDescription',{total:fmt(evidence.total),measured:fmt(evidence.measured),unknown:fmt(evidence.unknown)})}</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {(['official','teacher_validated','editorial_proposal','unclassified'] as const).map(key=>{
+            const target = key==='official'?'outcome_official':key==='teacher_validated'?'outcome_teacher':key==='unclassified'?'outcome_unclassified':null;
+            const content = <><span className="block text-sm font-medium">{t('coverage.evidence.'+key)}</span><span className="mt-2 block text-2xl font-semibold tabular-nums">{evidence.measured ? fmt(evidence[key]) : '—'}</span><span className="block text-xs text-muted-foreground">{percent(evidence[key],evidence.measured)}</span></>;
+            return target ? <button type="button" key={key} className="border border-border bg-card p-4 text-left hover:border-primary focus-visible:ring-2 focus-visible:ring-ring" onClick={()=>filter(target)}>{content}<span className="mt-2 block text-xs">{t('coverage.filter.'+target)}</span></button> : <div key={key} className="border border-border bg-card p-4">{content}</div>;
+          })}
+        </div>
+        <p className="border-l-4 border-brand-cyan pl-3 text-sm text-muted-foreground">{t('coverage.alignmentNotMeasured')}</p>
+      </section>
       <section className="space-y-3" aria-labelledby="coverage-units">
         <h2 id="coverage-units" className="text-xl font-semibold">{t('coverage.units')}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -135,11 +148,24 @@ export default function EducationalCoverageDashboard() {
           <TableHeader><TableRow><TableHead>{t('coverage.unit')}</TableHead>{numberKeys.map(k=><TableHead key={k} className="text-right">{t('coverage.metric.'+k)}</TableHead>)}<TableHead>{t('coverage.status')}</TableHead></TableRow></TableHeader>
           <TableBody>{filtered.slice(activePage*pageSize,(activePage+1)*pageSize).map(u=><TableRow key={u.unit_id}>
             <TableCell className="min-w-44"><Link className="font-medium underline underline-offset-4" to={u.unit_slug ? '/courses/'+encodeURIComponent(u.course_slug)+'/units/'+encodeURIComponent(u.unit_slug) : '/courses/'+encodeURIComponent(u.course_slug)}>{u.unit_title}</Link><span className="block text-xs text-muted-foreground">{u.course_title} · {u.unit_code}</span><span className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">{materialTypes.map(type=><span key={type}>{t('coverage.types.'+type)}: {materialCount(u,type)===null?'—':fmt(materialCount(u,type)!)}</span>)}</span></TableCell>
-            {numberKeys.map(k=><TableCell className="text-right tabular-nums" key={k}>{k!=='outcomes'&&!u.measured?'—':fmt(u[k])}</TableCell>)}
+            {numberKeys.map(k=><TableCell className="text-right tabular-nums" key={k}>{k!=='outcomes'&&!u.measured?'—':fmt(u[k])}{k==='outcomes'&&u.outcome_evidence&&<span className="block text-xs text-muted-foreground">{t('coverage.outcomeCell',{official:fmt(u.outcome_evidence.official),teacher:fmt(u.outcome_evidence.teacher_validated)})}</span>}</TableCell>)}
             <TableCell className="text-sm">{t('coverage.priority.'+priority(u))}{u.modality_specific&&<span className="block text-xs text-muted-foreground">{t('coverage.filter.modality')}</span>}</TableCell>
           </TableRow>)}</TableBody>
         </Table>}
         <div className="flex flex-wrap items-center justify-between gap-3"><Button variant="outline" disabled={!activePage} onClick={()=>setPage(activePage-1)}>{t('coverage.previous')}</Button><span className="text-sm text-muted-foreground">{fmt(activePage+1)} / {fmt(Math.max(1,Math.ceil(filtered.length/pageSize)))}</span><Button variant="outline" disabled={(activePage+1)*pageSize>=filtered.length} onClick={()=>setPage(activePage+1)}>{t('coverage.next')}</Button></div>
+      </section>
+      <section className="space-y-3" aria-labelledby="coverage-history">
+        <h2 id="coverage-history" className="text-xl font-semibold">{t('coverage.historyTitle')}</h2>
+        <p className="text-sm text-muted-foreground">{t('coverage.historyDescription')}</p>
+        {!data.history?.length ? <p className="text-sm text-muted-foreground">{t('coverage.historyEmpty')}</p> : <Table>
+          <TableHeader><TableRow>{['date','courses','units','covered','playlist'].map(key=><TableHead key={key} className={key==='date'?'':'text-right'}>{t('coverage.history.'+key)}</TableHead>)}</TableRow></TableHeader>
+          <TableBody>{data.history.map(row=><TableRow key={row.observation_day}>
+            <TableCell><time dateTime={row.observed_at}>{row.observation_day}</time></TableCell>
+            <TableCell className="text-right tabular-nums">{fmt(row.courses)}</TableCell><TableCell className="text-right tabular-nums">{fmt(row.units)}</TableCell>
+            <TableCell className="text-right tabular-nums">{fmt(row.covered)} · {percent(row.covered,row.units)}</TableCell>
+            <TableCell className="text-right tabular-nums">{fmt(row.with_playlist)} · {percent(row.with_playlist,row.units)}</TableCell>
+          </TableRow>)}</TableBody>
+        </Table>}
       </section>
       <section className="space-y-3" aria-labelledby="coverage-inventory">
         <h2 id="coverage-inventory" className="text-xl font-semibold">{t('coverage.inventory')}</h2>
