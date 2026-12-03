@@ -2,7 +2,7 @@ import { curricularProgressEnabled } from '@/entities/course/curricularProgress'
 import { UnitCurricularProgress } from '@/components/course/UnitCurricularProgress';
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningFacts } from '@/components/layout/LearningFacts';
-import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
+import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { UnitProgressOverview } from '@/components/course/UnitProgressOverview';
 import { readOfficialFuc } from '@/entities/course/officialFuc';
 import { UnitMaterialCard, UnitSection } from '@/components/course/UnitSection';
@@ -149,7 +149,7 @@ export default function UnitDetails() {
   return <article>
     <PageSeo {...unitMeta(unit, course, { courses: t('nav.courses') })} />
     <nav aria-label={t('unit.breadcrumb')} className="mb-8 text-sm">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground [&>li]:min-w-0 [&>li]:max-w-full [&>li]:[overflow-wrap:anywhere]">
         <li><Link className="underline underline-offset-4 hover:text-foreground" to={catalogReturnPath(location.state, `/units?course=${encodeURIComponent(course.slug)}`)}>{t('nav.units')}</Link></li>
         <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
         <li><Link className="underline underline-offset-4 hover:text-foreground" to={`/courses/${course.slug}`} state={location.state}>{course.code || course.title}</Link></li>
@@ -211,7 +211,7 @@ export default function UnitDetails() {
           sequences={unitSequences} videos={videoList} courseSlug={course.slug} unitSlug={unit.slug} />}
         <UnitLabs groups={labs} courseSlug={course.slug} unitSlug={unit.slug} />
         {(openVideoLibrary || (!composedPending && (!hasPath || videos.isLoading || !!videoList.length || !!videos.error))) && <UnitVideoLibraryFrame collapsed={hasPath} count={videoList.length} forceOpen={openVideoLibrary}><section aria-labelledby="unit-resources">
-          <h2 id="unit-resources" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('unit.resources')}</h2>
+          <LearningSectionHeading id="unit-resources">{t('unit.resources')}</LearningSectionHeading>
           {videos.isLoading ? <ul className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map(key => <li key={key}><Skeleton className="aspect-video w-full" /></li>)}</ul>
             : videos.error ? <PageState compact description={videos.error.message} retry={() => void videos.refetch()} />
             : selected && selectedInfo ? <>

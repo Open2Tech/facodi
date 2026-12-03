@@ -8,7 +8,7 @@ import { ModuleSelfReview } from '@/components/course/ModuleSelfReview';
 import { ModuleStudyEstimate } from '@/components/course/ModuleStudyEstimate';
 import { ModuleCurricularProgress } from '@/components/course/ModuleCurricularProgress';
 import { learningActionClass } from '@/components/layout/learningActionClass';
-import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
+import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { useEffect } from 'react';
 import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
 import { SectionLink } from '@/components/layout/SectionLink';
@@ -83,12 +83,12 @@ export default function ModuleDetails() {
   return <article>
     <PageSeo {...resourceMeta({ ...module, object_type: 'module' }, null, { resources: t('nav.resources'), type: t('objectTypes.module') })} />
     <nav aria-label={t('unit.breadcrumb')} className="mb-8 text-sm">
-      <ol className="flex flex-wrap items-center gap-2 text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-2 text-muted-foreground [&>li]:min-w-0 [&>li]:max-w-full [&>li]:[overflow-wrap:anywhere]">
         <li><Link to={catalog} className="inline-flex items-center gap-1 underline underline-offset-4">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t(catalogType === 'module' ? 'studyModules.title' : 'nav.resources')}
         </Link></li>
         <li aria-hidden="true"><ChevronRight className="h-4 w-4" /></li>
-        <li aria-current="page" className="line-clamp-1 text-foreground">{module.title}</li>
+        <li aria-current="page" className="text-foreground">{module.title}</li>
       </ol>
     </nav>
     <LearningDetailHeader kind="module" title={module.title} beforeTitle={<><div className="mb-4 flex flex-wrap items-center gap-3">
@@ -116,7 +116,7 @@ export default function ModuleDetails() {
       { hash: '#module-curricular-context', label: t('studyModules.linkedUnits'), icon: GraduationCap, count: units.length, visible: units.length > 0 },
     ]} />
     {!!objectives.length && <section aria-labelledby="module-objectives" className="mt-10 border-t border-input pt-9">
-      <h2 id="module-objectives" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-tight">{t('resource.objectives')}</h2>
+      <LearningSectionHeading id="module-objectives">{t('resource.objectives')}</LearningSectionHeading>
       <ol className="mt-4 space-y-3">
         {objectives.map((objective, index) => <li key={objective} className="flex items-start gap-4 leading-relaxed">
           <span aria-hidden="true" className="shrink-0 font-mono text-sm text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
@@ -154,7 +154,7 @@ export default function ModuleDetails() {
     </section>}
     {formativeQuiz && <ModuleFormativeQuiz key={module.id} quiz={formativeQuiz} />}
     <section aria-labelledby="module-materials" className="mt-10 border-t border-input pt-9">
-      <h2 id="module-materials" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-tight">{t('studyModules.materials')}</h2>
+      <LearningSectionHeading id="module-materials">{t('studyModules.materials')}</LearningSectionHeading>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{t('studyModules.materialsDescription')}</p>
       {grouped.length ? <div className="mt-9 space-y-9">
         {grouped.map(group => <section key={group.type} aria-label={t(`objectTypes.${group.type}`,{defaultValue:group.type})}>

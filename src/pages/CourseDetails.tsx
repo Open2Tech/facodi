@@ -1,6 +1,6 @@
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningFacts } from '@/components/layout/LearningFacts';
-import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
+import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { SchoolPilotNotice } from '@/components/course/SchoolPilotNotice';
 import { CourseSectionNavigation } from '@/components/course/CourseSectionNavigation';
 import { readEditorialStudyTarget } from '@/entities/course/unitProgression';
@@ -147,7 +147,7 @@ export default function CourseDetails() {
       hasNotes={noteResources.length > 0} hasVideos={Boolean(videos.data?.length)} hasCollections={Boolean(collections.data?.length)} />
     <section aria-labelledby="units" className="mt-8 border-t border-foreground pt-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="units" tabIndex={-1} className="scroll-mt-28 text-3xl font-semibold tracking-[-0.02em]">{studyPlanLabel}</h2>
+        <LearningSectionHeading id="units" size="large">{studyPlanLabel}</LearningSectionHeading>
         {!!units.length && <Link to={`/units?course=${encodeURIComponent(course.slug)}`} className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('course.filterUnits')}<ArrowRight className="h-4 w-4" /></Link>}
       </div>
       <CourseUnitQuickFinder courseSlug={course.slug} units={units} coverage={enrichedCoverage} coverageLoading={coverageLoading} coverageError={coverageError} />
@@ -215,7 +215,7 @@ export default function CourseDetails() {
       action={<SectionLink hash="#units" className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4">{studyPlanLabel}<ArrowRight className="h-4 w-4" aria-hidden="true" /></SectionLink>} />}
     {presentation.sections.includes('year_journey') && <IfesLearningJourney courseSlug={course.slug} courseCode={course.code} />}
     {!!collections.data?.length && <section aria-labelledby="course-collections" className="mb-12 border-t border-foreground pt-9">
-      <h2 id="course-collections" tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold tracking-[-0.02em]">{t('courseCollections.title')}</h2>
+      <LearningSectionHeading id="course-collections">{t('courseCollections.title')}</LearningSectionHeading>
       <p className="mt-3 max-w-prose text-sm text-muted-foreground">{t('courseCollections.notice')}</p>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {collections.data.map(collection => <li key={collection.id}>
