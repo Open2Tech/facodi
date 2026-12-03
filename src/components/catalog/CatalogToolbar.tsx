@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formSelectClass } from '@/components/auth/formSelectClass';
 import { SearchInput } from '@/components/catalog/SearchInput';
 import { cn } from '@/lib/utils';
 
@@ -24,7 +25,7 @@ export function CatalogToolbar({ search, language, onFilter, withLanguage = true
       <SearchInput className="min-h-11" value={search} onSearch={value => onFilter('search', value)} placeholder={searchPlaceholder ?? t('catalog.searchPlaceholder')} />
     </label>
     {withLanguage && <label className="space-y-2 text-sm font-medium"><span className="block">{t('common.language')}</span>
-      <select className="h-11 w-full min-w-0 border border-input bg-background px-3 sm:w-48" value={language} onChange={e => onFilter('language', e.target.value)}>
+      <select className={cn(formSelectClass, 'sm:w-48')} value={language} onChange={e => onFilter('language', e.target.value)}>
         <option value="">{t('catalog.allLanguages')}</option>
         {!['', ...LANGUAGES.map(([code]) => code)].includes(language) && <option value={language}>{language}</option>}
         {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
