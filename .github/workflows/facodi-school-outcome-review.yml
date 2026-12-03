@@ -8,6 +8,9 @@ on:
       - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - 'scripts/fixtures/curricular_module_progress_fixture.sql'
       - '.github/workflows/facodi-school-outcome-review.yml'
+      - 'scripts/test-school-outcome-review-auth.py'
+      - 'bun.lock'
+      - 'package.json'
 permissions:
   contents: read
 concurrency:
@@ -47,3 +50,60 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/school_outcome_review_fixture.sql
           psql -X -v ON_ERROR_STOP=1 -1 -f supabase/ops/escola/outcome-review/proposal.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/outcome-review/rollback-checks.sql
+
+  auth-integration:
+    name: Local Supabase Auth and PostgREST
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - name: Run disposable local stack and real Auth integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli="$GITHUB_WORKSPACE/node_modules/.bin/supabase"
+          work="$(mktemp -d /tmp/facodi-school-auth-XXXXXX)"
+          cd "$work"
+          trap '"$cli" stop --no-backup >/dev/null 2>&1 || true; cd /tmp; rm -rf "$work"' EXIT
+          "$cli" init
+          python3 - <<'PY'
+          import pathlib,re
+          p=pathlib.Path("supabase/config.toml")
+          s=p.read_text()
+          s,n=re.subn(r'^schemas\s*=.*$', 'schemas = ["public", "facodi"]', s, count=1, flags=re.M)
+          assert n==1
+          s,n=re.subn(r'^enable_anonymous_sign_ins\s*=.*$', 'enable_anonymous_sign_ins = true', s, count=1, flags=re.M)
+          assert n==1
+          p.write_text(s)
+          PY
+          # Create the exposed schema before PostgREST builds its initial cache.
+          mkdir -p supabase/migrations
+          printf '%s\n' 'create schema if not exists facodi; grant usage on schema facodi to anon,authenticated,service_role;' >supabase/migrations/20260101000000_local_school_schema.sql
+          # Only database, Auth, REST and gateway are needed. Do not ignore health checks.
+          "$cli" start --help
+          if ! "$cli" start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor >"$work/start.log" 2>&1; then
+            # Emit bounded diagnostics without dumping arbitrary CLI output or secrets.
+            python3 - "$work/start.log" <<'PY'
+          import pathlib,re,sys
+          log=pathlib.Path(sys.argv[1]).read_text(errors="replace").lower()
+          for label, pattern in {
+              "image retrieval": r"pull access denied|failed to pull|manifest unknown|toomanyrequests|rate limit",
+              "network": r"connection refused|network is unreachable|i/o timeout|tls handshake|dns",
+              "port conflict": r"address already in use|port is already allocated",
+              "health check": r"unhealthy|health check|healthcheck",
+              "database initialization": r"migration.*fail|error applying|sqlstate|database.*not ready",
+              "resource limit": r"out of memory|no space left|oomkilled",
+              "configuration": r"invalid config|failed to parse|unknown flag|invalid value",
+          }.items():
+              if re.search(pattern,log):
+                  print("Startup diagnostic:", label)
+          print("Local Supabase start failed; raw output not published")
+          PY
+            docker ps -a --format '{{.Names}} {{.Status}}' | grep -E '^supabase_' || true
+            exit 1
+          fi
+          python3 "$GITHUB_WORKSPACE/scripts/test-school-outcome-review-auth.py"
