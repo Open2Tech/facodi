@@ -17,3 +17,7 @@ The final two-session test holds the first release open, checks anonymous reader
 ## Real local Auth and REST contract
 
 The second CI job starts a disposable Supabase stack using the repository-pinned CLI and the existing school editorial workflow pattern. It reuses the synthetic cultural fixture while keeping the genuine Auth role and JWT functions. Actual test accounts exercise editor, creator, ordinary authenticated user with spoofed user metadata, anonymous Auth session, anon API role, and service role. The test checks stale review rejection, public visibility, private receipt isolation and the genuine reviewer identity after an authorized synthetic release. Only loopback endpoints are accepted; no production credentials, accounts or records are involved. Full production schema compatibility and a reviewed migration remain separate gates.
+
+## REST conflict semantics
+
+Business conflicts (creator rejection, stale review snapshots, replay and inconsistent evidence) use SQLSTATE `PT409`, mapped to HTTP 409. Do not raise `40001` for these non-transient domain conflicts: PostgREST may retry serialization errors automatically, including a known infinite-retry issue. See https://supabase.com/kb/troubleshooting/high-cpu-and-infinite-transaction-retries-when-using-custom-error-codes-in-rpc-functions-77326b . Actual database serialization failures remain distinct. The local Auth test must receive an explicit HTTP 409 and PT409 body, not a timeout. No production deployment occurred.

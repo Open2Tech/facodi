@@ -115,9 +115,9 @@ for token in (anon_key, reader, guest):
     assert release(token)[0] in (401, 403, 404), "noneditor release must fail"
 assert release(admin_key)[0] in (401, 403, 404), "service-role release must fail"
 response = release(creator)
-assert response[0] in (400, 409) and response[1]["message"] == "culture_object_conflict"
+assert response[0] == 409 and response[1]["code"] == "PT409" and response[1]["message"] == "culture_object_conflict"
 response = release(editor, p_expected_source_updated_at="2025-01-01T00:00:00Z")
-assert response[0] in (400, 409) and response[1]["message"] == "culture_source_conflict"
+assert response[0] == 409 and response[1]["code"] == "PT409" and response[1]["message"] == "culture_source_conflict"
 assert ok(request(object_path, anon_key), "draft before release") == []
 receipt = str(uuid.UUID(ok(release(editor), "authorized local release")))
 for token in (anon_key, reader, guest):
@@ -135,5 +135,5 @@ decision = rows[0]["metadata"]["culture_release_receipt_v1"]
 assert decision["id"] == receipt and decision["reviewer_id"] == editor_id
 assert decision["curricular_approval"] is False
 response = release(editor)
-assert response[0] in (400, 409) and response[1]["message"] == "culture_object_conflict"
+assert response[0] == 409 and response[1]["code"] == "PT409" and response[1]["message"] == "culture_object_conflict"
 print("culture_real_auth_postgrest_local_passed")
