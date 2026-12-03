@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -8,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 const execFileAsync = promisify(execFile);
 const script = path.resolve('scripts/generate-seo-snapshots.mjs');
+const exportScript = path.resolve('scripts/export-seo-catalogue.mjs');
 const sequenceId = '00000000-0000-4000-8000-000000000101';
 const shell = '<head><!-- seo:start -->old<!-- seo:end --></head><body><div id="root"></div></body>';
 let directory;
@@ -23,6 +25,13 @@ function run(url, key = 'test-key', overrides = {}) {
   return execFileAsync('bun', [script], {
     cwd: directory,
     env: { ...process.env, WORKERS_CI: '0', FACODI_SEO_STRICT: '0', VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key, ...overrides },
+  });
+}
+
+function runExport(url, key = 'sb_publishable_test') {
+  return execFileAsync('bun', [exportScript], {
+    cwd: directory,
+    env: { ...process.env, WORKERS_CI: '1', VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key },
   });
 }
 
@@ -432,5 +441,60 @@ describe('SEO snapshot build', () => {
     const url = await serveSequences(rows, range);
     await expect(run(url, 'test-key', { WORKERS_CI: '1' })).rejects.toMatchObject({ stderr: expect.stringContaining(message) });
     await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+});
+
+describe('independent SEO catalogue export', () => {
+  const bundlePath = () => path.join(directory, '.facodi-seo-staging', 'catalogue-v1.json');
+  const sequence = { playlist_slug: 'historia', playlist_title: 'História', item_count: 0, cover_youtube_id: null };
+
+  it('stages a versioned integrity-checked export without a Vite build or publication', async () => {
+    await prepare();
+    await rm(path.join(directory, 'dist'), { recursive: true });
+    const url = await serveSequences([sequence], '0-0/1');
+    await runExport(url);
+    const bundle = JSON.parse(await readFile(bundlePath(), 'utf8'));
+    expect(bundle.schema_version).toBe(1);
+    expect(bundle.source).toBe('public_anon_catalogue');
+    expect(bundle.publication_ready).toBe(false);
+    expect(bundle.visibility_revision).toBeNull();
+    expect(bundle.counts.sequences).toBe(1);
+    expect(bundle.payload_sha256).toBe(createHash('sha256').update(JSON.stringify(bundle.catalogue)).digest('hex'));
+    expect(bundle.catalogue.sequences[0].playlist_slug).toBe('historia');
+    await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('fails closed on a transient database failure without retaining a stale export', async () => {
+    await prepare();
+    await mkdir(path.dirname(bundlePath()), { recursive: true });
+    await writeFile(bundlePath(), 'old export');
+    const url = await serveSequences([sequence], '0-0/1', [], { sequenceTimeouts: 3 });
+    await expect(runExport(url)).rejects.toMatchObject({ stderr: expect.stringContaining('statement timeout') });
+    await expect(readFile(bundlePath(), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+    // The failed attempt released its lock; the source has now recovered.
+    await runExport(url);
+    expect(JSON.parse(await readFile(bundlePath(), 'utf8')).publication_ready).toBe(false);
+  }, 20000);
+
+  it('does not export with a placeholder or privileged key', async () => {
+    await prepare();
+    await expect(runExport('https://ci-build-only.invalid')).rejects.toMatchObject({ stderr: expect.stringContaining('not a CI placeholder') });
+    await expect(runExport('https://project.example', 'sb_secret_test')).rejects.toMatchObject({ stderr: expect.stringContaining('privileged keys are forbidden') });
+    await expect(readFile(bundlePath(), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('refuses concurrent jobs without touching the current staging output', async () => {
+    await prepare();
+    await mkdir(path.join(path.dirname(bundlePath()), 'export.lock'), { recursive: true });
+    await writeFile(bundlePath(), 'existing');
+    await expect(runExport('https://project.example')).rejects.toMatchObject({ stderr: expect.stringContaining('already running or has a stale lock') });
+    expect(await readFile(bundlePath(), 'utf8')).toBe('existing');
+  });
+
+  it('rejects duplicate sequences', async () => {
+    await prepare();
+    const url = await serveSequences([sequence, sequence], '0-1/2');
+    await expect(runExport(url)).rejects.toMatchObject({ stderr: expect.stringContaining('Invalid or duplicate public sequence') });
+    await expect(readFile(bundlePath(), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   });
 });
