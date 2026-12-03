@@ -30,6 +30,8 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
   rows = rows.map(row => ({ playlist_id: sequenceId, ...row }));
   const tables = { courses: catalogue.courses ?? [], curricular_units: catalogue.units ?? [], learning_object_relations: catalogue.relations ?? [], youtube_videos: catalogue.videos ?? [] };
   let sequenceTimeouts = catalogue.sequenceTimeouts ?? 0;
+  let gatewayTimeouts = catalogue.gatewayTimeouts ?? 0;
+  let rpcGatewayTimeouts = catalogue.rpcGatewayTimeouts ?? 0;
   let relationScans = 0;
   let resourceScans = 0;
   let relationTimeouts = catalogue.relationTimeouts ?? 0;
@@ -37,6 +39,16 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
     const url = new URL(request.url, 'http://127.0.0.1');
     const pathname = url.pathname;
     response.setHeader('content-type', 'application/json');
+    if (pathname === '/rest/v1/courses' && gatewayTimeouts > 0) {
+      gatewayTimeouts--;
+      response.writeHead(504, { 'content-type': 'text/plain' }).end('upstream request timeout');
+      return;
+    }
+    if (pathname === '/rest/v1/rpc/list_public_editorial_sequences_v1' && rpcGatewayTimeouts > 0) {
+      rpcGatewayTimeouts--;
+      response.writeHead(503).end(JSON.stringify({ message: 'gateway unavailable' }));
+      return;
+    }
     if (pathname === '/rest/v1/learning_objects' || pathname === '/rest/v1/learning_object_relations') {
       const isRelation = pathname.endsWith('/learning_object_relations');
       if (isRelation && relationTimeouts > 0) {
@@ -153,6 +165,27 @@ describe('SEO snapshot build', () => {
     await expect(run('not-a-url')).rejects.toMatchObject({ stderr: expect.stringContaining('valid HTTP(S) URL') });
     await expect(run('https://project.example', '')).rejects.toMatchObject({ stderr: expect.stringContaining('are required') });
   });
+
+  it('recovers once from an upstream gateway error on public GET and explicit read-only RPC', async () => {
+    await prepare();
+    const url = await serveSequences([{ playlist_slug: 'historia', playlist_title: 'História',
+      item_count: 0, cover_youtube_id: null }], '0-0/1', [],
+      { gatewayTimeouts: 1, rpcGatewayTimeouts: 1 });
+    const result = await run(url);
+    expect(result.stderr).toContain('gateway HTTP 504: courses; retrying (1/1)');
+    expect(result.stderr).toContain('gateway HTTP 503: rpc/list_public_editorial_sequences_v1; retrying (1/1)');
+    expect(await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).toContain('/sequences/historia');
+  }, 15000);
+
+  it('fails closed after one retry of a persistent gateway failure', async () => {
+    await prepare();
+    const url = await serveSequences([{ playlist_slug: 'historia', playlist_title: 'História',
+      item_count: 0, cover_youtube_id: null }], '0-0/1', [], { gatewayTimeouts: 3 });
+    const error = await run(url).catch(e => e);
+    expect(error.stderr).toContain('GET /rest/v1/courses failed (504)');
+    expect(error.stderr.match(/gateway HTTP 504: courses; retrying/g)).toHaveLength(1);
+    await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  }, 15000);
 
   it('writes a public sequence only after verifying the exact response count', async () => {
     await prepare();
