@@ -424,6 +424,7 @@
     "modules": "Modules d'étude"
   },
   "common": {
+    "close": "Fermer",
     "loading": "Chargement…",
     "working": "Traitement…",
     "error": "La demande n'a pas pu aboutir",
@@ -2230,6 +2231,7 @@
   },
   "legal": {
     "common": {
+    "close": "Fermer",
       "updated": "Dernière mise à jour :",
       "toc": "Sur cette page",
       "summary": "En bref",

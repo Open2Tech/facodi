@@ -424,6 +424,7 @@
     "modules": "Study modules"
   },
   "common": {
+    "close": "Close",
     "loading": "Loading…",
     "working": "Working…",
     "error": "The request could not be completed",
@@ -2230,6 +2231,7 @@
   },
   "legal": {
     "common": {
+    "close": "Close",
       "updated": "Last updated:",
       "toc": "On this page",
       "summary": "In short",

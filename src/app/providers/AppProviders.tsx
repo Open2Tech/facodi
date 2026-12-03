@@ -32,7 +32,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
             <ThemeProvider>
               <AuthProvider>
                 <TooltipProvider>
-                  <Sonner theme="light" />
+                  <Sonner />
                   {children}
                 </TooltipProvider>
               </AuthProvider>

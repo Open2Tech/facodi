@@ -424,6 +424,7 @@
     "modules": "Módulos de estudo"
   },
   "common": {
+    "close": "Fechar",
     "loading": "A carregar…",
     "working": "A processar…",
     "error": "Não foi possível concluir o pedido",
@@ -2230,6 +2231,7 @@
   },
   "legal": {
     "common": {
+    "close": "Fechar",
       "updated": "Última atualização:",
       "toc": "Nesta página",
       "summary": "Em resumo",
