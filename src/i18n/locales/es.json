@@ -4084,6 +4084,16 @@
     }
   },
   "culture": {
+    "withdrawal": {
+      "title": "Retirada editorial",
+      "scope": "Retira la referencia del catálogo público conservando su historial. No elimina el contenido ni permite republicación automática.",
+      "reason": "Motivo de la retirada",
+      "hint": "Registra el motivo (20–2000 caracteres).",
+      "confirm": "Confirmo la retirada de esta referencia del catálogo público.",
+      "submit": "Retirar referencia",
+      "reload": "No se pudo completar la retirada. Cierra el formulario y consulta el estado antes de reintentar.",
+      "completed": "La referencia se ha retirado."
+    },
     "decision": {
       "title": "Decisión editorial",
       "scope": "Publicar únicamente una referencia cultural a la fuente original. No equivale a una aprobación curricular ni a una certificación de derechos.",
