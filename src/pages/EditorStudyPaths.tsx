@@ -8,6 +8,7 @@ import { readBlueprint } from '@/entities/contribution/blueprint';
 import { useBlueprintCounts, useBlueprints, useReviewBlueprint } from '@/features/contributions/queries/useContributions';
 import { TypeBadge } from '@/components/catalog/TypeBadge';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Pagination } from '@/components/course/Pagination';
@@ -44,7 +45,7 @@ function BlueprintItem({ blueprint, busy, onDecide }: { blueprint: Blueprint; bu
     </div>
     <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 flex-1">
-        <h2 id={headingId} className="break-words text-xl font-semibold">{title}</h2>
+        <h2 id={headingId} className="[overflow-wrap:anywhere] text-xl font-semibold">{title}</h2>
         <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
           {meta.map(item => <span key={String(item)}>{item}</span>)}
           <time dateTime={when}>{blueprint.reviewed_at ? t('studyReview.reviewedOn', { date }) : t('studyReview.createdOn', { date })}</time>
@@ -55,9 +56,9 @@ function BlueprintItem({ blueprint, busy, onDecide }: { blueprint: Blueprint; bu
         </a>}
       </div>
       {blueprint.status === 'draft' && <div className="flex shrink-0 flex-wrap gap-2">
-        <Button type="button" variant="outline" disabled={busy} onClick={() => onDecide('rejected')}
+        <Button type="button" variant="outline" className={learningActionClass('secondary')} disabled={busy} onClick={() => onDecide('rejected')}
           aria-label={`${t('studyReview.reject')}: ${title}`}><X className="h-4 w-4" aria-hidden="true" />{t('studyReview.reject')}</Button>
-        <Button type="button" disabled={busy} onClick={() => onDecide('accepted')}
+        <Button type="button" className={learningActionClass()} disabled={busy} onClick={() => onDecide('accepted')}
           aria-label={`${t('studyReview.accept')}: ${title}`}><Check className="h-4 w-4" aria-hidden="true" />{t('studyReview.accept')}</Button>
       </div>}
     </div>
@@ -69,7 +70,7 @@ function BlueprintItem({ blueprint, busy, onDecide }: { blueprint: Blueprint; bu
         return <li key={index} className="flex gap-3 bg-background p-3 text-sm">
           <span className="w-5 shrink-0 text-right font-mono text-xs tabular-nums text-muted-foreground">{item.order}</span>
           <span className="min-w-0">
-            <span className="block break-words font-medium">{item.label}</span>
+            <span className="block [overflow-wrap:anywhere] font-medium">{item.label}</span>
             {detail && <span className="mt-0.5 block text-xs text-muted-foreground">{detail}</span>}
           </span>
         </li>;
@@ -104,7 +105,7 @@ export default function EditorStudyPaths() {
     setDecision({ blueprint, action });
   };
   const confirm = () => {
-    if (!decision) return;
+    if (!decision || review.isPending || queue.isPlaceholderData || queue.isError || !queue.data?.items.some(item => item.id === decision.blueprint.id && item.status === 'draft')) return;
     review.mutate({ id: decision.blueprint.id, decision: decision.action, note }, {
       onSuccess: () => {
         setDecision(null);
@@ -115,16 +116,16 @@ export default function EditorStudyPaths() {
   };
 
   return <div>
-    <Link to="/editor" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
+    <Link to="/editor" className={learningActionClass('link', 'mb-6')}>
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('studyReview.back')}
     </Link>
     <header className="mb-7 max-w-3xl">
-      <h1 className="text-3xl font-semibold sm:text-4xl">{t('studyReview.title')}</h1>
+      <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('studyReview.title')}</h1>
       <p className="mt-4 text-muted-foreground">{t('studyReview.description')}</p>
     </header>
     <div className="mb-7 flex flex-wrap items-center gap-2" role="group" aria-label={t('studyReview.filter')}>
       {STATES.map(value => <Button key={value} type="button" variant={status === value ? 'default' : 'outline'}
-        aria-pressed={status === value} onClick={() => update({ status: value })}>
+        className={learningActionClass(status === value ? 'primary' : 'secondary')} aria-pressed={status === value} disabled={review.isPending} onClick={() => update({ status: value })}>
         {t(`studyReview.status.${value}`)}
         {counts.data && <span className="font-mono text-xs tabular-nums opacity-75">{counts.data[value]}</span>}
       </Button>)}
@@ -136,7 +137,7 @@ export default function EditorStudyPaths() {
         {!queue.data.items.length
           ? <PageState level="h2" title={t('studyReview.empty')} description={t('studyReview.emptyDescription')} />
           : <ul className={`divide-y divide-input border-y border-input transition-opacity ${queue.isPlaceholderData ? 'opacity-60' : ''}`}>
-            {queue.data.items.map(blueprint => <BlueprintItem key={blueprint.id} blueprint={blueprint} busy={review.isPending}
+            {queue.data.items.map(blueprint => <BlueprintItem key={blueprint.id} blueprint={blueprint} busy={review.isPending || queue.isPlaceholderData}
               onDecide={action => startDecision(blueprint, action)} />)}
           </ul>}
         <Pagination page={page} total={queue.data.total} onChange={next => update({ page: next })} />
@@ -150,12 +151,12 @@ export default function EditorStudyPaths() {
         </AlertDialogHeader>
         <label className="block space-y-2 text-sm font-medium">
           <span className="block">{t('studyReview.note')}</span>
-          <Textarea rows={3} maxLength={2000} value={note} onChange={event => setNote(event.target.value)} placeholder={t('studyReview.notePlaceholder')} />
+          <Textarea disabled={review.isPending} rows={3} maxLength={2000} value={note} onChange={event => setNote(event.target.value)} placeholder={t('studyReview.notePlaceholder')} />
         </label>
         {review.error && <p role="alert" className="border border-destructive p-3 text-sm text-destructive">{review.error.message}</p>}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={review.isPending}>{t('common.cancel')}</AlertDialogCancel>
-          <AlertDialogAction disabled={review.isPending || !decision} onClick={event => { event.preventDefault(); confirm(); }}>
+          <AlertDialogAction disabled={review.isPending || !decision || queue.isPlaceholderData || queue.isError || !queue.data?.items.some(item => item.id === decision.blueprint.id && item.status === 'draft')} onClick={event => { event.preventDefault(); confirm(); }}>
             {review.isPending ? t('common.working') : t('common.confirm')}
           </AlertDialogAction>
         </AlertDialogFooter>
