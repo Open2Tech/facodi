@@ -11,6 +11,7 @@ DO $$ BEGIN
  OR has_any_column_privilege('anon','facodi.school_outcome_review_checks','INSERT')
  OR has_table_privilege('anon','facodi.school_outcome_review_checks','DELETE')
  OR has_function_privilege('anon','facodi.school_outcome_review_fingerprint_v1(uuid)','EXECUTE')
+ OR has_function_privilege('anon','facodi.school_outcome_review_context_v1(uuid)','EXECUTE')
  OR has_table_privilege('authenticated','facodi.school_outcome_review_checks','UPDATE')
  OR has_column_privilege('authenticated','facodi.school_outcome_review_checks','user_id','INSERT')
  OR has_column_privilege('authenticated','facodi.school_outcome_review_checks','checked_at','INSERT')
@@ -32,6 +33,10 @@ SELECT set_config('test.fingerprint',coalesce(facodi.school_outcome_review_finge
 
 DO $$ BEGIN
  IF current_setting('test.fingerprint')='missing' THEN RAISE EXCEPTION 'Published outcome must be eligible'; END IF;
+ IF facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid)->>'content_fingerprint' IS DISTINCT FROM current_setting('test.fingerprint')
+ OR facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid)->'criteria' IS DISTINCT FROM '["First criterion","Second criterion","Third criterion"]'::jsonb
+ THEN RAISE EXCEPTION 'Initial context mismatch'; END IF;
+ IF facodi.school_outcome_review_context_v1('00000000-0000-4000-8000-000000000099') IS NOT NULL THEN RAISE EXCEPTION 'Unknown context eligible'; END IF;
  IF facodi.school_outcome_review_fingerprint_v1('00000000-0000-4000-8000-000000000099') IS NOT NULL THEN RAISE EXCEPTION 'Unknown outcome eligible'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
@@ -68,7 +73,7 @@ INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,c
 VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),0);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000012","role":"authenticated","is_anonymous":true}',true);
 DO $$ BEGIN
- IF EXISTS(SELECT 1 FROM facodi.school_outcome_review_checks) OR facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'Anonymous-auth visibility'; END IF;
+ IF EXISTS(SELECT 1 FROM facodi.school_outcome_review_checks) OR facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL OR facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'Anonymous-auth visibility'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
@@ -84,7 +89,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
 DO $$ BEGIN
- IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'hidden_course: ineligible outcome accepted'; END IF;
+ IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL OR facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'hidden_course: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
@@ -101,7 +106,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
 DO $$ BEGIN
- IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'hidden_unit: ineligible outcome accepted'; END IF;
+ IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL OR facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'hidden_unit: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
@@ -118,7 +123,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
 DO $$ BEGIN
- IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'hidden_parent: ineligible outcome accepted'; END IF;
+ IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL OR facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'hidden_parent: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
@@ -135,7 +140,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
 DO $$ BEGIN
- IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'withdrawn_reference: ineligible outcome accepted'; END IF;
+ IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL OR facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'withdrawn_reference: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
@@ -152,7 +157,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
 DO $$ BEGIN
- IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'wrong_scope: ineligible outcome accepted'; END IF;
+ IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL OR facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'wrong_scope: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
@@ -169,7 +174,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
 DO $$ BEGIN
- IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'wrong_mechanism: ineligible outcome accepted'; END IF;
+ IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL OR facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'wrong_mechanism: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
@@ -186,7 +191,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
 DO $$ BEGIN
- IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'unapproved_relation: ineligible outcome accepted'; END IF;
+ IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL OR facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'unapproved_relation: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
@@ -203,7 +208,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
 DO $$ BEGIN
- IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'malformed_relation_id: ineligible outcome accepted'; END IF;
+ IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL OR facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'malformed_relation_id: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
@@ -220,7 +225,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
 DO $$ BEGIN
- IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'malformed_criteria: ineligible outcome accepted'; END IF;
+ IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL OR facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'malformed_criteria: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
@@ -240,6 +245,9 @@ SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-00000000
 DO $$ DECLARE fresh text; BEGIN
  fresh:=facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid);
  IF fresh IS NULL OR fresh=current_setting('test.fingerprint') THEN RAISE EXCEPTION 'Content revision not detected'; END IF;
+ IF facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid)->>'content_fingerprint' IS DISTINCT FROM fresh
+ OR facodi.school_outcome_review_context_v1(current_setting('test.outcome')::uuid)->'criteria'->>0 IS DISTINCT FROM 'Revised criterion for isolated regression'
+ THEN RAISE EXCEPTION 'Revised context mismatch'; END IF;
  IF EXISTS(SELECT 1 FROM facodi.school_outcome_review_checks WHERE content_fingerprint=fresh) THEN RAISE EXCEPTION 'Stale check counted'; END IF;
  IF (SELECT count(*) FROM facodi.school_outcome_review_checks)<>1 THEN RAISE EXCEPTION 'Owner isolation failed'; END IF;
  DELETE FROM facodi.school_outcome_review_checks WHERE outcome_id=current_setting('test.outcome')::uuid;
