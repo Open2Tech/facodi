@@ -4,6 +4,7 @@ import { LogOut, MonitorSmartphone } from 'lucide-react';
 import { authErrorKey } from '@/entities/auth/authErrors';
 import { useAuth } from '@/features/auth/useAuth';
 import { useSignOutOtherSessions } from '@/features/auth/queries/useAccountMutations';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
@@ -19,7 +20,7 @@ export function SessionControls() {
     <div className="flex flex-wrap gap-3">
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button type="button" variant="outline" disabled={others.isPending}><MonitorSmartphone aria-hidden="true" />{t(others.isPending ? 'common.working' : 'profile.signOutOthers')}</Button>
+          <Button type="button" variant="outline" className={learningActionClass('secondary')} disabled={others.isPending}><MonitorSmartphone aria-hidden="true" />{t(others.isPending ? 'common.working' : 'profile.signOutOthers')}</Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -36,7 +37,7 @@ export function SessionControls() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <Button type="button" variant="ghost" disabled={leaving} onClick={async () => {
+      <Button type="button" variant="ghost" className={learningActionClass('link')} disabled={leaving} onClick={async () => {
         setError(''); setLeaving(true);
         try { await signOut(); }
         catch (cause) { setError(authErrorKey(cause)); setLeaving(false); }

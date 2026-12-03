@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { FormField } from '@/components/auth/FormField';
 import { PageState } from '@/components/layout/PageState';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { LegalRichText } from '@/components/legal/LegalRichText';
 
@@ -29,20 +30,16 @@ export default function Login() {
   if (loading) return <PageState loading />;
   if (user) return <Navigate to={next} state={location.state} replace />;
   return <AuthShell>
-    <h1 className="text-3xl font-semibold">{t(signup ? 'auth.signup' : 'auth.login')}</h1>
+    <h1 className="text-3xl font-semibold tracking-tight [overflow-wrap:anywhere]">{t(signup ? 'auth.signup' : 'auth.login')}</h1>
     <p className="mb-8 mt-4 text-muted-foreground">
       {t(suggesting ? 'suggest.signInDescription' : signup ? 'auth.signupDescription' : 'auth.loginDescription')}
     </p>
     {LEARNER_PROFILE_COLLECTION_ENABLED && signup && <p className="mb-5 text-sm text-muted-foreground">{t('learnerProfile.signupHint')} <Link className="underline" to="/privacy#learner-impact">{t('learnerProfile.privacy')}</Link>.</p>}
-    <LoginForm key={String(signup)} signup={signup} next={next} />
-    <div className="mt-7 flex flex-wrap items-center justify-between gap-4 text-sm">
-      <button type="button" className="underline underline-offset-4" onClick={() => setSignup(!signup)}>{t(signup ? 'auth.haveAccount' : 'auth.createAccount')}</button>
-      <Link to="/auth/reset-password" className="underline underline-offset-4">{t('auth.forgot')}</Link>
-    </div>
+    <LoginForm key={String(signup)} signup={signup} next={next} onToggleMode={() => setSignup(value => !value)} />
   </AuthShell>;
 }
 
-function LoginForm({ signup, next }: { signup: boolean; next: string }) {
+function LoginForm({ signup, next, onToggleMode }: { signup: boolean; next: string; onToggleMode: () => void }) {
   const { t } = useTranslation();
   const { signIn, signUp } = useAuth();
   const [error, setError] = useState('');
@@ -54,12 +51,17 @@ function LoginForm({ signup, next }: { signup: boolean; next: string }) {
     resolver: zodResolver(signup ? signupSchema : signInFormSchema),
     defaultValues: { name: '', email: '', password: '' },
   });
+  const busy = googlePending || form.formState.isSubmitting;
+  const footer = <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
+    <button type="button" className={learningActionClass('link')} disabled={busy || resending} onClick={onToggleMode}>{t(signup ? 'auth.haveAccount' : 'auth.createAccount')}</button>
+    <Link to="/auth/reset-password" className={learningActionClass('link')}>{t('auth.forgot')}</Link>
+  </div>;
   if (sent) return <div className="space-y-5">
-    <PageState title={t('auth.checkEmail')} description={t('auth.confirmDescription')} />
+    <PageState level="h2" title={t('auth.checkEmail')} description={t('auth.confirmDescription')} />
     <p className="break-all text-center text-sm text-muted-foreground">{form.getValues('email')}</p>
     {resent && <p role="status" className="text-sm">{t('auth.resendSent')}</p>}
     {error && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
-    <Button type="button" variant="outline" className="w-full" disabled={resending}
+    <Button type="button" variant="outline" className={learningActionClass('secondary', 'w-full')} disabled={resending} aria-busy={resending}
       onClick={async () => {
         setError('');
         setResent(false);
@@ -75,10 +77,10 @@ function LoginForm({ signup, next }: { signup: boolean; next: string }) {
       }}>
       {t(resending ? 'common.working' : 'auth.resendConfirmation')}
     </Button>
+    {footer}
   </div>;
-  const busy = googlePending || form.formState.isSubmitting;
   return <div className="flex flex-col gap-5">
-    <Button type="button" variant="outline" className="w-full" disabled={busy}
+    <Button type="button" variant="outline" className={learningActionClass('secondary', 'w-full')} disabled={busy}
       aria-busy={googlePending} onClick={async () => {
         setError('');
         setGooglePending(true);
@@ -113,9 +115,10 @@ function LoginForm({ signup, next }: { signup: boolean; next: string }) {
         {signup && <FormField label={t('auth.name')} error={form.formState.errors.name?.message}>{props => <Input {...props} {...form.register('name')} autoComplete="name" />}</FormField>}
         <FormField label={t('auth.email')} error={form.formState.errors.email?.message}>{props => <Input {...props} {...form.register('email')} type="email" autoComplete="email" />}</FormField>
         <FormField label={t('auth.password')} error={form.formState.errors.password?.message}>{props => <Input {...props} {...form.register('password')} type="password" autoComplete={signup ? 'new-password' : 'current-password'} />}</FormField>
-        <Button className="w-full" disabled={busy}>{t(form.formState.isSubmitting ? 'common.working' : signup ? 'auth.signup' : 'auth.login')}</Button>
+        <Button type="submit" className={learningActionClass('primary', 'w-full')} disabled={busy} aria-busy={form.formState.isSubmitting}>{t(form.formState.isSubmitting ? 'common.working' : signup ? 'auth.signup' : 'auth.login')}</Button>
       </fieldset>
     </form>
     <p className="text-sm text-muted-foreground"><LegalRichText text={t('auth.legalNotice')} /></p>
+    {footer}
   </div>;
 }
