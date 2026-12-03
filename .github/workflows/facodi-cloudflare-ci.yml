@@ -58,6 +58,11 @@ jobs:
           VITE_SUPABASE_URL: https://ci-build-only.invalid
           VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
         run: bunx playwright test e2e/management-interface.spec.ts --project=chromium --output=test-results/management-interface --reporter=list
+      - name: Catalogue navigation continuity browser regression tests
+        env:
+          VITE_SUPABASE_URL: https://ci-build-only.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
+        run: bunx playwright test e2e/resources-explorer.spec.ts --project=chromium --grep "catalogue continuity|a resource returns to the filtered library" --output=test-results/catalogue-continuity --reporter=list
       - name: Shared study player and notebook browser regression tests
         env:
           VITE_SUPABASE_URL: https://ci-build-only.invalid
@@ -74,6 +79,7 @@ jobs:
             test-results/learner-profile-playwright/
             test-results/learning-accessibility/
             test-results/management-interface/
+            test-results/catalogue-continuity/
             test-results/study-player/
             playwright-report/
           if-no-files-found: ignore

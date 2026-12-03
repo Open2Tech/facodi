@@ -173,6 +173,7 @@ plus five marker tabs. Every fill that carries text carries navy text.
 - **Correction Red** (`correction-red`): destructive actions and errors only.
 - Dark mode: **Night Desk** background, **Night Sheet** cards, **Night Ink**
   bands. The marker and tab fills stay the same; the focus ring turns sun.
+- The runtime source of truth is `src/index.css`, consumed through Tailwind semantic tokens. The values above describe the identity, not a second runtime theme.
 
 ### Named Rules
 **The One Marker Rule.** Sun yellow means "look here" or "act here". Never use
@@ -225,8 +226,8 @@ tabular figures so columns line up.
   grids are used only where thumbnails carry information.
 - Editorial pages use paginated lists, searchable association pickers and
   stacked typed forms.
-- The header is sticky and stays on one line. Below `xl`, navigation opens
-  in a modal sheet with its own scroll area. At `xl` and above, public links
+- The header is sticky. Below 800px, navigation opens
+  in a modal sheet with its own scroll area. At 800px and above, public links
   use text labels and account actions share a labelled dropdown, independent
   of role. Language codes keep desktop preferences compact.
 - Mobile: stacked forms; tables scroll inside their container.
@@ -262,8 +263,7 @@ all have sharp corners. The only curves come from icons and the F favicon.
 ## Components
 
 ### Buttons
-- **Primary:** sun fill, navy text, semibold, a soft shadow and a slight
-  press scale (0.98). Hover darkens to Sun Marker Pressed.
+- **Primary:** sun fill, navy text, a strong label and a soft shadow. Hover darkens to Sun Marker Pressed; active feedback uses brightness without moving the control.
 - **Outline:** a 2px field-edge border on paper; hover fills with sun.
 - **Ghost / Link:** used for low-emphasis actions; link buttons use the theme foreground and underline on hover, never marker yellow on paper.
 - **Destructive:** Correction Red with white text. It is reserved for
@@ -299,6 +299,32 @@ all have sharp corners. The only curves come from icons and the F favicon.
   sheet with focus trapping, Escape dismissal and scrollable navigation.
 - The footer is an ink band with the sun rule, holding institutional and
   legal links.
+
+### Progress and transient surfaces
+- Use `SequenceProgress` for localized lesson counts, `CountProgressTrack` for existing localized summaries, and `Progress` for general numeric ranges. Unknown values stay indeterminate; an empty set is not a valid progress range. Confirmed completion uses mint; active progress uses sun. Do not equate personal progress with grades or certification.
+- Dialogs, alert dialogs and sheets reuse `overlayClass.ts`; keep Radix focus management and dismissal semantics. Bound panels to the dynamic viewport, scroll within the surface, and keep close actions translated and 44px by default. Menus and popovers respect available space; Sonner follows the active theme.
+- Decorative transforms use motion-safe variants. Reduced motion removes zoom, translation and rotation effects; carousel navigation jumps immediately. Never animate a page merely to signal routing.
+
+### Catalogue continuity
+- URL parameters are the source of truth for catalogue filters and pagination. Detail pages validate their origin with `catalogReturnPath`; explicit return links use `catalogReturnLinkState`.
+- `useCatalogContinuity` retains at most 40 public catalogue departures in memory, restoring the selected link and viewport offset after confirmed results on history or explicit return. Do not persist these snapshots or extend them to private data.
+- Normal new visits, filters and existing study anchors keep their behavior. A deliberate interaction during pending restoration takes priority. This is not global scroll restoration.
+
+### Shared implementation map
+| Concern | Existing source |
+| --- | --- |
+| Typography and sheets | `components/layout/surfaceClass.ts` |
+| Actions and form controls | `components/layout/learningActionClass.ts`, `components/ui/formControlClass.ts`, `components/auth/formSelectClass.ts` |
+| Content and status labels | `components/catalog/contentTone.ts`, `components/editorial/statusTone.ts`, `components/ui/badgeLayoutClass.ts` |
+| Progress | `components/ui/progressStyle.ts`, `components/ui/CountProgressTrack.tsx` |
+| Overlay composition | `components/ui/overlayClass.ts` |
+| Management headings and table regions | `components/layout/managementLayout.ts` |
+
+Paths in this table are relative to `src/`. Prefer the smallest existing component that fits; do not introduce a parallel component library.
+
+### Verification
+- Run the existing Bun application tests and browser CI. Public reflow covers four languages, both themes and representative widths; management scenarios use synthetic roles and intercepted requests. Catalogue continuity checks real browser focus, URL and viewport offsets.
+- Fixture tests are evidence of client rendering and navigation, not proof of production data access or complete WCAG conformance. Confirm the deployed revision separately; never bypass a failed preview or backend authorization check.
 
 ### Contrast regression
 - `scripts/design-contrast.node-tests.mjs` reads the real light/dark HSL tokens from `src/index.css` and checks 4.5:1 for normal text and 3:1 for field borders and focus rings on the intended surfaces. This covers opaque token pairs, not all rendered content or opacity combinations; browser audits remain necessary.
