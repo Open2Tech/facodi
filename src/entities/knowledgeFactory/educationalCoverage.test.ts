@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema, externalMaintenancePilotSchema, externalTaskObservationSchema } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema, externalMaintenancePilotSchema, externalTaskObservationSchema, coverageUnitPath } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -128,4 +128,15 @@ describe('external task observation',()=>{
   expect(externalTaskObservationSchema.safeParse({...task,task_id:0}).success).toBe(false);
   expect(externalTaskObservationSchema.safeParse({...task,active:'true'}).success).toBe(false);
  });
+});
+
+it('drills into measured covered units and preserves unknown coverage',()=>{
+ expect(matchesGap(row({materials:1}),'covered')).toBe(true);
+ expect(matchesGap(row({materials:0}),'covered')).toBe(false);
+ expect(matchesGap(row({materials:1,measured:false}),'covered')).toBe(false);
+});
+it('links maintenance examples to specific units and safely falls back to the course',()=>{
+ expect(coverageUnitPath('course','unit')).toBe('/courses/course/units/unit');
+ expect(coverageUnitPath('course',null)).toBe('/courses/course');
+ expect(coverageUnitPath('course','a/b')).toBe('/courses/course/units/a%2Fb');
 });

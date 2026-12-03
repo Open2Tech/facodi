@@ -3838,7 +3838,8 @@
       "health_attention": "Unidades con recursos por revisar",
       "health_unchecked": "Unidades con recursos sin evidencia",
       "health_stale": "Unidades con evidencia antigua",
-      "health_unknown": "Unidades sin medición de salud"
+      "health_unknown": "Unidades sin medición de salud",
+      "covered": "Con materiales publicados"
     },
     "priority": {
       "0": "Investigar medición",
