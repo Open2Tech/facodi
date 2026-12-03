@@ -9,7 +9,7 @@ import {
 } from '../src/shared/seo/seo.ts';
 import { STATIC_SEO_PATHS, staticRouteMeta } from '../src/shared/seo/staticPages.ts';
 import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
-import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems, snapshotRelationParents } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout } from './seo-catalog-pagination.mjs';
 import { writeSocialCover } from './generate-facodi-social-covers.mjs';
 import {
   assertCompleteSequenceSnapshot, catalogPreviewLinks, exactSnapshotCount, renderLlmsTxt, renderSitemap, renderSnapshotHtml, snapshotFilePath,
@@ -54,7 +54,7 @@ async function request(pathname, { method = 'GET', query = {}, body, count = fal
     const detail = await response.text();
     let code;
     try { code = JSON.parse(detail)?.code; } catch { /* Preserve the original response error. */ }
-    if ((method === 'GET' || retryStatementTimeout) && response.status === 500 && timeoutAttempt < 2) {
+    if (shouldRetrySnapshotTimeout(pathname, method, query, retryStatementTimeout) && response.status === 500 && timeoutAttempt < 2) {
       if (code === '57014') {
         console.warn(`SEO snapshot read timed out: ${pathname}; retrying (${timeoutAttempt + 1}/2).`);
         await delay(750 * (timeoutAttempt + 1));
