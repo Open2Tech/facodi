@@ -4062,6 +4062,17 @@
           "investment": "Contenido analítico de inversión; modalidad y evaluación por confirmar.",
           "seminar": "Investigación, discusión o presentación; requisitos de evaluación por confirmar."
         }
+      },
+      "choiceGuidance": {
+        "title": "Orientación de los espacios de elección",
+        "summary": "{{guided}} de {{total}} espacios con orientación editorial identificada · {{withMaterials}} con materiales reconocidos.",
+        "notice": "Orientación basada en el catálogo del 03/12/2026; no confirma la oferta ni elegibilidad actuales. Confirma la asignatura concreta antes de elegir materiales.",
+        "kind": {
+          "faculty": "Confirmar grupo de opciones, créditos e inscripción con la facultad.",
+          "annual": "Confirmar oferta anual con el ISE o dirección del curso.",
+          "request": "Confirmar elegibilidad y procedimiento de solicitud en UALGNET.",
+          "lesti": "Consultar alternativas UAlg/ISE y ficha de la asignatura elegida."
+        }
       }
     }
   }

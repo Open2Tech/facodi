@@ -112,6 +112,29 @@ export function reviewedModality(row: CoverageUnit): ModalityReview | undefined 
   return row.measured && row.modality_specific && review?.title===row.unit_title ? review : undefined;
 }
 
+// Choice slots have catalogue guidance, not a prescribed syllabus. Exact identity only.
+type ChoiceGuidance = {title:string;kind:'faculty'|'annual'|'request'|'lesti';planUrl:string};
+const choiceGuidanceRows: Readonly<Record<string,ChoiceGuidance>> = {
+  "biologia:140064315": {title:"Opção a Escolher na Escola/Faculdade",kind:'faculty',planUrl:'https://www.ualg.pt/curso/1413/plano'},
+  "engenharia-civil:14491104": {title:"Outra (definida anualmente pela UO)",kind:'annual',planUrl:'https://www.ualg.pt/curso/1449/plano'},
+  "matematica-aplicada-economia-gestao:140064482": {title:"Opção a Escolher por Requerimento na UALGNET",kind:'request',planUrl:'https://www.ualg.pt/curso/1839/plano'},
+  "lesti:19411037": {title:"Opção I UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+  "lesti:19411038": {title:"Opção II UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+  "lesti:19411039": {title:"Opção III UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+  "lesti:19411040": {title:"Opção IV UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+  "lesti:19411041": {title:"Opção V UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+  "lesti:19411042": {title:"Opção VI UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+  "lesti:19411043": {title:"Opção VII UAlg/ISE",kind:'lesti',planUrl:'https://ise.ualg.pt/curso/1941/plano'},
+};
+export function choiceGuidance(row: CoverageUnit): ChoiceGuidance | undefined {
+  const guidance=choiceGuidanceRows[row.course_slug+':'+row.unit_code];
+  return row.measured && row.modality_specific && guidance?.title===row.unit_title && coverageProfile(row)==='choice' ? guidance : undefined;
+}
+export function summarizeChoiceGuidance(rows:readonly CoverageUnit[]) {
+  const choices=rows.filter(r=>baselineState(r)==='choice');
+  return {total:choices.length,guided:choices.filter(r=>choiceGuidance(r)).length,withMaterials:choices.filter(r=>r.materials>0).length};
+}
+
 export function coverageProfile(row: CoverageUnit): CoverageProfile {
   const reviewed=reviewedModality(row);
   if (reviewed) return reviewed.profile;

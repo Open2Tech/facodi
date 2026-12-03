@@ -4062,6 +4062,17 @@
           "investment": "Investment analysis content; modality and assessment remain unconfirmed.",
           "seminar": "Research, discussion or presentation; assessment requirements remain unconfirmed."
         }
+      },
+      "choiceGuidance": {
+        "title": "Choice-slot guidance",
+        "summary": "{{guided}} of {{total}} slots with identified editorial guidance · {{withMaterials}} with recognized materials.",
+        "notice": "Guidance based on the catalogue on 2026-12-03; current offerings and eligibility are not confirmed. Confirm the actual unit before selecting materials.",
+        "kind": {
+          "faculty": "Confirm option group, credits and registration with the faculty.",
+          "annual": "Confirm the annual offer with the ISE or course director.",
+          "request": "Confirm eligibility and application procedure via UALGNET.",
+          "lesti": "Consult UAlg/ISE alternatives and the selected subject syllabus."
+        }
       }
     }
   }
