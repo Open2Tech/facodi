@@ -3948,6 +3948,22 @@
         "1": "Primeira verificação",
         "2": "Atualização de evidência"
       }
+    },
+    "oembed": {
+      "title": "Evidências YouTube oEmbed",
+      "description": "Âmbito global de vídeos reconhecidos. Esta evidência é independente dos metadados; não confirma reprodução, licença ou relevância pedagógica. A fila mantém a ordenação pela evidência original.",
+      "scope": "{{inScope}} de {{total}} vídeos abrangidos pelo mecanismo atual",
+      "row": "oEmbed: {{status}}",
+      "state": {
+        "available": "Resposta disponível",
+        "not_checked": "Sem verificação oEmbed",
+        "unverified": "Inconclusivo",
+        "outside_scope": "Fora do âmbito",
+        "unavailable_response": "Resposta indisponível",
+        "other": "Outro estado",
+        "review_required": "Revisão por incidentes repetidos",
+        "overdue": "Verificação em atraso"
+      }
     }
   }
 }

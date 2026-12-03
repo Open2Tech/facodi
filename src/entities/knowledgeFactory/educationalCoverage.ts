@@ -9,6 +9,8 @@ const alignment = alignmentDetailSchema.partial({objectives:true});
 export const alignmentSummarySchema = alignment.omit({objectives:true});
 const healthCounts = z.object({total:count,checked:count,unchecked:count,positive:count,review:count,inconclusive:count,other:count,stale:count,latest_evidence:z.string().nullable()});
 const resourceHealth = z.object({stale_days:count,types:z.array(healthCounts.extend({object_type:z.enum(['external_resource','video'])}))});
+export const oembedSummarySchema=z.object({total:count,in_scope:count,outside_scope:count,available:count,unverified:count,unavailable_response:count,other:count,not_checked:count,review_required:count,overdue:count});
+export const oembedObservationSchema=z.object({status:z.enum(['available','unverified','unavailable_response','other','not_checked','outside_scope']),observed_at:z.string().nullable(),review_required:z.boolean()});
 const course = z.object({ course_slug: z.string(), course_title: z.string(), institution: z.string(), degree_type: z.string() });
 const unit = course.extend({
   unit_id: z.string(), unit_slug: z.string().nullable(), unit_title: z.string(), unit_code: z.string(), language: z.string(),
@@ -18,7 +20,7 @@ const unit = course.extend({
 });
 export const coverageSchema = z.object({
   contract: z.literal('kf_educational_coverage.v1'), generated_at: z.string(),
-  courses: z.array(course), units: z.array(unit), history: z.array(historyRow).optional(), resource_health:resourceHealth.optional(),
+  courses: z.array(course), units: z.array(unit), history: z.array(historyRow).optional(), resource_health:resourceHealth.optional(), youtube_oembed:oembedSummarySchema.optional(),
   inventory: z.array(z.object({ object_type: z.string(), total: count, published: count, draft: count, no_public_parent: count })),
 });
 export type CoverageUnit = z.infer<typeof unit>;
@@ -129,7 +131,7 @@ export const maintenancePageSize=20;
 export const maintenanceSchema=z.object({
   contract:z.literal('kf_resource_maintenance.v1'),total:count,rows:z.array(z.object({
     id:z.string().uuid(),object_type:z.enum(['video','external_resource']),title:z.string(),
-    source_url:z.string().nullable(),checked_at:z.string().nullable(),
+    source_url:z.string().nullable(),checked_at:z.string().nullable(),youtube_oembed:oembedObservationSchema.nullish(),
     health_status:z.enum(['unchecked','positive','review','inconclusive','other']),
     priority:z.number().int().min(0).max(2),unit_count:count,course_count:count,
     examples:z.array(z.object({unit_id:z.string().uuid(),unit_title:z.string(),course_slug:z.string(),unit_code:z.string().nullable()})).max(5)

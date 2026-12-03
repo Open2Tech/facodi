@@ -172,6 +172,12 @@ export default function EducationalCoverageDashboard() {
             <TableCell className="text-right">{h.latest_evidence?<time dateTime={h.latest_evidence}>{new Date(h.latest_evidence).toLocaleDateString(i18n.language)}</time>:'—'}</TableCell>
           </TableRow>)}</TableBody>
         </Table>}
+        {data.youtube_oembed&&<div className="space-y-3 border border-border bg-card p-4">
+          <h3 className="font-semibold">{t('coverage.oembed.title')}</h3>
+          <p className="text-sm text-muted-foreground">{t('coverage.oembed.description')}</p>
+          <p className="text-sm font-medium">{t('coverage.oembed.scope',{inScope:fmt(data.youtube_oembed.in_scope),total:fmt(data.youtube_oembed.total)})}</p>
+          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{(['available','not_checked','unverified','outside_scope','unavailable_response','other','review_required','overdue'] as const).map(key=><div key={key} className="border border-border p-3"><dt className="text-xs text-muted-foreground">{t('coverage.oembed.state.'+key)}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{fmt(data.youtube_oembed![key])}</dd></div>)}</dl>
+        </div>}
       </section>
       <ResourceMaintenanceQueue key={JSON.stringify([institution,course])} institution={institution} course={course}/>
       <section className="space-y-3" aria-labelledby="coverage-units">
@@ -253,7 +259,7 @@ function ResourceMaintenanceQueue({institution,course}:{institution:string;cours
             <TableBody>{query.data.rows.map(r=>{const url=safeMaintenanceUrl(r.source_url);return <TableRow key={r.id}>
               <TableCell className="min-w-52">{url?<a className="font-medium underline underline-offset-4" href={url} target="_blank" rel="noopener noreferrer">{r.title}</a>:<span className="font-medium">{r.title}</span>}<span className="block text-xs text-muted-foreground">{t('coverage.types.'+r.object_type)}</span>
               <details className="mt-2 text-xs"><summary className="cursor-pointer underline underline-offset-4">{t('coverage.maintenance.examples')}</summary><ul className="mt-2 space-y-1">{r.examples.map(u=><li key={u.unit_id}><Link to={'/courses/'+encodeURIComponent(u.course_slug)} className="underline">{u.unit_title}</Link> · {u.unit_code}</li>)}</ul></details></TableCell>
-              <TableCell>{t('coverage.maintenance.state.'+r.health_status)}<span className="block text-xs text-muted-foreground">{t('coverage.maintenance.priority.'+r.priority)}</span></TableCell>
+              <TableCell>{t('coverage.maintenance.state.'+r.health_status)}<span className="block text-xs text-muted-foreground">{t('coverage.maintenance.priority.'+r.priority)}</span>{r.youtube_oembed&&<div className="mt-2 border-t border-border pt-2 text-xs"><span className="block font-medium">{t('coverage.oembed.row',{status:t('coverage.oembed.state.'+r.youtube_oembed.status)})}</span>{r.youtube_oembed.observed_at&&<time className="block text-muted-foreground" dateTime={r.youtube_oembed.observed_at}>{new Date(r.youtube_oembed.observed_at).toLocaleDateString(i18n.language)}</time>}{r.youtube_oembed.review_required&&<span className="block">{t('coverage.oembed.state.review_required')}</span>}</div>}</TableCell>
               <TableCell className="text-right tabular-nums">{t('coverage.maintenance.units',{count:r.unit_count})}<span className="block text-xs text-muted-foreground">{t('coverage.maintenance.courses',{count:r.course_count})}</span></TableCell>
               <TableCell>{r.checked_at?<time dateTime={r.checked_at}>{new Date(r.checked_at).toLocaleDateString(i18n.language)}</time>:'—'}</TableCell>
             </TableRow>})}</TableBody>

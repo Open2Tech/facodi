@@ -3948,6 +3948,22 @@
         "1": "First verification",
         "2": "Refresh evidence"
       }
+    },
+    "oembed": {
+      "title": "YouTube oEmbed evidence",
+      "description": "Global scope of recognized videos. This evidence is independent of metadata; it does not confirm playback, licensing or pedagogical relevance. The queue retains its original evidence ordering.",
+      "scope": "{{inScope}} of {{total}} videos covered by the current mechanism",
+      "row": "oEmbed: {{status}}",
+      "state": {
+        "available": "Available response",
+        "not_checked": "No oEmbed check",
+        "unverified": "Inconclusive",
+        "outside_scope": "Outside scope",
+        "unavailable_response": "Unavailable response",
+        "other": "Other status",
+        "review_required": "Repeated incident review",
+        "overdue": "Overdue check"
+      }
     }
   }
 }
