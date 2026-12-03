@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Activity, BookOpen, Boxes, BriefcaseBusiness, Cable, ChartNoAxesCombined, Cpu, Dumbbell, FlaskConical, GraduationCap, Landmark, Languages, Megaphone, RadioTower, MousePointerClick, PenTool, type LucideIcon } from 'lucide-react';
+import { Activity, BookOpen, Boxes, Code2, Dna, Factory, Fish, Hand, Hotel, Map, Truck, Wrench, BriefcaseBusiness, Cable, ChartNoAxesCombined, Cpu, Dumbbell, FlaskConical, GraduationCap, Landmark, Languages, Megaphone, RadioTower, MousePointerClick, PenTool, type LucideIcon } from 'lucide-react';
 import type { Course } from '@/entities/course/course.types';
 import { readCourseEmblem, type CourseEmblemKind } from '@/entities/course/courseEmblem';
-import { discoveryByCourse } from '@/features/discoveries/catalog';
+import { discoveryByCourse, discoveryEmblem, hasLegacyDiscoveryCaption } from '@/features/discoveries/catalog';
 import { useDiscoveryAnchor } from '@/features/discoveries/useDiscoveryAnchor';
 import { useDiscoveryReward } from '@/features/discoveries/useDiscoveryReward';
 import './CourseEmblem.css';
@@ -39,6 +39,15 @@ const emblems: Record<CourseEmblemKind, Subject | LucideIcon> = {
   positioning: Megaphone,
   heritage: Landmark,
   administration: BriefcaseBusiness,
+  signLanguage: Hand,
+  factory: Factory,
+  software: Code2,
+  logistics: Truck,
+  bioengineering: Dna,
+  marine: Fish,
+  mechanical: Wrench,
+  hospitality: Hotel,
+  tourism: Map,
 };
 
 function Illustration({ subject, large = false, greeting }: { subject: Subject; large?: boolean; greeting?: string }) {
@@ -89,21 +98,22 @@ export function CourseEmblem({ course, detail = false }: { course: Identity; det
   const [open, setOpen] = useState(false);
   const captionId = useId();
   const discovery = discoveryByCourse.get(course.slug);
-  const kind = discovery ?? readCourseEmblem(course.metadata) ?? 'book';
+  const kind = discovery ? discoveryEmblem(discovery) : readCourseEmblem(course.metadata) ?? 'book';
   const SubjectIcon = emblems[kind];
   useDiscoveryAnchor('course-discovery', detail && Boolean(discovery));
-  const captionKey = typeof SubjectIcon === 'string' ? `course.emblem.${SubjectIcon}` : `discoveries.messages.${discovery}`;
+  const captionKey = discovery && hasLegacyDiscoveryCaption(discovery) ? `course.emblem.${discovery}` : `discoveries.messages.${discovery}`;
   const tile = 'inline-grid shrink-0 place-items-center border border-foreground bg-primary text-brand-ink';
   const size = detail ? ' h-16 w-16' : ' h-12 w-12';
   if (!detail || !discovery) {
     return <span data-emblem={kind} aria-hidden="true" className={tile + size}>{typeof SubjectIcon === 'string' ? <Illustration subject={SubjectIcon} large={detail} /> : <SubjectIcon size={detail ? 36 : 24} strokeWidth={1.75} />}</span>;
   }
-  return <div id="course-discovery" className="flex scroll-mt-24 items-center gap-4">
+  return <div id="course-discovery" className="flex min-w-0 scroll-mt-24 flex-wrap items-center gap-3 sm:flex-nowrap">
     <button type="button" data-emblem={kind} aria-label={t('course.emblem.discover', { course: course.title })} aria-expanded={open} aria-controls={captionId}
       onClick={() => { if (!open) reward(discovery); setOpen(!open); }} className={tile + size + ' course-emblem focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'}>
       {typeof SubjectIcon === 'string' ? <Illustration subject={SubjectIcon} large greeting={t('course.emblem.greeting')} />
         : <SubjectIcon size={36} strokeWidth={1.75} aria-hidden="true" className={open ? 'motion-safe:-rotate-12 motion-safe:transition-transform' : undefined} />}
     </button>
-    <p id={captionId} hidden={!open} className="max-w-prose text-sm">{t(captionKey)}</p>
+    <span hidden={open} className="max-w-prose flex-1 basis-40 text-xs font-medium text-muted-foreground">{t('discoveries.emblemHint')}</span>
+    <p id={captionId} hidden={!open} className="max-w-prose min-w-0 flex-1 basis-40 break-words text-sm">{t(captionKey)}</p>
   </div>;
 }

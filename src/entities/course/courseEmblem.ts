@@ -6,6 +6,8 @@ export const COURSE_EMBLEMS = [
   'marketing', 'networking', 'biochemistry', 'biomedicine', 'education',
   'design', 'communication', 'sports', 'economy', 'electronics',
   'management', 'english', 'positioning', 'heritage', 'administration',
+  'signLanguage', 'factory', 'software', 'logistics', 'bioengineering',
+  'marine', 'mechanical', 'hospitality', 'tourism',
 ] as const;
 export type CourseEmblemKind = typeof COURSE_EMBLEMS[number];
 

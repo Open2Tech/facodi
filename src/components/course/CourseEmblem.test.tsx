@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import i18n from '@/i18n/config';
+import { courseDiscoveries, discoveryEmblem, hasLegacyDiscoveryCaption } from '@/features/discoveries/catalog';
+import { COURSE_EMBLEMS } from '@/entities/course/courseEmblem';
 import { CourseEmblem } from '@/components/course/CourseEmblem';
 
 it.each([
@@ -61,4 +63,25 @@ it('does not replace the artwork of an existing discovery with unrelated metadat
     metadata: { presentation: { emblem: 'accounting' } },
   }} />);
   expect(container.querySelector('[data-emblem="biology"]')).toBe(screen.getByRole('button'));
+});
+
+
+it.each(Object.entries(courseDiscoveries))('provides an accessible, localized discovery for %s', async (id, slug) => {
+  await i18n.changeLanguage('pt');
+  localStorage.clear();
+  const discovery = id as keyof typeof courseDiscoveries;
+  expect(COURSE_EMBLEMS).toContain(discoveryEmblem(discovery));
+  const captionKey = hasLegacyDiscoveryCaption(discovery) ? 'course.emblem.' + id : 'discoveries.messages.' + id;
+  for (const language of ['pt', 'en', 'es', 'fr']) {
+    expect(i18n.getFixedT(language)(captionKey)).not.toBe(captionKey);
+    expect(i18n.getFixedT(language)('discoveries.hints.' + id)).not.toBe('discoveries.hints.' + id);
+  }
+  renderWithProviders(<CourseEmblem detail course={{ slug, title: slug }} />);
+  const button = screen.getByRole('button', { name: i18n.t('course.emblem.discover', { course: slug }) });
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  await userEvent.setup().click(button);
+  expect(button).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByText(i18n.t(captionKey))).toBeVisible();
+  expect(JSON.parse(localStorage.getItem('facodi.discoveries.v1') ?? '[]')).toContain(id);
+  localStorage.clear();
 });

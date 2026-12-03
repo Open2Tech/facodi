@@ -7,7 +7,7 @@ import { discoveryMilestones } from '@/features/discoveries/milestones';
 import { useDiscoveries } from '@/features/discoveries/useDiscoveries';
 import { cn } from '@/lib/utils';
 
-const stampIcons = { first: Flag, curious: Sparkles, explorer: Compass, complete: Trophy };
+const stampIcons = { first: Flag, curious: Sparkles, explorer: Compass, classic: Award, complete: Trophy };
 
 export function DiscoveryAlbum({ className }: { className?: string }) {
   const { t } = useTranslation();
@@ -42,7 +42,7 @@ export function DiscoveryAlbum({ className }: { className?: string }) {
     <div className="border-t border-input p-4 sm:p-5">
       <p className="max-w-prose text-sm text-muted-foreground">{t(next ? 'discoveries.description' : 'discoveries.complete')}</p>
       <progress aria-label={t('discoveries.title')} value={found.size} max={total} className="mt-3 block h-2.5 w-full appearance-none border border-foreground bg-background [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-background [&::-webkit-progress-value]:bg-primary" />
-      <ol aria-label={t('discoveries.stampsLabel')} className="mt-5 grid grid-cols-2 gap-2 xl:grid-cols-4">
+      <ol aria-label={t('discoveries.stampsLabel')} className="mt-5 grid grid-cols-2 gap-2 xl:grid-cols-5">
         {discoveryMilestones.map(({ id, target }) => {
           const earned = found.size >= target;
           const Icon = stampIcons[id];
