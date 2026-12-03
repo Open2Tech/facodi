@@ -4060,6 +4060,14 @@
     }
   },
   "culture": {
+    "paths": {
+      "navigation": "Explorar cultura",
+      "videos": "Biblioteca cultural",
+      "title": "Percursos culturais",
+      "description": "Vai além do filme: explora sequências de referências, reflexão e atividades, sem equivalência curricular automática.",
+      "empty": "Os percursos estão a ser preparados",
+      "emptyDescription": "As sequências culturais ficam disponíveis quando os seus conteúdos e relações são publicados após revisão."
+    },
     "review": {
       "open": "Revisão cultural",
       "title": "Curadoria cultural",

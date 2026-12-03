@@ -4060,6 +4060,14 @@
     }
   },
   "culture": {
+    "paths": {
+      "navigation": "Explorar cultura",
+      "videos": "Biblioteca cultural",
+      "title": "Itinerarios culturales",
+      "description": "Ve más allá de la película: explora secuencias de referencias, reflexión y actividades sin equivalencia curricular automática.",
+      "empty": "Los itinerarios están en preparación",
+      "emptyDescription": "Las secuencias culturales estarán disponibles cuando sus contenidos y relaciones se publiquen tras la revisión."
+    },
     "review": {
       "open": "Revisión cultural",
       "title": "Curaduría cultural",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cultureInfo, cultureSourceEvidence, readCultureParams } from './culture';
+import { cultureInfo, cultureSequences, cultureSourceEvidence, readCultureParams, readCultureView } from './culture';
 
 describe('FACODI Cultura', () => {
   it('accepts only supported facets and bounded pagination and search', () => {
@@ -27,4 +27,13 @@ it('distinguishes source observations from editorial approval and rejects unsafe
   expect(evidence.publisher).toBe('https://studio.blender.org/films/');
   expect(evidence.additional).toBeNull();
   expect(evidence).not.toHaveProperty('approved');
+});
+
+ it('selects only the cultural view and nonempty native public cultural sequences', () => {
+  expect(readCultureView(new URLSearchParams('view=paths'))).toBe('paths');
+  expect(readCultureView(new URLSearchParams('view=anything'))).toBe('videos');
+  const valid = { slug: 'cultura-percurso-lusofonia', itemCount: 3 };
+  expect(cultureSequences([valid, { slug: 'cultura-percurso-draft', itemCount: 0 },
+    { slug: 'regular-sequence', itemCount: 7 }, { slug: 'cultura-percurso-', itemCount: 2 },
+    { slug: 'cultura-percurso-other', itemCount: NaN }])).toEqual([valid]);
 });
