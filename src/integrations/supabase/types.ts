@@ -4253,6 +4253,17 @@ export type Database = {
         Args: { p_unit_id: string }
         Returns: Json
       }
+      kf_resource_maintenance_v1: {
+        Args: {
+          p_course_slug: string
+          p_institution: string
+          p_limit: number
+          p_offset: number
+          p_status: string
+          p_type: string
+        }
+        Returns: Json
+      }
       kf_educational_coverage_v1: {
         Args: Record<PropertyKey, never>
         Returns: Json

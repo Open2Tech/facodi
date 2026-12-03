@@ -3918,6 +3918,36 @@
       "stale": "Preuve ancienne",
       "latest_evidence": "Dernière preuve",
       "unitSummary": "{{checked}}/{{total}} avec preuve · {{attention}} à revoir · {{stale}} anciennes"
+    },
+    "maintenance": {
+      "title": "File de maintenance curriculaire",
+      "description": "Ressources à revoir, sans preuve ou avec preuve ancienne. Tri par besoin d’attention, impact curriculaire et ancienneté. Ne confirme pas l’indisponibilité.",
+      "open": "Ouvrir la file de maintenance",
+      "total": "{{total}} ressources dans le périmètre sélectionné",
+      "empty": "Aucune ressource pour ce filtre.",
+      "resource": "Ressource",
+      "impact": "Impact curriculaire",
+      "examples": "Exemples d’unités affectées (jusqu’à 5)",
+      "units": "{{count}} unités",
+      "courses": "{{count}} cursus",
+      "filter": {
+        "all": "Tous",
+        "attention": "Nécessite une attention",
+        "unchecked": "Sans preuve",
+        "stale": "Preuve ancienne"
+      },
+      "state": {
+        "unchecked": "Sans preuve",
+        "positive": "Preuve positive ancienne",
+        "review": "À revoir",
+        "inconclusive": "Non concluant",
+        "other": "Autre état"
+      },
+      "priority": {
+        "0": "Révision prioritaire",
+        "1": "Première vérification",
+        "2": "Actualiser la preuve"
+      }
     }
   }
 }
