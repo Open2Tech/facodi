@@ -148,3 +148,47 @@ test('rechecks scoped exact counts and refuses drift after a batch is scanned', 
 test('does not request unscoped relations for an empty explicit parent set', async () => {
   assert.deepEqual(await fetchSnapshotRelations(async()=>{throw new Error('unexpected request');},count,10,[]),[]);
 });
+
+test('splits timed-out parent batches without losing rows, including a failed late page', async () => {
+  const ids = Array.from({length:8}, (_,i)=>row(i+1,'p').id);
+  const rows = ids.map((id,i)=>({id:row(i+100,'r').id,parent_object_id:id,child_object_id:row(i+200,'c').id,position:1}));
+  const calls = [];
+  const request = async (_table, opts) => {
+    const parents = opts.query.parent_object_id.slice(4,-1).split(',');
+    calls.push({ parents, cursor: opts.query.id });
+    if (parents.length > 2 && opts.query.id) throw Object.assign(new Error('statement timeout'), {code:'57014'});
+    const scoped = rows.filter(r=>parents.includes(r.parent_object_id));
+    const cursor = opts.query.id?.slice(3);
+    return {data:scoped.filter(r=>!cursor||r.id>cursor).slice(0,Number(opts.query.limit)),contentRange:opts.count?String(scoped.length):null};
+  };
+  assert.deepEqual(await fetchSnapshotRelations(request,count,1,ids),rows);
+  assert.ok(calls.some(c=>c.parents.length===8 && c.cursor));
+  assert.ok(calls.some(c=>c.parents.length===2));
+});
+
+test('splits verification counts on timeout and detects drift in a smaller scope', async () => {
+  const ids = [row(1,'p').id,row(2,'p').id];
+  const rows = ids.map((id,i)=>({id:row(i+100,'r').id,parent_object_id:id,child_object_id:row(i+200,'c').id,position:1}));
+  let verification = 0;
+  let drift = false;
+  const request = async (_table, opts) => {
+    const parents = opts.query.parent_object_id.slice(4,-1).split(',');
+    const scoped = rows.filter(r=>parents.includes(r.parent_object_id));
+    if (opts.query.select === 'id' && parents.length===2 && ++verification>1) throw Object.assign(new Error('statement timeout'),{code:'57014'});
+    const total = scoped.length + (drift && parents.length===1 && parents[0]===ids[0] ? 1 : 0);
+    return {data:scoped.slice(0,Number(opts.query.limit)),contentRange:opts.count?String(total):null};
+  };
+  assert.deepEqual(await fetchSnapshotRelations(request,count,10,ids),rows);
+  verification=0; drift=true;
+  await assert.rejects(fetchSnapshotRelations(request,count,10,ids),/changed during/);
+});
+
+test('does not split permission errors or accept a timed-out single parent', async () => {
+  const ids = [row(1,'p').id,row(2,'p').id];
+  let calls=0;
+  await assert.rejects(fetchSnapshotRelations(async()=>{calls++;throw Object.assign(new Error('permission denied'),{code:'42501'});},count,10,ids),/permission denied/);
+  assert.equal(calls,1);
+  calls=0;
+  await assert.rejects(fetchSnapshotRelations(async()=>{calls++;throw Object.assign(new Error('statement timeout'),{code:'57014'});},count,10,ids),/statement timeout/);
+  assert.equal(calls,2);
+});
