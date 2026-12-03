@@ -180,6 +180,18 @@ export default function EducationalCoverageDashboard() {
           <p className="text-sm font-medium">{t('coverage.oembed.scope',{inScope:fmt(data.youtube_oembed.in_scope),total:fmt(data.youtube_oembed.total)})}</p>
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{(['available','not_checked','unverified','outside_scope','unavailable_response','other','review_required','overdue'] as const).map(key=><div key={key} className="border border-border p-3"><dt className="text-xs text-muted-foreground">{t('coverage.oembed.state.'+key)}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{fmt(data.youtube_oembed![key])}</dd></div>)}</dl>
         </div>}
+        {data.youtube_scope_readiness&&<div className="space-y-3 border border-border bg-card p-4">
+          <h3 className="font-semibold">{t('coverage.readiness.title')}</h3>
+          <p className="text-sm text-muted-foreground">{t('coverage.readiness.description')}</p>
+          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{(['outside_scope','registry_confirmed','youtube_candidates','tube_candidates','uncorroborated','native_conflict','registry_conflict'] as const).map(key=><div key={key} className="border border-border p-3"><dt className="text-xs text-muted-foreground">{t('coverage.readiness.'+key)}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{fmt(data.youtube_scope_readiness![key])}</dd></div>)}</dl>
+        </div>}
+        {data.youtube_audit_worker&&<div className="space-y-3 border border-border bg-card p-4">
+          <h3 className="font-semibold">{t('coverage.auditWorker.title')}</h3>
+          <p className="text-sm text-muted-foreground">{t('coverage.auditWorker.description',{hours:data.youtube_audit_worker.window_hours})}</p>
+          <p className="text-sm font-medium">{t(data.youtube_audit_worker.active?'coverage.auditWorker.active':'coverage.auditWorker.inactive')}</p>
+          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{(['runs','succeeded','failed','other'] as const).map(key=><div key={key} className="border border-border p-3"><dt className="text-xs text-muted-foreground">{t('coverage.auditWorker.'+key)}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{fmt(data.youtube_audit_worker![key])}</dd></div>)}</dl>
+          <p className="text-sm">{t('coverage.auditWorker.latest_success')}: {data.youtube_audit_worker.latest_success?<time dateTime={data.youtube_audit_worker.latest_success}>{new Date(data.youtube_audit_worker.latest_success).toLocaleString(i18n.language)}</time>:'—'}</p>
+        </div>}
       </section>
       <ResourceMaintenanceQueue key={JSON.stringify([institution,course])} institution={institution} course={course}/>
       <section className="space-y-3" aria-labelledby="coverage-units">

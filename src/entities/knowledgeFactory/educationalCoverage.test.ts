@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -84,5 +84,14 @@ describe('oEmbed evidence',()=>{
   expect(oembedObservationSchema.parse({status:'outside_scope',observed_at:null,review_required:false}).status).toBe('outside_scope');
   expect(oembedObservationSchema.parse({status:'not_checked',observed_at:null,review_required:false}).status).toBe('not_checked');
   expect(oembedObservationSchema.safeParse({status:'playable',observed_at:null,review_required:false}).success).toBe(false);
+ });
+});
+
+describe('oEmbed expansion readiness',()=>{
+ it('retains corroborated identity and missing evidence separately',()=>{
+  const r={outside_scope:821,registry_confirmed:812,uncorroborated:9,native_conflict:0,registry_conflict:0,youtube_candidates:187,tube_candidates:625};
+  expect(youtubeReadinessSchema.parse(r)).toEqual(r);
+  expect(youtubeAuditWorkerSchema.parse({active:true,window_hours:24,runs:48,succeeded:33,failed:15,other:0,latest_success:null}).failed).toBe(15);
+  expect(youtubeAuditWorkerSchema.safeParse({active:true,window_hours:24,runs:-1,succeeded:0,failed:0,other:0,latest_success:null}).success).toBe(false);
  });
 });

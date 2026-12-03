@@ -11,6 +11,8 @@ const healthCounts = z.object({total:count,checked:count,unchecked:count,positiv
 const resourceHealth = z.object({stale_days:count,types:z.array(healthCounts.extend({object_type:z.enum(['external_resource','video'])}))});
 export const oembedSummarySchema=z.object({total:count,in_scope:count,outside_scope:count,available:count,unverified:count,unavailable_response:count,other:count,not_checked:count,review_required:count,overdue:count});
 export const oembedObservationSchema=z.object({status:z.enum(['available','unverified','unavailable_response','other','not_checked','outside_scope']),observed_at:z.string().nullable(),review_required:z.boolean()});
+export const youtubeReadinessSchema=z.object({outside_scope:count,registry_confirmed:count,uncorroborated:count,native_conflict:count,registry_conflict:count,youtube_candidates:count,tube_candidates:count});
+export const youtubeAuditWorkerSchema=z.object({active:z.boolean(),window_hours:count,runs:count,succeeded:count,failed:count,other:count,latest_success:z.string().nullable()});
 const course = z.object({ course_slug: z.string(), course_title: z.string(), institution: z.string(), degree_type: z.string() });
 const unit = course.extend({
   unit_id: z.string(), unit_slug: z.string().nullable(), unit_title: z.string(), unit_code: z.string(), language: z.string(),
@@ -20,7 +22,7 @@ const unit = course.extend({
 });
 export const coverageSchema = z.object({
   contract: z.literal('kf_educational_coverage.v1'), generated_at: z.string(),
-  courses: z.array(course), units: z.array(unit), history: z.array(historyRow).optional(), resource_health:resourceHealth.optional(), youtube_oembed:oembedSummarySchema.optional(),
+  courses: z.array(course), units: z.array(unit), history: z.array(historyRow).optional(), resource_health:resourceHealth.optional(), youtube_oembed:oembedSummarySchema.optional(), youtube_scope_readiness:youtubeReadinessSchema.optional(), youtube_audit_worker:youtubeAuditWorkerSchema.nullish(),
   inventory: z.array(z.object({ object_type: z.string(), total: count, published: count, draft: count, no_public_parent: count })),
 });
 export type CoverageUnit = z.infer<typeof unit>;

@@ -3964,6 +3964,28 @@
         "review_required": "Repeated incident review",
         "overdue": "Overdue check"
       }
+    },
+    "readiness": {
+      "title": "oEmbed expansion readiness",
+      "description": "Global identity diagnosis. Candidates corroborated by the published registry and canonical URL are not yet admitted or checked by the auditor.",
+      "outside_scope": "Outside scope",
+      "registry_confirmed": "Corroborated identity",
+      "youtube_candidates": "YouTube source",
+      "tube_candidates": "Tube source",
+      "uncorroborated": "Uncorroborated",
+      "native_conflict": "Native ID conflict",
+      "registry_conflict": "Registry conflict"
+    },
+    "auditWorker": {
+      "title": "Audiovisual audit worker health",
+      "description": "Recorded runs in the last {{hours}} hours. A successful run does not equal five completed checks.",
+      "active": "Schedule active",
+      "inactive": "Schedule inactive",
+      "runs": "Recorded runs",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "other": "Other states",
+      "latest_success": "Last success"
     }
   }
 }
