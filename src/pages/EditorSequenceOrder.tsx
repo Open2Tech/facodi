@@ -11,6 +11,7 @@ import { sequenceKeys } from '@/entities/sequence/sequence.keys';
 import { changedPositions, moveVideo, matchesOrderConfirmation, type OrderConfirmation } from '@/entities/sequence/sequence-order';
 import { youtubeThumbnail } from '@/entities/sequence/sequence';
 import { learningActionClass } from '@/components/layout/learningActionClass';
+import { formSelectClass } from '@/components/auth/formSelectClass';
 import { PageState } from '@/components/layout/PageState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -232,7 +233,7 @@ export default function EditorSequenceOrder() {
             <select value={chosen} onChange={event => {
               setParams({ slug: event.target.value }, { replace: true });
               setSearch('');
-            }} className="h-11 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            }} className={formSelectClass}>
               {!filtered.some(item => item.slug === chosen) && <option value={chosen}>
                 {all.find(item => item.slug === chosen)?.title ?? chosen}
               </option>}

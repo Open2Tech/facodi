@@ -8,11 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { managementHeading, managementTableRegion } from '@/components/layout/managementLayout';
+import { formSelectClass } from '@/components/auth/formSelectClass';
 import { PageState } from '@/components/layout/PageState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const pageSize = 40;
-const selectClass = 'h-11 min-w-0 w-full max-w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const selectClass = formSelectClass;
 const numberKeys = ['materials', 'av', 'editorial', 'structured', 'outcomes'] as const;
 
 export default function EducationalCoverageDashboard() {

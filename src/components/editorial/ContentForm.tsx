@@ -6,6 +6,7 @@ import type { Content, ContentKind } from '@/entities/course/course.types';
 import type { SaveContent } from '@/entities/course/course.api';
 import { useContentOptions } from '@/features/courses/queries/useCourses';
 import { contentSchema, type ContentFormValues } from '@/shared/lib/validation';
+import { formSelectClass } from '@/components/auth/formSelectClass';
 import { FormField } from '@/components/auth/FormField';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -22,7 +23,7 @@ function RelationPicker({ kind, value, onChange, label, error, disabled }: {
   const query = useContentOptions(kind, useDebouncedValue(search), true);
   return <div className="space-y-3">
     <FormField label={t('editor.findRelation', { name: label })}>{props => <Input {...props} type="search" disabled={disabled} value={search} onChange={event => setSearch(event.target.value)} />}</FormField>
-    <FormField label={label} error={error}>{props => <select {...props} className="h-11 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50" disabled={disabled} value={value} onChange={event => onChange(event.target.value)}>
+    <FormField label={label} error={error}>{props => <select {...props} className={formSelectClass} disabled={disabled} value={value} onChange={event => onChange(event.target.value)}>
       <option value="">{t('editor.noRelation')}</option>
       {value && !query.data?.some(item => item.id === value) && <option value={value}>{value}</option>}
       {query.data?.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}
