@@ -90,12 +90,13 @@ reset role;
 begin;
 update facodi.fixture_control set mode='claimed';
 set local role service_role;
-do $declare r uuid:='00000000-0000-4000-8000-000000000007'; a jsonb;begin
+do $failure_fixture$
+declare r uuid:='00000000-0000-4000-8000-000000000007'; a jsonb;begin
  a:=facodi.kf_claim_curricular_reuse_review_correlated_v1(r);
  perform facodi.assert_true(a->>'reason'='claimed','failure fixture claim');
  perform facodi.assert_true(facodi.kf_finish_curricular_reuse_review_v1((a->>'job_id')::uuid,(a->>'lease_token')::uuid,'{"error":"fixture_failure"}'::jsonb)->>'reason'='failed','real finish persists failure');
  perform facodi.assert_true(facodi.kf_read_curricular_dispatch_receipt_v1(r)->>'job_status'='failed','failed job remains correlated');
-end$$;
+end $failure_fixture$;
 rollback;
 select facodi.assert_true((select count(*)=1 from facodi.analysis_jobs),'failure fixture rollback restores job count');
 select facodi.assert_true(not has_function_privilege('anon','facodi.kf_claim_curricular_reuse_review_correlated_v1(uuid)','EXECUTE') and not has_function_privilege('authenticated','facodi.kf_read_curricular_dispatch_receipt_v1(uuid)','EXECUTE') and not has_table_privilege('authenticated','facodi.kf_curricular_dispatch_receipts','SELECT'),'learner ACL denied');
