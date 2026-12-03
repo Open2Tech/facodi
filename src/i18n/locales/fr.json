@@ -1889,7 +1889,11 @@
     "lessonSearch": "Rechercher des cours",
     "lessonSearchPlaceholder": "Titre ou chaîne",
     "lessonFilterLabel": "Filtrer par progression",
-    "lessonFilter": {"all":"Tous","remaining":"À terminer","completed":"Terminés"},
+    "lessonFilter": {
+      "all": "Tous",
+      "remaining": "À terminer",
+      "completed": "Terminés"
+    },
     "lessonResults": "{{visible}} cours sur {{total}}",
     "lessonDuration": "Durée : {{time}}",
     "totalStudyTime": "Durée totale : {{time}}",
@@ -3819,7 +3823,12 @@
       "structured": "Sans ressource structurée",
       "outcomes": "Sans objectifs enregistrés",
       "modality": "Modalité spécifique",
-      "unmeasured": "Non mesurée"
+      "unmeasured": "Non mesurée",
+      "video": "Sans vidéo directe",
+      "playlist": "Sans liste de lecture",
+      "module": "Sans module",
+      "document": "Sans document",
+      "external_resource": "Sans référence externe"
     },
     "priority": {
       "0": "Vérifier la mesure",
@@ -3839,6 +3848,9 @@
       "playlist": "Liste de lecture",
       "topic": "Sujet",
       "video": "Vidéo"
-    }
+    },
+    "materialMatrix": "Matrice par type d’objet",
+    "materialMatrixDescription": "Part des unités avec au moins une association directe reconnue. Chaque cellule montre les unités couvertes/mesurées et les associations totales ; cliquez pour examiner les lacunes.",
+    "typeCounts": "{{covered}} couvertes · {{missing}} sans association · {{unknown}} non mesurées"
   }
 }

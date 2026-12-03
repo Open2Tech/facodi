@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, type CoverageUnit } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, type CoverageUnit } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -19,6 +19,11 @@ describe('educational coverage',()=>{
     expect(priority(row({materials:0,modality_specific:false}))).toBe(1);
     expect(priority(row({av:0,editorial:0,structured:0,modality_specific:true}))).toBe(2);
     expect(priority(row({av:0,editorial:0,modality_specific:true}))).toBe(5);
+  });
+  it('uses exact type counts and excludes missing measurements from the denominator',()=>{
+    const rows=[row({video_count:2}),row({video_count:0}),row({video_count:null}),row({measured:false,video_count:0})];
+    expect(summarizeMaterialType(rows,'video')).toEqual({measured:2,covered:1,missing:1,unknown:2,associations:2});
+    expect(rows.map(r=>matchesGap(r,'video'))).toEqual([false,true,false,false]);
   });
   it('does not divide by zero or mix identities',()=>{
     expect(summarizeCoverage([])).toMatchObject({total:0,measured:0,covered:0,empty:0});

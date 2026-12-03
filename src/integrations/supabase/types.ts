@@ -3432,16 +3432,21 @@ export type Database = {
           av: number | null
           course_slug: string | null
           course_title: string | null
+          document_count: number | null
           editorial: number | null
+          external_resource_count: number | null
           language: string | null
           learning_object_id: string | null
           materials: number | null
           modality_specific: boolean | null
+          module_count: number | null
+          playlist_count: number | null
           source_url: string | null
           structured: number | null
           unit_code: string | null
           unit_id: string | null
           unit_title: string | null
+          video_count: number | null
         }
         ComputedFields: never
         Relationships: [

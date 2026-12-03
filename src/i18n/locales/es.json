@@ -1889,7 +1889,11 @@
     "lessonSearch": "Buscar clases",
     "lessonSearchPlaceholder": "Título o canal",
     "lessonFilterLabel": "Filtrar por progreso",
-    "lessonFilter": {"all":"Todas","remaining":"Pendientes","completed":"Completadas"},
+    "lessonFilter": {
+      "all": "Todas",
+      "remaining": "Pendientes",
+      "completed": "Completadas"
+    },
     "lessonResults": "{{visible}} de {{total}} clases",
     "lessonDuration": "Duración: {{time}}",
     "totalStudyTime": "Duración total: {{time}}",
@@ -3819,7 +3823,12 @@
       "structured": "Sin material estructurado",
       "outcomes": "Sin objetivos registrados",
       "modality": "Modalidad específica",
-      "unmeasured": "Sin medición"
+      "unmeasured": "Sin medición",
+      "video": "Sin vídeo directo",
+      "playlist": "Sin lista de reproducción",
+      "module": "Sin módulo",
+      "document": "Sin documento",
+      "external_resource": "Sin referencia externa"
     },
     "priority": {
       "0": "Investigar medición",
@@ -3839,6 +3848,9 @@
       "playlist": "Lista de reproducción",
       "topic": "Tema",
       "video": "Vídeo"
-    }
+    },
+    "materialMatrix": "Matriz por tipo de objeto",
+    "materialMatrixDescription": "Porcentaje de unidades con al menos una asociación directa reconocida. Cada celda muestra unidades cubiertas/medidas y asociaciones totales; pulse para investigar carencias.",
+    "typeCounts": "{{covered}} cubiertas · {{missing}} sin asociación · {{unknown}} sin medición"
   }
 }
