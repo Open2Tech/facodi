@@ -7,6 +7,7 @@ import { useSeoClaims } from '@/components/layout/seoClaims';
 import { LEGAL_DOCUMENTS, legalPath } from '@/components/legal/legalDocuments';
 import { useAuth } from '@/features/auth/useAuth';
 import { SOCIAL_PROFILES } from '@/shared/seo/seo';
+import { isPrivateRoute, isPreviewHost, NOINDEX } from '@/shared/seo/indexingPolicy';
 import { SectionLink } from '@/components/layout/SectionLink';
 import { LEARNER_PROFILE_COLLECTION_ENABLED } from '@/entities/learner/learnerProfile';
 import { LearnerProfileInvitation } from '@/components/profile/LearnerProfileInvitation';
@@ -17,8 +18,8 @@ export default function FacodiLayout() {
   const { user, role } = useAuth();
   const location = useLocation();
   const seoClaims = useSeoClaims();
-  const isWorkersPreview = window.location.hostname === 'facodi.marcelo-0d6.workers.dev';
-  const privateRoute = location.pathname.startsWith('/community/join') || ['/dashboard', '/profile', '/notes', '/playlists', '/suggest', '/editor', '/admin', '/login', '/auth'].some(path => location.pathname.startsWith(path));
+  const isWorkersPreview = isPreviewHost(window.location.hostname);
+  const privateRoute = isPrivateRoute(location.pathname);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
@@ -35,7 +36,7 @@ export default function FacodiLayout() {
     <Helmet>
       {!seoClaims.page && <title>{`FACODI — ${t('brand.tagline')}`}</title>}
       {!seoClaims.page && <meta name="description" content={t('brand.description')} />}
-      {(privateRoute || isWorkersPreview) && !seoClaims.robots && <meta name="robots" content="noindex, nofollow, noarchive" />}
+      {(privateRoute || isWorkersPreview) && !seoClaims.robots && <meta name="robots" content={NOINDEX} />}
     </Helmet>
     <SectionLink hash="#main" className="sr-only z-50 bg-primary p-4 text-primary-foreground focus:not-sr-only focus:absolute">{t('nav.skip')}</SectionLink>
     <SiteHeader />

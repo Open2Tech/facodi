@@ -1,4 +1,5 @@
 import { LEGAL_DOCUMENTS } from '../components/legal/legalDocuments';
+export { isPrivateRoute, NOINDEX } from '../shared/seo/indexingPolicy';
 
 /**
  * Server-side view of the React Router table in src/App.tsx, used by the Cloudflare Worker to
@@ -60,18 +61,11 @@ const DYNAMIC_ROUTES = [
   /^\/sequences\/[^/]+$/,
 ];
 
-/** Mirrors the noindex prefixes in public/_headers, which do not apply to Worker responses. */
-const PRIVATE_PREFIXES = ['/login', '/auth', '/dashboard', '/profile', '/editor', '/admin', '/notes', '/suggest', '/playlists', '/community/join'];
-
 const normalize = (pathname: string) => (pathname.length > 1 ? pathname.replace(/\/+$/, '') || '/' : pathname);
 
 export function isAppRoute(pathname: string) {
   const path = normalize(pathname);
   return STATIC_ROUTES.has(path) || DYNAMIC_ROUTES.some(route => route.test(path));
-}
-
-export function isPrivateRoute(pathname: string) {
-  return PRIVATE_PREFIXES.some(prefix => pathname.startsWith(prefix));
 }
 
 /** Same protections public/_headers gives to static files. */
@@ -82,4 +76,3 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 
-export const NOINDEX = 'noindex, nofollow, noarchive';
