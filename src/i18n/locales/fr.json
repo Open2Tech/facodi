@@ -3948,6 +3948,22 @@
         "1": "Première vérification",
         "2": "Actualiser la preuve"
       }
+    },
+    "oembed": {
+      "title": "Preuves YouTube oEmbed",
+      "description": "Périmètre global des vidéos reconnues. Cette preuve est indépendante des métadonnées ; elle ne confirme ni lecture, ni licence, ni pertinence pédagogique. La file conserve son ordre initial.",
+      "scope": "{{inScope}} vidéos sur {{total}} couvertes par le mécanisme actuel",
+      "row": "oEmbed : {{status}}",
+      "state": {
+        "available": "Réponse disponible",
+        "not_checked": "Sans vérification oEmbed",
+        "unverified": "Non concluant",
+        "outside_scope": "Hors périmètre",
+        "unavailable_response": "Réponse indisponible",
+        "other": "Autre état",
+        "review_required": "Révision pour incidents répétés",
+        "overdue": "Vérification en retard"
+      }
     }
   }
 }

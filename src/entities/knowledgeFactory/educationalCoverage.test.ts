@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -74,5 +74,15 @@ describe('resource maintenance',()=>{
   expect(safeMaintenanceUrl('https://user:pass@example.org/')).toBeNull();
   expect(safeMaintenanceUrl('https://example.org/')).toBe('https://example.org/');
   expect(maintenanceSchema.safeParse({contract:'kf_resource_maintenance.v1',total:0,rows:[]}).success).toBe(true);
+ });
+});
+
+describe('oEmbed evidence',()=>{
+ it('keeps outside scope, missing observation and positive observation distinct',()=>{
+  const summary={total:10,in_scope:8,outside_scope:2,available:5,not_checked:2,unverified:1,unavailable_response:0,other:0,review_required:0,overdue:1};
+  expect(oembedSummarySchema.parse(summary)).toEqual(summary);
+  expect(oembedObservationSchema.parse({status:'outside_scope',observed_at:null,review_required:false}).status).toBe('outside_scope');
+  expect(oembedObservationSchema.parse({status:'not_checked',observed_at:null,review_required:false}).status).toBe('not_checked');
+  expect(oembedObservationSchema.safeParse({status:'playable',observed_at:null,review_required:false}).success).toBe(false);
  });
 });
