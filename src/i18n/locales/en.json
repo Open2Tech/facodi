@@ -4084,6 +4084,11 @@
     }
   },
   "culture": {
+    "credit": {
+      "title": "Work credits",
+      "licence": "Publisher's stated licence",
+      "scope": "Consult the conditions and exclusions at the original source. FACODI provides a cultural reference, not certification of reuse rights."
+    },
     "release": {
       "title": "Publication status",
       "videoStatus": "Audiovisual record",

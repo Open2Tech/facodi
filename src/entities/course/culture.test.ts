@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cultureInfo, culturePublicationState, cultureSequences, cultureSourceEvidence, readCultureParams, readCultureView } from './culture';
+import { cultureInfo, culturePublicCredit, culturePublicationState, cultureSequences, cultureSourceEvidence, readCultureParams, readCultureView } from './culture';
 
 describe('FACODI Cultura', () => {
   it('accepts only supported facets and bounded pagination and search', () => {
@@ -57,5 +57,28 @@ describe('cultural publication readiness', () => {
     expect(cultureSourceEvidence({ rights_observation: { ...rights, source_url: 'javascript:alert(1)' } }).rights).toBeNull();
     expect(cultureSourceEvidence({ rights_observation: { ...rights, attribution: '' } }).rights).toBeNull();
     expect(cultureSourceEvidence({ rights_observation: { ...rights, scope: 'unverified' } }).rights).toBeNull();
+  });
+});
+
+describe('public cultural credits', () => {
+  const metadata = {
+    culture: { version: 1, theme: 'arts' },
+    culture_release_contract: 'reviewed_video_v1',
+    publication_scope: 'original_youtube_reference',
+    culture_credit: { license: 'CC BY 4.0', attribution: 'Example producer', source_url: 'https://example.invalid/licence' },
+    private_note: 'not rendered',
+  };
+  it('returns only public credit fields for the reviewed reference scope', () => {
+    expect(culturePublicCredit(metadata)).toEqual({ licence: 'CC BY 4.0', attribution: 'Example producer', url: 'https://example.invalid/licence' });
+    expect(culturePublicCredit({ ...metadata, publication_scope: 'other' })).toBeNull();
+    expect(culturePublicCredit({ ...metadata, culture_release_contract: 'unknown' })).toBeNull();
+    expect(culturePublicCredit({ ...metadata, culture: { version: 2, theme: 'arts' } })).toBeNull();
+  });
+  it('rejects missing credits, unsafe schemes, credentials and oversized values', () => {
+    for (const source_url of ['javascript:alert(1)', 'http://example.invalid', 'https://user:pass@example.invalid', 'not a URL']) {
+      expect(culturePublicCredit({ ...metadata, culture_credit: { ...metadata.culture_credit, source_url } })).toBeNull();
+    }
+    expect(culturePublicCredit({ ...metadata, culture_credit: { ...metadata.culture_credit, attribution: ' ' } })).toBeNull();
+    expect(culturePublicCredit({ ...metadata, culture_credit: { ...metadata.culture_credit, license: 'x'.repeat(241) } })).toBeNull();
   });
 });

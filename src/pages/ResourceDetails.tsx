@@ -1,5 +1,5 @@
 import { AcademicSource } from '@/components/course/AcademicSource';
-import { cultureInfo } from '@/entities/course/culture';
+import { cultureInfo, culturePublicCredit } from '@/entities/course/culture';
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
@@ -104,6 +104,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
   if (MIRRORS.includes(resource.object_type) && context.isPending) return <PageState loading />;
 
   const cultural = resource.source_type === 'tube' ? cultureInfo(resource.metadata) : null;
+  const culturalCredit = cultural && resource.published && ['active', 'published'].includes(resource.status) ? culturePublicCredit(resource.metadata) : null;
   const source = safeExternalUrl(resource.source_url);
   const objectives = stringList(resource.objectives);
   const typeLabel = t(`objectTypes.${resource.object_type}`, { defaultValue: resource.object_type });
@@ -160,6 +161,12 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
       <Link to={catalogReturnPath(location.state, '/cultura')} className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"><ArrowLeft className="size-4" aria-hidden="true" />{t('culture.back')}</Link>
       {cultural.playlist && <a href={cultural.playlist} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('culture.originalCollection')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
       <p className="w-full text-sm text-muted-foreground">{t('culture.about')}</p>
+      {culturalCredit && <section aria-label={t('culture.credit.title')} className="w-full space-y-2 border-t border-input pt-3 text-sm">
+        <h2 className="font-semibold">{t('culture.credit.title')}</h2>
+        <p className="break-words">{culturalCredit.attribution}</p>
+        <a href={culturalCredit.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 break-words underline underline-offset-4">{t('culture.credit.licence')}: {culturalCredit.licence}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /></a>
+        <p className="text-muted-foreground">{t('culture.credit.scope')}</p>
+      </section>}
     </aside>}
     <nav aria-label={t('unit.breadcrumb')} className="mb-8 text-sm">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground [&>li]:min-w-0 [&>li]:max-w-full [&>li]:[overflow-wrap:anywhere]">
