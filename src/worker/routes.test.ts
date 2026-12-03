@@ -114,6 +114,28 @@ describe('worker', () => {
       if (method === 'HEAD') expect(await response.text()).toBe('');
     }
   });
+  it('returns retryable 503 for missing SEO discovery assets only on degraded builds', async () => {
+    const degraded = { ASSETS: { fetch: async (request: Request) => {
+      const pathname = new URL(request.url).pathname;
+      if (pathname === '/__seo-catalog-unavailable.txt') return new Response(null);
+      return env.ASSETS.fetch(request);
+    } } };
+    for (const pathname of ['/sitemap.xml', '/llms.txt']) {
+      for (const method of ['GET', 'HEAD']) {
+        const response = await worker.fetch(new Request('https://facodi.com' + pathname, { method }), degraded);
+        expect(response.status).toBe(503);
+        expect(response.headers.get('Retry-After')).toBe('300');
+        expect(response.headers.get('Cache-Control')).toBe('no-store');
+        expect(response.headers.get('X-Frame-Options')).toBe('DENY');
+        if (method === 'HEAD') expect(await response.text()).toBe('');
+      }
+      expect((await get(pathname)).status).toBe(404);
+    }
+    const route = await worker.fetch(new Request('https://facodi.com/courses/example'), degraded);
+    expect(route.status).toBe(200);
+    expect(route.headers.get('X-Robots-Tag')).toBeNull();
+    expect((await worker.fetch(new Request('https://facodi.com/dashboard'), degraded)).headers.get('X-Robots-Tag')).toContain('noindex');
+  });
   it('serves the shell with 200 for app routes, noindex for private ones', async () => {
     const page = await get('/courses/new-course');
     expect(page.status).toBe(200);
