@@ -2178,7 +2178,12 @@
     "guidedAssessment": "Autoévaluation guidée",
     "guidedAssessmentNotice": "Activités facultatives avec références originales ; aucune note automatique ni synchronisation des résultats externes.",
     "assessmentReferences": "Références d’autoévaluation",
-    "assessmentVideo": "Vidéo de référence"
+    "assessmentVideo": "Vidéo de référence",
+    "outcomeReview": {
+      "notice": "Autoévaluation facultative, sans note. Les sélections restent sur cette page et ne sont pas enregistrées.",
+      "checked": "{{count}} critères cochés sur {{total}}",
+      "workedCheck": "Voir un exemple de vérification"
+    }
   },
   "yearJourney": {
     "eyebrow": "FACODI · Étude autonome",
