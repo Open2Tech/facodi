@@ -94,10 +94,17 @@ describe('HomeHero', () => {
     renderHero();
 
     const exploreTab = screen.getByRole('tab', { name: 'Field notebook' });
+    const suggestTab = screen.getByRole('tab', { name: 'Suggest a resource' });
+    const explorePanel = document.getElementById(exploreTab.getAttribute('aria-controls')!);
+    const suggestPanel = document.getElementById(suggestTab.getAttribute('aria-controls')!);
+    expect(explorePanel).toBeVisible();
+    expect(suggestPanel).not.toBeVisible();
+    expect(suggestPanel).toHaveAttribute('hidden');
     exploreTab.focus();
     await user.keyboard('{ArrowRight}');
 
-    const suggestTab = screen.getByRole('tab', { name: 'Suggest a resource' });
+    expect(explorePanel).not.toBeVisible();
+    expect(suggestPanel).toBeVisible();
     expect(suggestTab).toHaveFocus();
     expect(suggestTab).toHaveAttribute('aria-selected', 'true');
   });

@@ -31,12 +31,12 @@ export default function About() {
   const faq = aboutFaqCopy(t);
   return <article>
     <StaticPageSeo path="/about" />
-    <header className="grid gap-8 border-b border-foreground border-t-4 border-t-brand-cyan pb-12 pt-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-      <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">{t('about.title')}</h1>
+    <header className="grid gap-8 border-b border-foreground border-t-4 border-t-brand-cyan pb-12 pt-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end">
+      <h1 className="min-w-0 max-w-3xl text-3xl font-semibold leading-[1.05] tracking-[-0.035em] [overflow-wrap:anywhere] sm:text-6xl">{t('about.title')}</h1>
       <p className="max-w-prose text-lg leading-relaxed text-muted-foreground">{t('about.lead')}</p>
     </header>
 
-    <section aria-labelledby="seaeu" className="grid gap-6 py-12 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
+    <section aria-labelledby="seaeu" className="grid gap-6 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-14">
       <h2 id="seaeu" className="text-3xl font-semibold tracking-[-0.02em]">{t('about.seaeuTitle')}</h2>
       <div className="space-y-4 text-lg leading-relaxed text-muted-foreground"><p>{t('about.seaeuText')}</p><p>{t('about.seaeuScope')}</p></div>
     </section>
@@ -59,14 +59,14 @@ export default function About() {
     <section aria-labelledby="faq" className="border-t border-input py-12">
       <h2 id="faq" className="text-3xl font-semibold tracking-[-0.02em]">{t('about.faqTitle')}</h2>
       <dl className="mt-8 divide-y divide-input border-y border-input">
-        {faq.map(item => <div key={item.question} className="grid gap-3 py-6 md:grid-cols-[1fr_1.4fr] md:gap-14">
-          <dt className="text-lg font-semibold">{item.question}</dt>
+        {faq.map(item => <div key={item.question} className="grid gap-3 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-14">
+          <dt className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">{item.question}</dt>
           <dd className="max-w-prose leading-relaxed text-muted-foreground">{item.answer}</dd>
         </div>)}
       </dl>
     </section>
 
-    <section id="contribute" aria-labelledby="contribute-title" className="scroll-mt-28 border border-foreground bg-primary px-6 py-10 text-brand-ink sm:px-10">
+    <section id="contribute" tabIndex={-1} aria-labelledby="contribute-title" className="scroll-mt-28 border border-foreground bg-primary px-4 py-8 text-brand-ink sm:px-10">
       <h2 id="contribute-title" className="max-w-2xl text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{t('about.contributeTitle')}</h2>
       <p className="mt-4 max-w-prose leading-relaxed text-brand-ink/90">{t('about.contributeText')}</p>
       <ol className="mt-8 grid gap-6 border-t border-brand-ink/25 pt-6 md:grid-cols-3">
