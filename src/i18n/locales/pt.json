@@ -4007,6 +4007,14 @@
         "requires_review": "Revisão necessária",
         "timeout_inconclusive": "Inconclusivo",
         "source_changed": "Fonte alterada"
+      },
+      "native": {
+        "linked": "Com observação de missão",
+        "notice": "Último estado registado do Odoo, não estado em tempo real nem confirmação de resolução. Ausência de recibo não demonstra ausência de tarefa.",
+        "task": "Missão #{{id}}",
+        "archived": "Arquivada",
+        "recorded": "Registado em",
+        "unlinked": "Sem missão reconciliada"
       }
     }
   }

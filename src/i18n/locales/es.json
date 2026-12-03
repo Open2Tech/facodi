@@ -4007,6 +4007,14 @@
         "requires_review": "Revisión necesaria",
         "timeout_inconclusive": "Inconcluso",
         "source_changed": "Fuente modificada"
+      },
+      "native": {
+        "linked": "Con observación de misión",
+        "notice": "Último estado registrado en Odoo, no estado en tiempo real ni prueba de recuperación. La ausencia de recibo no demuestra ausencia de tarea.",
+        "task": "Misión #{{id}}",
+        "archived": "Archivada",
+        "recorded": "Registrado el",
+        "unlinked": "Sin tarea conciliada"
       }
     }
   }

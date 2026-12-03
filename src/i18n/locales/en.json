@@ -4007,6 +4007,14 @@
         "requires_review": "Review required",
         "timeout_inconclusive": "Inconclusive",
         "source_changed": "Source changed"
+      },
+      "native": {
+        "linked": "With task observation",
+        "notice": "Last recorded Odoo state, not live status or proof of recovery. No receipt does not prove no task exists.",
+        "task": "Task #{{id}}",
+        "archived": "Archived",
+        "recorded": "Recorded at",
+        "unlinked": "No reconciled task"
       }
     }
   }
