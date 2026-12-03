@@ -1,8 +1,8 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createPublicCatalogueReader } from './seo-public-catalogue-reader.mjs';
-import { assembleSnapshotSequenceItems } from './seo-catalog-pagination.mjs';
+import { createStagedCatalogueBundle, assertStagedCatalogueBundle } from './seo-catalogue-contract.mjs';
 
 // This is staging, not a publication cache. There is deliberately no reader
 // in the deployment or Worker until a withdrawal-aware revision is available.
@@ -42,29 +42,8 @@ try {
   // A failed refresh must not leave the previous export looking current.
   await rm(destination, { force: true });
   const catalogue = await reader.readPublicCatalogue();
-  // Same lesson-count and cover consistency check as the renderer.
-  assembleSnapshotSequenceItems(catalogue.sequences, catalogue.resources, catalogue.relations, catalogue.videos);
-  const ids = new Set();
-  const slugs = new Set();
-  for (const sequence of catalogue.sequences) {
-    if (typeof sequence.playlist_id !== 'string' || typeof sequence.playlist_slug !== 'string'
-      || !sequence.playlist_slug || ids.has(sequence.playlist_id) || slugs.has(sequence.playlist_slug)) {
-      throw new Error('Invalid or duplicate public sequence in catalogue export.');
-    }
-    ids.add(sequence.playlist_id);
-    slugs.add(sequence.playlist_slug);
-  }
-  const payload = JSON.stringify(catalogue);
-  const bundle = {
-    schema_version: 1,
-    generated_at: new Date().toISOString(),
-    source: 'public_anon_catalogue',
-    visibility_revision: null,
-    publication_ready: false,
-    counts: Object.fromEntries(Object.entries(catalogue).map(([name, rows]) => [name, rows.length])),
-    payload_sha256: createHash('sha256').update(payload).digest('hex'),
-    catalogue,
-  };
+  const bundle = createStagedCatalogueBundle(catalogue);
+  assertStagedCatalogueBundle(bundle);
   await writeFile(temporary, JSON.stringify(bundle) + '\n', { encoding: 'utf8', mode: 0o600, flag: 'wx' });
   await rename(temporary, destination);
   console.log('FACODI SEO export staged (not publishable): ' + JSON.stringify(bundle.counts));
