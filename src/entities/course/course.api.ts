@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
+import type { CultureReleasePayload } from '@/entities/course/cultureRelease';
 import type { CultureParams } from '@/entities/course/culture';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import { videoInfo } from '@/entities/course/video';
@@ -116,9 +117,16 @@ export async function listCultureResources({ page, search, theme }: CultureParam
 }
 
 /** The editorial queue reads private provenance only through the existing editor RLS. */
+export async function releaseReviewedCulturalVideo(payload: CultureReleasePayload) {
+  const { data, error } = await supabase.rpc('release_reviewed_cultural_video_v1', payload);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  if (!data) throw new Error('culture_release_receipt_missing');
+  return data;
+}
+
 export async function listCultureReview(page: number, signal?: AbortSignal) {
   const { data, error, count } = await supabase.from('learning_objects')
-    .select('id,slug,title,source_id,source_url,status,published,metadata,external_sources(id,source_url,title,metadata),youtube_videos(id,youtube_video_id,canonical_url,status)', { count: 'exact' })
+    .select('id,slug,title,source_id,source_url,status,published,metadata,created_by,updated_at,external_sources(id,source_url,title,metadata,updated_at),youtube_videos(id,youtube_video_id,canonical_url,status,updated_at,channel_title,metadata)', { count: 'exact' })
     .eq('source_type', 'tube').eq('object_type', 'video').contains('metadata', { culture: { version: 1 } })
     .order('published').order('title').order('id').range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));

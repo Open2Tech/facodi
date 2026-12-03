@@ -5047,6 +5047,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      release_reviewed_cultural_video_v1: {
+        Args: {
+          p_expected_object_updated_at: string
+          p_expected_source_updated_at: string
+          p_expected_video_updated_at: string
+          p_note: string
+          p_object: string
+          p_review: Json
+        }
+        Returns: string
+      }
       reorder_editorial_sequence_v1: {
         Args: {
           p_expected_order: string[]

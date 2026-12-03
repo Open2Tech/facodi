@@ -4084,6 +4084,24 @@
     }
   },
   "culture": {
+    "decision": {
+      "title": "Décision éditoriale",
+      "scope": "Publier uniquement une référence culturelle à la source originale. Cela ne constitue ni une validation du cursus ni une certification des droits.",
+      "checks": "Confirmez personnellement chaque vérification",
+      "note": "Note de révision",
+      "noteHint": "Indiquez les motifs et les éléments consultés (20–2000 caractères).",
+      "publish": "Publier la référence révisée",
+      "reload": "La publication n’a pas pu aboutir. Fermez le formulaire et consultez à nouveau les éléments avant de réessayer.",
+      "completed": "L’opération de publication est terminée.",
+      "attestation": {
+        "identity_confirmed": "J’ai confirmé l’identité de l’œuvre et de la vidéo.",
+        "publisher_rights_confirmed": "J’ai consulté la licence et les conditions du producteur.",
+        "audience_checked": "J’ai vérifié l’adéquation au public.",
+        "framing_checked": "J’ai revu le contexte culturel et les métadonnées.",
+        "original_source_access_checked": "J’ai vérifié l’accès à la source originale.",
+        "independent_review_attested": "J’atteste avoir effectué cette révision de manière indépendante."
+      }
+    },
     "credit": {
       "title": "Crédits de l’œuvre",
       "licence": "Licence indiquée par le producteur",
@@ -4121,7 +4139,10 @@
       "audience": "Vérifiez l'adéquation au public et la classification par âge.",
       "framing": "Revoyez le contexte culturel et l'exactitude des métadonnées.",
       "fallback": "Vérifiez la lecture ou un lien alternatif vers la source originale.",
-      "noAutoApproval": "Une observation technique ne vaut pas validation éditoriale. Prenez la décision dans l'éditeur existant.",
+      "noAutoApproval": "Une observation technique ne vaut pas validation éditoriale. La publication du lot pilote nécessite une décision indépendante dans le parcours culturel.",
+      "eligible": "Éligible à une révision indépendante",
+      "ineligible": "Révision bloquée : vérifiez l’identité, la provenance, la licence et l’autorisation éditoriale.",
+      "releaseUnavailable": "La publication du lot pilote est indisponible ici jusqu’à l’installation du contrat transactionnel.",
       "observed": "Métadonnées observées",
       "pending": "Observation en attente",
       "observedTitle": "Titre observé",

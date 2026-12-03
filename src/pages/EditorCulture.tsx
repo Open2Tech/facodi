@@ -1,12 +1,17 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageState } from '@/components/layout/PageState';
 import { Pagination } from '@/components/course/Pagination';
+import { CultureReleaseForm } from '@/components/editorial/CultureReleaseForm';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
 import { cultureInfo, culturePublicationState, cultureSourceEvidence, readCultureParams } from '@/entities/course/culture';
-import { useCultureReview } from '@/features/courses/queries/useCourses';
+import { cultureReviewSnapshot } from '@/entities/course/cultureRelease';
+import { useAuth } from '@/features/auth/useAuth';
+import { canAccessFacodiRoute } from '@/entities/facodi/access';
+import { useCultureReview, useCultureRelease } from '@/features/courses/queries/useCourses';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 
 export default function EditorCulture() {
@@ -14,6 +19,11 @@ export default function EditorCulture() {
   const [params, setParams] = useSearchParams();
   const { page } = readCultureParams(params);
   const query = useCultureReview(page);
+  const { user, role } = useAuth();
+  const reviewerId = user && !user.is_anonymous && canAccessFacodiRoute(role, 'editor') ? user.id : null;
+  const release = useCultureRelease();
+  const [selected, setSelected] = useState<{ id: string; reviewerId: string; page: number } | null>(null);
+  const [completed, setCompleted] = useState<{ reviewerId: string; title: string; id: string } | null>(null);
   return <div className="min-w-0 space-y-6">
     <Link to="/editor" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"><ArrowLeft className="size-4" aria-hidden="true" />{t('editor.heading')}</Link>
     <header className="border-t-4 border-t-brand-cyan pt-6">
@@ -28,6 +38,7 @@ export default function EditorCulture() {
       </ul>
       <p className="mt-4 text-sm font-semibold">{t('culture.review.noAutoApproval')}</p>
     </aside>
+    {completed && completed.reviewerId === reviewerId && <p role="status" className="border border-input p-3 text-sm font-semibold">{t('culture.decision.completed')} {completed.title}</p>}
     {query.isPending ? <PageState loading /> : query.error ? <PageState level="h2" title={t('common.error')} retry={() => void query.refetch()} /> :
       <>
         <p role="status" className="font-mono text-sm text-muted-foreground">{t('catalog.results', { count: query.data.total })}</p>
@@ -35,7 +46,13 @@ export default function EditorCulture() {
         <ul className="grid gap-4 lg:grid-cols-2">
           {query.data.items.map(item => {
             const info = cultureInfo(item.metadata);
-            const source = item.external_sources.find(row => row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata) && row.metadata.origin === 'tube-o2');
+            const pilot = item.metadata && typeof item.metadata === 'object' && !Array.isArray(item.metadata)
+              && item.metadata.culture && typeof item.metadata.culture === 'object' && !Array.isArray(item.metadata.culture)
+              && item.metadata.culture.batch === 'culture-pilot-v1';
+            const sources = item.external_sources.filter(row => row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata) && row.metadata.origin === 'tube-o2'
+              && (!pilot || row.metadata.culture_batch === 'culture-pilot-v1'));
+            const source = sources.length === 1 ? sources[0] : undefined;
+            const snapshot = cultureReviewSnapshot(item, reviewerId);
             const evidence = cultureSourceEvidence(source?.metadata);
             const canonical = item.youtube_videos;
             const publicationState = culturePublicationState(item, canonical);
@@ -53,6 +70,7 @@ export default function EditorCulture() {
                 <p className="break-words">{t('culture.release.videoStatus')}: {canonical.length === 1 ? canonical[0].status : t('culture.release.unknown')}</p>
                 <p className={publicationState === 'partial' || publicationState === 'identityMismatch' ? 'font-semibold text-destructive' : 'text-muted-foreground'}>{t('culture.release.state.' + publicationState)}</p>
               </div>
+              {pilot && publicationState === 'draft' && <p className="border border-input p-3 text-sm font-medium">{t(snapshot ? 'culture.review.eligible' : 'culture.review.ineligible')}</p>}
               {evidence.rights ? <div className="space-y-2 border border-input p-3 text-sm">
                 <a className="inline-flex min-h-11 items-center gap-1 font-semibold underline underline-offset-4" href={evidence.rights.url} target="_blank" rel="noopener noreferrer">{t('culture.release.rightsSource')}: {evidence.rights.license}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /></a>
                 <p className="break-words">{evidence.rights.attribution}</p>
@@ -64,11 +82,22 @@ export default function EditorCulture() {
                 {evidence.publisher && <a className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4" href={evidence.publisher} target="_blank" rel="noopener noreferrer">{t('culture.review.publisher')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
                 {evidence.additional && <a className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4" href={evidence.additional} target="_blank" rel="noopener noreferrer">{t('culture.review.additional')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
               </div>
-              <Button asChild variant="outline" className="mt-auto min-h-11 justify-between whitespace-normal"><Link to={'/editor?' + editParams.toString()}>{t('culture.review.existingEditor')}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /></Link></Button>
+              {pilot && !item.published ? snapshot && reviewerId && !(completed?.id === item.id && completed.reviewerId === reviewerId) ? (
+                selected?.id === item.id && selected.reviewerId === reviewerId && selected.page === page
+                  ? <CultureReleaseForm snapshot={snapshot} title={item.title}
+                      onCancel={() => { setSelected(null); void query.refetch(); }}
+                      onRelease={async payload => {
+                        await release.mutateAsync(payload);
+                        setCompleted({ reviewerId, title: item.title, id: item.id });
+                        setSelected(null);
+                      }} />
+                  : <Button className="mt-auto min-h-11 whitespace-normal" disabled={release.isPending || query.isFetching}
+                      onClick={() => { setSelected({ id: item.id, reviewerId, page }); }}>{t('culture.decision.title')}</Button>
+              ) : null : <Button asChild variant="outline" className="mt-auto min-h-11 justify-between whitespace-normal"><Link to={'/editor?' + editParams.toString()}>{t('culture.review.existingEditor')}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /></Link></Button>}
             </li>;
           })}
         </ul>}
-        <Pagination page={page} total={query.data.total} onChange={value => setParams({ page: String(value) })} />
+        <Pagination page={page} total={query.data.total} onChange={value => { setSelected(null); setParams({ page: String(value) }); }} />
       </>}
   </div>;
 }

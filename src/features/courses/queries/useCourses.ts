@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unitQueryOptions } from './unitQuery';
 import { courseKeys } from '@/entities/course/course.keys';
-import { listCultureResources, listCultureReview } from '@/entities/course/course.api';
+import { listCultureResources, listCultureReview, releaseReviewedCulturalVideo } from '@/entities/course/course.api';
+import type { CultureReleasePayload } from '@/entities/course/cultureRelease';
 import type { CultureParams } from '@/entities/course/culture';
 import { listCommunityCourses, getResourceContext, listChannelVideos, listFeaturedVideos, listContainedVideos, changePublication, findContentOptions, getCatalogCounts, getCourse, getObjectTypeFacets, getOverview, getUnitFacets, getResource, listPublicCourses, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
 import type { CatalogParams, ContentKind } from '@/entities/course/course.types';
@@ -26,7 +27,20 @@ export function useUnit(courseSlug: string, unitSlug: string) {
 }
 export function useCultureReview(page: number) {
   const { user, role } = useAuth();
-  return useQuery({ queryKey: courseKeys.cultureReview(user?.id ?? '', page), queryFn: ({ signal }) => listCultureReview(page, signal), enabled: !!user && canAccessFacodiRoute(role, 'editor') });
+  return useQuery({ queryKey: courseKeys.cultureReview(user?.id ?? '', page), queryFn: ({ signal }) => listCultureReview(page, signal), enabled: !!user && !user.is_anonymous && canAccessFacodiRoute(role, 'editor') });
+}
+export function useCultureRelease() {
+  const client = useQueryClient();
+  const { user, role } = useAuth();
+  return useMutation({
+    mutationFn: (payload: CultureReleasePayload) => {
+      if (!user || user.is_anonymous || !canAccessFacodiRoute(role, 'editor')) throw new Error('culture_editor_required');
+      return releaseReviewedCulturalVideo(payload);
+    },
+    retry: false,
+    onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
+    onError: () => client.invalidateQueries({ queryKey: ['facodi', 'private', user?.id ?? '', 'culture-review'] }),
+  });
 }
 export function useCultureResources(params: CultureParams, enabled = true) {
   return useQuery({ queryKey: courseKeys.culture(params), queryFn: ({ signal }) => listCultureResources(params, signal), enabled });
