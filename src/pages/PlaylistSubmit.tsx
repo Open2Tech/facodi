@@ -9,11 +9,13 @@ import { LANGUAGES } from '@/components/catalog/CatalogToolbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { formSelectClass } from '@/components/auth/formSelectClass';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { PageState } from '@/components/layout/PageState';
 import { PlaylistHistory } from '@/components/contribution/PlaylistHistory';
 import { LegalRichText } from '@/components/legal/LegalRichText';
 
-const SELECT = 'h-11 w-full border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50';
+
 
 export default function PlaylistSubmit() {
   const { t, i18n } = useTranslation();
@@ -37,6 +39,7 @@ export default function PlaylistSubmit() {
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy || !courseId || !unitId || !urlValid || !units.data?.some(row => row.id === unitId)) return;
     setResponse(null);
     submit.mutate({ courseId, unitId, url, title, description, language, maxVideos, manualIds: idsText }, {
       onSuccess: data => {
@@ -47,17 +50,17 @@ export default function PlaylistSubmit() {
   };
 
   return <div className="mx-auto max-w-3xl">
-    <Link to="/about#contribute" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
+    <Link to="/about#contribute" className={learningActionClass('link', 'mb-6')}>
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('playlistSubmit.back')}
     </Link>
     <header className="mb-10 border-b border-foreground border-t-4 border-t-brand-pink pb-8 pt-6">
       <div className="mb-3 flex items-center gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center border border-foreground bg-brand-pink text-brand-ink"><ListVideo className="h-6 w-6" aria-hidden="true" /></span>
-        <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{t('playlistSubmit.title')}</h1>
+        <h1 className="min-w-0 text-3xl font-semibold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-4xl">{t('playlistSubmit.title')}</h1>
       </div>
       <p className="max-w-prose text-muted-foreground">{t('playlistSubmit.description')}</p>
     </header>
-    <form onSubmit={onSubmit} className="space-y-6 border border-foreground border-t-4 border-t-brand-pink bg-card p-6 sm:p-8" noValidate>
+    <form onSubmit={onSubmit} aria-busy={busy} className="min-w-0 space-y-6 border border-foreground border-t-4 border-t-brand-pink bg-card p-4 sm:p-8 [&_input]:min-h-11" noValidate>
       <label className="block space-y-2 text-sm font-medium">
         <span className="block">{t('playlistSubmit.url')} *</span>
         <Input type="url" inputMode="url" required maxLength={500} value={url} disabled={busy}
@@ -68,17 +71,17 @@ export default function PlaylistSubmit() {
         </span>
       </label>
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="space-y-2 text-sm font-medium">
+        <label className="min-w-0 space-y-2 text-sm font-medium">
           <span className="block">{t('playlistSubmit.course')} *</span>
-          <select className={SELECT} required value={courseId} disabled={busy || courses.isPending}
+          <select className={formSelectClass} required value={courseId} disabled={busy || courses.isPending}
             onChange={e => { setCourseId(e.target.value); setUnitId(''); }}>
             <option value="">{t('playlistSubmit.selectCourse')}</option>
             {courses.data?.map(row => <option key={row.id} value={row.id}>{row.code} · {row.title}</option>)}
           </select>
         </label>
-        <label className="space-y-2 text-sm font-medium">
+        <label className="min-w-0 space-y-2 text-sm font-medium">
           <span className="block">{t('playlistSubmit.unit')} *</span>
-          <select className={SELECT} required value={unitId} disabled={!courseId || busy || units.isPending}
+          <select className={formSelectClass} required value={unitId} disabled={!courseId || busy || units.isPending}
             onChange={e => setUnitId(e.target.value)}>
             <option value="">{t('playlistSubmit.selectUnit')}</option>
             {units.data?.map(row => <option key={row.id} value={row.id}>{row.code} · {row.title}</option>)}
@@ -91,7 +94,7 @@ export default function PlaylistSubmit() {
           if (courseId) void units.refetch();
         }} />}
       <details className="border border-input">
-        <summary className="cursor-pointer p-4 text-sm font-semibold">{t('playlistSubmit.options')}</summary>
+        <summary className="min-h-11 cursor-pointer p-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">{t('playlistSubmit.options')}</summary>
         <div className="space-y-5 border-t border-input p-4">
           <label className="block space-y-2 text-sm font-medium">
             <span className="block">{t('playlistSubmit.optionalTitle')}</span>
@@ -102,15 +105,15 @@ export default function PlaylistSubmit() {
             <Textarea maxLength={2000} rows={3} value={description} disabled={busy} onChange={e => setDescription(e.target.value)} />
           </label>
           <div className="grid gap-5 sm:grid-cols-2">
-            <label className="space-y-2 text-sm font-medium">
+            <label className="min-w-0 space-y-2 text-sm font-medium">
               <span className="block">{t('playlistSubmit.language')}</span>
-              <select className={SELECT} value={language} disabled={busy} onChange={e => setLanguage(e.target.value)}>
+              <select className={formSelectClass} value={language} disabled={busy} onChange={e => setLanguage(e.target.value)}>
                 {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
               </select>
             </label>
-            <label className="space-y-2 text-sm font-medium">
+            <label className="min-w-0 space-y-2 text-sm font-medium">
               <span className="block">{t('playlistSubmit.maxVideos')}</span>
-              <select className={SELECT} value={maxVideos} disabled={busy} onChange={e => setMaxVideos(Number(e.target.value))}>
+              <select className={formSelectClass} value={maxVideos} disabled={busy} onChange={e => setMaxVideos(Number(e.target.value))}>
                 {[10, 25, 50, 100].map(n => <option key={n} value={n}>{n}</option>)}
               </select>
             </label>
@@ -130,7 +133,7 @@ export default function PlaylistSubmit() {
       {submit.error && <p role="alert" className="border border-destructive p-3 text-sm text-destructive">
         {t(`playlistSubmit.errors.${errorCode}`, { defaultValue: errorCode || t('common.error') })}
       </p>}
-      <Button type="submit" size="lg" disabled={busy || !courseId || !unitId || !urlValid}>
+      <Button type="submit" className={learningActionClass()} disabled={busy || !courseId || !unitId || !urlValid || !units.data?.some(row => row.id === unitId)}>
         {busy ? t('playlistSubmit.sending') : t('playlistSubmit.send')}
       </Button>
     </form>

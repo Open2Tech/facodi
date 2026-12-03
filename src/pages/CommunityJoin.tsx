@@ -11,6 +11,9 @@ import { communityKeys } from '@/entities/community/community.keys';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { formSelectClass } from '@/components/auth/formSelectClass';
+import { learningActionClass } from '@/components/layout/learningActionClass';
+import { PageState } from '@/components/layout/PageState';
 import { LegalRichText } from '@/components/legal/LegalRichText';
 
 const interests = ['learner','educator','curator','developer','designer','translator','organization'] as const;
@@ -64,27 +67,28 @@ export default function CommunityJoin() {
   });
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submit.isPending || !user || !consent || motivation.trim().length < 30) return;
     setSuccess(false);
     submit.mutate();
   };
 
   return <article className="mx-auto max-w-3xl">
-    <Link to="/community" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
-      <ArrowLeft className="h-4 w-4" />{t('communityJoin.back')}
+    <Link to="/community" className={learningActionClass('link', 'mb-6')}>
+      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('communityJoin.back')}
     </Link>
     <header className="border-b border-foreground border-t-4 border-t-brand-mint pb-9 pt-6">
       <div className="flex items-center gap-3">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-foreground bg-brand-mint text-brand-ink">
           <HeartHandshake className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{t('communityJoin.title')}</h1>
+        <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-5xl">{t('communityJoin.title')}</h1>
       </div>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{t('communityJoin.description')}</p>
     </header>
-    <form onSubmit={send} className="my-9 space-y-6 border border-foreground border-t-4 border-t-brand-mint bg-card p-6 sm:p-8">
+    <form onSubmit={send} aria-busy={submit.isPending} className="my-9 min-w-0 space-y-6 border border-foreground border-t-4 border-t-brand-mint bg-card p-4 sm:p-8">
       <label className="block space-y-2 text-sm font-semibold">
         <span>{t('communityJoin.interest')}</span>
-        <select required className="h-11 w-full border border-input bg-background px-3"
+        <select required className={formSelectClass}
           value={interest} disabled={submit.isPending}
           onChange={event => setInterest(event.target.value as Interest)}>
           {interests.map(item => <option key={item} value={item}>{t(`communityJoin.interests.${item}`)}</option>)}
@@ -92,14 +96,14 @@ export default function CommunityJoin() {
       </label>
       <label className="block space-y-2 text-sm font-semibold">
         <span>{t('communityJoin.motivation')}</span>
-        <Textarea required minLength={30} maxLength={1200} rows={6} value={motivation}
+        <Textarea aria-describedby="community-motivation-hint" required minLength={30} maxLength={1200} rows={6} value={motivation}
           disabled={submit.isPending} onChange={event => setMotivation(event.target.value)}
           placeholder={t('communityJoin.motivationPlaceholder')} />
-        <span className="block font-normal text-muted-foreground">{t('communityJoin.motivationHint')}</span>
+        <span id="community-motivation-hint" className="block font-normal text-muted-foreground">{t('communityJoin.motivationHint')}</span>
       </label>
       <label className="block space-y-2 text-sm font-semibold">
         <span>{t('communityJoin.portfolio')}</span>
-        <Input type="url" maxLength={500} placeholder="https://..."
+        <Input className="min-h-11" type="url" maxLength={500} placeholder="https://..."
           value={portfolioUrl} disabled={submit.isPending}
           onChange={event => setPortfolioUrl(event.target.value)} />
       </label>
@@ -117,7 +121,7 @@ export default function CommunityJoin() {
       {success && <p role="status" className="border border-foreground bg-brand-mint p-4 font-semibold text-brand-ink">
         {t('communityJoin.success')}
       </p>}
-      <Button size="lg" disabled={submit.isPending || !consent || motivation.trim().length < 30}>
+      <Button type="submit" className={learningActionClass()} disabled={submit.isPending || !consent || motivation.trim().length < 30}>
         {submit.isPending ? t('common.working') : t('communityJoin.send')}
         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
       </Button>
@@ -125,11 +129,11 @@ export default function CommunityJoin() {
     <section className="border-t border-foreground pt-9" aria-labelledby="community-my-requests">
       <h2 id="community-my-requests" className="text-2xl font-semibold">{t('communityJoin.history')}</h2>
       <p className="mt-2 text-sm text-muted-foreground">{t('communityJoin.historyDescription')}</p>
-      {history.isPending && <p className="mt-5 text-sm" role="status">{t('common.loading')}</p>}
-      {history.error && <p role="alert" className="mt-4 text-sm text-destructive">{history.error.message}</p>}
+      {history.isPending && <PageState compact loading />}
+      {history.error && <PageState compact description={t('common.error')} retry={() => void history.refetch()} />}
       {!history.isPending && !history.error && !history.data?.length &&
-        <p className="mt-5 text-sm text-muted-foreground">{t('communityJoin.empty')}</p>}
-      {!!history.data?.length && <ul className="mt-5 divide-y divide-input border-y border-input">
+        <PageState compact description={t('communityJoin.empty')} />}
+      {!history.error && !!history.data?.length && <ul className="mt-5 divide-y divide-input border-y border-input">
         {history.data.map(item => <li key={item.id} className="flex flex-wrap items-start justify-between gap-4 py-4">
           <div>
             <p className="font-semibold">{t(`communityJoin.interests.${item.interest}`)}</p>
@@ -140,12 +144,12 @@ export default function CommunityJoin() {
                 <p className="text-sm">{t('communityJoin.withdrawConfirm')}</p>
                 {withdrawal.error && <p role="alert" className="text-sm text-destructive">{withdrawal.error.message}</p>}
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" type="button" disabled={withdrawal.isPending}
+                  <Button className={learningActionClass()} type="button" disabled={withdrawal.isPending}
                     onClick={() => withdrawal.mutate(item.id)}>{t('communityJoin.withdrawConfirmButton')}</Button>
-                  <Button size="sm" variant="outline" type="button" disabled={withdrawal.isPending}
+                  <Button className={learningActionClass('secondary')} variant="outline" type="button" disabled={withdrawal.isPending}
                     onClick={() => setWithdrawId(null)}>{t('common.cancel')}</Button>
                 </div>
-              </div> : <Button type="button" size="sm" variant="outline"
+              </div> : <Button type="button" className={learningActionClass('secondary')} variant="outline" disabled={withdrawal.isPending}
                 onClick={() => {withdrawal.reset();setWithdrawId(item.id);}}>
                   {t('communityJoin.withdraw')}
               </Button>}
