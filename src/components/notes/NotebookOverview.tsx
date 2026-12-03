@@ -26,7 +26,7 @@ export function NotebookOverview() {
   }, [all]);
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
 
-  return <section aria-labelledby="dashboard-notebook" className="mt-12">
+  return <section aria-labelledby="dashboard-notebook" className="mt-8">
     <DashboardSectionHeading id="dashboard-notebook" title={t('notes.overviewTitle')} icon={NotebookPen} accent="sun" aside={<>{ready && all.length > 0 && <p className="font-mono text-xs tabular-nums text-muted-foreground">{t('notes.overviewTotals', { notes: t('notes.count', { count: all.length }), resources: t('notes.resourceCount', { count: groups.length }) })}</p>}</>} />
     {failed ? <PageState compact description={t('notes.loadFailed')} retry={() => void retry()} />
       : !ready ? <PageState compact loading />
@@ -35,10 +35,10 @@ export function NotebookOverview() {
           {groups.slice(0, LIMIT).map(({ latest, count }) => <li key={latest.resourceId}>
             <OptionalLink to={noteOpenHref(latest)} className="group flex items-center gap-4 py-4 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-3">
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold decoration-2 underline-offset-4 group-hover:underline">{latest.resourceTitle || t('notes.resourceUnavailable')}</span>
-                <span className="mt-1 block truncate text-sm text-muted-foreground">{t('notes.overviewLatest', { title: latest.title })}</span>
+                <span className="block [overflow-wrap:anywhere] font-semibold decoration-2 underline-offset-4 group-hover:underline">{latest.resourceTitle || t('notes.resourceUnavailable')}</span>
+                <span className="mt-1 block [overflow-wrap:anywhere] text-sm text-muted-foreground">{t('notes.overviewLatest', { title: latest.title })}</span>
               </span>
-              <span className="hidden shrink-0 text-right text-xs text-muted-foreground sm:block">
+              <span className="hidden min-w-0 max-w-[40%] shrink-0 text-right text-xs text-muted-foreground [overflow-wrap:anywhere] sm:block">
                 <span className="block font-mono tabular-nums text-foreground">{t('notes.count', { count })}</span>
                 <time dateTime={latest.updatedAt}>{date.format(new Date(latest.updatedAt))}</time>
               </span>

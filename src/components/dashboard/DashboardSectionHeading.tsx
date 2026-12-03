@@ -13,12 +13,12 @@ const accents = {
 export function DashboardSectionHeading({ id, title, icon: Icon, accent, aside }: {
   id: string; title: string; icon: LucideIcon; accent: keyof typeof accents; aside?: ReactNode;
 }) {
-  return <div className="flex flex-wrap items-end justify-between gap-3 border-b border-foreground pb-3">
-    <h2 id={id} tabIndex={-1} className="flex min-w-0 scroll-mt-28 items-center gap-3 text-2xl font-semibold tracking-tight">
+  return <div className="flex min-w-0 flex-wrap items-end justify-between gap-3 border-b border-foreground pb-3">
+    <h2 id={id} tabIndex={-1} className="flex min-w-0 scroll-mt-28 items-center gap-3 text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
       <span className={cn('grid h-9 w-9 shrink-0 place-items-center border border-foreground text-brand-ink', accents[accent])} aria-hidden="true">
         <Icon className="h-5 w-5" strokeWidth={1.75} />
       </span>
-      <span className="min-w-0 break-words">{title}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{title}</span>
     </h2>
     {aside}
   </div>;
