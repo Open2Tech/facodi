@@ -13,6 +13,7 @@ import { PasswordForm } from '@/components/auth/PasswordForm';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { PageState } from '@/components/layout/PageState';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { AuthShell } from '@/components/auth/AuthShell';
 
 export default function ResetPassword() {
@@ -25,7 +26,7 @@ export default function ResetPassword() {
   const form = useForm<{ email: string }>({ resolver: zodResolver(resetRequestSchema), defaultValues: { email: '' } });
   if (state === 'pending' || loading) return <PageState loading />;
   return <AuthShell>
-    <h1 className="mb-7 text-3xl font-semibold">{t('auth.reset')}</h1>
+    <h1 className="mb-7 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere]">{t('auth.reset')}</h1>
     {hasLink && state === 'ready' && user ? <PasswordForm /> : <>
       {state === 'invalid' && <p role="alert" className="mb-6 text-destructive">{t('auth.error.invalidLink')}</p>}
       <p className="mb-6 text-muted-foreground">{t('auth.resetDescription')}</p>
@@ -35,12 +36,12 @@ export default function ResetPassword() {
         catch (error) { setError(authErrorKey(error)); }
         finally { requestPasswordReset.reset(); }
       })}>
-        <FormField label={t('auth.email')} error={form.formState.errors.email?.message}>{props => <Input {...props} {...form.register('email')} type="email" autoComplete="email" />}</FormField>
+        <FormField label={t('auth.email')} error={form.formState.errors.email?.message}>{props => <Input {...props} {...form.register('email')} type="email" autoComplete="email" disabled={form.formState.isSubmitting} />}</FormField>
         {error && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
         {sent && <p role="status" className="text-sm">{t('auth.resetSent')}</p>}
-        <Button disabled={form.formState.isSubmitting}>{t(form.formState.isSubmitting ? 'common.working' : 'auth.sendReset')}</Button>
+        <Button type="submit" className={learningActionClass('primary', 'w-full')} disabled={form.formState.isSubmitting} aria-busy={form.formState.isSubmitting}>{t(form.formState.isSubmitting ? 'common.working' : 'auth.sendReset')}</Button>
       </form>
     </>}
-    <Link className="mt-8 inline-block text-sm underline underline-offset-4" to="/login">{t('auth.login')}</Link>
+    <Link className={learningActionClass('link', 'mt-6')} to="/login">{t('auth.login')}</Link>
   </AuthShell>;
 }

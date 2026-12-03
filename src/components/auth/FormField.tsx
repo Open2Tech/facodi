@@ -9,10 +9,10 @@ export function FormField({ label, error, hint, children }: {
   const id = useId();
   const { t } = useTranslation();
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
-  return <div className="space-y-2">
-    <Label htmlFor={id}>{label}</Label>
+  return <div className="min-w-0 space-y-2 [&_input]:min-h-11">
+    <Label htmlFor={id} className="block [overflow-wrap:anywhere]">{label}</Label>
     {children({ id, 'aria-invalid': !!error, 'aria-describedby': describedBy })}
-    {hint && <p id={`${id}-hint`} className="text-sm text-muted-foreground">{hint}</p>}
-    {error && <p id={`${id}-error`} role="alert" className="text-sm text-destructive">{t(error)}</p>}
+    {hint && <p id={`${id}-hint`} className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{hint}</p>}
+    {error && <p id={`${id}-error`} role="alert" className="text-sm text-destructive [overflow-wrap:anywhere]">{t(error)}</p>}
   </div>;
 }
