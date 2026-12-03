@@ -10,14 +10,14 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
  * count at the end; a changed catalogue or an incomplete response fails closed.
  * Like the previous multi-request scan, this is not a transactional snapshot.
  */
-async function fetchById(request, exactSnapshotCount, table, filters, projection, validateRow, pageSize, { verifyAfter = true } = {}) {
+async function fetchById(request, exactSnapshotCount, table, filters, projection, validateRow, pageSize, { verifyAfter = true, verificationProjection = 'id' } = {}) {
   const rows = [];
   let cursor;
   let expectedTotal;
   let pageCount = 0;
   const verifyCount = async () => {
     const { contentRange } = await request(table, {
-      query: { ...filters, select: 'id', limit: '1' },
+      query: { ...filters, select: verificationProjection, limit: '1' },
       count: true,
     });
     if (exactSnapshotCount(contentRange, `public ${table}`) !== expectedTotal) {
@@ -75,7 +75,12 @@ export async function fetchSnapshotRows(request, exactSnapshotCount, table, filt
   const fields = select.split(',');
   const projection = fields.includes('id') ? select : 'id,' + select;
   const rows = await fetchById(request, exactSnapshotCount, table, scope, projection,
-    row => order !== 'slug.asc' || typeof row.slug === 'string', pageSize, { verifyAfter: 'multiPage' });
+    row => order !== 'slug.asc' || typeof row.slug === 'string', pageSize, {
+      verifyAfter: 'multiPage',
+      // PostgREST requires the embedded relationship for courses.* filters.
+      // Keep the original inner-join semantics in the count verification.
+      verificationProjection: table === 'curricular_units' ? 'id,courses!inner(id)' : 'id',
+    });
   if (order === 'slug.asc') rows.sort((a, b) => a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : a.id.localeCompare(b.id));
   return rows;
 }

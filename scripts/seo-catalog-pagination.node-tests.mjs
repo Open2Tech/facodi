@@ -227,14 +227,17 @@ test('scans courses, units and videos by UUID with bounded exact counts', async 
   const calls = [];
   const request = async (table, opts) => {
     calls.push({table,...opts});
-    if (opts.query.select === 'id') return { data: [rows[0]], contentRange: '5' };
+    if (opts.query.select === 'id,courses!inner(id)') return { data: [rows[0]], contentRange: '5' };
     const cursor = opts.query.id?.slice(3);
     return { data: rows.filter(r=>!cursor||r.id>cursor).slice(0,Number(opts.query.limit)), contentRange:opts.count?'5':null };
   };
-  assert.deepEqual(await fetchSnapshotRows(request,count,'curricular_units',{select:'slug,title,courses!inner(slug)',order:'slug.asc',status:'eq.active'},2),
+  assert.deepEqual(await fetchSnapshotRows(request,count,'curricular_units',{select:'slug,title,courses!inner(slug)',order:'slug.asc',status:'eq.active','courses.published':'eq.true','courses.status':'eq.active'},2),
     [rows[1],rows[2],rows[3],rows[4],rows[0]]);
   assert.equal(calls.filter(c=>c.count).length,2);
   assert.equal(calls.length,4);
+  assert.equal(calls.at(-1).query.select,'id,courses!inner(id)');
+  assert.equal(calls.at(-1).query.id,undefined);
+  assert.ok(calls.every(c=>c.query['courses.published']==='eq.true'&&c.query['courses.status']==='eq.active'));
   assert.ok(calls.every(c=>!('offset' in c.query)&&c.query.status==='eq.active'));
   assert.ok(calls.slice(0,-1).every(c=>c.query.order==='id.asc'&&c.query.select.startsWith('id,')));
   calls.length=0;

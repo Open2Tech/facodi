@@ -127,7 +127,14 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
         response.writeHead(400).end(JSON.stringify({ error: 'Expected published videos' }));
         return;
       }
-      if (url.searchParams.get('select') === 'id') {
+      const projection = url.searchParams.get('select');
+      if (table === 'curricular_units' && (!projection?.includes('courses!inner(')
+        || url.searchParams.get('courses.published') !== 'eq.true'
+        || url.searchParams.get('courses.status') !== 'eq.active')) {
+        response.writeHead(400).end(JSON.stringify({ code: 'PGRST108', message: 'courses must be an embedded resource' }));
+        return;
+      }
+      if (projection === 'id' || projection === 'id,courses!inner(id)') {
         if (!count) {
           response.writeHead(400).end(JSON.stringify({ error: 'Final exact count required' }));
           return;
@@ -161,6 +168,19 @@ afterEach(async () => {
 });
 
 describe('SEO snapshot build', () => {
+  it('verifies a multi-page unit catalogue with embedded course publication filters', async () => {
+    await prepare();
+    const course = { id:'00000000-0000-4000-8000-000000000201',slug:'lesti',title:'LESTI',learning_object_id:'00000000-0000-4000-8000-000000000301' };
+    const units = [1,2].map(n => ({
+      id:'00000000-0000-4000-8000-00000000020'+(n+1), slug:'unit-'+n, code:String(n), title:'Unit '+n,
+      learning_object_id:'00000000-0000-4000-8000-00000000010'+(n+1), courses:{slug:'lesti',title:'LESTI'},
+    }));
+    const url = await serveSequences([], '*/0', [], { courses:[course], units });
+    await run(url);
+    const sitemap = await readFile(path.join(directory,'dist','sitemap.xml'),'utf8');
+    for (const unit of units) expect(sitemap).toContain('/courses/lesti/units/'+unit.slug);
+  });
+
   it('only treats an explicit .invalid URL as an offline CI build', async () => {
     await prepare();
     await expect(run('https://ci-build-only.invalid')).resolves.toMatchObject({ stderr: expect.stringContaining('static pages only') });
