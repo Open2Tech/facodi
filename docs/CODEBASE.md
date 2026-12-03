@@ -298,3 +298,14 @@ consultar o workflow público de baseline e validar a revisão medida.
 Não remover dependências ou primitivas com base apenas na presença de um ficheiro
 ou no tamanho de `node_modules`. Confirmar imports, entradas dinâmicas, testes e
 build, e atualizar `bun.lock` com Bun quando uma remoção estiver demonstrada.
+
+### Isolamento de funcionalidades suspensas
+
+Os gates de recolha do perfil do estudante e de impacto vivem em
+`src/entities/learner/learnerProfileRelease.ts`, sem imports de validação,
+consultas ou UI. `learnerProfile.ts` reexporta a mesma decisão; não duplicar
+flags. O layout importa apenas o gate leve e a eventual caixa de convite é
+lazy, com Suspense local. Ambas as recolhas continuam desativadas; esta
+separação não é uma autorização para reativá-las. O guard do frontend não
+substitui RLS ou as regras do servidor. Confirmar o efeito no bundle com os
+orçamentos e os testes de perfil suspenso existentes.
