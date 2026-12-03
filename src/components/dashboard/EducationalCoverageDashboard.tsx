@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowUpRight, RefreshCcw } from 'lucide-react';
-import { useEducationalCoverage, useEducationalCoverageUnit } from '@/features/courses/queries/useEducationalCoverage';
-import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, type GapFilter, type CoverageUnit } from '@/entities/knowledgeFactory/educationalCoverage';
+import { useEducationalCoverage, useEducationalCoverageUnit, useResourceMaintenance } from '@/features/courses/queries/useEducationalCoverage';
+import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, type GapFilter, type CoverageUnit, maintenanceStatuses, maintenanceTypes, maintenancePageSize, safeMaintenanceUrl, type MaintenanceStatus, type MaintenanceType } from '@/entities/knowledgeFactory/educationalCoverage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageState } from '@/components/layout/PageState';
@@ -173,6 +173,7 @@ export default function EducationalCoverageDashboard() {
           </TableRow>)}</TableBody>
         </Table>}
       </section>
+      <ResourceMaintenanceQueue key={JSON.stringify([institution,course])} institution={institution} course={course}/>
       <section className="space-y-3" aria-labelledby="coverage-units">
         <h2 id="coverage-units" className="text-xl font-semibold">{t('coverage.units')}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -225,4 +226,41 @@ function CoverageObjectiveDetails({unit,format}:{unit:CoverageUnit;format:(value
       {query.isPending?<p className="mt-2 text-muted-foreground">{t('coverage.alignment.loading')}</p>:query.isError?<div className="mt-2"><p>{t('coverage.alignment.loadError')}</p><Button size="sm" variant="outline" onClick={()=>void query.refetch()}>{t('coverage.refresh')}</Button></div>:!query.data?<p className="mt-2 text-muted-foreground">{t('coverage.alignment.notAvailable')}</p>:<ul className="mt-2 space-y-3">{query.data.objectives.map(o=><li key={o.outcome_id} className="border-l-2 border-border pl-2"><p className="font-medium">{o.statement}</p><p className="text-muted-foreground">{t('coverage.alignment.candidateCount',{count:o.candidates})}</p>{o.examples.length>0&&<ul className="mt-1 space-y-1">{o.examples.map(e=><li key={e.material_id}>{e.title}<span className="block text-muted-foreground">{t('coverage.alignment.basis.'+e.basis)}</span></li>)}</ul>}</li>)}</ul>}
     </div>}
   </details>;
+}
+
+function ResourceMaintenanceQueue({institution,course}:{institution:string;course:string}) {
+  const {t,i18n}=useTranslation();
+  const [open,setOpen]=useState(false);
+  const [status,setStatus]=useState<MaintenanceStatus>('all');
+  const [type,setType]=useState<MaintenanceType>('all');
+  const [page,setPage]=useState(0);
+  const query=useResourceMaintenance({institution,course,status,type,page},open);
+  const fmt=(n:number)=>new Intl.NumberFormat(i18n.language).format(n);
+  return <section className="space-y-3" aria-labelledby="coverage-maintenance">
+    <h2 id="coverage-maintenance" className="text-xl font-semibold">{t('coverage.maintenance.title')}</h2>
+    <p className="text-sm text-muted-foreground">{t('coverage.maintenance.description')}</p>
+    <details className="border border-border bg-card p-4" onToggle={event=>setOpen(event.currentTarget.open)}>
+      <summary className="cursor-pointer font-medium">{t('coverage.maintenance.open')}</summary>
+      {open&&<div className="mt-4 space-y-4">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="space-y-1 text-sm font-medium"><span>{t('coverage.status')}</span><select className={selectClass} value={status} onChange={event=>{setStatus(event.target.value as MaintenanceStatus);setPage(0);}}>{maintenanceStatuses.map(s=><option key={s} value={s}>{t('coverage.maintenance.filter.'+s)}</option>)}</select></label>
+          <label className="space-y-1 text-sm font-medium"><span>{t('coverage.health.type')}</span><select className={selectClass} value={type} onChange={event=>{setType(event.target.value as MaintenanceType);setPage(0);}}>{maintenanceTypes.map(s=><option key={s} value={s}>{s==='all'?t('coverage.all'):t('coverage.types.'+s)}</option>)}</select></label>
+        </div>
+        {query.isPending?<PageState loading/>:query.error||!query.data?<PageState title={t('common.error')} description={query.error?.message} retry={()=>void query.refetch()}/>:<>
+          <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted-foreground">{t('coverage.maintenance.total',{total:fmt(query.data.total)})}</p><Button variant="outline" size="sm" onClick={()=>void query.refetch()} disabled={query.isFetching}>{t('coverage.refresh')}</Button></div>
+          {query.data.rows.length===0?<p className="text-sm text-muted-foreground">{t('coverage.maintenance.empty')}</p>:<Table>
+            <TableHeader><TableRow><TableHead>{t('coverage.maintenance.resource')}</TableHead><TableHead>{t('coverage.status')}</TableHead><TableHead className="text-right">{t('coverage.maintenance.impact')}</TableHead><TableHead>{t('coverage.health.latest_evidence')}</TableHead></TableRow></TableHeader>
+            <TableBody>{query.data.rows.map(r=>{const url=safeMaintenanceUrl(r.source_url);return <TableRow key={r.id}>
+              <TableCell className="min-w-52">{url?<a className="font-medium underline underline-offset-4" href={url} target="_blank" rel="noopener noreferrer">{r.title}</a>:<span className="font-medium">{r.title}</span>}<span className="block text-xs text-muted-foreground">{t('coverage.types.'+r.object_type)}</span>
+              <details className="mt-2 text-xs"><summary className="cursor-pointer underline underline-offset-4">{t('coverage.maintenance.examples')}</summary><ul className="mt-2 space-y-1">{r.examples.map(u=><li key={u.unit_id}><Link to={'/courses/'+encodeURIComponent(u.course_slug)} className="underline">{u.unit_title}</Link> · {u.unit_code}</li>)}</ul></details></TableCell>
+              <TableCell>{t('coverage.maintenance.state.'+r.health_status)}<span className="block text-xs text-muted-foreground">{t('coverage.maintenance.priority.'+r.priority)}</span></TableCell>
+              <TableCell className="text-right tabular-nums">{t('coverage.maintenance.units',{count:r.unit_count})}<span className="block text-xs text-muted-foreground">{t('coverage.maintenance.courses',{count:r.course_count})}</span></TableCell>
+              <TableCell>{r.checked_at?<time dateTime={r.checked_at}>{new Date(r.checked_at).toLocaleDateString(i18n.language)}</time>:'—'}</TableCell>
+            </TableRow>})}</TableBody>
+          </Table>}
+          <div className="flex flex-wrap items-center justify-between gap-2"><Button variant="outline" disabled={page===0} onClick={()=>setPage(p=>Math.max(0,p-1))}>{t('coverage.previous')}</Button><span className="text-sm">{fmt(page+1)} / {fmt(Math.max(1,Math.ceil(query.data.total/maintenancePageSize)))}</span><Button variant="outline" disabled={(page+1)*maintenancePageSize>=query.data.total} onClick={()=>setPage(p=>p+1)}>{t('coverage.next')}</Button></div>
+        </>}
+      </div>}
+    </details>
+  </section>;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -64,4 +64,15 @@ describe('educational coverage',()=>{
     expect(summarizeCoverage([])).toMatchObject({total:0,measured:0,covered:0,empty:0});
     expect(knowledgeFactoryKeys.coverage('a')).not.toEqual(knowledgeFactoryKeys.coverage('b'));
   });
+});
+
+describe('resource maintenance',()=>{
+ it('isolates scoped queue cache and rejects unsafe resource URLs',()=>{
+  expect(knowledgeFactoryKeys.maintenance('a','c','i','all','all',0)).not.toEqual(knowledgeFactoryKeys.maintenance('b','c','i','all','all',0));
+  expect(knowledgeFactoryKeys.maintenance('a','c','i','all','all',0)).not.toEqual(knowledgeFactoryKeys.maintenance('a','c','i','all','all',1));
+  expect(safeMaintenanceUrl('javascript:alert(1)')).toBeNull();
+  expect(safeMaintenanceUrl('https://user:pass@example.org/')).toBeNull();
+  expect(safeMaintenanceUrl('https://example.org/')).toBe('https://example.org/');
+  expect(maintenanceSchema.safeParse({contract:'kf_resource_maintenance.v1',total:0,rows:[]}).success).toBe(true);
+ });
 });

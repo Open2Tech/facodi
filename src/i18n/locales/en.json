@@ -3918,6 +3918,36 @@
       "stale": "Stale evidence",
       "latest_evidence": "Latest evidence",
       "unitSummary": "{{checked}}/{{total}} with evidence · {{attention}} need attention · {{stale}} stale"
+    },
+    "maintenance": {
+      "title": "Curricular maintenance queue",
+      "description": "Resources requiring review, without evidence or with stale evidence. Ordered by attention, curricular impact and age. Does not confirm unavailability.",
+      "open": "Open maintenance queue",
+      "total": "{{total}} resources in selected scope",
+      "empty": "No resources in this filter.",
+      "resource": "Resource",
+      "impact": "Curricular impact",
+      "examples": "Examples of affected units (up to 5)",
+      "units": "{{count}} units",
+      "courses": "{{count}} courses",
+      "filter": {
+        "all": "All",
+        "attention": "Needs attention",
+        "unchecked": "No evidence",
+        "stale": "Stale evidence"
+      },
+      "state": {
+        "unchecked": "No evidence",
+        "positive": "Stale positive evidence",
+        "review": "Review",
+        "inconclusive": "Inconclusive",
+        "other": "Other status"
+      },
+      "priority": {
+        "0": "Priority review",
+        "1": "First verification",
+        "2": "Refresh evidence"
+      }
     }
   }
 }

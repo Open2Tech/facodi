@@ -3918,6 +3918,36 @@
       "stale": "Evidência antiga",
       "latest_evidence": "Última evidência",
       "unitSummary": "{{checked}}/{{total}} com evidência · {{attention}} a rever · {{stale}} antigos"
+    },
+    "maintenance": {
+      "title": "Fila de manutenção curricular",
+      "description": "Recursos com revisão pendente, ausência de evidência ou evidência antiga. Ordenação por necessidade de atenção, impacto curricular e antiguidade. Não confirma indisponibilidade.",
+      "open": "Abrir fila de manutenção",
+      "total": "{{total}} recursos no âmbito selecionado",
+      "empty": "Nenhum recurso neste filtro.",
+      "resource": "Recurso",
+      "impact": "Impacto curricular",
+      "examples": "Exemplos de UCs afetadas (até 5)",
+      "units": "{{count}} UCs",
+      "courses": "{{count}} cursos",
+      "filter": {
+        "all": "Todos",
+        "attention": "Necessita de atenção",
+        "unchecked": "Sem evidência",
+        "stale": "Evidência antiga"
+      },
+      "state": {
+        "unchecked": "Sem evidência",
+        "positive": "Evidência positiva antiga",
+        "review": "Rever",
+        "inconclusive": "Inconclusivo",
+        "other": "Outro estado"
+      },
+      "priority": {
+        "0": "Revisão prioritária",
+        "1": "Primeira verificação",
+        "2": "Atualização de evidência"
+      }
     }
   }
 }

@@ -3918,6 +3918,36 @@
       "stale": "Evidencia antigua",
       "latest_evidence": "Última evidencia",
       "unitSummary": "{{checked}}/{{total}} con evidencia · {{attention}} por revisar · {{stale}} antiguos"
+    },
+    "maintenance": {
+      "title": "Cola de mantenimiento curricular",
+      "description": "Recursos por revisar, sin evidencia o con evidencia antigua. Ordenados por necesidad de atención, impacto curricular y antigüedad. No confirma indisponibilidad.",
+      "open": "Abrir cola de mantenimiento",
+      "total": "{{total}} recursos del ámbito seleccionado",
+      "empty": "No hay recursos en este filtro.",
+      "resource": "Recurso",
+      "impact": "Impacto curricular",
+      "examples": "Ejemplos de unidades afectadas (hasta 5)",
+      "units": "{{count}} unidades",
+      "courses": "{{count}} cursos",
+      "filter": {
+        "all": "Todos",
+        "attention": "Requiere atención",
+        "unchecked": "Sin evidencia",
+        "stale": "Evidencia antigua"
+      },
+      "state": {
+        "unchecked": "Sin evidencia",
+        "positive": "Evidencia positiva antigua",
+        "review": "Revisar",
+        "inconclusive": "Inconcluso",
+        "other": "Otro estado"
+      },
+      "priority": {
+        "0": "Revisión prioritaria",
+        "1": "Primera verificación",
+        "2": "Actualizar evidencia"
+      }
     }
   }
 }

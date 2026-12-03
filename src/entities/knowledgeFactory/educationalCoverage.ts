@@ -119,3 +119,23 @@ export function priority(row: CoverageUnit) {
   if (row.outcomes === 0) return 4;
   return 5;
 }
+
+export const maintenanceStatuses=['all','attention','unchecked','stale'] as const;
+export const maintenanceTypes=['all','video','external_resource'] as const;
+export type MaintenanceStatus=typeof maintenanceStatuses[number];
+export type MaintenanceType=typeof maintenanceTypes[number];
+export type MaintenanceFilters={course:string;institution:string;status:MaintenanceStatus;type:MaintenanceType;page:number};
+export const maintenancePageSize=20;
+export const maintenanceSchema=z.object({
+  contract:z.literal('kf_resource_maintenance.v1'),total:count,rows:z.array(z.object({
+    id:z.string().uuid(),object_type:z.enum(['video','external_resource']),title:z.string(),
+    source_url:z.string().nullable(),checked_at:z.string().nullable(),
+    health_status:z.enum(['unchecked','positive','review','inconclusive','other']),
+    priority:z.number().int().min(0).max(2),unit_count:count,course_count:count,
+    examples:z.array(z.object({unit_id:z.string().uuid(),unit_title:z.string(),course_slug:z.string(),unit_code:z.string().nullable()})).max(5)
+  })).max(50)
+});
+export function safeMaintenanceUrl(value:string|null) {
+  if (!value) return null;
+  try {const url=new URL(value);return (url.protocol==='https:'||url.protocol==='http:')&&!url.username&&!url.password?url.href:null;} catch {return null;}
+}
