@@ -3,18 +3,16 @@ import { initReactI18next } from 'react-i18next';
 import { PREFERENCE_KEYS, readPreference, writePreference } from '@/shared/lib/preferenceStorage';
 
 import translation_en from './locales/en.json';
-import translation_pt from './locales/pt.json';
 
 export const resources = {
   en: {
     translation: translation_en,
   },
-  pt: {
-    translation: translation_pt,
-  },
 };
 
-const secondaryLocales = {
+// English stays eager as the global fallback. Load the selected non-English locale only.
+const deferredLocales = {
+  pt: () => import('./locales/pt.json'),
   es: () => import('./locales/es.json'),
   fr: () => import('./locales/fr.json'),
 };
@@ -23,7 +21,7 @@ const localeBackend: BackendModule = {
   type: 'backend',
   init() {},
   read(language, _namespace, callback) {
-    const load = secondaryLocales[language as keyof typeof secondaryLocales];
+    const load = deferredLocales[language as keyof typeof deferredLocales];
     if (!load) { callback(null, {}); return; }
     void load().then(module => callback(null, module.default), error => callback(error, null));
   },

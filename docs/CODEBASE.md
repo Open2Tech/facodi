@@ -139,6 +139,12 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   [src/shared/theme](../src/shared/theme) em vez de escrever no `localStorage`;
   um novo armazenamento no navegador exige atualizar a política de cookies.
 - [src/i18n/locales](../src/i18n/locales): quatro idiomas, um único conjunto de keys.
+  Inglês é o fallback eager; português, espanhol e francês são importados
+  quando selecionados. O arranque aguarda `i18nReady`. PT/EN mantêm precache
+  para utilização offline; ES/FR ficam em cache após utilização. O build
+  verifica a separação dos chunks e a política de precache/preload.
+  A separação reduz o JS inicial do HTML, mas visitantes PT continuam a
+  carregar o português e o fallback inglês; não implica melhoria de LCP.
 
 Consultas públicas têm filtros explícitos mesmo em sessões editoriais.
 Consultas editoriais têm keys com identidade, cancelamento e limpeza de cache.
