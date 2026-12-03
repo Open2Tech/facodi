@@ -11,3 +11,5 @@ This is **not deployed** and is deliberately outside automatic migrations until 
 ## Disposable SQL verification
 
 The dedicated `FACODI / Cultural release SQL contract` workflow runs a PostgreSQL 17 service using only synthetic rows, fixture auth claims and local credentials. It covers authorization, anonymous sessions, creator exclusion, incomplete checks, stale snapshots, forced rollback after writing the receipt and video, atomic publication, replay rejection and anonymous visibility. The fixture approximates the relevant production RLS contract, not live Supabase Auth or the full schema. Successful CI is necessary but does not establish real Auth integration, two-session concurrency, full schema compatibility, or independent editorial approval.
+
+The final two-session test holds the first release open, checks anonymous readers cannot see uncommitted publication, observes actual blocking through `pg_blocking_pids`, commits, and requires the competing stale release to fail. It checks one receipt and both published rows, in the disposable fixture only. This does not cover races from unrelated direct editor writes or real Auth.

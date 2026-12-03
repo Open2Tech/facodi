@@ -48,3 +48,4 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/candidate.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/negative-tests.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/transaction-tests.sql
+          python3 supabase/ops/culture/reviewed-release/concurrency-test.py
