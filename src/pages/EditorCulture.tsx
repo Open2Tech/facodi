@@ -23,7 +23,7 @@ export default function EditorCulture() {
   const reviewerId = user && !user.is_anonymous && canAccessFacodiRoute(role, 'editor') ? user.id : null;
   const release = useCultureRelease();
   const [selected, setSelected] = useState<{ id: string; reviewerId: string; page: number } | null>(null);
-  const [completed, setCompleted] = useState<{ reviewerId: string; title: string } | null>(null);
+  const [completed, setCompleted] = useState<{ reviewerId: string; title: string; id: string } | null>(null);
   return <div className="min-w-0 space-y-6">
     <Link to="/editor" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"><ArrowLeft className="size-4" aria-hidden="true" />{t('editor.heading')}</Link>
     <header className="border-t-4 border-t-brand-cyan pt-6">
@@ -82,22 +82,22 @@ export default function EditorCulture() {
                 {evidence.publisher && <a className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4" href={evidence.publisher} target="_blank" rel="noopener noreferrer">{t('culture.review.publisher')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
                 {evidence.additional && <a className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4" href={evidence.additional} target="_blank" rel="noopener noreferrer">{t('culture.review.additional')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
               </div>
-              {pilot && !item.published ? snapshot && reviewerId ? (
+              {pilot && !item.published ? snapshot && reviewerId && !(completed?.id === item.id && completed.reviewerId === reviewerId) ? (
                 selected?.id === item.id && selected.reviewerId === reviewerId && selected.page === page
                   ? <CultureReleaseForm snapshot={snapshot} title={item.title}
                       onCancel={() => { setSelected(null); void query.refetch(); }}
                       onRelease={async payload => {
                         await release.mutateAsync(payload);
-                        setCompleted({ reviewerId, title: item.title });
+                        setCompleted({ reviewerId, title: item.title, id: item.id });
                         setSelected(null);
                       }} />
                   : <Button className="mt-auto min-h-11 whitespace-normal" disabled={release.isPending || query.isFetching}
-                      onClick={() => { setCompleted(null); setSelected({ id: item.id, reviewerId, page }); }}>{t('culture.decision.title')}</Button>
+                      onClick={() => { setSelected({ id: item.id, reviewerId, page }); }}>{t('culture.decision.title')}</Button>
               ) : null : <Button asChild variant="outline" className="mt-auto min-h-11 justify-between whitespace-normal"><Link to={'/editor?' + editParams.toString()}>{t('culture.review.existingEditor')}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /></Link></Button>}
             </li>;
           })}
         </ul>}
-        <Pagination page={page} total={query.data.total} onChange={value => setParams({ page: String(value) })} />
+        <Pagination page={page} total={query.data.total} onChange={value => { setSelected(null); setParams({ page: String(value) }); }} />
       </>}
   </div>;
 }

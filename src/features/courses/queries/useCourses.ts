@@ -27,7 +27,7 @@ export function useUnit(courseSlug: string, unitSlug: string) {
 }
 export function useCultureReview(page: number) {
   const { user, role } = useAuth();
-  return useQuery({ queryKey: courseKeys.cultureReview(user?.id ?? '', page), queryFn: ({ signal }) => listCultureReview(page, signal), enabled: !!user && canAccessFacodiRoute(role, 'editor') });
+  return useQuery({ queryKey: courseKeys.cultureReview(user?.id ?? '', page), queryFn: ({ signal }) => listCultureReview(page, signal), enabled: !!user && !user.is_anonymous && canAccessFacodiRoute(role, 'editor') });
 }
 export function useCultureRelease() {
   const client = useQueryClient();
@@ -38,8 +38,8 @@ export function useCultureRelease() {
       return releaseReviewedCulturalVideo(payload);
     },
     retry: false,
-    onSuccess: () => { void client.invalidateQueries({ queryKey: courseKeys.all }); },
-    onError: () => { void client.invalidateQueries({ queryKey: ['facodi', 'private', user?.id ?? '', 'culture-review'] }); },
+    onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
+    onError: () => client.invalidateQueries({ queryKey: ['facodi', 'private', user?.id ?? '', 'culture-review'] }),
   });
 }
 export function useCultureResources(params: CultureParams, enabled = true) {
