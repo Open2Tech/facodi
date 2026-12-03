@@ -8,7 +8,7 @@ const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
 });
 describe('coverage CSV export',()=>{
   it('neutralizes spreadsheet formulas and preserves commas, accents, quotes and line breaks',()=>{
-    for(const text of ['=SUM(A1:A2)',' +1','-1','@formula','\tvalue','\rvalue','\nvalue','＝1']) expect(coverageCsvCell(text)).toBe("\"'"+text+'"');
+    for(const text of ['=SUM(A1:A2)',' +1','-1','@formula','\tvalue','\rvalue','\nvalue','＝1','\u0000=1','\u001f@x','\u007f+1','\u00a0－1']) expect(coverageCsvCell(text)).toBe("\"'"+text+'"');
     expect(coverageCsvCell('Ação, "B"\nC')).toBe('"Ação, ""B""\nC"');
     expect(coverageCsvCell(-2)).toBe('"-2"');
   });
