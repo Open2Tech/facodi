@@ -88,6 +88,7 @@ CREATE TABLE facodi.school_outcome_review_checks (
  checked_at timestamptz NOT NULL DEFAULT now(),
  PRIMARY KEY(user_id,outcome_id,content_fingerprint,criterion_index)
 );
+CREATE INDEX school_outcome_review_checks_outcome_idx ON facodi.school_outcome_review_checks(outcome_id);
 COMMENT ON TABLE facodi.school_outcome_review_checks IS 'Private learner self-reported selections, version-bound; not grades or mastery.';
 ALTER TABLE facodi.school_outcome_review_checks ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE facodi.school_outcome_review_checks FROM PUBLIC,anon,authenticated,service_role;
