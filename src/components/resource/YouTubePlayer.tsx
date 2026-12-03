@@ -2,6 +2,7 @@ import { useEffect, useId, useImperativeHandle, useRef, useState, type KeyboardE
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Play, RotateCcw } from 'lucide-react';
 import { PlaybackNavigation } from './PlaybackNavigation';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { readPreferredRate, savePreferredRate } from './playbackPreference';
 import { commandMessage, embedUrl, isYouTubeOrigin, listeningMessage, readCurrentTime, readPlaybackError, readPlaybackSnapshot, readPlaylistUpdate, playbackShortcut, readPlaybackRates, adjacentPlaybackRate, type PlaybackRates, watchUrl, YOUTUBE_EMBED_ORIGIN, type PlaybackSnapshot } from './youtubeBridge';
 
@@ -196,7 +197,7 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
 
   return <>
     <div ref={keyboardSurface} role="group" aria-label={t('video.keyboardPlayer', { title })} aria-describedby={shortcutHint} tabIndex={0} onKeyDown={handleKeyboard}
-      className="relative aspect-video min-h-[200px] w-full overflow-hidden bg-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&:fullscreen]:aspect-auto [&:fullscreen]:h-full">
+      className="relative aspect-video w-full overflow-hidden bg-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&:fullscreen]:aspect-auto [&:fullscreen]:h-full">
       {playing
         ? <iframe
           key={attempt}
@@ -215,8 +216,8 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
         />
         : <button type="button" onClick={event => { if (event.detail === 0) keyboardSurface.current?.focus(); setPlaying(true); onPlay?.(); }} aria-label={t(playlistId ? 'video.playPlaylist' : 'video.play', { title })}
           className="group absolute inset-0 block h-full w-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-primary">
-          {thumbnail && !imageFailed && <img src={thumbnail} alt="" decoding="async" onError={() => setImageFailed(true)} className="h-full w-full object-cover opacity-75 transition-opacity duration-300 group-hover:opacity-95" />}
-          <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center bg-primary text-primary-foreground shadow-[0_10px_30px_rgb(0_0_0/0.45)] transition-transform duration-200 ease-out group-hover:scale-105 sm:h-20 sm:w-20">
+          {thumbnail && !imageFailed && <img src={thumbnail} alt="" decoding="async" onError={() => setImageFailed(true)} className="h-full w-full object-cover opacity-75 transition-opacity duration-300 group-hover:opacity-95 motion-reduce:transition-none" />}
+          <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center bg-primary text-primary-foreground shadow-[0_10px_30px_rgb(0_0_0/0.45)] transition-transform duration-200 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:h-20 sm:w-20">
             <Play className="h-7 w-7 translate-x-0.5 fill-current sm:h-8 sm:w-8" aria-hidden="true" />
           </span>
           <span className="absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-ink/90 to-transparent px-4 pb-3 pt-10 text-left text-xs text-ink-foreground/85 sm:block">{t('video.privacyNote')}</span>
@@ -224,24 +225,24 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
     </div>
     <div className="border-t border-input bg-card px-3 py-2 sm:px-4">
       <details className="mb-1 text-xs text-muted-foreground">
-        <summary className="min-h-8 cursor-pointer py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('video.keyboardShortcuts')}</summary>
+        <summary className="min-h-11 cursor-pointer py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('video.keyboardShortcuts')}</summary>
         <p id={shortcutHint} className="pb-2 leading-relaxed">{t('video.keyboardHint')}{playlistId && <> {t('video.keyboardPlaylistHint')}</>}{!playlistId && (onPreviousLesson || onNextLesson) && <> {t('video.keyboardLessonHint')}</>} {t('video.keyboardSpeedHint')}</p>
-        <button type="button" onClick={() => keyboardSurface.current?.focus()} className="min-h-11 font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('video.keyboardFocus')}</button>
+        <button type="button" onClick={() => keyboardSurface.current?.focus()} className={learningActionClass('link')}>{t('video.keyboardFocus')}</button>
       </details>
       {playbackError && <p role="alert" className="mb-1 text-sm text-muted-foreground">{t('video.playbackUnavailable')}</p>}
       <div className="flex flex-wrap items-center justify-between gap-x-4">
-        {playing && loaded && !playbackError && rates.rate !== undefined && rates.available?.includes(rates.rate) && rates.available.length > 1 && <label className="inline-flex min-h-11 items-center gap-2 text-sm">
+        {playing && loaded && !playbackError && rates.rate !== undefined && rates.available?.includes(rates.rate) && rates.available.length > 1 && <label className="inline-flex min-h-11 min-w-0 max-w-full flex-wrap items-center gap-2 text-sm [overflow-wrap:anywhere]">
           {t('video.playbackSpeed')}
           <select value={rates.rate} onChange={event => changeRate(Number(event.target.value))} className="min-h-11 rounded-sm border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {rates.available.map(rate => <option key={rate} value={rate}>{rate}×</option>)}
           </select>
         </label>}
         <a href={watchUrl(playlistId ?? videoId, !!playlistId, startAt)} target="_blank" rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          className={learningActionClass('link')}>
           {t('video.watchOnYoutube')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </a>
         {playing && <button type="button" onClick={reload}
-          className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          className={learningActionClass('link', 'text-muted-foreground')}>
           <RotateCcw className="h-4 w-4" aria-hidden="true" />{t('video.reloadPlayer')}
         </button>}
       </div>
