@@ -83,14 +83,14 @@ UPDATE facodi.courses SET published=false WHERE id IN (SELECT course_id FROM fac
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
-DO $ BEGIN
+DO $$ BEGIN
  IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'hidden_course: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
   RAISE EXCEPTION 'hidden_course: ineligible write accepted';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-END $;
+END $$;
 RESET ROLE;
 ROLLBACK TO SAVEPOINT hidden_course;
 RELEASE SAVEPOINT hidden_course;
@@ -100,14 +100,14 @@ UPDATE facodi.curricular_units SET published=false WHERE learning_object_id=(SEL
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
-DO $ BEGIN
+DO $$ BEGIN
  IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'hidden_unit: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
   RAISE EXCEPTION 'hidden_unit: ineligible write accepted';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-END $;
+END $$;
 RESET ROLE;
 ROLLBACK TO SAVEPOINT hidden_unit;
 RELEASE SAVEPOINT hidden_unit;
@@ -117,14 +117,14 @@ UPDATE facodi.learning_objects SET published=false WHERE id=(SELECT learning_obj
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
-DO $ BEGIN
+DO $$ BEGIN
  IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'hidden_parent: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
   RAISE EXCEPTION 'hidden_parent: ineligible write accepted';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-END $;
+END $$;
 RESET ROLE;
 ROLLBACK TO SAVEPOINT hidden_parent;
 RELEASE SAVEPOINT hidden_parent;
@@ -134,14 +134,14 @@ UPDATE facodi.learning_objects SET published=false WHERE id=(SELECT (metadata->>
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
-DO $ BEGIN
+DO $$ BEGIN
  IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'withdrawn_reference: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
   RAISE EXCEPTION 'withdrawn_reference: ineligible write accepted';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-END $;
+END $$;
 RESET ROLE;
 ROLLBACK TO SAVEPOINT withdrawn_reference;
 RELEASE SAVEPOINT withdrawn_reference;
@@ -151,14 +151,14 @@ UPDATE facodi.learning_object_relations SET metadata=jsonb_set(metadata,'{review
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
-DO $ BEGIN
+DO $$ BEGIN
  IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'wrong_scope: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
   RAISE EXCEPTION 'wrong_scope: ineligible write accepted';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-END $;
+END $$;
 RESET ROLE;
 ROLLBACK TO SAVEPOINT wrong_scope;
 RELEASE SAVEPOINT wrong_scope;
@@ -168,14 +168,14 @@ UPDATE facodi.learning_object_relations SET created_by_mechanism='private_editor
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
-DO $ BEGIN
+DO $$ BEGIN
  IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'wrong_mechanism: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
   RAISE EXCEPTION 'wrong_mechanism: ineligible write accepted';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-END $;
+END $$;
 RESET ROLE;
 ROLLBACK TO SAVEPOINT wrong_mechanism;
 RELEASE SAVEPOINT wrong_mechanism;
@@ -185,14 +185,14 @@ UPDATE facodi.learning_object_relations SET metadata=jsonb_set(metadata,'{review
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
-DO $ BEGIN
+DO $$ BEGIN
  IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'unapproved_relation: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
   RAISE EXCEPTION 'unapproved_relation: ineligible write accepted';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-END $;
+END $$;
 RESET ROLE;
 ROLLBACK TO SAVEPOINT unapproved_relation;
 RELEASE SAVEPOINT unapproved_relation;
@@ -202,14 +202,14 @@ UPDATE facodi.learning_outcomes SET metadata=jsonb_set(metadata,'{assessment_res
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
-DO $ BEGIN
+DO $$ BEGIN
  IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'malformed_relation_id: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
   RAISE EXCEPTION 'malformed_relation_id: ineligible write accepted';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-END $;
+END $$;
 RESET ROLE;
 ROLLBACK TO SAVEPOINT malformed_relation_id;
 RELEASE SAVEPOINT malformed_relation_id;
@@ -219,14 +219,14 @@ UPDATE facodi.learning_outcomes SET metadata=jsonb_set(metadata,'{facodi_formati
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','7cdd8000-7cab-4a01-8b5c-000000000011',true);
 SELECT set_config('request.jwt.claims','{"sub":"7cdd8000-7cab-4a01-8b5c-000000000011","role":"authenticated","is_anonymous":false}',true);
-DO $ BEGIN
+DO $$ BEGIN
  IF facodi.school_outcome_review_fingerprint_v1(current_setting('test.outcome')::uuid) IS NOT NULL THEN RAISE EXCEPTION 'malformed_criteria: ineligible outcome accepted'; END IF;
  BEGIN
   INSERT INTO facodi.school_outcome_review_checks(outcome_id,content_fingerprint,criterion_index)
   VALUES (current_setting('test.outcome')::uuid,current_setting('test.fingerprint'),1);
   RAISE EXCEPTION 'malformed_criteria: ineligible write accepted';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-END $;
+END $$;
 RESET ROLE;
 ROLLBACK TO SAVEPOINT malformed_criteria;
 RELEASE SAVEPOINT malformed_criteria;
