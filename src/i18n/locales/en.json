@@ -2236,7 +2236,7 @@
   },
   "legal": {
     "common": {
-    "close": "Close",
+      "close": "Close",
       "updated": "Last updated:",
       "toc": "On this page",
       "summary": "In short",
@@ -4058,5 +4058,9 @@
         "review": "Confirm syllabus and modality before assigning a baseline."
       }
     }
+  },
+  "coverageCsv": {
+    "download": "Export CSV",
+    "description": "Exports all {{count}} units in the current filter, not just this page. Includes observation time, counts and advisory criteria; unmeasured fields remain blank."
   }
 }

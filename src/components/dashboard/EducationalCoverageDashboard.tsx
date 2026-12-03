@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowUpRight, RefreshCcw } from 'lucide-react';
 import { useEducationalCoverage, useEducationalCoverageUnit, useResourceMaintenance } from '@/features/courses/queries/useEducationalCoverage';
 import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, type GapFilter, type CoverageUnit, maintenanceStatuses, maintenanceTypes, maintenancePageSize, safeMaintenanceUrl, coverageUnitPath, coverageProfile, baselineState, baselineMissing, summarizeBaselines, baselineStates, type MaintenanceStatus, type MaintenanceType } from '@/entities/knowledgeFactory/educationalCoverage';
+import { downloadCoverageCsv } from '@/entities/knowledgeFactory/educationalCoverageExport';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { learningActionClass } from '@/components/layout/learningActionClass';
@@ -233,7 +234,8 @@ export default function EducationalCoverageDashboard() {
           <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.search')}</span><Input className="min-h-11" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}} placeholder={t('coverage.search')}/></label>
           <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.gaps')}</span><select className={selectClass} value={gap} onChange={e=>filter(e.target.value as GapFilter)}>{gapFilters.map(g=><option key={g} value={g}>{t('coverage.filter.'+g)}</option>)}</select></label>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3"><p aria-live="polite" className="text-sm text-muted-foreground">{t('coverage.results',{count:filtered.length})}</p><Button variant="ghost" size="sm" onClick={reset}>{t('coverage.reset')}</Button></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><p aria-live="polite" className="text-sm text-muted-foreground">{t('coverage.results',{count:filtered.length})}</p><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" disabled={!filtered.length||query.isFetching} onClick={()=>downloadCoverageCsv(filtered,data.generated_at,gap)}>{t('coverageCsv.download')}</Button><Button variant="ghost" size="sm" onClick={reset}>{t('coverage.reset')}</Button></div></div>
+        <p className="text-xs text-muted-foreground">{t('coverageCsv.description',{count:filtered.length})}</p>
         {!filtered.length ? <p className="border border-border p-4 text-sm text-muted-foreground">{t('coverage.noResults')}</p> : <Table containerProps={managementTableRegion('coverage-units')}>
           <TableHeader><TableRow><TableHead>{t('coverage.unit')}</TableHead>{numberKeys.map(k=><TableHead key={k} className="text-right">{t('coverage.metric.'+k)}</TableHead>)}<TableHead>{t('coverage.status')}</TableHead></TableRow></TableHeader>
           <TableBody>{filtered.slice(activePage*pageSize,(activePage+1)*pageSize).map(u=><TableRow key={u.unit_id}>

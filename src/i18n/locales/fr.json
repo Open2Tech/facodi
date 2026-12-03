@@ -2236,7 +2236,7 @@
   },
   "legal": {
     "common": {
-    "close": "Fermer",
+      "close": "Fermer",
       "updated": "Dernière mise à jour :",
       "toc": "Sur cette page",
       "summary": "En bref",
@@ -4058,5 +4058,9 @@
         "review": "Confirmer le programme et la modalité avant d’appliquer un seuil."
       }
     }
+  },
+  "coverageCsv": {
+    "download": "Exporter CSV",
+    "description": "Exporte les {{count}} unités du filtre actuel, pas seulement cette page. Inclut la date d’observation, les comptages et les critères indicatifs ; les champs non mesurés restent vides."
   }
 }

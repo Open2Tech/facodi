@@ -2236,7 +2236,7 @@
   },
   "legal": {
     "common": {
-    "close": "Fechar",
+      "close": "Fechar",
       "updated": "Última atualização:",
       "toc": "Nesta página",
       "summary": "Em resumo",
@@ -4058,5 +4058,9 @@
         "review": "Confirmar programa e modalidade antes de aplicar uma meta."
       }
     }
+  },
+  "coverageCsv": {
+    "download": "Exportar CSV",
+    "description": "Exporta todas as {{count}} UCs do filtro atual, não apenas esta página. Inclui data da observação, contagens e critérios indicativos; campos sem medição ficam vazios."
   }
 }
