@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
-import { changePublication, getCatalogCounts, getCourse, getCourseCoverage, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listPublicResourceTopics, listUnitOutcomes, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
+import { changePublication, getCatalogCounts, getOverview, getCourse, getCourseCoverage, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listPublicResourceTopics, listUnitOutcomes, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
 import { getEnv } from '@/shared/config/env';
 import { listCommunityProgress, listCommunityReviewResults, saveCommunityReviewResult, setCommunityProgress } from '@/entities/course/course.api';
 
@@ -437,5 +437,28 @@ describe('FACODI Data API contract', () => {
       return HttpResponse.json([]);
     }));
     expect(await listChannelVideos('Khan Academy', 'current')).toEqual([]);
+  });
+});
+
+
+describe('administrative content overview', () => {
+  it('uses a single scoped RPC and preserves the previous result shape', async () => {
+    let calls = 0;
+    server.use(http.post(`${endpoint}/rpc/get_admin_content_overview_v1`, ({request}) => {
+      calls++;
+      expect(request.headers.get('Content-Profile')).toBe('facodi');
+      return HttpResponse.json(['courses','curricular_units','learning_objects'].map(kind => ({
+        kind,total:8,draft:2,active:3,published_state:1,archived:2,published:4,
+      })));
+    }));
+    expect(await getOverview()).toEqual(['courses','curricular_units','learning_objects'].map(kind => ({
+      kind,total:8,draft:2,active:3,publishedState:1,archived:2,published:4,
+    })));
+    expect(calls).toBe(1);
+  });
+  it('does not fall back on authorization failures', async () => {
+    server.use(http.post(`${endpoint}/rpc/get_admin_content_overview_v1`, () =>
+      HttpResponse.json({code:'42501',message:'Administrator required'}, {status:403})));
+    await expect(getOverview()).rejects.toThrow();
   });
 });
