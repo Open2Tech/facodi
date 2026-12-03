@@ -72,7 +72,7 @@ components:
     typography: "{typography.body-ui}"
     rounded: "{rounded.none}"
     padding: "8px 20px"
-    height: "40px"
+    height: "44px"
   button-primary-hover:
     backgroundColor: "{colors.sun-marker-pressed}"
     textColor: "{colors.navy-ink}"
@@ -81,14 +81,14 @@ components:
     textColor: "{colors.navy-ink}"
     rounded: "{rounded.none}"
     padding: "8px 20px"
-    height: "40px"
+    height: "44px"
   input-text:
     backgroundColor: "{colors.white-sheet}"
     textColor: "{colors.navy-ink}"
     typography: "{typography.body-ui}"
     rounded: "{rounded.none}"
     padding: "8px 12px"
-    height: "40px"
+    height: "44px"
   type-badge:
     backgroundColor: "{colors.tab-pink}"
     textColor: "{colors.navy-ink}"
@@ -179,7 +179,7 @@ plus five marker tabs. Every fill that carries text carries navy text.
 it as a section background or a decorative wash.
 
 **The Navy-on-Fill Rule.** Sun and every marker tab carry navy text, at least
-5.7:1. White text never sits on a light fill; sun text is allowed only on ink.
+5.66:1 with the current palette. White text never sits on a light fill; sun text is allowed only on ink.
 
 **The Label Names It Rule.** Content-type and status colours are decoration.
 The badge text always names the type or state.
@@ -265,7 +265,7 @@ all have sharp corners. The only curves come from icons and the F favicon.
 - **Primary:** sun fill, navy text, semibold, a soft shadow and a slight
   press scale (0.98). Hover darkens to Sun Marker Pressed.
 - **Outline:** a 2px field-edge border on paper; hover fills with sun.
-- **Ghost / Link:** used for low-emphasis actions; link buttons underline on hover.
+- **Ghost / Link:** used for low-emphasis actions; link buttons use the theme foreground and underline on hover, never marker yellow on paper.
 - **Destructive:** Correction Red with white text. It is reserved for
   irreversible editorial confirmations; there are no hard deletes.
 
@@ -284,7 +284,7 @@ all have sharp corners. The only curves come from icons and the F favicon.
 - Shared composition utilities in `src/components/layout/surfaceClass.ts` keep sheet surfaces and page, section and content titles bounded on narrow screens. Geometry and type scale remain owned by the relevant component. Use `learningCardPrimaryLink` for stretched catalogue links, with separate secondary controls above the hit area.
 
 ### Inputs / Fields
-- 40px tall, white sheet, a 1.5px field-edge border. Focus moves the border to
+- 44px default height (explicit compact variants remain available), white sheet, a 1.5px field-edge border. Focus moves the border to
   sun, with a visible outline from the global focus style. Placeholders use
   pencil grey at full opacity (at least 4.5:1).
 - Search fields bound to the URL use `SearchInput` (local draft, 300ms
@@ -300,9 +300,12 @@ all have sharp corners. The only curves come from icons and the F favicon.
 - The footer is an ink band with the sun rule, holding institutional and
   legal links.
 
+### Contrast regression
+- `scripts/design-contrast.node-tests.mjs` reads the real light/dark HSL tokens from `src/index.css` and checks 4.5:1 for normal text and 3:1 for field borders and focus rings on the intended surfaces. This covers opaque token pairs, not all rendered content or opacity combinations; browser audits remain necessary.
+
 ### Type Badge
 - `TypeBadge`: square marker-tab fill, navy mono uppercase label and a 14px
-  lucide icon, coloured by `contentTone`.
+  lucide icon, coloured by `contentTone`. Marker labels use fixed brand ink in both themes. Shared badge layout keeps long translated labels within the parent width; icons/swatches remain decorative.
 
 ### Auth Shell
 - `AuthShell`: the form leads, and an ink panel with live catalogue counts
