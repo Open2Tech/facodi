@@ -1,3 +1,4 @@
+import { useCatalogContinuity } from '@/shared/hooks/useCatalogContinuity';
 import { useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, BookOpenCheck, FlaskConical, ChevronDown, Search, SlidersHorizontal } from 'lucide-react';
 import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
@@ -44,6 +45,7 @@ export default function Resources() {
   const query = useResources({ page, search, language, tag, area, objectType: type });
   const [filtersOpen, setFiltersOpen] = useState(false);
   const results = useRef<HTMLDivElement>(null);
+  const rememberDeparture = useCatalogContinuity(results, query.isSuccess && !query.isError && !query.isPlaceholderData);
   const moduleOnly = type === 'module';
   const typeLabel = (value: string) => t('objectTypes.' + value, { defaultValue: value });
   const chips = useCatalogFilterChips({ search, language, tag, area, type: type && typeLabel(type) });
@@ -122,7 +124,7 @@ export default function Resources() {
         </div>
       </nav>
     </>}
-    <div id="resource-library" ref={results} tabIndex={-1} aria-label={t('resources.results')} className="scroll-mt-24 outline-none"
+    <div id="resource-library" ref={results} onClickCapture={rememberDeparture} tabIndex={-1} aria-label={t('resources.results')} className="scroll-mt-24 outline-none"
       aria-busy={query.isFetching || undefined}>
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2">
         <h2 className="text-2xl font-semibold tracking-tight">{moduleOnly ? t('studyModules.title') : t('resourceExplorer.library')}</h2>

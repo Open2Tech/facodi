@@ -1,3 +1,4 @@
+import { useCatalogContinuity } from '@/shared/hooks/useCatalogContinuity';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, SlidersHorizontal, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
@@ -49,6 +50,7 @@ export default function Units() {
   const { page, search, course, year, semester, sort, filter, reset, faceted } = params;
   const query = useUnits({ page, search, language: '', course, year, semester, sort });
   const results = useRef<HTMLDivElement>(null);
+  const rememberDeparture = useCatalogContinuity(results, query.isSuccess && !query.isError && !query.isPlaceholderData);
   const changePage = (value: number) => {
     filter('page', String(value));
     results.current?.scrollIntoView?.({ block: 'start' });
@@ -98,7 +100,7 @@ export default function Units() {
           <span className="text-muted-foreground" aria-live="polite">{query.data ? t('units.matching', { count: query.data.total }) : t('common.loading')}</span>
           <Button variant="ghost" size="sm" className="h-8 px-2" onClick={reset}><X className="mr-1 h-4 w-4" />{t('units.clearFilters')}</Button>
         </div>}
-        <div ref={results} tabIndex={-1} aria-label={t('units.title')} className="scroll-mt-24 outline-none" aria-busy={query.isFetching || undefined}>
+        <div ref={results} onClickCapture={rememberDeparture} tabIndex={-1} aria-label={t('units.title')} className="scroll-mt-24 outline-none" aria-busy={query.isFetching || undefined}>
         {query.isPending ? <PageState loading /> : query.error ? <PageState level="h2" title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} /> : <>
           {query.data.items.length ? <ol className="mt-6 divide-y divide-input border-y border-input">
             {query.data.items.map(unit => {

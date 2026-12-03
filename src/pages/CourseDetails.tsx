@@ -37,7 +37,7 @@ import { ectsVerificationPending, hasCurriculumPlacements } from '@/entities/cou
 import { PageState } from '@/components/layout/PageState';
 import { SectionLink } from '@/components/layout/SectionLink';
 import { ShareButton } from '@/components/share/ShareButton';
-import { catalogReturnPath, safeExternalUrl } from '@/shared/lib/navigation';
+import { catalogReturnLinkState, catalogReturnPath, safeExternalUrl } from '@/shared/lib/navigation';
 import { unitPath } from '@/entities/course/course.paths';
 import { courseHours, unitHours, ufesElectiveGroup, ufesElectiveGroupOrder, type UfesElectiveGroup } from '@/entities/course/brazilianCurriculum';
 
@@ -124,7 +124,7 @@ export default function CourseDetails() {
   const coverageError = Boolean(coverage.error || courseAssets.error);
   return <article>
     <PageSeo {...courseMeta(course, { courses: t('nav.courses') })} />
-    <Link className="mb-8 inline-flex items-center gap-2 text-sm underline underline-offset-4" to={catalogReturnPath(location.state, '/courses')}><ArrowLeft className="h-4 w-4" />{t('nav.courses')}</Link>
+    <Link className="mb-8 inline-flex items-center gap-2 text-sm underline underline-offset-4" to={catalogReturnPath(location.state, '/courses')} state={catalogReturnLinkState(location.state, '/courses')}><ArrowLeft className="h-4 w-4" />{t('nav.courses')}</Link>
     <LearningDetailHeader kind="course" title={course.title} beforeTitle={<><div className="mb-4"><CourseEmblem key={course.slug} course={course} detail /></div></>}>
       {course.summary && course.summary.trim() !== course.title.trim() && <p className="mt-6 max-w-prose text-lg leading-relaxed text-muted-foreground">{course.summary}</p>}
       <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">

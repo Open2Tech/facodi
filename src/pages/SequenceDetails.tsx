@@ -15,7 +15,7 @@ import { useSequence, useSequenceProgress } from '@/features/sequences/useSequen
 import { completedCount, nextItem, filterSequenceLessons, sequenceStudyDuration, type LessonFilter, type SequenceItem } from '@/entities/sequence/sequence';
 import { formatDuration, youtubePlaylistIdFromUrl, type VideoInfo } from '@/entities/course/video';
 import { unitPath } from '@/entities/course/course.paths';
-import { catalogReturnPath, safeExternalUrl } from '@/shared/lib/navigation';
+import { catalogReturnLinkState, catalogReturnPath, safeExternalUrl } from '@/shared/lib/navigation';
 import { PageState } from '@/components/layout/PageState';
 import { LearningContext } from '@/components/learning/LearningPathGuide';
 import { ShareButton } from '@/components/share/ShareButton';
@@ -230,7 +230,7 @@ export default function SequenceDetails() {
           <li><Link className="underline underline-offset-4 hover:text-foreground" to={'/courses/' + encodeURIComponent(activeUnit.courseSlug)}>{activeUnit.courseCode}</Link></li>
           <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
           <li><Link className="font-semibold underline underline-offset-4 hover:text-foreground" to={unitPath(activeUnit.courseSlug, activeUnit.unitSlug) + '#unit-study-path'}>{activeUnit.unitTitle}</Link></li>
-        </> : <li><Link className="underline underline-offset-4 hover:text-foreground" to={catalogReturnPath(location.state, '/sequences')}>{t('sequences.title')}</Link></li>}
+        </> : <li><Link className="underline underline-offset-4 hover:text-foreground" to={catalogReturnPath(location.state, '/sequences')} state={catalogReturnLinkState(location.state, '/sequences')}>{t('sequences.title')}</Link></li>}
         <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
         <li aria-current="page" className="text-foreground">{sequence.title}</li>
       </ol>

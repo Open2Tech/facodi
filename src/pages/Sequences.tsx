@@ -1,3 +1,4 @@
+import { useCatalogContinuity } from '@/shared/hooks/useCatalogContinuity';
 import { CampusDiscovery } from '@/components/discoveries/CampusDiscovery';
 import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { useRef } from 'react';
@@ -24,6 +25,7 @@ export default function Sequences() {
   const { page, search, language, area, filter, reset } = useCatalogParams();
   const query = useSequences();
   const results = useRef<HTMLDivElement>(null);
+  const rememberDeparture = useCatalogContinuity(results, query.isSuccess && !query.isError);
   const chips = useCatalogFilterChips({ search, language, area });
   const changePage = (value: number) => {
     filter('page', String(value));
@@ -55,7 +57,7 @@ export default function Sequences() {
     <StudyAreaFilters value={area} onChange={value => filter('area', value)} counts={areaCounts} total={query.data ? unfilteredArea.length : undefined} />
     <ActiveFilters count={query.data ? matching.length : undefined} filters={chips}
       onRemove={key => filter(key as CatalogParamKey, '')} onReset={reset} />
-    <div ref={results} tabIndex={-1} aria-label={t('sequences.results')} className="scroll-mt-24 outline-none">
+    <div ref={results} onClickCapture={rememberDeparture} tabIndex={-1} aria-label={t('sequences.results')} className="scroll-mt-24 outline-none">
       {query.isPending ? <PageState loading />
         : query.error ? <PageState level="h2" title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />
         : pageItems.length ? <SequenceList sequences={pageItems} />

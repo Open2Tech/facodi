@@ -1,3 +1,4 @@
+import { useCatalogContinuity } from '@/shared/hooks/useCatalogContinuity';
 import { CommunityPathways } from '@/components/course/CommunityPathways';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -42,6 +43,7 @@ export default function Courses() {
   const editions = (community.data ?? []).filter(item =>
     (!language || item.language === language) && (!search || item.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())));
   const results = useRef<HTMLDivElement>(null);
+  const rememberDeparture = useCatalogContinuity(results, query.isSuccess && !query.isError);
   const filters = { search, language, institution, degree };
   const courses = query.data ?? [];
   const matching = filterCourses(courses, filters);
@@ -81,7 +83,7 @@ export default function Courses() {
     </div>}
     <ActiveFilters count={query.data ? matching.length : undefined} filters={chips}
       onRemove={key => filter(key as CatalogParamKey, '')} onReset={reset} />
-    <div ref={results} tabIndex={-1} aria-label={t('catalog.courseResults')} className="scroll-mt-24 outline-none">
+    <div ref={results} onClickCapture={rememberDeparture} tabIndex={-1} aria-label={t('catalog.courseResults')} className="scroll-mt-24 outline-none">
       {query.isPending ? <PageState loading />
         : query.error ? <PageState level="h2" title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />
         : pageItems.length ? <CourseList courses={pageItems} className={chips.length ? 'border-t-0' : undefined} />

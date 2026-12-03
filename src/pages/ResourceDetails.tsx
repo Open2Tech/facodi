@@ -32,7 +32,7 @@ import { StudyNotebook } from '@/components/notes/StudyNotebook';
 import { useResourceNotes } from '@/features/notes/useNotebook';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { catalogReturnPath, safeExternalUrl, safeReturnPath } from '@/shared/lib/navigation';
+import { catalogReturnLinkState, catalogReturnPath, safeExternalUrl, safeReturnPath } from '@/shared/lib/navigation';
 import { plainText, stringList } from '@/shared/lib/text';
 import { cn } from '@/lib/utils';
 import { ResourceFeedback } from '@/components/resource/ResourceFeedback';
@@ -156,7 +156,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
     </Link>}
     <nav aria-label={t('unit.breadcrumb')} className="mb-8 text-sm">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground [&>li]:min-w-0 [&>li]:max-w-full [&>li]:[overflow-wrap:anywhere]">
-        <li><Link className={CRUMB} to={catalogReturnPath(location.state, '/resources')}>{t('nav.resources')}</Link></li>
+        <li><Link className={CRUMB} to={catalogReturnPath(location.state, '/resources')} state={catalogReturnLinkState(location.state, '/resources')}>{t('nav.resources')}</Link></li>
         <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
         <li><Link className={CRUMB} to={`/resources?type=${encodeURIComponent(resource.object_type)}`}>{typeLabel}</Link></li>
         {primary && unitHref && <>

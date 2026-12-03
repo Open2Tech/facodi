@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogReturnPath, projectSourceUrl, safeExternalUrl, safeReturnPath } from '@/shared/lib/navigation';
+import { catalogReturnLinkState, catalogReturnPath, projectSourceUrl, safeExternalUrl, safeReturnPath } from '@/shared/lib/navigation';
 
 describe('safe navigation', () => {
   it.each(['//evil.test', '/\\evil.test', 'https://evil.test', '/auth/callback', '/%2f%2fevil.test', '/admin\n', '/videos', '/login?next=/admin', '/sequences/a/b', '/resources/%2f%2fevil.test', '/resources/', '/modules/a/b', '/modules/%2f%2fevil.test', '/labs/other', '//evil.test/labs'])('rejects unsafe or obsolete return destination %s', value => {
@@ -52,4 +52,12 @@ describe('projectSourceUrl', () => {
     expect(projectSourceUrl('https://edu-facodi.odoo.com.example.test/pt_PT/noticias', 'en')).toBe('https://edu-facodi.odoo.com.example.test/pt_PT/noticias');
     expect(projectSourceUrl('javascript:alert(1)', 'en')).toBeUndefined();
   });
+});
+
+it('only marks explicit catalogue returns with a valid matching origin', () => {
+  expect(catalogReturnLinkState({ catalogReturn: '/resources?type=video&page=2' }, '/resources')).toEqual({ restoreCatalog: true });
+  expect(catalogReturnLinkState({ catalogReturn: '/resources' }, '/resources')).toEqual({ restoreCatalog: true });
+  expect(catalogReturnLinkState({ catalogReturn: '//evil.test/resources' }, '/resources')).toBeUndefined();
+  expect(catalogReturnLinkState({ catalogReturn: '/courses' }, '/resources')).toBeUndefined();
+  expect(catalogReturnLinkState(undefined, '/resources')).toBeUndefined();
 });
