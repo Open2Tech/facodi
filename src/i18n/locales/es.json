@@ -3839,7 +3839,12 @@
       "health_unchecked": "Unidades con recursos sin evidencia",
       "health_stale": "Unidades con evidencia antigua",
       "health_unknown": "Unidades sin medición de salud",
-      "covered": "Con materiales publicados"
+      "covered": "Con materiales publicados",
+      "baseline_met": "Mínimo cumplido",
+      "baseline_below": "Por debajo del mínimo",
+      "baseline_choice": "Elección por definir",
+      "baseline_review": "Modalidad por confirmar",
+      "baseline_unknown": "Sin medición"
     },
     "priority": {
       "0": "Investigar medición",
@@ -4016,6 +4021,34 @@
         "archived": "Archivada",
         "recorded": "Registrado el",
         "unlinked": "Sin tarea conciliada"
+      }
+    },
+    "baselines": {
+      "title": "Metas operativas por modalidad",
+      "description": "Criterios mínimos provisionales de presencia en el catálogo, inferidos del título y de la señal de modalidad existente. No confirman modalidad pedagógica, suficiencia, pertinencia científica ni aprobación institucional. No modifican prioridades de producción, publicación ni cobertura bruta.",
+      "evaluated": "{{met}} cumplen el mínimo de {{evaluated}} unidades evaluadas · {{total}} en el ámbito",
+      "profileTitle": "Perfil indicativo",
+      "criteria": "Criterio operativo",
+      "unassessed": "No evaluadas",
+      "missing": "Falta: {{items}}",
+      "state": {
+        "met": "Mínimo cumplido",
+        "below": "Por debajo del mínimo",
+        "choice": "Elección por definir",
+        "review": "Modalidad por confirmar",
+        "unknown": "Sin medición"
+      },
+      "profile": {
+        "standard": "Asignatura regular",
+        "practice": "Práctica o proyecto",
+        "choice": "Espacio de elección",
+        "review": "Revisión de modalidad"
+      },
+      "rules": {
+        "standard": "Materiales, audiovisual, secuencia editorial, material estructurado y objetivos registrados.",
+        "practice": "Materiales, estructura y objetivos registrados; audiovisual y secuencia no obligatorios.",
+        "choice": "Confirmar opciones y orientaciones; sin meta automática.",
+        "review": "Confirmar programa y modalidad antes de aplicar una meta."
       }
     }
   }

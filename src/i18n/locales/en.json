@@ -3839,7 +3839,12 @@
       "health_unchecked": "Units with resources without evidence",
       "health_stale": "Units with stale evidence",
       "health_unknown": "Units with unmeasured resource health",
-      "covered": "With published materials"
+      "covered": "With published materials",
+      "baseline_met": "Baseline met",
+      "baseline_below": "Below baseline",
+      "baseline_choice": "Choice to define",
+      "baseline_review": "Modality to confirm",
+      "baseline_unknown": "Unmeasured"
     },
     "priority": {
       "0": "Investigate measurement",
@@ -4016,6 +4021,34 @@
         "archived": "Archived",
         "recorded": "Recorded at",
         "unlinked": "No reconciled task"
+      }
+    },
+    "baselines": {
+      "title": "Operational baselines by modality",
+      "description": "Provisional catalogue-presence criteria inferred from titles and the existing modality signal. They do not confirm pedagogical modality, sufficiency, scientific relevance or institutional approval. Production priorities, publication and raw coverage remain unchanged.",
+      "evaluated": "{{met}} meet the baseline out of {{evaluated}} evaluated units · {{total}} in scope",
+      "profileTitle": "Indicative profile",
+      "criteria": "Operational criterion",
+      "unassessed": "Not assessed",
+      "missing": "Missing: {{items}}",
+      "state": {
+        "met": "Baseline met",
+        "below": "Below baseline",
+        "choice": "Choice to define",
+        "review": "Modality to confirm",
+        "unknown": "Unmeasured"
+      },
+      "profile": {
+        "standard": "Regular subject",
+        "practice": "Practice or project",
+        "choice": "Choice slot",
+        "review": "Modality review"
+      },
+      "rules": {
+        "standard": "Materials, audiovisual, editorial sequence, structured material and recorded outcomes.",
+        "practice": "Materials, structure and recorded outcomes; audiovisual and sequence not mandatory.",
+        "choice": "Confirm options and guidance; no automatic baseline.",
+        "review": "Confirm syllabus and modality before assigning a baseline."
       }
     }
   }
