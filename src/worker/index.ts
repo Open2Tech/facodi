@@ -1,4 +1,4 @@
-import { HOME_SNAPSHOT_FILE, isAppRoute, isPrivateRoute, legacyPublicRedirect, NOINDEX, SECURITY_HEADERS } from './routes';
+import { HOME_SNAPSHOT_FILE, SEO_CATALOG_UNAVAILABLE_FILE, isAppRoute, isPrivateRoute, legacyPublicRedirect, NOINDEX, SECURITY_HEADERS } from './routes';
 import { isPreviewHost } from '../shared/seo/indexingPolicy';
 
 /** Cloudflare Workers static assets binding (only the part this Worker uses). */
@@ -39,6 +39,22 @@ export default {
           Location: target.toString(), 'Cache-Control': 'public, max-age=3600', ...SECURITY_HEADERS,
         },
       });
+    }
+    if (url.pathname === '/sitemap.xml' || url.pathname === '/llms.txt') {
+      // These assets normally bypass the Worker. A degraded build deliberately
+      // omits both, so the missing-asset request reaches this branch.
+      const marker = await env.ASSETS.fetch(new Request(new URL('/' + SEO_CATALOG_UNAVAILABLE_FILE, url), { method: 'HEAD' }));
+      if (marker.ok) {
+        return new Response(request.method === 'HEAD' ? null : 'Public catalogue temporarily unavailable. Retry later.', {
+          status: 503,
+          headers: {
+            ...SECURITY_HEADERS,
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'Retry-After': '300',
+          },
+        });
+      }
     }
     if (url.pathname === '/') {
       const home = await asset(env, request, url, `/${HOME_SNAPSHOT_FILE.replace(/\.html$/, '')}`);
