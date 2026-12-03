@@ -197,7 +197,7 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
 
   return <>
     <div ref={keyboardSurface} role="group" aria-label={t('video.keyboardPlayer', { title })} aria-describedby={shortcutHint} tabIndex={0} onKeyDown={handleKeyboard}
-      className="relative aspect-video w-full overflow-hidden bg-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&:fullscreen]:aspect-auto [&:fullscreen]:h-full">
+      className="relative aspect-video min-h-[200px] w-full overflow-hidden bg-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&:fullscreen]:aspect-auto [&:fullscreen]:h-full">
       {playing
         ? <iframe
           key={attempt}
