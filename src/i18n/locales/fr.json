@@ -4049,6 +4049,19 @@
         "practice": "Ressources, structure et objectifs enregistrés ; audiovisuel et séquence non obligatoires.",
         "choice": "Confirmer les options et orientations ; aucun seuil automatique.",
         "review": "Confirmer le programme et la modalité avant d’appliquer un seuil."
+      },
+      "reviewed": {
+        "title": "Révision éditoriale du catalogue",
+        "notice": "Éléments consultés le 03/12/2026 : résumé, objectifs et ressources structurées du catalogue. Profil provisoire ; fiche institutionnelle non vérifiée lors de cette révision.",
+        "plan": "Consulter le programme institutionnel",
+        "reason": {
+          "engineering": "Projet technique avec livrables et révision encadrée.",
+          "simulation": "Simulation d'entreprise avec tâches intégrées et analyse des résultats.",
+          "research": "Recherche encadrée avec sujet et méthodologie.",
+          "professional": "Pratique professionnelle avec observation, intervention et réflexion encadrées.",
+          "investment": "Analyse d'investissement ; modalité et évaluation à confirmer.",
+          "seminar": "Recherche, discussion ou présentation ; critères d'évaluation à confirmer."
+        }
       }
     }
   }

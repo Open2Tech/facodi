@@ -4049,6 +4049,19 @@
         "practice": "Materiales, estructura y objetivos registrados; audiovisual y secuencia no obligatorios.",
         "choice": "Confirmar opciones y orientaciones; sin meta automática.",
         "review": "Confirmar programa y modalidad antes de aplicar una meta."
+      },
+      "reviewed": {
+        "title": "Revisión editorial del catálogo",
+        "notice": "Evidencias consultadas el 03/12/2026: resumen, objetivos y materiales estructurados del catálogo. Perfil provisional; ficha institucional no verificada en esta revisión.",
+        "plan": "Consultar plan institucional",
+        "reason": {
+          "engineering": "Proyecto técnico con entregables y revisión orientada.",
+          "simulation": "Simulación empresarial con tareas integradas y análisis de resultados.",
+          "research": "Investigación con orientación, tema y metodología.",
+          "professional": "Prácticas profesionales con observación, intervención y reflexión supervisadas.",
+          "investment": "Contenido analítico de inversión; modalidad y evaluación por confirmar.",
+          "seminar": "Investigación, discusión o presentación; requisitos de evaluación por confirmar."
+        }
       }
     }
   }
