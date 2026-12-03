@@ -3,11 +3,15 @@ import { z } from 'zod';
 const count = z.number().int().nonnegative();
 const outcomeEvidence = z.object({ official: count, teacher_validated: count, editorial_proposal: count, unclassified: count });
 const historyRow = z.object({ observation_day: z.string(), observed_at: z.string(), courses: count, units: count, covered: count, with_playlist: count });
+const candidateExample = z.object({material_id:z.string(), title:z.string(), object_type:z.string(), basis:z.enum(['objective_exact','topic_exact','title_phrase'])});
+export const alignmentDetailSchema = z.object({method:z.literal('lexical_candidate_v1'),matched:count,total:count,pairs:count,objectives:z.array(z.object({outcome_id:z.string(),statement:z.string(),candidates:count,examples:z.array(candidateExample).max(3)}))});
+const alignment = alignmentDetailSchema.partial({objectives:true});
+export const alignmentSummarySchema = alignment.omit({objectives:true});
 const course = z.object({ course_slug: z.string(), course_title: z.string(), institution: z.string(), degree_type: z.string() });
 const unit = course.extend({
   unit_id: z.string(), unit_slug: z.string().nullable(), unit_title: z.string(), unit_code: z.string(), language: z.string(),
   materials: count, av: count, editorial: count, structured: count, outcomes: count,
-  modality_specific: z.boolean(), measured: z.boolean(), outcome_evidence: outcomeEvidence.nullish(),
+  modality_specific: z.boolean(), measured: z.boolean(), outcome_evidence: outcomeEvidence.nullish(), alignment: alignment.nullish(),
   video_count: count.nullish(), playlist_count: count.nullish(), module_count: count.nullish(), document_count: count.nullish(), external_resource_count: count.nullish(),
 });
 export const coverageSchema = z.object({
@@ -43,7 +47,19 @@ export function summarizeOutcomeEvidence(rows: readonly CoverageUnit[]) {
   }
   return result;
 }
-export const gapFilters = ['all', 'empty', 'av', 'editorial', 'structured', 'outcomes', 'outcome_official', 'outcome_teacher', 'outcome_unclassified', 'modality', 'unmeasured', ...materialTypes] as const;
+export function summarizeAlignment(rows: readonly CoverageUnit[]) {
+  const result = {total:0,measured:0,matched:0,pairs:0,unknown:0,unitsWithCandidates:0};
+  for (const row of rows) {
+    result.total += row.outcomes;
+    if (!row.alignment) { result.unknown += row.outcomes; continue; }
+    result.measured += row.alignment.total;
+    result.matched += row.alignment.matched;
+    result.pairs += row.alignment.pairs;
+    if (row.alignment.matched>0) result.unitsWithCandidates++;
+  }
+  return {...result,withoutCandidates:result.measured-result.matched};
+}
+export const gapFilters = ['all', 'empty', 'av', 'editorial', 'structured', 'outcomes', 'outcome_official', 'outcome_teacher', 'outcome_unclassified', 'alignment_missing', 'alignment_found', 'alignment_unknown', 'modality', 'unmeasured', ...materialTypes] as const;
 export type GapFilter = typeof gapFilters[number];
 
 export function matchesGap(row: CoverageUnit, filter: GapFilter) {
@@ -53,6 +69,9 @@ export function matchesGap(row: CoverageUnit, filter: GapFilter) {
   if (filter === 'outcome_official') return !!row.outcome_evidence && row.outcomes > row.outcome_evidence.official;
   if (filter === 'outcome_teacher') return !!row.outcome_evidence && row.outcomes > row.outcome_evidence.teacher_validated;
   if (filter === 'outcome_unclassified') return (row.outcome_evidence?.unclassified ?? 0) > 0;
+  if (filter === 'alignment_missing') return !!row.alignment && row.alignment.total > row.alignment.matched;
+  if (filter === 'alignment_found') return (row.alignment?.matched ?? 0)>0;
+  if (filter === 'alignment_unknown') return row.outcomes>0 && !row.alignment;
   if (filter === 'modality') return row.modality_specific;
   if (!row.measured) return false;
   switch (filter) {

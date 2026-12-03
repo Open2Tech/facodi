@@ -3831,7 +3831,10 @@
       "external_resource": "Sin referencia externa",
       "outcome_official": "Objetivos sin indicación oficial",
       "outcome_teacher": "Objetivos sin validación docente",
-      "outcome_unclassified": "Objetivos sin clasificación positiva"
+      "outcome_unclassified": "Objetivos sin clasificación positiva",
+      "alignment_missing": "Unidades con objetivos sin candidatos",
+      "alignment_found": "Unidades con candidatos",
+      "alignment_unknown": "Unidades con objetivos sin medir"
     },
     "priority": {
       "0": "Investigar medición",
@@ -3874,6 +3877,26 @@
       "units": "Unidades",
       "covered": "Cubiertas",
       "playlist": "Con lista"
+    },
+    "alignment": {
+      "title": "Candidatos por objetivo",
+      "description": "Señales textuales de metadatos y títulos de materiales directos reconocidos. No son validación semántica ni pedagógica; la ausencia de candidatos no demuestra falta de material pertinente.",
+      "found": "Con candidato",
+      "missing": "Sin candidato textual",
+      "unknown": "Sin medición",
+      "pairs": "Pares objetivo–recurso",
+      "summary": "{{measured}} de {{total}} objetivos medidos · {{rate}} con candidatos · {{units}} unidades con candidatos",
+      "details": "{{matched}}/{{total}} con candidatos — ver objetivos",
+      "candidateCount": "{{count}} candidatos (hasta 3 ejemplos)",
+      "basis": {
+        "objective_exact": "Objetivo exacto en metadatos",
+        "topic_exact": "Tema exacto en metadatos",
+        "title_phrase": "Expresión temática en título"
+      },
+      "validationNotice": "La validación pedagógica sigue siendo independiente de las señales textuales; no se infiere aprobación.",
+      "loading": "Cargando objetivos…",
+      "loadError": "No se pudieron cargar los objetivos.",
+      "notAvailable": "Detalles no disponibles para esta unidad."
     }
   }
 }

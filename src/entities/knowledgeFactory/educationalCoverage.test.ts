@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, type CoverageUnit } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -32,6 +32,23 @@ describe('educational coverage',()=>{
     expect(matchesGap(known,'outcome_teacher')).toBe(true);
     expect(matchesGap(unknown,'outcome_teacher')).toBe(false);
     expect(matchesGap(known,'outcome_unclassified')).toBe(true);
+  });
+  it('keeps lexical candidates distinct from absent measurements',()=>{
+    const known=row({outcomes:2,alignment:{method:'lexical_candidate_v1',matched:1,total:2,pairs:2,objectives:[]}});
+    const unknown=row({outcomes:3});
+    expect(summarizeAlignment([known,unknown])).toEqual({total:5,measured:2,matched:1,pairs:2,unknown:3,unitsWithCandidates:1,withoutCandidates:1});
+    expect(matchesGap(known,'alignment_found')).toBe(true);
+    expect(matchesGap(known,'alignment_missing')).toBe(true);
+    expect(matchesGap(unknown,'alignment_missing')).toBe(false);
+    expect(matchesGap(unknown,'alignment_unknown')).toBe(true);
+  });
+  it('parses a lightweight summary separately from required detail rows',()=>{
+    const summary={method:'lexical_candidate_v1',matched:1,total:2,pairs:2};
+    expect(alignmentSummarySchema.parse(summary)).toEqual(summary);
+    expect(alignmentDetailSchema.safeParse(summary).success).toBe(false);
+    expect(alignmentDetailSchema.safeParse({...summary,objectives:[]}).success).toBe(true);
+    expect(knowledgeFactoryKeys.coverageUnit('a','1')).not.toEqual(knowledgeFactoryKeys.coverageUnit('b','1'));
+    expect(knowledgeFactoryKeys.coverageUnit('a','1')).not.toEqual(knowledgeFactoryKeys.coverageUnit('a','2'));
   });
   it('does not divide by zero or mix identities',()=>{
     expect(summarizeCoverage([])).toMatchObject({total:0,measured:0,covered:0,empty:0});
