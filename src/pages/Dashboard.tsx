@@ -48,15 +48,15 @@ export default function Dashboard() {
         <div><dt className="text-muted-foreground">{t('dashboard.role')}</dt><dd className="mt-1"><span className="inline-flex border border-foreground/40 bg-primary px-2.5 py-0.5 font-mono text-xs font-semibold text-brand-ink">{t(`roles.${role}`)}</span></dd></div>
       </dl>
     </header>
-    {canMonitor && <Link to="/dashboard?view=knowledge-factory" className="group mt-6 flex items-center gap-4 border border-foreground bg-card p-5 transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+    {canMonitor && <Link to="/dashboard?view=knowledge-factory" className="group mt-6 flex items-center gap-4 border border-foreground bg-card p-5 transition-colors motion-reduce:transition-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
       <span className="grid h-12 w-12 shrink-0 place-items-center border border-foreground bg-brand-cyan text-brand-ink"><ShieldCheck className="h-6 w-6" aria-hidden="true"/></span>
       <span className="min-w-0 flex-1"><span className="block font-semibold">Knowledge Factory · Control Tower</span><span className="mt-1 block text-sm text-muted-foreground">Indicadores, produção, curadoria e evolução operacional.</span></span>
-      <ArrowUpRight className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true"/>
+      <ArrowUpRight className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true"/>
     </Link>}
-    {canMonitor && <Link to="/dashboard?view=coverage" className="group mt-3 flex items-center gap-4 border border-foreground bg-card p-5 transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+    {canMonitor && <Link to="/dashboard?view=coverage" className="group mt-3 flex items-center gap-4 border border-foreground bg-card p-5 transition-colors motion-reduce:transition-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
       <span className="grid h-12 w-12 shrink-0 place-items-center border border-foreground bg-brand-mint text-brand-ink"><BookOpen className="h-6 w-6" aria-hidden="true"/></span>
       <span className="min-w-0 flex-1"><span className="block font-semibold">{t('coverage.title')}</span><span className="mt-1 block text-sm text-muted-foreground">{t('coverage.description')}</span></span>
-      <ArrowUpRight className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true"/>
+      <ArrowUpRight className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true"/>
     </Link>}
     <StudySectionIndex label={t('nav.dashboard')} sections={[
       { hash: '#my-course', label: t('myCourse.eyebrow'), icon: BookOpen, visible: Boolean(user) },
@@ -80,10 +80,10 @@ export default function Dashboard() {
     <h2 className="sr-only">{t('dashboard.shortcuts')}</h2>
     <ul className="mt-8 grid gap-px border border-foreground bg-foreground sm:grid-cols-2">
       {links.map(({ to, title, description, icon: Icon, fill, hoverTint }) => <li key={to} className="bg-background sm:last:odd:col-span-2">
-        <Link to={to} className={cn('group flex h-full items-start gap-5 p-6 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', hoverTint)}>
+        <Link to={to} className={cn('group flex h-full items-start gap-5 p-6 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', hoverTint)}>
           <span className={cn('grid h-12 w-12 shrink-0 place-items-center border border-foreground text-brand-ink', fill)} aria-hidden="true"><Icon className="h-6 w-6" strokeWidth={1.75} /></span>
           <span className="min-w-0 flex-1"><span className="block text-xl font-semibold decoration-2 underline-offset-4 group-hover:underline">{title}</span><span className="mt-2 block text-muted-foreground">{description}</span></span>
-          <ArrowUpRight className="mt-1 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+          <ArrowUpRight className="mt-1 shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
         </Link>
       </li>)}
     </ul>

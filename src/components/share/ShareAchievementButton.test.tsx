@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { toast } from 'sonner';
@@ -37,4 +37,24 @@ describe('ShareAchievementButton', () => {
     expect(click).toHaveBeenCalled();
     expect(toast.success).toHaveBeenCalledWith('Imagem guardada. Já a podes partilhar.');
   });
+});
+
+it('ignores repeated activation during image generation', async () => {
+  await i18n.changeLanguage('pt');
+  vi.mocked(createAchievementImage).mockClear();
+  let finish!: (blob: Blob) => void;
+  vi.mocked(createAchievementImage).mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  const share = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', { ...navigator, canShare: () => true, share });
+  try {
+    renderButton();
+    const button = screen.getByRole('button', { name: 'Partilhar conquista' });
+    fireEvent.click(button); fireEvent.click(button);
+    expect(createAchievementImage).toHaveBeenCalledTimes(1);
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button).toBeDisabled();
+    finish(new Blob(['png'], { type: 'image/png' }));
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(share).toHaveBeenCalledTimes(1);
+  } finally { vi.unstubAllGlobals(); }
 });

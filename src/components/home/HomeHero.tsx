@@ -182,7 +182,7 @@ export function HomeHero({ counts }: HomeHeroProps) {
               <Link
                 to={to}
                 className={cn(
-                  'group flex items-start gap-3.5 px-2 py-3.5 -mx-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:items-center',
+                  'group flex items-start gap-3.5 px-2 py-3.5 -mx-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:items-center',
                   hoverTone,
                 )}
               >
@@ -198,7 +198,7 @@ export function HomeHero({ counts }: HomeHeroProps) {
                   </span>
                 </span>
                 <ArrowUpRight
-                  className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground sm:mt-0"
+                  className="mt-1 h-4 w-4 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5 group-hover:text-foreground sm:mt-0"
                   aria-hidden="true"
                 />
               </Link>
@@ -231,7 +231,7 @@ export function HomeHero({ counts }: HomeHeroProps) {
             onClick={() => setMode('explore')}
             onKeyDown={handleTabKeyDown}
             className={cn(
-              'flex min-w-0 items-center gap-2 px-4 py-3.5 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:px-6 sm:text-sm',
+              'flex min-w-0 items-center gap-2 px-4 py-3.5 text-left text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:px-6 sm:text-sm',
               mode === 'explore'
                 ? 'bg-primary text-ink'
                 : 'bg-ink text-ink-foreground/80 hover:bg-ink-foreground/10 hover:text-ink-foreground',
@@ -251,7 +251,7 @@ export function HomeHero({ counts }: HomeHeroProps) {
             onClick={() => setMode('suggest')}
             onKeyDown={handleTabKeyDown}
             className={cn(
-              'flex min-w-0 items-center gap-2 border-l border-ink-foreground/20 px-4 py-3.5 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-cyan sm:px-6 sm:text-sm',
+              'flex min-w-0 items-center gap-2 border-l border-ink-foreground/20 px-4 py-3.5 text-left text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-cyan sm:px-6 sm:text-sm',
               mode === 'suggest'
                 ? 'bg-brand-cyan text-ink'
                 : 'bg-ink text-ink-foreground/80 hover:bg-ink-foreground/10 hover:text-ink-foreground',
