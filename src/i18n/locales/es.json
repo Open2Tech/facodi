@@ -4084,6 +4084,24 @@
     }
   },
   "culture": {
+    "decision": {
+      "title": "Decisión editorial",
+      "scope": "Publicar únicamente una referencia cultural a la fuente original. No equivale a una aprobación curricular ni a una certificación de derechos.",
+      "checks": "Confirma personalmente cada comprobación",
+      "note": "Nota de revisión",
+      "noteHint": "Registra la justificación y las evidencias consultadas (20–2000 caracteres).",
+      "publish": "Publicar referencia revisada",
+      "reload": "No se pudo completar la publicación. Cierra el formulario y vuelve a consultar las evidencias antes de reintentar.",
+      "completed": "La operación de publicación ha finalizado.",
+      "attestation": {
+        "identity_confirmed": "Confirmé la identidad de la obra y del vídeo.",
+        "publisher_rights_confirmed": "Consulté la licencia y las condiciones del productor.",
+        "audience_checked": "Comprobé la adecuación al público.",
+        "framing_checked": "Revisé el contexto cultural y los metadatos.",
+        "original_source_access_checked": "Comprobé el acceso a la fuente original.",
+        "independent_review_attested": "Declaro que realicé esta revisión de forma independiente."
+      }
+    },
     "release": {
       "title": "Estado de publicación",
       "videoStatus": "Registro audiovisual",

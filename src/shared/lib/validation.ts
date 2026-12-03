@@ -101,3 +101,19 @@ export const resourceSuggestionSchema = z.object({
   attributionDeclared: z.literal(true, 'suggest.errors.declaration'),
 });
 export type ResourceSuggestionFormValues = z.infer<typeof resourceSuggestionSchema>;
+
+
+/** Explicit reviewer attestations for the reviewed cultural video release contract. */
+export const cultureReleaseReviewSchema = z.object({
+  identity_confirmed: z.literal(true),
+  publisher_rights_confirmed: z.literal(true),
+  audience_checked: z.literal(true),
+  framing_checked: z.literal(true),
+  original_source_access_checked: z.literal(true),
+  independent_review_attested: z.literal(true),
+});
+export const cultureReleaseDecisionSchema = z.object({
+  review: cultureReleaseReviewSchema,
+  note: z.string().trim().min(20, 'validation.tooShort').max(2000, 'validation.tooLong'),
+});
+export type CultureReleaseDecision = z.infer<typeof cultureReleaseDecisionSchema>;

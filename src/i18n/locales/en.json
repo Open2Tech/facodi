@@ -4084,6 +4084,24 @@
     }
   },
   "culture": {
+    "decision": {
+      "title": "Editorial decision",
+      "scope": "Publish only a cultural reference to the original source. This does not constitute curricular approval or certification of rights.",
+      "checks": "Personally confirm each check",
+      "note": "Review note",
+      "noteHint": "Record the rationale and evidence consulted (20–2000 characters).",
+      "publish": "Publish reviewed reference",
+      "reload": "Publication could not be completed. Close the form and review the evidence again before retrying.",
+      "completed": "The publication operation has completed.",
+      "attestation": {
+        "identity_confirmed": "I confirmed the identity of the work and video.",
+        "publisher_rights_confirmed": "I consulted the publisher's licence and conditions.",
+        "audience_checked": "I checked audience suitability.",
+        "framing_checked": "I reviewed the cultural framing and metadata.",
+        "original_source_access_checked": "I checked access to the original source.",
+        "independent_review_attested": "I attest that I conducted this review independently."
+      }
+    },
     "release": {
       "title": "Publication status",
       "videoStatus": "Audiovisual record",
