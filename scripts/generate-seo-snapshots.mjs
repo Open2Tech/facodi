@@ -9,7 +9,7 @@ import {
 } from '../src/shared/seo/seo.ts';
 import { STATIC_SEO_PATHS, staticRouteMeta } from '../src/shared/seo/staticPages.ts';
 import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
-import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay } from './seo-catalog-pagination.mjs';
 import { writeSocialCover } from './generate-facodi-social-covers.mjs';
 import {
   assertCompleteSequenceSnapshot, catalogPreviewLinks, exactSnapshotCount, renderLlmsTxt, renderSitemap, renderSnapshotHtml, snapshotFilePath,
@@ -35,8 +35,10 @@ if (!['http:', 'https:'].includes(projectUrl.protocol)) {
 }
 
 const isBuildPlaceholder = projectUrl.hostname.endsWith('.invalid');
+// A provider outage must not turn every page into a retry storm.
+let gatewayRetriesRemaining = 4;
 
-async function request(pathname, { method = 'GET', query = {}, body, count = false, retryStatementTimeout = false, timeoutAttempt = 0 } = {}) {
+async function request(pathname, { method = 'GET', query = {}, body, count = false, retryStatementTimeout = false, timeoutAttempt = 0, gatewayAttempt = 0 } = {}) {
   const url = new URL(`/rest/v1/${pathname}`, projectUrl);
   for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
   const headers = {
@@ -58,8 +60,18 @@ async function request(pathname, { method = 'GET', query = {}, body, count = fal
       if (code === '57014') {
         console.warn(`SEO snapshot read timed out: ${pathname}; retrying (${timeoutAttempt + 1}/2).`);
         await delay(750 * (timeoutAttempt + 1));
-        return request(pathname, { method, query, body, count, retryStatementTimeout, timeoutAttempt: timeoutAttempt + 1 });
+        return request(pathname, { method, query, body, count, retryStatementTimeout, timeoutAttempt: timeoutAttempt + 1, gatewayAttempt });
       }
+    }
+    const gatewayDelay = snapshotGatewayRetryDelay({
+      pathname, method, status: response.status, code, attempt: gatewayAttempt,
+      remaining: gatewayRetriesRemaining, retryStatementTimeout,
+    });
+    if (gatewayDelay !== null) {
+      gatewayRetriesRemaining--;
+      console.warn(`SEO snapshot gateway error ${response.status}: ${pathname}; retrying in ${gatewayDelay / 1000}s (${gatewayRetriesRemaining} build retries remaining).`);
+      await delay(gatewayDelay);
+      return request(pathname, { method, query, body, count, retryStatementTimeout, timeoutAttempt, gatewayAttempt: gatewayAttempt + 1 });
     }
     const error = new Error(`SEO snapshot request ${method} ${url.pathname} failed (${response.status}): ${detail.slice(0, 500)}`);
     if (response.status === 500 && code === '57014') error.code = code;
