@@ -4060,6 +4060,20 @@
     }
   },
   "culture": {
+    "release": {
+      "title": "État de publication",
+      "videoStatus": "Enregistrement audiovisuel",
+      "unknown": "Identité non résolue",
+      "state": {
+        "draft": "Brouillon cohérent. Validation éditoriale encore nécessaire.",
+        "partial": "Publication incomplète : l’objet et l’enregistrement audiovisuel doivent avoir des états cohérents.",
+        "identityMismatch": "Identité audiovisuelle absente ou incohérente. Vérifiez avant publication.",
+        "published": "Objet et vidéo publiés. La validation éditoriale reste une vérification distincte.",
+        "other": "État de révision ou d’archivage ; ne constitue pas une autorisation de publication."
+      },
+      "rightsSource": "Licence indiquée par le producteur",
+      "rightsPending": "Justificatif spécifique de licence en attente."
+    },
     "paths": {
       "navigation": "Explorer la culture",
       "videos": "Bibliothèque culturelle",

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { PageState } from '@/components/layout/PageState';
 import { Pagination } from '@/components/course/Pagination';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
-import { cultureInfo, cultureSourceEvidence, readCultureParams } from '@/entities/course/culture';
+import { cultureInfo, culturePublicationState, cultureSourceEvidence, readCultureParams } from '@/entities/course/culture';
 import { useCultureReview } from '@/features/courses/queries/useCourses';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 
@@ -37,6 +37,8 @@ export default function EditorCulture() {
             const info = cultureInfo(item.metadata);
             const source = item.external_sources.find(row => row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata) && row.metadata.origin === 'tube-o2');
             const evidence = cultureSourceEvidence(source?.metadata);
+            const canonical = item.youtube_videos;
+            const publicationState = culturePublicationState(item, canonical);
             const original = safeExternalUrl(item.source_url);
             const editParams = new URLSearchParams({ kind: 'learning_objects', type: 'video', search: item.title });
             return <li key={item.id} className="flex min-w-0 flex-col gap-3 border border-input p-5">
@@ -46,7 +48,16 @@ export default function EditorCulture() {
               {info && <p className="text-xs font-mono uppercase text-muted-foreground">{t('culture.theme.' + info.theme)}</p>}
               {evidence.title && <p className="break-words text-sm"><strong>{t('culture.review.observedTitle')}:</strong> {evidence.title}</p>}
               {evidence.author && <p className="break-words text-sm"><strong>{t('culture.review.observedAuthor')}:</strong> {evidence.author}</p>}
-              {evidence.license && <p className="text-sm text-muted-foreground">{evidence.license}</p>}
+              <div className="space-y-2 border border-input p-3 text-sm">
+                <p className="font-medium">{t('culture.release.title')}</p>
+                <p className="break-words">{t('culture.release.videoStatus')}: {canonical.length === 1 ? canonical[0].status : t('culture.release.unknown')}</p>
+                <p className={publicationState === 'partial' || publicationState === 'identityMismatch' ? 'font-semibold text-destructive' : 'text-muted-foreground'}>{t('culture.release.state.' + publicationState)}</p>
+              </div>
+              {evidence.rights ? <div className="space-y-2 border border-input p-3 text-sm">
+                <a className="inline-flex min-h-11 items-center gap-1 font-semibold underline underline-offset-4" href={evidence.rights.url} target="_blank" rel="noopener noreferrer">{t('culture.release.rightsSource')}: {evidence.rights.license}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /></a>
+                <p className="break-words">{evidence.rights.attribution}</p>
+                {evidence.rights.conditions && <p className="break-words text-muted-foreground">{evidence.rights.conditions}</p>}
+              </div> : <p className="text-sm text-muted-foreground">{t('culture.release.rightsPending')}{evidence.license ? ' · ' + evidence.license : ''}</p>}
               {evidence.sourceNotes && <p className="break-words text-sm text-muted-foreground">{evidence.sourceNotes}</p>}
               <div className="flex flex-wrap gap-3 text-sm">
                 {original && <a className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4" href={original} target="_blank" rel="noopener noreferrer">{t('culture.review.original')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}

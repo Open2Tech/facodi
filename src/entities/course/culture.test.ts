@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cultureInfo, cultureSequences, cultureSourceEvidence, readCultureParams, readCultureView } from './culture';
+import { cultureInfo, culturePublicationState, cultureSequences, cultureSourceEvidence, readCultureParams, readCultureView } from './culture';
 
 describe('FACODI Cultura', () => {
   it('accepts only supported facets and bounded pagination and search', () => {
@@ -36,4 +36,26 @@ it('distinguishes source observations from editorial approval and rejects unsafe
   expect(cultureSequences([valid, { slug: 'cultura-percurso-draft', itemCount: 0 },
     { slug: 'regular-sequence', itemCount: 7 }, { slug: 'cultura-percurso-', itemCount: 2 },
     { slug: 'cultura-percurso-other', itemCount: NaN }])).toEqual([valid]);
+});
+
+describe('cultural publication readiness', () => {
+  const object = { published: false, status: 'draft', source_id: 'WhWc3b3KhnY', source_url: 'https://www.youtube.com/watch?v=WhWc3b3KhnY' };
+  const video = { youtube_video_id: 'WhWc3b3KhnY', canonical_url: object.source_url, status: 'pending' };
+  it('distinguishes draft, partial, identity mismatch and synchronized states', () => {
+    expect(culturePublicationState(object, [video])).toBe('draft');
+    expect(culturePublicationState({ ...object, status: 'active', published: true }, [video])).toBe('partial');
+    expect(culturePublicationState(object, [{ ...video, status: 'published' }])).toBe('partial');
+    expect(culturePublicationState(object, [{ ...video, status: 'processed' }])).toBe('partial');
+    expect(culturePublicationState(object, [])).toBe('identityMismatch');
+    expect(culturePublicationState(object, [video, video])).toBe('identityMismatch');
+    expect(culturePublicationState(object, [{ ...video, youtube_video_id: 'wrong' }])).toBe('identityMismatch');
+    expect(culturePublicationState({ ...object, status: 'active', published: true }, [{ ...video, status: 'published' }])).toBe('published');
+  });
+  it('shows only scoped publisher rights evidence with a safe URL and attribution', () => {
+    const rights = { scope: 'publisher_project_license', source_url: 'https://studio.blender.org/projects/spring/pages/about/', license: 'CC BY 4.0', attribution: 'Blender Foundation' };
+    expect(cultureSourceEvidence({ rights_observation: rights }).rights?.license).toBe('CC BY 4.0');
+    expect(cultureSourceEvidence({ rights_observation: { ...rights, source_url: 'javascript:alert(1)' } }).rights).toBeNull();
+    expect(cultureSourceEvidence({ rights_observation: { ...rights, attribution: '' } }).rights).toBeNull();
+    expect(cultureSourceEvidence({ rights_observation: { ...rights, scope: 'unverified' } }).rights).toBeNull();
+  });
 });

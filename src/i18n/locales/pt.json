@@ -4060,6 +4060,20 @@
     }
   },
   "culture": {
+    "release": {
+      "title": "Estado de publicação",
+      "videoStatus": "Registo audiovisual",
+      "unknown": "Identidade por resolver",
+      "state": {
+        "draft": "Rascunho coerente. Revisão editorial ainda necessária.",
+        "partial": "Publicação incompleta: o objeto e o registo audiovisual precisam de estados coerentes.",
+        "identityMismatch": "Identidade audiovisual inconsistente ou ausente. Investigar antes de publicar.",
+        "published": "Objeto e vídeo publicados. A revisão editorial continua a ser uma verificação distinta.",
+        "other": "Estado de revisão ou arquivo; não representa autorização de publicação."
+      },
+      "rightsSource": "Licença indicada pelo produtor",
+      "rightsPending": "Evidência específica de licença pendente."
+    },
     "paths": {
       "navigation": "Explorar cultura",
       "videos": "Biblioteca cultural",
