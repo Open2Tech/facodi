@@ -43,6 +43,13 @@ export function catalogReturnPath(state: unknown, fallback: string): string {
     : fallback;
 }
 
+/** Explicit return navigation is eligible for in-memory scroll restoration only for a valid origin. */
+export function catalogReturnLinkState(state: unknown, fallback: string): { restoreCatalog: true } | undefined {
+  const value = state && typeof state === 'object' && 'catalogReturn' in state ? state.catalogReturn : null;
+  const url = internalUrl(value);
+  return url && url.pathname === new URL(fallback, internalOrigin).pathname ? { restoreCatalog: true } : undefined;
+}
+
 export function safeExternalUrl(value: string | null | undefined): string | undefined {
   if (!value) return undefined;
   try {

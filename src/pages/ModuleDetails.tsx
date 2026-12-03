@@ -27,7 +27,7 @@ import { StudyNotesAction } from '@/components/notes/StudyNotesAction';
 import { resourceMeta } from '@/shared/seo/seo';
 import { TypeBadge } from '@/components/catalog/TypeBadge';
 import { plainText, stringList } from '@/shared/lib/text';
-import { catalogReturnPath } from '@/shared/lib/navigation';
+import { catalogReturnLinkState, catalogReturnPath } from '@/shared/lib/navigation';
 
 const GROUPS = ['module','topic','playlist','video','document','external_resource'] as const;
 type LearningItem = StudyModuleDetail['items'][number];
@@ -84,7 +84,7 @@ export default function ModuleDetails() {
     <PageSeo {...resourceMeta({ ...module, object_type: 'module' }, null, { resources: t('nav.resources'), type: t('objectTypes.module') })} />
     <nav aria-label={t('unit.breadcrumb')} className="mb-8 text-sm">
       <ol className="flex flex-wrap items-center gap-2 text-muted-foreground [&>li]:min-w-0 [&>li]:max-w-full [&>li]:[overflow-wrap:anywhere]">
-        <li><Link to={catalog} className="inline-flex items-center gap-1 underline underline-offset-4">
+        <li><Link to={catalog} state={catalogReturnLinkState(location.state, '/resources?type=module')} className="inline-flex items-center gap-1 underline underline-offset-4">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t(catalogType === 'module' ? 'studyModules.title' : 'nav.resources')}
         </Link></li>
         <li aria-hidden="true"><ChevronRight className="h-4 w-4" /></li>
