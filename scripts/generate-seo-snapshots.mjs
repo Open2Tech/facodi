@@ -54,12 +54,19 @@ async function request(pathname, { method = 'GET', query = {}, body, count = fal
     const detail = await response.text();
     let code;
     try { code = JSON.parse(detail)?.code; } catch { /* Preserve the original response error. */ }
-    if ((method === 'GET' || retryStatementTimeout) && response.status === 500 && timeoutAttempt < 2) {
-      if (code === '57014') {
-        console.warn(`SEO snapshot read timed out: ${pathname}; retrying (${timeoutAttempt + 1}/2).`);
-        await delay(750 * (timeoutAttempt + 1));
-        return request(pathname, { method, query, body, count, retryStatementTimeout, timeoutAttempt: timeoutAttempt + 1 });
-      }
+    const readOnly = method === 'GET' || retryStatementTimeout;
+    const statementTimedOut = response.status === 500 && code === '57014';
+    // Gateway errors are transport failures, not evidence of catalogue drift.
+    // Retry at most once for this class, within the existing shared retry budget.
+    // A persistent failure still aborts the build rather than publishing partial SEO.
+    const gatewayUnavailable = [502, 503, 504].includes(response.status);
+    if (readOnly && ((statementTimedOut && timeoutAttempt < 2) ||
+        (gatewayUnavailable && timeoutAttempt < 1))) {
+      const reason = statementTimedOut ? 'read timed out' : `gateway HTTP ${response.status}`;
+      const limit = statementTimedOut ? 2 : 1;
+      console.warn(`SEO snapshot ${reason}: ${pathname}; retrying (${timeoutAttempt + 1}/${limit}).`);
+      await delay(750 * (timeoutAttempt + 1));
+      return request(pathname, { method, query, body, count, retryStatementTimeout, timeoutAttempt: timeoutAttempt + 1 });
     }
     const error = new Error(`SEO snapshot request ${method} ${url.pathname} failed (${response.status}): ${detail.slice(0, 500)}`);
     if (response.status === 500 && code === '57014') error.code = code;
