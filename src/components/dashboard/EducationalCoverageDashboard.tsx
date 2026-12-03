@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowUpRight, RefreshCcw } from 'lucide-react';
 import { useEducationalCoverage, useEducationalCoverageUnit, useResourceMaintenance } from '@/features/courses/queries/useEducationalCoverage';
-import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, type GapFilter, type CoverageUnit, maintenanceStatuses, maintenanceTypes, maintenancePageSize, safeMaintenanceUrl, type MaintenanceStatus, type MaintenanceType } from '@/entities/knowledgeFactory/educationalCoverage';
+import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, type GapFilter, type CoverageUnit, maintenanceStatuses, maintenanceTypes, maintenancePageSize, safeMaintenanceUrl, coverageUnitPath, coverageProfile, baselineState, baselineMissing, summarizeBaselines, baselineStates, type MaintenanceStatus, type MaintenanceType } from '@/entities/knowledgeFactory/educationalCoverage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { learningActionClass } from '@/components/layout/learningActionClass';
@@ -28,6 +28,7 @@ export default function EducationalCoverageDashboard() {
   const courses = useMemo(() => (data?.courses ?? []).filter(c => !institution || c.institution === institution), [data, institution]);
   const scope = useMemo(() => (data?.units ?? []).filter(u => (!institution || u.institution === institution) && (!course || u.course_slug === course)), [data, course, institution]);
   const totals = summarizeCoverage(scope);
+  const baselines = summarizeBaselines(scope);
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     return scope.filter(u => matchesGap(u, gap) && (!term || [u.unit_title, u.unit_code, u.course_title].some(v => v.toLocaleLowerCase().includes(term))))
@@ -39,7 +40,7 @@ export default function EducationalCoverageDashboard() {
   const reset = () => { setCourse(''); setInstitution(''); setGap('all'); setSearch(''); setPage(0); };
   const filter = (value: GapFilter) => { setGap(value); setPage(0); };
   const metrics = [
-    { key:'covered', value:totals.covered, denom:totals.measured, filter:'all' },
+    { key:'covered', value:totals.covered, denom:totals.measured, filter:'covered' },
     { key:'empty', value:totals.empty, denom:totals.measured, filter:'empty' },
     { key:'av', value:totals.av, denom:totals.measured, filter:'av' },
     { key:'editorial', value:totals.editorial, denom:totals.measured, filter:'editorial' },
@@ -130,6 +131,21 @@ export default function EducationalCoverageDashboard() {
           </TableRow>)}</TableBody>
         </Table>
       </section>
+      <section className="space-y-4" aria-labelledby="coverage-baselines">
+        <h2 id="coverage-baselines" className={managementHeading}>{t('coverage.baselines.title')}</h2>
+        <p className="text-sm text-muted-foreground">{t('coverage.baselines.description')}</p>
+        <p className="text-sm font-medium">{t('coverage.baselines.evaluated',{evaluated:fmt(baselines.evaluated),total:fmt(scope.length),met:fmt(baselines.states.met)})}</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {baselineStates.map(state=><button key={state} type="button" onClick={()=>filter(`baseline_${state}`)} className="min-w-0 border border-border bg-card p-4 text-left [overflow-wrap:anywhere] hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+            <span className="block text-sm font-medium">{t('coverage.baselines.state.'+state)}</span>
+            <span className="mt-2 block text-2xl font-semibold tabular-nums">{fmt(baselines.states[state])}</span>
+          </button>)}
+        </div>
+        <Table containerProps={managementTableRegion('coverage-baselines')}>
+          <TableHeader><TableRow><TableHead>{t('coverage.baselines.profileTitle')}</TableHead><TableHead>{t('coverage.baselines.criteria')}</TableHead><TableHead className="text-right">{t('coverage.total')}</TableHead><TableHead className="text-right">{t('coverage.baselines.state.met')}</TableHead><TableHead className="text-right">{t('coverage.baselines.state.below')}</TableHead><TableHead className="text-right">{t('coverage.baselines.unassessed')}</TableHead></TableRow></TableHeader>
+          <TableBody>{baselines.profiles.map(p=><TableRow key={p.profile}><TableCell className="font-medium">{t('coverage.baselines.profile.'+p.profile)}</TableCell><TableCell className="min-w-40 text-sm">{t('coverage.baselines.rules.'+p.profile)}</TableCell><TableCell className="text-right tabular-nums">{fmt(p.total)}</TableCell><TableCell className="text-right tabular-nums">{fmt(p.met)}</TableCell><TableCell className="text-right tabular-nums">{fmt(p.below)}</TableCell><TableCell className="text-right tabular-nums">{fmt(p.unassessed)}</TableCell></TableRow>)}</TableBody>
+        </Table>
+      </section>
       <section className="space-y-4" aria-labelledby="coverage-outcome-evidence">
         <h2 id="coverage-outcome-evidence" className={managementHeading}>{t('coverage.evidenceTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t('coverage.evidenceDescription',{total:fmt(evidence.total),measured:fmt(evidence.measured),unknown:fmt(evidence.unknown)})}</p>
@@ -210,7 +226,7 @@ export default function EducationalCoverageDashboard() {
           </Table>}
         </div>}
       </section>
-      <ResourceMaintenanceQueue key={JSON.stringify([institution,course])} institution={institution} course={course}/>
+      <ResourceMaintenanceQueue key={JSON.stringify([institution,course])} institution={institution} course={course} units={scope}/>
       <section className="space-y-3" aria-labelledby="coverage-units">
         <h2 id="coverage-units" className={managementHeading}>{t('coverage.units')}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -221,9 +237,9 @@ export default function EducationalCoverageDashboard() {
         {!filtered.length ? <p className="border border-border p-4 text-sm text-muted-foreground">{t('coverage.noResults')}</p> : <Table containerProps={managementTableRegion('coverage-units')}>
           <TableHeader><TableRow><TableHead>{t('coverage.unit')}</TableHead>{numberKeys.map(k=><TableHead key={k} className="text-right">{t('coverage.metric.'+k)}</TableHead>)}<TableHead>{t('coverage.status')}</TableHead></TableRow></TableHeader>
           <TableBody>{filtered.slice(activePage*pageSize,(activePage+1)*pageSize).map(u=><TableRow key={u.unit_id}>
-            <TableCell className="min-w-44"><Link className="font-medium underline underline-offset-4" to={u.unit_slug ? '/courses/'+encodeURIComponent(u.course_slug)+'/units/'+encodeURIComponent(u.unit_slug) : '/courses/'+encodeURIComponent(u.course_slug)}>{u.unit_title}</Link><span className="block text-xs text-muted-foreground">{u.course_title} · {u.unit_code}</span><span className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">{materialTypes.map(type=><span key={type}>{t('coverage.types.'+type)}: {materialCount(u,type)===null?'—':fmt(materialCount(u,type)!)}</span>)}</span>{u.resource_health&&u.resource_health.total>0&&<span className="mt-1 block text-xs text-muted-foreground">{t('coverage.health.unitSummary',{checked:fmt(u.resource_health.checked),total:fmt(u.resource_health.total),attention:fmt(u.resource_health.review+u.resource_health.inconclusive+u.resource_health.other),stale:fmt(u.resource_health.stale)})}</span>}</TableCell>
+            <TableCell className="min-w-44"><Link className="font-medium underline underline-offset-4" to={coverageUnitPath(u.course_slug,u.unit_slug)}>{u.unit_title}</Link><span className="block text-xs text-muted-foreground">{u.course_title} · {u.unit_code}</span><span className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">{materialTypes.map(type=><span key={type}>{t('coverage.types.'+type)}: {materialCount(u,type)===null?'—':fmt(materialCount(u,type)!)}</span>)}</span>{u.resource_health&&u.resource_health.total>0&&<span className="mt-1 block text-xs text-muted-foreground">{t('coverage.health.unitSummary',{checked:fmt(u.resource_health.checked),total:fmt(u.resource_health.total),attention:fmt(u.resource_health.review+u.resource_health.inconclusive+u.resource_health.other),stale:fmt(u.resource_health.stale)})}</span>}</TableCell>
             {numberKeys.map(k=><TableCell className="text-right tabular-nums" key={k}>{k!=='outcomes'&&!u.measured?'—':fmt(u[k])}{k==='outcomes'&&u.outcome_evidence&&<span className="block text-xs text-muted-foreground">{t('coverage.outcomeCell',{official:fmt(u.outcome_evidence.official),teacher:fmt(u.outcome_evidence.teacher_validated)})}</span>}{k==='outcomes'&&u.alignment&&u.alignment.total>0&&<CoverageObjectiveDetails unit={u} format={fmt}/>}</TableCell>)}
-            <TableCell className="text-sm">{t('coverage.priority.'+priority(u))}{u.modality_specific&&<span className="block text-xs text-muted-foreground">{t('coverage.filter.modality')}</span>}</TableCell>
+            <TableCell className="text-sm">{t('coverage.priority.'+priority(u))}{u.modality_specific&&<span className="block text-xs text-muted-foreground">{t('coverage.filter.modality')}</span>}<div className="mt-2 border-t border-border pt-2 text-xs"><span className="block font-medium">{t('coverage.baselines.state.'+baselineState(u))}</span><span className="block text-muted-foreground">{t('coverage.baselines.profile.'+coverageProfile(u))}</span>{baselineMissing(u).length>0&&<span className="block">{t('coverage.baselines.missing',{items:baselineMissing(u).map(k=>t('coverage.metric.'+k)).join(', ')})}</span>}</div></TableCell>
           </TableRow>)}</TableBody>
         </Table>}
         <div className="flex flex-wrap items-center justify-between gap-3"><Button variant="outline" disabled={!activePage} onClick={()=>setPage(activePage-1)}>{t('coverage.previous')}</Button><span className="text-sm text-muted-foreground">{fmt(activePage+1)} / {fmt(Math.max(1,Math.ceil(filtered.length/pageSize)))}</span><Button variant="outline" disabled={(activePage+1)*pageSize>=filtered.length} onClick={()=>setPage(activePage+1)}>{t('coverage.next')}</Button></div>
@@ -265,13 +281,14 @@ function CoverageObjectiveDetails({unit,format}:{unit:CoverageUnit;format:(value
   </details>;
 }
 
-function ResourceMaintenanceQueue({institution,course}:{institution:string;course:string}) {
+function ResourceMaintenanceQueue({institution,course,units}:{institution:string;course:string;units:readonly CoverageUnit[]}) {
   const {t,i18n}=useTranslation();
   const [open,setOpen]=useState(false);
   const [status,setStatus]=useState<MaintenanceStatus>('all');
   const [type,setType]=useState<MaintenanceType>('all');
   const [page,setPage]=useState(0);
   const query=useResourceMaintenance({institution,course,status,type,page},open);
+  const unitById=useMemo(()=>new Map(units.map(u=>[u.unit_id,u])),[units]);
   const fmt=(n:number)=>new Intl.NumberFormat(i18n.language).format(n);
   return <section className="space-y-3" aria-labelledby="coverage-maintenance">
     <h2 id="coverage-maintenance" className={managementHeading}>{t('coverage.maintenance.title')}</h2>
@@ -289,7 +306,7 @@ function ResourceMaintenanceQueue({institution,course}:{institution:string;cours
             <TableHeader><TableRow><TableHead>{t('coverage.maintenance.resource')}</TableHead><TableHead>{t('coverage.status')}</TableHead><TableHead className="text-right">{t('coverage.maintenance.impact')}</TableHead><TableHead>{t('coverage.health.latest_evidence')}</TableHead></TableRow></TableHeader>
             <TableBody>{query.data.rows.map(r=>{const url=safeMaintenanceUrl(r.source_url);return <TableRow key={r.id}>
               <TableCell className="min-w-52">{url?<a className="font-medium underline underline-offset-4" href={url} target="_blank" rel="noopener noreferrer">{r.title}</a>:<span className="font-medium">{r.title}</span>}<span className="block text-xs text-muted-foreground">{t('coverage.types.'+r.object_type)}</span>
-              <details className="mt-2 text-xs"><summary className="cursor-pointer underline underline-offset-4">{t('coverage.maintenance.examples')}</summary><ul className="mt-2 space-y-1">{r.examples.map(u=><li key={u.unit_id}><Link to={'/courses/'+encodeURIComponent(u.course_slug)} className="underline">{u.unit_title}</Link> · {u.unit_code}</li>)}</ul></details></TableCell>
+              <details className="mt-2 text-xs"><summary className="cursor-pointer underline underline-offset-4">{t('coverage.maintenance.examples')}</summary><ul className="mt-2 space-y-1">{r.examples.map(u=><li key={u.unit_id}><Link to={coverageUnitPath(u.course_slug,unitById.get(u.unit_id)?.unit_slug)} className="underline">{u.unit_title}</Link> · {u.unit_code}</li>)}</ul></details></TableCell>
               <TableCell>{t('coverage.maintenance.state.'+r.health_status)}<span className="block text-xs text-muted-foreground">{t('coverage.maintenance.priority.'+r.priority)}</span>{r.youtube_oembed&&<div className="mt-2 border-t border-border pt-2 text-xs"><span className="block font-medium">{t('coverage.oembed.row',{status:t('coverage.oembed.state.'+r.youtube_oembed.status)})}</span>{r.youtube_oembed.observed_at&&<time className="block text-muted-foreground" dateTime={r.youtube_oembed.observed_at}>{new Date(r.youtube_oembed.observed_at).toLocaleDateString(i18n.language)}</time>}{r.youtube_oembed.review_required&&<span className="block">{t('coverage.oembed.state.review_required')}</span>}</div>}</TableCell>
               <TableCell className="text-right tabular-nums">{t('coverage.maintenance.units',{count:r.unit_count})}<span className="block text-xs text-muted-foreground">{t('coverage.maintenance.courses',{count:r.course_count})}</span></TableCell>
               <TableCell>{r.checked_at?<time dateTime={r.checked_at}>{new Date(r.checked_at).toLocaleDateString(i18n.language)}</time>:'—'}</TableCell>

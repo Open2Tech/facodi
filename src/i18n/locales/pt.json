@@ -3838,7 +3838,13 @@
       "health_attention": "UCs com recursos a rever",
       "health_unchecked": "UCs com recursos sem evidência",
       "health_stale": "UCs com evidência antiga",
-      "health_unknown": "UCs sem medição de saúde"
+      "health_unknown": "UCs sem medição de saúde",
+      "covered": "Com materiais publicados",
+      "baseline_met": "Mínimo cumprido",
+      "baseline_below": "Abaixo do mínimo",
+      "baseline_choice": "Escolha por definir",
+      "baseline_review": "Modalidade por confirmar",
+      "baseline_unknown": "Sem medição"
     },
     "priority": {
       "0": "Investigar medição",
@@ -4015,6 +4021,34 @@
         "archived": "Arquivada",
         "recorded": "Registado em",
         "unlinked": "Sem missão reconciliada"
+      }
+    },
+    "baselines": {
+      "title": "Metas operacionais por modalidade",
+      "description": "Critérios mínimos provisórios de presença no catálogo, inferidos do título e do sinal de modalidade existente. Não confirmam modalidade pedagógica, suficiência, adequação científica ou aprovação institucional. Não alteram prioridades de produção, publicação nem cobertura bruta.",
+      "evaluated": "{{met}} cumprem o mínimo de {{evaluated}} UCs avaliadas · {{total}} no âmbito",
+      "profileTitle": "Perfil indicativo",
+      "criteria": "Critério operacional",
+      "unassessed": "Não avaliadas",
+      "missing": "Em falta: {{items}}",
+      "state": {
+        "met": "Mínimo cumprido",
+        "below": "Abaixo do mínimo",
+        "choice": "Escolha por definir",
+        "review": "Modalidade por confirmar",
+        "unknown": "Sem medição"
+      },
+      "profile": {
+        "standard": "Disciplina regular",
+        "practice": "Prática ou projeto",
+        "choice": "Espaço de escolha",
+        "review": "Revisão de modalidade"
+      },
+      "rules": {
+        "standard": "Materiais, audiovisual, sequência editorial, material estruturado e objetivos registados.",
+        "practice": "Materiais, estrutura e objetivos registados; audiovisual e sequência não obrigatórios.",
+        "choice": "Confirmar opções e orientações; não atribuir meta automática.",
+        "review": "Confirmar programa e modalidade antes de aplicar uma meta."
       }
     }
   }
