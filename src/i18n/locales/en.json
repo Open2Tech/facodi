@@ -2179,7 +2179,12 @@
     "guidedAssessment": "Guided self-assessment",
     "guidedAssessmentNotice": "Optional activities using original references; no automatic grading or synchronization of external results.",
     "assessmentReferences": "Self-assessment references",
-    "assessmentVideo": "Reference lesson video"
+    "assessmentVideo": "Reference lesson video",
+    "outcomeReview": {
+      "notice": "Optional self-review, without a grade. Selections stay on this page and are not saved.",
+      "checked": "{{count}} of {{total}} criteria checked",
+      "workedCheck": "View a worked example"
+    }
   },
   "yearJourney": {
     "eyebrow": "FACODI · Independent study",

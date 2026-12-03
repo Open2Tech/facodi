@@ -1,3 +1,5 @@
+import { OutcomeFormativeReview } from '@/components/course/OutcomeFormativeReview';
+import { readOutcomeFormativeReview } from '@/entities/course/outcomeFormativeReview';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +9,8 @@ import { readOutcomePractice, readOutcomeVideo } from '@/entities/course/outcome
 export function UnitOutcomeItem({ outcome, index, context }: { outcome: UnitOutcome; index: number; context?: { courseSlug: string; unitSlug: string; knownSequences: ReadonlySet<string> } }) {
   const { t } = useTranslation();
   const practice = readOutcomePractice(outcome.metadata);
+  const review = readOutcomeFormativeReview(outcome.metadata);
+  const guidance = review?.guidance ?? practice?.guidance;
   const video = context ? readOutcomeVideo(outcome.metadata, context.courseSlug, context.unitSlug, context.knownSequences) : null;
   return (
     <li className="flex items-start gap-4 border-b border-input pb-3 text-sm leading-relaxed">
@@ -26,7 +30,8 @@ export function UnitOutcomeItem({ outcome, index, context }: { outcome: UnitOutc
               <ArrowRight className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
           </div>}
-          {practice.guidance && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{practice.guidance}</p>}
+          {guidance && <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">{guidance}</p>}
+          {review && <OutcomeFormativeReview key={JSON.stringify([outcome.id, review.criteria])} review={review} />}
         </div>}
       </div>
     </li>
