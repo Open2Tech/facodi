@@ -3838,7 +3838,8 @@
       "health_attention": "UCs com recursos a rever",
       "health_unchecked": "UCs com recursos sem evidência",
       "health_stale": "UCs com evidência antiga",
-      "health_unknown": "UCs sem medição de saúde"
+      "health_unknown": "UCs sem medição de saúde",
+      "covered": "Com materiais publicados"
     },
     "priority": {
       "0": "Investigar medição",

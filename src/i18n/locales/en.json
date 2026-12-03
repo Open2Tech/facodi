@@ -3838,7 +3838,8 @@
       "health_attention": "Units with resources needing attention",
       "health_unchecked": "Units with resources without evidence",
       "health_stale": "Units with stale evidence",
-      "health_unknown": "Units with unmeasured resource health"
+      "health_unknown": "Units with unmeasured resource health",
+      "covered": "With published materials"
     },
     "priority": {
       "0": "Investigate measurement",

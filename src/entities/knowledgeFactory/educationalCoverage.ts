@@ -82,7 +82,7 @@ export function summarizeResourceHealth(rows: readonly CoverageUnit[]) {
   }
   return result;
 }
-export const gapFilters = ['all', 'empty', 'av', 'editorial', 'structured', 'outcomes', 'outcome_official', 'outcome_teacher', 'outcome_unclassified', 'alignment_missing', 'alignment_found', 'alignment_unknown', 'health_attention', 'health_unchecked', 'health_stale', 'health_unknown', 'modality', 'unmeasured', ...materialTypes] as const;
+export const gapFilters = ['all', 'covered', 'empty', 'av', 'editorial', 'structured', 'outcomes', 'outcome_official', 'outcome_teacher', 'outcome_unclassified', 'alignment_missing', 'alignment_found', 'alignment_unknown', 'health_attention', 'health_unchecked', 'health_stale', 'health_unknown', 'modality', 'unmeasured', ...materialTypes] as const;
 export type GapFilter = typeof gapFilters[number];
 
 export function matchesGap(row: CoverageUnit, filter: GapFilter) {
@@ -102,6 +102,7 @@ export function matchesGap(row: CoverageUnit, filter: GapFilter) {
   if (filter === 'modality') return row.modality_specific;
   if (!row.measured) return false;
   switch (filter) {
+    case 'covered': return row.materials > 0;
     case 'empty': return row.materials === 0;
     case 'av': case 'editorial': case 'structured': return row[filter] === 0;
     default: return materialCount(row, filter) === 0;
@@ -147,4 +148,10 @@ export const maintenanceSchema=z.object({
 export function safeMaintenanceUrl(value:string|null) {
   if (!value) return null;
   try {const url=new URL(value);return (url.protocol==='https:'||url.protocol==='http:')&&!url.username&&!url.password?url.href:null;} catch {return null;}
+}
+
+/** Navigate to the measured unit when its catalogue slug is available; otherwise preserve course navigation. */
+export function coverageUnitPath(courseSlug:string, unitSlug?:string|null) {
+  const coursePath='/courses/'+encodeURIComponent(courseSlug);
+  return unitSlug ? coursePath+'/units/'+encodeURIComponent(unitSlug) : coursePath;
 }
