@@ -3986,6 +3986,17 @@
       "failed": "Échecs",
       "other": "Autres états",
       "latest_success": "Dernier succès"
+    },
+    "auditBacklog": {
+      "title": "File de l’auditeur audiovisuel",
+      "description": "Périmètre global de l’auditeur. Les premières vérifications et les vérifications en retard sont alternées. Les compteurs de 24 h et 7 jours représentent des objets distincts dont la dernière observation est dans la période, pas le total des requêtes HTTP.",
+      "total": "Objets inclus",
+      "never_checked": "Jamais vérifiés",
+      "identity_changed": "Identité modifiée",
+      "due": "Vérifications en retard",
+      "observed_last_24h": "Observés dans les dernières 24 h",
+      "observed_last_7d": "Observés dans les 7 derniers jours",
+      "oldest_due_at": "Plus ancienne vérification en retard"
     }
   }
 }

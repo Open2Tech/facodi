@@ -192,6 +192,12 @@ export default function EducationalCoverageDashboard() {
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{(['runs','succeeded','failed','other'] as const).map(key=><div key={key} className="border border-border p-3"><dt className="text-xs text-muted-foreground">{t('coverage.auditWorker.'+key)}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{fmt(data.youtube_audit_worker![key])}</dd></div>)}</dl>
           <p className="text-sm">{t('coverage.auditWorker.latest_success')}: {data.youtube_audit_worker.latest_success?<time dateTime={data.youtube_audit_worker.latest_success}>{new Date(data.youtube_audit_worker.latest_success).toLocaleString(i18n.language)}</time>:'—'}</p>
         </div>}
+        {data.youtube_audit_backlog&&<div className="space-y-3 border border-border bg-card p-4">
+          <h3 className="font-semibold">{t('coverage.auditBacklog.title')}</h3>
+          <p className="text-sm text-muted-foreground">{t('coverage.auditBacklog.description')}</p>
+          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{(['total','never_checked','identity_changed','due','observed_last_24h','observed_last_7d'] as const).map(key=><div key={key} className="border border-border p-3"><dt className="text-xs text-muted-foreground">{t('coverage.auditBacklog.'+key)}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{fmt(data.youtube_audit_backlog![key])}</dd></div>)}</dl>
+          <p className="text-sm">{t('coverage.auditBacklog.oldest_due_at')}: {data.youtube_audit_backlog.oldest_due_at?<time dateTime={data.youtube_audit_backlog.oldest_due_at}>{new Date(data.youtube_audit_backlog.oldest_due_at).toLocaleString(i18n.language)}</time>:'—'}</p>
+        </div>}
       </section>
       <ResourceMaintenanceQueue key={JSON.stringify([institution,course])} institution={institution} course={course}/>
       <section className="space-y-3" aria-labelledby="coverage-units">
