@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cultureInfo, readCultureParams } from './culture';
+import { cultureInfo, cultureSourceEvidence, readCultureParams } from './culture';
 
 describe('FACODI Cultura', () => {
   it('accepts only supported facets and bounded pagination and search', () => {
@@ -15,4 +15,16 @@ describe('FACODI Cultura', () => {
     expect(cultureInfo({ culture: { version: 1, theme: 'cinema', playlist_id: 'ed876a6f-f44e-452a-b653-7c293a128d02', production_year: 1959 } })?.playlist)
       .toBe('https://open2.tech/playlists/ed876a6f-f44e-452a-b653-7c293a128d02');
   });
+});
+
+it('distinguishes source observations from editorial approval and rejects unsafe provenance links', () => {
+  expect(cultureSourceEvidence({ provider_observation: { method: 'youtube_oembed', outcome: 'metadata_found', http_status: 200 } }).observed).toBe(false);
+  const evidence = cultureSourceEvidence({
+    provider_observation: { method: 'youtube_oembed', outcome: 'metadata_found', http_status: 200, observed_title: 'Spring', observed_author: 'Blender Studio', editorial_approval: false },
+    source_documentation: { publisher_url: 'https://studio.blender.org/films/', additional_url: 'javascript:alert(1)' },
+  });
+  expect(evidence.observed).toBe(true);
+  expect(evidence.publisher).toBe('https://studio.blender.org/films/');
+  expect(evidence.additional).toBeNull();
+  expect(evidence).not.toHaveProperty('approved');
 });

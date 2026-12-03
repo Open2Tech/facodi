@@ -115,6 +115,16 @@ export async function listCultureResources({ page, search, theme }: CultureParam
   return { items: data ?? [], total: count ?? 0 };
 }
 
+/** The editorial queue reads private provenance only through the existing editor RLS. */
+export async function listCultureReview(page: number, signal?: AbortSignal) {
+  const { data, error, count } = await supabase.from('learning_objects')
+    .select('id,slug,title,source_id,source_url,status,published,metadata,external_sources(id,source_url,title,metadata)', { count: 'exact' })
+    .eq('source_type', 'tube').eq('object_type', 'video').contains('metadata', { culture: { version: 1 } })
+    .order('published').order('title').order('id').range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1).abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return { items: data ?? [], total: count ?? 0 };
+}
+
 export async function listUnits({ search, page, course, year, semester, sort = 'curriculum' }: CatalogParams, signal?: AbortSignal) {
   // Mirrors the public RLS rule: active unit inside a published, active course.
   let query = supabase.from('curricular_units')

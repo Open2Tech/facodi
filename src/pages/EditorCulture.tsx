@@ -1,0 +1,63 @@
+import { useTranslation } from 'react-i18next';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowUpRight, ClipboardCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { PageState } from '@/components/layout/PageState';
+import { Pagination } from '@/components/course/Pagination';
+import { StatusBadge } from '@/components/editorial/StatusBadge';
+import { cultureInfo, cultureSourceEvidence, readCultureParams } from '@/entities/course/culture';
+import { useCultureReview } from '@/features/courses/queries/useCourses';
+import { safeExternalUrl } from '@/shared/lib/navigation';
+
+export default function EditorCulture() {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const { page } = readCultureParams(params);
+  const query = useCultureReview(page);
+  return <div className="min-w-0 space-y-6">
+    <Link to="/editor" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"><ArrowLeft className="size-4" aria-hidden="true" />{t('editor.heading')}</Link>
+    <header className="border-t-4 border-t-brand-cyan pt-6">
+      <p className="mb-3 inline-flex items-center gap-2 border border-foreground bg-brand-cyan px-3 py-1 font-mono text-xs font-semibold uppercase text-brand-ink"><ClipboardCheck className="size-4" aria-hidden="true" />{t('culture.partnership')}</p>
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">{t('culture.review.title')}</h1>
+      <p className="mt-4 max-w-prose text-muted-foreground">{t('culture.review.description')}</p>
+    </header>
+    <aside className="border border-foreground border-l-4 border-l-brand-mint p-5">
+      <h2 className="text-lg font-semibold">{t('culture.review.checklist')}</h2>
+      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+        {(['identity','rights','audience','framing','fallback'] as const).map(key => <li key={key}>{t('culture.review.' + key)}</li>)}
+      </ul>
+      <p className="mt-4 text-sm font-semibold">{t('culture.review.noAutoApproval')}</p>
+    </aside>
+    {query.isPending ? <PageState loading /> : query.error ? <PageState level="h2" title={t('common.error')} retry={() => void query.refetch()} /> :
+      <>
+        <p role="status" className="font-mono text-sm text-muted-foreground">{t('catalog.results', { count: query.data.total })}</p>
+        {!query.data.items.length ? <PageState level="h2" title={t('editor.empty')} description={t('editor.emptyDescription')} /> :
+        <ul className="grid gap-4 lg:grid-cols-2">
+          {query.data.items.map(item => {
+            const info = cultureInfo(item.metadata);
+            const source = item.external_sources.find(row => row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata) && row.metadata.origin === 'tube-o2');
+            const evidence = cultureSourceEvidence(source?.metadata);
+            const original = safeExternalUrl(item.source_url);
+            const editParams = new URLSearchParams({ kind: 'learning_objects', type: 'video', search: item.title });
+            return <li key={item.id} className="flex min-w-0 flex-col gap-3 border border-input p-5">
+              <div className="flex flex-wrap gap-2"><StatusBadge status={item.status} label={t('states.' + item.status, { defaultValue: item.status })} />
+                <span className="border border-foreground px-2 py-1 font-mono text-xs">{t(evidence.observed ? 'culture.review.observed' : 'culture.review.pending')}</span></div>
+              <h2 className="break-words text-lg font-semibold">{item.title}</h2>
+              {info && <p className="text-xs font-mono uppercase text-muted-foreground">{t('culture.theme.' + info.theme)}</p>}
+              {evidence.title && <p className="break-words text-sm"><strong>{t('culture.review.observedTitle')}:</strong> {evidence.title}</p>}
+              {evidence.author && <p className="break-words text-sm"><strong>{t('culture.review.observedAuthor')}:</strong> {evidence.author}</p>}
+              {evidence.license && <p className="text-sm text-muted-foreground">{evidence.license}</p>}
+              {evidence.sourceNotes && <p className="break-words text-sm text-muted-foreground">{evidence.sourceNotes}</p>}
+              <div className="flex flex-wrap gap-3 text-sm">
+                {original && <a className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4" href={original} target="_blank" rel="noopener noreferrer">{t('culture.review.original')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
+                {evidence.publisher && <a className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4" href={evidence.publisher} target="_blank" rel="noopener noreferrer">{t('culture.review.publisher')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
+                {evidence.additional && <a className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4" href={evidence.additional} target="_blank" rel="noopener noreferrer">{t('culture.review.additional')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
+              </div>
+              <Button asChild variant="outline" className="mt-auto min-h-11 justify-between whitespace-normal"><Link to={'/editor?' + editParams.toString()}>{t('culture.review.existingEditor')}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /></Link></Button>
+            </li>;
+          })}
+        </ul>}
+        <Pagination page={page} total={query.data.total} onChange={value => setParams({ page: String(value) })} />
+      </>}
+  </div>;
+}

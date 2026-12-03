@@ -41,7 +41,7 @@ export function legacyPublicRedirect(pathname: string): string | null {
 
 const STATIC_ROUTES = new Set([
   '/', '/about', '/admin', '/auth', '/auth/callback', '/auth/reset-password', '/community', '/community/join',
-  '/courses', '/cultura', '/dashboard', '/editor', '/editor/community', '/editor/course-quality', '/editor/email-templates', '/editor/knowledge-factory',
+  '/courses', '/cultura', '/dashboard', '/editor', '/editor/community', '/editor/culture', '/editor/course-quality', '/editor/email-templates', '/editor/knowledge-factory',
   '/editor/playlists', '/editor/project-credits', '/editor/sequence-order', '/editor/study-paths', '/editor/suggestions',
   '/facodi', '/how-it-works', '/labs', '/login', '/modules', '/notes', '/playlists/submit', '/profile', '/resources',
   '/sequences', '/suggest', '/units',

@@ -9,6 +9,7 @@ const privateDestinations = [
   '/editor/study-paths',
   '/editor/sequence-order',
   '/editor/course-quality',
+  '/editor/culture',
   '/editor/knowledge-factory',
   '/editor/project-credits',
   '/editor/email-templates',

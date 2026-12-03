@@ -17,6 +17,9 @@ describe('FACODI query isolation', () => {
     expect(courseKeys.culture(culture)).not.toEqual(courseKeys.culture({ ...culture, theme: 'history' }));
     expect(courseKeys.culture(culture)).not.toEqual(courseKeys.culture({ ...culture, page: 2 }));
     expect(courseKeys.culture(culture)).not.toEqual(courseKeys.resources(base));
+    expect(courseKeys.cultureReview('alice', 1)).not.toEqual(courseKeys.cultureReview('bob', 1));
+    expect(courseKeys.cultureReview('alice', 1)).not.toEqual(courseKeys.cultureReview('alice', 2));
+    expect(courseKeys.cultureReview('alice', 1)).not.toEqual(courseKeys.culture(culture));
     expect(courseKeys.units(base)).not.toEqual(courseKeys.publicCourses());
     const topics = { search: '', language: '', objectType: '', area: '' };
     expect(courseKeys.resourceTopics(topics)).not.toEqual(courseKeys.resourceTopics({ ...topics, area: 'science' }));
