@@ -1,0 +1,32 @@
+name: FACODI / SEO revision rehearsal
+on:
+  pull_request:
+    paths:
+      - 'supabase/ops/seo/**'
+      - '.github/workflows/seo-revision-rehearsal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-rehearsal-only
+          POSTGRES_DB: seo_rehearsal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d seo_rehearsal"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run disposable PostgreSQL contract tests
+        env:
+          PGPASSWORD: local-rehearsal-only
+        run: psql -h localhost -U postgres -d seo_rehearsal -X -v ON_ERROR_STOP=1 -f supabase/ops/seo/test-revision-provider.sql
