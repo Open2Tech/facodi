@@ -9,7 +9,7 @@ import {
 } from '../src/shared/seo/seo.ts';
 import { STATIC_SEO_PATHS, staticRouteMeta } from '../src/shared/seo/staticPages.ts';
 import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
-import { fetchSnapshotResources, fetchSnapshotRelations, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay } from './seo-catalog-pagination.mjs';
 import { writeSocialCover } from './generate-facodi-social-covers.mjs';
 import {
   assertCompleteSequenceSnapshot, catalogPreviewLinks, exactSnapshotCount, renderLlmsTxt, renderSitemap, renderSnapshotHtml, snapshotFilePath,
@@ -97,30 +97,7 @@ async function retryCatalogScan(label, scan) {
 }
 
 async function fetchRows(table, filters) {
-  return retryCatalogScan(table, () => fetchRowsOnce(table, filters));
-}
-
-async function fetchRowsOnce(table, filters) {
-  const pageSize = 500;
-  const rows = [];
-  let expectedTotal;
-  for (;;) {
-    const { data: page, contentRange } = await request(table, {
-      query: { ...filters, limit: String(pageSize), offset: String(rows.length) },
-      count: true,
-    });
-    if (!Array.isArray(page)) throw new Error(`Unexpected response while reading public ${table}.`);
-    const total = exactSnapshotCount(contentRange, `public ${table}`);
-    if (expectedTotal !== undefined && total !== expectedTotal) {
-      throw new Error(`Public ${table} changed during snapshot generation; retry the build.`);
-    }
-    expectedTotal = total;
-    if (rows.length + page.length > total || (!page.length && rows.length < total)) {
-      throw new Error(`Incomplete response while reading public ${table}.`);
-    }
-    rows.push(...page);
-    if (rows.length === total) return rows;
-  }
+  return retryCatalogScan(table, () => fetchSnapshotRows(request, exactSnapshotCount, table, filters));
 }
 
 async function writeSnapshot(shell, page, sections = []) {
