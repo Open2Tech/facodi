@@ -8,6 +8,7 @@ const STATIC_COPY = {
   '/how-it-works': ['learningGuide.pageTitle', 'learningGuide.pageDescription'],
   '/labs': ['labs.title', 'labs.description'],
   '/resources': ['resources.title', 'resources.description'],
+  '/cultura': ['culture.title', 'culture.description'],
   '/sequences': ['sequences.title', 'sequences.description'],
   '/about': ['projectSeo.about.title', 'projectSeo.about.description'],
   '/community': ['projectSeo.community.title', 'projectSeo.community.description'],
