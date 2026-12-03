@@ -64,6 +64,32 @@ jobs:
         with:
           bun-version: 1.3.14
       - run: bun install --frozen-lockfile
+      - name: Generate versioned migration with pinned Supabase CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli="$GITHUB_WORKSPACE/node_modules/.bin/supabase"
+          work="$(mktemp -d /tmp/facodi-culture-migration-XXXXXX)"
+          trap 'cd /tmp; rm -rf "$work"' EXIT
+          cd "$work"
+          "$cli" init
+          "$cli" migration new --help
+          "$cli" migration new facodi_reviewed_cultural_video_v1
+          shopt -s nullglob
+          files=(supabase/migrations/*_facodi_reviewed_cultural_video_v1.sql)
+          test "${#files[@]}" -eq 1
+          migration="${files[0]}"
+          cp "$GITHUB_WORKSPACE/supabase/ops/culture/reviewed-release/candidate.sql" "$migration"
+          cmp "$migration" "$GITHUB_WORKSPACE/supabase/ops/culture/reviewed-release/candidate.sql"
+          mkdir -p "$RUNNER_TEMP/culture-release-migration"
+          cp "$migration" "$RUNNER_TEMP/culture-release-migration/"
+      - name: Upload generated migration
+        uses: actions/upload-artifact@v4
+        with:
+          name: culture-release-migration
+          path: ${{ runner.temp }}/culture-release-migration/*.sql
+          if-no-files-found: error
+          retention-days: 7
       - name: Run disposable local stack and real Auth integration
         shell: bash
         run: |
