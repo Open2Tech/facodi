@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay, createSnapshotReadBudget } from './seo-catalog-pagination.mjs';
 
 const row = (n, slug) => ({ id: `00000000-0000-0000-0000-${String(n).padStart(12,'0')}`, slug });
 const count = value => Number(value);
@@ -252,4 +252,31 @@ test('rejects invalid rows and verifies multi-page catalogue drift', async () =>
     : {data:opts.query.id?[rows[1]]:[rows[0]],contentRange:'2'};
   await assert.rejects(fetchSnapshotRows(request,count,'courses',filters,1),/changed during/);
   await assert.rejects(fetchSnapshotRows(request,count,'other',filters),/Unsupported/);
+});
+
+
+test('enforces a shared SQL timeout budget without triggering further batch splitting', () => {
+  const budget = createSnapshotReadBudget(3);
+  budget.request(true);
+  budget.statementTimeout();
+  budget.request(false);
+  budget.statementTimeout();
+  budget.gatewayRetry();
+  budget.request(true);
+  assert.throws(() => budget.statementTimeout(), error =>
+    /timeout budget exhausted/.test(error.message) && error.code !== '57014');
+  assert.deepEqual(budget.summary(), { requests: 3, exactCounts: 2, statementTimeouts: 3, gatewayRetries: 1 });
+  assert.throws(() => createSnapshotReadBudget(0), /Invalid/);
+});
+
+test('exhausted budget aborts recursive relation split and never returns partial rows', async () => {
+  const budget = createSnapshotReadBudget(3);
+  const ids = Array.from({length:8},(_,i)=>row(i+1,'p').id);
+  let calls = 0;
+  await assert.rejects(fetchSnapshotRelations(async()=> {
+    calls++;
+    budget.statementTimeout();
+    throw Object.assign(new Error('statement timeout'), {code:'57014'});
+  },count,10,ids),/timeout budget exhausted/);
+  assert.equal(calls,3);
 });
