@@ -40,6 +40,7 @@ def sql(code):
 fixture = (directory / "fixture.sql").read_text()
 fixture = fixture[fixture.index("create function facodi.is_facodi_editor()"):]
 sql(fixture + "\n" + (directory / "candidate.sql").read_text()
+    + "\n" + (directory / "withdrawal-candidate.sql").read_text()
     + "\nrevoke all on facodi.external_sources from public,anon;"
     + "\nnotify pgrst, 'reload schema';")
 
@@ -137,3 +138,49 @@ assert decision["curricular_approval"] is False
 response = release(editor)
 assert response[0] == 409 and response[1]["code"] == "PT409" and response[1]["message"] == "culture_object_conflict"
 print("culture_real_auth_postgrest_local_passed")
+
+# Real local Auth withdrawal of the synthetic published reference.
+def snapshots():
+    return {
+        "p_expected_object_updated_at": ok(request(object_path.replace("id,published", "id,updated_at,published"), editor), "object snapshot")[0]["updated_at"],
+        "p_expected_video_updated_at": ok(request(video_path.replace("id,status", "id,updated_at,status"), editor), "video snapshot")[0]["updated_at"],
+        "p_expected_source_updated_at": ok(request(source_path.replace("id,metadata", "id,updated_at,metadata"), editor), "source snapshot")[0]["updated_at"],
+    }
+
+def withdraw(token, **overrides):
+    payload = {"p_object": OBJ, **withdrawal_snapshot,
+               "p_reason": "Synthetic local withdrawal, not a production decision.", "p_confirm": True}
+    return request("/rest/v1/rpc/withdraw_reviewed_cultural_video_v1", token, {**payload, **overrides})
+
+withdrawal_snapshot = snapshots()
+for token in (anon_key, reader, guest, admin_key):
+    assert withdraw(token)[0] in (401, 403, 404), "noneditor withdrawal must fail"
+response = withdraw(editor, p_confirm=False)
+assert response[0] == 400 and response[1]["message"] == "culture_withdrawal_required"
+for field, message in (
+    ("p_expected_object_updated_at", "culture_object_conflict"),
+    ("p_expected_video_updated_at", "culture_video_conflict"),
+    ("p_expected_source_updated_at", "culture_source_conflict"),
+):
+    response = withdraw(editor, **{field: "2025-01-01T00:00:00Z"})
+    assert response[0] == 409 and response[1]["code"] == "PT409" and response[1]["message"] == message
+assert ok(request(object_path, anon_key), "publication preserved after invalid withdrawal")[0]["published"]
+withdrawal = str(uuid.UUID(ok(withdraw(editor), "authorized local withdrawal")))
+for token in (anon_key, reader, guest):
+    assert ok(request(object_path, token), "withdrawn object isolation") == []
+    assert ok(request(video_path, token), "withdrawn video isolation") == []
+    private = request(source_path, token)
+    assert private[0] in (401, 403, 404) or (private[0] == 200 and private[1] == [])
+obj = ok(request(object_path, editor), "archived object")[0]
+vid = ok(request(video_path, editor), "archived video")[0]
+assert obj["status"] == vid["status"] == "archived" and obj["published"] is False
+private = ok(request(source_path, editor), "withdrawal audit")[0]["metadata"]
+assert private["culture_release_receipt_v1"] == decision
+assert private["culture_withdrawal_receipt_v1"]["id"] == withdrawal
+assert private["culture_withdrawal_receipt_v1"]["actor_id"] == editor_id
+assert private["culture_withdrawal_receipt_v1"]["release_receipt_id"] == receipt
+assert "culture_withdrawal_receipt_v1" not in obj["metadata"]
+response = withdraw(editor)
+assert response[0] == 409 and response[1]["code"] == "PT409"
+assert release(editor)[0] == 409, "archived reference cannot be automatically re-released"
+print("culture_real_auth_withdrawal_local_passed")
