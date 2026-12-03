@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { useCommunityCourses } from '@/features/courses/queries/useCourses';
 import { useCommunityProgressOverview } from '@/features/courses/queries/useCommunityProgressOverview';
 import { readerEditions, readerPath } from '@/entities/course/lessonReader';
+import { learningRowFocus, LearningCardTitle } from '@/components/layout/LearningCard';
+import { cn } from '@/lib/utils';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 
 /** Recent unfinished community pathways, without duplicating the sequence dashboard. */
@@ -30,8 +32,8 @@ export function CommunityProgressOverview() {
     <DashboardSectionHeading id="dashboard-community-progress" title={t('reader.communityPathways')} icon={BookOpen} accent="cyan" aside={<><Link to="/courses#community-pathways-heading" className="text-sm font-semibold underline underline-offset-4">{t('nav.courses')}</Link></>} />
     <ul className="divide-y divide-input border-b border-input">
       {visible.map(({ course, summary, nextLesson }) => <li key={course.id}>
-        <Link to={readerPath(course.slug, nextLesson)} className="group grid items-center gap-3 py-4 hover:bg-muted sm:grid-cols-[minmax(0,1fr)_minmax(10rem,16rem)_auto] sm:px-3">
-          <span className="min-w-0 font-semibold group-hover:underline">{course.title}</span>
+        <Link to={readerPath(course.slug, nextLesson)} className={cn('group grid min-w-0 items-center gap-3 py-4 hover:bg-muted md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_auto] sm:px-3', learningRowFocus)}>
+          <LearningCardTitle className="min-w-0 [overflow-wrap:anywhere]">{course.title}</LearningCardTitle>
           <SequenceProgress completed={summary.completed} total={summary.total} label={t('sequences.progressLabel', { title: course.title })} />
           <ArrowRight size={18} aria-hidden="true" className="hidden sm:block" />
         </Link>

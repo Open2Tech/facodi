@@ -7,13 +7,13 @@ import { MyCourse } from './MyCourse';
 const mocks = vi.hoisted(() => ({
   user: null as { id: string; is_anonymous?: boolean; user_metadata: Record<string, unknown> } | null,
   units: [] as Array<{ id: string; slug: string; title: string; semester: number; ects: number; metadata: unknown; courses: { slug: string } }>,
-  placeholder: false, read: vi.fn(), resource: vi.fn(),
+  placeholder: false, unitsError: false, retryUnits: vi.fn(), read: vi.fn(), resource: vi.fn(),
 }));
 vi.mock('@/features/auth/useAuth', () => ({ useAuth: () => ({ user: mocks.user, loading: false }) }));
 vi.mock('@/features/courses/queries/useCourses', () => ({
   usePublicCourses: () => ({ data: [] }),
   useResource: (slug: string, enabled: boolean) => mocks.resource(slug, enabled),
-  useUnits: () => ({ isSuccess: true, isPending: false, isPlaceholderData: mocks.placeholder, data: { items: mocks.units, total: mocks.units.length } }),
+  useUnits: () => ({ isSuccess: !mocks.unitsError, isError: mocks.unitsError, refetch: mocks.retryUnits, isPending: false, isPlaceholderData: mocks.placeholder, data: { items: mocks.units, total: mocks.units.length } }),
 }));
 vi.mock('@/entities/course/curricularProgress.api', () => ({ listCurricularProgress: mocks.read, setCurricularProgress: vi.fn() }));
 
@@ -25,6 +25,8 @@ beforeEach(async () => {
   mocks.user = { id: 'student', user_metadata: { study_course: 'course-a' } };
   mocks.units = [unit];
   mocks.placeholder = false;
+  mocks.unitsError = false;
+  mocks.retryUnits.mockReset();
   mocks.resource.mockReset();
   mocks.resource.mockReturnValue({ isSuccess: false });
   mocks.read.mockReset();
@@ -54,6 +56,15 @@ describe('dashboard curricular progress', () => {
     mocks.placeholder = true;
     renderWithProviders(<MyCourse />);
     expect(mocks.read).not.toHaveBeenCalled();
+    expect(screen.queryByRole('link', { name: /UC A/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toBeVisible();
+  });
+
+  it('shows a retryable error instead of an empty or stale unit list', () => {
+    mocks.unitsError = true;
+    renderWithProviders(<MyCourse />);
+    expect(screen.getByRole('alert')).toBeVisible();
+    expect(screen.queryByRole('link', { name: /UC A/ })).not.toBeInTheDocument();
   });
 
   it('does not request private data for a different course or unconfigured unit', () => {

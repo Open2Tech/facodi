@@ -3831,7 +3831,14 @@
       "external_resource": "No external reference",
       "outcome_official": "Outcomes without official indication",
       "outcome_teacher": "Outcomes without teacher validation",
-      "outcome_unclassified": "Outcomes without positive classification"
+      "outcome_unclassified": "Outcomes without positive classification",
+      "alignment_missing": "Units with outcomes without candidates",
+      "alignment_found": "Units with candidates",
+      "alignment_unknown": "Units with unmeasured outcomes",
+      "health_attention": "Units with resources needing attention",
+      "health_unchecked": "Units with resources without evidence",
+      "health_stale": "Units with stale evidence",
+      "health_unknown": "Units with unmeasured resource health"
     },
     "priority": {
       "0": "Investigate measurement",
@@ -3874,6 +3881,73 @@
       "units": "Units",
       "covered": "Covered",
       "playlist": "With playlist"
+    },
+    "alignment": {
+      "title": "Candidates by outcome",
+      "description": "Textual signals from metadata and titles of recognized direct materials. Not semantic or pedagogical validation; no candidate does not prove that relevant materials are absent.",
+      "found": "With candidate",
+      "missing": "No textual candidate",
+      "unknown": "Unmeasured",
+      "pairs": "Outcome–resource pairs",
+      "summary": "{{measured}} of {{total}} outcomes measured · {{rate}} with candidates · {{units}} units with candidates",
+      "details": "{{matched}}/{{total}} with candidates — view outcomes",
+      "candidateCount": "{{count}} candidates (up to 3 examples)",
+      "basis": {
+        "objective_exact": "Exact objective in metadata",
+        "topic_exact": "Exact topic in metadata",
+        "title_phrase": "Topic phrase in title"
+      },
+      "validationNotice": "Pedagogical validation remains independent of textual signals; no approval is inferred.",
+      "loading": "Loading outcomes…",
+      "loadError": "Could not load outcomes.",
+      "notAvailable": "Details unavailable for this unit."
+    },
+    "health": {
+      "title": "Resource health",
+      "description": "Latest recorded evidence for recognized videos and external references. Evidence older than {{days}} days needs refreshing; it does not prove current availability or playback. Missing evidence is not failure.",
+      "global": "Global distinct object inventory (independent of filters). Cards above count units within the selected scope; one object may affect multiple units.",
+      "unavailable": "Resource health measurement unavailable.",
+      "type": "Type",
+      "total": "Total",
+      "checked": "Checked",
+      "positive": "Positive evidence",
+      "review": "Review",
+      "inconclusive": "Inconclusive",
+      "other": "Other statuses",
+      "unchecked": "No evidence",
+      "stale": "Stale evidence",
+      "latest_evidence": "Latest evidence",
+      "unitSummary": "{{checked}}/{{total}} with evidence · {{attention}} need attention · {{stale}} stale"
+    },
+    "maintenance": {
+      "title": "Curricular maintenance queue",
+      "description": "Resources requiring review, without evidence or with stale evidence. Ordered by attention, curricular impact and age. Does not confirm unavailability.",
+      "open": "Open maintenance queue",
+      "total": "{{total}} resources in selected scope",
+      "empty": "No resources in this filter.",
+      "resource": "Resource",
+      "impact": "Curricular impact",
+      "examples": "Examples of affected units (up to 5)",
+      "units": "{{count}} units",
+      "courses": "{{count}} courses",
+      "filter": {
+        "all": "All",
+        "attention": "Needs attention",
+        "unchecked": "No evidence",
+        "stale": "Stale evidence"
+      },
+      "state": {
+        "unchecked": "No evidence",
+        "positive": "Stale positive evidence",
+        "review": "Review",
+        "inconclusive": "Inconclusive",
+        "other": "Other status"
+      },
+      "priority": {
+        "0": "Priority review",
+        "1": "First verification",
+        "2": "Refresh evidence"
+      }
     }
   }
 }

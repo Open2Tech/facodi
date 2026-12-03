@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, type CoverageUnit } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -33,8 +33,46 @@ describe('educational coverage',()=>{
     expect(matchesGap(unknown,'outcome_teacher')).toBe(false);
     expect(matchesGap(known,'outcome_unclassified')).toBe(true);
   });
+  it('keeps lexical candidates distinct from absent measurements',()=>{
+    const known=row({outcomes:2,alignment:{method:'lexical_candidate_v1',matched:1,total:2,pairs:2,objectives:[]}});
+    const unknown=row({outcomes:3});
+    expect(summarizeAlignment([known,unknown])).toEqual({total:5,measured:2,matched:1,pairs:2,unknown:3,unitsWithCandidates:1,withoutCandidates:1});
+    expect(matchesGap(known,'alignment_found')).toBe(true);
+    expect(matchesGap(known,'alignment_missing')).toBe(true);
+    expect(matchesGap(unknown,'alignment_missing')).toBe(false);
+    expect(matchesGap(unknown,'alignment_unknown')).toBe(true);
+  });
+  it('parses a lightweight summary separately from required detail rows',()=>{
+    const summary={method:'lexical_candidate_v1',matched:1,total:2,pairs:2};
+    expect(alignmentSummarySchema.parse(summary)).toEqual(summary);
+    expect(alignmentDetailSchema.safeParse(summary).success).toBe(false);
+    expect(alignmentDetailSchema.safeParse({...summary,objectives:[]}).success).toBe(true);
+    expect(knowledgeFactoryKeys.coverageUnit('a','1')).not.toEqual(knowledgeFactoryKeys.coverageUnit('b','1'));
+    expect(knowledgeFactoryKeys.coverageUnit('a','1')).not.toEqual(knowledgeFactoryKeys.coverageUnit('a','2'));
+  });
+  it('distinguishes unverified resources, dated evidence and unknown health measurements',()=>{
+    const known=row({resource_health:{total:3,checked:2,unchecked:1,positive:1,review:1,inconclusive:0,other:0,stale:2,latest_evidence:'2026-11-15T00:00:00Z'}});
+    const empty=row({resource_health:{total:0,checked:0,unchecked:0,positive:0,review:0,inconclusive:0,other:0,stale:0,latest_evidence:null}});
+    expect(summarizeResourceHealth([known,empty,row()])).toEqual({measured:2,unknown:1,attention:1,unchecked:1,stale:1});
+    expect(matchesGap(known,'health_attention')).toBe(true);
+    expect(matchesGap(known,'health_stale')).toBe(true);
+    expect(matchesGap(empty,'health_unchecked')).toBe(false);
+    expect(matchesGap(row(),'health_unchecked')).toBe(false);
+    expect(matchesGap(row(),'health_unknown')).toBe(true);
+  });
   it('does not divide by zero or mix identities',()=>{
     expect(summarizeCoverage([])).toMatchObject({total:0,measured:0,covered:0,empty:0});
     expect(knowledgeFactoryKeys.coverage('a')).not.toEqual(knowledgeFactoryKeys.coverage('b'));
   });
+});
+
+describe('resource maintenance',()=>{
+ it('isolates scoped queue cache and rejects unsafe resource URLs',()=>{
+  expect(knowledgeFactoryKeys.maintenance('a','c','i','all','all',0)).not.toEqual(knowledgeFactoryKeys.maintenance('b','c','i','all','all',0));
+  expect(knowledgeFactoryKeys.maintenance('a','c','i','all','all',0)).not.toEqual(knowledgeFactoryKeys.maintenance('a','c','i','all','all',1));
+  expect(safeMaintenanceUrl('javascript:alert(1)')).toBeNull();
+  expect(safeMaintenanceUrl('https://user:pass@example.org/')).toBeNull();
+  expect(safeMaintenanceUrl('https://example.org/')).toBe('https://example.org/');
+  expect(maintenanceSchema.safeParse({contract:'kf_resource_maintenance.v1',total:0,rows:[]}).success).toBe(true);
+ });
 });

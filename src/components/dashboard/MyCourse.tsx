@@ -12,8 +12,11 @@ import { curricularProgressEnabled, summarizeCurricularUnitProgress, recommendCu
 import { useCurricularProgress } from '@/features/courses/queries/useCurricularProgress';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { cn } from '@/lib/utils';
+import { PageState } from '@/components/layout/PageState';
+import { learningActionClass } from '@/components/layout/learningActionClass';
+import { LearningCardTitle, learningRowFocus } from '@/components/layout/LearningCard';
 
-const SELECT = 'h-11 w-full border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50';
+const SELECT = 'h-11 w-full min-w-0 border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50';
 
 export interface MyCourseOption { slug: string; title: string; code: string | null; duration_semesters: number | null }
 export interface MyCourseUnit { id: string; slug: string; title: string; semester: number | null; ects: number | null }
@@ -60,13 +63,17 @@ export function MyCourse({ className }: { className?: string }) {
     finally { setSaving(false); }
   };
   return <MyCourseView className={className} courses={courses.data ?? []} choice={choice} editing={editing || !choice}
-    units={choice && units.data ? units.data.items : null} unitsTotal={units.data?.total ?? 0} unitsLoading={!!choice && units.isPending}
+    units={choice && units.isSuccess && !units.isPlaceholderData ? units.data.items.filter(unit => unit.courses.slug === choice.course) : null}
+    unitsTotal={choice && units.isSuccess && !units.isPlaceholderData ? units.data.total : 0}
+    unitsLoading={!!choice && (units.isPending || units.isPlaceholderData)} unitsError={!!choice && units.isError} onRetryUnits={() => void units.refetch()}
+    coursesLoading={courses.isPending} coursesError={courses.isError} onRetryCourses={() => void courses.refetch()}
     progressByUnit={progressByUnit} suggested={suggested} saving={saving} error={error} onSave={save} onEdit={() => setEditing(true)} onCancel={choice ? () => setEditing(false) : undefined} />;
 }
 
-export function MyCourseView({ className, courses, choice, editing, units, unitsTotal, unitsLoading, progressByUnit, suggested, saving, error, onSave, onEdit, onCancel }: {
+export function MyCourseView({ className, courses, choice, editing, units, unitsTotal, unitsLoading, unitsError, onRetryUnits, coursesLoading, coursesError, onRetryCourses, progressByUnit, suggested, saving, error, onSave, onEdit, onCancel }: {
   className?: string; courses: MyCourseOption[]; choice: StudyChoice | null; editing: boolean;
   units: MyCourseUnit[] | null; unitsTotal: number; unitsLoading: boolean; saving: boolean; error: string | null;
+  unitsError?: boolean; onRetryUnits?: () => void; coursesLoading?: boolean; coursesError?: boolean; onRetryCourses?: () => void;
   suggested?: { title: string; unitTitle: string; started: boolean; href: string };
   progressByUnit?: ReadonlyMap<string, { total: number; completed: number }>;
   onSave: (choice: StudyChoice | null) => void; onEdit: () => void; onCancel?: () => void;
@@ -84,12 +91,12 @@ export function MyCourseView({ className, courses, choice, editing, units, units
     <span className="h-2.5 w-2.5 border border-foreground bg-brand-cyan" aria-hidden="true" />{t('myCourse.eyebrow')}
   </p>;
 
-  if (editing) return <section aria-labelledby="my-course" className={cn('border border-foreground p-6 sm:p-8', className)}>
+  if (editing) return <section aria-labelledby="my-course" className={cn('min-w-0 border border-foreground border-t-4 border-t-brand-cyan bg-card p-4 sm:p-8', className)}>
     {eyebrow}
     <h2 id="my-course" tabIndex={-1} className="mt-3 scroll-mt-28 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">{t('myCourse.pickTitle')}</h2>
     <p className="mt-2 max-w-prose text-muted-foreground">{t('myCourse.pickText')}</p>
-    <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem_auto] sm:items-end">
-      <label className="block space-y-2 text-sm">
+    {coursesError ? <PageState compact description={t('common.error')} retry={onRetryCourses} /> : coursesLoading ? <PageState compact loading /> : <form onSubmit={submit} className="mt-6 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,10rem)_auto] md:items-end">
+      <label className="block min-w-0 space-y-2 text-sm">
         <span className="block font-medium">{t('myCourse.course')}</span>
         <select className={SELECT} value={draftCourse} required disabled={saving}
           onChange={event => { setDraftCourse(event.target.value); setDraftYear(''); }}>
@@ -97,15 +104,15 @@ export function MyCourseView({ className, courses, choice, editing, units, units
           {courses.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
         </select>
       </label>
-      <label className="block space-y-2 text-sm">
+      <label className="block min-w-0 space-y-2 text-sm">
         <span className="block font-medium">{t('myCourse.year')}</span>
         <select className={SELECT} value={draftYear} disabled={saving || !draftCourse} onChange={event => setDraftYear(event.target.value)}>
           <option value="">{t('myCourse.allYears')}</option>
           {courseYears(draft?.duration_semesters).map(year => <option key={year} value={year}>{t('catalog.year', { value: year })}</option>)}
         </select>
       </label>
-      <Button type="submit" size="lg" disabled={saving || !draftCourse}>{t('myCourse.save')}</Button>
-    </form>
+      <Button type="submit" className={learningActionClass()} disabled={saving || !draftCourse}>{t('myCourse.save')}</Button>
+    </form>}
     {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
     <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
       {onCancel
@@ -116,19 +123,19 @@ export function MyCourseView({ className, courses, choice, editing, units, units
   </section>;
 
   const allHref = `/units?course=${encodeURIComponent(choice?.course ?? '')}${choice?.year ? `&year=${choice.year}` : ''}`;
-  return <section aria-labelledby="my-course" className={cn('border border-foreground p-6 sm:p-8', className)}>
+  return <section aria-labelledby="my-course" className={cn('min-w-0 border border-foreground border-t-4 border-t-brand-cyan bg-card p-4 sm:p-8', className)}>
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
         {eyebrow}
         <h2 id="my-course" tabIndex={-1} className="mt-3 scroll-mt-28 flex items-start gap-3 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
           {course ? <Link to={`/courses/${encodeURIComponent(course.slug)}`} className="inline-flex min-w-0 items-center gap-3 underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-ring">
             <CourseEmblem course={course} />
-            <span className="min-w-0">{course.title}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{course.title}</span>
           </Link> : choice?.course}
         </h2>
         {choice?.year && <p className="mt-1 text-muted-foreground">{t('catalog.year', { value: choice.year })}</p>}
       </div>
-      <button type="button" onClick={onEdit} className="min-h-11 text-sm font-semibold underline underline-offset-4">{t('myCourse.change')}</button>
+      <button type="button" onClick={() => { setDraftCourse(choice?.course ?? ''); setDraftYear(choice?.year ? String(choice.year) : ''); onEdit(); }} className={learningActionClass('link')}>{t('myCourse.change')}</button>
     </div>
     {suggested && <div className="mt-6 border border-input border-l-4 border-l-brand-mint bg-card p-4">
       <h3 className="text-sm font-semibold">{t('curricularProgress.suggestion')}</h3>
@@ -137,14 +144,16 @@ export function MyCourseView({ className, courses, choice, editing, units, units
         <span className="min-w-0 break-words">{suggested.title}</span><ArrowRight className="size-4 shrink-0" aria-hidden="true" />
       </Link>
     </div>}
-    {unitsLoading
-      ? <p role="status" className="mt-6 text-sm text-muted-foreground">{t('common.loading')}</p>
+    {unitsError
+      ? <PageState compact description={t('common.error')} retry={onRetryUnits} />
+      : unitsLoading
+      ? <PageState compact loading />
       : units?.length
         ? <ul className="mt-6 grid gap-px border border-input bg-input sm:grid-cols-2">
-            {units.map(unit => <li key={unit.id} className="flex flex-col bg-background">
-              <Link to={unitPath(choice!.course, unit.slug)} className="group flex flex-1 items-center justify-between gap-3 p-4 hover:bg-muted focus-visible:outline-ring">
+            {units.map(unit => <li key={unit.id} className="flex min-w-0 flex-col bg-background">
+              <Link to={unitPath(choice!.course, unit.slug)} className={cn('group flex min-h-11 flex-1 items-center justify-between gap-3 p-4 hover:bg-muted', learningRowFocus)}>
                 <span className="min-w-0">
-                  <span className="block font-semibold group-hover:underline group-hover:underline-offset-4">{unit.title}</span>
+                  <LearningCardTitle className="block [overflow-wrap:anywhere]">{unit.title}</LearningCardTitle>
                   {unit.semester && <span className="mt-1 block text-sm text-muted-foreground">{t('myCourse.semester', { value: unit.semester })}</span>}
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -156,7 +165,7 @@ export function MyCourseView({ className, courses, choice, editing, units, units
               </div>}
             </li>)}
           </ul>
-        : <p className="mt-6 text-sm text-muted-foreground">{t('myCourse.noUnits')}</p>}
+        : <PageState compact description={t('myCourse.noUnits')} />}
     {!!progressByUnit?.size && <p className="mt-4 text-xs text-muted-foreground">{t('ifesProgress.generalDisclaimer')}</p>}
     {unitsTotal > (units?.length ?? 0) && <p className="mt-4 text-sm">
       <Link to={allHref} className="font-semibold underline underline-offset-4">{t('myCourse.allUnits', { count: unitsTotal })}</Link>

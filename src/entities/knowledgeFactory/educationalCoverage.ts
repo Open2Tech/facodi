@@ -3,16 +3,22 @@ import { z } from 'zod';
 const count = z.number().int().nonnegative();
 const outcomeEvidence = z.object({ official: count, teacher_validated: count, editorial_proposal: count, unclassified: count });
 const historyRow = z.object({ observation_day: z.string(), observed_at: z.string(), courses: count, units: count, covered: count, with_playlist: count });
+const candidateExample = z.object({material_id:z.string(), title:z.string(), object_type:z.string(), basis:z.enum(['objective_exact','topic_exact','title_phrase'])});
+export const alignmentDetailSchema = z.object({method:z.literal('lexical_candidate_v1'),matched:count,total:count,pairs:count,objectives:z.array(z.object({outcome_id:z.string(),statement:z.string(),candidates:count,examples:z.array(candidateExample).max(3)}))});
+const alignment = alignmentDetailSchema.partial({objectives:true});
+export const alignmentSummarySchema = alignment.omit({objectives:true});
+const healthCounts = z.object({total:count,checked:count,unchecked:count,positive:count,review:count,inconclusive:count,other:count,stale:count,latest_evidence:z.string().nullable()});
+const resourceHealth = z.object({stale_days:count,types:z.array(healthCounts.extend({object_type:z.enum(['external_resource','video'])}))});
 const course = z.object({ course_slug: z.string(), course_title: z.string(), institution: z.string(), degree_type: z.string() });
 const unit = course.extend({
   unit_id: z.string(), unit_slug: z.string().nullable(), unit_title: z.string(), unit_code: z.string(), language: z.string(),
   materials: count, av: count, editorial: count, structured: count, outcomes: count,
-  modality_specific: z.boolean(), measured: z.boolean(), outcome_evidence: outcomeEvidence.nullish(),
+  modality_specific: z.boolean(), measured: z.boolean(), outcome_evidence: outcomeEvidence.nullish(), alignment: alignment.nullish(), resource_health:healthCounts.nullish(),
   video_count: count.nullish(), playlist_count: count.nullish(), module_count: count.nullish(), document_count: count.nullish(), external_resource_count: count.nullish(),
 });
 export const coverageSchema = z.object({
   contract: z.literal('kf_educational_coverage.v1'), generated_at: z.string(),
-  courses: z.array(course), units: z.array(unit), history: z.array(historyRow).optional(),
+  courses: z.array(course), units: z.array(unit), history: z.array(historyRow).optional(), resource_health:resourceHealth.optional(),
   inventory: z.array(z.object({ object_type: z.string(), total: count, published: count, draft: count, no_public_parent: count })),
 });
 export type CoverageUnit = z.infer<typeof unit>;
@@ -43,7 +49,31 @@ export function summarizeOutcomeEvidence(rows: readonly CoverageUnit[]) {
   }
   return result;
 }
-export const gapFilters = ['all', 'empty', 'av', 'editorial', 'structured', 'outcomes', 'outcome_official', 'outcome_teacher', 'outcome_unclassified', 'modality', 'unmeasured', ...materialTypes] as const;
+export function summarizeAlignment(rows: readonly CoverageUnit[]) {
+  const result = {total:0,measured:0,matched:0,pairs:0,unknown:0,unitsWithCandidates:0};
+  for (const row of rows) {
+    result.total += row.outcomes;
+    if (!row.alignment) { result.unknown += row.outcomes; continue; }
+    result.measured += row.alignment.total;
+    result.matched += row.alignment.matched;
+    result.pairs += row.alignment.pairs;
+    if (row.alignment.matched>0) result.unitsWithCandidates++;
+  }
+  return {...result,withoutCandidates:result.measured-result.matched};
+}
+export function summarizeResourceHealth(rows: readonly CoverageUnit[]) {
+  const result={measured:0,unknown:0,attention:0,unchecked:0,stale:0};
+  for (const row of rows) {
+    const h=row.resource_health;
+    if (!row.measured || !h) { result.unknown++; continue; }
+    result.measured++;
+    if (h.review+h.inconclusive+h.other>0) result.attention++;
+    if (h.unchecked>0) result.unchecked++;
+    if (h.stale>0) result.stale++;
+  }
+  return result;
+}
+export const gapFilters = ['all', 'empty', 'av', 'editorial', 'structured', 'outcomes', 'outcome_official', 'outcome_teacher', 'outcome_unclassified', 'alignment_missing', 'alignment_found', 'alignment_unknown', 'health_attention', 'health_unchecked', 'health_stale', 'health_unknown', 'modality', 'unmeasured', ...materialTypes] as const;
 export type GapFilter = typeof gapFilters[number];
 
 export function matchesGap(row: CoverageUnit, filter: GapFilter) {
@@ -53,6 +83,13 @@ export function matchesGap(row: CoverageUnit, filter: GapFilter) {
   if (filter === 'outcome_official') return !!row.outcome_evidence && row.outcomes > row.outcome_evidence.official;
   if (filter === 'outcome_teacher') return !!row.outcome_evidence && row.outcomes > row.outcome_evidence.teacher_validated;
   if (filter === 'outcome_unclassified') return (row.outcome_evidence?.unclassified ?? 0) > 0;
+  if (filter === 'alignment_missing') return !!row.alignment && row.alignment.total > row.alignment.matched;
+  if (filter === 'alignment_found') return (row.alignment?.matched ?? 0)>0;
+  if (filter === 'alignment_unknown') return row.outcomes>0 && !row.alignment;
+  if (filter === 'health_unknown') return !row.measured || !row.resource_health;
+  if (filter === 'health_attention') return !!row.measured && !!row.resource_health && row.resource_health.review+row.resource_health.inconclusive+row.resource_health.other>0;
+  if (filter === 'health_unchecked') return !!row.measured && (row.resource_health?.unchecked ?? 0)>0;
+  if (filter === 'health_stale') return !!row.measured && (row.resource_health?.stale ?? 0)>0;
   if (filter === 'modality') return row.modality_specific;
   if (!row.measured) return false;
   switch (filter) {
@@ -81,4 +118,24 @@ export function priority(row: CoverageUnit) {
   if (row.materials === 0 || (!row.modality_specific && (row.av === 0 || row.editorial === 0)) || row.structured === 0) return 3;
   if (row.outcomes === 0) return 4;
   return 5;
+}
+
+export const maintenanceStatuses=['all','attention','unchecked','stale'] as const;
+export const maintenanceTypes=['all','video','external_resource'] as const;
+export type MaintenanceStatus=typeof maintenanceStatuses[number];
+export type MaintenanceType=typeof maintenanceTypes[number];
+export type MaintenanceFilters={course:string;institution:string;status:MaintenanceStatus;type:MaintenanceType;page:number};
+export const maintenancePageSize=20;
+export const maintenanceSchema=z.object({
+  contract:z.literal('kf_resource_maintenance.v1'),total:count,rows:z.array(z.object({
+    id:z.string().uuid(),object_type:z.enum(['video','external_resource']),title:z.string(),
+    source_url:z.string().nullable(),checked_at:z.string().nullable(),
+    health_status:z.enum(['unchecked','positive','review','inconclusive','other']),
+    priority:z.number().int().min(0).max(2),unit_count:count,course_count:count,
+    examples:z.array(z.object({unit_id:z.string().uuid(),unit_title:z.string(),course_slug:z.string(),unit_code:z.string().nullable()})).max(5)
+  })).max(50)
+});
+export function safeMaintenanceUrl(value:string|null) {
+  if (!value) return null;
+  try {const url=new URL(value);return (url.protocol==='https:'||url.protocol==='http:')&&!url.username&&!url.password?url.href:null;} catch {return null;}
 }
