@@ -34,7 +34,7 @@ function ReviewForm({ snapshot, title, onRelease, onCancel }: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (inFlight.current || released.current || !result.success) return;
+    if (inFlight.current || released.current || failed || !result.success) return;
     inFlight.current = true;
     setBusy(true);
     setFailed(false);
