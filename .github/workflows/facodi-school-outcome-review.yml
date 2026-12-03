@@ -109,10 +109,21 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/test-school-outcome-review-auth.py"
           # Candidate-specific advisors run only against the disposable localhost stack.
           "$cli" db advisors --help
-          "$cli" db advisors --local --output json >"$work/advisors.json"
-          python3 - "$work/advisors.json" <<'PY'
+          # The CLI's --output is for status variables, not advisor output.
+          "$cli" db advisors --local --output-format json >"$work/advisors.json" 2>"$work/advisors.stderr"
+          python3 - "$work/advisors.json" "$work/advisors.stderr" <<'PY'
           import json,pathlib,sys
-          raw=json.loads(pathlib.Path(sys.argv[1]).read_text())
+          output=pathlib.Path(sys.argv[1]).read_text().strip()
+          diagnostic=pathlib.Path(sys.argv[2]).read_text().strip()
+          # Some CLI releases emit an explicit clean result only on stderr.
+          # Empty output without this exact success marker remains a hard failure.
+          if not output:
+              assert any(line.strip()=="No issues found" for line in diagnostic.splitlines()), "Missing structured advisor output and clean marker"
+              raw=[]
+          elif output=="No issues found":
+              raw=[]
+          else:
+              raw=json.loads(output)
           if isinstance(raw,dict):
               raw=raw.get("lints",raw.get("result",raw.get("advisors")))
           assert isinstance(raw,list), "Unexpected advisor output"
