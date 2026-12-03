@@ -54,6 +54,32 @@ $fn$;
 REVOKE ALL ON FUNCTION facodi.school_outcome_review_fingerprint_v1(uuid) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION facodi.school_outcome_review_fingerprint_v1(uuid) TO authenticated;
 
+-- Bind the rendered review and its version in a single stable read.
+-- Clients must render this context before enabling persistence; never attach
+-- a newly fetched fingerprint to selections made against cached criteria.
+CREATE FUNCTION facodi.school_outcome_review_context_v1(p_outcome_id uuid)
+RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=''
+AS $context$
+ WITH version AS MATERIALIZED (
+   SELECT facodi.school_outcome_review_fingerprint_v1(p_outcome_id) AS fingerprint
+ )
+ SELECT jsonb_build_object(
+   'outcome_id',o.id,
+   'content_fingerprint',v.fingerprint,
+   'criteria',o.metadata->'facodi_formative_review_v1'->'criteria',
+   'worked_check',o.metadata->'facodi_formative_review_v1'->'worked_check',
+   'guidance',o.metadata->'assessment_activity_guidance_original',
+   'reference_title',o.metadata->'assessment_reference_title',
+   'reference_url',o.metadata->'assessment_reference_url',
+   'reference_object_id',o.metadata->'assessment_resource_object_id',
+   'reference_relation_id',o.metadata->'assessment_resource_relation_id'
+ )
+ FROM version v CROSS JOIN facodi.learning_outcomes o
+ WHERE v.fingerprint IS NOT NULL AND o.id=p_outcome_id;
+$context$;
+REVOKE ALL ON FUNCTION facodi.school_outcome_review_context_v1(uuid) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION facodi.school_outcome_review_context_v1(uuid) TO authenticated;
+
 CREATE TABLE facodi.school_outcome_review_checks (
  user_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
  outcome_id uuid NOT NULL REFERENCES facodi.learning_outcomes(id) ON DELETE CASCADE,
