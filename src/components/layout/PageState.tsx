@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { learningActionClass } from './learningActionClass';
+import { sheetSurfaceClass, sectionTitleClass } from './surfaceClass';
 import { cn } from '@/lib/utils';
 
 export function PageState({ loading, title, description, retry, level = 'h1', compact = false, action, className }: {
@@ -24,12 +25,12 @@ export function PageState({ loading, title, description, retry, level = 'h1', co
   </div>;
   const Container = compact ? 'div' : 'section';
   return <Container className={cn(
-    'min-w-0 border border-input border-t-4 bg-card',
+    sheetSurfaceClass, 'border-t-4',
     compact ? 'my-4 p-4 text-sm sm:p-5' : 'my-10 border-foreground p-6 sm:p-10',
     retry ? 'border-t-brand-coral' : 'border-t-brand-cyan', className,
   )}>
     <div role={retry ? 'alert' : 'status'}>
-      {title && <Heading className={cn('[overflow-wrap:anywhere] font-semibold tracking-tight', compact ? 'text-lg' : 'text-2xl')}>{title}</Heading>}
+      {title && <Heading className={cn(sectionTitleClass, compact ? 'text-lg' : 'text-2xl')}>{title}</Heading>}
       {description && <p className={cn('max-w-prose [overflow-wrap:anywhere] text-muted-foreground', title && 'mt-3')}>{description}</p>}
     </div>
     {retry && <Button type="button" className={learningActionClass('secondary', 'mt-4')} variant="outline" onClick={retry}>{t('common.retry')}</Button>}

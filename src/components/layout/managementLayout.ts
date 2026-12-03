@@ -1,7 +1,8 @@
 import type { HTMLAttributes } from 'react';
+import { sectionTitleClass } from './surfaceClass';
 
 /** Management headings keep long translated labels within the viewport. */
-export const managementHeading = 'min-w-0 text-xl font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]';
+export const managementHeading = sectionTitleClass + ' text-xl';
 
 /** Keep native table semantics while exposing its scroll area to keyboard users. */
 export function managementTableRegion(headingId: string): HTMLAttributes<HTMLDivElement> {

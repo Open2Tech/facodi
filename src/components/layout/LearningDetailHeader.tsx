@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { pageTitleClass, sectionTitleClass } from './surfaceClass';
 import { cn } from '@/lib/utils';
 
 const accents = {
@@ -28,7 +29,7 @@ export function LearningDetailHeader({ kind, title, beforeTitle, children, aside
   )}>
     <div className="min-w-0">
       {beforeTitle}
-      <h1 className={cn('max-w-4xl [overflow-wrap:anywhere] text-3xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance]',
+      <h1 className={cn(pageTitleClass, 'max-w-4xl text-3xl leading-[1.05] [text-wrap:balance]',
         academic ? 'sm:text-6xl' : 'sm:text-5xl')}>{title}</h1>
       {children}
     </div>
@@ -40,6 +41,6 @@ export function LearningDetailHeader({ kind, title, beforeTitle, children, aside
 export function LearningSectionHeading({ id, children, size = 'default' }: {
   id: string; children: ReactNode; size?: 'default' | 'large';
 }) {
-  return <h2 id={id} tabIndex={-1} className={cn('min-w-0 scroll-mt-28 [overflow-wrap:anywhere] font-semibold tracking-[-0.02em]',
+  return <h2 id={id} tabIndex={-1} className={cn(sectionTitleClass, 'scroll-mt-28',
     size === 'large' ? 'text-3xl' : 'text-2xl')}>{children}</h2>;
 }
