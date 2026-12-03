@@ -4060,6 +4060,14 @@
     }
   },
   "culture": {
+    "paths": {
+      "navigation": "Explore culture",
+      "videos": "Cultural library",
+      "title": "Cultural paths",
+      "description": "Go beyond the film: explore sequences of references, reflection and activities without automatic curricular equivalence.",
+      "empty": "Cultural paths are being prepared",
+      "emptyDescription": "Cultural sequences become available once their content and relationships are published after review."
+    },
     "review": {
       "open": "Cultural review",
       "title": "Cultural curation",

@@ -2,6 +2,17 @@ import type { Json } from '@/integrations/supabase/types';
 
 export const CULTURE_THEMES = ['cinema', 'history', 'lusophony', 'arts', 'society'] as const;
 export type CultureTheme = typeof CULTURE_THEMES[number];
+export type CultureView = 'videos' | 'paths';
+
+export function readCultureView(params: URLSearchParams): CultureView {
+  return params.get('view') === 'paths' ? 'paths' : 'videos';
+}
+
+/** Only use native public sequence summaries; a cultural namespace is not a publication grant. */
+export function cultureSequences<T extends { slug: string; itemCount: number }>(items: readonly T[]): T[] {
+  return items.filter(item => /^cultura-percurso-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)
+    && Number.isSafeInteger(item.itemCount) && item.itemCount > 0);
+}
 export type CultureParams = { page: number; search: string; theme: CultureTheme | '' };
 
 function record(value: Json | undefined | null): Record<string, Json | undefined> {

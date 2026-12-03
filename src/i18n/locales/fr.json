@@ -4060,6 +4060,14 @@
     }
   },
   "culture": {
+    "paths": {
+      "navigation": "Explorer la culture",
+      "videos": "Bibliothèque culturelle",
+      "title": "Parcours culturels",
+      "description": "Allez au-delà du film : explorez des séquences de références, de réflexion et d’activités, sans équivalence curriculaire automatique.",
+      "empty": "Les parcours sont en préparation",
+      "emptyDescription": "Les séquences culturelles deviennent disponibles après validation et publication de leurs contenus et relations."
+    },
     "review": {
       "open": "Révision culturelle",
       "title": "Curation culturelle",

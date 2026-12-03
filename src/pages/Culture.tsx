@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { VideoThumbnail } from '@/components/resource/VideoCard';
 import { LearningCardTitle, learningCardPrimaryLink } from '@/components/layout/LearningCard';
 import { Pagination } from '@/components/course/Pagination';
-import { CULTURE_THEMES, cultureInfo, readCultureParams } from '@/entities/course/culture';
+import { CULTURE_THEMES, cultureInfo, readCultureParams, readCultureView } from '@/entities/course/culture';
+import { CulturePaths } from '@/features/sequences/CulturePaths';
 import { videoInfo } from '@/entities/course/video';
 import { useCultureResources } from '@/features/courses/queries/useCourses';
 import { cn } from '@/lib/utils';
@@ -19,9 +20,10 @@ export default function Culture() {
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const filters = readCultureParams(params);
-  const query = useCultureResources(filters);
+  const view = readCultureView(params);
+  const query = useCultureResources(filters, view === 'videos');
   const filtered = Boolean(filters.search.trim() || filters.theme);
-  function filter(key: 'q' | 'theme' | 'page', value: string) {
+  function filter(key: 'q' | 'theme' | 'page' | 'view', value: string) {
     setParams(previous => {
       const next = new URLSearchParams(previous);
       if (value) next.set(key, value);
@@ -44,6 +46,11 @@ export default function Culture() {
         <Button asChild className="mt-6 min-h-11 bg-brand-mint text-brand-ink hover:bg-brand-mint/90"><a href="https://open2.tech/tv-tube" target="_blank" rel="noopener noreferrer">{t('culture.visitTube')}<ArrowUpRight className="size-4" aria-hidden="true" /></a></Button>
       </div>
     </header>
+    <nav aria-label={t('culture.paths.navigation')} className="flex flex-wrap gap-2 border-b border-input pb-4">
+      <Button type="button" variant={view === 'videos' ? 'default' : 'outline'} aria-pressed={view === 'videos'} className="min-h-11" onClick={() => filter('view', '')}>{t('culture.paths.videos')}</Button>
+      <Button type="button" variant={view === 'paths' ? 'default' : 'outline'} aria-pressed={view === 'paths'} className="min-h-11" onClick={() => filter('view', 'paths')}>{t('culture.paths.title')}</Button>
+    </nav>
+    {view === 'paths' ? <CulturePaths page={filters.page} onPage={page => filter('page', String(page))} /> : <>
     <div className="space-y-4">
       <label htmlFor="culture-search" className="block text-sm font-medium">{t('culture.search')}</label>
       <div className="relative max-w-2xl">
@@ -80,7 +87,7 @@ export default function Culture() {
             })}
           </ul>}
       {query.data && <Pagination page={filters.page} total={query.data.total} onChange={page => filter('page', String(page))} />}
-    </section>
+    </section></>}
     <aside className="border border-foreground border-l-4 border-l-brand-mint p-5 sm:p-6">
       <h2 className="text-lg font-semibold">{t('culture.aboutTitle')}</h2>
       <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">{t('culture.about')}</p>
