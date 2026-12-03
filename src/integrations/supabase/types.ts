@@ -3437,6 +3437,7 @@ export type Database = {
           external_resource_count: number | null
           language: string | null
           learning_object_id: string | null
+          material_ids: string[] | null
           materials: number | null
           modality_specific: boolean | null
           module_count: number | null

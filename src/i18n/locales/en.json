@@ -3831,7 +3831,10 @@
       "external_resource": "No external reference",
       "outcome_official": "Outcomes without official indication",
       "outcome_teacher": "Outcomes without teacher validation",
-      "outcome_unclassified": "Outcomes without positive classification"
+      "outcome_unclassified": "Outcomes without positive classification",
+      "alignment_missing": "Units with outcomes without candidates",
+      "alignment_found": "Units with candidates",
+      "alignment_unknown": "Units with unmeasured outcomes"
     },
     "priority": {
       "0": "Investigate measurement",
@@ -3874,6 +3877,23 @@
       "units": "Units",
       "covered": "Covered",
       "playlist": "With playlist"
+    },
+    "alignment": {
+      "title": "Candidates by outcome",
+      "description": "Textual signals from metadata and titles of recognized direct materials. Not semantic or pedagogical validation; no candidate does not prove that relevant materials are absent.",
+      "found": "With candidate",
+      "missing": "No textual candidate",
+      "unknown": "Unmeasured",
+      "pairs": "Outcome–resource pairs",
+      "summary": "{{measured}} of {{total}} outcomes measured · {{rate}} with candidates · {{units}} units with candidates",
+      "details": "{{matched}}/{{total}} with candidates — view outcomes",
+      "candidateCount": "{{count}} candidates (up to 3 examples)",
+      "basis": {
+        "objective_exact": "Exact objective in metadata",
+        "topic_exact": "Exact topic in metadata",
+        "title_phrase": "Topic phrase in title"
+      },
+      "validationNotice": "Pedagogical validation remains independent of textual signals; no approval is inferred."
     }
   }
 }

@@ -3831,7 +3831,10 @@
       "external_resource": "Sem referência externa",
       "outcome_official": "Com objetivos sem indicação oficial",
       "outcome_teacher": "Com objetivos sem validação docente",
-      "outcome_unclassified": "Com objetivos sem classificação positiva"
+      "outcome_unclassified": "Com objetivos sem classificação positiva",
+      "alignment_missing": "UCs com objetivos sem candidato",
+      "alignment_found": "UCs com candidatos",
+      "alignment_unknown": "UCs com objetivos não medidos"
     },
     "priority": {
       "0": "Investigar medição",
@@ -3874,6 +3877,23 @@
       "units": "UCs",
       "covered": "Cobertas",
       "playlist": "Com playlist"
+    },
+    "alignment": {
+      "title": "Candidatos por objetivo",
+      "description": "Sinais textuais de metadados e títulos dos materiais diretos reconhecidos. Não são validação semântica ou pedagógica; ausência de candidato não demonstra ausência de material pertinente.",
+      "found": "Com candidato",
+      "missing": "Sem candidato textual",
+      "unknown": "Sem medição",
+      "pairs": "Pares objetivo–recurso",
+      "summary": "{{measured}} de {{total}} objetivos analisados · {{rate}} com candidatos · {{units}} UCs com candidatos",
+      "details": "{{matched}}/{{total}} com candidatos — ver objetivos",
+      "candidateCount": "{{count}} candidatos (até 3 exemplos)",
+      "basis": {
+        "objective_exact": "Objetivo exato em metadados",
+        "topic_exact": "Tópico exato em metadados",
+        "title_phrase": "Expressão temática no título"
+      },
+      "validationNotice": "A validação pedagógica continua independente dos sinais textuais; nenhuma aprovação é inferida."
     }
   }
 }
