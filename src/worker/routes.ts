@@ -9,6 +9,8 @@ export { isPrivateRoute, NOINDEX } from '../shared/seo/indexingPolicy';
 
 /** Built by scripts/generate-seo-snapshots.mjs; served for "/" only. */
 export const HOME_SNAPSHOT_FILE = '__home.html';
+/** Only present in a fresh Workers build with a transient catalogue failure. */
+export const SEO_CATALOG_UNAVAILABLE_FILE = '__seo-catalog-unavailable.txt';
 
 /** Permanently map retired public URLs to their current equivalents, without blanket SPA rewrites. */
 const LEGACY_PUBLIC_REDIRECTS: Readonly<Record<string, string>> = {
