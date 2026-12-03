@@ -8,8 +8,9 @@ import type { Json } from '@/integrations/supabase/types';
 import { getEditorialSequenceOrder, reorderEditorialSequence } from '@/entities/sequence/sequence.api';
 import { useSequences } from '@/features/sequences/useSequences';
 import { sequenceKeys } from '@/entities/sequence/sequence.keys';
-import { changedPositions, moveVideo } from '@/entities/sequence/sequence-order';
+import { changedPositions, moveVideo, matchesOrderConfirmation, type OrderConfirmation } from '@/entities/sequence/sequence-order';
 import { youtubeThumbnail } from '@/entities/sequence/sequence';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { PageState } from '@/components/layout/PageState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,7 +54,7 @@ function OrderEditor({ slug }: { slug: string }) {
     refetchOnWindowFocus: false,
   });
   const [draft, setDraft] = useState<string[]>([]);
-  const [confirm, setConfirm] = useState(false);
+  const [confirm, setConfirm] = useState<OrderConfirmation | null>(null);
   useEffect(() => {
     setDraft(snapshot.data?.items.map(item => item.videoId) ?? []);
   }, [snapshot.data]);
@@ -65,14 +66,16 @@ function OrderEditor({ slug }: { slug: string }) {
   const originalPosition = useMemo(() => new Map(original.map((id, i) => [id, i + 1])), [original]);
   const dirty = draft.length === original.length && draft.some((id, index) => id !== original[index]);
   const movedCount = changedPositions(original, draft);
+  const proposal = snapshot.data ? { id: snapshot.data.id, revision: snapshot.data.revision, original, proposed: draft } : null;
+  const confirmationCurrent = !!confirm && !!proposal && !snapshot.isError && !snapshot.isFetching && matchesOrderConfirmation(confirm, proposal);
 
   const mutation = useMutation({
-    mutationFn: async () => {
-      if (!snapshot.data || !dirty) throw new Error('sequence_not_modified');
-      return reorderEditorialSequence(snapshot.data.id, snapshot.data.revision, original, draft);
+    mutationFn: async (accepted: OrderConfirmation) => {
+      if (!dirty || !proposal || snapshot.isError || snapshot.isFetching || !matchesOrderConfirmation(accepted, proposal)) throw new Error('order_conflict');
+      return reorderEditorialSequence(accepted.id, accepted.revision, [...accepted.original], [...accepted.proposed]);
     },
     onSuccess: async () => {
-      setConfirm(false);
+      setConfirm(null);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: sequenceKeys.editorOrder(slug) }),
         queryClient.invalidateQueries({ queryKey: sequenceKeys.detail(slug) }),
@@ -91,14 +94,14 @@ function OrderEditor({ slug }: { slug: string }) {
 
   return <section aria-label={source.title} className="min-w-0">
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-      <div>
-        <h2 className="text-2xl font-semibold">{source.title}</h2>
+      <div className="min-w-0">
+        <h2 className="text-2xl font-semibold [overflow-wrap:anywhere]">{source.title}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {t('editorSequenceOrder.lessonCount', { count: current.length })} · {t('editorSequenceOrder.revision', { count: source.revision })}
         </p>
       </div>
       <Link to={`/sequences/${encodeURIComponent(source.slug)}`} target="_blank" rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4">
+        className={learningActionClass('link')}>
         {t('editorSequenceOrder.viewPublic')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </div>
@@ -116,24 +119,24 @@ function OrderEditor({ slug }: { slug: string }) {
         if (!item) return null;
         const originalIndex = originalPosition.get(id) ?? index + 1;
         const image = youtubeThumbnail(item.youtubeId);
-        return <li key={id} draggable={!busy} onDragStart={event => {
+        return <li key={id} draggable={!busy && !confirm} onDragStart={event => {
           event.dataTransfer.effectAllowed = 'move';
           event.dataTransfer.setData('text/plain', id);
-        }} onDragOver={event => { if (!busy) event.preventDefault(); }}
+        }} onDragOver={event => { if (!busy && !confirm) event.preventDefault(); }}
           onDrop={event => {
             event.preventDefault();
-            if (busy) return;
+            if (busy || confirm) return;
             const incoming = event.dataTransfer.getData('text/plain');
             if (draft.includes(incoming)) setDraft(old => moveVideo(old, incoming, id));
           }}
-          className="flex items-center gap-3 px-2 py-3 transition-colors hover:bg-muted/50">
+          className="flex min-w-0 flex-wrap items-center gap-3 px-2 py-3 transition-colors motion-reduce:transition-none hover:bg-muted/50 sm:flex-nowrap">
           <GripVertical aria-hidden="true" className="hidden h-5 w-5 shrink-0 cursor-grab text-muted-foreground sm:block" />
           <span className="w-8 shrink-0 text-right font-mono text-sm tabular-nums">{String(index + 1).padStart(2, '0')}</span>
           {image && <img src={image} alt="" loading="lazy" decoding="async"
             className="hidden aspect-video w-20 shrink-0 bg-muted object-cover sm:block" />}
           <div className="min-w-0 flex-1">
-            <p className="break-words text-sm font-medium">{item.title}</p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="text-sm font-medium [overflow-wrap:anywhere]">{item.title}</p>
+            <p className="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">
               {item.channel ?? t('editorSequenceOrder.unknownChannel')}
               {originalIndex !== index + 1 && <span className="ml-2 font-mono">
                 {t('editorSequenceOrder.movedFrom', { position: originalIndex })}
@@ -142,12 +145,12 @@ function OrderEditor({ slug }: { slug: string }) {
           </div>
           <div className="flex shrink-0 gap-1">
             <Button aria-label={t('editorSequenceOrder.moveUp', { title: item.title })} variant="outline"
-              size="icon" disabled={busy || index === 0}
+              size="icon" className="h-11 w-11" disabled={busy || !!confirm || index === 0}
               onClick={() => setDraft(old => moveVideo(old, id, old[index - 1]))}>
               <ArrowUp className="h-4 w-4" aria-hidden="true" />
             </Button>
             <Button aria-label={t('editorSequenceOrder.moveDown', { title: item.title })} variant="outline"
-              size="icon" disabled={busy || index === draft.length - 1}
+              size="icon" className="h-11 w-11" disabled={busy || !!confirm || index === draft.length - 1}
               onClick={() => setDraft(old => moveVideo(old, id, old[index + 1]))}>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
             </Button>
@@ -163,32 +166,33 @@ function OrderEditor({ slug }: { slug: string }) {
           const from = originalPosition.get(id);
           return from === index + 1 ? null : <li key={id} className="flex items-start gap-3 py-2 text-sm">
             <span className="w-24 shrink-0 font-mono tabular-nums">{from} → {index + 1}</span>
-            <span>{lessonById.get(id)?.title}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{lessonById.get(id)?.title}</span>
           </li>;
         })}
       </ul>
     </section>}
     <div className="mt-6 flex flex-wrap gap-3">
-      <Button onClick={() => { mutation.reset(); setConfirm(true); }} disabled={!dirty || busy}>
+      <Button className={learningActionClass()} onClick={() => { if (!proposal || snapshot.isFetching) return; mutation.reset(); setConfirm({ ...proposal, original: [...original], proposed: [...draft] }); }} disabled={!dirty || busy || snapshot.isFetching}>
         <Save className="h-4 w-4" aria-hidden="true" />{t('editorSequenceOrder.save')}
       </Button>
-      <Button variant="outline" disabled={!dirty || busy}
+      <Button variant="outline" className={learningActionClass('secondary')} disabled={!dirty || busy || !!confirm}
         onClick={() => { setDraft(original); mutation.reset(); }}>
         <RotateCcw className="h-4 w-4" aria-hidden="true" />{t('editorSequenceOrder.discard')}
       </Button>
     </div>
-    <AlertDialog open={confirm} onOpenChange={open => { if (!busy) setConfirm(open); }}>
+    <AlertDialog open={!!confirm} onOpenChange={open => { if (!open && !busy) setConfirm(null); }}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t('editorSequenceOrder.confirmTitle')}</AlertDialogTitle>
           <AlertDialogDescription>{t('editorSequenceOrder.confirmDescription', { count: movedCount })}</AlertDialogDescription>
         </AlertDialogHeader>
+        {confirm && !confirmationCurrent && <p role="alert" className="text-sm text-destructive">{t('editorSequenceOrder.conflict')}</p>}
         {mutation.error && <p role="alert" className="text-sm text-destructive">{mutation.error.message}</p>}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>{t('common.cancel')}</AlertDialogCancel>
-          <AlertDialogAction disabled={busy || !dirty} onClick={event => {
+          <AlertDialogAction disabled={busy || !dirty || !confirmationCurrent} onClick={event => {
             event.preventDefault();
-            mutation.mutate();
+            if (confirm && confirmationCurrent && !busy) mutation.mutate(confirm);
           }}>{busy ? t('common.working') : t('common.confirm')}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -206,21 +210,21 @@ export default function EditorSequenceOrder() {
   const filtered = all.filter(item => (item.title + ' ' + item.slug + ' ' + item.unitCodes.join(' '))
     .toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
   return <article>
-    <Link to="/editor" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
+    <Link to="/editor" className={learningActionClass('link', 'mb-6')}>
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('editorSequenceOrder.back')}
     </Link>
     <header className="mb-8 max-w-3xl">
-      <h1 className="text-3xl font-semibold sm:text-4xl">{t('editorSequenceOrder.title')}</h1>
+      <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('editorSequenceOrder.title')}</h1>
       <p className="mt-4 text-muted-foreground">{t('editorSequenceOrder.description')}</p>
     </header>
     {sequences.isPending ? <PageState loading /> : sequences.error
-      ? <PageState title={t('common.error')} description={sequences.error.message} retry={() => void sequences.refetch()} />
-      : all.length === 0 ? <PageState title={t('editorSequenceOrder.empty')} />
+      ? <PageState level="h2" title={t('common.error')} description={sequences.error.message} retry={() => void sequences.refetch()} />
+      : all.length === 0 ? <PageState level="h2" title={t('editorSequenceOrder.empty')} />
       : <>
         <div className="mb-8 grid max-w-3xl gap-3">
           <label className="block space-y-2 text-sm font-medium">
             <span>{t('editorSequenceOrder.search')}</span>
-            <Input value={search} onChange={event => setSearch(event.target.value)}
+            <Input className="min-h-11" value={search} onChange={event => setSearch(event.target.value)}
               placeholder={t('editorSequenceOrder.searchPlaceholder')} />
           </label>
           <label className="block space-y-2 text-sm font-medium">
@@ -228,7 +232,7 @@ export default function EditorSequenceOrder() {
             <select value={chosen} onChange={event => {
               setParams({ slug: event.target.value }, { replace: true });
               setSearch('');
-            }} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+            }} className="h-11 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {!filtered.some(item => item.slug === chosen) && <option value={chosen}>
                 {all.find(item => item.slug === chosen)?.title ?? chosen}
               </option>}

@@ -13,3 +13,12 @@ export function changedPositions(original: readonly string[], proposed: readonly
   if (original.length !== proposed.length) return 0;
   return proposed.filter((id, index) => id !== original[index]).length;
 }
+
+export type OrderConfirmation = { id: string; revision: number; original: readonly string[]; proposed: readonly string[] };
+
+/** A confirmation authorizes exactly the revision and order shown to the editor. */
+export function matchesOrderConfirmation(confirmed: OrderConfirmation, current: OrderConfirmation): boolean {
+  const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, i) => id === b[i]);
+  return confirmed.id === current.id && confirmed.revision === current.revision &&
+    same(confirmed.original, current.original) && same(confirmed.proposed, current.proposed);
+}
