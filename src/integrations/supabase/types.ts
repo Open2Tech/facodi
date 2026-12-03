@@ -4010,6 +4010,18 @@ export type Database = {
           total_items: number
         }[]
       }
+      get_admin_content_overview_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: number
+          archived: number
+          draft: number
+          kind: string
+          published: number
+          published_state: number
+          total: number
+        }[]
+      }
       get_public_catalog_counts_v1: {
         Args: Record<PropertyKey, never>
         Returns: {

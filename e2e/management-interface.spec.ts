@@ -59,6 +59,12 @@ async function fixture(page: Page, role: 'user' | 'editor' | 'admin', width: num
       expect(await req.headerValue('content-profile')).toBe('facodi');
       return route.fulfill({ json: coverage, headers: cors });
     }
+    if (path.endsWith('/rpc/get_admin_content_overview_v1') && role === 'admin') {
+      expect(await req.headerValue('content-profile')).toBe('facodi');
+      return route.fulfill({ json: ['courses', 'curricular_units', 'learning_objects'].map(kind => ({
+        kind, total: 0, draft: 0, active: 0, published_state: 0, archived: 0, published: 0,
+      })), headers: cors });
+    }
     if (path.endsWith('/rpc/get_public_catalog_counts_v1')) return route.fulfill({ json: [{ courses: 0, units: 0, resources: 0, videos: 0 }], headers: cors });
     if (path.includes('/rpc/') && publicRpcs.has(path.split('/').pop() ?? '')) return route.fulfill({ json: [], headers: cors });
     if (req.method() === 'GET' || req.method() === 'HEAD') {
@@ -125,16 +131,17 @@ test('ordinary learner cannot mount editorial or admin routes despite user metad
   await expect(denied).toBeVisible();
   await page.goto('/admin');
   await expect(denied).toBeVisible();
-  expect(reads.some(path => path.endsWith('/email_template_catalog') || path.includes('/rpc/kf_'))).toBe(false);
+  expect(reads.some(path => path.endsWith('/email_template_catalog') || path.includes('/rpc/kf_') || path.endsWith('/rpc/get_admin_content_overview_v1'))).toBe(false);
   expect(unexpected).toEqual([]);
 });
 
 test('administrator can open the labelled counts table and editorial routes', async ({ page }) => {
-  const { unexpected } = await fixture(page, 'admin', 375, 'light');
+  const { reads, unexpected } = await fixture(page, 'admin', 375, 'light');
   await signIn(page, '/admin');
   await expect(page.getByRole('heading', { name: 'The catalogue, in perspective.' })).toBeVisible();
   const region = page.getByRole('region', { name: 'Detailed counts' });
   await expect(region.getByRole('table')).toBeVisible();
+  expect(reads.filter(path => path.endsWith('/rpc/get_admin_content_overview_v1'))).toHaveLength(1);
   await region.focus();
   await expect(region).toBeFocused();
   await assertReflow(page, 'light');
