@@ -4102,6 +4102,11 @@
         "independent_review_attested": "J’atteste avoir effectué cette révision de manière indépendante."
       }
     },
+    "credit": {
+      "title": "Crédits de l’œuvre",
+      "licence": "Licence indiquée par le producteur",
+      "scope": "Consultez les conditions et exclusions à la source originale. FACODI propose une référence culturelle, sans certification des droits de réutilisation."
+    },
     "release": {
       "title": "État de publication",
       "videoStatus": "Enregistrement audiovisuel",

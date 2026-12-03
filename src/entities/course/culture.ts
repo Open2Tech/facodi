@@ -84,3 +84,20 @@ export function culturePublicationState(object: { published: boolean; status: st
   if (objectPublic || video.status === 'published' || video.status === 'processed') return 'partial';
   return object.status === 'draft' && video.status === 'pending' ? 'draft' : 'other';
 }
+
+/** Public credit is scoped to the released original reference, not a licence certification. */
+export function culturePublicCredit(metadata: Json | null | undefined) {
+  const root = record(metadata);
+  if (!cultureInfo(metadata) || root.culture_release_contract !== 'reviewed_video_v1'
+      || root.publication_scope !== 'original_youtube_reference') return null;
+  const credit = record(root.culture_credit);
+  const licence = typeof credit.license === 'string' ? credit.license.trim() : '';
+  const attribution = typeof credit.attribution === 'string' ? credit.attribution.trim() : '';
+  if (!licence || licence.length > 240 || !attribution || attribution.length > 2048
+      || typeof credit.source_url !== 'string' || credit.source_url.length > 2048) return null;
+  try {
+    const url = new URL(credit.source_url);
+    if (url.protocol !== 'https:' || url.username || url.password) return null;
+    return { licence, attribution, url: url.href };
+  } catch { return null; }
+}

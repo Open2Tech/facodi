@@ -4102,6 +4102,11 @@
         "independent_review_attested": "I attest that I conducted this review independently."
       }
     },
+    "credit": {
+      "title": "Work credits",
+      "licence": "Publisher's stated licence",
+      "scope": "Consult the conditions and exclusions at the original source. FACODI provides a cultural reference, not certification of reuse rights."
+    },
     "release": {
       "title": "Publication status",
       "videoStatus": "Audiovisual record",

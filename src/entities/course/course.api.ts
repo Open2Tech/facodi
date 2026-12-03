@@ -118,7 +118,7 @@ export async function listCultureResources({ page, search, theme }: CultureParam
 /** The editorial queue reads private provenance only through the existing editor RLS. */
 export async function listCultureReview(page: number, signal?: AbortSignal) {
   const { data, error, count } = await supabase.from('learning_objects')
-    .select('id,slug,title,source_id,source_url,status,published,metadata,external_sources(id,source_url,title,metadata),youtube_videos(id,youtube_video_id,canonical_url,status)', { count: 'exact' })
+    .select('id,slug,title,source_id,source_url,status,published,metadata,created_by,updated_at,external_sources(id,source_url,title,metadata,updated_at),youtube_videos(id,youtube_video_id,canonical_url,status,updated_at)', { count: 'exact' })
     .eq('source_type', 'tube').eq('object_type', 'video').contains('metadata', { culture: { version: 1 } })
     .order('published').order('title').order('id').range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
