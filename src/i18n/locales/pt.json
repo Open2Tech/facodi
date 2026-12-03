@@ -3997,6 +3997,17 @@
       "observed_last_24h": "Observados nas últimas 24 h",
       "observed_last_7d": "Observados nos últimos 7 dias",
       "oldest_due_at": "Reverificação vencida mais antiga"
+    },
+    "externalPilot": {
+      "title": "Piloto de manutenção de referências externas",
+      "description": "Âmbito global de seis referências. Demandas registadas na KF, não missões Odoo nem falhas confirmadas. Uma demanda inativa pode significar saída do âmbito; não comprova recuperação.",
+      "open": "Demandas em aberto",
+      "inactive": "Demandas inativas",
+      "state": {
+        "requires_review": "Revisão necessária",
+        "timeout_inconclusive": "Inconclusivo",
+        "source_changed": "Fonte alterada"
+      }
     }
   }
 }

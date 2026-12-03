@@ -3997,6 +3997,17 @@
       "observed_last_24h": "Observed in last 24 hours",
       "observed_last_7d": "Observed in last 7 days",
       "oldest_due_at": "Oldest overdue recheck"
+    },
+    "externalPilot": {
+      "title": "External reference maintenance pilot",
+      "description": "Global pilot of six references. Demands registered in KF, not Odoo missions or confirmed failures. An inactive demand may mean departure from scope; it does not prove recovery.",
+      "open": "Open demands",
+      "inactive": "Inactive demands",
+      "state": {
+        "requires_review": "Review required",
+        "timeout_inconclusive": "Inconclusive",
+        "source_changed": "Source changed"
+      }
     }
   }
 }
