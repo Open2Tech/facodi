@@ -259,6 +259,9 @@
     "coreNotice": "By saving voluntary answers, you agree to their use to understand your needs and inform educational provision. You can delete them whenever you wish."
   },
   "discoveries": {
+    "search": "Search clues",
+    "searchCount_one": "{{count}} clue found",
+    "searchCount_other": "{{count}} clues found",
     "emblemHint": "Try the emblem. A small discovery is waiting for you.",
     "stampsLabel": "Exploration stamps",
     "stampEarned": "Stamp unlocked!",

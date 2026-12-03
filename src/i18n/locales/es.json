@@ -259,6 +259,9 @@
     "coreNotice": "Al guardar las respuestas voluntarias, autorizas su uso para comprender tus necesidades y orientar la oferta educativa. Puedes eliminarlas cuando quieras."
   },
   "discoveries": {
+    "search": "Buscar pistas",
+    "searchCount_one": "{{count}} pista encontrada",
+    "searchCount_other": "{{count}} pistas encontradas",
     "emblemHint": "Prueba el símbolo. Te espera un pequeño descubrimiento.",
     "stampsLabel": "Sellos de exploración",
     "stampEarned": "¡Sello conseguido!",

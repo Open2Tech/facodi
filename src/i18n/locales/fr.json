@@ -259,6 +259,9 @@
     "coreNotice": "En enregistrant tes réponses facultatives, tu acceptes leur utilisation pour comprendre tes besoins et orienter l’offre éducative. Tu peux les supprimer quand tu le souhaites."
   },
   "discoveries": {
+    "search": "Rechercher des indices",
+    "searchCount_one": "{{count}} indice trouvé",
+    "searchCount_other": "{{count}} indices trouvés",
     "emblemHint": "Essaie le symbole. Une petite découverte t’attend.",
     "stampsLabel": "Tampons d’exploration",
     "stampEarned": "Tampon obtenu !",

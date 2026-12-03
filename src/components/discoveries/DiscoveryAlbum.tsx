@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Award, Check, ChevronDown, Compass, Flag, Sparkles, Trophy } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Award, Check, ChevronDown, Compass, Flag, Search, Sparkles, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { discoveryLinks } from '@/features/discoveries/catalog';
 import { discoveryMilestones } from '@/features/discoveries/milestones';
@@ -15,10 +15,13 @@ export function DiscoveryAlbum({ className }: { className?: string }) {
   const album = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
   const [pendingOnly, setPendingOnly] = useState(false);
+  const [search, setSearch] = useState('');
   const found = useDiscoveries();
   const total = discoveryLinks.length;
   const next = discoveryLinks.find(({ id }) => !found.has(id));
-  const visible = pendingOnly ? discoveryLinks.filter(({ id }) => !found.has(id)) : discoveryLinks;
+  const fold = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase();
+  const term = fold(search.trim());
+  const visible = discoveryLinks.filter(({ id }) => (!next || !pendingOnly || !found.has(id)) && (!term || fold(t(`discoveries.hints.${id}`)).includes(term)));
 
   useEffect(() => {
     if (hash !== '#discoveries' || !album.current) return;
@@ -70,8 +73,14 @@ export function DiscoveryAlbum({ className }: { className?: string }) {
           {t('discoveries.pendingOnly')}
         </label>
       </div>}
+      <label className="mt-4 flex min-w-0 items-center gap-2 border border-input bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
+        <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span className="sr-only">{t('discoveries.search')}</span>
+        <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t('discoveries.search')} className="min-h-11 min-w-0 flex-1 bg-transparent text-sm outline-none" />
+      </label>
+      {term && <p role="status" className="mt-2 text-sm text-muted-foreground">{t('discoveries.searchCount', { count: visible.length })}</p>}
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-        {(next ? visible : discoveryLinks).map(({ id, to }) => {
+        {visible.map(({ id, to }) => {
           const unlocked = found.has(id);
           return <li key={id}>
             <Link to={to} className={cn('flex min-h-14 items-center gap-3 border px-3 py-2 text-sm hover:underline focus-visible:outline-ring',

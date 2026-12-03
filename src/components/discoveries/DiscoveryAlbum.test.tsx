@@ -30,3 +30,19 @@ it('records a keyboard discovery once and restores the album after remounting', 
   expect(screen.queryByRole('link', { name: /bússola.*Descoberta registada/ })).not.toBeInTheDocument();
   localStorage.clear();
 });
+
+
+it('filters the enlarged album by localized clues without changing recorded progress', async () => {
+  await i18n.changeLanguage('pt');
+  localStorage.clear();
+  renderWithProviders(<DiscoveryAlbum />);
+  const user = userEvent.setup();
+  await user.click(screen.getByText('Álbum de descobertas'));
+  const input = screen.getByRole('searchbox', { name: 'Pesquisar pistas' });
+  await user.type(input, 'logistica');
+  expect(screen.getByRole('link', { name: /rota secreta da Logística/ })).toHaveAttribute('href', '/courses/ifes-cariacica-logistica-subsequente#course-discovery');
+  expect(screen.queryByRole('link', { name: /bússola da página inicial/ })).not.toBeInTheDocument();
+  expect(screen.getByText(`0 de ${discoveryLinks.length} descobertas`)).toBeVisible();
+  await user.clear(input);
+  expect(screen.getByRole('link', { name: /bússola da página inicial/ })).toBeVisible();
+});
