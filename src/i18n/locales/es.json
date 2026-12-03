@@ -3893,7 +3893,10 @@
         "topic_exact": "Tema exacto en metadatos",
         "title_phrase": "Expresión temática en título"
       },
-      "validationNotice": "La validación pedagógica sigue siendo independiente de las señales textuales; no se infiere aprobación."
+      "validationNotice": "La validación pedagógica sigue siendo independiente de las señales textuales; no se infiere aprobación.",
+      "loading": "Cargando objetivos…",
+      "loadError": "No se pudieron cargar los objetivos.",
+      "notAvailable": "Detalles no disponibles para esta unidad."
     }
   }
 }

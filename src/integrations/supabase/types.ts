@@ -4245,6 +4245,14 @@ export type Database = {
       }
       kf_dashboard_v1: { Args: { p_days?: number }; Returns: Json }
       kf_demand_plan_v1: { Args: Record<PropertyKey, never>; Returns: Json }
+      kf_educational_coverage_summary_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_educational_coverage_unit_v1: {
+        Args: { p_unit_id: string }
+        Returns: Json
+      }
       kf_educational_coverage_v1: {
         Args: Record<PropertyKey, never>
         Returns: Json

@@ -3893,7 +3893,10 @@
         "topic_exact": "Exact topic in metadata",
         "title_phrase": "Topic phrase in title"
       },
-      "validationNotice": "Pedagogical validation remains independent of textual signals; no approval is inferred."
+      "validationNotice": "Pedagogical validation remains independent of textual signals; no approval is inferred.",
+      "loading": "Loading outcomes…",
+      "loadError": "Could not load outcomes.",
+      "notAvailable": "Details unavailable for this unit."
     }
   }
 }

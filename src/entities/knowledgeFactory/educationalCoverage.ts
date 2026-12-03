@@ -4,7 +4,9 @@ const count = z.number().int().nonnegative();
 const outcomeEvidence = z.object({ official: count, teacher_validated: count, editorial_proposal: count, unclassified: count });
 const historyRow = z.object({ observation_day: z.string(), observed_at: z.string(), courses: count, units: count, covered: count, with_playlist: count });
 const candidateExample = z.object({material_id:z.string(), title:z.string(), object_type:z.string(), basis:z.enum(['objective_exact','topic_exact','title_phrase'])});
-const alignment = z.object({method:z.literal('lexical_candidate_v1'),matched:count,total:count,pairs:count,objectives:z.array(z.object({outcome_id:z.string(),statement:z.string(),candidates:count,examples:z.array(candidateExample).max(3)}))});
+export const alignmentDetailSchema = z.object({method:z.literal('lexical_candidate_v1'),matched:count,total:count,pairs:count,objectives:z.array(z.object({outcome_id:z.string(),statement:z.string(),candidates:count,examples:z.array(candidateExample).max(3)}))});
+const alignment = alignmentDetailSchema.partial({objectives:true});
+export const alignmentSummarySchema = alignment.omit({objectives:true});
 const course = z.object({ course_slug: z.string(), course_title: z.string(), institution: z.string(), degree_type: z.string() });
 const unit = course.extend({
   unit_id: z.string(), unit_slug: z.string().nullable(), unit_title: z.string(), unit_code: z.string(), language: z.string(),

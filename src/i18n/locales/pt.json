@@ -3893,7 +3893,10 @@
         "topic_exact": "Tópico exato em metadados",
         "title_phrase": "Expressão temática no título"
       },
-      "validationNotice": "A validação pedagógica continua independente dos sinais textuais; nenhuma aprovação é inferida."
+      "validationNotice": "A validação pedagógica continua independente dos sinais textuais; nenhuma aprovação é inferida.",
+      "loading": "A carregar objetivos…",
+      "loadError": "Não foi possível carregar os objetivos.",
+      "notAvailable": "Detalhes indisponíveis para esta UC."
     }
   }
 }

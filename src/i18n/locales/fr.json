@@ -3893,7 +3893,10 @@
         "topic_exact": "Sujet exact dans les métadonnées",
         "title_phrase": "Expression thématique dans le titre"
       },
-      "validationNotice": "La validation pédagogique reste indépendante des signaux textuels ; aucune approbation n’est déduite."
+      "validationNotice": "La validation pédagogique reste indépendante des signaux textuels ; aucune approbation n’est déduite.",
+      "loading": "Chargement des objectifs…",
+      "loadError": "Impossible de charger les objectifs.",
+      "notAvailable": "Détails indisponibles pour cette unité."
     }
   }
 }
