@@ -21,3 +21,17 @@ The second CI job starts a disposable Supabase stack using the repository-pinned
 ## REST conflict semantics
 
 Business conflicts (creator rejection, stale review snapshots, replay and inconsistent evidence) use SQLSTATE `PT409`, mapped to HTTP 409. Do not raise `40001` for these non-transient domain conflicts: PostgREST may retry serialization errors automatically, including a known infinite-retry issue. See https://supabase.com/kb/troubleshooting/high-cpu-and-infinite-transaction-retries-when-using-custom-error-codes-in-rpc-functions-77326b . Actual database serialization failures remain distinct. The local Auth test must receive an explicit HTTP 409 and PT409 body, not a timeout. No production deployment occurred.
+
+## Reviewed withdrawal candidate (not installed)
+
+`withdrawal-candidate.sql` is a separate, one-way archival operation for a released pilot video. It locks object → video → provenance in the publication order, requires an actual authenticated editor and explicit confirmation with reason, validates the exact three snapshots and the linked original receipt, and atomically archives both visible records. The private withdrawal receipt preserves the original review unchanged. No deletion, relation mutation, automatic re-release, or rights certification. Existing direct editor grants are not a global enforcement boundary.
+
+The disposable SQL job runs withdrawal after the concurrency test commits the synthetic publication; tests assert rollback on a forced final-write failure, stale source rejection, authorization, replay, receipt preservation and anonymous invisibility. Before deployment, verify real Auth/PostgREST, hosted schema and public resource/sequence projections, then create a versioned migration and add a dedicated withdrawal UI. Read-only hosted observation 2026-12-03: 20 pilot drafts, zero published; 16 incoming relations, zero public parent relations. This snapshot is not a guarantee of future sequence visibility.
+
+### Hosted projection inspection (2026-12-03, read-only)
+
+- Both hosted status constraints accept `archived` for learning objects and YouTube videos.
+- `list_public_editorial_sequences_v2` and `list_public_sequences_for_video_v1` explicitly require the child object to be published and active, the canonical video to be published, and an independently approved relation. Archived references cannot satisfy these predicates.
+- `get_public_catalog_counts_v1` and `list_public_resource_topics_v1` explicitly require published active/published objects. Withdrawal excludes the reference from these projections by construction.
+- These are inspections of deployed function definitions, not a live withdrawal test. A published empty sequence may still be returned by the summary RPC; the cultural UI currently filters zero-item sequences. Keep relations and historical decisions; separate path approval and cache refresh remain necessary. Audit other public projections before deployment.
+- The local Auth suite now tests both release and withdrawal with synthetic accounts, exact REST snapshots, private receipt readback, public invisibility and replay rejection. No real account or data is altered.
