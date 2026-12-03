@@ -3834,7 +3834,11 @@
       "outcome_unclassified": "Objectifs sans classification positive",
       "alignment_missing": "Unités avec objectifs sans candidats",
       "alignment_found": "Unités avec candidats",
-      "alignment_unknown": "Unités avec objectifs non mesurés"
+      "alignment_unknown": "Unités avec objectifs non mesurés",
+      "health_attention": "Unités avec ressources à revoir",
+      "health_unchecked": "Unités avec ressources sans preuve",
+      "health_stale": "Unités avec preuve ancienne",
+      "health_unknown": "Unités sans mesure de santé"
     },
     "priority": {
       "0": "Vérifier la mesure",
@@ -3897,6 +3901,23 @@
       "loading": "Chargement des objectifs…",
       "loadError": "Impossible de charger les objectifs.",
       "notAvailable": "Détails indisponibles pour cette unité."
+    },
+    "health": {
+      "title": "Santé des ressources",
+      "description": "Dernière preuve enregistrée pour les vidéos et références externes reconnues. Une preuve de plus de {{days}} jours doit être actualisée ; elle ne prouve ni disponibilité actuelle ni lecture. L’absence de preuve n’est pas un échec.",
+      "global": "Inventaire global des objets distincts (indépendant des filtres). Les cartes comptent les unités du périmètre sélectionné ; un objet peut affecter plusieurs unités.",
+      "unavailable": "Mesure de santé indisponible.",
+      "type": "Type",
+      "total": "Total",
+      "checked": "Vérifiés",
+      "positive": "Preuve positive",
+      "review": "À revoir",
+      "inconclusive": "Non concluants",
+      "other": "Autres états",
+      "unchecked": "Sans preuve",
+      "stale": "Preuve ancienne",
+      "latest_evidence": "Dernière preuve",
+      "unitSummary": "{{checked}}/{{total}} avec preuve · {{attention}} à revoir · {{stale}} anciennes"
     }
   }
 }

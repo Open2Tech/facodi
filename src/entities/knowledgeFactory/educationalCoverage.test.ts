@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit } from './educationalCoverage';
+import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit } from './educationalCoverage';
 import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
@@ -49,6 +49,16 @@ describe('educational coverage',()=>{
     expect(alignmentDetailSchema.safeParse({...summary,objectives:[]}).success).toBe(true);
     expect(knowledgeFactoryKeys.coverageUnit('a','1')).not.toEqual(knowledgeFactoryKeys.coverageUnit('b','1'));
     expect(knowledgeFactoryKeys.coverageUnit('a','1')).not.toEqual(knowledgeFactoryKeys.coverageUnit('a','2'));
+  });
+  it('distinguishes unverified resources, dated evidence and unknown health measurements',()=>{
+    const known=row({resource_health:{total:3,checked:2,unchecked:1,positive:1,review:1,inconclusive:0,other:0,stale:2,latest_evidence:'2026-11-15T00:00:00Z'}});
+    const empty=row({resource_health:{total:0,checked:0,unchecked:0,positive:0,review:0,inconclusive:0,other:0,stale:0,latest_evidence:null}});
+    expect(summarizeResourceHealth([known,empty,row()])).toEqual({measured:2,unknown:1,attention:1,unchecked:1,stale:1});
+    expect(matchesGap(known,'health_attention')).toBe(true);
+    expect(matchesGap(known,'health_stale')).toBe(true);
+    expect(matchesGap(empty,'health_unchecked')).toBe(false);
+    expect(matchesGap(row(),'health_unchecked')).toBe(false);
+    expect(matchesGap(row(),'health_unknown')).toBe(true);
   });
   it('does not divide by zero or mix identities',()=>{
     expect(summarizeCoverage([])).toMatchObject({total:0,measured:0,covered:0,empty:0});

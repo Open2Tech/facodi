@@ -3834,7 +3834,11 @@
       "outcome_unclassified": "Com objetivos sem classificação positiva",
       "alignment_missing": "UCs com objetivos sem candidato",
       "alignment_found": "UCs com candidatos",
-      "alignment_unknown": "UCs com objetivos não medidos"
+      "alignment_unknown": "UCs com objetivos não medidos",
+      "health_attention": "UCs com recursos a rever",
+      "health_unchecked": "UCs com recursos sem evidência",
+      "health_stale": "UCs com evidência antiga",
+      "health_unknown": "UCs sem medição de saúde"
     },
     "priority": {
       "0": "Investigar medição",
@@ -3897,6 +3901,23 @@
       "loading": "A carregar objetivos…",
       "loadError": "Não foi possível carregar os objetivos.",
       "notAvailable": "Detalhes indisponíveis para esta UC."
+    },
+    "health": {
+      "title": "Saúde dos recursos",
+      "description": "Última evidência registada para vídeos e referências externas reconhecidos. Evidência com mais de {{days}} dias requer atualização; não é prova de disponibilidade atual nem de reprodução. A ausência de evidência não é uma falha.",
+      "global": "Inventário global de objetos distintos (independente dos filtros). Os cartões acima contam UCs no âmbito selecionado; um objeto pode afetar várias UCs.",
+      "unavailable": "Medição de saúde indisponível.",
+      "type": "Tipo",
+      "total": "Total",
+      "checked": "Verificados",
+      "positive": "Evidência positiva",
+      "review": "Rever",
+      "inconclusive": "Inconclusivos",
+      "other": "Outros estados",
+      "unchecked": "Sem evidência",
+      "stale": "Evidência antiga",
+      "latest_evidence": "Última evidência",
+      "unitSummary": "{{checked}}/{{total}} com evidência · {{attention}} a rever · {{stale}} antigos"
     }
   }
 }
