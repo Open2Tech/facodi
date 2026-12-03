@@ -23,30 +23,40 @@ def pair(enabled):
     state = "ENABLE" if enabled else "DISABLE"
     for table in ("courses", "learning_objects"):
         checked(f"ALTER TABLE facodi.{table} {state} TRIGGER seo_revision_v1")
-    # Distinct primary keys: the fixture never conflicts on catalogue rows.
-    # Wait until each session holds its first table's revision lock before
-    # allowing the second writes. Application names are local to this test.
-    first = ("courses", "learning_objects")
-    second = ("learning_objects", "courses")
-    def transaction(order, n):
-        a,b = order
-        sql = f"""
-        SET application_name = 'seo-rehearsal-{n}';
-        SET statement_timeout='8s';
-        SET deadlock_timeout='200ms';
-        BEGIN;
-        INSERT INTO facodi.{a} VALUES ({100+n},true);
-        SELECT pg_sleep(2);
-        INSERT INTO facodi.{b} VALUES ({100+n},true);
-        COMMIT;"""
-        start = time.monotonic()
-        result = run(sql)
-        return {"returncode": result.returncode, "seconds": round(time.monotonic()-start, 3),
-                "deadlock": "deadlock detected" in result.stderr, "stderr": result.stderr}
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        a = pool.submit(transaction, first, 1)
-        b = pool.submit(transaction, second, 2)
-        results = [a.result(), b.result()]
+    # Distinct primary keys isolate the revision locks from catalogue row
+    # locks. Both sessions must reach the barrier after their first write.
+    orders = [("courses", "learning_objects"), ("learning_objects", "courses")]
+    sessions = []
+    start = time.monotonic()
+    pool = ThreadPoolExecutor(max_workers=2)
+    try:
+        for i, (first, _) in enumerate(orders, 1):
+            proc = subprocess.Popen(BASE, env=ENV, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE, text=True)
+            sessions.append(proc)
+            proc.stdin.write(f"SET statement_timeout='8s'; SET deadlock_timeout='200ms'; BEGIN;\n"
+                             f"INSERT INTO facodi.{first} VALUES ({100+i},true);\n"
+                             "\\echo READY\n")
+            proc.stdin.flush()
+        barriers = [pool.submit(proc.stdout.readline) for proc in sessions]
+        assert all(future.result(timeout=10).strip() == "READY" for future in barriers)
+        completions = [
+            pool.submit(proc.communicate,
+                        f"INSERT INTO facodi.{orders[i][1]} VALUES ({101+i},true);\nCOMMIT;\n\\q\n",
+                        timeout=12)
+            for i, proc in enumerate(sessions)
+        ]
+        results = []
+        for proc, future in zip(sessions, completions):
+            _, stderr = future.result(timeout=13)
+            results.append({"returncode": proc.returncode, "seconds": round(time.monotonic()-start, 3),
+                            "deadlock": "deadlock detected" in stderr, "stderr": stderr})
+    finally:
+        for proc in sessions:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait(timeout=3)
+        pool.shutdown(wait=True)
     print(f"trigger_enabled={enabled} results={results}", flush=True)
     for table in ("courses", "learning_objects"):
         checked(f"DELETE FROM facodi.{table} WHERE id IN (101,102)")
