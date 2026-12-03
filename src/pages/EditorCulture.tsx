@@ -5,13 +5,15 @@ import { ArrowLeft, ArrowUpRight, ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageState } from '@/components/layout/PageState';
 import { Pagination } from '@/components/course/Pagination';
+import { CultureWithdrawalForm } from '@/components/editorial/CultureWithdrawalForm';
 import { CultureReleaseForm } from '@/components/editorial/CultureReleaseForm';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
 import { cultureInfo, culturePublicationState, cultureSourceEvidence, readCultureParams } from '@/entities/course/culture';
+import { cultureWithdrawalSnapshot } from '@/entities/course/cultureWithdrawal';
 import { cultureReviewSnapshot } from '@/entities/course/cultureRelease';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
-import { useCultureReview, useCultureRelease } from '@/features/courses/queries/useCourses';
+import { useCultureReview, useCultureRelease, useCultureWithdrawal } from '@/features/courses/queries/useCourses';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 
 export default function EditorCulture() {
@@ -22,8 +24,9 @@ export default function EditorCulture() {
   const { user, role } = useAuth();
   const reviewerId = user && !user.is_anonymous && canAccessFacodiRoute(role, 'editor') ? user.id : null;
   const release = useCultureRelease();
-  const [selected, setSelected] = useState<{ id: string; reviewerId: string; page: number } | null>(null);
-  const [completed, setCompleted] = useState<{ reviewerId: string; title: string; id: string } | null>(null);
+  const withdraw = useCultureWithdrawal();
+  const [selected, setSelected] = useState<{ id: string; reviewerId: string; page: number; action: 'release' | 'withdraw' } | null>(null);
+  const [completed, setCompleted] = useState<{ reviewerId: string; title: string; id: string; action: 'release' | 'withdraw' } | null>(null);
   return <div className="min-w-0 space-y-6">
     <Link to="/editor" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"><ArrowLeft className="size-4" aria-hidden="true" />{t('editor.heading')}</Link>
     <header className="border-t-4 border-t-brand-cyan pt-6">
@@ -38,7 +41,7 @@ export default function EditorCulture() {
       </ul>
       <p className="mt-4 text-sm font-semibold">{t('culture.review.noAutoApproval')}</p>
     </aside>
-    {completed && completed.reviewerId === reviewerId && <p role="status" className="border border-input p-3 text-sm font-semibold">{t('culture.decision.completed')} {completed.title}</p>}
+    {completed && completed.reviewerId === reviewerId && <p role="status" className="border border-input p-3 text-sm font-semibold">{t(completed.action === 'release' ? 'culture.decision.completed' : 'culture.withdrawal.completed')} {completed.title}</p>}
     {query.isPending ? <PageState loading /> : query.error ? <PageState level="h2" title={t('common.error')} retry={() => void query.refetch()} /> :
       <>
         <p role="status" className="font-mono text-sm text-muted-foreground">{t('catalog.results', { count: query.data.total })}</p>
@@ -53,6 +56,7 @@ export default function EditorCulture() {
               && (!pilot || row.metadata.culture_batch === 'culture-pilot-v1'));
             const source = sources.length === 1 ? sources[0] : undefined;
             const snapshot = cultureReviewSnapshot(item, reviewerId);
+            const withdrawalSnapshot = cultureWithdrawalSnapshot(item, reviewerId);
             const evidence = cultureSourceEvidence(source?.metadata);
             const canonical = item.youtube_videos;
             const publicationState = culturePublicationState(item, canonical);
@@ -82,17 +86,29 @@ export default function EditorCulture() {
                 {evidence.publisher && <a className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4" href={evidence.publisher} target="_blank" rel="noopener noreferrer">{t('culture.review.publisher')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
                 {evidence.additional && <a className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4" href={evidence.additional} target="_blank" rel="noopener noreferrer">{t('culture.review.additional')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
               </div>
-              {pilot && !item.published ? snapshot && reviewerId && !(completed?.id === item.id && completed.reviewerId === reviewerId) ? (
-                selected?.id === item.id && selected.reviewerId === reviewerId && selected.page === page
+              {pilot && !item.published ? snapshot && reviewerId && !(completed?.id === item.id && completed.reviewerId === reviewerId && completed.action === 'release') ? (
+                selected?.id === item.id && selected.reviewerId === reviewerId && selected.page === page && selected.action === 'release'
                   ? <CultureReleaseForm snapshot={snapshot} title={item.title}
                       onCancel={() => { setSelected(null); void query.refetch(); }}
                       onRelease={async payload => {
                         await release.mutateAsync(payload);
-                        setCompleted({ reviewerId, title: item.title, id: item.id });
+                        setCompleted({ reviewerId, title: item.title, id: item.id, action: 'release' });
                         setSelected(null);
                       }} />
-                  : <Button className="mt-auto min-h-11 whitespace-normal" disabled={release.isPending || query.isFetching}
-                      onClick={() => { setSelected({ id: item.id, reviewerId, page }); }}>{t('culture.decision.title')}</Button>
+                  : <Button className="mt-auto min-h-11 whitespace-normal" disabled={release.isPending || withdraw.isPending || query.isFetching}
+                      onClick={() => { setSelected({ id: item.id, reviewerId, page, action: 'release' }); }}>{t('culture.decision.title')}</Button>
+              ) : null : pilot ? withdrawalSnapshot && reviewerId && !(completed?.id === item.id && completed.reviewerId === reviewerId && completed.action === 'withdraw') ? (
+                selected?.id === item.id && selected.reviewerId === reviewerId && selected.page === page && selected.action === 'withdraw'
+                  ? <CultureWithdrawalForm snapshot={withdrawalSnapshot} title={item.title}
+                      onCancel={() => { setSelected(null); void query.refetch(); }}
+                      onWithdraw={async payload => {
+                        await withdraw.mutateAsync(payload);
+                        setCompleted({ reviewerId, title: item.title, id: item.id, action: 'withdraw' });
+                        setSelected(null);
+                      }} />
+                  : <Button variant="outline" className="mt-auto min-h-11 whitespace-normal"
+                      disabled={release.isPending || withdraw.isPending || query.isFetching}
+                      onClick={() => setSelected({ id: item.id, reviewerId, page, action: 'withdraw' })}>{t('culture.withdrawal.title')}</Button>
               ) : null : <Button asChild variant="outline" className="mt-auto min-h-11 justify-between whitespace-normal"><Link to={'/editor?' + editParams.toString()}>{t('culture.review.existingEditor')}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /></Link></Button>}
             </li>;
           })}

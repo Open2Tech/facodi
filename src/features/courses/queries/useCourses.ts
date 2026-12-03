@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unitQueryOptions } from './unitQuery';
 import { courseKeys } from '@/entities/course/course.keys';
-import { listCultureResources, listCultureReview, releaseReviewedCulturalVideo } from '@/entities/course/course.api';
+import { listCultureResources, listCultureReview, releaseReviewedCulturalVideo, withdrawReviewedCulturalVideo } from '@/entities/course/course.api';
+import type { CultureWithdrawalPayload } from '@/entities/course/cultureWithdrawal';
 import type { CultureReleasePayload } from '@/entities/course/cultureRelease';
 import type { CultureParams } from '@/entities/course/culture';
 import { listCommunityCourses, getResourceContext, listChannelVideos, listFeaturedVideos, listContainedVideos, changePublication, findContentOptions, getCatalogCounts, getCourse, getObjectTypeFacets, getOverview, getUnitFacets, getResource, listPublicCourses, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
@@ -36,6 +37,19 @@ export function useCultureRelease() {
     mutationFn: (payload: CultureReleasePayload) => {
       if (!user || user.is_anonymous || !canAccessFacodiRoute(role, 'editor')) throw new Error('culture_editor_required');
       return releaseReviewedCulturalVideo(payload);
+    },
+    retry: false,
+    onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
+    onError: () => client.invalidateQueries({ queryKey: ['facodi', 'private', user?.id ?? '', 'culture-review'] }),
+  });
+}
+export function useCultureWithdrawal() {
+  const client = useQueryClient();
+  const { user, role } = useAuth();
+  return useMutation({
+    mutationFn: (payload: CultureWithdrawalPayload) => {
+      if (!user || user.is_anonymous || !canAccessFacodiRoute(role, 'editor')) throw new Error('culture_editor_required');
+      return withdrawReviewedCulturalVideo(payload);
     },
     retry: false,
     onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
