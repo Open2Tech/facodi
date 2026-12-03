@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { CountProgressTrack } from '@/components/ui/CountProgressTrack';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, Check, LogIn, RotateCcw } from 'lucide-react';
@@ -73,10 +74,10 @@ export function IfesStudyProgressPanel({ courseSlug, courseCode, units }: Props)
           {total ? Math.round(completed * 100 / total) : 0}%
         </span>}
       </div>
-      {progress.isSuccess && <progress
-        className="mt-4 h-2 w-full accent-foreground"
-        value={completed} max={Math.max(total, 1)}
-        aria-label={t('ifesProgress.overallProgress')}
+      {progress.isSuccess && <CountProgressTrack
+        className="mt-4" completed={completed} total={total}
+        label={t('ifesProgress.overallProgress')}
+        valueText={t('ifesProgress.summary', { completed, total, yearCompleted: selectedCompleted, yearTotal: selectedTotal })}
       />}
       {progress.error && <p role="alert" className="mt-3 text-sm">
         {t('ifesProgress.loadError')}{' '}

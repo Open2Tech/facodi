@@ -1,3 +1,4 @@
+import { CountProgressTrack } from '@/components/ui/CountProgressTrack';
 import { PageState } from '@/components/layout/PageState';
 import { DashboardSectionHeading } from './DashboardSectionHeading';
 import {Link} from 'react-router-dom';
@@ -22,7 +23,7 @@ export function LabProgressOverview(){
     <p className="mt-2 text-sm text-muted-foreground">{t('labChallenges.overviewDescription')}</p>
     {query.isError?<PageState compact description={t('labChallenges.savedLoadFailed')} retry={()=>void query.refetch()}/>:query.isPending?<PageState compact loading/>:<>
       <p className="mt-4 font-semibold">{t('labChallenges.overviewCount',{completed:summary.completed,total:summary.total})}</p>
-      <progress aria-label={t('labChallenges.overviewTitle')} className="mt-2 h-2.5 w-full accent-primary" max={summary.total} value={summary.completed}/>
+      <CountProgressTrack label={t('labChallenges.overviewTitle')} className="mt-2" total={summary.total} completed={summary.completed} valueText={t('labChallenges.overviewCount',{completed:summary.completed,total:summary.total})}/>
       <p className="mt-2 text-sm text-muted-foreground">{t('labChallenges.overviewModels',{finished:summary.finished,total:summary.models.length})}</p>
       {recommendations.length>0&&<div className="mt-5 border-t border-input pt-4">
         <h3 className="font-semibold">{t('labChallenges.recommendTitle')}</h3>
