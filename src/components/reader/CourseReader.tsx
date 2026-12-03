@@ -10,6 +10,7 @@ import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { useSaveCommunityReview } from '@/features/courses/queries/useCommunityReviewResults';
 import { useCommunityProgress } from '@/features/courses/queries/useCommunityProgress';
 import { PageState } from '@/components/layout/PageState';
+import { learningActionClass } from '@/components/layout/learningActionClass';
 import { PageSeo } from '@/components/layout/PageSeo';
 import { YouTubePlayer } from '@/components/resource/YouTubePlayer';
 import { CourseReview } from './CourseReview';
@@ -130,13 +131,13 @@ export default function CourseReader({ course, editions }: { course: LearningObj
   return <article lang={course.language} className="pb-8">
     <PageSeo {...resourceMeta(course, null, {resources:t('nav.resources'), type:t('reader.course')})} />
     <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-input pb-5">
-      <div><div className="flex items-center gap-3"><span className="rounded border border-foreground bg-brand-mint p-2 text-brand-ink"><BookOpen aria-hidden="true" /></span><h1 className="max-w-xl text-xl font-bold">{course.title}</h1></div>
+      <div className="min-w-0"><div className="flex items-center gap-3"><span className="shrink-0 rounded border border-foreground bg-brand-mint p-2 text-brand-ink"><BookOpen aria-hidden="true" /></span><h1 className="min-w-0 max-w-xl text-xl font-semibold [overflow-wrap:anywhere]">{course.title}</h1></div>
         <details className="mt-2 max-w-prose text-sm"><summary className="cursor-pointer py-1 underline underline-offset-4">{t('reader.about')}</summary>
           <p className="mt-2">{t('reader.training')}</p>
           <ul className="my-3 list-disc space-y-1 pl-5">{outcomes.map(outcome => <li key={outcome}>{outcome}</li>)}</ul>
           {source && <a href={source} target="_blank" rel="noreferrer" className="font-medium underline">{t('reader.syllabus')}</a>}
         </details></div>
-      <nav aria-label={t('reader.editions')} className="flex gap-3">{Object.entries(editions).filter(([lang])=>lang!==course.language).map(([lang,slug])=><Link key={lang} lang={lang} to={readerPath(slug,number)} className="inline-flex min-h-10 items-center font-semibold underline underline-offset-4">{new Intl.DisplayNames([lang],{type:'language'}).of(lang)}</Link>)}</nav>
+      <nav aria-label={t('reader.editions')} className="flex min-w-0 flex-wrap gap-3">{Object.entries(editions).filter(([lang])=>lang!==course.language).map(([lang,slug])=><Link key={lang} lang={lang} to={readerPath(slug,number)} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{new Intl.DisplayNames([lang],{type:'language'}).of(lang)}</Link>)}</nav>
     </header>
     {modules.length > 0 && <section aria-label={t('sequences.yourProgress')} className="mb-5 border border-input bg-card px-4 py-3">
       {!progress.signedIn ? <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -145,7 +146,7 @@ export default function CourseReader({ course, editions }: { course: LearningObj
       </div> : progress.isError ? <p role="alert" className="text-sm">{t('sequences.loadFailed')} <button type="button" className="font-semibold underline" onClick={() => void progress.refetch()}>{t('common.retry')}</button></p>
         : !progress.isSuccess ? <p role="status" className="text-sm text-muted-foreground">{t('common.loading')}</p>
         : <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <SequenceProgress className="min-w-48 flex-1" completed={progress.completed} total={modules.length} label={t('sequences.progressLabel', { title: course.title })} />
+          <SequenceProgress className="min-w-0 flex-1 basis-48" completed={progress.completed} total={modules.length} label={t('sequences.progressLabel', { title: course.title })} />
           {progress.nextLesson !== null && progress.nextLesson !== number && <Link className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4" to={readerPath(course.slug, progress.nextLesson)}>{t('sequences.continue', { title: shortTitle(modules[progress.nextLesson - 1].title) })}<ArrowRight size={16} aria-hidden="true" /></Link>}
           <p className="basis-full text-xs text-muted-foreground">{t('sequences.selfReported')}</p>
           {progress.completed === modules.length && <ShareAchievementButton title={course.title} path={`/resources/${encodeURIComponent(course.slug)}`} lessons={modules.length} kind="community" />}
@@ -153,14 +154,14 @@ export default function CourseReader({ course, editions }: { course: LearningObj
         </div>}
     </section>}
     {modules.length > 0 && <CourseReview key={course.id + ':' + progress.userId} modules={modules} courseSlug={course.slug} language={course.language} onFinished={progress.signedIn ? summary => reviewSave.mutate(summary) : undefined} saveStatus={reviewSave.status} onReset={reviewSave.reset} />}
-    {outline.isError ? <PageState title={t('common.error')} retry={() => void outline.refetch()} />
-      : outline.isPending ? <PageState loading /> : !active ? <PageState title={t('common.notFound')} /> : <div className="grid items-start gap-6 lg:grid-cols-[minmax(13rem,18rem)_minmax(0,1fr)] lg:gap-10">
+    {outline.isError ? <PageState level="h2" title={t('common.error')} retry={() => void outline.refetch()} />
+      : outline.isPending ? <PageState loading /> : !active ? <PageState level="h2" title={t('common.notFound')} /> : <div className="grid items-start gap-6 lg:grid-cols-[minmax(13rem,18rem)_minmax(0,1fr)] lg:gap-10">
         <aside className="hidden rounded-lg border border-input bg-card lg:block">
           <h2 className="border-b border-input px-4 py-3 font-semibold">{t('reader.contents')}</h2>
           <ol className="max-h-[70vh] overflow-auto p-2">{modules.map((m,i)=><li key={m.id}>
             <Link to={readerPath(course.slug,i+1)} aria-current={i+1===number?'step':undefined}
-              className="flex items-baseline gap-3 rounded px-3 py-2 text-sm hover:bg-muted aria-[current=step]:bg-brand-mint aria-[current=step]:font-semibold aria-[current=step]:text-brand-ink">
-              <span className="font-mono text-xs">{String(i+1).padStart(2,'0')}</span>{shortTitle(m.title)}{progress.byId.get(m.id)?.status === 'completed' ? <Check className="ml-auto h-4 w-4 shrink-0" aria-label={t('sequences.completed')} /> : progress.byId.has(m.id) ? <CircleDot className="ml-auto h-3.5 w-3.5 shrink-0" aria-label={t('sequences.started')} /> : null}</Link></li>)}</ol>
+              className="flex min-h-11 min-w-0 items-baseline gap-3 rounded px-3 py-2 text-sm [overflow-wrap:anywhere] hover:bg-muted aria-[current=step]:bg-brand-mint aria-[current=step]:font-semibold aria-[current=step]:text-brand-ink">
+              <span className="shrink-0 font-mono text-xs">{String(i+1).padStart(2,'0')}</span>{shortTitle(m.title)}{progress.byId.get(m.id)?.status === 'completed' ? <Check className="ml-auto h-4 w-4 shrink-0" aria-label={t('sequences.completed')} /> : progress.byId.has(m.id) ? <CircleDot className="ml-auto h-3.5 w-3.5 shrink-0" aria-label={t('sequences.started')} /> : null}</Link></li>)}</ol>
         </aside>
         <div className="min-w-0">
           <label className="mb-4 block text-sm font-semibold lg:hidden">{t('reader.contents')}
@@ -168,19 +169,19 @@ export default function CourseReader({ course, editions }: { course: LearningObj
               {modules.map((m,i)=><option value={i+1} key={m.id}>{progress.byId.get(m.id)?.status === 'completed' ? '✓ ' : progress.byId.has(m.id) ? '• ' : ''}{m.title}</option>)}
             </select></label>
           <p className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">{t('reader.position',{number,total:modules.length})}</p>
-          <h2 ref={titleRef} tabIndex={-1} className="mb-4 scroll-mt-20 text-3xl font-bold leading-tight tracking-tight md:text-4xl">{shortTitle(active.title)}</h2>
+          <h2 ref={titleRef} tabIndex={-1} className="mb-4 scroll-mt-36 text-2xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-3xl md:text-4xl">{shortTitle(active.title)}</h2>
           {lesson.data?.module.id === active.id && <div className="mb-5"><StudyNotesAction key={active.id} scope="module" resource={{ id: active.id, slug: active.slug, title: active.title, type: 'module', href: readerPath(course.slug, number) }} /></div>}
-          {lesson.isError ? <PageState title={t('common.error')} retry={()=>void lesson.refetch()} /> : lesson.isPending ? <PageState loading /> : lesson.data ? <Lesson key={lesson.data.module.id} detail={lesson.data} /> : <PageState title={t('common.notFound')} />}
+          {lesson.isError ? <PageState level="h2" title={t('common.error')} retry={()=>void lesson.refetch()} /> : lesson.isPending ? <PageState loading /> : lesson.data ? <Lesson key={lesson.data.module.id} detail={lesson.data} /> : <PageState level="h2" title={t('common.notFound')} />}
           {progress.signedIn && progress.isSuccess && lesson.data?.module.id === active.id && <div className="mt-6 flex items-center gap-3">
             <button type="button" aria-pressed={completed} disabled={progress.toggle.isPending}
-              className="inline-flex min-h-11 items-center gap-2 border border-foreground px-4 text-sm font-semibold hover:bg-muted disabled:opacity-60"
+              className={learningActionClass('secondary')}
               onClick={() => progress.toggle.mutate({ moduleId: active.id, completed: !completed }, { onError: () => toast.error(t('sequences.saveFailed')) })}>
               <Check size={16} aria-hidden="true" />{completed ? t('sequences.completed') : t('sequences.markComplete')}
             </button>
           </div>}
           <nav aria-label={t('reader.contents')} className="mt-8 flex flex-wrap justify-between gap-3 border-t border-input pt-5">
-            {number>1 && <Link className="inline-flex min-h-11 items-center gap-2 rounded border border-input px-4 font-semibold" to={readerPath(course.slug,number-1)}><ArrowLeft size={16} />{t('reader.previous')}</Link>}
-            {number<modules.length && <Link className="ml-auto inline-flex min-h-11 items-center gap-2 rounded border border-foreground bg-primary px-4 font-semibold text-primary-foreground" to={readerPath(course.slug,number+1)}>{t('reader.next')}<ArrowRight size={16} /></Link>}
+            {number>1 && <Link className={learningActionClass('secondary')} to={readerPath(course.slug,number-1)}><ArrowLeft size={16} aria-hidden="true" />{t('reader.previous')}</Link>}
+            {number<modules.length && <Link className={learningActionClass('primary', 'ml-auto')} to={readerPath(course.slug,number+1)}>{t('reader.next')}<ArrowRight size={16} aria-hidden="true" /></Link>}
           </nav>
         </div>
       </div>}
