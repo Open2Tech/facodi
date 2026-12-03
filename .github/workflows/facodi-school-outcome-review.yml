@@ -107,33 +107,12 @@ jobs:
             exit 1
           fi
           python3 "$GITHUB_WORKSPACE/scripts/test-school-outcome-review-auth.py"
-          # Candidate-specific advisors run only against the disposable localhost stack.
+          # Gate the entire disposable stack using the CLI's own severity exit code.
+          # This is deliberately stricter than filtering candidate findings from
+          # unstable machine-output schemas. No hosted advisor or database call.
           "$cli" db advisors --help
-          # The CLI's --output is for status variables, not advisor output.
-          "$cli" db advisors --local --output-format json >"$work/advisors.json" 2>"$work/advisors.stderr"
-          python3 - "$work/advisors.json" "$work/advisors.stderr" <<'PY'
-          import json,pathlib,sys
-          output=pathlib.Path(sys.argv[1]).read_text().strip()
-          diagnostic=pathlib.Path(sys.argv[2]).read_text().strip()
-          # Some CLI releases emit an explicit clean result only on stderr.
-          # Empty output without this exact success marker remains a hard failure.
-          if not output:
-              assert any(line.strip()=="No issues found" for line in diagnostic.splitlines()), "Missing structured advisor output and clean marker"
-              raw=[]
-          elif output=="No issues found":
-              raw=[]
-          else:
-              raw=json.loads(output)
-          if isinstance(raw,dict):
-              raw=raw.get("lints",raw.get("result",raw.get("advisors")))
-          assert isinstance(raw,list), "Unexpected advisor output"
-          candidate=[row for row in raw if "school_outcome_review" in json.dumps(row)]
-          for row in candidate:
-              print("candidate advisor:",row.get("name"),row.get("level"),row.get("detail"),row.get("remediation"))
-          blocking=[row for row in candidate if str(row.get("level","")).upper() in ("WARN","WARNING","ERROR")]
-          assert not blocking, "Candidate-specific advisor findings require review"
-          print("school_outcome_review_candidate_advisors_passed")
-          PY
+          "$cli" db advisors --local --type all --level warn --fail-on warn
+          echo "school_outcome_review_local_advisor_gate_passed"
           # Generate but do not deploy or commit the candidate migration.
           "$cli" migration new --help
           "$cli" migration new facodi_school_outcome_review_checks
