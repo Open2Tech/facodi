@@ -385,7 +385,7 @@ describe('FACODI Data API contract', () => {
       expect(request.headers.get('Accept-Profile')).toBe('facodi');
       expect(url.searchParams.get('parent_object_id')).toBe('eq.unit-lo');
       expect(url.searchParams.get('relation_type')).toBe('eq.contains');
-      expect(url.searchParams.get('metadata->>review_status')).toBe('eq.approved');
+      expect(url.searchParams.get('or')).toBe('(metadata->>review_status.eq.approved,and(metadata->>publication_batch.eq.usp_audiovisual_public_preview_v1,metadata->>publication_review_status.eq.approved_reference_preview))');
       expect(url.searchParams.get('child.object_type')).toBe('eq.video');
       expect(url.searchParams.get('child.published')).toBe('eq.true');
       expect(url.searchParams.get('child.status')).toBe('in.(active,published)');
@@ -401,7 +401,8 @@ describe('FACODI Data API contract', () => {
     server.use(http.get(`${endpoint}/learning_object_relations`, ({ request }) => {
       const url = new URL(request.url);
       parents.push(url.searchParams.get('parent_object_id'));
-      expect(url.searchParams.get('metadata->>review_status')).toBe('eq.approved');
+      if (url.searchParams.has('parent_object_id')) expect(url.searchParams.get('or')).toBe('(metadata->>review_status.eq.approved,and(metadata->>publication_batch.eq.usp_audiovisual_public_preview_v1,metadata->>publication_review_status.eq.approved_reference_preview))');
+      else expect(url.searchParams.get('metadata->>review_status')).toBe('eq.approved');
       expect(url.searchParams.get('child.published')).toBe('eq.true');
       return HttpResponse.json([video('a', 'One'), video('b', 'One'), video('a', 'One'), video('c', 'Two')]);
     }));
@@ -416,7 +417,7 @@ describe('FACODI Data API contract', () => {
         const url = new URL(request.url);
         if (url.searchParams.has('child_object_id')) {
           expect(url.searchParams.get('child_object_id')).toBe('eq.video');
-          expect(url.searchParams.get('metadata->>review_status')).toBe('eq.approved');
+          expect(url.searchParams.get('or')).toBe('(metadata->>review_status.eq.approved,and(metadata->>publication_batch.eq.usp_audiovisual_public_preview_v1,metadata->>publication_review_status.eq.approved_reference_preview))');
           return HttpResponse.json([{ parent_object_id: 'unit-lo' }, { parent_object_id: 'unit-lo' }]);
         }
         return HttpResponse.json([{ position: 1, child: { id: 'video' } }, { position: 2, child: { id: 'next' } }]);
