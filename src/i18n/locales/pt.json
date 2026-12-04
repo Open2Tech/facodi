@@ -263,6 +263,168 @@
     "challengeCorrect": "Acertaste!",
     "challengeRetry": "Ainda não. Experimenta a outra opção.",
     "challenges": {
+      "psychology": {
+        "question": "Num estudo, duas variáveis estão correlacionadas. Isso prova causalidade?",
+        "a": "Não",
+        "b": "Sim",
+        "explanation": "Uma correlação pode resultar de outros fatores; a causalidade exige evidência adicional."
+      },
+      "neuroscience": {
+        "question": "Qual estrutura transmite sinais entre muitos neurónios?",
+        "a": "O núcleo celular",
+        "b": "A sinapse",
+        "explanation": "As sinapses permitem a comunicação entre células nervosas."
+      },
+      "biochemistry": {
+        "question": "Qual é o efeito de uma enzima catalítica na energia de ativação?",
+        "a": "Reduz a energia necessária",
+        "b": "Aumenta sempre a energia necessária",
+        "explanation": "O catalisador oferece uma via de reação com menor energia de ativação."
+      },
+      "biomedicine": {
+        "question": "Uma amostra de controlo negativo serve sobretudo para detetar…",
+        "a": "A idade do equipamento",
+        "b": "Contaminação ou sinal de fundo",
+        "explanation": "Um controlo negativo ajuda a identificar sinais que não dependem do alvo analisado."
+      },
+      "marketing": {
+        "question": "Um anúncio teve 200 cliques e 10 compras atribuídas. Qual foi a taxa de conversão por clique?",
+        "a": "5%",
+        "b": "20%",
+        "explanation": "Dez compras divididas por 200 cliques correspondem a 5%."
+      },
+      "design": {
+        "question": "Num cartaz informativo, o que facilita a leitura da mensagem principal?",
+        "a": "Dar a todos os elementos o mesmo destaque",
+        "b": "Criar uma hierarquia visual clara",
+        "explanation": "Contraste, tamanho e espaçamento orientam a atenção do leitor."
+      },
+      "economy": {
+        "question": "Escolhes estudar em vez de trabalhar uma hora remunerada. O salário perdido representa…",
+        "a": "Um custo de oportunidade",
+        "b": "Um imposto",
+        "explanation": "O custo de oportunidade é o valor da melhor alternativa a que renuncias."
+      },
+      "english": {
+        "question": "Em «Although it was raining, we left», o conector indica…",
+        "a": "Uma causa",
+        "b": "Um contraste concessivo",
+        "explanation": "Although introduz uma ideia que contrasta com o resultado da oração principal."
+      },
+      "electronics": {
+        "question": "Uma resistência de 6 Ω recebe 12 V. Qual é a corrente?",
+        "a": "2 A",
+        "b": "72 A",
+        "explanation": "Pela lei de Ohm, I = V/R, logo 12/6 = 2 A."
+      },
+      "heritage": {
+        "question": "Numa escavação sem perturbações, qual camada tende a ser mais antiga?",
+        "a": "A superior",
+        "b": "A inferior",
+        "explanation": "O princípio da sobreposição associa camadas inferiores a deposições anteriores, quando a sequência está intacta."
+      },
+      "modeling": {
+        "question": "Num desenho à escala 1:50, 2 cm representam…",
+        "a": "1 m",
+        "b": "25 cm",
+        "explanation": "Multiplica-se a medida do desenho por 50: 100 cm equivalem a 1 m."
+      },
+      "networking": {
+        "question": "Qual protocolo traduz nomes de domínio em endereços IP?",
+        "a": "HTTP",
+        "b": "DNS",
+        "explanation": "O DNS resolve nomes como example.org em registos de rede, incluindo endereços IP."
+      },
+      "education": {
+        "question": "Qual prática ajuda a orientar a aprendizagem durante uma atividade?",
+        "a": "Feedback formativo",
+        "b": "Apenas uma nota final",
+        "explanation": "O feedback formativo indica como melhorar enquanto ainda é possível agir."
+      },
+      "sports": {
+        "question": "Qual variável descreve a distância percorrida por unidade de tempo?",
+        "a": "Força",
+        "b": "Rapidez",
+        "explanation": "A rapidez média é a distância total dividida pelo tempo decorrido."
+      },
+      "management": {
+        "question": "Uma equipa tem uma tarefa urgente e importante. Na matriz de prioridades, deve…",
+        "a": "Dar-lhe prioridade",
+        "b": "Adiá-la automaticamente",
+        "explanation": "A matriz de Eisenhower distingue urgência e importância para orientar prioridades."
+      },
+      "administration": {
+        "question": "Qual documento regista decisões tomadas numa reunião?",
+        "a": "Uma fatura",
+        "b": "Uma ata",
+        "explanation": "A ata documenta decisões e compromissos, facilitando o acompanhamento."
+      },
+      "positioning": {
+        "question": "O posicionamento de uma marca procura sobretudo definir…",
+        "a": "Como quer ser percebida face às alternativas",
+        "b": "A cor de todas as embalagens",
+        "explanation": "O posicionamento clarifica a proposta de valor e a diferença relevante para um público."
+      },
+      "communication": {
+        "question": "Recebes uma notícia com uma imagem sem contexto. Qual é o primeiro passo de verificação?",
+        "a": "Partilhá-la imediatamente",
+        "b": "Procurar a origem e o contexto da imagem",
+        "explanation": "A origem, a data e o contexto ajudam a avaliar se a imagem sustenta a alegação."
+      },
+      "schoolPortugal": {
+        "question": "Se um valor de 80 € aumenta 25%, qual é o novo valor?",
+        "a": "100 €",
+        "b": "105 €",
+        "explanation": "25% de 80 € são 20 €; somando, obtemos 100 €."
+      },
+      "libras": {
+        "question": "Na Libras, as expressões faciais podem ter função…",
+        "a": "Apenas decorativa",
+        "b": "Gramatical",
+        "explanation": "Expressões não manuais podem marcar perguntas e outros elementos gramaticais da Libras."
+      },
+      "webInformatics": {
+        "question": "Qual elemento HTML dá um rótulo acessível a um campo de formulário?",
+        "a": "label",
+        "b": "br",
+        "explanation": "Um label associado ao input permite identificar o campo, inclusive com tecnologias de apoio."
+      },
+      "bioengineering": {
+        "question": "Para comparar dois biomateriais, o que torna um teste mais informativo?",
+        "a": "Alterar todas as condições de uma vez",
+        "b": "Manter condições comparáveis e controlar variáveis",
+        "explanation": "Controlar variáveis ajuda a atribuir diferenças observadas ao material em estudo."
+      },
+      "marineBiology": {
+        "question": "Qual processo sustenta grande parte da produção primária nas águas superficiais iluminadas?",
+        "a": "Fotossíntese do fitoplâncton",
+        "b": "Evaporação",
+        "explanation": "O fitoplâncton utiliza luz e carbono inorgânico para produzir matéria orgânica."
+      },
+      "biotechnology": {
+        "question": "Qual molécula é o alvo habitual da amplificação por PCR convencional?",
+        "a": "Um lípido",
+        "b": "Um segmento de ADN",
+        "explanation": "A PCR utiliza ciclos de reação para amplificar uma sequência de ADN definida."
+      },
+      "computerEngineering": {
+        "question": "Dois processos atualizam o mesmo contador sem sincronização. Que problema pode ocorrer?",
+        "a": "Uma condição de corrida",
+        "b": "Uma resolução de DNS",
+        "explanation": "O resultado pode depender da ordem das operações, perdendo atualizações."
+      },
+      "businessManagement": {
+        "question": "Uma empresa vende 100 unidades por 20 € cada. Qual é a receita de vendas antes de deduções?",
+        "a": "200 €",
+        "b": "2 000 €",
+        "explanation": "A receita bruta de vendas é quantidade multiplicada pelo preço unitário."
+      },
+      "tourism": {
+        "question": "Uma região recebe a maioria dos visitantes em agosto. Que fenómeno descreve esta concentração?",
+        "a": "Sazonalidade",
+        "b": "Inflação monetária",
+        "explanation": "A sazonalidade é a variação previsível da procura ao longo do ano."
+      },
       "accounting": {
         "question": "Uma empresa paga 100 € de uma dívida a um fornecedor. O passivo…",
         "a": "Diminui 100 €",

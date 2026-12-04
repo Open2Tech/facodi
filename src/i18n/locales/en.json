@@ -263,6 +263,168 @@
     "challengeCorrect": "Correct!",
     "challengeRetry": "Not quite. Try the other option.",
     "challenges": {
+      "psychology": {
+        "question": "Two variables correlate in a study. Does that prove causation?",
+        "a": "No",
+        "b": "Yes",
+        "explanation": "Correlation can reflect other factors; causation requires further evidence."
+      },
+      "neuroscience": {
+        "question": "Which structure transmits signals between many neurons?",
+        "a": "The cell nucleus",
+        "b": "The synapse",
+        "explanation": "Synapses enable communication between nerve cells."
+      },
+      "biochemistry": {
+        "question": "How does a catalytic enzyme affect activation energy?",
+        "a": "It lowers the required energy",
+        "b": "It always raises the required energy",
+        "explanation": "The catalyst provides a reaction pathway with lower activation energy."
+      },
+      "biomedicine": {
+        "question": "A negative control mainly helps detect…",
+        "a": "The age of the equipment",
+        "b": "Contamination or background signal",
+        "explanation": "A negative control identifies signals unrelated to the target being tested."
+      },
+      "marketing": {
+        "question": "An ad had 200 clicks and 10 attributed purchases. What was its click-to-purchase conversion rate?",
+        "a": "5%",
+        "b": "20%",
+        "explanation": "Ten purchases divided by 200 clicks equals 5%."
+      },
+      "design": {
+        "question": "What helps readers find the main message on an informational poster?",
+        "a": "Giving every element equal prominence",
+        "b": "Creating a clear visual hierarchy",
+        "explanation": "Contrast, size and spacing guide the reader’s attention."
+      },
+      "economy": {
+        "question": "You study instead of working a paid hour. The foregone wage represents…",
+        "a": "An opportunity cost",
+        "b": "A tax",
+        "explanation": "Opportunity cost is the value of the best alternative you give up."
+      },
+      "english": {
+        "question": "In “Although it was raining, we left”, the connector expresses…",
+        "a": "A cause",
+        "b": "A concessive contrast",
+        "explanation": "Although introduces an idea that contrasts with the outcome in the main clause."
+      },
+      "electronics": {
+        "question": "A 6 Ω resistor has 12 V across it. What is the current?",
+        "a": "2 A",
+        "b": "72 A",
+        "explanation": "Ohm’s law gives I = V/R, so 12/6 = 2 A."
+      },
+      "heritage": {
+        "question": "In an undisturbed excavation, which layer tends to be older?",
+        "a": "The upper layer",
+        "b": "The lower layer",
+        "explanation": "Superposition places lower layers earlier in an intact depositional sequence."
+      },
+      "modeling": {
+        "question": "On a 1:50 drawing, 2 cm represent…",
+        "a": "1 m",
+        "b": "25 cm",
+        "explanation": "Multiply the drawing dimension by 50: 100 cm equals 1 m."
+      },
+      "networking": {
+        "question": "Which protocol resolves domain names to IP addresses?",
+        "a": "HTTP",
+        "b": "DNS",
+        "explanation": "DNS resolves names such as example.org to network records, including IP addresses."
+      },
+      "education": {
+        "question": "Which practice helps guide learning during an activity?",
+        "a": "Formative feedback",
+        "b": "Only a final grade",
+        "explanation": "Formative feedback shows how to improve while there is still time to act."
+      },
+      "sports": {
+        "question": "Which quantity describes distance travelled per unit of time?",
+        "a": "Force",
+        "b": "Speed",
+        "explanation": "Average speed is total distance divided by elapsed time."
+      },
+      "management": {
+        "question": "A team has an urgent and important task. In a priority matrix, it should…",
+        "a": "Prioritize it",
+        "b": "Automatically postpone it",
+        "explanation": "The Eisenhower matrix separates urgency and importance to guide priorities."
+      },
+      "administration": {
+        "question": "Which document records decisions made during a meeting?",
+        "a": "An invoice",
+        "b": "Meeting minutes",
+        "explanation": "Minutes document decisions and commitments for follow-up."
+      },
+      "positioning": {
+        "question": "Brand positioning primarily defines…",
+        "a": "How the brand aims to be perceived relative to alternatives",
+        "b": "The colour of every package",
+        "explanation": "Positioning clarifies the value proposition and relevant differentiation for an audience."
+      },
+      "communication": {
+        "question": "You receive a news item with an image lacking context. What is a good first verification step?",
+        "a": "Share it immediately",
+        "b": "Trace the image’s origin and context",
+        "explanation": "Origin, date and context help determine whether the image supports the claim."
+      },
+      "schoolPortugal": {
+        "question": "If €80 increases by 25%, what is the new amount?",
+        "a": "€100",
+        "b": "€105",
+        "explanation": "25% of €80 is €20; adding gives €100."
+      },
+      "libras": {
+        "question": "In Brazilian Sign Language (Libras), facial expressions can have a…",
+        "a": "Purely decorative function",
+        "b": "Grammatical function",
+        "explanation": "Non-manual expressions can mark questions and other grammatical features in Libras."
+      },
+      "webInformatics": {
+        "question": "Which HTML element gives a form field an accessible label?",
+        "a": "label",
+        "b": "br",
+        "explanation": "A label associated with an input identifies the field, including for assistive technology."
+      },
+      "bioengineering": {
+        "question": "What makes a comparison of two biomaterials more informative?",
+        "a": "Changing all conditions at once",
+        "b": "Keeping comparable conditions and controlling variables",
+        "explanation": "Controlling variables helps attribute observed differences to the material being studied."
+      },
+      "marineBiology": {
+        "question": "What process supports much of primary production in sunlit surface waters?",
+        "a": "Phytoplankton photosynthesis",
+        "b": "Evaporation",
+        "explanation": "Phytoplankton use light and inorganic carbon to produce organic matter."
+      },
+      "biotechnology": {
+        "question": "Which molecule is typically amplified by conventional PCR?",
+        "a": "A lipid",
+        "b": "A DNA segment",
+        "explanation": "PCR uses reaction cycles to amplify a defined DNA sequence."
+      },
+      "computerEngineering": {
+        "question": "Two processes update the same counter without synchronization. What can occur?",
+        "a": "A race condition",
+        "b": "DNS resolution",
+        "explanation": "The result can depend on operation ordering, causing lost updates."
+      },
+      "businessManagement": {
+        "question": "A business sells 100 units at €20 each. What is sales revenue before deductions?",
+        "a": "€200",
+        "b": "€2,000",
+        "explanation": "Gross sales revenue is quantity multiplied by unit price."
+      },
+      "tourism": {
+        "question": "A region receives most visitors in August. What describes this concentration?",
+        "a": "Seasonality",
+        "b": "Monetary inflation",
+        "explanation": "Seasonality is the predictable variation in demand throughout the year."
+      },
       "accounting": {
         "question": "A company pays €100 of a supplier debt. Its liabilities…",
         "a": "Decrease by €100",

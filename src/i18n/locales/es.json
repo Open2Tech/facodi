@@ -263,6 +263,168 @@
     "challengeCorrect": "¡Correcto!",
     "challengeRetry": "Todavía no. Prueba la otra opción.",
     "challenges": {
+      "psychology": {
+        "question": "Dos variables se correlacionan en un estudio. ¿Prueba eso causalidad?",
+        "a": "No",
+        "b": "Sí",
+        "explanation": "La correlación puede reflejar otros factores; la causalidad exige evidencia adicional."
+      },
+      "neuroscience": {
+        "question": "¿Qué estructura transmite señales entre muchas neuronas?",
+        "a": "El núcleo celular",
+        "b": "La sinapsis",
+        "explanation": "Las sinapsis permiten la comunicación entre células nerviosas."
+      },
+      "biochemistry": {
+        "question": "¿Cómo afecta una enzima catalítica a la energía de activación?",
+        "a": "Reduce la energía necesaria",
+        "b": "Siempre aumenta la energía necesaria",
+        "explanation": "El catalizador ofrece una vía de reacción con menor energía de activación."
+      },
+      "biomedicine": {
+        "question": "Un control negativo ayuda principalmente a detectar…",
+        "a": "La edad del equipo",
+        "b": "Contaminación o señal de fondo",
+        "explanation": "Un control negativo identifica señales ajenas al objetivo analizado."
+      },
+      "marketing": {
+        "question": "Un anuncio obtuvo 200 clics y 10 compras atribuidas. ¿Cuál fue la tasa de conversión por clic?",
+        "a": "5%",
+        "b": "20%",
+        "explanation": "Diez compras divididas por 200 clics equivalen al 5%."
+      },
+      "design": {
+        "question": "¿Qué facilita encontrar el mensaje principal de un cartel informativo?",
+        "a": "Dar a todos los elementos el mismo protagonismo",
+        "b": "Crear una jerarquía visual clara",
+        "explanation": "El contraste, el tamaño y el espaciado guían la atención."
+      },
+      "economy": {
+        "question": "Estudias en lugar de trabajar una hora remunerada. El salario perdido representa…",
+        "a": "Un coste de oportunidad",
+        "b": "Un impuesto",
+        "explanation": "El coste de oportunidad es el valor de la mejor alternativa a la que renuncias."
+      },
+      "english": {
+        "question": "En «Although it was raining, we left», el conector expresa…",
+        "a": "Una causa",
+        "b": "Un contraste concesivo",
+        "explanation": "Although introduce una idea que contrasta con el resultado de la oración principal."
+      },
+      "electronics": {
+        "question": "Una resistencia de 6 Ω tiene 12 V entre sus terminales. ¿Cuál es la corriente?",
+        "a": "2 A",
+        "b": "72 A",
+        "explanation": "La ley de Ohm da I = V/R, por tanto 12/6 = 2 A."
+      },
+      "heritage": {
+        "question": "En una excavación sin alteraciones, ¿qué capa suele ser más antigua?",
+        "a": "La superior",
+        "b": "La inferior",
+        "explanation": "La superposición sitúa las capas inferiores en deposiciones anteriores si la secuencia está intacta."
+      },
+      "modeling": {
+        "question": "En un dibujo a escala 1:50, 2 cm representan…",
+        "a": "1 m",
+        "b": "25 cm",
+        "explanation": "Multiplica la medida del dibujo por 50: 100 cm equivalen a 1 m."
+      },
+      "networking": {
+        "question": "¿Qué protocolo resuelve nombres de dominio en direcciones IP?",
+        "a": "HTTP",
+        "b": "DNS",
+        "explanation": "DNS resuelve nombres como example.org en registros de red, incluidas direcciones IP."
+      },
+      "education": {
+        "question": "¿Qué práctica orienta el aprendizaje durante una actividad?",
+        "a": "Retroalimentación formativa",
+        "b": "Solo una nota final",
+        "explanation": "La retroalimentación formativa indica cómo mejorar mientras aún se puede actuar."
+      },
+      "sports": {
+        "question": "¿Qué magnitud describe la distancia recorrida por unidad de tiempo?",
+        "a": "Fuerza",
+        "b": "Rapidez",
+        "explanation": "La rapidez media es la distancia total dividida por el tiempo transcurrido."
+      },
+      "management": {
+        "question": "Un equipo tiene una tarea urgente e importante. En una matriz de prioridades debe…",
+        "a": "Priorizarla",
+        "b": "Posponerla automáticamente",
+        "explanation": "La matriz de Eisenhower distingue urgencia e importancia para orientar prioridades."
+      },
+      "administration": {
+        "question": "¿Qué documento registra las decisiones de una reunión?",
+        "a": "Una factura",
+        "b": "Un acta",
+        "explanation": "El acta documenta decisiones y compromisos para facilitar el seguimiento."
+      },
+      "positioning": {
+        "question": "El posicionamiento de marca define principalmente…",
+        "a": "Cómo quiere ser percibida frente a las alternativas",
+        "b": "El color de todos los envases",
+        "explanation": "El posicionamiento aclara la propuesta de valor y la diferenciación relevante para un público."
+      },
+      "communication": {
+        "question": "Recibes una noticia con una imagen sin contexto. ¿Cuál es un buen primer paso de verificación?",
+        "a": "Compartirla inmediatamente",
+        "b": "Buscar el origen y contexto de la imagen",
+        "explanation": "El origen, la fecha y el contexto ayudan a evaluar si la imagen respalda la afirmación."
+      },
+      "schoolPortugal": {
+        "question": "Si 80 € aumentan un 25%, ¿cuál es el nuevo importe?",
+        "a": "100 €",
+        "b": "105 €",
+        "explanation": "El 25% de 80 € son 20 €; al sumar se obtienen 100 €."
+      },
+      "libras": {
+        "question": "En la lengua de señas brasileña (Libras), las expresiones faciales pueden tener función…",
+        "a": "Solo decorativa",
+        "b": "Gramatical",
+        "explanation": "Las expresiones no manuales pueden marcar preguntas y otros rasgos gramaticales de Libras."
+      },
+      "webInformatics": {
+        "question": "¿Qué elemento HTML proporciona una etiqueta accesible a un campo de formulario?",
+        "a": "label",
+        "b": "br",
+        "explanation": "Un label asociado al input identifica el campo, también para tecnologías de asistencia."
+      },
+      "bioengineering": {
+        "question": "¿Qué hace más informativa la comparación de dos biomateriales?",
+        "a": "Cambiar todas las condiciones a la vez",
+        "b": "Mantener condiciones comparables y controlar variables",
+        "explanation": "Controlar variables ayuda a atribuir las diferencias observadas al material estudiado."
+      },
+      "marineBiology": {
+        "question": "¿Qué proceso sostiene gran parte de la producción primaria en aguas superficiales iluminadas?",
+        "a": "Fotosíntesis del fitoplancton",
+        "b": "Evaporación",
+        "explanation": "El fitoplancton utiliza luz y carbono inorgánico para producir materia orgánica."
+      },
+      "biotechnology": {
+        "question": "¿Qué molécula suele amplificar la PCR convencional?",
+        "a": "Un lípido",
+        "b": "Un segmento de ADN",
+        "explanation": "La PCR utiliza ciclos de reacción para amplificar una secuencia definida de ADN."
+      },
+      "computerEngineering": {
+        "question": "Dos procesos actualizan el mismo contador sin sincronización. ¿Qué puede ocurrir?",
+        "a": "Una condición de carrera",
+        "b": "Una resolución DNS",
+        "explanation": "El resultado puede depender del orden de las operaciones y perder actualizaciones."
+      },
+      "businessManagement": {
+        "question": "Una empresa vende 100 unidades a 20 € cada una. ¿Cuál es el ingreso por ventas antes de deducciones?",
+        "a": "200 €",
+        "b": "2 000 €",
+        "explanation": "El ingreso bruto por ventas es la cantidad multiplicada por el precio unitario."
+      },
+      "tourism": {
+        "question": "Una región recibe la mayoría de sus visitantes en agosto. ¿Qué describe esta concentración?",
+        "a": "Estacionalidad",
+        "b": "Inflación monetaria",
+        "explanation": "La estacionalidad es la variación previsible de la demanda a lo largo del año."
+      },
       "accounting": {
         "question": "Una empresa paga 100 € de una deuda con un proveedor. El pasivo…",
         "a": "Disminuye 100 €",

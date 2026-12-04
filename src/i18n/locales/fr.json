@@ -263,6 +263,168 @@
     "challengeCorrect": "Bonne réponse !",
     "challengeRetry": "Pas tout à fait. Essaie l’autre option.",
     "challenges": {
+      "psychology": {
+        "question": "Deux variables sont corrélées dans une étude. Cela prouve-t-il une causalité ?",
+        "a": "Non",
+        "b": "Oui",
+        "explanation": "Une corrélation peut refléter d’autres facteurs ; la causalité exige des preuves supplémentaires."
+      },
+      "neuroscience": {
+        "question": "Quelle structure transmet des signaux entre de nombreux neurones ?",
+        "a": "Le noyau cellulaire",
+        "b": "La synapse",
+        "explanation": "Les synapses permettent la communication entre cellules nerveuses."
+      },
+      "biochemistry": {
+        "question": "Quel effet une enzyme catalytique a-t-elle sur l’énergie d’activation ?",
+        "a": "Elle réduit l’énergie nécessaire",
+        "b": "Elle augmente toujours l’énergie nécessaire",
+        "explanation": "Le catalyseur fournit une voie réactionnelle à énergie d’activation réduite."
+      },
+      "biomedicine": {
+        "question": "Un contrôle négatif aide surtout à détecter…",
+        "a": "L’âge du matériel",
+        "b": "Une contamination ou un signal de fond",
+        "explanation": "Un contrôle négatif identifie des signaux indépendants de la cible étudiée."
+      },
+      "marketing": {
+        "question": "Une annonce a obtenu 200 clics et 10 achats attribués. Quel est le taux de conversion par clic ?",
+        "a": "5 %",
+        "b": "20 %",
+        "explanation": "Dix achats divisés par 200 clics donnent 5 %."
+      },
+      "design": {
+        "question": "Qu’est-ce qui facilite la lecture du message principal d’une affiche ?",
+        "a": "Donner la même importance à tous les éléments",
+        "b": "Créer une hiérarchie visuelle claire",
+        "explanation": "Le contraste, la taille et l’espacement guident l’attention."
+      },
+      "economy": {
+        "question": "Tu étudies au lieu de travailler une heure rémunérée. Le salaire perdu représente…",
+        "a": "Un coût d’opportunité",
+        "b": "Un impôt",
+        "explanation": "Le coût d’opportunité est la valeur de la meilleure alternative abandonnée."
+      },
+      "english": {
+        "question": "Dans « Although it was raining, we left », le connecteur exprime…",
+        "a": "Une cause",
+        "b": "Une opposition concessive",
+        "explanation": "Although introduit une idée qui contraste avec le résultat de la proposition principale."
+      },
+      "electronics": {
+        "question": "Une résistance de 6 Ω est soumise à 12 V. Quel est le courant ?",
+        "a": "2 A",
+        "b": "72 A",
+        "explanation": "La loi d’Ohm donne I = V/R, donc 12/6 = 2 A."
+      },
+      "heritage": {
+        "question": "Dans une fouille non perturbée, quelle couche tend à être plus ancienne ?",
+        "a": "La couche supérieure",
+        "b": "La couche inférieure",
+        "explanation": "La superposition place les couches inférieures plus tôt dans une séquence de dépôts intacte."
+      },
+      "modeling": {
+        "question": "Sur un dessin à l’échelle 1:50, 2 cm représentent…",
+        "a": "1 m",
+        "b": "25 cm",
+        "explanation": "Multiplie la mesure du dessin par 50 : 100 cm valent 1 m."
+      },
+      "networking": {
+        "question": "Quel protocole résout les noms de domaine en adresses IP ?",
+        "a": "HTTP",
+        "b": "DNS",
+        "explanation": "Le DNS résout des noms comme example.org en enregistrements réseau, dont les adresses IP."
+      },
+      "education": {
+        "question": "Quelle pratique guide l’apprentissage pendant une activité ?",
+        "a": "Une rétroaction formative",
+        "b": "Uniquement une note finale",
+        "explanation": "La rétroaction formative indique comment progresser lorsqu’il est encore possible d’agir."
+      },
+      "sports": {
+        "question": "Quelle grandeur décrit la distance parcourue par unité de temps ?",
+        "a": "La force",
+        "b": "La vitesse",
+        "explanation": "La vitesse moyenne en valeur absolue est la distance totale divisée par le temps écoulé."
+      },
+      "management": {
+        "question": "Une équipe a une tâche urgente et importante. Dans une matrice de priorités, elle doit…",
+        "a": "La traiter en priorité",
+        "b": "La reporter automatiquement",
+        "explanation": "La matrice d’Eisenhower distingue urgence et importance pour orienter les priorités."
+      },
+      "administration": {
+        "question": "Quel document consigne les décisions d’une réunion ?",
+        "a": "Une facture",
+        "b": "Un procès-verbal",
+        "explanation": "Le procès-verbal consigne les décisions et engagements pour faciliter leur suivi."
+      },
+      "positioning": {
+        "question": "Le positionnement d’une marque définit surtout…",
+        "a": "Comment elle souhaite être perçue face aux alternatives",
+        "b": "La couleur de tous les emballages",
+        "explanation": "Le positionnement clarifie la proposition de valeur et la différenciation pertinente pour un public."
+      },
+      "communication": {
+        "question": "Tu reçois une information accompagnée d’une image sans contexte. Quelle est une bonne première vérification ?",
+        "a": "La partager immédiatement",
+        "b": "Chercher l’origine et le contexte de l’image",
+        "explanation": "L’origine, la date et le contexte permettent d’évaluer si l’image étaye l’affirmation."
+      },
+      "schoolPortugal": {
+        "question": "Si 80 € augmentent de 25 %, quel est le nouveau montant ?",
+        "a": "100 €",
+        "b": "105 €",
+        "explanation": "25 % de 80 € valent 20 € ; la somme est de 100 €."
+      },
+      "libras": {
+        "question": "En langue des signes brésilienne (Libras), les expressions faciales peuvent avoir une fonction…",
+        "a": "Purement décorative",
+        "b": "Grammaticale",
+        "explanation": "Les expressions non manuelles peuvent marquer les questions et d’autres éléments grammaticaux de la Libras."
+      },
+      "webInformatics": {
+        "question": "Quel élément HTML fournit une étiquette accessible à un champ de formulaire ?",
+        "a": "label",
+        "b": "br",
+        "explanation": "Un label associé à l’input identifie le champ, y compris pour les technologies d’assistance."
+      },
+      "bioengineering": {
+        "question": "Qu’est-ce qui rend la comparaison de deux biomatériaux plus informative ?",
+        "a": "Modifier toutes les conditions à la fois",
+        "b": "Maintenir des conditions comparables et contrôler les variables",
+        "explanation": "Le contrôle des variables aide à attribuer les différences observées au matériau étudié."
+      },
+      "marineBiology": {
+        "question": "Quel processus soutient une grande partie de la production primaire dans les eaux de surface éclairées ?",
+        "a": "La photosynthèse du phytoplancton",
+        "b": "L’évaporation",
+        "explanation": "Le phytoplancton utilise la lumière et le carbone inorganique pour produire de la matière organique."
+      },
+      "biotechnology": {
+        "question": "Quelle molécule est habituellement amplifiée par PCR conventionnelle ?",
+        "a": "Un lipide",
+        "b": "Un segment d’ADN",
+        "explanation": "La PCR utilise des cycles de réaction pour amplifier une séquence d’ADN définie."
+      },
+      "computerEngineering": {
+        "question": "Deux processus actualisent le même compteur sans synchronisation. Que peut-il arriver ?",
+        "a": "Une condition de concurrence",
+        "b": "Une résolution DNS",
+        "explanation": "Le résultat peut dépendre de l’ordre des opérations et entraîner des mises à jour perdues."
+      },
+      "businessManagement": {
+        "question": "Une entreprise vend 100 unités à 20 € chacune. Quel est le chiffre d’affaires avant déductions ?",
+        "a": "200 €",
+        "b": "2 000 €",
+        "explanation": "Le chiffre d’affaires brut est la quantité multipliée par le prix unitaire."
+      },
+      "tourism": {
+        "question": "Une région reçoit la majorité de ses visiteurs en août. Quel phénomène décrit cette concentration ?",
+        "a": "La saisonnalité",
+        "b": "L’inflation monétaire",
+        "explanation": "La saisonnalité est la variation prévisible de la demande au cours de l’année."
+      },
       "accounting": {
         "question": "Une entreprise règle 100 € d’une dette fournisseur. Son passif…",
         "a": "Diminue de 100 €",
