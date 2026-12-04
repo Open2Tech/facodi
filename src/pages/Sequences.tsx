@@ -13,7 +13,7 @@ import { PageState } from '@/components/layout/PageState';
 import { SequenceList } from '@/components/sequence/SequenceList';
 import { SuggestResourceCallout } from '@/components/suggestion/SuggestResourceCallout';
 import { MonthlyChallenge } from '@/components/sequence/MonthlyChallenge';
-import { useSequences } from '@/features/sequences/useSequences';
+import { useSequenceDirectory, useSequenceSummaries } from '@/features/sequences/useSequenceDirectory';
 import { Pagination } from '@/components/course/Pagination';
 import { PAGE_SIZE } from '@/entities/course/course.types';
 import { filterSequences } from '@/entities/sequence/sequence';
@@ -23,26 +23,33 @@ import { useCatalogParams, type CatalogParamKey } from '@/shared/hooks/useCatalo
 export default function Sequences() {
   const { t } = useTranslation();
   const { page, search, language, area, filter, reset } = useCatalogParams();
-  const query = useSequences();
+  const requireComplete = !!(search.trim() || language || area || page > 1);
+  const { first, complete } = useSequenceDirectory(requireComplete);
+  const directory = complete.data ?? (!requireComplete ? first.data : undefined);
   const results = useRef<HTMLDivElement>(null);
-  const rememberDeparture = useCatalogContinuity(results, query.isSuccess && !query.isError);
+  const rememberDeparture = useCatalogContinuity(results, !!directory && !first.isError);
   const chips = useCatalogFilterChips({ search, language, area });
   const changePage = (value: number) => {
     filter('page', String(value));
     results.current?.scrollIntoView({ block: 'start' });
     results.current?.focus({ preventScroll: true });
   };
-  const unfilteredArea = filterSequences(query.data ?? [], search, language);
+  const unfilteredArea = filterSequences(directory ?? [], search, language);
   const matching = area ? filterSequences(unfilteredArea, '', '', area) : unfilteredArea;
-  const areaCounts = query.data ? countStudyAreas(unfilteredArea, sequence => sequence.title + ' ' + sequence.description) : undefined;
-  const pageItems = matching.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const areaCounts = complete.data ? countStudyAreas(unfilteredArea, sequence => sequence.title + ' ' + sequence.description) : undefined;
+  const pageIds = matching.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(sequence => sequence.id);
+  const summaries = useSequenceSummaries(pageIds, !!directory);
+  const pageItems = summaries.data ?? [];
+  const blockingError = first.error ?? (requireComplete ? complete.error : null) ?? summaries.error;
+  const retry = () => { if (first.isError || summaries.isError) void first.refetch(); if (complete.isError) void complete.refetch(); if (summaries.isError) void summaries.refetch(); };
+  const loading = !directory || (!!pageIds.length && summaries.isPending);
   const videoFilters = new URLSearchParams({ type: 'video' });
   if (search.trim()) videoFilters.set('search', search.trim());
   if (language) videoFilters.set('language', language);
   if (area) videoFilters.set('area', area);
   return <>
     <StaticPageSeo path="/sequences" />
-    <CatalogHeader accent="sequences" title={t('sequences.title')} description={t('sequences.description')} total={query.data?.length} />
+    <CatalogHeader accent="sequences" title={t('sequences.title')} description={t('sequences.description')} total={complete.data?.length} />
     <LearningContext focus="sequence" />
     <div className="mb-6"><CampusDiscovery discovery="chain" /></div>
     <MonthlyChallenge className="mb-8" />
@@ -54,18 +61,21 @@ export default function Sequences() {
       searchLabel={t('sequences.search')}
       searchPlaceholder={t('sequences.searchPlaceholder')}
     />
-    <StudyAreaFilters value={area} onChange={value => filter('area', value)} counts={areaCounts} total={query.data ? unfilteredArea.length : undefined} />
-    <ActiveFilters count={query.data ? matching.length : undefined} filters={chips}
+    <StudyAreaFilters value={area} onChange={value => filter('area', value)} counts={areaCounts} total={complete.data ? unfilteredArea.length : undefined} />
+    <ActiveFilters count={complete.data ? matching.length : undefined} filters={chips}
       onRemove={key => filter(key as CatalogParamKey, '')} onReset={reset} />
     <div ref={results} onClickCapture={rememberDeparture} tabIndex={-1} aria-label={t('sequences.results')} className="scroll-mt-24 outline-none">
-      {query.isPending ? <PageState loading />
-        : query.error ? <PageState level="h2" title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />
+      {blockingError ? <PageState level="h2" title={t('common.error')} description={blockingError.message} retry={retry} />
+        : loading ? <PageState loading />
         : pageItems.length ? <SequenceList sequences={pageItems} />
         : chips.length || page > 1 ? <PageState level="h2" title={t('sequences.noMatches')} description={t('sequences.noMatchesText')} />
         : <PageState level="h2" title={t('sequences.empty')} description={t('sequences.emptyText')} />}
-      {query.isSuccess && !query.isError && <Pagination page={page} total={matching.length} onChange={changePage} />}
+      {complete.isSuccess && !blockingError && <Pagination page={page} total={matching.length} onChange={changePage} />}
+      {!requireComplete && !blockingError && !loading && !complete.isSuccess && (complete.error
+        ? <PageState compact level="h2" title={t('common.error')} description={complete.error.message} retry={() => void complete.refetch()} />
+        : <PageState compact loading />)}
     </div>
-    {query.isSuccess && <div className="mt-8 space-y-5">
+    {complete.isSuccess && !blockingError && <div className="mt-8 space-y-5">
       {!matching.length && <Link to={`/resources?${videoFilters}`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
         {t('suggest.invite.sequences.browseVideos')}
       </Link>}
