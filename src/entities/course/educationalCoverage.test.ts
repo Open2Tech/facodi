@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema, externalMaintenancePilotSchema, externalTaskObservationSchema, coverageUnitPath, coverageProfile, baselineState, baselineMissing, summarizeBaselines, reviewedModality, choiceGuidance, summarizeChoiceGuidance } from './educationalCoverage';
-import { knowledgeFactoryKeys } from './knowledgeFactory.keys';
+import { coverageSchema, matchesGap, priority, summarizeCoverage, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, alignmentDetailSchema, alignmentSummarySchema, type CoverageUnit, maintenanceSchema, safeMaintenanceUrl, oembedSummarySchema, oembedObservationSchema, youtubeReadinessSchema, youtubeAuditWorkerSchema, youtubeAuditBacklogSchema, coverageUnitPath, coverageProfile, baselineState, baselineMissing, summarizeBaselines, reviewedModality, choiceGuidance, summarizeChoiceGuidance } from './educationalCoverage';
+import { courseKeys } from './course.keys';
 
 const row = (changes: Partial<CoverageUnit> = {}): CoverageUnit => ({
   unit_id:'1',unit_slug:'unit',unit_title:'Unit',unit_code:'1',course_slug:'course',course_title:'Course',institution:'School',degree_type:'degree',language:'pt',
@@ -47,8 +47,8 @@ describe('educational coverage',()=>{
     expect(alignmentSummarySchema.parse(summary)).toEqual(summary);
     expect(alignmentDetailSchema.safeParse(summary).success).toBe(false);
     expect(alignmentDetailSchema.safeParse({...summary,objectives:[]}).success).toBe(true);
-    expect(knowledgeFactoryKeys.coverageUnit('a','1')).not.toEqual(knowledgeFactoryKeys.coverageUnit('b','1'));
-    expect(knowledgeFactoryKeys.coverageUnit('a','1')).not.toEqual(knowledgeFactoryKeys.coverageUnit('a','2'));
+    expect(courseKeys.educationalCoverageUnit('a','1')).not.toEqual(courseKeys.educationalCoverageUnit('b','1'));
+    expect(courseKeys.educationalCoverageUnit('a','1')).not.toEqual(courseKeys.educationalCoverageUnit('a','2'));
   });
   it('distinguishes unverified resources, dated evidence and unknown health measurements',()=>{
     const known=row({resource_health:{total:3,checked:2,unchecked:1,positive:1,review:1,inconclusive:0,other:0,stale:2,latest_evidence:'2026-11-15T00:00:00Z'}});
@@ -62,14 +62,18 @@ describe('educational coverage',()=>{
   });
   it('does not divide by zero or mix identities',()=>{
     expect(summarizeCoverage([])).toMatchObject({total:0,measured:0,covered:0,empty:0});
-    expect(knowledgeFactoryKeys.coverage('a')).not.toEqual(knowledgeFactoryKeys.coverage('b'));
+    expect(courseKeys.educationalCoverage('a')).not.toEqual(courseKeys.educationalCoverage('b'));
+  });
+  it('ignores obsolete factory pilot data without breaking curricular coverage',()=>{
+    const data=coverageSchema.parse({contract:'kf_educational_coverage.v1',generated_at:'2026-12-04T00:00:00Z',courses:[],units:[],inventory:[],external_maintenance_pilot:{malformed:true}});
+    expect(data).not.toHaveProperty('external_maintenance_pilot');
   });
 });
 
 describe('resource maintenance',()=>{
  it('isolates scoped queue cache and rejects unsafe resource URLs',()=>{
-  expect(knowledgeFactoryKeys.maintenance('a','c','i','all','all',0)).not.toEqual(knowledgeFactoryKeys.maintenance('b','c','i','all','all',0));
-  expect(knowledgeFactoryKeys.maintenance('a','c','i','all','all',0)).not.toEqual(knowledgeFactoryKeys.maintenance('a','c','i','all','all',1));
+  expect(courseKeys.resourceMaintenance('a','c','i','all','all',0)).not.toEqual(courseKeys.resourceMaintenance('b','c','i','all','all',0));
+  expect(courseKeys.resourceMaintenance('a','c','i','all','all',0)).not.toEqual(courseKeys.resourceMaintenance('a','c','i','all','all',1));
   expect(safeMaintenanceUrl('javascript:alert(1)')).toBeNull();
   expect(safeMaintenanceUrl('https://user:pass@example.org/')).toBeNull();
   expect(safeMaintenanceUrl('https://example.org/')).toBe('https://example.org/');
@@ -105,29 +109,10 @@ describe('audit backlog',()=>{
  });
 });
 
-describe('external maintenance pilot',()=>{
- it('keeps reference review demands separate from YouTube failures and bounds the pilot',()=>{
-  const r={subject_id:'18fba50a-0600-d92b-b665-2f0f02c28a16',title:'Reference',source_url:'https://example.org/',check_status:'requires_review',checked_at:'2026-12-03T09:00:00Z',affected_units:39,affected_courses:1,first_seen_at:'2026-12-03T10:00:00Z',last_seen_at:'2026-12-03T10:00:00Z',incident_key:'a'.repeat(64)};
-  const p={scope:'external_reference_review_pilot_v1',open:1,inactive:0,rows:[r]};
-  expect(externalMaintenancePilotSchema.parse(p)).toEqual(p);
-  expect(externalMaintenancePilotSchema.safeParse({...p,rows:[{...r,check_status:'unavailable_response'}]}).success).toBe(false);
-  expect(externalMaintenancePilotSchema.safeParse({...p,rows:Array(7).fill(r)}).success).toBe(false);
- });
-});
-
 it('accepts deterministic database UUIDs in maintenance rows while rejecting malformed identifiers',()=>{
  const r={id:'18fba50a-0600-d92b-b665-2f0f02c28a16',object_type:'external_resource',title:'Reference',source_url:'https://example.org/',checked_at:null,health_status:'unchecked',priority:1,unit_count:1,course_count:1,examples:[{unit_id:'2a83a7a2-0fab-d10c-8b81-bf60ea572c95',unit_title:'Arte',course_slug:'course',unit_code:'1'}]};
  expect(maintenanceSchema.safeParse({contract:'kf_resource_maintenance.v1',total:1,rows:[r]}).success).toBe(true);
  expect(maintenanceSchema.safeParse({contract:'kf_resource_maintenance.v1',total:1,rows:[{...r,id:'bad-id'}]}).success).toBe(false);
-});
-
-describe('external task observation',()=>{
- it('validates observed native task without treating absence as recovery',()=>{
-  const task={task_id:178,stage_id:15,stage_name:'Triagem',active:true,recorded_at:'2026-12-03T12:04:01Z',remote_write_date:'2026-12-03 11:56:38'};
-  expect(externalTaskObservationSchema.parse(task)).toEqual(task);
-  expect(externalTaskObservationSchema.safeParse({...task,task_id:0}).success).toBe(false);
-  expect(externalTaskObservationSchema.safeParse({...task,active:'true'}).success).toBe(false);
- });
 });
 
 it('drills into measured covered units and preserves unknown coverage',()=>{
