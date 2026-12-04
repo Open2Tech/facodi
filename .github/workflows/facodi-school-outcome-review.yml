@@ -49,7 +49,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/lab_challenge_progress_fixture.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/curricular_module_progress_fixture.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/school_outcome_review_fixture.sql
-          migration=supabase/migrations/20261203231850_facodi_school_outcome_review_checks.sql
+          migration=supabase/migrations/20261204004838_facodi_school_outcome_review_checks.sql
           cmp "$migration" supabase/ops/escola/outcome-review/proposal.sql
           psql -X -v ON_ERROR_STOP=1 -1 -f "$migration"
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/outcome-review/rollback-checks.sql
@@ -117,4 +117,4 @@ jobs:
           "$cli" db advisors --local --type all --level warn --fail-on warn
           echo "school_outcome_review_local_advisor_gate_passed"
           # Validate the tracked migration; do not generate a redundant artifact on every run.
-          cmp "$GITHUB_WORKSPACE/supabase/migrations/20261203231850_facodi_school_outcome_review_checks.sql" "$GITHUB_WORKSPACE/supabase/ops/escola/outcome-review/proposal.sql"
+          cmp "$GITHUB_WORKSPACE/supabase/migrations/20261204004838_facodi_school_outcome_review_checks.sql" "$GITHUB_WORKSPACE/supabase/ops/escola/outcome-review/proposal.sql"
