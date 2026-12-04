@@ -4874,6 +4874,30 @@ export type Database = {
           unit_code: string
         }[]
       }
+      get_public_editorial_sequence_summaries_v1: {
+        Args: { p_ids: string[] }
+        Returns: {
+          cover_youtube_id: string
+          item_count: number
+          language: string
+          playlist_description: string
+          playlist_id: string
+          playlist_slug: string
+          playlist_title: string
+          unit_codes: string[]
+        }[]
+      }
+      list_public_editorial_sequence_directory_page_v1: {
+        Args: { p_after_title?: string; p_after_id?: string; p_limit?: number }
+        Returns: {
+          language: string
+          playlist_description: string
+          playlist_id: string
+          playlist_slug: string
+          playlist_title: string
+          unit_codes: string[]
+        }[]
+      }
       list_public_editorial_sequences_v1: {
         Args: { p_unit_code?: string }
         Returns: {
