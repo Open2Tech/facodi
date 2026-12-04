@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { ArrowRight, ListVideo } from 'lucide-react';
 import { IfesStudyProgressPanel } from '@/components/course/IfesStudyProgressPanel';
-import { publicLearningRows } from '@/features/learning/publicLearningRpc';
+import { publicLearningRows } from '@/entities/course/publicLearning.api';
 import { unitPath } from '@/entities/course/course.paths';
 
 
@@ -45,16 +45,16 @@ export function IfesLearningJourney({ courseSlug, courseCode }: { courseSlug: st
   const [preferredYear, setPreferredYear] = useState<number | null>(null);
   const years = useQuery({
     queryKey: ['facodi', courseCode, 'study-years'],
-    queryFn: () => publicLearningRows('get_public_course_year_journey_v1', {
+    queryFn: ({ signal }) => publicLearningRows('get_public_course_year_journey_v1', {
       p_course_code: courseCode, p_school_year: null,
-    }, yearSchema),
+    }, yearSchema, signal),
     staleTime: 5 * 60_000,
   });
   const playlists = useQuery({
     queryKey: ['facodi', courseCode, 'creator-playlists'],
-    queryFn: () => publicLearningRows('list_public_course_creator_playlists_v1', {
+    queryFn: ({ signal }) => publicLearningRows('list_public_course_creator_playlists_v1', {
       p_course_code: courseCode, p_year: null, p_creator_handle: null,
-    }, playlistSchema),
+    }, playlistSchema, signal),
     staleTime: 5 * 60_000,
   });
 

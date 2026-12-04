@@ -150,7 +150,8 @@ assert.ok(moduleApi.includes(".eq('object_type', 'module').eq('slug', slug)"),
   'Module details must query module objects only');
 const moduleVisibility = ".eq('published', true).in('status', PUBLIC_RESOURCE_STATUSES)";
 assert.ok(moduleApi.includes("const PUBLIC_RESOURCE_STATUSES = ['active', 'published']") &&
-  moduleApi.split(moduleVisibility).length === 3,
+  moduleApi.includes(moduleVisibility) &&
+  moduleApi.includes(".eq('child.published', true).in('child.status', PUBLIC_RESOURCE_STATUSES)"),
   'Module details and children must follow published active/published catalog visibility under RLS');
 assert.ok(moduleCatalog.includes('moduleOnly') && moduleCatalog.includes('moduleResourcePath(') &&
   moduleCatalog.includes('<ResourceDiscovery') &&

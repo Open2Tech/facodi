@@ -25,6 +25,9 @@ describe('FACODI query isolation', () => {
     expect(courseKeys.resourceTopics(topics)).not.toEqual(courseKeys.resourceTopics({ ...topics, area: 'science' }));
     expect(courseKeys.outcomes('unit-a')).not.toEqual(courseKeys.outcomes('unit-b'));
     expect(courseKeys.coverage('course-a')).not.toEqual(courseKeys.coverage('course-b'));
+    expect(courseKeys.courseUnits('a')).not.toEqual(courseKeys.detail('a'));
+    expect(courseKeys.linkedAssets('a', ['video', 'playlist'])).toEqual(courseKeys.linkedAssets('a', ['playlist', 'video']));
+    expect(courseKeys.linkedAssets('a', ['video'])).not.toEqual(courseKeys.linkedAssets('a', ['playlist']));
   });
   it('separates identities and editorial domains from public results', () => {
     const params = { page: 1, search: '', language: '' };

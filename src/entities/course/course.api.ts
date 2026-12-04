@@ -3,6 +3,7 @@ import type { CultureWithdrawalPayload } from '@/entities/course/cultureWithdraw
 import type { CultureReleasePayload } from '@/entities/course/cultureRelease';
 import type { CultureParams } from '@/entities/course/culture';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { readAllPages } from '@/shared/api/supabase/pagination';
 import { videoInfo } from '@/entities/course/video';
 import { unitPath } from '@/entities/course/course.paths';
 import { EDITORIAL_STATUSES, PAGE_SIZE, type CatalogParams, type ContentKind, type EditorialStatus, type Course, type CurricularUnit, type CourseInsert, type UnitInsert, type ResourceInsert, type LearningObject, type PublicCourse } from '@/entities/course/course.types';
@@ -75,9 +76,6 @@ export function searchPattern(search: string) {
   return `%${search.trim().replace(/[\\%_]/g, '\\$&')}%`;
 }
 
-/** Upper bound for the public degree catalogue, which is filtered client-side (it holds a handful of programmes). */
-export const PUBLIC_COURSE_LIMIT = 500;
-
 /** Every published, active course with its count of publicly visible (active) curricular units. */
 export async function listPublicCourses(signal?: AbortSignal): Promise<PublicCourse[]> {
   const catalog = await supabase.rpc('list_public_course_catalog_v1').abortSignal(signal);
@@ -85,10 +83,9 @@ export async function listPublicCourses(signal?: AbortSignal): Promise<PublicCou
   if (catalog.error.code !== 'PGRST202') throw new Error(getSupabaseErrorMessage(catalog.error));
 
   // Allows the frontend to run against an older database during deployment.
-  const { data, error } = await supabase.from('courses').select('*, curricular_units(count)')
-    .eq('published', true).eq('status', 'active').eq('curricular_units.status', 'active')
-    .order('title').order('id').limit(PUBLIC_COURSE_LIMIT).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
+  const data = await readAllPages((from, to) => supabase.from('courses').select('*, curricular_units(count)')
+    .eq('published', true).eq('status', 'active').eq('curricular_units.published', true).eq('curricular_units.status', 'active')
+    .order('title').order('id').range(from, to).abortSignal(signal));
   return (data ?? []).map(({ curricular_units: units, ...course }) =>
     ({ ...course, unit_count: Array.isArray(units) ? Number(units[0]?.count ?? 0) : 0 }));
 }
@@ -151,7 +148,7 @@ export async function listUnits({ search, page, course, year, semester, sort = '
   // Mirrors the public RLS rule: active unit inside a published, active course.
   let query = supabase.from('curricular_units')
     .select(UNIT_LIST_FIELDS, { count: 'exact' })
-    .eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active');
+    .eq('published', true).eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active');
   if (search.trim()) query = query.or(orIlike(['title', 'code'], search));
   if (course) query = query.eq('courses.slug', course);
   if (year) query = query.eq('year', year);
@@ -202,11 +199,10 @@ export async function getUnitFacets(signal?: AbortSignal) {
   }
   if (groupError.code !== 'PGRST202') throw new Error(getSupabaseErrorMessage(groupError));
   // Older database deployments only.
-  const { data, error } = await supabase.from('curricular_units')
+  const data = await readAllPages((from, to) => supabase.from('curricular_units')
     .select('year, semester, courses!inner(slug, code, title, published, status)')
-    .eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active')
-    .limit(2000).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
+    .eq('published', true).eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active')
+    .order('id').range(from, to).abortSignal(signal));
   return buildUnitFacets(data.map(row => ({
     course_slug: row.courses.slug, course_label: row.courses.code || row.courses.title,
     year: row.year, semester: row.semester, item_count: 1,
@@ -257,7 +253,7 @@ async function getCatalogCountsLegacy(signal?: AbortSignal) {
     supabase.from('courses').select('id', { count: 'exact', head: true })
       .eq('published', true).eq('status', 'active').abortSignal(signal),
     supabase.from('curricular_units').select('id, courses!inner(id)', { count: 'exact', head: true })
-      .eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active').abortSignal(signal),
+      .eq('published', true).eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active').abortSignal(signal),
     supabase.from('learning_objects').select('id', { count: 'exact', head: true })
       .eq('published', true).in('status', PUBLIC_RESOURCE_STATES).abortSignal(signal),
     supabase.from('learning_objects').select('id', { count: 'exact', head: true })
@@ -279,19 +275,26 @@ export async function listTopics(limit = 6, signal?: AbortSignal) {
 }
 
 export async function getCourse(slug: string, signal?: AbortSignal) {
-  // Independent left embeds preserve optional resource visibility and active-unit semantics.
   const { data, error } = await supabase.from('courses')
-    .select('*, units:curricular_units(*, learning_objects(id, slug, title, published, status)), resource:learning_objects!courses_learning_object_id_fkey(*)')
+    .select('*, resource:learning_objects!courses_learning_object_id_fkey(*)')
     .eq('slug', slug).eq('published', true).eq('status', 'active')
-    .eq('units.status', 'active')
     .eq('resource.published', true).in('resource.status', PUBLIC_RESOURCE_STATES)
-    .order('position', { referencedTable: 'units', nullsFirst: false })
-    .order('title', { referencedTable: 'units' }).order('id', { referencedTable: 'units' })
     .abortSignal(signal).maybeSingle();
   if (error) throw new Error(getSupabaseErrorMessage(error));
   if (!data) return null;
-  const { units, resource, ...course } = data;
-  return { course, units, resource };
+  const { resource, ...course } = data;
+  return { course, resource };
+}
+
+/** Starts alongside the course header; resource counts and other sections never gate its outline. */
+export async function listCourseUnits(courseSlug: string, signal?: AbortSignal) {
+  const rows = await readAllPages((from, to) => supabase.from('curricular_units')
+    .select('*, learning_objects(id, slug, title, published, status), courses!inner(slug)')
+    .eq('courses.slug', courseSlug).eq('courses.published', true).eq('courses.status', 'active')
+    .eq('published', true).eq('status', 'active')
+    .order('position', { nullsFirst: false }).order('title').order('id')
+    .range(from, to).abortSignal(signal));
+  return rows.map(({ courses, ...unit }) => unit);
 }
 
 type UnitOutlineItem = Pick<CurricularUnit, 'id' | 'slug' | 'title' | 'code' | 'ects' | 'year' | 'semester' | 'position'> & { ects_pending: Json };
@@ -309,8 +312,8 @@ export async function getUnit(courseSlug: string, unitSlug: string, signal?: Abo
   const { data, error } = await supabase.from('courses')
     .select(`id, slug, code, title, institution, school, degree_type, metadata, outline:curricular_units(${UNIT_OUTLINE_FIELDS}), selected:curricular_units(*, learning_objects(id, slug, title, published, status, metadata))`)
     .eq('slug', courseSlug).eq('published', true).eq('status', 'active')
-    .eq('outline.status', 'active')
-    .eq('selected.status', 'active').eq('selected.slug', unitSlug)
+    .eq('outline.published', true).eq('outline.status', 'active')
+    .eq('selected.published', true).eq('selected.status', 'active').eq('selected.slug', unitSlug)
     .order('year', { referencedTable: 'outline', nullsFirst: false })
     .order('semester', { referencedTable: 'outline', nullsFirst: false })
     .order('position', { referencedTable: 'outline', nullsFirst: false })
@@ -373,9 +376,8 @@ export async function getObjectTypeFacets(signal?: AbortSignal) {
   const { data: facets, error: facetError } = await supabase.rpc('get_editorial_object_type_facets_v1').abortSignal(signal);
   if (!facetError) return (facets ?? []).map(row => ({ value: row.value, count: Number(row.item_count) }));
   if (facetError.code !== 'PGRST202') throw new Error(getSupabaseErrorMessage(facetError));
-  // Older deployments: retain the bounded legacy response until the migration is applied.
-  const { data, error } = await supabase.from('learning_objects').select('object_type').limit(5000).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
+  const data = await readAllPages((from, to) => supabase.from('learning_objects').select('object_type')
+    .order('id').range(from, to).abortSignal(signal));
   const counts = new Map<string, number>();
   for (const { object_type } of data) counts.set(object_type, (counts.get(object_type) ?? 0) + 1);
   return [...counts].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
@@ -411,7 +413,7 @@ export async function getResourceContext(resource: { id: string; object_type: st
   }
   const unitFields = 'id, slug, title, code, ects, year, semester, learning_object_id, courses!inner(slug, title, code)';
   const publicUnits = () => supabase.from('curricular_units').select(unitFields)
-    .eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active');
+    .eq('published', true).eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active');
   if (resource.object_type === 'curricular_unit') {
     const { data, error } = await publicUnits().eq('learning_object_id', resource.id).limit(1).abortSignal(signal);
     if (error) throw new Error(getSupabaseErrorMessage(error));

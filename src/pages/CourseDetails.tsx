@@ -77,6 +77,7 @@ export default function CourseDetails() {
   const courseAssets = useCourseLearningAssets(
     query.data?.course.learning_object_id,
     (query.data?.units ?? []).map(unit => ({ learningObjectId: unit.learning_object_id, title: unit.title })),
+    query.units.isSuccess,
   );
   const collections = useLinkedCatalogAssets(query.data?.course.learning_object_id, 'collection');
   const unitObjects = (query.data?.units ?? []).flatMap(unit => unit.learning_object_id ? [unit.learning_object_id] : []);
@@ -107,7 +108,7 @@ export default function CourseDetails() {
     ['hours', course.ects_total == null && courseHours(course.metadata) != null ? `${courseHours(course.metadata)} h` : null],
     ['duration', course.duration_semesters != null ? t('course.semesters', { count: course.duration_semesters }) : null],
     ['institution', course.institution], ['school', course.school],
-    ['language', course.language?.toUpperCase()], ['units', String(units.length)],
+    ['language', course.language?.toUpperCase()], ['units', query.units.isSuccess ? String(units.length) : null],
   ].filter((fact): fact is [string, string] => Boolean(fact[1]));
   const years = groupYears(groupUnits(units));
   const enrichedCoverage = mergeCourseMaterialCoverage(units, coverage.data ?? [], courseAssets.data);
@@ -158,7 +159,9 @@ export default function CourseDetails() {
       </p>}
       {map.ready && !!units.length && <CourseMapSummary explored={countExplored(units, map.explored)} total={units.length} />}
       {isEditorialStudyPath && units.some(unit => readEditorialStudyTarget(unit.metadata)) && <p className="mt-3 max-w-prose text-sm text-muted-foreground">{t('unit.progression.recommendedNotice')}</p>}
-      {!units.length && <PageState level="h3" title={t('catalog.noUnits')} description={t('catalog.noUnitsDescription')} />}
+      {query.units.isPending && <PageState compact loading />}
+      {query.units.error && <PageState compact title={t('common.error')} description={query.units.error.message} retry={() => void query.units.refetch()} />}
+      {query.units.isSuccess && !units.length && <PageState level="h3" title={t('catalog.noUnits')} description={t('catalog.noUnitsDescription')} />}
       {(presentation.curriculum === 'placements' || hasCurriculumPlacements(units)) ? (
         <UalgCurriculum program={course.code} courseSlug={course.slug} units={units} coverage={enrichedCoverage} coverageReady={!coverageLoading && !coverageError} explored={map.explored} />
       ) : <>

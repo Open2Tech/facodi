@@ -32,7 +32,7 @@ import { resourceMeta } from '@/shared/seo/seo';
 
 function shortTitle(title: string) { return title.replace(/^\d+\s*·\s*/, ''); }
 
-function Lesson({ detail }: { detail: StudyModuleDetail }) {
+function Lesson({ detail }: { detail: Pick<StudyModuleDetail, 'module' | 'items'> }) {
   const { module, items } = detail;
   const { t } = useTranslation(undefined, { lng: module.language });
   const videos = items.filter(item => item.object_type === 'video' && youtubeIdFromUrl(item.source_url));
@@ -174,9 +174,11 @@ export default function CourseReader({ course, editions }: { course: LearningObj
           {lesson.isError ? <PageState level="h2" title={t('common.error')} retry={()=>void lesson.refetch()} />
             : lesson.isPending ? <PageState loading />
             : !lesson.data ? <PageState level="h2" title={t('common.notFound')} />
-            : lessonContents.isError ? <PageState level="h2" title={t('common.error')} retry={()=>void lessonContents.refetch()} />
-            : lessonContents.isPending ? <PageState loading />
-            : <Lesson key={lesson.data.id} detail={{ module: lesson.data, ...lessonContents.data }} />}
+            : <>
+              <Lesson key={lesson.data.id} detail={{ module: lesson.data, items: lessonContents.data ?? [] }} />
+              {lessonContents.isError && <PageState compact level="h3" title={t('common.error')} retry={()=>void lessonContents.refetch()} />}
+              {lessonContents.isPending && <PageState compact loading />}
+            </>}
           {progress.signedIn && progress.isSuccess && lessonContents.isSuccess && lesson.data?.id === active.id && <div className="mt-6 flex items-center gap-3">
             <button type="button" aria-pressed={completed} disabled={progress.toggle.isPending}
               className={learningActionClass('secondary')}

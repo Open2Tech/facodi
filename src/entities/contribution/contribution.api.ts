@@ -17,10 +17,10 @@ export async function listCourseOptions(signal?: AbortSignal): Promise<CatalogOp
   return data ?? [];
 }
 
-/** Units follow the public catalogue rule (active, inside a public course); unit `published` is not a gate. */
+/** Units follow the same published, active rule as the public catalogue, including in editor sessions. */
 export async function listUnitOptions(courseId: string, signal?: AbortSignal): Promise<CatalogOption[]> {
   const { data, error } = await supabase.from('curricular_units').select('id,code,title')
-    .eq('course_id', courseId).eq('status', 'active')
+    .eq('course_id', courseId).eq('published', true).eq('status', 'active')
     .order('year').order('semester').order('position').order('title').abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return data ?? [];

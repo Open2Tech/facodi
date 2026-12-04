@@ -5,7 +5,7 @@ import { listCultureResources, listCultureReview, releaseReviewedCulturalVideo, 
 import type { CultureWithdrawalPayload } from '@/entities/course/cultureWithdrawal';
 import type { CultureReleasePayload } from '@/entities/course/cultureRelease';
 import type { CultureParams } from '@/entities/course/culture';
-import { listCommunityCourses, getResourceContext, listChannelVideos, listFeaturedVideos, listContainedVideos, changePublication, findContentOptions, getCatalogCounts, getCourse, getObjectTypeFacets, getOverview, getUnitFacets, getResource, listPublicCourses, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
+import { listCommunityCourses, getResourceContext, listChannelVideos, listFeaturedVideos, listContainedVideos, changePublication, findContentOptions, getCatalogCounts, getCourse, listCourseUnits, getObjectTypeFacets, getOverview, getUnitFacets, getResource, listPublicCourses, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
 import type { CatalogParams, ContentKind } from '@/entities/course/course.types';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
@@ -98,7 +98,9 @@ export function useTopics(enabled = true) {
   return useQuery({ queryKey: courseKeys.topics(), queryFn: ({ signal }) => listTopics(6, signal), enabled, staleTime: 5 * 60_000 });
 }
 export function useCourse(slug: string) {
-  return useQuery({ queryKey: courseKeys.detail(slug), queryFn: ({ signal }) => getCourse(slug, signal) });
+  const course = useQuery({ queryKey: courseKeys.detail(slug), queryFn: ({ signal }) => getCourse(slug, signal), enabled: !!slug, staleTime: 5 * 60_000 });
+  const units = useQuery({ queryKey: courseKeys.courseUnits(slug), queryFn: ({ signal }) => listCourseUnits(slug, signal), enabled: !!slug, staleTime: 5 * 60_000 });
+  return { ...course, data: course.data ? { ...course.data, units: units.data ?? [] } : null, units };
 }
 export function useResource(slug: string, enabled = true) {
   return useQuery({ queryKey: courseKeys.resource(slug), queryFn: ({ signal }) => getResource(slug, signal), enabled });

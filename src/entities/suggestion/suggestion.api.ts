@@ -1,5 +1,6 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { readAllPages } from '@/shared/api/supabase/pagination';
 import type { Json } from '@/integrations/supabase/types';
 import { canonicalResourceUrl } from '@/entities/suggestion/recognition';
 import type {
@@ -19,9 +20,8 @@ function suggestionError(error: { code?: string | null; message?: string | null 
 /** Units follow the public catalogue rule (active, inside a published and active course). */
 export async function listSuggestionUnits(signal: AbortSignal, contextUnitId?: string): Promise<UnitOption[]> {
   const publicUnits = () => supabase.from('curricular_units').select('id,code,title,slug,courses!inner(id,code,title,slug)')
-    .eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active').abortSignal(signal);
-  const { data, error } = await publicUnits().order('title').limit(1000);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
+    .eq('published', true).eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active').abortSignal(signal);
+  const data = await readAllPages((from, to) => publicUnits().order('title').order('id').range(from, to));
   const options = data.map(({ courses, ...unit }) => ({ ...unit, course: courses }));
   if (contextUnitId && !options.some(unit => unit.id === contextUnitId)) {
     const { data: context, error: contextError } = await publicUnits().eq('id', contextUnitId).maybeSingle();

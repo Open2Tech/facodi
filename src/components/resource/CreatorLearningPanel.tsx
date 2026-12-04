@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { ArrowRight, BookOpen, ExternalLink } from 'lucide-react';
-import { publicLearningRows } from '@/features/learning/publicLearningRpc';
+import { publicLearningRows } from '@/entities/course/publicLearning.api';
 
 const playlistSchema = z.object({
   playlist_id: z.string(),
@@ -37,15 +37,15 @@ export function CreatorLearningPanel({
 
   const playlist = useQuery({
     queryKey: ['facodi', 'playlist-companion', slug],
-    queryFn: () => publicLearningRows('get_public_editorial_playlist_study_guide_v1',
-      { p_playlist_slug: slug }, playlistSchema),
+    queryFn: ({ signal }) => publicLearningRows('get_public_editorial_playlist_study_guide_v1',
+      { p_playlist_slug: slug }, playlistSchema, signal),
     enabled: isIfesPlaylist,
     staleTime: 5 * 60_000,
   });
   const video = useQuery({
     queryKey: ['facodi', 'creator-video-reflection', youtubeId],
-    queryFn: () => publicLearningRows('get_public_course_creator_video_study_v1',
-      { p_youtube_id: youtubeId }, videoSchema),
+    queryFn: ({ signal }) => publicLearningRows('get_public_course_creator_video_study_v1',
+      { p_youtube_id: youtubeId }, videoSchema, signal),
     enabled: isVideo,
     staleTime: 5 * 60_000,
   });

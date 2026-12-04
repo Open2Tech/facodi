@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
-import { getObjectTypeFacets, changePublication, getCatalogCounts, getOverview, getCourse, getCourseCoverage, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listPublicResourceTopics, listUnitOutcomes, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
+import { getObjectTypeFacets, changePublication, getCatalogCounts, getOverview, getCourse, listCourseUnits, getCourseCoverage, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listPublicResourceTopics, listUnitOutcomes, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
 import { getEnv } from '@/shared/config/env';
 import { listCommunityProgress, listCommunityReviewResults, saveCommunityReviewResult, setCommunityProgress } from '@/entities/course/course.api';
 
@@ -137,7 +137,7 @@ describe('FACODI Data API contract', () => {
     }));
     expect(await listPublicCourses()).toEqual([{ id: 'c1', slug: 'lesti', unit_count: 43 }, { id: 'c2', slug: 'new', unit_count: 0 }]);
   });
-  it('loads an active public course, ordered active units and optional published mirror in one request', async () => {
+  it('loads the public course without waiting for its units, preserving its optional public mirror', async () => {
     let requests = 0;
     server.use(http.get(`${endpoint}/courses`, ({ request }) => {
       requests++;
@@ -145,27 +145,44 @@ describe('FACODI Data API contract', () => {
       expect(request.headers.get('Accept-Profile')).toBe('facodi');
       expect(params.get('published')).toBe('eq.true');
       expect(params.get('status')).toBe('eq.active');
-      expect(params.get('units.status')).toBe('eq.active');
-      expect(params.has('units.published')).toBe(false);
+      expect(params.get('select')).not.toContain('curricular_units');
       expect(params.get('resource.published')).toBe('eq.true');
       expect(params.get('resource.status')).toBe('in.(active,published)');
-      expect(params.get('units.order')).toBe('position.asc.nullslast,title.asc,id.asc');
       expect(params.get('select')).toContain('resource:learning_objects!courses_learning_object_id_fkey(*)');
       expect(params.get('select')).not.toContain('!inner');
       if (params.get('slug') === 'eq.missing') return HttpResponse.json(null);
       return HttpResponse.json({
         id: 'course-id', title: 'Math', learning_object_id: 'mirror',
-        units: [{ id: 'unit', published: false, status: 'active' }],
         resource: params.get('slug') === 'eq.hidden' ? null : { id: 'mirror', title: 'Mirror', published: true },
       });
     }));
     const result = await getCourse('math');
-    expect(result?.units[0].published).toBe(false);
     expect(result?.course).toEqual({ id: 'course-id', title: 'Math', learning_object_id: 'mirror' });
     expect(result?.resource).toMatchObject({ id: 'mirror' });
     expect((await getCourse('hidden'))?.resource).toBeNull();
     expect(await getCourse('missing')).toBeNull();
     expect(requests).toBe(3);
+  });
+  it('loads every public unit in stable pages, without transferring the embedded course', async () => {
+    const offsets: string[] = [];
+    server.use(http.get(`${endpoint}/curricular_units`, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      expect(params.get('published')).toBe('eq.true');
+      expect(params.get('status')).toBe('eq.active');
+      expect(params.get('courses.slug')).toBe('eq.math');
+      expect(params.get('courses.published')).toBe('eq.true');
+      expect(params.get('courses.status')).toBe('eq.active');
+      expect(params.get('order')).toBe('position.asc.nullslast,title.asc,id.asc');
+      offsets.push(params.get('offset'));
+      const from = Number(params.get('offset'));
+      return HttpResponse.json(Array.from({ length: from === 0 ? 500 : 1 }, (_, i) => ({
+        id: `u${from + i}`, published: true, status: 'active', courses: { slug: 'math' },
+      })));
+    }));
+    const units = await listCourseUnits('math');
+    expect(units).toHaveLength(501);
+    expect(units[500]).toEqual({ id: 'u500', published: true, status: 'active' });
+    expect(offsets).toEqual(['0', '500']);
   });
   it('filters resources to published objects in active or published states', async () => {
     server.use(http.get(`${endpoint}/learning_objects`, ({ request }) => {
@@ -184,7 +201,7 @@ describe('FACODI Data API contract', () => {
       expect(url.searchParams.get('status')).toBe('eq.active');
       expect(url.searchParams.get('courses.published')).toBe('eq.true');
       expect(url.searchParams.get('courses.status')).toBe('eq.active');
-      expect(url.searchParams.has('published')).toBe(false);
+      expect(url.searchParams.get('published')).toBe('eq.true');
       return HttpResponse.json([], { headers: { 'Content-Range': '0-0/0' } });
     }));
     expect(await listUnits({ search: '', language: '', page: 1 })).toEqual({ items: [], total: 0 });
@@ -233,8 +250,8 @@ describe('FACODI Data API contract', () => {
         expect(params.get('status')).toBe('eq.active');
         expect(params.get('outline.status')).toBe('eq.active');
         expect(params.get('selected.status')).toBe('eq.active');
-        expect(params.has('outline.published')).toBe(false);
-        expect(params.has('selected.published')).toBe(false);
+        expect(params.get('outline.published')).toBe('eq.true');
+        expect(params.get('selected.published')).toBe('eq.true');
         expect(params.get('outline.order')).toBe('year.asc.nullslast,semester.asc.nullslast,position.asc.nullslast,title.asc,id.asc');
         expect(params.get('select')).toContain('outline:curricular_units(id,slug,title,code,ects,ects_pending:metadata->ects_requires_fchs_confirmation,year,semester,position)');
         expect(params.get('select')).toContain('selected:curricular_units(*,learning_objects(id,slug,title,published,status,metadata))');
@@ -243,7 +260,7 @@ describe('FACODI Data API contract', () => {
           id: 'c1', slug: 'lesti',
           outline: [{ id: 'u1', slug: 'a', ects_pending: true }, { id: 'u2', slug: 'b', ects_pending: null }, { id: 'u3', slug: 'b', ects_pending: false }],
           selected: params.get('selected.slug') === 'eq.b'
-            ? [{ id: 'u3', slug: 'b', title: 'Duplicate' }, { id: 'u2', slug: 'b', title: 'B', published: false }]
+            ? [{ id: 'u3', slug: 'b', title: 'Duplicate' }, { id: 'u2', slug: 'b', title: 'B', published: true }]
             : [],
         });
       }),
@@ -252,7 +269,7 @@ describe('FACODI Data API contract', () => {
     expect(await getUnit('lesti', 'missing')).toBeNull();
     const result = await getUnit('lesti', 'b');
     expect(result?.course).toEqual({ id: 'c1', slug: 'lesti' });
-    expect(result?.unit).toMatchObject({ id: 'u2', title: 'B', published: false });
+    expect(result?.unit).toMatchObject({ id: 'u2', title: 'B', published: true });
     expect(result?.outline.map(item => item.id)).toEqual(['u1', 'u2', 'u3']);
     expect(result?.outline.map(item => item.ects_pending)).toEqual([true, null, false]);
     expect(requests).toBe(3);

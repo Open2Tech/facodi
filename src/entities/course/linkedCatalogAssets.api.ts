@@ -1,7 +1,8 @@
 import type { Json } from '@/integrations/supabase/types';
 import { readReadingPriority, type ReadingPriority } from './readingPriority';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
-import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { readAllPages } from '@/shared/api/supabase/pagination';
+import { listCommunityProgress } from './course.api';
 
 export interface LinkedCatalogAsset {
   id: string;
@@ -17,54 +18,84 @@ export interface LinkedCatalogAsset {
 
 export type LinkedAssetType = 'playlist' | 'collection' | 'video' | 'module' | 'document' | 'external_resource';
 
+export async function listCommunityOverviewData(courseIds: string[], signal?: AbortSignal) {
+  const relations = [];
+  const ids = [...new Set(courseIds)].sort();
+  for (let offset = 0; offset < ids.length; offset += 60) {
+    const batch = await readAllPages((from, to) => supabase.from('learning_object_relations')
+      .select('parent_object_id,child_object_id,position,child:learning_objects!learning_object_relations_child_object_id_fkey!inner(id)')
+      .in('parent_object_id', ids.slice(offset, offset + 60)).eq('relation_type', 'contains')
+      .eq('child.object_type', 'module').eq('child.published', true).in('child.status', ['active', 'published'])
+      .order('parent_object_id').order('position', { nullsFirst: false }).order('child_object_id')
+      .range(from, to).abortSignal(signal));
+    relations.push(...batch);
+  }
+  const moduleIds = [...new Set(relations.map(row => row.child_object_id))];
+  const progress = [];
+  for (let offset = 0; offset < moduleIds.length; offset += 60) {
+    progress.push(...await listCommunityProgress(moduleIds.slice(offset, offset + 60), signal));
+  }
+  return { relations, activeModules: new Set(moduleIds), progress };
+}
 
-/** Read public RLS-visible links once, preserving the original relation limit and ordering. */
+export async function listModuleProgression(moduleId: string, signal?: AbortSignal) {
+  const fields = 'id,slug,title,description,source_url,object_type,published,status';
+  const relations = await readAllPages((from, to) => supabase.from('learning_object_relations')
+    .select(`parent_object_id,child_object_id,relation_type,parent:learning_objects!learning_object_relations_parent_object_id_fkey(${fields}),child:learning_objects!learning_object_relations_child_object_id_fkey(${fields})`)
+    .in('relation_type', ['prerequisite_of', 'correlates_with'])
+    .or(`parent_object_id.eq.${moduleId},child_object_id.eq.${moduleId}`)
+    .order('parent_object_id').order('child_object_id').order('relation_type')
+    .range(from, to).abortSignal(signal));
+  const groups = {
+    prerequisites: new Map<string, LinkedCatalogAsset>(),
+    nextModules: new Map<string, LinkedCatalogAsset>(),
+    relatedModules: new Map<string, LinkedCatalogAsset>(),
+  };
+  for (const relation of relations) {
+    const incoming = relation.child_object_id === moduleId;
+    const object = incoming ? relation.parent : relation.child;
+    if (!object || object.id === moduleId || object.object_type !== 'module' || !object.published
+      || !['active', 'published'].includes(object.status)) continue;
+    const group = relation.relation_type === 'correlates_with' ? groups.relatedModules
+      : incoming ? groups.prerequisites : groups.nextModules;
+    group.set(object.id, { id: object.id, slug: object.slug, title: object.title,
+      description: object.description, sourceUrl: object.source_url });
+  }
+  return { prerequisites: [...groups.prerequisites.values()], nextModules: [...groups.nextModules.values()],
+    relatedModules: [...groups.relatedModules.values()] };
+}
+
+
+/** Join only eligible children under caller RLS, with no per-parent result cap or object lookup waterfall. */
 export async function listLinkedCatalogAssetGroups(parentId: string, types: readonly LinkedAssetType[], signal?: AbortSignal): Promise<Partial<Record<LinkedAssetType, LinkedCatalogAsset[]>>> {
   const groups: Partial<Record<LinkedAssetType, LinkedCatalogAsset[]>> = {};
   for (const type of types) groups[type] = [];
   if (!types.length) return groups;
 
-  const { data: relations, error } = await supabase.from('learning_object_relations')
-    .select('child_object_id, position, metadata')
+  const relations = await readAllPages((from, to) => supabase.from('learning_object_relations')
+    .select('child_object_id, position, metadata, child:learning_objects!learning_object_relations_child_object_id_fkey!inner(id, slug, title, description, source_url, language, metadata, objectives, object_type)')
     .eq('parent_object_id', parentId)
     .eq('relation_type', 'contains')
+    .in('child.object_type', [...types])
+    .eq('child.published', true)
+    .in('child.status', ['active', 'published'])
     .order('position', { nullsFirst: false })
-    .limit(600)
-    .abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  const ids = [...new Set((relations ?? []).map(row => row.child_object_id))];
-  if (!ids.length) return groups;
-
-  const chunks: string[][] = [];
-  for (let start = 0; start < ids.length; start += 60) chunks.push(ids.slice(start, start + 60));
-  const replies = await Promise.all(chunks.map(chunk => {
-    const query = supabase.from('learning_objects')
-      .select('id, slug, title, description, source_url, language, metadata, objectives, object_type')
-      .in('id', chunk)
-      .eq('published', true)
-      .in('status', ['active', 'published']);
-    return (types.length === 1 ? query.eq('object_type', types[0]) : query.in('object_type', [...types])).abortSignal(signal);
-  }));
-  for (const reply of replies) if (reply.error) throw new Error(getSupabaseErrorMessage(reply.error));
-
-  const assets = new Map<string, { type: LinkedAssetType; asset: LinkedCatalogAsset }>();
-  for (const reply of replies) for (const object of reply.data ?? []) {
+    .order('child_object_id')
+    .range(from, to).abortSignal(signal));
+  const seen = new Set<string>();
+  for (const relation of relations) {
+    const object = relation.child;
+    if (!object || seen.has(object.id)) continue;
     const type = types.find(value => value === object.object_type);
     if (!type) continue;
-    assets.set(object.id, { type, asset: {
+    seen.add(object.id);
+    const asset: LinkedCatalogAsset = {
       id: object.id, slug: object.slug, title: object.title,
       description: object.description, sourceUrl: object.source_url,
       language: object.language, metadata: object.metadata, objectives: object.objectives,
-    } });
-  }
-  const seen = new Set<string>();
-  for (const relation of relations ?? []) {
-    const entry = assets.get(relation.child_object_id);
-    if (!entry || seen.has(entry.asset.id)) continue;
-    seen.add(entry.asset.id);
-    groups[entry.type]!.push(entry.type === 'external_resource'
-      ? { ...entry.asset, editorialPriority: readReadingPriority(relation.metadata) }
-      : entry.asset);
+    };
+    groups[type]!.push(type === 'external_resource'
+      ? { ...asset, editorialPriority: readReadingPriority(relation.metadata) } : asset);
   }
   return groups;
 }

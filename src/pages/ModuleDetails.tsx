@@ -16,7 +16,7 @@ import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, ChevronRight, Clipboard
 import { readerAlias } from '@/entities/course/lessonReader';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useModule } from '@/features/modules/useModules';
+import { useModule, useModuleContext } from '@/features/modules/useModules';
 import { moduleResourcePath, type StudyModuleDetail } from '@/entities/module/module.api';
 import { unitPath } from '@/entities/course/course.paths';
 import { LearningContext } from '@/components/learning/LearningPathGuide';
@@ -43,8 +43,9 @@ export default function ModuleDetails() {
   const { t } = useTranslation();
   const location = useLocation();
   const { module: query, contents } = useModule(slug);
+  const context = useModuleContext(query.data?.id);
   const ready = Boolean(query.data);
-  const anchorReady = location.hash === '#module-curricular-context' ? ready && contents.isSuccess : ready;
+  const anchorReady = location.hash === '#module-curricular-context' ? ready && context.isSuccess : ready;
   useEffect(() => {
     if (!anchorReady || !location.hash.startsWith('#module-')) return;
     const frame = requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
@@ -56,7 +57,8 @@ export default function ModuleDetails() {
   if (!query.data) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
 
   const module = query.data;
-  const { units = [], items = [] } = contents.data ?? {};
+  const items = contents.data ?? [];
+  const units = context.data ?? [];
   const objectives = [...new Set(stringList(module.objectives).map(objective => objective.trim()))];
   const catalog = catalogReturnPath(location.state, '/resources?type=module');
   const catalogType = new URL(catalog, 'https://internal.invalid').searchParams.get('type');
@@ -144,7 +146,7 @@ export default function ModuleDetails() {
         <h3 id="module-guided-assessment" className="font-semibold">{t('studyModules.guidedAssessment')}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('studyModules.guidedAssessmentNotice')}</p>
         <p className="mt-3 whitespace-pre-wrap leading-relaxed"><StudyReferenceText text={guidedAssessment.attempt} /></p>
-        {guidedVideo && contents.isSuccess && <div className="mt-4 border border-input p-3">
+        {guidedVideo && context.isSuccess && <div className="mt-4 border border-input p-3">
           <p className="text-xs font-semibold text-muted-foreground">{t('studyModules.assessmentVideo')}</p>
           <Link to={assessmentVideoPath(guidedVideo, units, location.search)} state={location.state} className="mt-1 inline-flex items-start gap-2 text-sm font-medium underline underline-offset-4"><span className="break-words">{guidedVideo.title}</span><ArrowRight className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /></Link>
         </div>}
@@ -186,6 +188,7 @@ export default function ModuleDetails() {
         </section>)}
       </div> : <PageState level="h3" title={t('studyModules.noMaterials')} description={t('studyModules.noMaterialsText')} />}
     </section>
+    {context.error && <PageState compact level="h3" title={t('common.error')} description={context.error.message} retry={() => void context.refetch()} />}
     {!!units.length && <section aria-labelledby="module-curricular-context" className="mt-10 border-y border-input py-7">
       <h2 id="module-curricular-context" tabIndex={-1} className="scroll-mt-28 text-lg font-semibold">{t('studyModules.linkedUnits')}</h2>
       <p className="mt-2 text-sm text-muted-foreground">{t('studyModules.linkedUnitsDescription')}</p>
