@@ -123,6 +123,16 @@ Deno.serve(async (req: Request) => {
       if (error) throw new Error("queue_update_failed");
     };
     try {
+      if (event.template_name === "kf_curation_access_required") {
+        if (event.first_attempt_at) {
+          await save({ state: "failed", failure_code: "retired_kf_delivery_unreconciled" });
+          failed++;
+        } else {
+          await save({ state: "skipped", failure_code: "retired_kf_integration" });
+          skipped++;
+        }
+        continue;
+      }
       let providerBody: string;
       if (event.first_attempt_at) {
         // Resend retains keys for 24h. Only a recorded provider request starts
@@ -143,63 +153,45 @@ Deno.serve(async (req: Request) => {
         // publication changed. Access to a now-private resource remains RLS-protected.
         providerBody = original;
       } else {
-        if (event.template_name === "kf_curation_access_required") {
-          const { data: settings, error: settingsError } = await db.from("suggestion_pipeline_settings")
-            .select("notification_email_enabled,notification_recipient").eq("id", true).maybeSingle();
-          if (settingsError) {
-            await save({ state: "retry", next_attempt_at: new Date(Date.now() + 60_000).toISOString(),
-              failure_code: "recipient_lookup_failed" });
-            failed++;
-            continue;
-          }
-          const recipient = settings?.notification_recipient?.trim();
-          if (!settings?.notification_email_enabled || !recipient) {
-            await save({ state: "skipped", failure_code: "operational_recipient_disabled" });
-            skipped++;
-            continue;
-          }
-          providerBody = JSON.stringify({ from: sender, to: [recipient], ...buildMail(event) });
-        } else {
-          const { data: submission, error: sourceError } = suggestion
-            ? await db.from("resource_suggestions").select("submitted_by,status,learning_object_id")
-              .eq("id", event.suggestion_id!).maybeSingle()
-            : await db.from("playlists").select("submitted_by,status")
-              .eq("id", event.playlist_id!).maybeSingle();
-          if (sourceError) {
-            await save({ state: "retry", next_attempt_at: new Date(Date.now() + 60_000).toISOString(), failure_code: "submission_lookup_failed" });
-            failed++;
-            continue;
-          }
-
-          if (isSuperseded(event, submission)) {
-            await save({ state: "skipped", failure_code: "superseded" });
-            skipped++;
-            continue;
-          }
-          const { data: target, error: userError } = await admin.auth.admin.getUserById(event.recipient_user_id!);
-          if (userError) {
-            if (userError.status !== 404) {
-              await save({ state: "retry", next_attempt_at: new Date(Date.now() + 60_000).toISOString(), failure_code: "recipient_lookup_failed" });
-              failed++;
-              continue;
-            }
-          }
-          if (!target?.user?.email || userError) {
-            await save({ state: "failed", failure_code: "recipient_not_found" });
-            failed++;
-            continue;
-          }
-          let publicSlug: string | undefined;
-          const objectId = submission && "learning_object_id" in submission ? submission.learning_object_id : null;
-          if (suggestion && event.template_name === "suggestion_approved" && objectId) {
-            const { data: resource } = await db.from("learning_objects").select("slug")
-              .eq("id", objectId).eq("published", true).in("status", ["active", "published"]).maybeSingle();
-            publicSlug = resource?.slug;
-          }
-          const metadata = target.user.user_metadata;
-          const mail = buildMail(event, metadata?.locale ?? metadata?.language ?? "pt", publicSlug);
-          providerBody = JSON.stringify({ from: sender, to: [target.user.email], subject: mail.subject, html: mail.html, text: mail.text });
+        const { data: submission, error: sourceError } = suggestion
+          ? await db.from("resource_suggestions").select("submitted_by,status,learning_object_id")
+            .eq("id", event.suggestion_id!).maybeSingle()
+          : await db.from("playlists").select("submitted_by,status")
+            .eq("id", event.playlist_id!).maybeSingle();
+        if (sourceError) {
+          await save({ state: "retry", next_attempt_at: new Date(Date.now() + 60_000).toISOString(), failure_code: "submission_lookup_failed" });
+          failed++;
+          continue;
         }
+
+        if (isSuperseded(event, submission)) {
+          await save({ state: "skipped", failure_code: "superseded" });
+          skipped++;
+          continue;
+        }
+        const { data: target, error: userError } = await admin.auth.admin.getUserById(event.recipient_user_id!);
+        if (userError) {
+          if (userError.status !== 404) {
+            await save({ state: "retry", next_attempt_at: new Date(Date.now() + 60_000).toISOString(), failure_code: "recipient_lookup_failed" });
+            failed++;
+            continue;
+          }
+        }
+        if (!target?.user?.email || userError) {
+          await save({ state: "failed", failure_code: "recipient_not_found" });
+          failed++;
+          continue;
+        }
+        let publicSlug: string | undefined;
+        const objectId = submission && "learning_object_id" in submission ? submission.learning_object_id : null;
+        if (suggestion && event.template_name === "suggestion_approved" && objectId) {
+          const { data: resource } = await db.from("learning_objects").select("slug")
+            .eq("id", objectId).eq("published", true).in("status", ["active", "published"]).maybeSingle();
+          publicSlug = resource?.slug;
+        }
+        const metadata = target.user.user_metadata;
+        const mail = buildMail(event, metadata?.locale ?? metadata?.language ?? "pt", publicSlug);
+        providerBody = JSON.stringify({ from: sender, to: [target.user.email], subject: mail.subject, html: mail.html, text: mail.text });
         // Write ahead immediately before the first provider request. Keep the exact
         // serialized body in the private outbox; jsonb must not reorder its fields.
         const preparedAt = new Date().toISOString();

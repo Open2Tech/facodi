@@ -23,12 +23,8 @@ describe('contributor emails', () => {
       expect(buildMail(mailEvent(), locale).subject).toContain('Obrigado');
     }
   });
-  it('renders the operational curation alert without an undefined footer', () => {
-    const mail = buildMail(mailEvent('kf_curation_access_required'));
-    expect(mail.html).toContain('Notificação operacional da Knowledge Factory da FACODI.');
-    expect(mail.html).not.toContain('undefined');
-    expect(mail.html).toContain('/editor/knowledge-factory');
-    expect(mail.text).toContain('administrador distinto do revisor');
+  it('refuses to render the retired KF alert', () => {
+    expect(() => buildMail(mailEvent('kf_curation_access_required'))).toThrow('retired_notification_template');
   });
   it('thanks contributors and promises a second message for suggestions and playlists', () => {
     for (const kind of ['suggestion_received', 'playlist_received'] as const) {
