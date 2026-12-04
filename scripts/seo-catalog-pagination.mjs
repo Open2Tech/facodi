@@ -1,4 +1,44 @@
 // SEO-only keyset scans; public UI pagination is unchanged.
+
+/** Scan bounded sequence pages and match every ID against the independently
+ * read public learning-object snapshot. No client-side collation assumptions.
+ * This detects missing/extra/duplicate rows, not a transactional revision. */
+export async function fetchSnapshotSequences(request, resources) {
+  const expected = new Map(resources.filter(row => row.object_type === 'playlist' && row.status === 'active' &&
+    row.metadata?.playlist_type === 'facodi_owned_editorial_sequence' &&
+    (row.metadata?.canonical_playlist_slug == null || row.metadata.canonical_playlist_slug === ''))
+    .map(row => [row.id, row]));
+  const pageSize = 25;
+  const rows = [];
+  const seen = new Set();
+  let cursor;
+  // At most one extra page to prove exhaustion at an exact page boundary.
+  const maxPages = Math.ceil(expected.size / pageSize) + 1;
+  for (let i = 0; i < maxPages; i++) {
+    const { data: page } = await request('rpc/list_public_editorial_sequence_page_v1', {
+      method: 'POST', retryStatementTimeout: true,
+      body: { p_limit: pageSize, ...(cursor ? { p_after_title: cursor.playlist_title, p_after_id: cursor.playlist_id } : {}) },
+    });
+    if (!Array.isArray(page) || page.length > pageSize) throw new Error('Unexpected public sequence page.');
+    for (const sequence of page) {
+      const object = expected.get(sequence?.playlist_id);
+      if (!object || seen.has(sequence.playlist_id) || typeof sequence.playlist_title !== 'string' ||
+          sequence.playlist_slug !== object.slug || sequence.playlist_title !== object.title ||
+          !Number.isSafeInteger(sequence.item_count) || sequence.item_count < 0) {
+        throw new Error('Public editorial sequences changed during snapshot generation; retry the build.');
+      }
+      seen.add(sequence.playlist_id);
+      rows.push(sequence);
+    }
+    if (page.length < pageSize) {
+      if (seen.size !== expected.size) throw new Error('Public editorial sequences changed during snapshot generation; retry the build.');
+      return rows;
+    }
+    cursor = page.at(-1);
+  }
+  throw new Error('Public editorial sequences changed during snapshot generation; retry the build.');
+}
+
 const filters = {
   published: 'eq.true',
   status: 'in.(active,published)',
@@ -98,7 +138,7 @@ export function shouldRetrySnapshotTimeout(pathname, method, query = {}, retrySt
  * splitting. Retry only safe reads with both per-request and per-build limits.
  * Do not retry permission, throttling or arbitrary server errors. */
 export function snapshotGatewayRetryDelay({ pathname, method, status, code, attempt, remaining, retryStatementTimeout = false }) {
-  const safeRead = method === 'GET' || (method === 'POST' && retryStatementTimeout && pathname === 'rpc/list_public_editorial_sequences_v1');
+  const safeRead = method === 'GET' || (method === 'POST' && retryStatementTimeout && ['rpc/list_public_editorial_sequences_v1', 'rpc/list_public_editorial_sequence_page_v1'].includes(pathname));
   if (!safeRead || code === '57014' || ![502, 503, 504].includes(status) || attempt >= 2 || remaining <= 0) return null;
   return 3000 * (2 ** attempt);
 }
