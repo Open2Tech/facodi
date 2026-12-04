@@ -71,6 +71,18 @@ describe('universal classroom', () => {
     expect(result?.sections.flatMap(section => section.sequenceSlugs)).toEqual(['seq-a', 'seq-b', 'seq-c']);
     expect(result?.supplementarySequenceSlugs).toEqual(['seq-d', 'seq-new']);
   });
+  it('renders published sequences before supplementary queries settle and enriches without losing chapters', () => {
+    const config = parseComposedStudyPath(raw);
+    const early = resolveClassroomPath(config, publicSequences, [], []);
+    const settled = resolveClassroomPath(config, publicSequences, playlists, modules);
+    expect(early?.sections).toEqual(settled?.sections);
+    expect(early?.supplementarySequenceSlugs).toEqual(settled?.supplementarySequenceSlugs);
+    expect(early?.guideModuleSlugs).toEqual([]);
+    expect(settled?.guideModuleSlugs).toEqual(['guide-a']);
+    const unconfigured = resolveClassroomPath(null, publicSequences, [], []);
+    expect(unconfigured?.sections.flatMap(section => section.sequenceSlugs)).toEqual(publicSequences.map(item => item.slug));
+  });
+
   it('uses the linked editorial order without inventing topic labels', () => {
     const result = resolveClassroomPath(null, publicSequences, [...playlists].reverse(), modules);
     expect(result?.sections.map(section => section.sequenceSlugs[0])).toEqual(['seq-d', 'seq-c', 'seq-b', 'seq-a']);
