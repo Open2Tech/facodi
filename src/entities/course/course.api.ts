@@ -5,8 +5,9 @@ import type { CultureParams } from '@/entities/course/culture';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import { videoInfo } from '@/entities/course/video';
 import { unitPath } from '@/entities/course/course.paths';
-import { EDITORIAL_STATUSES, PAGE_SIZE, type CatalogParams, type ContentKind, type EditorialStatus, type CourseInsert, type UnitInsert, type ResourceInsert, type LearningObject, type PublicCourse } from '@/entities/course/course.types';
+import { EDITORIAL_STATUSES, PAGE_SIZE, type CatalogParams, type ContentKind, type EditorialStatus, type Course, type CurricularUnit, type CourseInsert, type UnitInsert, type ResourceInsert, type LearningObject, type PublicCourse } from '@/entities/course/course.types';
 import type { CommunityReviewResult, ResourceTopicFacet, ResourceTopicParams, ReviewSummary, UnitOutcome } from '@/entities/course/course.types';
+import type { Json } from '@/integrations/supabase/types';
 
 export async function listCommunityReviewResults(userId: string, signal?: AbortSignal): Promise<CommunityReviewResult[]> {
   const { data, error } = await supabase.from('community_review_results')
@@ -288,12 +289,20 @@ export async function getCourse(slug: string, signal?: AbortSignal) {
   return { course, units, resource };
 }
 
+type UnitOutlineItem = Pick<CurricularUnit, 'id' | 'slug' | 'title' | 'code' | 'ects' | 'year' | 'semester' | 'position'> & { ects_pending: Json };
+type UnitDetailRow = Pick<Course, 'id' | 'slug' | 'code' | 'title' | 'institution' | 'school' | 'degree_type' | 'metadata'> & {
+  outline: UnitOutlineItem[];
+  selected: (CurricularUnit & { learning_objects: Pick<LearningObject, 'id' | 'slug' | 'title' | 'published' | 'status' | 'metadata'> | null })[];
+};
+// A dynamic JSON-path projection avoids recursive Supabase query type expansion.
+const UNIT_OUTLINE_FIELDS: string = 'id, slug, title, code, ects, ects_pending:metadata->ects_requires_fchs_confirmation, year, semester, position';
+
 /** A public unit inside its public course, plus the course's unit outline for navigation. */
 export async function getUnit(courseSlug: string, unitSlug: string, signal?: AbortSignal) {
   // Embed the narrow navigation outline and the selected full unit separately.
   // Both embeds use the same parent and caller RLS; no other full unit is transferred.
   const { data, error } = await supabase.from('courses')
-    .select('id, slug, code, title, institution, school, degree_type, metadata, outline:curricular_units(id, slug, title, code, ects, metadata, year, semester, position), selected:curricular_units(*, learning_objects(id, slug, title, published, status, metadata))')
+    .select(`id, slug, code, title, institution, school, degree_type, metadata, outline:curricular_units(${UNIT_OUTLINE_FIELDS}), selected:curricular_units(*, learning_objects(id, slug, title, published, status, metadata))`)
     .eq('slug', courseSlug).eq('published', true).eq('status', 'active')
     .eq('outline.status', 'active')
     .eq('selected.status', 'active').eq('selected.slug', unitSlug)
@@ -302,7 +311,7 @@ export async function getUnit(courseSlug: string, unitSlug: string, signal?: Abo
     .order('position', { referencedTable: 'outline', nullsFirst: false })
     .order('title', { referencedTable: 'outline' })
     .order('id', { referencedTable: 'outline' })
-    .abortSignal(signal).maybeSingle();
+    .abortSignal(signal).maybeSingle().overrideTypes<UnitDetailRow, { merge: false }>();
   if (error) throw new Error(getSupabaseErrorMessage(error));
   if (!data) return null;
   const { outline, selected, ...course } = data;
