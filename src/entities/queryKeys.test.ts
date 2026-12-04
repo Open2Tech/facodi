@@ -28,6 +28,8 @@ describe('FACODI query isolation', () => {
   });
   it('separates identities and editorial domains from public results', () => {
     const params = { page: 1, search: '', language: '' };
+    expect(courseKeys.educationalCoverage('alice')).not.toEqual(courseKeys.educationalCoverage('bob'));
+    expect(courseKeys.educationalCoverage('alice')).not.toEqual(courseKeys.coverage('alice'));
     expect(courseKeys.outcomeReviewContext('alice', 'o1')).not.toEqual(courseKeys.outcomeReviewContext('bob', 'o1'));
     expect(courseKeys.outcomeReviewChecks('alice', 'o1', 'v1')).not.toEqual(courseKeys.outcomeReviewChecks('alice', 'o1', 'v2'));
     expect(courseKeys.outcomeReviewChecks('alice', 'o1', 'v1')).not.toEqual(courseKeys.outcomeReviewChecks('alice', 'o2', 'v1'));

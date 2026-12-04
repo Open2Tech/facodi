@@ -4187,25 +4187,6 @@
       "observed_last_7d": "Observados en los últimos 7 días",
       "oldest_due_at": "Revisión vencida más antigua"
     },
-    "externalPilot": {
-      "title": "Piloto de mantenimiento de referencias externas",
-      "description": "Piloto global de seis referencias. Demandas registradas en KF, no misiones Odoo ni fallos confirmados. Una demanda inactiva puede indicar salida del ámbito; no prueba recuperación.",
-      "open": "Demandas abiertas",
-      "inactive": "Demandas inactivas",
-      "state": {
-        "requires_review": "Revisión necesaria",
-        "timeout_inconclusive": "Inconcluso",
-        "source_changed": "Fuente modificada"
-      },
-      "native": {
-        "linked": "Con observación de misión",
-        "notice": "Último estado registrado en Odoo, no estado en tiempo real ni prueba de recuperación. La ausencia de recibo no demuestra ausencia de tarea.",
-        "task": "Misión #{{id}}",
-        "archived": "Archivada",
-        "recorded": "Registrado el",
-        "unlinked": "Sin tarea conciliada"
-      }
-    },
     "baselines": {
       "title": "Metas operativas por modalidad",
       "description": "Criterios mínimos provisionales de presencia en el catálogo, inferidos del título y de la señal de modalidad existente. No confirman modalidad pedagógica, suficiencia, pertinencia científica ni aprobación institucional. No modifican prioridades de producción, publicación ni cobertura bruta.",

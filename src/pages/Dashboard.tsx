@@ -21,7 +21,6 @@ import { MyCourse } from '@/components/dashboard/MyCourse';
 import { IfesProgressOverview } from '@/components/course/IfesProgressOverview';
 
 const EducationalCoverageDashboard = lazy(() => import('@/components/dashboard/EducationalCoverageDashboard'));
-const KnowledgeFactoryDashboard = lazy(() => import('@/components/dashboard/KnowledgeFactoryDashboard'));
 
 export default function Dashboard() {
   const { t } = useTranslation();
@@ -29,7 +28,6 @@ export default function Dashboard() {
   const [params] = useSearchParams();
   const canMonitor = canAccessFacodiRoute(role, 'editor');
   if (canMonitor && params.get('view') === 'coverage') return <Suspense fallback={<PageState loading />}><EducationalCoverageDashboard /></Suspense>;
-  if (canMonitor && params.get('view') === 'knowledge-factory') return <Suspense fallback={<PageState loading />}><KnowledgeFactoryDashboard /></Suspense>;
   const name = typeof user?.user_metadata.full_name === 'string' ? user.user_metadata.full_name.trim() : '';
   const links: { to: string; title: string; description: string; icon: LucideIcon; fill: string; hoverTint: string }[] = [
     { to: '/courses', title: t('nav.courses'), description: t('dashboard.catalog'), icon: BookOpen, fill: 'bg-primary', hoverTint: 'hover:bg-primary/15' },
@@ -48,12 +46,7 @@ export default function Dashboard() {
         <div><dt className="text-muted-foreground">{t('dashboard.role')}</dt><dd className="mt-1"><span className="inline-flex border border-foreground/40 bg-primary px-2.5 py-0.5 font-mono text-xs font-semibold text-brand-ink">{t(`roles.${role}`)}</span></dd></div>
       </dl>
     </header>
-    {canMonitor && <Link to="/dashboard?view=knowledge-factory" className="group mt-6 flex items-center gap-4 border border-foreground bg-card p-5 transition-colors motion-reduce:transition-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="grid h-12 w-12 shrink-0 place-items-center border border-foreground bg-brand-cyan text-brand-ink"><ShieldCheck className="h-6 w-6" aria-hidden="true"/></span>
-      <span className="min-w-0 flex-1"><span className="block font-semibold">Knowledge Factory · Control Tower</span><span className="mt-1 block text-sm text-muted-foreground">Indicadores, produção, curadoria e evolução operacional.</span></span>
-      <ArrowUpRight className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true"/>
-    </Link>}
-    {canMonitor && <Link to="/dashboard?view=coverage" className="group mt-3 flex items-center gap-4 border border-foreground bg-card p-5 transition-colors motion-reduce:transition-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+    {canMonitor && <Link to="/dashboard?view=coverage" className="group mt-6 flex items-center gap-4 border border-foreground bg-card p-5 transition-colors motion-reduce:transition-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
       <span className="grid h-12 w-12 shrink-0 place-items-center border border-foreground bg-brand-mint text-brand-ink"><BookOpen className="h-6 w-6" aria-hidden="true"/></span>
       <span className="min-w-0 flex-1"><span className="block font-semibold">{t('coverage.title')}</span><span className="mt-1 block text-sm text-muted-foreground">{t('coverage.description')}</span></span>
       <ArrowUpRight className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true"/>
