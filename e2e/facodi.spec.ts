@@ -17,6 +17,10 @@ test.beforeEach(async ({ page }) => {
       await route.fulfill({ json: [] });
     });
   }
+  await page.route('**/rest/v1/rpc/get_public_catalog_counts_v1', route => {
+    expect(route.request().headers()['content-profile']).toBe('facodi');
+    return route.fulfill({ json: [{ courses: 0, units: 0, resources: 0, videos: 0 }] });
+  });
 });
 
 test('static SEO snapshots do not shift the body when the app replaces them', async ({ page }) => {
