@@ -1,0 +1,25 @@
+import type { CourseDiscovery } from '@/features/discoveries/catalog';
+
+type Experiment = {
+  min: number;
+  max: number;
+  initial: number;
+  step: number;
+  scale: number;
+  values: (value: number) => readonly [number, number];
+};
+
+// Pure illustrative models. No API calls, persistence or grading.
+export const discoveryExperiments = {
+  mechanicalEngineering: { min: 15, max: 60, initial: 45, step: 5, scale: 120, values: (teeth: number) => [120, 120 * 15 / teeth] },
+  mathematics: { min: 0, max: 20, initial: 10, step: 1, scale: 100, values: (units: number) => [5 * units, 100] },
+  logistics: { min: 1, max: 10, initial: 4, step: 1, scale: 80, values: (days: number) => [8 * days, 80] },
+  production: { min: 5, max: 25, initial: 12, step: 1, scale: 25, values: (capacity: number) => [Math.min(20, 15, capacity), 15] },
+  astronomy: { min: 1, max: 30, initial: 10, step: 1, scale: 100, values: (radius: number) => [radius ** 2 / 100, 100 - radius ** 2 / 100] },
+} satisfies Partial<Record<CourseDiscovery, Experiment>>;
+
+export type ExperimentId = keyof typeof discoveryExperiments;
+
+export function hasDiscoveryExperiment(discovery: CourseDiscovery): discovery is ExperimentId {
+  return Object.prototype.hasOwnProperty.call(discoveryExperiments, discovery);
+}
