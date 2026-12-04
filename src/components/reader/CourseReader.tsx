@@ -102,11 +102,11 @@ export default function CourseReader({ course, editions }: { course: LearningObj
   const reviewSave = useSaveCommunityReview(progress.userId, course.id);
   const number = lessonNumber(params.get('lesson'), modules.length);
   const active = modules[number - 1];
-  const lesson = useModule(active?.slug ?? '');
+  const { module: lesson, contents: lessonContents } = useModule(active?.slug ?? '');
   const titleRef = useRef<HTMLHeadingElement>(null);
   const attemptedStart = useRef(new Set<string>());
   const start = progress.start.mutate;
-  const loadedId = lesson.data?.module.id;
+  const loadedId = lessonContents.isSuccess ? lesson.data?.id : undefined;
   const activeId = active?.id;
   const hasStarted = !!activeId && progress.byId.has(activeId);
   useEffect(() => {
@@ -170,9 +170,14 @@ export default function CourseReader({ course, editions }: { course: LearningObj
             </select></label>
           <p className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">{t('reader.position',{number,total:modules.length})}</p>
           <h2 ref={titleRef} tabIndex={-1} className="mb-4 scroll-mt-36 text-2xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-3xl md:text-4xl">{shortTitle(active.title)}</h2>
-          {lesson.data?.module.id === active.id && <div className="mb-5"><StudyNotesAction key={active.id} scope="module" resource={{ id: active.id, slug: active.slug, title: active.title, type: 'module', href: readerPath(course.slug, number) }} /></div>}
-          {lesson.isError ? <PageState level="h2" title={t('common.error')} retry={()=>void lesson.refetch()} /> : lesson.isPending ? <PageState loading /> : lesson.data ? <Lesson key={lesson.data.module.id} detail={lesson.data} /> : <PageState level="h2" title={t('common.notFound')} />}
-          {progress.signedIn && progress.isSuccess && lesson.data?.module.id === active.id && <div className="mt-6 flex items-center gap-3">
+          {lessonContents.isSuccess && lesson.data?.id === active.id && <div className="mb-5"><StudyNotesAction key={active.id} scope="module" resource={{ id: active.id, slug: active.slug, title: active.title, type: 'module', href: readerPath(course.slug, number) }} /></div>}
+          {lesson.isError ? <PageState level="h2" title={t('common.error')} retry={()=>void lesson.refetch()} />
+            : lesson.isPending ? <PageState loading />
+            : !lesson.data ? <PageState level="h2" title={t('common.notFound')} />
+            : lessonContents.isError ? <PageState level="h2" title={t('common.error')} retry={()=>void lessonContents.refetch()} />
+            : lessonContents.isPending ? <PageState loading />
+            : <Lesson key={lesson.data.id} detail={{ module: lesson.data, ...lessonContents.data }} />}
+          {progress.signedIn && progress.isSuccess && lessonContents.isSuccess && lesson.data?.id === active.id && <div className="mt-6 flex items-center gap-3">
             <button type="button" aria-pressed={completed} disabled={progress.toggle.isPending}
               className={learningActionClass('secondary')}
               onClick={() => progress.toggle.mutate({ moduleId: active.id, completed: !completed }, { onError: () => toast.error(t('sequences.saveFailed')) })}>
