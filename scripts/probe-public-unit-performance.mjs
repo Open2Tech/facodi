@@ -18,8 +18,8 @@ try {
     const result = { path: sample.path, shellStatus: null, shellMs: null, headingMs: null, firstSequenceMs: null, rpc };
     page.on('response', response => {
       const url = new URL(response.url());
-      if (url.pathname.endsWith('/rpc/list_public_editorial_sequences_v2')) {
-        rpc.push({ status: response.status(), responseAtMs: elapsed() });
+      if (/\/rpc\/list_public_editorial_sequences_(?:v2|for_unit_path_v1)$/.test(url.pathname)) {
+        rpc.push({ name: url.pathname.split('/').at(-1), status: response.status(), responseAtMs: elapsed() });
       }
     });
     try {
