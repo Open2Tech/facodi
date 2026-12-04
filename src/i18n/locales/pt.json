@@ -263,6 +263,66 @@
     "challengeCorrect": "Acertaste!",
     "challengeRetry": "Ainda não. Experimenta a outra opção.",
     "challenges": {
+      "accounting": {
+        "question": "Uma empresa paga 100 € de uma dívida a um fornecedor. O passivo…",
+        "a": "Diminui 100 €",
+        "b": "Aumenta 100 €",
+        "explanation": "O pagamento reduz a dívida e a disponibilidade de caixa pelo mesmo valor."
+      },
+      "computing": {
+        "question": "Uma lista ordenada tem 1 024 elementos. Qual estratégia reduz mais depressa o espaço de pesquisa?",
+        "a": "Verificar um a um",
+        "b": "Dividir o intervalo ao meio",
+        "explanation": "A pesquisa binária descarta cerca de metade dos candidatos a cada passo."
+      },
+      "mathematics": {
+        "question": "Uma receita é dada por R(x) = 5x. Se a quantidade vendida duplicar, a receita…",
+        "a": "Duplica",
+        "b": "Aumenta cinco vezes",
+        "explanation": "A relação é linear e passa pela origem: R(2x) = 2R(x)."
+      },
+      "civil": {
+        "question": "Uma viga simplesmente apoiada recebe uma carga vertical no centro. Onde é máximo o momento fletor em valor absoluto?",
+        "a": "Nos apoios",
+        "b": "No centro",
+        "explanation": "Neste modelo, o momento cresce até à carga central e diminui até ao outro apoio."
+      },
+      "german": {
+        "question": "Como agradeces em alemão?",
+        "a": "Danke",
+        "b": "Bitte",
+        "explanation": "Danke significa obrigado; Bitte pode significar por favor ou de nada."
+      },
+      "spanish": {
+        "question": "Em espanhol, qual palavra significa atualmente?",
+        "a": "Eventualmente",
+        "b": "Actualmente",
+        "explanation": "Actualmente refere-se ao momento presente; eventualmente indica possibilidade ou ocasionalidade, conforme o contexto."
+      },
+      "french": {
+        "question": "Que expressão francesa significa até amanhã?",
+        "a": "À demain",
+        "b": "À bientôt",
+        "explanation": "À demain indica o dia seguinte; À bientôt não especifica a data."
+      },
+      "italian": {
+        "question": "Qual é o plural italiano de libro?",
+        "a": "Libros",
+        "b": "Libri",
+        "explanation": "Muitos substantivos masculinos italianos terminados em -o formam o plural em -i."
+      },
+      "japanese": {
+        "question": "Qual destes é o hiragana da vogal a?",
+        "a": "あ",
+        "b": "ア",
+        "explanation": "あ é hiragana; ア representa o mesmo som em katakana."
+      },
+      "professionalEnglish": {
+        "question": "Qual frase faz um pedido de prazo num email profissional de forma cortês?",
+        "a": "Send the file now.",
+        "b": "Could you send the file by Friday?",
+        "explanation": "Could you suaviza o pedido e by Friday indica claramente o prazo."
+      },
       "biology": {
         "question": "Se uma fita de DNA começa por GGA, qual é a sequência complementar?",
         "a": "GGA",
