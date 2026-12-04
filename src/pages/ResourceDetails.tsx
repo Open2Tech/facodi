@@ -16,7 +16,7 @@ import { resourceMeta } from '@/shared/seo/seo';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Clock, MessageSquarePlus, NotebookPen } from 'lucide-react';
 import { useChannelVideos, useResource, useResourceContext } from '@/features/courses/queries/useCourses';
-import { useLinkedCatalogAssets, useModuleProgression } from '@/features/courses/queries/useLinkedCatalogAssets';
+import { useLinkedCatalogAssetGroups, useModuleProgression } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { useContributePath } from '@/features/auth/useContributePath';
 import { unitPath } from '@/entities/course/course.paths';
 import { formatDuration, isoDuration, videoInfo, youtubePlaylistIdFromUrl } from '@/entities/course/video';
@@ -72,14 +72,19 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
     ? safeReturnPath(location.state.sequenceReturn) : null;
   const sequenceReturn = origin?.startsWith('/sequences/') ? origin : null;
   const context = useResourceContext(resource);
-  const playlistLessons = useLinkedCatalogAssets(resource?.object_type === 'playlist' && resource?.source_type === 'youtube' ? resource.id : undefined, 'video');
-  const collectionVideos = useLinkedCatalogAssets(resource?.object_type === 'collection' ? resource.id : undefined, 'video');
-  const collectionPlaylists = useLinkedCatalogAssets(resource?.object_type === 'collection' ? resource.id : undefined, 'playlist');
-  const collectionModules = useLinkedCatalogAssets(resource?.object_type === 'collection' ? resource.id : undefined, 'module');
+  const collection = resource.object_type === 'collection';
   const moduleId = resource?.object_type === 'module' ? resource.id : undefined;
-  const moduleSequences = useLinkedCatalogAssets(moduleId, 'playlist');
-  const moduleDocuments = useLinkedCatalogAssets(moduleId, 'document');
-  const moduleReferences = useLinkedCatalogAssets(moduleId, 'external_resource');
+  const linked = useLinkedCatalogAssetGroups(
+    collection || moduleId || (resource.object_type === 'playlist' && resource.source_type === 'youtube') ? resource.id : undefined,
+    collection ? ['video', 'playlist', 'module'] : moduleId ? ['playlist', 'document', 'external_resource'] : ['video'],
+  );
+  const playlistLessons = { ...linked, data: linked.data?.video };
+  const collectionVideos = playlistLessons;
+  const collectionPlaylists = { ...linked, data: linked.data?.playlist };
+  const collectionModules = { ...linked, data: linked.data?.module };
+  const moduleSequences = collectionPlaylists;
+  const moduleDocuments = { ...linked, data: linked.data?.document };
+  const moduleReferences = { ...linked, data: linked.data?.external_resource };
   const moduleProgression = useModuleProgression(moduleId);
   const isVideo = resource?.object_type === 'video';
   const info = resource ? videoInfo(resource.metadata, resource.source_url) : null;

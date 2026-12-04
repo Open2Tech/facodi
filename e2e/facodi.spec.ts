@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'en'));
   await page.route('**/rest/v1/**', async route => {
-    expect(route.request().headers()['accept-profile']).toBe('facodi');
+    expect(route.request().headers()['accept-profile'] ?? route.request().headers()['content-profile'], route.request().url()).toBe('facodi');
     expect(route.request().url()).not.toContain('/rpc/');
     await route.fulfill({ json: [], headers: { 'content-range': '0-0/0', 'access-control-expose-headers': 'content-range' } });
   });
@@ -23,6 +23,13 @@ test.beforeEach(async ({ page }) => {
     expect(route.request().headers()['content-profile']).toBe('facodi');
     return route.fulfill({ json: [{ courses: 0, units: 0, resources: 0, videos: 0 }] });
   });
+  await page.route('**/rest/v1/rpc/list_my_editorial_sequences_v1', route =>
+    route.fulfill({ json: [{ total: 0, items: [] }] }));
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/rpc/get_public_sequence_community_completions_v1', route => route.fulfill({ json: null }));
+  await page.route('**/rest/v1/rpc/get_editorial_object_type_facets_v1', route => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/rpc/get_editorial_status_counts_v1', route =>
+    route.fulfill({ json: [{ draft: 0, active: 0, published: 0, archived: 0 }] }));
 });
 
 test('static SEO snapshots do not shift the body when the app replaces them', async ({ page }) => {
@@ -544,6 +551,8 @@ test('editor creates a manual draft, validates, edits, publishes and archives wi
   let content: Record<string, unknown> | null = null;
   const methods: string[] = [];
   const listStatuses: (string | null)[] = [];
+  await page.route('**/rest/v1/rpc/get_editorial_status_counts_v1', route =>
+    route.fulfill({ json: [Object.fromEntries(['draft', 'active', 'published', 'archived'].map(status => [status, content?.status === status ? 1 : 0]))] }));
   await page.route('**/rest/v1/courses*', async route => {
     const request = route.request();
     const method = request.method();
@@ -604,6 +613,14 @@ test('admin can view real-response-shaped counts without user management', async
   await mockAuth(page, 'admin');
   await page.route('**/rest/v1/**', async route => {
     const request = route.request();
+    if (new URL(request.url()).pathname.endsWith('/rpc/get_admin_content_overview_v1')) {
+      expect(request.headers()['content-profile']).toBe('facodi');
+      return route.fulfill({ json: ['courses', 'curricular_units', 'learning_objects'].map(kind => ({
+        kind, total: kind === 'learning_objects' ? 2 : 0, draft: kind === 'learning_objects' ? 2 : 0,
+        active: 0, published_state: 0, archived: 0, published: 0,
+      })) });
+    }
+    if (request.url().includes('/rpc/')) return route.fallback();
     if (request.method() === 'GET') return route.fulfill({ json: [], headers: { 'content-range': '*/0', 'access-control-expose-headers': 'content-range' } });
     expect(request.method()).toBe('HEAD');
     const drafts = new URL(request.url()).searchParams.get('status') === 'eq.draft';
@@ -645,7 +662,7 @@ test('home search, entry paths and new public catalogues render without overflow
   });
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
+    await page.goto('/#topics');
     await expect(page.getByRole('link', { name: /Logic/ })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: `test-results/facodi-home-filled-${width}.png`, fullPage: true });
@@ -660,7 +677,7 @@ test('home search, entry paths and new public catalogues render without overflow
   await page.getByRole('searchbox', { name: 'What do you want to understand next?' }).fill('logic');
   await page.getByRole('button', { name: 'Search the catalogue' }).click();
   await expect(page).toHaveURL('/resources?search=logic');
-  await page.goto('/');
+  await page.goto('/#topics');
   await page.getByRole('link', { name: /Logic/ }).click();
   await expect(page).toHaveURL(/\/resources\?tag=Logic$/);
   await expect(page.getByRole('heading', { name: 'Introduction to logic' })).toBeVisible();
@@ -706,7 +723,7 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   page.on('request', request => {
     if (new URL(request.url()).pathname.endsWith('/src/components/resource/StudyVideo.tsx')) playerModules.push(request.url());
   });
-  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_for_unit_path_v1', route => {
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v2', route => {
     expect(route.request().headers()['content-profile']).toBe('facodi');
     sequenceUnits.push(route.request().postDataJSON());
     return route.fulfill({ json: [{ playlist_id: 'p1', playlist_slug: 'logic-path', playlist_title: 'Logic in practice', playlist_description: null,
@@ -722,11 +739,11 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   await page.getByRole('link', { name: 'Logic I', exact: true }).hover();
   expect(sequenceUnits).toHaveLength(0);
   await page.mouse.down();
-  await expect.poll(() => sequenceUnits.length).toBe(1);
   await page.mouse.up();
   await expect.poll(() => unitRequested).toBe(true);
-  await expect.poll(() => sequenceUnits.length).toBe(1);
+  expect(sequenceUnits).toHaveLength(0);
   releaseUnit();
+  await expect.poll(() => sequenceUnits.length).toBe(1);
   await expect(page).toHaveURL(/\/courses\/test-course\/units\/u-1$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Logic I' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
@@ -735,7 +752,7 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   await expect(unitCatalogue).toHaveAttribute('href', '/units?course=test-course&year=1');
   await expect(page.getByRole('link', { name: /Next unit/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Logic in practice/ })).toHaveAttribute('href', '/sequences/logic-path?course=test-course&unit=u-1');
-  expect(sequenceUnits).toEqual([{ p_course_slug: 'test-course', p_unit_slug: 'u-1' }]);
+  expect(sequenceUnits).toEqual([{ p_unit_id: 'u1' }]);
   expect(playerModules).toEqual([]);
   await unitCatalogue.click();
   await expect(page).toHaveURL('/units?course=test-course&year=1');
@@ -803,10 +820,11 @@ test('module details remain available when related materials are slow or fail', 
     return route.fulfill({ json: url.searchParams.has('slug') ? module : [child] });
   });
   await page.route('**/rest/v1/learning_object_relations*', async route => {
+    const url = new URL(route.request().url());
+    if (!url.searchParams.has('parent_object_id')) return route.fulfill({ json: [] });
     await released;
     if (fail) return route.fulfill({ status: 500, json: { code: '57014', message: 'statement timeout' } });
-    const url = new URL(route.request().url());
-    return route.fulfill({ json: url.searchParams.has('parent_object_id') ? [{ child_object_id: 'c1', position: 1 }] : [] });
+    return route.fulfill({ json: [{ child_object_id: 'c1', position: 1, child }] });
   });
   try {
     await page.goto('/modules/study-algebra');
@@ -1276,7 +1294,9 @@ test('a curricular unit stays selected after sign-in and can be changed before s
   const path = '/courses/test-course/units/calculus';
   await page.route('**/rest/v1/**', route => {
     const url = new URL(route.request().url());
-    if (url.pathname.endsWith('/courses')) return route.fulfill({ json: [course] });
+    if (url.pathname.includes('/rpc/')) return route.fallback();
+    if (url.pathname.endsWith('/courses')) return route.fulfill({ json: url.searchParams.get('select')?.includes('outline:curricular_units')
+      ? { ...course, outline: [unit, otherUnit], selected: [unit] } : [course] });
     if (url.pathname.endsWith('/curricular_units')) {
       if (url.searchParams.get('courses.published')) {
         // Simulate a unit beyond the first page of picker options.
@@ -1324,6 +1344,7 @@ test('learner submits the analysed link and can follow its screening verdict in 
     const request = route.request();
     const url = new URL(request.url());
     expect(request.headers()['accept-profile'] ?? request.headers()['content-profile']).toBe('facodi');
+    if (url.pathname.includes('/rpc/')) return route.fallback();
     expect(url.pathname).not.toContain('/rpc/');
     if (url.pathname.endsWith('/curricular_units')) return route.fulfill({ json: [unit] });
     if (url.pathname.endsWith('/resource_suggestions') && request.method() === 'POST') {
@@ -1431,6 +1452,7 @@ test('editor reads the advisory analysis and approves a suggestion as a draft wi
       decisions.push(request.postDataJSON());
       return route.fulfill({ json: 'lo-1' });
     }
+    if (url.pathname.includes('/rpc/')) return route.fallback();
     expect(url.pathname).not.toContain('/rpc/');
     if (url.pathname.endsWith('/resource_suggestions')) return route.fulfill({ json: decisions.length ? [] : [suggestion] });
     return route.fulfill({ json: [], headers: { 'content-range': '*/0', 'access-control-expose-headers': 'content-range' } });
@@ -2163,6 +2185,32 @@ test('a legacy Odoo link opens the public YouTube playlist player', async ({ pag
 
 });
 
+for (const fail of [false, true]) {
+  test(`course heading remains available while its independent unit outline ${fail ? 'fails' : 'loads'}`, async ({ page }) => {
+    const course = { id: 'course-a', slug: 'logic', title: 'Logic course', summary: 'A public course.', published: true, status: 'active', metadata: {} };
+    const unit = { id: 'unit-a', slug: 'intro', title: 'Introduction to logic', code: 'L1', year: 1, semester: 1, position: 1, metadata: {} };
+    let releaseUnits!: () => void;
+    const unitsReady = new Promise<void>(resolve => { releaseUnits = resolve; });
+    await page.route('**/rest/v1/courses*', route => route.fulfill({ json: course }));
+    await page.route('**/rest/v1/curricular_units*', async route => {
+      await unitsReady;
+      return fail ? route.fulfill({ status: 403, json: { message: 'Unit outline unavailable' } })
+        : route.fulfill({ json: [unit] });
+    });
+    try {
+      await page.goto('/courses/logic');
+      await expect(page.getByRole('heading', { name: course.title, level: 1 })).toBeVisible();
+      await expect(page.getByText(unit.title, { exact: true })).toHaveCount(0);
+      await expect(page.getByText('No curricular units found.')).toHaveCount(0);
+    } finally {
+      releaseUnits();
+    }
+    if (fail) await expect(page.getByText('Unit outline unavailable')).toBeVisible();
+    else await expect(page.getByRole('link', { name: `${unit.title} ${unit.code}`, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: course.title, level: 1 })).toBeVisible();
+  });
+}
+
 test('a curricular unit exposes its sequence while supplementary materials are pending', async ({ page }) => {
   const course = { id: 'course-a', slug: 'logic', title: 'Logic', published: true, status: 'active' };
   const unit = { id: 'unit-a', slug: 'intro', title: 'Introduction to logic', code: 'L1', learning_object_id: 'object-a', metadata: {} };
@@ -2170,12 +2218,12 @@ test('a curricular unit exposes its sequence while supplementary materials are p
   const materialsReady = new Promise<void>(resolve => { releaseMaterials = resolve; });
   let materialsRequested = false;
   await page.route('**/rest/v1/courses*', route => route.fulfill({ json: { ...course, outline: [unit], selected: [unit] } }));
-  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_for_unit_path_v1', route => route.fulfill({ json: [{
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v2', route => route.fulfill({ json: [{
     playlist_id: 'playlist-a', playlist_slug: 'logic-series', playlist_title: 'Logic series', item_count: 2, unit_codes: ['L1'],
   }] }));
   await page.route('**/rest/v1/learning_object_relations*', async route => {
     const params = new URL(route.request().url()).searchParams;
-    if (params.get('select') === 'child_object_id,position,metadata') {
+    if (params.get('select')?.includes('child:learning_objects') && params.get('child.object_type') === 'in.(playlist,module,external_resource)') {
       materialsRequested = true;
       await materialsReady;
     }

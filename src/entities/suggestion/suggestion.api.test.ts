@@ -4,7 +4,7 @@ import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
 import { fetchPublicMetadata } from '@/entities/suggestion/metadata';
 import { recognizeUrl } from '@/entities/suggestion/recognition';
-import { parseAnalysis, parseScreening, reviewSuggestion, submitSuggestion } from '@/entities/suggestion/suggestion.api';
+import { listSuggestionUnits, parseAnalysis, parseScreening, reviewSuggestion, submitSuggestion } from '@/entities/suggestion/suggestion.api';
 import type { Json } from '@/integrations/supabase/types';
 
 const endpoint = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
@@ -14,6 +14,30 @@ const input = {
 };
 
 describe('FACODI resource suggestions API', () => {
+  it('includes public units beyond the old 1000-row cap and propagates continuation failures', async () => {
+    const offsets: number[] = [];
+    server.use(http.get(`${endpoint}/curricular_units`, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      expect(params.get('published')).toBe('eq.true');
+      expect(params.get('courses.published')).toBe('eq.true');
+      expect(params.get('courses.status')).toBe('eq.active');
+      expect(params.get('order')).toBe('title.asc,id.asc');
+      const from = Number(params.get('offset'));
+      offsets.push(from);
+      return HttpResponse.json(Array.from({ length: from < 1000 ? 500 : 1 }, (_, i) => ({
+        id: `u${from + i}`, title: 'Unit', courses: { id: 'c1' },
+      })));
+    }));
+    const result = await listSuggestionUnits(new AbortController().signal, 'u1000');
+    expect(result).toHaveLength(1001);
+    expect(result[1000]).toMatchObject({ id: 'u1000', course: { id: 'c1' } });
+    expect(offsets).toEqual([0, 500, 1000]);
+    server.use(http.get(`${endpoint}/curricular_units`, ({ request }) =>
+      Number(new URL(request.url).searchParams.get('offset')) === 0
+        ? HttpResponse.json(Array.from({ length: 500 }, (_, i) => ({ id: `u${i}`, courses: { id: 'c1' } })))
+        : HttpResponse.json({ message: 'Continuation unavailable' }, { status: 403 })));
+    await expect(listSuggestionUnits(new AbortController().signal)).rejects.toThrow('Continuation unavailable');
+  });
   it('sends the declarations and leaves screening to the database', async () => {
     let body: Record<string, unknown> = {};
     server.use(http.post(`${endpoint}/resource_suggestions`, async ({ request }) => {

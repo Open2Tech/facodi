@@ -1,6 +1,7 @@
 import { readReadingPriority } from '@/entities/course/readingPriority';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { readAllPages } from '@/shared/api/supabase/pagination';
 
 const PUBLIC_MODULE_FIELDS = 'id,slug,title,description,source_url,language,tags,metadata,objectives';
 const PUBLIC_CHILD_FIELDS = 'id,slug,title,description,object_type,source_url,language';
@@ -22,46 +23,39 @@ export async function getModule(slug: string, signal?: AbortSignal) {
   return module;
 }
 
-export async function getModuleContents(moduleId: string, signal?: AbortSignal) {
-  const [{ data: contained, error: contentsError }, { data: parents, error: parentsError }] = await Promise.all([
+export async function getModuleItems(moduleId: string, signal?: AbortSignal) {
+  const contained = await readAllPages((from, to) =>
     supabase.from('learning_object_relations')
-      .select('child_object_id,position,metadata')
+      .select(`child_object_id,position,metadata,child:learning_objects!learning_object_relations_child_object_id_fkey!inner(${PUBLIC_CHILD_FIELDS})`)
       .eq('parent_object_id', moduleId).eq('relation_type','contains')
-      .order('position', { nullsFirst: false }).limit(100).abortSignal(signal),
+      .eq('child.published', true).in('child.status', PUBLIC_RESOURCE_STATUSES)
+      .order('position', { nullsFirst: false }).order('child_object_id')
+      .range(from, to).abortSignal(signal));
+  const seen = new Set<string>();
+  return contained.flatMap(relation => {
+    if (!relation.child || seen.has(relation.child.id)) return [];
+    seen.add(relation.child.id);
+    return [{ ...relation.child, editorialPriority: readReadingPriority(relation.metadata) }];
+  });
+}
+
+export async function getModuleUnits(moduleId: string, signal?: AbortSignal) {
+  const parents = await readAllPages((from, to) =>
     supabase.from('learning_object_relations')
       .select('parent_object_id')
       .eq('child_object_id', moduleId).eq('relation_type','contains')
-      .limit(100).abortSignal(signal),
-  ]);
-  if (contentsError) throw new Error(getSupabaseErrorMessage(contentsError));
-  if (parentsError) throw new Error(getSupabaseErrorMessage(parentsError));
-
-  const childIds = [...new Set((contained ?? []).map(relation => relation.child_object_id))];
-  const parentIds = [...new Set((parents ?? []).map(relation => relation.parent_object_id))];
-
-  const [childReply, unitReply] = await Promise.all([
-    childIds.length
-      ? supabase.from('learning_objects').select(PUBLIC_CHILD_FIELDS)
-          .in('id', childIds).eq('published', true).in('status', PUBLIC_RESOURCE_STATUSES)
-          .abortSignal(signal)
-      : Promise.resolve({ data: [], error: null }),
-    parentIds.length
-      ? supabase.from('curricular_units')
+      .order('parent_object_id').range(from, to).abortSignal(signal));
+  const parentIds = [...new Set(parents.map(relation => relation.parent_object_id))];
+  if (!parentIds.length) return [];
+  return readAllPages((from, to) => supabase.from('curricular_units')
           .select('id,slug,title,metadata,courses!inner(slug,published,status)')
           .in('learning_object_id', parentIds)
-          .eq('status','active').eq('courses.published',true).eq('courses.status','active')
-          .abortSignal(signal)
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-  if (childReply.error) throw new Error(getSupabaseErrorMessage(childReply.error));
-  if (unitReply.error) throw new Error(getSupabaseErrorMessage(unitReply.error));
-
-  const byId = new Map((childReply.data ?? []).map(item => [item.id, item]));
-  const items = (contained ?? []).flatMap(relation => {
-    const item = byId.get(relation.child_object_id);
-    return item ? [{ ...item, editorialPriority: readReadingPriority(relation.metadata) }] : [];
-  });
-  return { items, units: unitReply.data ?? [] };
+          .eq('published',true).eq('status','active').eq('courses.published',true).eq('courses.status','active')
+          .order('title').order('id').range(from, to).abortSignal(signal));
 }
 
-export type StudyModuleDetail = { module: NonNullable<Awaited<ReturnType<typeof getModule>>> } & Awaited<ReturnType<typeof getModuleContents>>;
+export type StudyModuleDetail = {
+  module: NonNullable<Awaited<ReturnType<typeof getModule>>>;
+  items: Awaited<ReturnType<typeof getModuleItems>>;
+  units: Awaited<ReturnType<typeof getModuleUnits>>;
+};

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
-import { getModule, getModuleContents, moduleResourcePath } from '@/entities/module/module.api';
+import { getModule, getModuleItems, getModuleUnits, moduleResourcePath } from '@/entities/module/module.api';
 
 const endpoint = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
 
@@ -19,21 +19,19 @@ describe('public module visibility', () => {
           expect(params.get('select')).toBe('id,slug,title,description,source_url,language,tags,metadata,objectives');
           return HttpResponse.json({ id: 'm1', slug: 'published-module', title: 'Module', metadata: {}, objectives: ['Understand the topic', 'Apply the concept'] });
         }
-        expect(params.get('id')).toBe('in.(child-2,child-1)');
-        return HttpResponse.json([
-          { id: 'child-1', slug: 'video-1', object_type: 'video', title: 'First' },
-          { id: 'child-2', slug: 'reading-2', object_type: 'document', title: 'Second' },
-        ]);
+        throw new Error('Child object lookup waterfall must not run');
       }),
       http.get(`${endpoint}/learning_object_relations`, ({ request }) => {
         const params = new URL(request.url).searchParams;
         expect(params.get('relation_type')).toBe('eq.contains');
         if (params.has('parent_object_id')) {
           expect(params.get('parent_object_id')).toBe('eq.m1');
-          expect(params.get('select')).toBe('child_object_id,position,metadata');
+          expect(params.get('select')).toContain('child:learning_objects!learning_object_relations_child_object_id_fkey!inner(');
+          expect(params.get('child.published')).toBe('eq.true');
+          expect(params.get('child.status')).toBe('in.(active,published)');
           return HttpResponse.json([
-            { child_object_id: 'child-2', position: 1, metadata: { editorial_priority: 'recommended' } },
-            { child_object_id: 'child-1', position: 2 },
+            { child_object_id: 'child-2', position: 1, child: { id: 'child-2', slug: 'reading-2', object_type: 'document', title: 'Second' }, metadata: { editorial_priority: 'recommended' } },
+            { child_object_id: 'child-1', position: 2, child: { id: 'child-1', slug: 'video-1', object_type: 'video', title: 'First' } },
           ]);
         }
         expect(params.get('child_object_id')).toBe('eq.m1');
@@ -43,10 +41,10 @@ describe('public module visibility', () => {
     const module = await getModule('published-module');
     expect(module?.slug).toBe('published-module');
     expect(module?.objectives).toEqual(['Understand the topic', 'Apply the concept']);
-    const result = await getModuleContents(module!.id);
-    expect(result.items.map(item => item.id)).toEqual(['child-2', 'child-1']);
-    expect(result.items.map(item => item.editorialPriority)).toEqual(['recommended', undefined]);
-    expect(result.units).toEqual([]);
+    const items = await getModuleItems(module!.id);
+    expect(items.map(item => item.id)).toEqual(['child-2', 'child-1']);
+    expect(items.map(item => item.editorialPriority)).toEqual(['recommended', undefined]);
+    expect(await getModuleUnits(module!.id)).toEqual([]);
   });
 
   it('does not request relations for a missing or unpublished module', async () => {

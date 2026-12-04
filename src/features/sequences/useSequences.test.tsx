@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { useUnit } from '@/features/courses/queries/useCourses';
 import { useUnitSequences } from '@/features/sequences/useSequences';
@@ -29,52 +29,61 @@ function UnitQueries() {
 }
 
 describe('unit sequence loading', () => {
-  it('starts loading sequences without waiting for the unit response', async () => {
+  it('shares the in-flight unit request and loads sequences directly by its public ID', async () => {
+    let unitRequests = 0;
+    let sequenceRequests = 0;
     let releaseUnit!: () => void;
     const unitGate = new Promise<void>(resolve => { releaseUnit = resolve; });
     server.use(
-      http.get(`${base}/courses`, async () => { await unitGate; return HttpResponse.json(unitResponse); }),
-      http.post(`${base}/rpc/list_public_editorial_sequences_for_unit_path_v1`, () => HttpResponse.json([sequence])),
+      http.get(`${base}/courses`, async () => { unitRequests++; await unitGate; return HttpResponse.json(unitResponse); }),
+      http.post(`${base}/rpc/list_public_editorial_sequences_v2`, async ({ request }) => {
+        sequenceRequests++;
+        expect(await request.json()).toEqual({ p_unit_id: 'u1' });
+        return HttpResponse.json([sequence]);
+      }),
+      http.post(`${base}/rpc/list_public_editorial_sequences_for_unit_path_v1`, () => { throw new Error('Path wrapper must not run'); }),
     );
     const { unmount } = renderWithProviders(<UnitQueries />);
     try {
-      expect(await screen.findByText('Sequence A')).toBeVisible();
       expect(screen.getByText('Unit loading')).toBeVisible();
+      expect(sequenceRequests).toBe(0);
+      releaseUnit();
+      expect(await screen.findByText('Sequence A')).toBeVisible();
+      expect(unitRequests).toBe(1);
+      expect(sequenceRequests).toBe(1);
     } finally {
       releaseUnit();
       unmount();
     }
   });
 
-  it('reuses the in-flight unit query when the path RPC is not deployed yet', async () => {
-    let unitRequests = 0;
+  it('does not read sequence data for an unknown or inaccessible unit', async () => {
+    let sequenceRequests = 0;
     server.use(
-      http.get(`${base}/courses`, () => { unitRequests++; return HttpResponse.json(unitResponse); }),
-      http.post(`${base}/rpc/list_public_editorial_sequences_for_unit_path_v1`, () =>
-        HttpResponse.json({ code: 'PGRST202', message: 'Function not found' }, { status: 404 })),
-      http.post(`${base}/rpc/list_public_editorial_sequences_v2`, async ({ request }) => {
-        expect(await request.json()).toEqual({ p_unit_id: 'u1' });
-        return HttpResponse.json([sequence]);
+      http.get(`${base}/courses`, () => HttpResponse.json(null)),
+      http.post(`${base}/rpc/list_public_editorial_sequences_v2`, () => {
+        sequenceRequests++;
+        return HttpResponse.json([]);
       }),
     );
     renderWithProviders(<UnitQueries />);
-    expect(await screen.findByText('Sequence A')).toBeVisible();
-    expect(unitRequests).toBe(1);
+    await waitFor(() => expect(screen.queryByText('Unit loading')).not.toBeInTheDocument());
+    expect(sequenceRequests).toBe(0);
   });
 
   it('surfaces permission failures instead of falling back', async () => {
-    let fallbackRequests = 0;
+    let pathRequests = 0;
     server.use(
       http.get(`${base}/courses`, () => HttpResponse.json(unitResponse)),
-      http.post(`${base}/rpc/list_public_editorial_sequences_for_unit_path_v1`, () =>
+      http.post(`${base}/rpc/list_public_editorial_sequences_v2`, () =>
         HttpResponse.json({ code: '42501', message: 'Permission denied' }, { status: 403 })),
-      http.post(`${base}/rpc/list_public_editorial_sequences_v2`, () => {
-        fallbackRequests++;
+      http.post(`${base}/rpc/list_public_editorial_sequences_for_unit_path_v1`, () => {
+        pathRequests++;
         return HttpResponse.json([]);
       }),
     );
     renderWithProviders(<UnitQueries />);
     expect(await screen.findByText('Sequence error')).toBeVisible();
-    expect(fallbackRequests).toBe(0);
+    expect(pathRequests).toBe(0);
   });
 });

@@ -1,5 +1,6 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { readAllPages } from '@/shared/api/supabase/pagination';
 import type { Database } from '@/integrations/supabase/types';
 import type { NoteDraft, StudyNote } from './notes';
 
@@ -41,10 +42,9 @@ const toRow = (note: StudyNote) => ({
 
 /** RLS returns only the signed-in owner's notes. */
 export async function listMyNotes(signal?: AbortSignal): Promise<StudyNote[]> {
-  const { data, error } = await supabase.from('study_notes').select(NOTE_FIELDS)
-    .order('updated_at', { ascending: false }).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  const notes = (data as NoteRow[] | null ?? []).map(noteFromRow);
+  const data = await readAllPages((from, to) => supabase.from('study_notes').select(NOTE_FIELDS)
+    .order('updated_at', { ascending: false }).order('id').range(from, to).abortSignal(signal));
+  const notes = data.map(noteFromRow);
   const courseIds = [...new Set(notes.filter(note => note.resourceType === 'course').map(note => note.resourceId))];
   const unitIds = [...new Set(notes.filter(note => note.resourceType === 'curricular_unit').map(note => note.resourceId))];
   if (!courseIds.length && !unitIds.length) return notes;

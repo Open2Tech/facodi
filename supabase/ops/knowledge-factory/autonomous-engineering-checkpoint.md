@@ -809,3 +809,82 @@ records and continue direct curricular and audiovisual work.
 Next: verify the security patch's exact CI, preview and deployment; investigate
 #561 only with bounded reads while Supabase is unstable. Do not retry builds
 aggressively, change RLS or treat a degraded sitemap as complete.
+
+## 2026-12-04 — Frontend data contracts and progressive loading
+
+- Read-only remote audit: all 22 referenced tables/views and 38 literal RPC
+  names existed. Generated `facodi` types matched the checked-in types exactly.
+  All 182 local migration versions were registered remotely; historical
+  remote-only migrations were not recovered or reapplied.
+- Public eligibility is explicit in course/UC queries and selectors:
+  published, active units in published, active courses. The suggestion
+  selector now reads all 1,584 eligible units rather than silently stopping
+  at the server's 1,000-row limit.
+- Complete collection reads use stable 500-row pages and fail explicitly on
+  any continuation error. Linked assets preserve curated order, reading
+  priority and deduplication through eligible-child joins. Community progress
+  and session-bound Labs access now live in entity API modules; no RLS, Auth,
+  publication, cron or KF/Odoo integration was changed.
+- Course details and units load independently. Module materials and curricular
+  context no longer share a blocking aggregate. The reader shows lesson text
+  before related materials arrive and does not fetch unused curricular context.
+  Completion still requires successful material loading.
+- The path sequence RPC repeatedly returned `57014` in real Chromium samples.
+  Its installed SQL body selects the unit and delegates to the existing v2
+  RPC. Anonymous raw and SDK calls to v2 for the same public unit returned 12
+  sequences in 1.6 s and 2.1 s. The frontend now reuses the page/prefetch unit
+  query and calls v2 by ID directly, without an additional identity lookup.
+  Isolated real Chromium readback then displayed the first sequence at 4.0 s
+  on mobile (five requests) and 15.8 s on desktop (six requests, one v2 timeout
+  followed by successful retry). Both had no page errors or overflow. This
+  confirms successful rendering, not consistently fast database responses.
+- A module-resource sample reduced requests in the same observation window
+  from 15/11 (mobile/desktop) to 6/6, and initial relation requests from eight
+  to three. These are bounded samples, not total-page counts or a stable
+  latency SLA. Course heading latency did not consistently improve.
+- Nine failing browser tests reproduced against the unchanged baseline.
+  Their old query/HEAD fixtures were reconciled with the already-installed
+  RPCs; unknown RPCs remain rejected. New tests protect independent course
+  sections, direct unit-ID sequence reads and complete private progress.
+- The private curricular-progress v2 RPCs remain absent, but no public course
+  or UC opts into that contract. Do not activate it or fabricate persistence.
+  #735 remains a separate, unfinished private Escola review integration.
+- Real-data build failed in SEO `list_public_editorial_sequence_page_v1` with
+  `57014`, even after reducing page size to five: 38 requests, six exact counts,
+  four statement timeouts, zero gateway retries. #561 remains unresolved.
+  An offline build is separate SPA validation, never a complete SEO preview.
+
+Final local validation passed: lint, typecheck, 1,170 Vitest tests (221 files),
+101 Node tests and all 144 Chromium tests. The community reader was rechecked
+separately: five tests passed, including lesson text visible while its
+materials request remains held. The offline build passed all source/media,
+project and PWA checks; it generated only the explicit CI placeholder SEO
+catalogue and is not a release preview. Browserslist's stale-data warning
+remains; no dependency changes were mixed into this data-access correction.
+
+Source is preserved on `fix/facodi-live-data-fetching`. Integration and
+production deployment remain pending on the complete real-data build/preview
+under #561. Do not merge based only on the offline build or claim stable
+sequence latency. Temporary audit servers were stopped; no unrelated
+worktree or production data was removed.
+
+### SEO sequence timeout resolution — 2026-12-04 23:00 UTC
+
+- Root cause of the `57014` in `list_public_editorial_sequence_page_v1`: the
+  UC-codes lateral compared `uuid::text` with `metadata->>'donor_object_id'`,
+  forcing RLS-filtered scans of `learning_object_relations`, and two UAlg
+  policies called SQL functions for every approved `contains` row.
+- Migration `20261204225017` lifts the exact batch predicates of the UAlg and
+  UAlg tourism policy functions into their CASE guards. Verified as anon:
+  identical visible row count (31,542) and id hash; full anon scan
+  14.7 s → 2.0 s.
+- Migration `20261204230219` compares donor IDs as uuid behind a canonical
+  UUID regex guard in the four public sequence RPCs (page, directory,
+  summaries, v2). Verified as anon: identical output hashes for full page and
+  directory walks, all summaries and 40 units; 12–34% faster.
+- SEO sequence paging starts at 10 rows, steps down 5 → 2 → 1 only after a
+  proven `57014`, steps back up after a success and retries once at the floor.
+- Result: all 466 sequences in 47 PostgREST pages with no page above 1.5 s;
+  strict real-data SEO build passed (293 requests, 0 statement timeouts,
+  12,355 snapshots, 12,356 sitemap URLs). Lint, typecheck, 1,170 Vitest,
+  102 Node and 144 Chromium tests passed.

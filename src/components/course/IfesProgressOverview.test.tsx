@@ -13,7 +13,7 @@ vi.mock('@/features/courses/queries/useCourses', () => ({
     { id: 'c', code: 'COURSE-C', slug: 'course-c', title: 'Course C', metadata: {} },
   ] }),
 }));
-vi.mock('@/features/learning/publicLearningRpc', () => ({ publicLearningRows: mocks.read }));
+vi.mock('@/entities/course/publicLearning.api', () => ({ publicLearningRows: mocks.read }));
 
 beforeEach(async () => {
   mocks.read.mockReset();
@@ -42,8 +42,8 @@ describe('catalogue guide progress', () => {
     expect(screen.getByRole('link', { name: 'Continuar a estudar' })).toHaveAttribute('href', '/courses/course-a');
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
     await waitFor(() => expect(mocks.read).toHaveBeenCalledTimes(2));
-    expect(mocks.read).toHaveBeenCalledWith('get_my_course_study_modules_v1', { p_course_code: 'COURSE-A' }, expect.anything());
-    expect(mocks.read).toHaveBeenCalledWith('get_my_course_study_modules_v1', { p_course_code: 'COURSE-B' }, expect.anything());
+    expect(mocks.read).toHaveBeenCalledWith('get_my_course_study_modules_v1', { p_course_code: 'COURSE-A' }, expect.anything(), expect.any(AbortSignal));
+    expect(mocks.read).toHaveBeenCalledWith('get_my_course_study_modules_v1', { p_course_code: 'COURSE-B' }, expect.anything(), expect.any(AbortSignal));
     expect(screen.queryByRole('region', { name: 'Course B' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Course C' })).not.toBeInTheDocument();
   });

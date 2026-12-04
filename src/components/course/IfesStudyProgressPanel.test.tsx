@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   write: vi.fn(),
 }));
 vi.mock('@/features/auth/useAuth', () => ({ useAuth: vi.fn() }));
-vi.mock('@/features/learning/publicLearningRpc', () => ({
+vi.mock('@/entities/course/publicLearning.api', () => ({
   publicLearningRows: mocks.read,
 }));
 vi.mock('@/shared/api/supabase/supabaseClient', () => ({
@@ -90,6 +90,7 @@ describe('Ifes optional private progress', () => {
       'get_my_course_study_modules_v1',
       { p_course_code: 'IFES-CAR-ADM-INT-2026' },
       expect.anything(),
+      expect.any(AbortSignal),
     );
     expect(screen.getByText(/0 de 1 guias concluídos/i)).toBeInTheDocument();
     const bar = screen.getByRole('progressbar');
@@ -130,7 +131,7 @@ it('uses the supplied course code and does not invent progress when the API retu
   mocks.read.mockResolvedValue([]);
   setup('ANOTHER-COURSE');
   await waitFor(() => expect(mocks.read).toHaveBeenCalledWith(
-    'get_my_course_study_modules_v1', { p_course_code: 'ANOTHER-COURSE' }, expect.anything(),
+    'get_my_course_study_modules_v1', { p_course_code: 'ANOTHER-COURSE' }, expect.anything(), expect.any(AbortSignal),
   ));
   await waitFor(() => expect(screen.queryByText(/A carregar o teu progresso/i)).not.toBeInTheDocument());
   expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();

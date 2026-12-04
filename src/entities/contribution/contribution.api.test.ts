@@ -13,7 +13,7 @@ describe('FACODI contribution API', () => {
       expect(request.headers.get('Accept-Profile')).toBe('facodi');
       expect(url.searchParams.get('course_id')).toBe('eq.course-1');
       expect(url.searchParams.get('status')).toBe('eq.active');
-      expect(url.searchParams.has('published')).toBe(false);
+      expect(url.searchParams.get('published')).toBe('eq.true');
       return HttpResponse.json([{ id: 'u1', code: '101', title: 'Lógica' }]);
     }));
     expect(await listUnitOptions('course-1')).toEqual([{ id: 'u1', code: '101', title: 'Lógica' }]);

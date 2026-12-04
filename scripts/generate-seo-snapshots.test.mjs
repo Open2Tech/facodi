@@ -131,7 +131,7 @@ async function serveSequences(rows, _legacyRange, resources = [], catalogue = {}
       const chunks = [];
       for await (const chunk of request) chunks.push(chunk);
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-      if (request.method !== 'POST' || request.headers.prefer === 'count=exact' || ![25, 10, 5].includes(body.p_limit) ||
+      if (request.method !== 'POST' || request.headers.prefer === 'count=exact' || ![10, 5, 2, 1].includes(body.p_limit) ||
           (body.p_after_id == null) !== (body.p_after_title == null)) {
         response.writeHead(400).end(JSON.stringify({ error: 'Invalid bounded sequence request' }));
         return;
@@ -218,7 +218,7 @@ describe('SEO snapshot build', () => {
     await writeFile(path.join(dist, 'llms.txt'), 'old catalogue');
     const url = await serveSequences([{
       playlist_slug: 'historia', playlist_title: 'História', item_count: 0, cover_youtube_id: null,
-    }], '0-0/1', [], { sequenceTimeouts: 3 });
+    }], '0-0/1', [], { sequenceTimeouts: 5 });
     const options = { WORKERS_CI: '1' };
     const result = await run(url, 'test-key', options);
     expect(result.stderr).toContain('FACODI SEO DEGRADED');
@@ -261,7 +261,7 @@ describe('SEO snapshot build', () => {
     await prepare();
     await mkdir(path.join(directory, 'dist', 'resources'));
     await writeFile(path.join(directory, 'dist', 'resources', 'old.html'), 'old snapshot');
-    const url = await serveSequences([], '*/0', [], { sequenceTimeouts: 3 });
+    const url = await serveSequences([], '*/0', [], { sequenceTimeouts: 5 });
     await expect(run(url, 'test-key', { WORKERS_CI: '1' })).rejects.toMatchObject({
       stderr: expect.stringContaining('Degraded SEO requires a clean Vite output directory'),
     });
@@ -269,7 +269,7 @@ describe('SEO snapshot build', () => {
 
   it('allows operators to keep Workers catalogue builds strictly fail-closed', async () => {
     await prepare();
-    const url = await serveSequences([], '*/0', [], { sequenceTimeouts: 3 });
+    const url = await serveSequences([], '*/0', [], { sequenceTimeouts: 5 });
     await expect(run(url, 'test-key', { WORKERS_CI: '1', FACODI_SEO_STRICT: '1' })).rejects.toMatchObject({
       stderr: expect.stringContaining('statement timeout'),
     });
@@ -290,7 +290,7 @@ describe('SEO snapshot build', () => {
       language: 'pt', item_count: 0, cover_youtube_id: null,
     }], '0-0/1', [], { sequenceTimeouts: 1 });
     const result = await run(url);
-    expect(result.stderr).toContain('SEO sequence page timed out; reducing page size to 10.');
+    expect(result.stderr).toContain('SEO sequence page timed out; reducing page size to 5.');
     const html = await readFile(path.join(directory, 'dist', 'sequences', 'história.html'), 'utf8');
     const sitemap = await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8');
     expect(html).toContain('<title data-seo-shell>História — FACODI</title>');
@@ -512,7 +512,7 @@ describe('independent SEO catalogue export', () => {
     await prepare();
     await mkdir(path.dirname(bundlePath()), { recursive: true });
     await writeFile(bundlePath(), 'old export');
-    const url = await serveSequences([sequence], '0-0/1', [], { sequenceTimeouts: 3 });
+    const url = await serveSequences([sequence], '0-0/1', [], { sequenceTimeouts: 5 });
     await expect(runExport(url)).rejects.toMatchObject({ stderr: expect.stringContaining('statement timeout') });
     await expect(readFile(bundlePath(), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
     // The failed attempt released its lock; the source has now recovered.

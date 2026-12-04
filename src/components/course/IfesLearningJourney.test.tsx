@@ -6,7 +6,7 @@ import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { IfesLearningJourney } from './IfesLearningJourney';
 
 const mocks = vi.hoisted(() => ({ read: vi.fn() }));
-vi.mock('@/features/learning/publicLearningRpc', () => ({ publicLearningRows: mocks.read }));
+vi.mock('@/entities/course/publicLearning.api', () => ({ publicLearningRows: mocks.read }));
 vi.mock('@/components/course/IfesStudyProgressPanel', () => ({ IfesStudyProgressPanel: () => null }));
 
 const year = (school_year: number, unit_count: number) => ({

@@ -8,14 +8,19 @@ export async function fetchSnapshotSequences(request, resources) {
     row.metadata?.playlist_type === 'facodi_owned_editorial_sequence' &&
     (row.metadata?.canonical_playlist_slug == null || row.metadata.canonical_playlist_slug === ''))
     .map(row => [row.id, row]));
-  let pageSize = 25;
+  // Each row costs 0.1–0.7 s under anon RLS, so 10 rows stay well below the
+  // 3 s anon timeout; dense regions step down and recover after a success.
+  const pageSizes = [10, 5, 2, 1];
+  let level = 0;
+  let floorTimeouts = 0;
   const rows = [];
   const seen = new Set();
   let cursor;
-  // At most one extra page to prove exhaustion at an exact page boundary.
-  // At most two reductions, then the five-row minimum bounds the successful pages.
-  const maxPages = Math.ceil(expected.size / 5) + 3;
+  // Every successful non-final page adds a row; failed pages are bounded by the
+  // shared timeout budget and the single retry at the one-row floor.
+  const maxPages = expected.size + pageSizes.length * 2 + 2;
   for (let i = 0; i < maxPages; i++) {
+    const pageSize = pageSizes[level];
     let page;
     try {
       ({ data: page } = await request('rpc/list_public_editorial_sequence_page_v1', {
@@ -23,13 +28,19 @@ export async function fetchSnapshotSequences(request, resources) {
         body: { p_limit: pageSize, ...(cursor ? { p_after_title: cursor.playlist_title, p_after_id: cursor.playlist_id } : {}) },
       }));
     } catch (error) {
-      // Only a proven SQL timeout permits changing the page size. Preserve
-      // the last successful cursor, never retry the same expensive page.
-      if (error?.code !== '57014' || pageSize === 5) throw error;
-      pageSize = pageSize === 25 ? 10 : 5;
-      console.warn('SEO sequence page timed out; reducing page size to ' + pageSize + '.');
+      // Only a proven SQL timeout permits changing the page size; the last
+      // successful cursor is preserved. One retry at the floor absorbs a cold backend.
+      if (error?.code !== '57014') throw error;
+      if (level === pageSizes.length - 1) {
+        if (++floorTimeouts > 1) throw error;
+        console.warn('SEO sequence page timed out at the minimum page size; retrying once.');
+        continue;
+      }
+      level++;
+      console.warn('SEO sequence page timed out; reducing page size to ' + pageSizes[level] + '.');
       continue;
     }
+    floorTimeouts = 0;
     if (!Array.isArray(page) || page.length > pageSize) throw new Error('Unexpected public sequence page.');
     for (const sequence of page) {
       const object = expected.get(sequence?.playlist_id);
@@ -46,6 +57,7 @@ export async function fetchSnapshotSequences(request, resources) {
       return rows;
     }
     cursor = page.at(-1);
+    if (level > 0) level--;
   }
   throw new Error('Public editorial sequences changed during snapshot generation; retry the build.');
 }

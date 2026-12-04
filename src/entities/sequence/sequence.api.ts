@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { readAllPages } from '@/shared/api/supabase/pagination';
 import type { Completion } from './milestones';
 import { parseSequenceItems, parseSequenceUnits, youtubeThumbnail, type Sequence, type SequenceProgressSummary, type SequenceDirectoryEntry, type SequenceSummary, type VideoProgress, type VideoSequence } from './sequence';
 
@@ -83,16 +84,6 @@ export async function listSequenceSummariesBySlug(slugs: readonly string[], sign
 
 export async function listSequencesForUnit(unitId: string, signal?: AbortSignal): Promise<SequenceSummary[]> {
   const { data, error } = await supabase.rpc('list_public_editorial_sequences_v2', { p_unit_id: unitId }).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  return mapSequenceSummaries(data ?? []);
-}
-
-/** Returns null only when an older database revision does not yet expose the path RPC. */
-export async function listSequencesForUnitPath(courseSlug: string, unitSlug: string, signal?: AbortSignal): Promise<SequenceSummary[] | null> {
-  const { data, error } = await supabase.rpc('list_public_editorial_sequences_for_unit_path_v1', {
-    p_course_slug: courseSlug, p_unit_slug: unitSlug,
-  }).abortSignal(signal);
-  if (error?.code === 'PGRST202') return null;
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return mapSequenceSummaries(data ?? []);
 }
@@ -218,9 +209,9 @@ export async function listMySequences(userId: string, limit: number, signal?: Ab
 }
 
 async function listMySequencesLegacy(userId: string, limit: number, signal?: AbortSignal): Promise<{ items: SequenceProgressSummary[]; total: number }> {
-  const { data, error } = await supabase.from('editorial_playlist_progress').select('playlist_id, updated_at')
-    .eq('user_id', userId).order('updated_at', { ascending: false }).limit(1000).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
+  const data = await readAllPages((from, to) => supabase.from('editorial_playlist_progress').select('playlist_id, updated_at')
+    .eq('user_id', userId).order('updated_at', { ascending: false }).order('playlist_id').order('video_id')
+    .range(from, to).abortSignal(signal));
   const latest = new Map<string, string>();
   for (const row of data) if (!latest.has(row.playlist_id)) latest.set(row.playlist_id, row.updated_at);
   const recent = [...latest.keys()].slice(0, limit);
@@ -243,9 +234,9 @@ async function listMySequencesLegacy(userId: string, limit: number, signal?: Abo
 
 /** Every lesson the learner marked as done, in any sequence: their own rows only (filter and RLS). */
 export async function listMyCompletions(userId: string, signal?: AbortSignal): Promise<Completion[]> {
-  const { data, error } = await supabase.from('editorial_playlist_progress').select('playlist_id, video_id, completed_at')
-    .eq('user_id', userId).not('completed_at', 'is', null).order('completed_at').limit(5000).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
+  const data = await readAllPages((from, to) => supabase.from('editorial_playlist_progress').select('playlist_id, video_id, completed_at')
+    .eq('user_id', userId).not('completed_at', 'is', null).order('completed_at').order('playlist_id').order('video_id')
+    .range(from, to).abortSignal(signal));
   return data.flatMap(row => (row.completed_at ? [{ playlistId: row.playlist_id, videoId: row.video_id, completedAt: row.completed_at }] : []));
 }
 

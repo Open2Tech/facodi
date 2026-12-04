@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
-import { completeSequenceDirectory, listSequenceDirectoryPage, listSequenceSummaries, getSequence, listMySequences, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForUnitPath, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
+import { completeSequenceDirectory, listSequenceDirectoryPage, listSequenceSummaries, getSequence, listMySequences, listMyCompletions, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
 import { completionPercent, filterSequences, nextItem, sequenceStudyDuration, validLessonDuration, type SequenceItem, type SequenceSummary, type VideoProgress } from '@/entities/sequence/sequence';
 
 const base = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
@@ -12,6 +12,25 @@ const item = (videoId: string): SequenceItem => ({
 });
 
 describe('FACODI editorial sequences', () => {
+  it('reads all private completions beyond the server row limit without changing owner scope', async () => {
+    const offsets: number[] = [];
+    server.use(http.get(`${base}/editorial_playlist_progress`, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      const from = Number(params.get('offset'));
+      offsets.push(from);
+      expect(params.get('user_id')).toBe('eq.user-a');
+      expect(params.get('completed_at')).toBe('not.is.null');
+      expect(params.get('order')).toBe('completed_at.asc,playlist_id.asc,video_id.asc');
+      return HttpResponse.json(Array.from({ length: from < 1000 ? 500 : 1 }, (_, index) => ({
+        playlist_id: 'playlist', video_id: `video-${from + index}`, completed_at: '2026-12-04T10:00:00Z',
+      })));
+    }));
+    const result = await listMyCompletions('user-a');
+    expect(result).toHaveLength(1001);
+    expect(result[result.length - 1]?.videoId).toBe('video-1000');
+    expect(offsets).toEqual([0, 500, 1000]);
+  });
+
   it('searches visible sequence text and unit codes without accents and groups regional languages', () => {
     const sequences: SequenceSummary[] = [
       { id: 'p1', slug: 'analise', title: 'Análise de dados', description: '<p>Estatística exploratória</p>', language: 'pt-BR', itemCount: 8, unitCodes: ['19411021'], cover: null },
@@ -66,21 +85,6 @@ describe('FACODI editorial sequences', () => {
       return HttpResponse.json([]);
     }));
     expect(await listSequencesForUnit('unit-uuid')).toEqual([]);
-  });
-
-  it('loads sequence summaries by course and unit path', async () => {
-    server.use(http.post(`${base}/rpc/list_public_editorial_sequences_for_unit_path_v1`, async ({ request }) => {
-      expect(request.headers.get('Content-Profile')).toBe('facodi');
-      expect(await request.json()).toEqual({ p_course_slug: 'course', p_unit_slug: 'unit' });
-      return HttpResponse.json([{
-        playlist_id: 'p1', playlist_slug: 'a', playlist_title: 'A', playlist_description: null,
-        language: 'pt', item_count: 3, unit_codes: ['U1'], cover_youtube_id: 'abcdefghijk',
-      }]);
-    }));
-    expect(await listSequencesForUnitPath('course', 'unit')).toEqual([{
-      id: 'p1', slug: 'a', title: 'A', description: '', language: 'pt', itemCount: 3,
-      unitCodes: ['U1'], cover: 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg',
-    }]);
   });
 
   it('drops malformed lessons and links only the video pages the catalogue exposes', async () => {

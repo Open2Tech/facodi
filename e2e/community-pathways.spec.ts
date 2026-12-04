@@ -47,6 +47,7 @@ for (const width of [375, 768, 1440]) {
 }
 
 test('signed-in community learner starts, completes, reloads and resumes a lesson', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const duplicateKeyErrors: string[] = [];
   page.on('console', message => {
     if (message.type() === 'error' && message.text().includes('Encountered two children with the same key')) duplicateKeyErrors.push(message.text());
@@ -74,6 +75,8 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
   const relations = [course, portuguese].flatMap((edition, index) => (index ? translated : modules).map((module, i) => ({
     parent_object_id: edition.id, child_object_id: module.id, position: i + 1,
   })));
+  let releaseLessonMaterials!: () => void;
+  const lessonMaterialsReady = new Promise<void>(resolve => { releaseLessonMaterials = resolve; });
   const progress = new Map<string, { module_id: string; status: string; completed_at: string | null; updated_at: string }>();
   await page.route('**/rest/v1/learning_objects*', route => {
     const params = new URL(route.request().url()).searchParams;
@@ -86,12 +89,15 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
     if (params.get('object_type') === 'eq.module') return route.fulfill({ json: allModules.filter(module => (params.get('id') ?? '').includes(module.id) && (params.get('id') ?? '').replace(/^in\.\(/, '').replace(/\)$/, '').split(',').map(id => id.replace(/"/g, '')).includes(module.id)) });
     return route.fulfill({ json: [] });
   });
-  await page.route('**/rest/v1/learning_object_relations*', route => {
+  await page.route('**/rest/v1/learning_object_relations*', async route => {
     const params = new URL(route.request().url()).searchParams;
     if (params.get('relation_type') !== 'eq.contains') return route.fulfill({ json: [] });
     const parent = params.get('parent_object_id') ?? '';
     const child = params.get('child_object_id') ?? '';
-    return route.fulfill({ json: relations.filter(row => parent ? parent.includes(row.parent_object_id) : child ? child === 'eq.' + row.child_object_id : false) });
+    if (parent === 'eq.' + modules[0].id) await lessonMaterialsReady;
+    const selected = relations.filter(row => parent ? parent.includes(row.parent_object_id) : child ? child === 'eq.' + row.child_object_id : false);
+    return route.fulfill({ json: params.get('select')?.includes('child:learning_objects')
+      ? selected.map(row => ({ ...row, child: allModules.find(module => module.id === row.child_object_id) ?? null })) : selected });
   });
   await page.route('**/rest/v1/rpc/get_my_community_progress_v1', route => {
     const { p_module_ids } = route.request().postDataJSON();
@@ -111,7 +117,11 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
     return route.fulfill({ status: 204, body: '' });
   });
   await page.goto('/resources/' + course.slug);
-  await expect(page.getByText('Lesson content 1')).toBeVisible();
+  try {
+    await expect(page.getByText('Lesson content 1')).toBeVisible();
+  } finally {
+    releaseLessonMaterials();
+  }
   await expect(page.getByRole('link', { name: 'Sign in to save progress' })).toBeVisible();
   expect(progress.size).toBe(0);
   await page.getByRole('link', { name: 'Sign in to save progress' }).click();

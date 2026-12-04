@@ -1,5 +1,5 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
-import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { readAllPages } from '@/shared/api/supabase/pagination';
 import {
   composeCourseLearningAssets, emptyCourseLearningAssets,
   type CourseAssetRelation, type CourseAssetObject,
@@ -31,25 +31,24 @@ export async function getCourseLearningAssets(
   const parentIds = [...labels.keys()];
   if (!parentIds.length) return emptyCourseLearningAssets();
 
-  // Keep the relation cap and parent batches. A left embed preserves the original
-  // relation selection even if the child is hidden by RLS or publication filters.
   const queries = [];
   for (let start = 0; start < parentIds.length; start += PARENT_BATCH) {
-    queries.push(supabase.from('learning_object_relations')
-      .select(`parent_object_id, child_object_id, position, child:learning_objects!learning_object_relations_child_object_id_fkey(${COURSE_ASSET_COLUMNS})`)
-      .in('parent_object_id', parentIds.slice(start, start + PARENT_BATCH))
+    const batch = parentIds.slice(start, start + PARENT_BATCH);
+    queries.push(readAllPages((from, to) => supabase.from('learning_object_relations')
+      .select(`parent_object_id, child_object_id, position, child:learning_objects!learning_object_relations_child_object_id_fkey!inner(${COURSE_ASSET_COLUMNS})`)
+      .in('parent_object_id', batch)
       .eq('relation_type', 'contains')
       .in('child.object_type', ['video', 'playlist', 'external_resource', 'document'])
       .eq('child.published', true)
       .in('child.status', ['active', 'published'])
       .order('position', { nullsFirst: false })
-      .limit(1000)
+      .order('parent_object_id').order('child_object_id')
+      .range(from, to)
       .abortSignal(signal)
-      .overrideTypes<CourseAssetRow[], { merge: false }>());
+      .overrideTypes<CourseAssetRow[], { merge: false }>()));
   }
   const replies = await Promise.all(queries);
-  for (const reply of replies) if (reply.error) throw new Error(getSupabaseErrorMessage(reply.error));
-  const rows = replies.flatMap(reply => reply.data ?? []);
+  const rows = replies.flat();
   const objects = rows.flatMap(row => row.child ? [row.child] : []);
   return composeCourseLearningAssets(parentIds, labels, rows, objects);
 }

@@ -23,6 +23,8 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   migram uma vez; as de visitante só migram por escolha explícita. Inclui
   ordenação, timestamps, pesquisa sem acentos entre recursos, agrupamento por
   recurso (com `object_type`) e exportação Markdown por recurso ou completa.
+  A leitura privada percorre páginas ordenadas por `updated_at`/`id`, sem
+  truncar o caderno no limite de linhas do servidor.
 - [src/entities/suggestion](../src/entities/suggestion): sugestões de recursos
   (`facodi.resource_suggestions`, RLS do dono e editorial). `recognition.ts`
   replica a normalização de URL e a classificação de licença do trigger SQL só
@@ -55,8 +57,9 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   alterar os formatos anteriores. A RLS pública atual exige também
   `curricular_units.published IS TRUE`; mocks HTTP não demonstram permissões
   reais. `/courses`
-  carrega uma vez os cursos públicos (`listPublicCourses`, até 500, com a
-  contagem de UCs ativas via embed `curricular_units(count)`) e filtra no
+  carrega os cursos públicos pela RPC `list_public_course_catalog_v1`;
+  apenas instalações antigas usam o embed `curricular_units(count)`,
+  paginado e com filtros explícitos de publicação. Filtra no
   cliente com `course.catalog.ts`: pesquisa sem acentos em título, código,
   resumo, instituição e escola; idioma-base; e facetas de instituição e tipo de
   curso contadas com os restantes filtros. `degree_type` é texto livre e é
@@ -76,6 +79,29 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   com erros e estados vazios independentes da biblioteca. Esta descoberta
   deixa de ocupar espaço ao pesquisar, filtrar ou paginar.
   Ver [proposta e limites do explorador](resources-learning-explorer.md).
+  O detalhe de curso inicia a informação principal e as UCs em paralelo,
+  com cache, loading, erro e retry independentes. Materiais associados usam
+  joins filtrados de `learning_object_relations` para filhos publicados,
+  preservando posição, prioridade editorial e deduplicação sem pedidos
+  subsequentes de objetos. O grafo de módulos lê ambas as direções num único
+  pedido; o contexto curricular não bloqueia os materiais do módulo.
+  No leitor, a aula aparece antes dos materiais complementares; só a
+  conclusão espera pela leitura dos materiais. O contexto curricular, não
+  utilizado nesse leitor, é consultado apenas na página nativa do módulo.
+  [readAllPages](../src/shared/api/supabase/pagination.ts) centraliza a
+  paginação completa de coleções sem devolver sucesso parcial em erro.
+  As RPCs JSON de estudo passam por
+  [publicLearning.api.ts](../src/entities/course/publicLearning.api.ts),
+  com nomes/argumentos gerados, validação Zod e cancelamento.
+  As sequências da UC reutilizam `unitQueryOptions` (incluindo o prefetch),
+  sem repetir a identificação da unidade, e chamam diretamente
+  `list_public_editorial_sequences_v2`. O wrapper SQL por caminho executa
+  essa mesma função, mas produziu timeouts na amostra remota; não é usado
+  como fallback. Erros de autorização ou disponibilidade continuam visíveis.
+  As RPCs privadas `*_curricular_module_progress_v2` não estão instaladas;
+  continuam condicionadas ao opt-in editorial, ausente nos cursos e UCs
+  públicos verificados em 4 de dezembro de 2026. Não ativar nem substituir
+  silenciosamente esse contrato.
 - [src/entities/sequence](../src/entities/sequence): sequências de estudo
   (playlists editoriais). Leitura pública pelas RPCs
   `list_public_editorial_sequences_v1`, `get_public_editorial_playlist_v2` e

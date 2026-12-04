@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
-import { publicLearningRows } from '@/features/learning/publicLearningRpc';
+import { publicLearningRows } from '@/entities/course/publicLearning.api';
 
 const progressRowSchema = z.object({
   module_slug: z.string(),
@@ -18,8 +18,8 @@ export function useCourseGuideProgress(userId: string | undefined, courseCode: s
   return useQuery({
     queryKey: courseGuideProgressKey(userId, courseCode),
     enabled: Boolean(userId && courseCode),
-    queryFn: () => publicLearningRows('get_my_course_study_modules_v1',
-      { p_course_code: courseCode }, progressRowSchema),
+    queryFn: ({ signal }) => publicLearningRows('get_my_course_study_modules_v1',
+      { p_course_code: courseCode }, progressRowSchema, signal),
     staleTime: 30_000,
   });
 }

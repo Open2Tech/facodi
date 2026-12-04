@@ -14,14 +14,13 @@ describe('getCourseLearningAssets', () => {
       http.get(endpoint + '/learning_object_relations', ({ request }) => {
         requests++;
         const params = new URL(request.url).searchParams;
-        expect(params.get('select')).toContain('child:learning_objects!learning_object_relations_child_object_id_fkey(');
-        expect(params.get('select')).not.toContain('!inner');
+        expect(params.get('select')).toContain('child:learning_objects!learning_object_relations_child_object_id_fkey!inner(');
         expect(params.get('child.published')).toBe('eq.true');
         expect(params.get('child.status')).toBe('in.(active,published)');
         expect(params.get('child.object_type')).toBe('in.(video,playlist,external_resource,document)');
         expect(params.get('relation_type')).toBe('eq.contains');
-        expect(params.get('limit')).toBe('1000');
-        expect(params.get('order')).toBe('position.asc.nullslast');
+        expect(params.get('limit')).toBe('500');
+        expect(params.get('order')).toBe('position.asc.nullslast,parent_object_id.asc,child_object_id.asc');
         if (params.get('parent_object_id')?.includes('unit-0,')) return HttpResponse.json([
           { parent_object_id: 'unit-0', child_object_id: 'hidden', position: 0, child: null },
           { parent_object_id: 'unit-0', child_object_id: 'v1', position: 2, child },
