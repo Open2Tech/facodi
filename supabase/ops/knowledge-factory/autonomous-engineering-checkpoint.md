@@ -682,3 +682,55 @@ select facodi.kf_dispatch_curricular_reuse_review_v1();
 These settings are already applied, not an automatic migration. Only if rollback is warranted, confirm exact existing job identities, commands, schedules, one active dispatch schedule and no running jobs; acquire the existing dispatch advisory lock and use supported cron APIs in a single transaction to unschedule job24 and restore job19's original combined command. Do not change scheduler privileges or restore the combined command just to recover an acknowledgment. The mirror rollback is the exact guarded script in PR #585; do not undo processed ledger entries. No blanket restart or reactivation.
 
 Next: observe multiple independent scheduled pairs, add sanitized per-request correlation and tested acknowledgment recovery for #589, and expose actual fallback outcomes for #584 without raw HTTP payloads. Keep independent remote audit and bounded throughput. Continue source-first curricular work without inflating coverage or claiming full audiovisual review.
+## Technical audit and provider-dependent gates — 2026-12-01 22:49 UTC
+
+PR #568 updated compatible transitive dependencies and merged as
+`84536923ce992cbac5cd5433d919b29d5aa0ec52` after CI, Auth/SQL contracts,
+browser regressions and its real-data preview passed. The audit decreased
+from 72 advisories to four moderate build-tool advisories; the production-only
+audit reported none. Issue #572 tracks the remaining upstream-constrained
+versions. No test or security gate was removed.
+
+The #568 production build `0c57510e-96ce-4111-800d-42e8bb775e21` failed
+after `learning_object_relations` returned `57014`; the deployment smoke
+correctly failed. Production remained at `4df0044a6c1a6470837dad36932667a89a042966`.
+Issue #561 records the evidence. Treat this as the reported service
+instability, not a proven code regression; do not claim #568 deployed.
+
+Three independent follow-ups are open, not integrated:
+
+- #569 head `331d96630c4e18a3cf3730704f7be74460b83294` removes deprecated
+  TypeScript `baseUrl` and the Vite/Vitest `__dirname` warning, and removes
+  an unused export causing a Fast Refresh lint warning. CI and browser checks
+  pass; synchronized-head Workers preview `f19e01cb-2c52-4aab-a2a2-1a0c898ba8e7`
+  failed on the public sequence RPC with `57014`. The prior head's preview
+  passed before synchronization.
+- #570 head `b8c517c2e098e30289e59deb7dd7b515538cede1` aligns and pins
+  Vitest and its coverage provider. CI, Auth/SQL and browser tests pass, but
+  preview `26282a7b-bb72-4ba0-8c09-11d995070fb8` failed on the public
+  sequence RPC with `57014`.
+- #571 head `5610bb3e839c0bf7b75a93c4cf6c90cb9e5209e5` upgrades GitHub
+  Actions runtimes. CI, browser and SQL/Auth checks pass and CI no longer
+  reports the Node 20, `DEP0040` or `DEP0169` action warnings. Preview
+  `b9d28ecb-51ff-4c28-b8d6-f9c943752206` failed on the same RPC with
+  `57014`. The public-performance baseline passed against the unchanged
+  production revision `4df0044a`, taking 4m34s for route measurement. This
+  means the measurement completed, not that every journey succeeded: the
+  desktop sequence sample rendered the request-error heading after 16.2s
+  with two API errors; the mobile sample rendered its title after 14.6s
+  with one API error. Issue #561 records the learner-facing observation.
+
+Baseline CI coverage was 912 tests in 127.54s; #568 ran the same 912 tests
+in 124.72s. These are individual hosted-runner observations, not evidence of
+an attributable speedup. The #568 offline build preserved the main JS
+bundle at 483.51 kB (148.19 kB gzip). A local full coverage attempt was
+interrupted after a timeout under high shared-host load; its affected header
+file subsequently passed all eight tests with one worker, and #568's full
+remote coverage passed.
+
+Next: preserve all release gates, and retry failed provider-backed builds
+only after evidence of
+recovery. Merge validated PRs against the current base and verify the
+corresponding production revision and smoke; #571's production-only smoke
+must specifically verify the updated setup-node action. Preserve unrelated
+local `.gitignore` edits.

@@ -39,3 +39,4 @@ coverage/
 
 # Private staging output of the public SEO catalogue export
 /.facodi-seo-staging/
+.env.tube
