@@ -48,10 +48,17 @@ async function serveSequences(rows, _legacyRange, resources = [], catalogue = {}
   let relationScans = 0;
   let resourceScans = 0;
   let relationTimeouts = catalogue.relationTimeouts ?? 0;
+  let courseGatewayFailures = catalogue.courseGatewayFailures ?? 0;
   server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1');
     const pathname = url.pathname;
     response.setHeader('content-type', 'application/json');
+    if (pathname === '/rest/v1/courses' && courseGatewayFailures > 0) {
+      courseGatewayFailures--;
+      response.setHeader('content-type', 'text/html');
+      response.writeHead(520).end('<!doctype html><title>Web server is returning an unknown error</title>');
+      return;
+    }
     if (pathname === '/rest/v1/learning_objects' || pathname === '/rest/v1/learning_object_relations') {
       const isRelation = pathname.endsWith('/learning_object_relations');
       if (isRelation && relationTimeouts > 0) {
@@ -226,6 +233,29 @@ describe('SEO snapshot build', () => {
     expect(await readFile(path.join(dist, 'llms.txt'), 'utf8')).toContain('/sequences/historia');
     await expect(readFile(path.join(dist, '__seo-catalog-unavailable.txt'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   }, 20000);
+
+  it('treats a Cloudflare 520 as unavailable without publishing a partial catalogue', async () => {
+    await prepare();
+    const dist = path.join(directory, 'dist');
+    const url = await serveSequences([{
+      playlist_slug: 'historia', playlist_title: 'História', item_count: 0, cover_youtube_id: null,
+    }], '0-0/1', [], { courseGatewayFailures: 6 });
+    const options = { WORKERS_CI: '1' };
+    await expect(run(url, 'test-key', { ...options, FACODI_SEO_STRICT: '1' })).rejects.toMatchObject({
+      stderr: expect.stringContaining('failed (520)'),
+    });
+    await expect(readFile(path.join(dist, '__seo-catalog-unavailable.txt'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+    const result = await run(url, 'test-key', options);
+    expect(result.stderr.match(/SEO snapshot gateway error 520/g)).toHaveLength(2);
+    expect(result.stderr).toContain('FACODI SEO DEGRADED');
+    expect(await readFile(path.join(dist, '__seo-catalog-unavailable.txt'), 'utf8')).toContain('temporarily_unavailable');
+    for (const file of ['sitemap.xml', 'llms.txt', 'sequences/historia.html']) {
+      await expect(readFile(path.join(dist, file), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+    }
+    await run(url, 'test-key', options);
+    expect(await readFile(path.join(dist, 'sitemap.xml'), 'utf8')).toContain('/sequences/historia');
+    await expect(readFile(path.join(dist, '__seo-catalog-unavailable.txt'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  }, 30000);
 
   it('refuses degraded output over old dynamic snapshots', async () => {
     await prepare();

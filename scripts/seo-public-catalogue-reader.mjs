@@ -1,7 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import {
   fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, fetchSnapshotSequences, snapshotRelationParents,
-  shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay, createSnapshotReadBudget,
+  shouldRetrySnapshotTimeout, isSnapshotGatewayFailure, snapshotGatewayRetryDelay, createSnapshotReadBudget,
 } from './seo-catalog-pagination.mjs';
 import { exactSnapshotCount } from '../src/shared/seo/snapshots.ts';
 
@@ -69,7 +69,7 @@ export function createPublicCatalogueReader(env = process.env) {
       }
       const error = new Error(`SEO snapshot request ${method} ${url.pathname} failed (${response.status}): ${detail.slice(0, 500)}`);
       if (response.status === 500 && code === '57014') error.code = code;
-      else if ([502, 503, 504].includes(response.status) && code !== '57014') error.code = 'SEO_CATALOG_UNAVAILABLE';
+      else if (isSnapshotGatewayFailure(response.status) && code !== '57014') error.code = 'SEO_CATALOG_UNAVAILABLE';
       throw error;
     }
     return { data: await response.json(), contentRange: response.headers.get('content-range') };
