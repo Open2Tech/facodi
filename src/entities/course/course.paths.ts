@@ -23,3 +23,14 @@ export function moduleInUnitPath(moduleSlug: string, courseSlug?: string, unitSl
   const path = '/modules/' + encodeURIComponent(moduleSlug);
   return courseSlug && unitSlug ? path + '?' + new URLSearchParams({ course: courseSlug, unit: unitSlug }).toString() : path;
 }
+
+/** A published resource may explicitly point to its native mixed-media study module.
+ * Accept a catalogue slug only, never an arbitrary redirect URL. Target visibility
+ * is still checked by the normal public module lookup and RLS.
+ */
+export function nativeStudyModulePath(metadata: unknown): string | null {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return null;
+  const slug = (metadata as Record<string, unknown>).native_study_module_slug;
+  return typeof slug === 'string' && /^[a-z0-9][a-z0-9-]{2,180}$/.test(slug)
+    ? moduleInUnitPath(slug) : null;
+}

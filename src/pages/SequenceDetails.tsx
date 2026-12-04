@@ -15,7 +15,7 @@ import { useAuth } from '@/features/auth/useAuth';
 import { useSequence, useSequenceProgress } from '@/features/sequences/useSequences';
 import { completedCount, nextItem, filterSequenceLessons, sequenceStudyDuration, type LessonFilter, type SequenceItem } from '@/entities/sequence/sequence';
 import { formatDuration, youtubePlaylistIdFromUrl, type VideoInfo } from '@/entities/course/video';
-import { unitPath } from '@/entities/course/course.paths';
+import { nativeStudyModulePath, unitPath } from '@/entities/course/course.paths';
 import { catalogReturnLinkState, catalogReturnPath, safeExternalUrl } from '@/shared/lib/navigation';
 import { PageState } from '@/components/layout/PageState';
 import { LearningContext } from '@/components/learning/LearningPathGuide';
@@ -62,9 +62,8 @@ export default function SequenceDetails() {
   const location = useLocation();
   const navigate = useNavigate();
   const query = useSequence(slug);
-  const missingSequence = query.isSuccess && query.data === null;
-  // Reuse the public resource lookup for optional editorial guides. Do not block the player on it.
-  const legacyPlaylist = useResource(slug, missingSequence || (query.isSuccess && query.data?.slug === slug));
+  // Resolve explicit native guides in parallel without blocking regular sequence playback.
+  const legacyPlaylist = useResource(slug, !!slug);
   const readings = useLinkedCatalogAssets(query.data?.id, 'external_resource');
   const progress = useSequenceProgress(query.data?.id);
   const [params, setParams] = useContextSearchParams();
@@ -88,6 +87,9 @@ export default function SequenceDetails() {
     return () => cancelAnimationFrame(frame);
   }, [anchorReady, hash, slug]);
 
+  const nativeModule = legacyPlaylist.data?.object_type === 'playlist'
+    ? nativeStudyModulePath(legacyPlaylist.data.metadata) : null;
+  if (nativeModule) return <Navigate to={nativeModule + location.search + location.hash} state={location.state} replace />;
   if (query.isPending) return <PageState loading />;
   if (query.error) return <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />;
   if (!query.data) {
