@@ -893,16 +893,18 @@ worktree or production data was removed.
 
 - Production build of `9d625966` deployed the SPA but SEO stayed DEGRADED
   (86 requests, 12 timeouts); `/sitemap.xml` and `/llms.txt` returned 503.
-- Evidence points to intermittent database CPU stalls, not query shape: the
-  same 10-row sequence page varied 0.39–4.51 s, cache hit rate 99.96%, the
-  194 MB database fits in memory, a 6.5 s stall coincided with a checkpoint,
-  and anon vs. bearer headers made no difference. `shared_buffers` 224 MB,
-  `effective_cache_size` 384 MB and `max_connections` 60 suggest a Micro
-  (shared CPU) instance.
+- Root cause: long-lived PostgREST backends (up to 2.5 h old, started before
+  the policy/RPC migrations) ran the sequence RPC at ~1.2 s mean with 3 s
+  `57014` spikes, while fresh sessions ran the same calls in 0.1–0.2 s
+  (verified with custom and forced generic plans). After terminating only the
+  idle `authenticator` backends, five full 10-row walks returned all 466
+  sequences with p50 ≈ 210 ms and max ≤ 660 ms.
+- Runbook: after migrations that change RLS policies or RPCs used by public
+  reads, recycle idle PostgREST connections once:
+  `select pg_terminate_backend(pid) from pg_stat_activity where usename =
+  'authenticator' and state = 'idle' and backend_type = 'client backend';`
+  (`NOTIFY pgrst, 'reload schema'` does not replace connections).
 - Migration `20261204233439` tightens the bioeng/biotech/mech relation policy
   guards with their required `review_batch` sets (identical anon count/hash;
   full anon scan 2.0 s → 1.0 s).
 - SEO sequence paging now pauses 1 s after a `57014` before retrying smaller.
-- Remaining blocker: reliable strict SEO builds need either a compute upgrade
-  (owner cost decision) or rerunning the production build when the database is
-  quiet. Do not retry builds in a loop.
