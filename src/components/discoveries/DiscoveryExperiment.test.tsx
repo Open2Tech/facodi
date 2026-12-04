@@ -7,7 +7,7 @@ import { DiscoveryExperiment } from '@/components/discoveries/DiscoveryExperimen
 import { CourseEmblem } from '@/components/course/CourseEmblem';
 import { discoveryExperiments } from '@/features/discoveries/experiments';
 
-it('computes the five simplified models at their initial and boundary values', () => {
+it('computes the ten simplified models at their initial and boundary values', () => {
   expect(discoveryExperiments.mechanicalEngineering.values(45)).toEqual([120, 40]);
   expect(discoveryExperiments.mechanicalEngineering.values(15)).toEqual([120, 120]);
   expect(discoveryExperiments.mathematics.values(0)).toEqual([0, 100]);
@@ -16,6 +16,12 @@ it('computes the five simplified models at their initial and boundary values', (
   expect(discoveryExperiments.production.values(12)).toEqual([12, 15]);
   expect(discoveryExperiments.production.values(25)).toEqual([15, 15]);
   expect(discoveryExperiments.astronomy.values(10)).toEqual([1, 99]);
+  expect(discoveryExperiments.electronics.values(5)).toEqual([50, 100]);
+  expect(discoveryExperiments.biology.values(40)).toEqual([40, 60]);
+  expect(discoveryExperiments.economy.values(10)).toEqual([50, 50]);
+  expect(discoveryExperiments.computing.values(64)).toEqual([64, 7]);
+  expect(discoveryExperiments.networking.values(26)).toEqual([64, 62]);
+  expect(discoveryExperiments.networking.values(30)).toEqual([4, 2]);
   for (const model of Object.values(discoveryExperiments)) {
     for (let value = model.min; value <= model.max; value += model.step) {
       expect(model.values(value).every(metric => Number.isFinite(metric) && metric >= 0 && metric <= model.scale)).toBe(true);
