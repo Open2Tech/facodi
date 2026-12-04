@@ -35,8 +35,14 @@ function runExport(url, key = 'sb_publishable_test') {
   });
 }
 
-async function serveSequences(rows, contentRange, resources = [], catalogue = {}) {
+async function serveSequences(rows, _legacyRange, resources = [], catalogue = {}) {
   rows = rows.map(row => ({ playlist_id: sequenceId, ...row }));
+  // Model the independent public resource scan separately from the sequence response.
+  const sequenceObjects = catalogue.sequenceObjects ?? [...new Map(rows.map(row => [row.playlist_id, {
+    id: row.playlist_id, slug: row.playlist_slug, title: row.playlist_title, object_type: 'playlist',
+    status: 'active', metadata: { playlist_type: 'facodi_owned_editorial_sequence' },
+  }])).values()];
+  resources = [...resources, ...sequenceObjects];
   const tables = { courses: catalogue.courses ?? [], curricular_units: catalogue.units ?? [], learning_object_relations: catalogue.relations ?? [], youtube_videos: catalogue.videos ?? [] };
   let sequenceTimeouts = catalogue.sequenceTimeouts ?? 0;
   let relationScans = 0;
@@ -114,9 +120,13 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
       response.end(JSON.stringify(page));
       return;
     }
-    if (pathname === '/rest/v1/rpc/list_public_editorial_sequences_v1') {
-      if (request.headers.prefer !== 'count=exact') {
-        response.writeHead(400).end(JSON.stringify({ error: 'Exact count required' }));
+    if (pathname === '/rest/v1/rpc/list_public_editorial_sequence_page_v1') {
+      const chunks = [];
+      for await (const chunk of request) chunks.push(chunk);
+      const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      if (request.method !== 'POST' || request.headers.prefer === 'count=exact' || body.p_limit !== 25 ||
+          (body.p_after_id == null) !== (body.p_after_title == null)) {
+        response.writeHead(400).end(JSON.stringify({ error: 'Invalid bounded sequence request' }));
         return;
       }
       if (sequenceTimeouts > 0) {
@@ -124,8 +134,12 @@ async function serveSequences(rows, contentRange, resources = [], catalogue = {}
         response.writeHead(500).end(JSON.stringify({ code: '57014', message: 'statement timeout' }));
         return;
       }
-      response.setHeader('content-range', contentRange);
-      response.end(JSON.stringify(rows));
+      const offset = body.p_after_id == null ? 0 : rows.findIndex(row => row.playlist_id === body.p_after_id && row.playlist_title === body.p_after_title) + 1;
+      if (body.p_after_id != null && offset === 0) {
+        response.writeHead(400).end(JSON.stringify({ error: 'Unknown cursor' }));
+        return;
+      }
+      response.end(JSON.stringify(rows.slice(offset, offset + 25)));
       return;
     }
     const table = pathname.replace('/rest/v1/', '');
@@ -239,14 +253,14 @@ describe('SEO snapshot build', () => {
     await expect(run('https://project.example', '')).rejects.toMatchObject({ stderr: expect.stringContaining('are required') });
   });
 
-  it('writes a public sequence only after verifying the exact response count', async () => {
+  it('writes a public sequence only after verifying resource membership', async () => {
     await prepare();
     const url = await serveSequences([{
       playlist_slug: 'história', playlist_title: 'História', playlist_description: 'Sequência pública',
       language: 'pt', item_count: 0, cover_youtube_id: null,
     }], '0-0/1', [], { sequenceTimeouts: 1 });
     const result = await run(url);
-    expect(result.stderr).toContain('rpc/list_public_editorial_sequences_v1; retrying (1/2)');
+    expect(result.stderr).toContain('rpc/list_public_editorial_sequence_page_v1; retrying (1/2)');
     const html = await readFile(path.join(directory, 'dist', 'sequences', 'história.html'), 'utf8');
     const sitemap = await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8');
     expect(html).toContain('<title data-seo-shell>História — FACODI</title>');
@@ -432,14 +446,14 @@ describe('SEO snapshot build', () => {
     await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
-  it.each([
-    [Array(500).fill({}), '0-499/500', '500-row limit'],
-    [[{}], '0-0/90', 'response is incomplete'],
-    [[{}], '0-0/*', 'exact count'],
-  ])('refuses to publish incomplete sequence snapshots', async (rows, range, message) => {
+  it.each(['missing', 'unexpected', 'renamed'])('refuses to publish inconsistent sequence snapshots: %s', async mode => {
     await prepare();
-    const url = await serveSequences(rows, range);
-    await expect(run(url, 'test-key', { WORKERS_CI: '1' })).rejects.toMatchObject({ stderr: expect.stringContaining(message) });
+    const sequence = { playlist_id: sequenceId, playlist_slug: 'historia', playlist_title: 'História', item_count: 0, cover_youtube_id: null };
+    const object = { id: sequenceId, slug: 'historia', title: 'História', object_type: 'playlist', status: 'active', metadata: { playlist_type: 'facodi_owned_editorial_sequence' } };
+    const url = await serveSequences(mode === 'missing' ? [] : [sequence], 'unused', [], {
+      sequenceObjects: mode === 'unexpected' ? [] : [{ ...object, title: mode === 'renamed' ? 'Renamed' : object.title }],
+    });
+    await expect(run(url, 'test-key', { WORKERS_CI: '1' })).rejects.toMatchObject({ stderr: expect.stringContaining('Public editorial sequences changed during snapshot generation') });
     await expect(readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   });
 });
@@ -494,7 +508,7 @@ describe('independent SEO catalogue export', () => {
   it('rejects duplicate sequences', async () => {
     await prepare();
     const url = await serveSequences([sequence, sequence], '0-1/2');
-    await expect(runExport(url)).rejects.toMatchObject({ stderr: expect.stringContaining('Invalid or duplicate public sequence') });
+    await expect(runExport(url)).rejects.toMatchObject({ stderr: expect.stringContaining('Public editorial sequences changed during snapshot generation') });
     await expect(readFile(bundlePath(), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
   });
 });
