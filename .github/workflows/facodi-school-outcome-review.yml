@@ -4,6 +4,7 @@ on:
     branches: [facodi]
     paths:
       - 'supabase/ops/escola/outcome-review/**'
+      - 'supabase/migrations/*_facodi_school_outcome_review_checks.sql'
       - 'scripts/fixtures/school_outcome_review_fixture.sql'
       - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - 'scripts/fixtures/curricular_module_progress_fixture.sql'
@@ -48,7 +49,9 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/lab_challenge_progress_fixture.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/curricular_module_progress_fixture.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/school_outcome_review_fixture.sql
-          psql -X -v ON_ERROR_STOP=1 -1 -f supabase/ops/escola/outcome-review/proposal.sql
+          migration=supabase/migrations/20261203231850_facodi_school_outcome_review_checks.sql
+          cmp "$migration" supabase/ops/escola/outcome-review/proposal.sql
+          psql -X -v ON_ERROR_STOP=1 -1 -f "$migration"
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/outcome-review/rollback-checks.sql
 
   auth-integration:
@@ -113,21 +116,5 @@ jobs:
           "$cli" db advisors --help
           "$cli" db advisors --local --type all --level warn --fail-on warn
           echo "school_outcome_review_local_advisor_gate_passed"
-          # Generate but do not deploy or commit the candidate migration.
-          "$cli" migration new --help
-          "$cli" migration new facodi_school_outcome_review_checks
-          candidate="$(find supabase/migrations -maxdepth 1 -name '*_facodi_school_outcome_review_checks.sql' -print)"
-          test -f "$candidate"
-          cp "$GITHUB_WORKSPACE/supabase/ops/escola/outcome-review/proposal.sql" "$candidate"
-          mkdir -p "$RUNNER_TEMP/school-outcome-review-candidate"
-          cp "$candidate" "$RUNNER_TEMP/school-outcome-review-candidate/"
-          echo "Generated review-only migration: $(basename "$candidate")"
-          sha256sum "$candidate"
-      - name: Retain reviewed migration candidate
-        uses: actions/upload-artifact@v6
-        with:
-          name: school-outcome-review-migration-candidate
-          path: ${{ runner.temp }}/school-outcome-review-candidate/*.sql
-          if-no-files-found: error
-          retention-days: 7
-
+          # Validate the tracked migration; do not generate a redundant artifact on every run.
+          cmp "$GITHUB_WORKSPACE/supabase/migrations/20261203231850_facodi_school_outcome_review_checks.sql" "$GITHUB_WORKSPACE/supabase/ops/escola/outcome-review/proposal.sql"
