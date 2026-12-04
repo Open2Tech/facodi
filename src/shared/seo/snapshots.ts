@@ -78,7 +78,7 @@ export function renderSnapshotBody(page: PageMeta, sections: SnapshotSection[] =
   const crumbs = [{ name: SITE_NAME, path: '/' }, ...breadcrumbLinks(page).filter(link => link.path !== '/' && link.path !== page.path)];
   const faq = faqItems(page).map(item => `\n      <h2>${escapeText(item.question)}</h2><p>${escapeText(item.answer)}</p>`).join('');
   return [
-    `<main ${STATIC_HEAD_ATTRIBUTE} style="max-width:72ch;margin:3rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;line-height:1.5">`,
+    `<main ${STATIC_HEAD_ATTRIBUTE} style="max-width:72ch;margin:0 auto;padding:3rem 1.25rem;font-family:system-ui,sans-serif;line-height:1.5">`,
     `      <nav aria-label="breadcrumb">${crumbs.map(anchor).join(' › ')}</nav>`,
     `      <h1>${escapeText(page.title)}</h1>`,
     `      <p>${escapeText(page.description)}</p>${faq}${sections.map(renderSection).join('')}`,

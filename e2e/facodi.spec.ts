@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createRequire } from 'node:module';
+import { renderSnapshotBody } from '../src/shared/seo/snapshots';
 
 const require = createRequire(import.meta.url);
 test.beforeEach(async ({ page }) => {
@@ -9,6 +10,8 @@ test.beforeEach(async ({ page }) => {
     expect(route.request().url()).not.toContain('/rpc/');
     await route.fulfill({ json: [], headers: { 'content-range': '0-0/0', 'access-control-expose-headers': 'content-range' } });
   });
+  await page.route('**/rest/v1/rpc/list_public_course_catalog_v1', route =>
+    route.fulfill({ json: { code: 'PGRST202' }, status: 404 }));
   // Read-only side panels call these on every visit; tests that need rows route them themselves.
   for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_course_creator_video_study_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequences_v2', 'list_public_resource_topics_v1']) {
     await page.route(`**/rest/v1/rpc/${rpc}`, async route => {
@@ -16,6 +19,14 @@ test.beforeEach(async ({ page }) => {
       await route.fulfill({ json: [] });
     });
   }
+});
+
+test('static SEO snapshots do not shift the body when the app replaces them', async ({ page }) => {
+  const snapshot = renderSnapshotBody({ title: 'Cursos', description: 'Catálogo.', path: '/courses' });
+  await page.setContent(`<style>body { margin: 0 }</style><div id="root">${snapshot}</div>`);
+  expect(await page.locator('body').evaluate(body => body.getBoundingClientRect().top)).toBe(0);
+  await page.locator('#root').evaluate(root => { root.innerHTML = '<div>Application</div>'; });
+  expect(await page.locator('body').evaluate(body => body.getBoundingClientRect().top)).toBe(0);
 });
 
 for (const width of [375, 768, 1280, 1440]) {
@@ -104,12 +115,15 @@ for (const width of [375, 1280]) {
     ];
     await page.route('**/rest/v1/courses*', route => {
       const url = new URL(route.request().url());
-      return route.fulfill({ json: url.searchParams.has('slug') ? course : [course] });
+      const unitSlug = url.searchParams.get('selected.slug')?.replace(/^eq\./, '');
+      if (unitSlug) return route.fulfill({ json: { ...course, outline: units, selected: units.filter(unit => unit.slug === unitSlug) } });
+      return route.fulfill({ json: url.searchParams.has('slug') ? { ...course, units, resource: null } : [course] });
     });
     await page.route('**/rest/v1/curricular_units*', route => {
       const id = new URL(route.request().url()).searchParams.get('id')?.replace(/^eq\./, '');
       return route.fulfill({ json: id ? units.find(unit => unit.id === id) : units });
     });
+    await page.route('**/rest/v1/rpc/list_public_editorial_sequences_for_unit_path_v1', route => route.fulfill({ json: [] }));
     await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v1', route => route.fulfill({ json: [{
       playlist_id: 'p1', playlist_slug: 'logic-sequence', playlist_title: 'Logic sequence', playlist_description: '',
       language: 'en', item_count: 2, unit_codes: ['L1'], cover_youtube_id: null,
@@ -151,7 +165,7 @@ for (const width of [375, 1280]) {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('/courses/logic#main');
     await expect(page.locator('main#main')).toBeFocused();
-    await page.getByRole('link', { name: 'Study plan', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Explore courses — Study plan' }).getByRole('link', { name: 'Study plan', exact: true }).click();
     await expect(page.locator('#units')).toBeInViewport();
     await page.goBack();
     await expect(page).toHaveURL(/#main$/);
@@ -1908,4 +1922,34 @@ test('a legacy Odoo link opens the public YouTube playlist player', async ({ pag
   await page.getByRole('button', { name: 'Previous video' }).click();
   await expect(page.getByText('Video 1 of 2')).toBeVisible();
 
+});
+
+test('a curricular unit exposes its sequence while supplementary materials are pending', async ({ page }) => {
+  const course = { id: 'course-a', slug: 'logic', title: 'Logic', published: true, status: 'active' };
+  const unit = { id: 'unit-a', slug: 'intro', title: 'Introduction to logic', code: 'L1', learning_object_id: 'object-a', metadata: {} };
+  let releaseMaterials!: () => void;
+  const materialsReady = new Promise<void>(resolve => { releaseMaterials = resolve; });
+  let materialsRequested = false;
+  await page.route('**/rest/v1/courses*', route => route.fulfill({ json: { ...course, outline: [unit], selected: [unit] } }));
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_for_unit_path_v1', route => route.fulfill({ json: [{
+    playlist_id: 'playlist-a', playlist_slug: 'logic-series', playlist_title: 'Logic series', item_count: 2, unit_codes: ['L1'],
+  }] }));
+  await page.route('**/rest/v1/learning_object_relations*', async route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get('select') === 'child_object_id,position,metadata') {
+      materialsRequested = true;
+      await materialsReady;
+    }
+    await route.fulfill({ json: [] });
+  });
+  const sequenceLink = page.locator('section[aria-labelledby="unit-resources"] a[href^="/sequences/logic-series?"]');
+  try {
+    await page.goto('/courses/logic/units/intro#unit-resources');
+    await expect.poll(() => materialsRequested).toBe(true);
+    await expect(page.getByRole('heading', { name: unit.title, level: 1 })).toBeVisible();
+    await expect(page.locator('#unit-study-path a[href^="/sequences/logic-series?"]').first()).toBeVisible();
+    await expect(sequenceLink).toBeVisible();
+  } finally {
+    releaseMaterials();
+  }
 });

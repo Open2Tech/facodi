@@ -102,6 +102,7 @@ export default function UnitDetails() {
   const hasPath = Boolean(studyPath || composedPath || composedPending);
   const labs = unitLabGroups(unitSequences, playlistsQuery.data ?? []);
   const knownSequences = new Set(unitSequences.filter(item => item.itemCount > 0).map(item => item.slug));
+  const firstSequence = unitSequences.find(item => item.itemCount > 0);
   const openVideoLibrary = hash === '#unit-resources' || Boolean(params.get('v'));
   const externalPlaylists = (playlistsQuery.data ?? []).filter(item => !knownSequences.has(item.slug));
   const extraModules = (modulesQuery.data ?? []).filter(item => !composedPath?.guideModuleSlugs.includes(item.slug) && item.slug !== studyPath?.guideModuleSlug);
@@ -211,7 +212,7 @@ export default function UnitDetails() {
         {studyPath && <UnitStudyPath config={studyPath}
           sequences={unitSequences} videos={videoList} courseSlug={course.slug} unitSlug={unit.slug} />}
         <UnitLabs groups={labs} courseSlug={course.slug} unitSlug={unit.slug} />
-        {(openVideoLibrary || (!composedPending && (!hasPath || videos.isLoading || !!videoList.length || !!videos.error))) && <UnitVideoLibraryFrame collapsed={hasPath} count={videoList.length} forceOpen={openVideoLibrary}><section aria-labelledby="unit-resources">
+        {(openVideoLibrary || !!videoList.length || !!videos.error || (!composedPending && (!hasPath || videos.isLoading))) && <UnitVideoLibraryFrame collapsed={hasPath} count={videoList.length} forceOpen={openVideoLibrary}><section aria-labelledby="unit-resources">
           <LearningSectionHeading id="unit-resources">{t('unit.resources')}</LearningSectionHeading>
           {videos.isLoading ? <ul className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map(key => <li key={key}><Skeleton className="aspect-video w-full" /></li>)}</ul>
             : videos.error ? <PageState compact description={videos.error.message} retry={() => void videos.refetch()} />
@@ -260,32 +261,31 @@ export default function UnitDetails() {
               </div>
             </>
             : <div className="mt-4 border border-input bg-muted/40 p-6">
-              {linkedAssetsPending || sequencesPending || readingsQuery.isLoading
-                ? <p role="status" className="text-sm text-muted-foreground">{t('common.loading')}</p>
-                : playlistsQuery.data?.length
+              {firstSequence
+                ? <>
+                  <p className="font-semibold">{t('sequences.forUnit')}</p>
+                  <SequenceLink sequenceSlug={firstSequence.slug} to={sequenceInUnitPath(firstSequence.slug, course.slug, unit.slug)}
+                    className={learningActionClass('link', 'mt-3')}>
+                    {firstSequence.title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </SequenceLink>
+                </>
+                : externalPlaylists.length
                   ? <>
                     <p className="font-semibold">{t('unitPlaylists.title')}</p>
-                    <Link to={knownSequences.has(playlistsQuery.data[0].slug) ? sequenceInUnitPath(playlistsQuery.data[0].slug, course.slug, unit.slug) : `/resources/${encodeURIComponent(playlistsQuery.data[0].slug)}`}
-                      className={learningActionClass('link', 'mt-3')}>
-                      {playlistsQuery.data[0].title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <Link to={`/resources/${encodeURIComponent(externalPlaylists[0].slug)}`} className={learningActionClass('link', 'mt-3')}>
+                      {externalPlaylists[0].title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </Link>
                   </>
-                  : unitSequences.length > 0
-                    ? <>
-                      <p className="font-semibold">{t('sequences.forUnit')}</p>
-                      <SequenceLink sequenceSlug={unitSequences[0].slug} to={sequenceInUnitPath(unitSequences[0].slug, course.slug, unit.slug)}
-                        className={learningActionClass('link', 'mt-3')}>
-                        {unitSequences[0].title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      </SequenceLink>
-                    </>
-                    : readingsQuery.data?.length
-                      ? <SectionLink hash="#unit-readings" className={learningActionClass('link')}>
-                        {t('unitReadings.title')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  : readingsQuery.data?.length
+                    ? <SectionLink hash="#unit-readings" className={learningActionClass('link')}>
+                      {t('unitReadings.title')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </SectionLink>
+                    : modulesQuery.data?.length
+                      ? <SectionLink hash="#unit-modules" className={learningActionClass('link')}>
+                        {t('studyModules.forUnit')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </SectionLink>
-                      : modulesQuery.data?.length
-                        ? <SectionLink hash="#unit-modules" className={learningActionClass('link')}>
-                          {t('studyModules.forUnit')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </SectionLink>
+                      : linkedAssetsPending || sequencesPending || readingsQuery.isLoading
+                        ? <p role="status" className="text-sm text-muted-foreground">{t('common.loading')}</p>
                         : <>
                           <p className="font-semibold">{t('unitVideos.empty')}</p>
                           <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('unit.noResourcesText')}</p>
