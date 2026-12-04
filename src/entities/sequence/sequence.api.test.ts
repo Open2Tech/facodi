@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
-import { getSequence, listMySequences, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
+import { getSequence, listMySequences, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForUnitPath, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
 import { completionPercent, filterSequences, nextItem, sequenceStudyDuration, validLessonDuration, type SequenceItem, type SequenceSummary, type VideoProgress } from '@/entities/sequence/sequence';
 
 const base = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
@@ -66,6 +66,21 @@ describe('FACODI editorial sequences', () => {
       return HttpResponse.json([]);
     }));
     expect(await listSequencesForUnit('unit-uuid')).toEqual([]);
+  });
+
+  it('loads sequence summaries by course and unit path', async () => {
+    server.use(http.post(`${base}/rpc/list_public_editorial_sequences_for_unit_path_v1`, async ({ request }) => {
+      expect(request.headers.get('Content-Profile')).toBe('facodi');
+      expect(await request.json()).toEqual({ p_course_slug: 'course', p_unit_slug: 'unit' });
+      return HttpResponse.json([{
+        playlist_id: 'p1', playlist_slug: 'a', playlist_title: 'A', playlist_description: null,
+        language: 'pt', item_count: 3, unit_codes: ['U1'], cover_youtube_id: 'abcdefghijk',
+      }]);
+    }));
+    expect(await listSequencesForUnitPath('course', 'unit')).toEqual([{
+      id: 'p1', slug: 'a', title: 'A', description: '', language: 'pt', itemCount: 3,
+      unitCodes: ['U1'], cover: 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg',
+    }]);
   });
 
   it('drops malformed lessons and links only the video pages the catalogue exposes', async () => {
