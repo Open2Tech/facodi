@@ -294,11 +294,11 @@ test('sequence snapshot walks bounded cursors and matches independently visible 
     calls.push(opts.body);
     assert.equal(path, 'rpc/list_public_editorial_sequence_page_v1');
     const offset = opts.body.p_after_id ? resources.findIndex(r=>r.id===opts.body.p_after_id)+1 : 0;
-    return {data:resources.slice(offset,offset+25).map(asSequence)};
+    return {data:resources.slice(offset,offset+opts.body.p_limit).map(asSequence)};
   }, [...resources, {...sequenceFixture(99), metadata:{playlist_type:'facodi_owned_editorial_sequence',canonical_playlist_slug:'other'}}, {...sequenceFixture(100),status:'published'}]);
   assert.equal(result.length,50);
-  assert.equal(calls.length,3);
-  assert.deepEqual(calls[1], {p_limit:25,p_after_id:resources[24].id,p_after_title:resources[24].title});
+  assert.equal(calls.length,6);
+  assert.deepEqual(calls[1], {p_limit:10,p_after_id:resources[9].id,p_after_title:resources[9].title});
 });
 test('sequence snapshot refuses missing, unexpected, duplicate or renamed sequences', async () => {
   const resources = [sequenceFixture(1),sequenceFixture(2)];
@@ -307,24 +307,37 @@ test('sequence snapshot refuses missing, unexpected, duplicate or renamed sequen
   }
 });
 test('sequence snapshot rejects non-array and oversized responses', async () => {
-  for(const data of [null,Array.from({length:26},(_,i)=>asSequence(sequenceFixture(i+1)))]) await assert.rejects(fetchSnapshotSequences(async()=>({data}),[]),/Unexpected public sequence page/);
+  for(const data of [null,Array.from({length:11},(_,i)=>asSequence(sequenceFixture(i+1)))]) await assert.rejects(fetchSnapshotSequences(async()=>({data}),[]),/Unexpected public sequence page/);
 });
 test('sequence snapshot accepts an empty catalogue only when the resource snapshot agrees',async()=>{
   assert.deepEqual(await fetchSnapshotSequences(async()=>({data:[]}),[]),[]);
 });
 
-test('sequence snapshot reduces page size after timeout and preserves successful cursor', async () => {
+test('sequence snapshot steps down only for a slow page, then recovers its page size', async () => {
   const resources = Array.from({length:42}, (_,i)=>sequenceFixture(i+1));
   const calls = [];
   const result = await fetchSnapshotSequences(async (_path, opts) => {
     calls.push(opts.body);
     const offset = opts.body.p_after_id ? resources.findIndex(r=>r.id===opts.body.p_after_id)+1 : 0;
-    if (offset === 25 && opts.body.p_limit > 5) throw Object.assign(new Error('statement timeout'), {code:'57014'});
+    if (offset === 20 && opts.body.p_limit > 2) throw Object.assign(new Error('statement timeout'), {code:'57014'});
     return {data:resources.slice(offset,offset+opts.body.p_limit).map(asSequence)};
   }, resources);
   assert.deepEqual(result.map(r=>r.playlist_id), resources.map(r=>r.id));
-  assert.deepEqual(calls.slice(0,4).map(c=>c.p_limit),[25,25,10,5]);
-  assert.ok(calls.slice(1,4).every(c=>c.p_after_id===resources[24].id));
+  assert.deepEqual(calls.map(c=>c.p_limit),[10,10,10,5,2,5,10,10]);
+  assert.ok(calls.slice(2,5).every(c=>c.p_after_id===resources[19].id));
+});
+test('sequence snapshot retries once at the one-row floor for a cold backend', async () => {
+  const resources = Array.from({length:3}, (_,i)=>sequenceFixture(i+1));
+  let floorFailures = 1;
+  const limits = [];
+  const result = await fetchSnapshotSequences(async (_path, opts) => {
+    limits.push(opts.body.p_limit);
+    if (opts.body.p_limit > 1 || floorFailures-- > 0) throw Object.assign(new Error('statement timeout'), {code:'57014'});
+    const offset = opts.body.p_after_id ? resources.findIndex(r=>r.id===opts.body.p_after_id)+1 : 0;
+    return {data:resources.slice(offset,offset+1).map(asSequence)};
+  }, resources);
+  assert.equal(result.length,3);
+  assert.deepEqual(limits.slice(0,5),[10,5,2,1,1]);
 });
 test('sequence snapshot stops after minimum page timeout or permission failure', async () => {
   for (const code of ['57014','42501']) {
@@ -333,6 +346,6 @@ test('sequence snapshot stops after minimum page timeout or permission failure',
       limits.push(opts.body.p_limit);
       throw Object.assign(new Error('read failed'),{code});
     },[sequenceFixture(1)]),/read failed/);
-    assert.deepEqual(limits,code==='57014'?[25,10,5]:[25]);
+    assert.deepEqual(limits,code==='57014'?[10,5,2,1,1]:[10]);
   }
 });

@@ -867,3 +867,24 @@ production deployment remain pending on the complete real-data build/preview
 under #561. Do not merge based only on the offline build or claim stable
 sequence latency. Temporary audit servers were stopped; no unrelated
 worktree or production data was removed.
+
+### SEO sequence timeout resolution — 2026-12-04 23:00 UTC
+
+- Root cause of the `57014` in `list_public_editorial_sequence_page_v1`: the
+  UC-codes lateral compared `uuid::text` with `metadata->>'donor_object_id'`,
+  forcing RLS-filtered scans of `learning_object_relations`, and two UAlg
+  policies called SQL functions for every approved `contains` row.
+- Migration `20261204225017` lifts the exact batch predicates of the UAlg and
+  UAlg tourism policy functions into their CASE guards. Verified as anon:
+  identical visible row count (31,542) and id hash; full anon scan
+  14.7 s → 2.0 s.
+- Migration `20261204230219` compares donor IDs as uuid behind a canonical
+  UUID regex guard in the four public sequence RPCs (page, directory,
+  summaries, v2). Verified as anon: identical output hashes for full page and
+  directory walks, all summaries and 40 units; 12–34% faster.
+- SEO sequence paging starts at 10 rows, steps down 5 → 2 → 1 only after a
+  proven `57014`, steps back up after a success and retries once at the floor.
+- Result: all 466 sequences in 47 PostgREST pages with no page above 1.5 s;
+  strict real-data SEO build passed (293 requests, 0 statement timeouts,
+  12,355 snapshots, 12,356 sitemap URLs). Lint, typecheck, 1,170 Vitest,
+  102 Node and 144 Chromium tests passed.
