@@ -74,7 +74,10 @@ export default function UnitDetails() {
   const linkedAssetsPending = Boolean(query.data?.unit.learning_object_id
     && (playlistsQuery.isPending || modulesQuery.isPending));
   const studyPath = parseStudyPath(query.data?.unit.metadata ?? null);
-  const composedPending = !studyPath && (sequencesPending || linkedAssetsPending);
+  // Public sequence results are sufficient to render the classroom. Supplementary
+  // playlists and guides enrich it when their independent request settles.
+  const hasVisibleSequences = unitSequences.some(item => item.itemCount > 0);
+  const composedPending = !studyPath && (sequencesPending || (!hasVisibleSequences && linkedAssetsPending));
   const [params, setParams] = useContextSearchParams();
   const [engaged, setEngaged] = useState(false);
   const location = useLocation();
