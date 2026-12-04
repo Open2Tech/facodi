@@ -20,6 +20,9 @@ const copy = key => key.split('.').reduce((value, part) => value?.[part], pt);
 const staticPages = STATIC_SEO_PATHS.map(route => staticRouteMeta(route, copy));
 
 const { isBuildPlaceholder, readPublicCatalogue, summary } = createPublicCatalogueReader();
+if (isBuildPlaceholder && process.env.WORKERS_CI === '1') {
+  throw new Error('Workers Builds require a real Supabase URL for SEO snapshots.');
+}
 // Keep production available during provider outages, but never report an
 // incomplete real-data preview as a successful validation.
 const allowDegraded = process.env.WORKERS_CI === '1'

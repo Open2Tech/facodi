@@ -21,7 +21,11 @@ learner data and the direct curricular/audiovisual enrichment workflows.
   applied and versioned in #719. Only the two retired webhook RPC grants for
   `service_role` were revoked; the SQL permission contract passed and both
   deployed webhooks return 503. All 14 `facodi-kf-*` cron jobs were inactive
-  at verification. Do not delete historical data or restart those jobs.
+  at verification. Four shared `v2_*` Odoo Edge entrypoints are also suspended
+  but are not versioned in this repository; do not redeploy them or assume
+  ownership of their source. Public news links to the external Odoo site are
+  content references, not synchronization, and remain until a replacement is
+  confirmed. Do not delete historical data or restart those jobs.
 - Production revision `05c6c7d6` served the first sequence in 4.0 s in one
   390 px Chromium check. In a separate 1440 px check the sequence RPC returned
   HTTP 500 twice and no sequence appeared within 20 s; PostgreSQL logged

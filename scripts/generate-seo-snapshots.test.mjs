@@ -268,6 +268,13 @@ describe('SEO snapshot build', () => {
     await expect(run('https://project.example', '')).rejects.toMatchObject({ stderr: expect.stringContaining('are required') });
   });
 
+  it.each(['facodi', 'feature/example'])('rejects placeholder URLs in Workers branch %j', async branch => {
+    await prepare();
+    await expect(run('https://ci-build-only.invalid', 'test-key', {
+      WORKERS_CI: '1', WORKERS_CI_BRANCH: branch,
+    })).rejects.toMatchObject({ stderr: expect.stringContaining('Workers Builds require a real Supabase URL') });
+  });
+
   it('writes a public sequence only after verifying resource membership', async () => {
     await prepare();
     const url = await serveSequences([{
