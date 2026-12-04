@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createRequire } from 'node:module';
+import { renderSnapshotBody } from '../src/shared/seo/snapshots';
 
 const require = createRequire(import.meta.url);
 test.beforeEach(async ({ page }) => {
@@ -18,6 +19,14 @@ test.beforeEach(async ({ page }) => {
       await route.fulfill({ json: [] });
     });
   }
+});
+
+test('static SEO snapshots do not shift the body when the app replaces them', async ({ page }) => {
+  const snapshot = renderSnapshotBody({ title: 'Cursos', description: 'Catálogo.', path: '/courses' });
+  await page.setContent(`<style>body { margin: 0 }</style><div id="root">${snapshot}</div>`);
+  expect(await page.locator('body').evaluate(body => body.getBoundingClientRect().top)).toBe(0);
+  await page.locator('#root').evaluate(root => { root.innerHTML = '<div>Application</div>'; });
+  expect(await page.locator('body').evaluate(body => body.getBoundingClientRect().top)).toBe(0);
 });
 
 for (const width of [375, 768, 1280, 1440]) {
