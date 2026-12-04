@@ -259,6 +259,71 @@
     "coreNotice": "By saving voluntary answers, you agree to their use to understand your needs and inform educational provision. You can delete them whenever you wish."
   },
   "discoveries": {
+    "challengeAction": "Try the micro-challenge",
+    "challengeCorrect": "Correct!",
+    "challengeRetry": "Not quite. Try the other option.",
+    "challenges": {
+      "biology": {
+        "question": "If a DNA strand starts GGA, what is the complementary sequence?",
+        "a": "GGA",
+        "b": "CCT",
+        "explanation": "G pairs with C; A pairs with T."
+      },
+      "astronomy": {
+        "question": "An opaque planet crosses in front of its star. Observed brightness tends to…",
+        "a": "Decrease",
+        "b": "Increase",
+        "explanation": "The planet blocks a small fraction of the star’s light."
+      },
+      "mechanicalEngineering": {
+        "question": "A 15-tooth gear drives a 45-tooth gear. How fast does the second rotate?",
+        "a": "Three times as fast",
+        "b": "One third as fast",
+        "explanation": "The speed ratio is 15/45 = 1/3."
+      },
+      "logistics": {
+        "question": "Eight units are used each day. Replenishment takes four days. Without safety stock, when should you reorder?",
+        "a": "32 units",
+        "b": "12 units",
+        "explanation": "Multiply daily usage by lead time: 8 × 4."
+      },
+      "production": {
+        "question": "Three stages can produce 20, 15 and 12 parts per hour. Which limits sustainable flow?",
+        "a": "The first",
+        "b": "The third",
+        "explanation": "Without accumulating inventory, the slowest stage limits the line’s capacity."
+      },
+      "schoolBrazil": {
+        "question": "A value of 200 rises by 10% and then falls by 10%. What is the result?",
+        "a": "198",
+        "b": "200",
+        "explanation": "200 × 1.1 × 0.9 = 198. The two percentages have different bases."
+      },
+      "technicalInformatics": {
+        "question": "What is 1101 in decimal?",
+        "a": "11",
+        "b": "13",
+        "explanation": "8 + 4 + 0 + 1 = 13."
+      },
+      "hotelManagement": {
+        "question": "With 80 available rooms and €4,800 in room revenue, what is RevPAR?",
+        "a": "€60",
+        "b": "€80",
+        "explanation": "Divide room revenue by available rooms: 4,800 / 80."
+      },
+      "languageEnglish": {
+        "question": "In “She read the book yesterday”, read rhymes with…",
+        "a": "seed",
+        "b": "red",
+        "explanation": "The past tense of read retains the spelling but has the pronunciation /red/."
+      },
+      "korean": {
+        "question": "Which letter represents the vowel a in the block 한?",
+        "a": "ㅏ",
+        "b": "ㄴ",
+        "explanation": "한 combines ㅎ (h), ㅏ (a) and ㄴ (n)."
+      }
+    },
     "search": "Search clues",
     "searchCount_one": "{{count}} clue found",
     "searchCount_other": "{{count}} clues found",

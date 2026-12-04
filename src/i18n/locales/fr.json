@@ -259,6 +259,71 @@
     "coreNotice": "En enregistrant tes réponses facultatives, tu acceptes leur utilisation pour comprendre tes besoins et orienter l’offre éducative. Tu peux les supprimer quand tu le souhaites."
   },
   "discoveries": {
+    "challengeAction": "Essaie le mini-défi",
+    "challengeCorrect": "Bonne réponse !",
+    "challengeRetry": "Pas tout à fait. Essaie l’autre option.",
+    "challenges": {
+      "biology": {
+        "question": "Si un brin d’ADN commence par GGA, quelle est la séquence complémentaire ?",
+        "a": "GGA",
+        "b": "CCT",
+        "explanation": "G s’apparie avec C ; A avec T."
+      },
+      "astronomy": {
+        "question": "Une planète opaque passe devant son étoile. La luminosité observée tend à…",
+        "a": "Diminuer",
+        "b": "Augmenter",
+        "explanation": "La planète bloque une petite fraction de la lumière stellaire."
+      },
+      "mechanicalEngineering": {
+        "question": "Un engrenage de 15 dents entraîne un autre de 45. À quelle vitesse tourne le second ?",
+        "a": "Trois fois plus vite",
+        "b": "Un tiers de la première",
+        "explanation": "Le rapport des vitesses vaut 15/45 = 1/3."
+      },
+      "logistics": {
+        "question": "On consomme 8 unités par jour. Le réapprovisionnement dure 4 jours. Sans stock de sécurité, quand commander ?",
+        "a": "32 unités",
+        "b": "12 unités",
+        "explanation": "Multiplie la consommation quotidienne par le délai : 8 × 4."
+      },
+      "production": {
+        "question": "Trois étapes produisent 20, 15 et 12 pièces par heure. Laquelle limite le débit durable ?",
+        "a": "La première",
+        "b": "La troisième",
+        "explanation": "Sans accumulation de stock, l’étape la plus lente limite la capacité."
+      },
+      "schoolBrazil": {
+        "question": "Une valeur de 200 augmente de 10 % puis diminue de 10 %. Quel est le résultat ?",
+        "a": "198",
+        "b": "200",
+        "explanation": "200 × 1,1 × 0,9 = 198. Les deux pourcentages ont des bases différentes."
+      },
+      "technicalInformatics": {
+        "question": "Que vaut 1101 en décimal ?",
+        "a": "11",
+        "b": "13",
+        "explanation": "8 + 4 + 0 + 1 = 13."
+      },
+      "hotelManagement": {
+        "question": "Avec 80 chambres disponibles et 4 800 € de recettes d’hébergement, quel est le RevPAR ?",
+        "a": "60 €",
+        "b": "80 €",
+        "explanation": "Divise les recettes par les chambres disponibles : 4 800 / 80."
+      },
+      "languageEnglish": {
+        "question": "Dans « She read the book yesterday », read rime avec…",
+        "a": "seed",
+        "b": "red",
+        "explanation": "Le prétérit de read conserve la graphie, mais se prononce /red/."
+      },
+      "korean": {
+        "question": "Quelle lettre représente la voyelle a dans le bloc 한 ?",
+        "a": "ㅏ",
+        "b": "ㄴ",
+        "explanation": "한 combine ㅎ (h), ㅏ (a) et ㄴ (n)."
+      }
+    },
     "search": "Rechercher des indices",
     "searchCount_one": "{{count}} indice trouvé",
     "searchCount_other": "{{count}} indices trouvés",

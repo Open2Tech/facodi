@@ -5,6 +5,7 @@ import type { Course } from '@/entities/course/course.types';
 import { readCourseEmblem, type CourseEmblemKind } from '@/entities/course/courseEmblem';
 import { discoveryByCourse, discoveryEmblem, hasLegacyDiscoveryCaption } from '@/features/discoveries/catalog';
 import { useDiscoveryAnchor } from '@/features/discoveries/useDiscoveryAnchor';
+import { DiscoveryChallenge } from '@/components/discoveries/DiscoveryChallenge';
 import { useDiscoveryReward } from '@/features/discoveries/useDiscoveryReward';
 import './CourseEmblem.css';
 
@@ -114,6 +115,9 @@ export function CourseEmblem({ course, detail = false }: { course: Identity; det
         : <SubjectIcon size={36} strokeWidth={1.75} aria-hidden="true" className={open ? 'motion-safe:-rotate-12 motion-safe:transition-transform' : undefined} />}
     </button>
     <span hidden={open} className="max-w-prose flex-1 basis-40 text-xs font-medium text-muted-foreground">{t('discoveries.emblemHint')}</span>
-    <p id={captionId} hidden={!open} className="max-w-prose min-w-0 flex-1 basis-40 break-words text-sm">{t(captionKey)}</p>
+    <div id={captionId} hidden={!open} className="max-w-prose min-w-0 flex-1 basis-40 break-words text-sm">
+      <p>{t(captionKey)}</p>
+      {open && <DiscoveryChallenge key={discovery} discovery={discovery} />}
+    </div>
   </div>;
 }

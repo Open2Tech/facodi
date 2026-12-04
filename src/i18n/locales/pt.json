@@ -259,6 +259,71 @@
     "coreNotice": "Ao guardares as respostas voluntárias, autorizas a sua utilização para compreender as tuas necessidades e orientar a oferta educativa. Podes eliminá-las quando quiseres."
   },
   "discoveries": {
+    "challengeAction": "Experimenta o microdesafio",
+    "challengeCorrect": "Acertaste!",
+    "challengeRetry": "Ainda não. Experimenta a outra opção.",
+    "challenges": {
+      "biology": {
+        "question": "Se uma fita de DNA começa por GGA, qual é a sequência complementar?",
+        "a": "GGA",
+        "b": "CCT",
+        "explanation": "G emparelha com C; A emparelha com T."
+      },
+      "astronomy": {
+        "question": "Um planeta opaco passa em frente à sua estrela. O brilho observado tende a…",
+        "a": "Diminuir",
+        "b": "Aumentar",
+        "explanation": "O planeta bloqueia uma pequena fração da luz da estrela."
+      },
+      "mechanicalEngineering": {
+        "question": "Uma engrenagem de 15 dentes aciona uma de 45. Qual é a velocidade da segunda?",
+        "a": "Três vezes maior",
+        "b": "Um terço da primeira",
+        "explanation": "A razão das velocidades é 15/45 = 1/3."
+      },
+      "logistics": {
+        "question": "São consumidas 8 unidades por dia. A reposição demora 4 dias. Sem stock de segurança, quando encomendar?",
+        "a": "32 unidades",
+        "b": "12 unidades",
+        "explanation": "Multiplica o consumo diário pelo prazo de reposição: 8 × 4."
+      },
+      "production": {
+        "question": "Três etapas têm capacidades de 20, 15 e 12 peças por hora. Qual limita o fluxo sustentável?",
+        "a": "A primeira",
+        "b": "A terceira",
+        "explanation": "Sem acumular inventário, a capacidade da linha é limitada pela etapa mais lenta."
+      },
+      "schoolBrazil": {
+        "question": "Um valor de 200 aumenta 10% e depois diminui 10%. Qual é o resultado?",
+        "a": "198",
+        "b": "200",
+        "explanation": "200 × 1,1 × 0,9 = 198. As duas percentagens têm bases diferentes."
+      },
+      "technicalInformatics": {
+        "question": "Quanto vale 1101 em decimal?",
+        "a": "11",
+        "b": "13",
+        "explanation": "8 + 4 + 0 + 1 = 13."
+      },
+      "hotelManagement": {
+        "question": "Com 80 quartos disponíveis e receita de alojamento de 4 800 €, qual é o RevPAR?",
+        "a": "60 €",
+        "b": "80 €",
+        "explanation": "Divide a receita de alojamento pelos quartos disponíveis: 4 800 / 80."
+      },
+      "languageEnglish": {
+        "question": "Em «She read the book yesterday», read rima com…",
+        "a": "seed",
+        "b": "red",
+        "explanation": "O passado de read mantém a grafia, mas tem a pronúncia /red/."
+      },
+      "korean": {
+        "question": "Qual destas letras representa a vogal a no bloco 한?",
+        "a": "ㅏ",
+        "b": "ㄴ",
+        "explanation": "한 combina ㅎ (h), ㅏ (a) e ㄴ (n)."
+      }
+    },
     "search": "Pesquisar pistas",
     "searchCount_one": "{{count}} pista encontrada",
     "searchCount_other": "{{count}} pistas encontradas",
