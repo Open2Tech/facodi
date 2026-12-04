@@ -124,7 +124,7 @@ async function serveSequences(rows, _legacyRange, resources = [], catalogue = {}
       const chunks = [];
       for await (const chunk of request) chunks.push(chunk);
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-      if (request.method !== 'POST' || request.headers.prefer === 'count=exact' || body.p_limit !== 25 ||
+      if (request.method !== 'POST' || request.headers.prefer === 'count=exact' || ![25, 10, 5].includes(body.p_limit) ||
           (body.p_after_id == null) !== (body.p_after_title == null)) {
         response.writeHead(400).end(JSON.stringify({ error: 'Invalid bounded sequence request' }));
         return;
@@ -139,7 +139,7 @@ async function serveSequences(rows, _legacyRange, resources = [], catalogue = {}
         response.writeHead(400).end(JSON.stringify({ error: 'Unknown cursor' }));
         return;
       }
-      response.end(JSON.stringify(rows.slice(offset, offset + 25)));
+      response.end(JSON.stringify(rows.slice(offset, offset + body.p_limit)));
       return;
     }
     const table = pathname.replace('/rest/v1/', '');
@@ -260,7 +260,7 @@ describe('SEO snapshot build', () => {
       language: 'pt', item_count: 0, cover_youtube_id: null,
     }], '0-0/1', [], { sequenceTimeouts: 1 });
     const result = await run(url);
-    expect(result.stderr).toContain('rpc/list_public_editorial_sequence_page_v1; retrying (1/2)');
+    expect(result.stderr).toContain('SEO sequence page timed out; reducing page size to 10.');
     const html = await readFile(path.join(directory, 'dist', 'sequences', 'história.html'), 'utf8');
     const sitemap = await readFile(path.join(directory, 'dist', 'sitemap.xml'), 'utf8');
     expect(html).toContain('<title data-seo-shell>História — FACODI</title>');

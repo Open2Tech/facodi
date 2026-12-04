@@ -8,17 +8,28 @@ export async function fetchSnapshotSequences(request, resources) {
     row.metadata?.playlist_type === 'facodi_owned_editorial_sequence' &&
     (row.metadata?.canonical_playlist_slug == null || row.metadata.canonical_playlist_slug === ''))
     .map(row => [row.id, row]));
-  const pageSize = 25;
+  let pageSize = 25;
   const rows = [];
   const seen = new Set();
   let cursor;
   // At most one extra page to prove exhaustion at an exact page boundary.
-  const maxPages = Math.ceil(expected.size / pageSize) + 1;
+  // At most two reductions, then the five-row minimum bounds the successful pages.
+  const maxPages = Math.ceil(expected.size / 5) + 3;
   for (let i = 0; i < maxPages; i++) {
-    const { data: page } = await request('rpc/list_public_editorial_sequence_page_v1', {
-      method: 'POST', retryStatementTimeout: true,
-      body: { p_limit: pageSize, ...(cursor ? { p_after_title: cursor.playlist_title, p_after_id: cursor.playlist_id } : {}) },
-    });
+    let page;
+    try {
+      ({ data: page } = await request('rpc/list_public_editorial_sequence_page_v1', {
+        method: 'POST', retryStatementTimeout: false,
+        body: { p_limit: pageSize, ...(cursor ? { p_after_title: cursor.playlist_title, p_after_id: cursor.playlist_id } : {}) },
+      }));
+    } catch (error) {
+      // Only a proven SQL timeout permits changing the page size. Preserve
+      // the last successful cursor, never retry the same expensive page.
+      if (error?.code !== '57014' || pageSize === 5) throw error;
+      pageSize = pageSize === 25 ? 10 : 5;
+      console.warn('SEO sequence page timed out; reducing page size to ' + pageSize + '.');
+      continue;
+    }
     if (!Array.isArray(page) || page.length > pageSize) throw new Error('Unexpected public sequence page.');
     for (const sequence of page) {
       const object = expected.get(sequence?.playlist_id);
@@ -138,7 +149,7 @@ export function shouldRetrySnapshotTimeout(pathname, method, query = {}, retrySt
  * splitting. Retry only safe reads with both per-request and per-build limits.
  * Do not retry permission, throttling or arbitrary server errors. */
 export function snapshotGatewayRetryDelay({ pathname, method, status, code, attempt, remaining, retryStatementTimeout = false }) {
-  const safeRead = method === 'GET' || (method === 'POST' && retryStatementTimeout && ['rpc/list_public_editorial_sequences_v1', 'rpc/list_public_editorial_sequence_page_v1'].includes(pathname));
+  const safeRead = method === 'GET' || (method === 'POST' && (pathname === 'rpc/list_public_editorial_sequence_page_v1' || (retryStatementTimeout && pathname === 'rpc/list_public_editorial_sequences_v1')));
   if (!safeRead || code === '57014' || ![502, 503, 504].includes(status) || attempt >= 2 || remaining <= 0) return null;
   return 3000 * (2 ** attempt);
 }

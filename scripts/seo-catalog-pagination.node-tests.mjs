@@ -311,3 +311,27 @@ test('sequence snapshot rejects non-array and oversized responses', async () => 
 test('sequence snapshot accepts an empty catalogue only when the resource snapshot agrees',async()=>{
   assert.deepEqual(await fetchSnapshotSequences(async()=>({data:[]}),[]),[]);
 });
+
+test('sequence snapshot reduces page size after timeout and preserves successful cursor', async () => {
+  const resources = Array.from({length:42}, (_,i)=>sequenceFixture(i+1));
+  const calls = [];
+  const result = await fetchSnapshotSequences(async (_path, opts) => {
+    calls.push(opts.body);
+    const offset = opts.body.p_after_id ? resources.findIndex(r=>r.id===opts.body.p_after_id)+1 : 0;
+    if (offset === 25 && opts.body.p_limit > 5) throw Object.assign(new Error('statement timeout'), {code:'57014'});
+    return {data:resources.slice(offset,offset+opts.body.p_limit).map(asSequence)};
+  }, resources);
+  assert.deepEqual(result.map(r=>r.playlist_id), resources.map(r=>r.id));
+  assert.deepEqual(calls.slice(0,4).map(c=>c.p_limit),[25,25,10,5]);
+  assert.ok(calls.slice(1,4).every(c=>c.p_after_id===resources[24].id));
+});
+test('sequence snapshot stops after minimum page timeout or permission failure', async () => {
+  for (const code of ['57014','42501']) {
+    const limits = [];
+    await assert.rejects(fetchSnapshotSequences(async (_path, opts)=>{
+      limits.push(opts.body.p_limit);
+      throw Object.assign(new Error('read failed'),{code});
+    },[sequenceFixture(1)]),/read failed/);
+    assert.deepEqual(limits,code==='57014'?[25,10,5]:[25]);
+  }
+});
