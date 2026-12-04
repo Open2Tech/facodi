@@ -1998,6 +1998,39 @@ export type Database = {
         }
         Relationships: []
       }
+      school_outcome_review_checks: {
+        Row: {
+          checked_at: string
+          content_fingerprint: string
+          criterion_index: number
+          outcome_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          content_fingerprint: string
+          criterion_index: number
+          outcome_id: string
+          user_id?: string
+        }
+        Update: {
+          checked_at?: string
+          content_fingerprint?: string
+          criterion_index?: number
+          outcome_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_outcome_review_checks_outcome_id_fkey"
+            columns: ["outcome_id"]
+            isOneToOne: false
+            referencedRelation: "learning_outcomes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       learning_outcomes: {
         Row: {
           competency_id: string | null
@@ -5198,6 +5231,14 @@ export type Database = {
           p_tag?: string
         }
         Returns: Json
+      }
+      school_outcome_review_context_v1: {
+        Args: { p_outcome_id: string }
+        Returns: Json
+      }
+      school_outcome_review_fingerprint_v1: {
+        Args: { p_outcome_id: string }
+        Returns: string
       }
       set_my_community_progress_v1: {
         Args: { p_completed?: boolean; p_module_id: string }
