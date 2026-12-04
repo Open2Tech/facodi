@@ -107,22 +107,32 @@ describe('contributor notification handler', () => {
     await handler(request());
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
-  it('delivers operational alerts only through the worker and to the private configured recipient', async () => {
+  it('skips retired KF alerts without contacting the provider', async () => {
     rows.email_outbox[0] = {
       ...rows.email_outbox[0], recipient_user_id: null, suggestion_id: null,
       event_payload: {}, template_name: 'kf_curation_access_required',
     };
-    rows.suggestion_pipeline_settings = [{
-      id: true, notification_email_enabled: true, notification_recipient: 'operations@example.test',
-    }];
     await handler(request({ playlist_id: playlistId }, { Authorization: 'Bearer valid-owner' }));
     expect(fetchMock).not.toHaveBeenCalled();
-    const result = await handler(request({ to: 'ignored@example.test' }));
-    expect(await result.json()).toEqual({ sent: 1, skipped: 0, failed: 0 });
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body).to).toEqual(['operations@example.test']);
+    const result = await handler(request());
+    expect(await result.json()).toEqual({ sent: 0, skipped: 1, failed: 0 });
+    expect(rows.email_outbox[0]).toMatchObject({ state: 'skipped', failure_code: 'retired_kf_integration', first_attempt_at: null });
+    expect(fetchMock).not.toHaveBeenCalled();
     expect(recipientLookup).not.toHaveBeenCalled();
     await handler(request());
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it('preserves ambiguous prior KF delivery as failed without replaying it', async () => {
+    rows.email_outbox[0] = {
+      ...rows.email_outbox[0], recipient_user_id: null, suggestion_id: null,
+      template_name: 'kf_curation_access_required', state: 'retry', attempts: 1,
+      first_attempt_at: new Date().toISOString(), event_payload: { _delivery_request: 'original' },
+    };
+    expect(await (await handler(request())).json()).toEqual({ sent: 0, skipped: 0, failed: 1 });
+    expect(rows.email_outbox[0]).toMatchObject({
+      state: 'failed', failure_code: 'retired_kf_delivery_unreconciled', event_payload: { _delivery_request: 'original' },
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
   it('allows only one concurrent worker to send an event', async () => {
     await Promise.all([handler(request()), handler(request())]);

@@ -82,19 +82,7 @@ const escape = escapeEmailHtml;
 
 export function buildMail(event: MailEvent, locale: unknown = 'pt', publicSlug?: string) {
   if (event.template_name === 'kf_curation_access_required') {
-    const title = 'Ação necessária na curadoria editorial';
-    const detail = 'Prioridade P1. Uma associação curricular aguarda revisão. A publicação desta associação exige autorização de um administrador distinto do revisor e a FACODI não tem uma conta com esse papel. A atribuição de privilégios requer uma decisão do responsável pela plataforma.';
-    const action = 'Designa um administrador existente ou cria uma conta administrativa pelo processo autorizado. Na área editorial, confirma a revisão independente e só autoriza a associação quando a evidência estiver completa. A fila automática pode retomar o processo após a autorização.';
-    const url = 'https://facodi.com/editor/knowledge-factory';
-    return {
-      subject: `FACODI · ${title}`,
-      text: `${title}\n\n${detail}\n\n${action}\n\n${url}`,
-      html: renderEmailLayout({
-        language: 'pt', title, preheader: detail, category: 'Knowledge Factory', tone: 'orange',
-        contentHtml: `<p style="font-size:16px;line-height:1.75;margin:0 0 20px">${escape(detail)}</p><p style="font-size:15px;line-height:1.7;padding:16px;border-left:4px solid ${EMAIL_COLORS.orange};background:${EMAIL_COLORS.paper}">${escape(action)}</p>${emailButton('Abrir a área editorial', url)}`,
-        footerHtml: 'Notificação operacional da Knowledge Factory da FACODI.',
-      }),
-    };
+    throw new Error('retired_notification_template');
   }
   const language = typeof locale === 'string' ? locale.toLowerCase().split(/[-_]/)[0] : 'pt';
   const lang = Object.prototype.hasOwnProperty.call(copy, language) ? language as keyof typeof copy : 'pt';
