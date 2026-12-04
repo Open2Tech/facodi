@@ -715,9 +715,71 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
 });
 
+test('module details remain available when related materials are slow or fail', async ({ page }) => {
+  const module = { id: 'm1', slug: 'study-algebra', title: 'Algebra study module', description: 'Study notes.', object_type: 'module', language: 'en', tags: [], metadata: {}, objectives: [], source_url: null };
+  const child = { id: 'c1', slug: 'algebra-reading', title: 'Algebra reading', object_type: 'document', language: 'en', source_url: null };
+  let releaseRelations!: () => void;
+  const released = new Promise<void>(resolve => { releaseRelations = resolve; });
+  let fail = true;
+  await page.route('**/rest/v1/learning_objects*', route => {
+    const url = new URL(route.request().url());
+    return route.fulfill({ json: url.searchParams.has('slug') ? module : [child] });
+  });
+  await page.route('**/rest/v1/learning_object_relations*', async route => {
+    await released;
+    if (fail) return route.fulfill({ status: 500, json: { code: '57014', message: 'statement timeout' } });
+    const url = new URL(route.request().url());
+    return route.fulfill({ json: url.searchParams.has('parent_object_id') ? [{ child_object_id: 'c1', position: 1 }] : [] });
+  });
+  try {
+    await page.goto('/modules/study-algebra');
+    await expect(page.getByRole('heading', { level: 1, name: module.title })).toBeVisible();
+    await expect(page.getByText('Algebra reading')).toHaveCount(0);
+    await expect(page.getByText('No materials yet')).toHaveCount(0);
+  } finally {
+    releaseRelations();
+  }
+  await expect(page.getByText('statement timeout')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: module.title })).toBeVisible();
+  fail = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('link', { name: /Algebra reading/ })).toBeVisible();
+  await expect(page.getByText('statement timeout')).toHaveCount(0);
+});
+
+test('module curricular context deep link waits for delayed relations', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 600 });
+  let releaseRelations!: () => void;
+  const released = new Promise<void>(resolve => { releaseRelations = resolve; });
+  await page.route('**/rest/v1/learning_objects*', route => route.fulfill({ json: {
+    id: 'm1', slug: 'study-algebra', title: 'Algebra study module', description: 'Study notes.',
+    language: 'en', tags: [], metadata: {}, objectives: [], source_url: null,
+  } }));
+  await page.route('**/rest/v1/learning_object_relations*', async route => {
+    await released;
+    const url = new URL(route.request().url());
+    await route.fulfill({ json: url.searchParams.has('child_object_id') ? [{ parent_object_id: 'unit-lo' }] : [] });
+  });
+  await page.route('**/rest/v1/curricular_units*', route => route.fulfill({ json: [{
+    id: 'u1', slug: 'algebra', title: 'Algebra', metadata: {}, courses: { slug: 'maths', published: true, status: 'active' },
+  }] }));
+  try {
+    await page.goto('/modules/study-algebra#module-curricular-context');
+    await expect(page.getByRole('heading', { level: 1, name: 'Algebra study module' })).toBeVisible();
+    await expect(page.locator('#module-curricular-context')).toHaveCount(0);
+  } finally {
+    releaseRelations();
+  }
+  await expect(page.locator('#module-curricular-context')).toBeInViewport();
+});
+
 test('module notes keep their filtered catalogue and reopen after sign-in', async ({ page }) => {
   const module = { id: 'm1', slug: 'study-algebra', title: 'Algebra study module', description: 'Study notes.', object_type: 'module', language: 'en', tags: [], metadata: {}, source_url: null };
   await mockAuth(page);
+  await page.route('**/rest/v1/rpc/get_public_catalog_counts_v1', route => {
+    expect(route.request().headers()['content-profile']).toBe('facodi');
+    return route.fulfill({ json: [{ courses: 1, units: 1, resources: 1, videos: 1 }] });
+  });
   await page.route('**/rest/v1/rpc/search_public_resources_v4', route => route.fulfill({ json: { items: [module], total: 1, types: [{ value: 'module', count: 1 }] } }));
   await page.route('**/rest/v1/learning_objects*', route => route.fulfill({ json: module }));
   const catalogue = '/resources?type=module&search=algebra';

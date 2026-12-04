@@ -19,16 +19,18 @@ export async function getModule(slug: string, signal?: AbortSignal) {
     .eq('published', true).in('status', PUBLIC_RESOURCE_STATUSES)
     .abortSignal(signal).maybeSingle();
   if (error) throw new Error(getSupabaseErrorMessage(error));
-  if (!module) return null;
+  return module;
+}
 
+export async function getModuleContents(moduleId: string, signal?: AbortSignal) {
   const [{ data: contained, error: contentsError }, { data: parents, error: parentsError }] = await Promise.all([
     supabase.from('learning_object_relations')
       .select('child_object_id,position,metadata')
-      .eq('parent_object_id', module.id).eq('relation_type','contains')
+      .eq('parent_object_id', moduleId).eq('relation_type','contains')
       .order('position', { nullsFirst: false }).limit(100).abortSignal(signal),
     supabase.from('learning_object_relations')
       .select('parent_object_id')
-      .eq('child_object_id', module.id).eq('relation_type','contains')
+      .eq('child_object_id', moduleId).eq('relation_type','contains')
       .limit(100).abortSignal(signal),
   ]);
   if (contentsError) throw new Error(getSupabaseErrorMessage(contentsError));
@@ -59,7 +61,7 @@ export async function getModule(slug: string, signal?: AbortSignal) {
     const item = byId.get(relation.child_object_id);
     return item ? [{ ...item, editorialPriority: readReadingPriority(relation.metadata) }] : [];
   });
-  return { module, items, units: unitReply.data ?? [] };
+  return { items, units: unitReply.data ?? [] };
 }
 
-export type StudyModuleDetail = NonNullable<Awaited<ReturnType<typeof getModule>>>;
+export type StudyModuleDetail = { module: NonNullable<Awaited<ReturnType<typeof getModule>>> } & Awaited<ReturnType<typeof getModuleContents>>;

@@ -42,19 +42,21 @@ export default function ModuleDetails() {
   const { slug = '' } = useParams();
   const { t } = useTranslation();
   const location = useLocation();
-  const query = useModule(slug);
+  const { module: query, contents } = useModule(slug);
   const ready = Boolean(query.data);
+  const anchorReady = location.hash === '#module-curricular-context' ? ready && contents.isSuccess : ready;
   useEffect(() => {
-    if (!ready || !location.hash.startsWith('#module-')) return;
+    if (!anchorReady || !location.hash.startsWith('#module-')) return;
     const frame = requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
     return () => cancelAnimationFrame(frame);
-  }, [ready, location.hash, slug]);
+  }, [anchorReady, location.hash, slug]);
 
   if (query.isPending) return <PageState loading />;
   if (query.error) return <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />;
   if (!query.data) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
 
-  const { module, units, items } = query.data;
+  const module = query.data;
+  const { units = [], items = [] } = contents.data ?? {};
   const objectives = [...new Set(stringList(module.objectives).map(objective => objective.trim()))];
   const catalog = catalogReturnPath(location.state, '/resources?type=module');
   const catalogType = new URL(catalog, 'https://internal.invalid').searchParams.get('type');
@@ -95,7 +97,7 @@ export default function ModuleDetails() {
         <span className="inline-flex items-center gap-2 border border-foreground bg-brand-mint px-3 py-1.5 text-xs font-semibold uppercase text-brand-ink">
           <BookOpenCheck className="h-4 w-4" aria-hidden="true" />{t('objectTypes.module')}
         </span>
-        <span className="font-mono text-xs text-muted-foreground">{t('studyModules.resourceCount',{count:items.length})}</span>
+        {contents.isSuccess && <span className="font-mono text-xs text-muted-foreground">{t('studyModules.resourceCount',{count:items.length})}</span>}
       </div></>}>
       {module.description && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground">
         {plainText(studyDescription(module.description, guidedAssessment))}
@@ -106,13 +108,13 @@ export default function ModuleDetails() {
         </SectionLink>
         <ShareButton title={module.title} /><StudyNotesAction scope="module" resource={{ id: module.id, slug: module.slug, title: module.title, type: 'module', href: `/modules/${encodeURIComponent(module.slug)}` }} /></div>
     </LearningDetailHeader>
-    <ModuleCurricularProgress module={module} units={units} />
+    {contents.isSuccess && <ModuleCurricularProgress module={module} units={units} />}
     <StudySectionIndex label={t('studyModules.title')} sections={[
       { hash: '#module-objectives', label: t('resource.objectives'), icon: BookOpenCheck, visible: objectives.length > 0 },
       { hash: '#module-concept', label: t('studyModules.conceptNote'), icon: BookOpen, visible: Boolean(conceptNote) },
       { hash: '#module-practice', label: t('studyModules.practice'), icon: ClipboardList, visible: Boolean(activity || deliverable || selfReview || workedSolution || guidedAssessment) },
       { hash: '#module-quiz', label: t('studyModules.quiz.title'), icon: ClipboardList, visible: Boolean(formativeQuiz) },
-      { hash: '#module-materials', label: t('studyModules.materials'), icon: BookOpen, count: items.length },
+      { hash: '#module-materials', label: t('studyModules.materials'), icon: BookOpen, count: contents.isSuccess ? items.length : undefined },
       { hash: '#module-curricular-context', label: t('studyModules.linkedUnits'), icon: GraduationCap, count: units.length, visible: units.length > 0 },
     ]} />
     {!!objectives.length && <section aria-labelledby="module-objectives" className="mt-10 border-t border-input pt-9">
@@ -142,7 +144,7 @@ export default function ModuleDetails() {
         <h3 id="module-guided-assessment" className="font-semibold">{t('studyModules.guidedAssessment')}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('studyModules.guidedAssessmentNotice')}</p>
         <p className="mt-3 whitespace-pre-wrap leading-relaxed"><StudyReferenceText text={guidedAssessment.attempt} /></p>
-        {guidedVideo && <div className="mt-4 border border-input p-3">
+        {guidedVideo && contents.isSuccess && <div className="mt-4 border border-input p-3">
           <p className="text-xs font-semibold text-muted-foreground">{t('studyModules.assessmentVideo')}</p>
           <Link to={assessmentVideoPath(guidedVideo, units, location.search)} state={location.state} className="mt-1 inline-flex items-start gap-2 text-sm font-medium underline underline-offset-4"><span className="break-words">{guidedVideo.title}</span><ArrowRight className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /></Link>
         </div>}
@@ -156,7 +158,9 @@ export default function ModuleDetails() {
     <section aria-labelledby="module-materials" className="mt-10 border-t border-input pt-9">
       <LearningSectionHeading id="module-materials">{t('studyModules.materials')}</LearningSectionHeading>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{t('studyModules.materialsDescription')}</p>
-      {grouped.length ? <div className="mt-9 space-y-9">
+      {contents.isPending ? <PageState compact loading /> : contents.isError
+        ? <PageState compact level="h3" title={t('common.error')} description={contents.error.message} retry={() => void contents.refetch()} />
+        : grouped.length ? <div className="mt-9 space-y-9">
         {grouped.map(group => <section key={group.type} aria-label={t(`objectTypes.${group.type}`,{defaultValue:group.type})}>
           <h3 className="mb-4 text-lg font-semibold">{t(`studyModules.groupTitles.${group.type}`,{defaultValue:t(`objectTypes.${group.type}`,{defaultValue:group.type})})}
             <span className="ml-2 font-mono text-sm font-normal text-muted-foreground">({group.items.length})</span>
