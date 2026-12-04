@@ -12,39 +12,45 @@ learner data and the direct curricular/audiovisual enrichment workflows.
   applied migration `20261204120353_facodi_public_unit_sequences_by_path`.
   The #716 head had no Cloudflare preview check; the production deployment
   succeeded in degraded SEO mode and its post-deploy smoke failed.
-- PR #717 updates the real sequence performance probe; #718 removes the KF
-  interface while retaining curricular coverage; #719 aligns both retired
-  webhook handlers with their live 503 responses. Their code and tests remain
-  unmerged, and all three Workers previews reported degraded SEO despite
-  green build checks. Do not treat those checks as complete validation.
+- PR #717 updated the real sequence performance probe; #718 removed the KF
+  interface while retaining curricular coverage. Both are integrated, but
+  their Workers previews reported degraded SEO despite green build checks.
+  Do not treat those checks as complete validation.
 - Migration `20261204125045_retire_kf_odoo_webhook_permissions` is already
   applied and versioned in #719. Only the two retired webhook RPC grants for
-  `service_role` were revoked; the SQL permission contract passed and both
-  deployed webhooks return 503. All 14 `facodi-kf-*` cron jobs were inactive
-  at verification. Four shared `v2_*` Odoo Edge entrypoints are also suspended
-  but are not versioned in this repository; do not redeploy them or assume
-  ownership of their source. Public news links to the external Odoo site are
-  content references, not synchronization, and remain until a replacement is
-  confirmed. Do not delete historical data or restart those jobs.
+  `service_role` were revoked. Migration
+  `20261204132743_retire_kf_editor_rpc_permissions`, also applied and in
+  #719, revoked authenticated access to the five RPCs used only by the removed
+  KF editor. The SQL permission contract passed for all seven retired RPCs and
+  the three retained curricular-coverage RPCs; both deployed webhooks return
+  503. All 14 `facodi-kf-*` cron jobs were inactive at verification. Four
+  shared `v2_*` Odoo Edge entrypoints are also suspended but are not versioned
+  in this repository; do not redeploy them or assume ownership of their source.
+  Public news links to the external Odoo site are content references, not
+  synchronization. Do not delete historical data or restart those jobs.
 - Production revision `05c6c7d6` served the first sequence in 4.0 s in one
   390 px Chromium check. In a separate 1440 px check the sequence RPC returned
   HTTP 500 twice and no sequence appeared within 20 s; PostgreSQL logged
   repeated statement timeouts in the same interval. These observations do
-  not establish a code regression. `/sitemap.xml` and `/llms.txt` remain 503;
-  #561 tracks the availability incident. PR #709 also has a base conflict
-  and a degraded preview, so preserve it without merging.
+  not establish a code regression. The deployed revision is `7d207db6`;
+  `/sitemap.xml` and `/llms.txt` remain 503. #561 tracks the availability
+  incident. PR #709 also has a base conflict and a degraded preview, so
+  preserve it without merging.
 - The `fix/cloudflare-preview-seo-gate-20261204` branch makes incomplete
   Workers previews fail instead of reporting success, while preserving the
-  existing production-only degraded fallback. It must itself pass CI and a
-  complete real-data preview before integration.
+  existing production-only degraded fallback. Its `4176a3df` preview failed
+  correctly with SQL timeout `57014`; it must pass CI and a complete
+  real-data preview before integration.
+- An independent migration, `20261204132541_facodi_usp_audiovisual_public_preview_relations`,
+  appeared in the remote ledger during concurrent work but was not in the
+  checked base or #719. Locate its versioned source and coordinate its owner
+  before attempting a full migration push; do not overwrite concurrent work.
 
 Next: wait for evidence of Supabase recovery, then make one bounded production
 build attempt and verify its exact deployed revision, sitemap, `llms.txt` and
-post-deploy smoke. Revalidate #717–#719 and the preview-gate branch against
-the current base and inspect real preview output before merging. After #718 is
-deployed, separately assess revoking the five authenticated RPC grants used
-only by the removed interface; retain shared and curricular-coverage grants.
-Do not retry provider-backed builds repeatedly while the incident persists.
+post-deploy smoke. Revalidate #719 and the preview-gate branch against the
+current base and inspect real preview output before merging. Do not retry
+provider-backed builds repeatedly while the incident persists.
 
 Updated: 2026-11-28 17:11 UTC. Operational scope: FACODI Knowledge Factory. Target: level 5 (bounded self-adaptation); not an achieved certification.
 
