@@ -14,7 +14,7 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "db:types": "supabase gen types typescript --project-id wvkjainfwsyiyfcmbtid --schema facodi",
     "test": "vitest run && bun run test:node",
-    "test:node": "node --check scripts/enrichment/youtube-playlist-items-sync.mjs && node --test scripts/enrichment/youtube-data-api-utils.test.mjs scripts/enrichment/youtube-playlist-items.node-tests.mjs scripts/generate-facodi-social-covers.node-tests.mjs scripts/seo-catalog-pagination.node-tests.mjs scripts/seo-catalogue-contract.node-tests.mjs scripts/design-contrast.node-tests.mjs",
+    "test:node": "node --check scripts/enrichment/youtube-playlist-items-sync.mjs && node --test scripts/enrichment/youtube-data-api-utils.test.mjs scripts/enrichment/youtube-playlist-items.node-tests.mjs scripts/generate-facodi-social-covers.node-tests.mjs scripts/seo-catalog-pagination.node-tests.mjs scripts/seo-catalogue-contract.node-tests.mjs scripts/design-contrast.node-tests.mjs scripts/retired-kf-endpoints.node-tests.mjs",
     "test:e2e": "playwright test",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage && bun run test:node",

@@ -1,5 +1,11 @@
 # Knowledge Factory — operational migration history
 
+> **Retired 2026-12-04:** KF/Odoo integration must not be reactivated. The schedules,
+> ownership model and recovery procedures below are historical, not operational
+> instructions. The two FACODI KF webhooks return 503, and their database operations
+> are no longer executable by `service_role`. Preserve historical records and
+> continue direct curricular and audiovisual enrichment under publication rules.
+
 This directory preserves the actual Knowledge Factory SQL migration history (2026-11-26/27), outside automatic supabase/migrations. It is not a bootstrap script. The live database has historical migrations and deployment prerequisites not reconciled with Git. Do not run this history as a batch. Do not use migration repair to conceal drift.
 
 Supabase owns learning objects, publication and evidence; Odoo owns operational work orders, quality decisions and editorial tasks. The private asynchronous route in facodi-suggestion-analysis reuses the community worker without triggering community notification or publication side effects. Credentials stay in Vault/environment. No credential values, learner records, receipts or production data exports belong in Git. SQL includes deployment-specific selectors, public endpoint addresses and editorial batches; parameterize them before reuse. Native Odoo configuration, separately configured schedules and production content are not reproduced by this history.
