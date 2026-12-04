@@ -1,5 +1,47 @@
 # FACODI — Autonomous Engineering checkpoint
 
+## Current operational handoff — 2026-12-04
+
+The founder has decided to remove the KF/Odoo integration. The remaining
+entries in this document are historical evidence, not instructions to restart
+jobs, webhooks, synchronization or Odoo tasks. Preserve historical records,
+learner data and the direct curricular/audiovisual enrichment workflows.
+
+- PRs #713, #711 and #716 are integrated. #711 reduces the public unit
+  outline payload; #716 starts unit and sequence requests concurrently and
+  applied migration `20261204120353_facodi_public_unit_sequences_by_path`.
+  The #716 head had no Cloudflare preview check; the production deployment
+  succeeded in degraded SEO mode and its post-deploy smoke failed.
+- PR #717 updates the real sequence performance probe; #718 removes the KF
+  interface while retaining curricular coverage; #719 aligns both retired
+  webhook handlers with their live 503 responses. Their code and tests remain
+  unmerged, and all three Workers previews reported degraded SEO despite
+  green build checks. Do not treat those checks as complete validation.
+- Migration `20261204125045_retire_kf_odoo_webhook_permissions` is already
+  applied and versioned in #719. Only the two retired webhook RPC grants for
+  `service_role` were revoked; the SQL permission contract passed and both
+  deployed webhooks return 503. All 14 `facodi-kf-*` cron jobs were inactive
+  at verification. Do not delete historical data or restart those jobs.
+- Production revision `05c6c7d6` served the first sequence in 4.0 s in one
+  390 px Chromium check. In a separate 1440 px check the sequence RPC returned
+  HTTP 500 twice and no sequence appeared within 20 s; PostgreSQL logged
+  repeated statement timeouts in the same interval. These observations do
+  not establish a code regression. `/sitemap.xml` and `/llms.txt` remain 503;
+  #561 tracks the availability incident. PR #709 also has a base conflict
+  and a degraded preview, so preserve it without merging.
+- The `fix/cloudflare-preview-seo-gate-20261204` branch makes incomplete
+  Workers previews fail instead of reporting success, while preserving the
+  existing production-only degraded fallback. It must itself pass CI and a
+  complete real-data preview before integration.
+
+Next: wait for evidence of Supabase recovery, then make one bounded production
+build attempt and verify its exact deployed revision, sitemap, `llms.txt` and
+post-deploy smoke. Revalidate #717–#719 and the preview-gate branch against
+the current base and inspect real preview output before merging. After #718 is
+deployed, separately assess revoking the five authenticated RPC grants used
+only by the removed interface; retain shared and curricular-coverage grants.
+Do not retry provider-backed builds repeatedly while the incident persists.
+
 Updated: 2026-11-28 17:11 UTC. Operational scope: FACODI Knowledge Factory. Target: level 5 (bounded self-adaptation); not an achieved certification.
 
 ## Architecture and sources of truth

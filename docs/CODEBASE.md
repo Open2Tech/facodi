@@ -243,6 +243,13 @@ builds de CI com URL `.invalid`, só são gerados snapshots das páginas estáti
 O build falha com variáveis em falta ou URL inválido, e também quando a RPC de
 sequências é truncada ou atinge o limite SQL de 500, pois nesse caso a paginação
 HTTP não garante um sitemap completo.
+Na produção Workers da branch `facodi`, timeouts do fornecedor podem gerar
+uma SPA com snapshots estáticos frescos e respostas 503 para o sitemap e
+`llms.txt`; o smoke pós-deploy assinala a degradação. Os previews exigem um
+catálogo completo e falham em vez de apresentar um check verde degradado.
+O contexto de branch é fornecido por `WORKERS_CI_BRANCH`; se estiver ausente,
+falhas de catálogo também bloqueiam o build. `FACODI_SEO_STRICT=1` mantém
+produção estrita.
 Os dados ficam congelados até ao próximo build. Para rotas sem snapshot, o
 Worker serve a shell SPA com HTTP 200 nas rotas reconhecidas e 404 nas
 restantes. Se a shell estiver indisponível, devolve 503 sem cache, em vez de

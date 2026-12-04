@@ -20,8 +20,11 @@ const copy = key => key.split('.').reduce((value, part) => value?.[part], pt);
 const staticPages = STATIC_SEO_PATHS.map(route => staticRouteMeta(route, copy));
 
 const { isBuildPlaceholder, readPublicCatalogue, summary } = createPublicCatalogueReader();
-// Workers deployments may recover from infrastructure failures only.
-const allowDegraded = process.env.WORKERS_CI === '1' && process.env.FACODI_SEO_STRICT !== '1';
+// Keep production available during provider outages, but never report an
+// incomplete real-data preview as a successful validation.
+const allowDegraded = process.env.WORKERS_CI === '1'
+  && process.env.WORKERS_CI_BRANCH === 'facodi'
+  && process.env.FACODI_SEO_STRICT !== '1';
 let catalogueDegraded = false;
 process.on('exit', () => {
   if (!isBuildPlaceholder) console.log('FACODI SEO read summary: ' + JSON.stringify(summary()));
