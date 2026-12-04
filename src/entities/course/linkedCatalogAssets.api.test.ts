@@ -66,13 +66,13 @@ describe('linked curricular asset batching', () => {
       http.get(`${endpoint}/learning_object_relations`, ({ request }) => {
         relationRequests++;
         const params = new URL(request.url).searchParams;
-        expect(params.get('select')).toContain('editorial_priority:metadata->>editorial_priority');
+        expect(params.get('select')).toContain('metadata');
         return HttpResponse.json([
           { child_object_id: 'p1', position: 1 },
-          { child_object_id: 'r2', position: 2, editorial_priority: 'complementary' },
+          { child_object_id: 'r2', position: 2, metadata: { editorial_priority: 'complementary' } },
           { child_object_id: 'm1', position: 3 },
-          { child_object_id: 'r1', position: 4, editorial_priority: 'recommended' },
-          { child_object_id: 'r2', position: 5, editorial_priority: 'recommended' },
+          { child_object_id: 'r1', position: 4, metadata: { editorial_priority: 'recommended' } },
+          { child_object_id: 'r2', position: 5, metadata: { editorial_priority: 'recommended' } },
           { child_object_id: 'hidden', position: 6 },
         ]);
       }),
