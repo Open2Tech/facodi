@@ -258,6 +258,46 @@
     "signupHint": "Después de confirmar tu cuenta, puedes completar un perfil de aprendizaje opcional. El acceso al campus sigue siendo gratuito aunque no respondas.",
     "coreNotice": "Al guardar las respuestas voluntarias, autorizas su uso para comprender tus necesidades y orientar la oferta educativa. Puedes eliminarlas cuando quieras."
   },
+  "discoveryExperiments": {
+    "action": "Experimenta en el laboratorio",
+    "reset": "Restablecer valor",
+    "notice": "Modelo simplificado, sin evaluación.",
+    "mechanicalEngineering": {
+      "title": "Engranajes en movimiento",
+      "input": "Dientes del engranaje conducido",
+      "first": "Entrada (rpm)",
+      "second": "Salida (rpm)",
+      "explanation": "Un engranaje de 15 dientes gira a 120 rpm. La magnitud de la velocidad del segundo es 120 × 15 / número de dientes."
+    },
+    "mathematics": {
+      "title": "Ingresos en movimiento",
+      "input": "Unidades vendidas",
+      "first": "Ingresos (€)",
+      "second": "Ingresos máximos en este ejemplo (€)",
+      "explanation": "Cada unidad se vende por 5 €. Este modelo no considera costes ni descuentos."
+    },
+    "logistics": {
+      "title": "¿Cuándo hacer un pedido?",
+      "input": "Plazo de reposición (días)",
+      "first": "Punto de pedido (unidades)",
+      "second": "Máximo en este ejemplo (unidades)",
+      "explanation": "Con una demanda constante de 8 unidades al día y sin existencias de seguridad, el punto de pedido es demanda × plazo."
+    },
+    "production": {
+      "title": "Encuentra el cuello de botella",
+      "input": "Capacidad de la tercera etapa (piezas/h)",
+      "first": "Capacidad de la línea (piezas/h)",
+      "second": "Límite de las dos primeras (piezas/h)",
+      "explanation": "Las dos primeras etapas producen 20 y 15 piezas por hora. El flujo sostenible es la menor de las tres capacidades."
+    },
+    "astronomy": {
+      "title": "Un planeta cruza su estrella",
+      "input": "Radio del planeta (% del radio estelar)",
+      "first": "Luz bloqueada (%)",
+      "second": "Luz observada (%)",
+      "explanation": "Durante un tránsito completo de un planeta opaco sobre una estrella de brillo uniforme, la fracción bloqueada es el cuadrado de la razón de radios."
+    }
+  },
   "discoveries": {
     "challengeAction": "Prueba el microdesafío",
     "challengeCorrect": "¡Correcto!",

@@ -258,6 +258,46 @@
     "signupHint": "After confirming your account, you can complete an optional learning profile. Campus access stays free even if you skip it.",
     "coreNotice": "By saving voluntary answers, you agree to their use to understand your needs and inform educational provision. You can delete them whenever you wish."
   },
+  "discoveryExperiments": {
+    "action": "Try the lab",
+    "reset": "Reset value",
+    "notice": "Simplified model, not an assessment.",
+    "mechanicalEngineering": {
+      "title": "Gears in motion",
+      "input": "Driven gear teeth",
+      "first": "Input (rpm)",
+      "second": "Output (rpm)",
+      "explanation": "A 15-tooth gear spins at 120 rpm. The second gear's speed is 120 × 15 / tooth count in magnitude."
+    },
+    "mathematics": {
+      "title": "Revenue in motion",
+      "input": "Units sold",
+      "first": "Revenue (€)",
+      "second": "Maximum revenue in this example (€)",
+      "explanation": "Each unit sells for €5. This model excludes costs and discounts."
+    },
+    "logistics": {
+      "title": "When should you reorder?",
+      "input": "Lead time (days)",
+      "first": "Reorder point (units)",
+      "second": "Maximum in this example (units)",
+      "explanation": "With constant demand of 8 units per day and no safety stock, the reorder point equals demand × lead time."
+    },
+    "production": {
+      "title": "Find the bottleneck",
+      "input": "Third-stage capacity (pieces/h)",
+      "first": "Line capacity (pieces/h)",
+      "second": "First two stages' limit (pieces/h)",
+      "explanation": "The first two stages produce 20 and 15 pieces per hour. Sustainable throughput is the smallest of the three capacities."
+    },
+    "astronomy": {
+      "title": "A planet crosses its star",
+      "input": "Planet radius (% of stellar radius)",
+      "first": "Blocked light (%)",
+      "second": "Observed light (%)",
+      "explanation": "During a full transit of an opaque planet across a uniformly bright star, the blocked fraction is the square of the radius ratio."
+    }
+  },
   "discoveries": {
     "challengeAction": "Try the micro-challenge",
     "challengeCorrect": "Correct!",

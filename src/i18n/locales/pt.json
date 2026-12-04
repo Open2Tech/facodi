@@ -258,6 +258,46 @@
     "signupHint": "Depois de confirmares a conta, podes preencher um perfil de aprendizagem opcional. O acesso ao campus continua gratuito, mesmo que não respondas.",
     "coreNotice": "Ao guardares as respostas voluntárias, autorizas a sua utilização para compreender as tuas necessidades e orientar a oferta educativa. Podes eliminá-las quando quiseres."
   },
+  "discoveryExperiments": {
+    "action": "Experimenta no laboratório",
+    "reset": "Repor valor",
+    "notice": "Modelo simplificado, sem avaliação.",
+    "mechanicalEngineering": {
+      "title": "Engrenagens em movimento",
+      "input": "Dentes da engrenagem acionada",
+      "first": "Entrada (rpm)",
+      "second": "Saída (rpm)",
+      "explanation": "Uma engrenagem de 15 dentes gira a 120 rpm. A velocidade da segunda é 120 × 15 / número de dentes, em valor absoluto."
+    },
+    "mathematics": {
+      "title": "Receita em movimento",
+      "input": "Unidades vendidas",
+      "first": "Receita (€)",
+      "second": "Receita máxima neste exemplo (€)",
+      "explanation": "Cada unidade é vendida por 5 €. Este modelo não considera custos nem descontos."
+    },
+    "logistics": {
+      "title": "Quando encomendar?",
+      "input": "Prazo de reposição (dias)",
+      "first": "Ponto de encomenda (unidades)",
+      "second": "Máximo neste exemplo (unidades)",
+      "explanation": "Com consumo constante de 8 unidades por dia e sem stock de segurança, o ponto de encomenda é consumo × prazo."
+    },
+    "production": {
+      "title": "Encontra o gargalo",
+      "input": "Capacidade da terceira etapa (peças/h)",
+      "first": "Capacidade da linha (peças/h)",
+      "second": "Limite das duas primeiras (peças/h)",
+      "explanation": "As duas primeiras etapas produzem 20 e 15 peças por hora. O fluxo sustentável é a menor das três capacidades."
+    },
+    "astronomy": {
+      "title": "Um planeta à frente da estrela",
+      "input": "Raio do planeta (% do raio estelar)",
+      "first": "Luz bloqueada (%)",
+      "second": "Luz observada (%)",
+      "explanation": "Num trânsito completo de um planeta opaco sobre uma estrela de brilho uniforme, a fração bloqueada é o quadrado da razão entre os raios."
+    }
+  },
   "discoveries": {
     "challengeAction": "Experimenta o microdesafio",
     "challengeCorrect": "Acertaste!",
