@@ -263,6 +263,66 @@
     "challengeCorrect": "Bonne réponse !",
     "challengeRetry": "Pas tout à fait. Essaie l’autre option.",
     "challenges": {
+      "accounting": {
+        "question": "Une entreprise règle 100 € d’une dette fournisseur. Son passif…",
+        "a": "Diminue de 100 €",
+        "b": "Augmente de 100 €",
+        "explanation": "Le paiement réduit la dette et la trésorerie du même montant."
+      },
+      "computing": {
+        "question": "Une liste triée contient 1 024 éléments. Quelle stratégie réduit le plus vite l’espace de recherche ?",
+        "a": "Vérifier un à un",
+        "b": "Diviser l’intervalle en deux",
+        "explanation": "La recherche dichotomique élimine environ la moitié des candidats à chaque étape."
+      },
+      "mathematics": {
+        "question": "Le chiffre d’affaires est R(x) = 5x. Si la quantité vendue double, le chiffre d’affaires…",
+        "a": "Double",
+        "b": "Est multiplié par cinq",
+        "explanation": "La relation est linéaire et passe par l’origine : R(2x) = 2R(x)."
+      },
+      "civil": {
+        "question": "Une poutre sur deux appuis simples reçoit une charge verticale ponctuelle au centre. Où le moment fléchissant est-il maximal en valeur absolue ?",
+        "a": "Aux appuis",
+        "b": "Au centre",
+        "explanation": "Dans ce modèle, le moment augmente jusqu’à la charge centrale puis diminue vers l’autre appui."
+      },
+      "german": {
+        "question": "Comment remercier en allemand ?",
+        "a": "Danke",
+        "b": "Bitte",
+        "explanation": "Danke signifie merci ; Bitte peut signifier s’il vous plaît ou de rien."
+      },
+      "spanish": {
+        "question": "En espagnol, quel mot signifie actuellement ?",
+        "a": "Eventualmente",
+        "b": "Actualmente",
+        "explanation": "Actualmente renvoie au présent ; eventualmente indique une possibilité ou un fait occasionnel, selon le contexte."
+      },
+      "french": {
+        "question": "Quelle expression indique que l’on se reverra le lendemain ?",
+        "a": "À demain",
+        "b": "À bientôt",
+        "explanation": "À demain désigne le lendemain ; À bientôt ne précise pas la date."
+      },
+      "italian": {
+        "question": "Quel est le pluriel italien de libro ?",
+        "a": "Libros",
+        "b": "Libri",
+        "explanation": "De nombreux noms masculins italiens terminés par -o forment leur pluriel en -i."
+      },
+      "japanese": {
+        "question": "Quel caractère est le hiragana de la voyelle a ?",
+        "a": "あ",
+        "b": "ア",
+        "explanation": "あ est un hiragana ; ア représente le même son en katakana."
+      },
+      "professionalEnglish": {
+        "question": "Quelle phrase demande poliment une livraison avec une échéance dans un courriel professionnel ?",
+        "a": "Send the file now.",
+        "b": "Could you send the file by Friday?",
+        "explanation": "Could you atténue la demande et by Friday précise l’échéance."
+      },
       "biology": {
         "question": "Si un brin d’ADN commence par GGA, quelle est la séquence complémentaire ?",
         "a": "GGA",

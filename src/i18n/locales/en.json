@@ -263,6 +263,66 @@
     "challengeCorrect": "Correct!",
     "challengeRetry": "Not quite. Try the other option.",
     "challenges": {
+      "accounting": {
+        "question": "A company pays €100 of a supplier debt. Its liabilities…",
+        "a": "Decrease by €100",
+        "b": "Increase by €100",
+        "explanation": "The payment reduces both the debt and cash by the same amount."
+      },
+      "computing": {
+        "question": "A sorted list contains 1,024 elements. Which strategy shrinks the search space faster?",
+        "a": "Check one at a time",
+        "b": "Halve the interval",
+        "explanation": "Binary search discards about half the candidates at each step."
+      },
+      "mathematics": {
+        "question": "Revenue is R(x) = 5x. If the quantity sold doubles, revenue…",
+        "a": "Doubles",
+        "b": "Increases fivefold",
+        "explanation": "The relation is linear and passes through the origin: R(2x) = 2R(x)."
+      },
+      "civil": {
+        "question": "A simply supported beam carries a vertical point load at its centre. Where is the absolute bending moment greatest?",
+        "a": "At the supports",
+        "b": "At the centre",
+        "explanation": "In this model, the moment increases towards the central load and decreases towards the other support."
+      },
+      "german": {
+        "question": "How do you say thank you in German?",
+        "a": "Danke",
+        "b": "Bitte",
+        "explanation": "Danke means thank you; Bitte can mean please or you're welcome."
+      },
+      "spanish": {
+        "question": "In Spanish, which word means currently?",
+        "a": "Eventualmente",
+        "b": "Actualmente",
+        "explanation": "Actualmente refers to the present; eventualmente denotes possibility or occasional occurrence, depending on context."
+      },
+      "french": {
+        "question": "Which French expression means see you tomorrow?",
+        "a": "À demain",
+        "b": "À bientôt",
+        "explanation": "À demain specifies the next day; À bientôt does not specify a date."
+      },
+      "italian": {
+        "question": "What is the Italian plural of libro?",
+        "a": "Libros",
+        "b": "Libri",
+        "explanation": "Many Italian masculine nouns ending in -o form the plural in -i."
+      },
+      "japanese": {
+        "question": "Which character is the hiragana for the vowel a?",
+        "a": "あ",
+        "b": "ア",
+        "explanation": "あ is hiragana; ア represents the same sound in katakana."
+      },
+      "professionalEnglish": {
+        "question": "Which sentence politely requests a deadline in a professional email?",
+        "a": "Send the file now.",
+        "b": "Could you send the file by Friday?",
+        "explanation": "Could you softens the request, and by Friday specifies the deadline."
+      },
       "biology": {
         "question": "If a DNA strand starts GGA, what is the complementary sequence?",
         "a": "GGA",
