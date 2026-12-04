@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { courseMaterialsPath, moduleInUnitPath, sequenceInUnitPath, unitPath } from './course.paths';
+import { courseMaterialsPath, moduleInUnitPath, nativeStudyModulePath, sequenceInUnitPath, unitPath } from './course.paths';
 
 describe('FACODI course material deep links', () => {
   it('opens the course materials section', () => {
@@ -71,5 +71,17 @@ describe('contextual module navigation', () => {
     expect(moduleInUnitPath('language-study')).toBe('/modules/language-study');
     expect(moduleInUnitPath('language-study', 'course')).toBe('/modules/language-study');
     expect(moduleInUnitPath('language-study', undefined, 'uc')).toBe('/modules/language-study');
+  });
+});
+
+
+describe('published native study module redirects', () => {
+  it('resolves an explicit catalogue slug to the module route', () => {
+    expect(nativeStudyModulePath({ native_study_module_slug: 'usp-av-guia-ctr0650' })).toBe('/modules/usp-av-guia-ctr0650');
+  });
+  it('rejects absent, invalid or external destinations', () => {
+    for (const metadata of [null, [], {}, { native_study_module_slug: 7 }, { native_study_module_slug: 'https://example.com' }, { native_study_module_slug: '../admin' }, { native_study_module_slug: '//example.com' }, { native_study_module_slug: 'abc?x=y' }]) {
+      expect(nativeStudyModulePath(metadata)).toBeNull();
+    }
   });
 });
