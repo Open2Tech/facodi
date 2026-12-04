@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { waitFor } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { Route, Routes } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import FacodiLayout from '@/components/layout/FacodiLayout';
 import { NoIndex, PageSeo, SeoScope } from '@/components/layout/PageSeo';
 import { removeStaticHeadTags } from '@/components/layout/seoClaims';
@@ -14,10 +14,13 @@ vi.mock('@/features/auth/useAuth', () => ({ useAuth: () => ({ user: null, role: 
 const head = (selector: string) => [...document.head.querySelectorAll(selector)];
 
 function renderRoute(route: string, page: ReactElement) {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   return renderWithProviders(<HelmetProvider><SeoScope><Routes>
     <Route element={<FacodiLayout />}><Route path="*" element={page} /></Route>
   </Routes></SeoScope></HelmetProvider>, { route });
 }
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('page head ownership', () => {
   it('drops the static shell tags so React owns the head', () => {
