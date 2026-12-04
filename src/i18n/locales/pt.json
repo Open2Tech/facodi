@@ -259,6 +259,75 @@
     "coreNotice": "Ao guardares as respostas voluntárias, autorizas a sua utilização para compreender as tuas necessidades e orientar a oferta educativa. Podes eliminá-las quando quiseres."
   },
   "discoveries": {
+    "challengeAction": "Experimenta o microdesafio",
+    "challengeCorrect": "Acertaste!",
+    "challengeRetry": "Ainda não. Experimenta a outra opção.",
+    "challenges": {
+      "biology": {
+        "question": "Se uma fita de DNA começa por GGA, qual é a sequência complementar?",
+        "a": "GGA",
+        "b": "CCT",
+        "explanation": "G emparelha com C; A emparelha com T."
+      },
+      "astronomy": {
+        "question": "Um planeta opaco passa em frente à sua estrela. O brilho observado tende a…",
+        "a": "Diminuir",
+        "b": "Aumentar",
+        "explanation": "O planeta bloqueia uma pequena fração da luz da estrela."
+      },
+      "mechanicalEngineering": {
+        "question": "Uma engrenagem de 15 dentes aciona uma de 45. Qual é a velocidade da segunda?",
+        "a": "Três vezes maior",
+        "b": "Um terço da primeira",
+        "explanation": "A razão das velocidades é 15/45 = 1/3."
+      },
+      "logistics": {
+        "question": "São consumidas 8 unidades por dia. A reposição demora 4 dias. Sem stock de segurança, quando encomendar?",
+        "a": "32 unidades",
+        "b": "12 unidades",
+        "explanation": "Multiplica o consumo diário pelo prazo de reposição: 8 × 4."
+      },
+      "production": {
+        "question": "Três etapas têm capacidades de 20, 15 e 12 peças por hora. Qual limita o fluxo sustentável?",
+        "a": "A primeira",
+        "b": "A terceira",
+        "explanation": "Sem acumular inventário, a capacidade da linha é limitada pela etapa mais lenta."
+      },
+      "schoolBrazil": {
+        "question": "Um valor de 200 aumenta 10% e depois diminui 10%. Qual é o resultado?",
+        "a": "198",
+        "b": "200",
+        "explanation": "200 × 1,1 × 0,9 = 198. As duas percentagens têm bases diferentes."
+      },
+      "technicalInformatics": {
+        "question": "Quanto vale 1101 em decimal?",
+        "a": "11",
+        "b": "13",
+        "explanation": "8 + 4 + 0 + 1 = 13."
+      },
+      "hotelManagement": {
+        "question": "Com 80 quartos disponíveis e receita de alojamento de 4 800 €, qual é o RevPAR?",
+        "a": "60 €",
+        "b": "80 €",
+        "explanation": "Divide a receita de alojamento pelos quartos disponíveis: 4 800 / 80."
+      },
+      "languageEnglish": {
+        "question": "Em «She read the book yesterday», read rima com…",
+        "a": "seed",
+        "b": "red",
+        "explanation": "O passado de read mantém a grafia, mas tem a pronúncia /red/."
+      },
+      "korean": {
+        "question": "Qual destas letras representa a vogal a no bloco 한?",
+        "a": "ㅏ",
+        "b": "ㄴ",
+        "explanation": "한 combina ㅎ (h), ㅏ (a) e ㄴ (n)."
+      }
+    },
+    "search": "Pesquisar pistas",
+    "searchCount_one": "{{count}} pista encontrada",
+    "searchCount_other": "{{count}} pistas encontradas",
+    "emblemHint": "Experimenta o símbolo. Há uma pequena descoberta à tua espera.",
     "stampsLabel": "Selos de exploração",
     "stampEarned": "Selo conquistado!",
     "stampTarget_one": "{{count}} descoberta",
@@ -267,6 +336,7 @@
     "locked": "Por conquistar",
     "revisit": "Escolhe uma descoberta abaixo para voltar a experimentar.",
     "stamps": {
+      "classic": "Primeira edição",
       "first": "Primeira faísca",
       "curious": "Olhar curioso",
       "explorer": "Explorador do campus",
@@ -281,6 +351,29 @@
     "complete": "Álbum completo! Podes voltar a qualquer descoberta pelas pistas abaixo.",
     "found": "Descoberta registada",
     "hints": {
+      "german": "O Hallo do Alemão",
+      "korean": "O bloco Hangul",
+      "schoolBrazil": "O caderno do Ensino Médio",
+      "schoolPortugal": "O caderno do Secundário",
+      "spanish": "O falso amigo do Espanhol",
+      "french": "O rendez-vous do Francês",
+      "languageEnglish": "A palavra dupla do Inglês",
+      "professionalEnglish": "O email secreto do Inglês profissional",
+      "italian": "O ciao do Italiano",
+      "japanese": "A sílaba do Japonês",
+      "libras": "O espaço de Libras",
+      "production": "A fábrica de Engenharia de Produção",
+      "webInformatics": "A resposta HTTP do Ifes Cachoeiro",
+      "technicalInformatics": "O byte do Ifes Ibatiba",
+      "logistics": "A rota secreta da Logística",
+      "bioengineering": "A ponte da Bioengenharia",
+      "marineBiology": "A maré de Biologia Marinha",
+      "biotechnology": "O frasco da Biotecnologia",
+      "computerEngineering": "O algoritmo de Engenharia Informática",
+      "mechanicalEngineering": "A engrenagem de Engenharia Mecânica",
+      "businessManagement": "O ponto de equilíbrio de Gestão de Empresas",
+      "hotelManagement": "A chave da Gestão Hoteleira",
+      "tourism": "O mapa de Turismo",
       "biology": "A dupla hélice de Biologia",
       "modeling": "A caixa de Modelação Digital",
       "networking": "O cabo de Sistemas e Tecnologias de Informação",
@@ -310,6 +403,29 @@
       "communication": "A antena de Ciências da Comunicação"
     },
     "messages": {
+      "german": "Em alemão, os substantivos começam com maiúscula: die Sprache. Consegues encontrar outro substantivo numa frase?",
+      "korean": "한 reúne três letras: ㅎ, ㅏ e ㄴ. O Hangul organiza letras em blocos silábicos. Experimenta separar as peças.",
+      "schoolBrazil": "Um desconto de 20% seguido de outro de 20% não dá 40%: 100 passa a 80 e depois a 64. Descobriste o efeito das percentagens sucessivas.",
+      "schoolPortugal": "Um gráfico que começa o eixo vertical em 90 pode exagerar uma mudança de 95 para 100. Antes de interpretar, verifica a escala.",
+      "spanish": "Em espanhol, «embarazada» significa grávida, não envergonhada. Um falso amigo pode mudar toda uma conversa.",
+      "french": "«J’ai rendez-vous» significa que tenho um encontro ou uma marcação. O contexto diz se é um café, uma consulta ou uma reunião.",
+      "languageEnglish": "«I read every day» e «I read yesterday» escrevem read da mesma forma, mas a pronúncia muda. A primeira rima com seed; a segunda com red.",
+      "professionalEnglish": "«Could you send the report by Friday?» combina um pedido cortês com um prazo claro. Experimenta reescrever um pedido teu assim.",
+      "italian": "«Ciao» serve tanto para cumprimentar como para despedir, em contextos informais. «Buongiorno» é uma alternativa mais formal.",
+      "japanese": "あ e ア representam o mesmo som a em hiragana e katakana. O segundo sistema é muito usado para palavras de origem estrangeira.",
+      "libras": "Em Libras, a configuração da mão, o movimento, a localização, a orientação e as expressões não manuais participam na construção do significado. Não é uma simples tradução palavra por palavra.",
+      "production": "Três etapas produzem 12, 8 e 15 peças por hora. Sem acumular inventário, a linha só consegue manter 8 por hora. Encontraste o gargalo.",
+      "webInformatics": "HTTP 404 indica que o recurso pedido não foi encontrado. Não é o mesmo que 500, que indica uma falha interna do servidor.",
+      "technicalInformatics": "O número binário 1010 vale 8 + 2 = 10. Experimenta converter 1111 sem calculadora: dá 15.",
+      "logistics": "Se são consumidas dez unidades por dia e a reposição demora três dias, o ponto de encomenda é 30 unidades antes de acrescentar stock de segurança.",
+      "bioengineering": "Num biomaterial, a resistência mecânica não basta: a resposta do organismo ao contacto com o material também importa. Que propriedades compararias num implante?",
+      "marineBiology": "A zona intertidal alterna entre ficar submersa e exposta ao ar. Que desafios enfrenta um organismo fixo quando a maré baixa?",
+      "biotechnology": "Na PCR, ciclos de temperatura permitem copiar uma região de DNA com ajuda de uma polimerase. A sequência escolhida pelos iniciadores define a região amplificada.",
+      "computerEngineering": "Numa lista ordenada de 1 024 elementos, a pesquisa binária reduz o espaço de procura para metade a cada comparação. Bastam cerca de dez divisões para chegar a um único candidato.",
+      "mechanicalEngineering": "Uma engrenagem motora de 20 dentes aciona outra de 40. Sem perdas, a segunda roda a metade da velocidade e transmite o dobro do binário.",
+      "businessManagement": "Com custos fixos de 100 €, preço de 10 € e custo variável de 5 € por unidade, precisas de vender 20 unidades para cobrir os custos.",
+      "hotelManagement": "Um hotel com 100 quartos disponíveis e 75 vendidos tem 75% de ocupação. Com receita de alojamento de 6 000 €, o RevPAR é 60 €.",
+      "tourism": "Duas atrações recebem o mesmo número de visitantes por ano. Uma concentra as visitas num único mês, a outra distribui-as. Qual terá maior pressão sazonal?",
       "biology": "Uma pequena pista na dupla hélice: a adenina emparelha com a timina, e a citosina com a guanina. Consegues completar a fita ACGT? A complementar é TGCA.",
       "modeling": "Vira uma caixa ao lado de uma janela e a sombra muda. Em modelação 3D, também podes rodar a câmara para revelar uma face sem tocar no objeto.",
       "networking": "Um switch aprende em que porta viu cada endereço MAC de origem. Quando conhece a porta do destino, encaminha a trama diretamente por aí.",

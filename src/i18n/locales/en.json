@@ -259,6 +259,75 @@
     "coreNotice": "By saving voluntary answers, you agree to their use to understand your needs and inform educational provision. You can delete them whenever you wish."
   },
   "discoveries": {
+    "challengeAction": "Try the micro-challenge",
+    "challengeCorrect": "Correct!",
+    "challengeRetry": "Not quite. Try the other option.",
+    "challenges": {
+      "biology": {
+        "question": "If a DNA strand starts GGA, what is the complementary sequence?",
+        "a": "GGA",
+        "b": "CCT",
+        "explanation": "G pairs with C; A pairs with T."
+      },
+      "astronomy": {
+        "question": "An opaque planet crosses in front of its star. Observed brightness tends to…",
+        "a": "Decrease",
+        "b": "Increase",
+        "explanation": "The planet blocks a small fraction of the star’s light."
+      },
+      "mechanicalEngineering": {
+        "question": "A 15-tooth gear drives a 45-tooth gear. How fast does the second rotate?",
+        "a": "Three times as fast",
+        "b": "One third as fast",
+        "explanation": "The speed ratio is 15/45 = 1/3."
+      },
+      "logistics": {
+        "question": "Eight units are used each day. Replenishment takes four days. Without safety stock, when should you reorder?",
+        "a": "32 units",
+        "b": "12 units",
+        "explanation": "Multiply daily usage by lead time: 8 × 4."
+      },
+      "production": {
+        "question": "Three stages can produce 20, 15 and 12 parts per hour. Which limits sustainable flow?",
+        "a": "The first",
+        "b": "The third",
+        "explanation": "Without accumulating inventory, the slowest stage limits the line’s capacity."
+      },
+      "schoolBrazil": {
+        "question": "A value of 200 rises by 10% and then falls by 10%. What is the result?",
+        "a": "198",
+        "b": "200",
+        "explanation": "200 × 1.1 × 0.9 = 198. The two percentages have different bases."
+      },
+      "technicalInformatics": {
+        "question": "What is 1101 in decimal?",
+        "a": "11",
+        "b": "13",
+        "explanation": "8 + 4 + 0 + 1 = 13."
+      },
+      "hotelManagement": {
+        "question": "With 80 available rooms and €4,800 in room revenue, what is RevPAR?",
+        "a": "€60",
+        "b": "€80",
+        "explanation": "Divide room revenue by available rooms: 4,800 / 80."
+      },
+      "languageEnglish": {
+        "question": "In “She read the book yesterday”, read rhymes with…",
+        "a": "seed",
+        "b": "red",
+        "explanation": "The past tense of read retains the spelling but has the pronunciation /red/."
+      },
+      "korean": {
+        "question": "Which letter represents the vowel a in the block 한?",
+        "a": "ㅏ",
+        "b": "ㄴ",
+        "explanation": "한 combines ㅎ (h), ㅏ (a) and ㄴ (n)."
+      }
+    },
+    "search": "Search clues",
+    "searchCount_one": "{{count}} clue found",
+    "searchCount_other": "{{count}} clues found",
+    "emblemHint": "Try the emblem. A small discovery is waiting for you.",
     "stampsLabel": "Exploration stamps",
     "stampEarned": "Stamp unlocked!",
     "stampTarget_one": "{{count}} discovery",
@@ -267,6 +336,7 @@
     "locked": "To unlock",
     "revisit": "Choose a discovery below to try it again.",
     "stamps": {
+      "classic": "First edition",
       "first": "First spark",
       "curious": "Curious mind",
       "explorer": "Campus explorer",
@@ -281,6 +351,29 @@
     "complete": "Album complete! Use the clues below to revisit any discovery.",
     "found": "Discovery recorded",
     "hints": {
+      "german": "The German Hallo",
+      "korean": "The Hangul block",
+      "schoolBrazil": "The Brazilian secondary-school notebook",
+      "schoolPortugal": "The Portuguese secondary-school notebook",
+      "spanish": "The Spanish false friend",
+      "french": "The French rendez-vous",
+      "languageEnglish": "The English double meaning",
+      "professionalEnglish": "The professional English email",
+      "italian": "The Italian ciao",
+      "japanese": "The Japanese syllable",
+      "libras": "The Libras signing space",
+      "production": "The production engineering factory",
+      "webInformatics": "The Ifes Cachoeiro HTTP response",
+      "technicalInformatics": "The Ifes Ibatiba byte",
+      "logistics": "The hidden logistics route",
+      "bioengineering": "The bioengineering bridge",
+      "marineBiology": "The marine biology tide",
+      "biotechnology": "The biotechnology flask",
+      "computerEngineering": "The computer engineering algorithm",
+      "mechanicalEngineering": "The mechanical engineering gear",
+      "businessManagement": "The business management break-even point",
+      "hotelManagement": "The hotel management key",
+      "tourism": "The tourism map",
       "biology": "The Biology double helix",
       "modeling": "The Digital Modelling box",
       "networking": "The Information Systems and Technology cable",
@@ -310,6 +403,29 @@
       "communication": "The Communication Sciences broadcast antenna"
     },
     "messages": {
+      "german": "German nouns start with a capital: die Sprache. Can you spot another noun in a sentence?",
+      "korean": "한 combines three letters: ㅎ, ㅏ and ㄴ. Hangul groups letters into syllable blocks. Try separating the pieces.",
+      "schoolBrazil": "Two successive 20% discounts do not make 40%: 100 becomes 80, then 64. You found the effect of successive percentages.",
+      "schoolPortugal": "A graph starting its vertical axis at 90 can exaggerate a change from 95 to 100. Check the scale before interpreting it.",
+      "spanish": "In Spanish, embarazada means pregnant, not embarrassed. A false friend can change an entire conversation.",
+      "french": "J’ai rendez-vous means I have an appointment or meeting. Context tells you whether it is coffee, a consultation or a meeting.",
+      "languageEnglish": "I read every day and I read yesterday spell read the same way, but the pronunciation changes. The first rhymes with seed; the second with red.",
+      "professionalEnglish": "Could you send the report by Friday? combines a polite request with a clear deadline. Try rewriting one of your own requests this way.",
+      "italian": "Ciao works both as a greeting and a farewell in informal contexts. Buongiorno is a more formal greeting.",
+      "japanese": "あ and ア represent the same a sound in hiragana and katakana. The second system is often used for words of foreign origin.",
+      "libras": "In Libras, handshape, movement, location, orientation and non-manual expressions contribute to meaning. It is not a word-for-word translation.",
+      "production": "Three stages produce 12, 8 and 15 parts per hour. Without accumulating inventory, the line can sustain only 8 per hour. You found the bottleneck.",
+      "webInformatics": "HTTP 404 means the requested resource was not found. It differs from 500, which indicates an internal server error.",
+      "technicalInformatics": "The binary number 1010 is 8 + 2 = 10. Try converting 1111 without a calculator: it is 15.",
+      "logistics": "If ten units are used each day and replenishment takes three days, the reorder point is 30 units before adding safety stock.",
+      "bioengineering": "Mechanical strength alone is not enough for a biomaterial: the body's response to contact also matters. What properties would you compare in an implant?",
+      "marineBiology": "The intertidal zone alternates between being submerged and exposed to air. What challenges does a fixed organism face at low tide?",
+      "biotechnology": "In PCR, temperature cycles allow a polymerase to copy a DNA region. The primers help define the region amplified.",
+      "computerEngineering": "In a sorted list of 1,024 elements, binary search halves the search space with each comparison. Around ten halvings leave one candidate.",
+      "mechanicalEngineering": "A 20-tooth driving gear turns a 40-tooth gear. Ideally, the second rotates at half the speed and transmits twice the torque.",
+      "businessManagement": "With fixed costs of €100, a €10 price and a €5 variable cost per unit, you need to sell 20 units to cover costs.",
+      "hotelManagement": "A hotel with 100 available rooms and 75 sold has 75% occupancy. With €6,000 in room revenue, RevPAR is €60.",
+      "tourism": "Two attractions receive the same number of visitors per year. One concentrates visits in one month, the other spreads them out. Which faces more seasonal pressure?",
       "biology": "A secret in the double helix: adenine pairs with thymine, and cytosine pairs with guanine. Can you complete ACGT? Its complementary strand is TGCA.",
       "modeling": "Turn a box beside a window and its shadow changes. In 3D modelling, you can also rotate the camera to reveal a face without moving the object.",
       "networking": "A switch learns which port each source MAC address appeared on. When it knows the destination port, it forwards the frame directly through that port.",
