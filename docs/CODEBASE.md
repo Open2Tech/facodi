@@ -287,6 +287,12 @@ Documentos em `docs/features/facodi-curriculum*`, assets antigos e o servidor
 de metadata descrevem a integração anterior, não a arquitetura FACODI atual.
 Não executar/publicar configurações históricas em produção.
 
+A interface de operações e curadoria Knowledge Factory foi retirada; o antigo
+endereço editorial redireciona para a equipa editorial. Os registos históricos
+permanecem no Supabase e os jobs KF/Odoo continuam inativos. A cobertura
+curricular privada mantém as suas RPCs de leitura, cujo prefixo histórico `kf_`
+não ativa sincronização com Odoo.
+
 
 ## Orçamento de performance do build
 

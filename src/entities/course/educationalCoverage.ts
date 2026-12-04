@@ -16,8 +16,6 @@ export const oembedObservationSchema=z.object({status:z.enum(['available','unver
 export const youtubeReadinessSchema=z.object({outside_scope:count,registry_confirmed:count,uncorroborated:count,native_conflict:count,registry_conflict:count,youtube_candidates:count,tube_candidates:count});
 export const youtubeAuditWorkerSchema=z.object({active:z.boolean(),window_hours:count,runs:count,succeeded:count,failed:count,other:count,latest_success:z.string().nullable()});
 export const youtubeAuditBacklogSchema=z.object({total:count,never_checked:count,identity_changed:count,due:count,oldest_due_at:z.string().nullable(),observed_last_24h:count,observed_last_7d:count});
-export const externalTaskObservationSchema=z.object({task_id:z.number().int().positive(),stage_id:z.number().int().positive(),stage_name:z.string(),active:z.boolean(),recorded_at:z.string(),remote_write_date:z.string()});
-export const externalMaintenancePilotSchema=z.object({scope:z.literal('external_reference_review_pilot_v1'),open:count,inactive:count,rows:z.array(z.object({subject_id:databaseUuid,title:z.string(),source_url:z.string(),check_status:z.enum(['requires_review','timeout_inconclusive','source_changed']),checked_at:z.string(),affected_units:count,affected_courses:count,first_seen_at:z.string(),last_seen_at:z.string(),incident_key:z.string().regex(/^[a-f0-9]{64}$/),native_task:externalTaskObservationSchema.nullish()})).max(6)});
 const course = z.object({ course_slug: z.string(), course_title: z.string(), institution: z.string(), degree_type: z.string() });
 const unit = course.extend({
   unit_id: z.string(), unit_slug: z.string().nullable(), unit_title: z.string(), unit_code: z.string(), language: z.string(),
@@ -27,7 +25,7 @@ const unit = course.extend({
 });
 export const coverageSchema = z.object({
   contract: z.literal('kf_educational_coverage.v1'), generated_at: z.string(),
-  courses: z.array(course), units: z.array(unit), history: z.array(historyRow).optional(), resource_health:resourceHealth.optional(), youtube_oembed:oembedSummarySchema.optional(), youtube_scope_readiness:youtubeReadinessSchema.optional(), youtube_audit_worker:youtubeAuditWorkerSchema.nullish(), youtube_audit_backlog:youtubeAuditBacklogSchema.optional(), external_maintenance_pilot:externalMaintenancePilotSchema.optional(),
+  courses: z.array(course), units: z.array(unit), history: z.array(historyRow).optional(), resource_health:resourceHealth.optional(), youtube_oembed:oembedSummarySchema.optional(), youtube_scope_readiness:youtubeReadinessSchema.optional(), youtube_audit_worker:youtubeAuditWorkerSchema.nullish(), youtube_audit_backlog:youtubeAuditBacklogSchema.optional(),
   inventory: z.array(z.object({ object_type: z.string(), total: count, published: count, draft: count, no_public_parent: count })),
 });
 export type CoverageUnit = z.infer<typeof unit>;
