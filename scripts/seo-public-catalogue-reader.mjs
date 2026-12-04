@@ -1,9 +1,9 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import {
-  fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, snapshotRelationParents,
+  fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, fetchSnapshotSequences, snapshotRelationParents,
   shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay, createSnapshotReadBudget,
 } from './seo-catalog-pagination.mjs';
-import { assertCompleteSequenceSnapshot, exactSnapshotCount } from '../src/shared/seo/snapshots.ts';
+import { exactSnapshotCount } from '../src/shared/seo/snapshots.ts';
 
 /** Per-run public-reader state. No shared mutable budgets across export jobs.
  * The existing count checks detect some drift, not a transactional revision.
@@ -97,7 +97,7 @@ export function createPublicCatalogueReader(env = process.env) {
 
 
   async function readPublicCatalogue() {
-    // The full public sequence RPC and exact relation counts are expensive.
+    // Bounded sequence pages and relation counts must not compete with each other.
     // Avoid competing catalogue scans during live Workers builds; preserve all
     // completeness checks and retry semantics, rather than publishing partial SEO.
     const courses = await fetchRows('courses', {
@@ -108,10 +108,9 @@ export function createPublicCatalogueReader(env = process.env) {
       select: 'slug,title,summary,description_html,code,language,ects,learning_object_id,courses!inner(slug,title,institution,published,status)',
       slug: 'not.is.null', status: 'eq.active', 'courses.published': 'eq.true', 'courses.status': 'eq.active', order: 'slug.asc',
     });
-    const sequenceResponse = await request('rpc/list_public_editorial_sequences_v1', { method: 'POST', body: {}, count: true, retryStatementTimeout: true });
     const resources = await retryCatalogScan('learning_objects', () => fetchSnapshotResources(request, exactSnapshotCount));
-    const { data: sequences, contentRange } = sequenceResponse;
-    assertCompleteSequenceSnapshot(sequences, contentRange);
+    // Match all sequence IDs, titles and slugs to the independent public resource scan.
+    const sequences = await fetchSnapshotSequences(request, resources);
     // Only unit trails, module materials and public sequence lessons are consumed below.
     // Read these same public relations under anon RLS in bounded parent-index batches.
     const parentIds = snapshotRelationParents(units, resources, sequences);
