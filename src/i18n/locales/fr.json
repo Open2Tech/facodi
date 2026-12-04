@@ -258,6 +258,46 @@
     "signupHint": "Après avoir confirmé ton compte, tu peux compléter un profil d’apprentissage facultatif. L’accès au campus reste gratuit même si tu ne réponds pas.",
     "coreNotice": "En enregistrant tes réponses facultatives, tu acceptes leur utilisation pour comprendre tes besoins et orienter l’offre éducative. Tu peux les supprimer quand tu le souhaites."
   },
+  "discoveryExperiments": {
+    "action": "Essaie le laboratoire",
+    "reset": "Réinitialiser la valeur",
+    "notice": "Modèle simplifié, sans évaluation.",
+    "mechanicalEngineering": {
+      "title": "Engrenages en mouvement",
+      "input": "Dents de la roue menée",
+      "first": "Entrée (tr/min)",
+      "second": "Sortie (tr/min)",
+      "explanation": "Une roue de 15 dents tourne à 120 tr/min. La valeur absolue de la vitesse de la seconde est 120 × 15 / nombre de dents."
+    },
+    "mathematics": {
+      "title": "Le chiffre d’affaires en mouvement",
+      "input": "Unités vendues",
+      "first": "Chiffre d’affaires (€)",
+      "second": "Maximum dans cet exemple (€)",
+      "explanation": "Chaque unité est vendue 5 €. Ce modèle ne tient pas compte des coûts ni des remises."
+    },
+    "logistics": {
+      "title": "Quand commander ?",
+      "input": "Délai de réapprovisionnement (jours)",
+      "first": "Point de commande (unités)",
+      "second": "Maximum dans cet exemple (unités)",
+      "explanation": "Avec une demande constante de 8 unités par jour et sans stock de sécurité, le point de commande est la demande × le délai."
+    },
+    "production": {
+      "title": "Trouve le goulot d’étranglement",
+      "input": "Capacité de la troisième étape (pièces/h)",
+      "first": "Capacité de la ligne (pièces/h)",
+      "second": "Limite des deux premières (pièces/h)",
+      "explanation": "Les deux premières étapes produisent 20 et 15 pièces par heure. Le débit soutenable est la plus petite des trois capacités."
+    },
+    "astronomy": {
+      "title": "Une planète traverse son étoile",
+      "input": "Rayon de la planète (% du rayon stellaire)",
+      "first": "Lumière bloquée (%)",
+      "second": "Lumière observée (%)",
+      "explanation": "Lors du transit complet d’une planète opaque devant une étoile de luminosité uniforme, la fraction bloquée est le carré du rapport des rayons."
+    }
+  },
   "discoveries": {
     "challengeAction": "Essaie le mini-défi",
     "challengeCorrect": "Bonne réponse !",
