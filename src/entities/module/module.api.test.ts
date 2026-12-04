@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
-import { getModule, moduleResourcePath } from '@/entities/module/module.api';
+import { getModule, getModuleContents, moduleResourcePath } from '@/entities/module/module.api';
 
 const endpoint = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
 
@@ -40,12 +40,13 @@ describe('public module visibility', () => {
         return HttpResponse.json([]);
       }),
     );
-    const result = await getModule('published-module');
-    expect(result?.module.slug).toBe('published-module');
-    expect(result?.module.objectives).toEqual(['Understand the topic', 'Apply the concept']);
-    expect(result?.items.map(item => item.id)).toEqual(['child-2', 'child-1']);
-    expect(result?.items.map(item => item.editorialPriority)).toEqual(['recommended', undefined]);
-    expect(result?.units).toEqual([]);
+    const module = await getModule('published-module');
+    expect(module?.slug).toBe('published-module');
+    expect(module?.objectives).toEqual(['Understand the topic', 'Apply the concept']);
+    const result = await getModuleContents(module!.id);
+    expect(result.items.map(item => item.id)).toEqual(['child-2', 'child-1']);
+    expect(result.items.map(item => item.editorialPriority)).toEqual(['recommended', undefined]);
+    expect(result.units).toEqual([]);
   });
 
   it('does not request relations for a missing or unpublished module', async () => {
