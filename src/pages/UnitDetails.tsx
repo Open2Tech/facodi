@@ -33,7 +33,6 @@ import { resolveUnitReviewPath } from '@/entities/course/outcomePractice';
 import { UnitOutcomeItem } from '@/components/course/UnitOutcomeItem';
 import { useUnitOutcomes } from '@/features/courses/queries/useUnitOutcomes';
 import { groupReadingsByPriority } from '@/entities/course/readingPriority';
-import { useUnitReadings } from '@/features/courses/queries/useUnitReadings';
 import { useUnitLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { useUnitSequences } from '@/features/sequences/useSequences';
 import { SuggestResourceCallout } from '@/components/suggestion/SuggestResourceCallout';
@@ -65,8 +64,7 @@ export default function UnitDetails() {
   const query = useUnit(slug, unitSlug);
   const videos = useUnitVideos(query.data?.unit.learning_object_id);
   const outcomesQuery = useUnitOutcomes(query.data?.unit.learning_object_id);
-  const readingsQuery = useUnitReadings(query.data?.unit.learning_object_id);
-  const { playlistsQuery, modulesQuery } = useUnitLinkedCatalogAssets(query.data?.unit.learning_object_id);
+  const { playlistsQuery, modulesQuery, readingsQuery } = useUnitLinkedCatalogAssets(query.data?.unit.learning_object_id);
   const unitId = query.data?.unit.id;
   const sequences = useUnitSequences(unitId);
   const unitSequences = sequences.data ?? [];
