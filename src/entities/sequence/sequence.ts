@@ -3,14 +3,17 @@ import { matchesStudyArea } from '@/shared/catalog/studyAreas';
 import { plainText } from '@/shared/lib/text';
 
 /** A FACODI-owned editorial sequence: an ordered, reviewed list of external YouTube lessons. */
-export interface SequenceSummary {
+export interface SequenceDirectoryEntry {
   id: string;
   slug: string;
   title: string;
   description: string;
   language: string | null;
-  itemCount: number;
   unitCodes: string[];
+}
+
+export interface SequenceSummary extends SequenceDirectoryEntry {
+  itemCount: number;
   /** Thumbnail of the first lesson, used as the sequence cover. */
   cover: string | null;
 }
@@ -89,7 +92,7 @@ function foldText(value: string) {
 }
 
 /** Search visible sequence content and unit codes; base-language filters include regional variants. */
-export function filterSequences(sequences: SequenceSummary[], search: string, language: string, area = '') {
+export function filterSequences<T extends SequenceDirectoryEntry>(sequences: T[], search: string, language: string, area = '') {
   const term = foldText(search.trim());
   return sequences.filter(sequence => {
     const baseLanguage = sequence.language?.split('-')[0].toLowerCase();
