@@ -4227,25 +4227,6 @@
       "observed_last_7d": "Observed in last 7 days",
       "oldest_due_at": "Oldest overdue recheck"
     },
-    "externalPilot": {
-      "title": "External reference maintenance pilot",
-      "description": "Global pilot of six references. Demands registered in KF, not Odoo missions or confirmed failures. An inactive demand may mean departure from scope; it does not prove recovery.",
-      "open": "Open demands",
-      "inactive": "Inactive demands",
-      "state": {
-        "requires_review": "Review required",
-        "timeout_inconclusive": "Inconclusive",
-        "source_changed": "Source changed"
-      },
-      "native": {
-        "linked": "With task observation",
-        "notice": "Last recorded Odoo state, not live status or proof of recovery. No receipt does not prove no task exists.",
-        "task": "Task #{{id}}",
-        "archived": "Archived",
-        "recorded": "Recorded at",
-        "unlinked": "No reconciled task"
-      }
-    },
     "baselines": {
       "title": "Operational baselines by modality",
       "description": "Provisional catalogue-presence criteria inferred from titles and the existing modality signal. They do not confirm pedagogical modality, sufficiency, scientific relevance or institutional approval. Production priorities, publication and raw coverage remain unchanged.",

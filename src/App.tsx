@@ -34,7 +34,6 @@ const EditorCulture = lazy(() => import('@/pages/EditorCulture'));
 const EditorStudyPaths = lazy(() => import('@/pages/EditorStudyPaths'));
 const EditorSequenceOrder = lazy(() => import('@/pages/EditorSequenceOrder'));
 const EditorCourseQuality = lazy(() => import('@/pages/EditorCourseQuality'));
-const EditorKnowledgeFactory = lazy(() => import('@/pages/EditorKnowledgeFactory'));
 const PlaylistSubmit = lazy(() => import('@/pages/PlaylistSubmit'));
 const EditorPlaylists = lazy(() => import('@/pages/EditorPlaylists'));
 const EditorProjectCredits = lazy(() => import('@/pages/EditorProjectCredits'));
@@ -95,7 +94,7 @@ export function AppRoutes() {
         <Route path="/editor/study-paths" element={<EditorStudyPaths />} />
         <Route path="/editor/sequence-order" element={<EditorSequenceOrder />} />
         <Route path="/editor/course-quality" element={<EditorCourseQuality />} />
-        <Route path="/editor/knowledge-factory" element={<EditorKnowledgeFactory />} />
+        <Route path="/editor/knowledge-factory" element={<Navigate to="/editor" replace />} />
         <Route path="/editor/project-credits" element={<EditorProjectCredits />} />
         <Route path="/editor/email-templates" element={<EditorEmailTemplates />} />
         <Route path="/editor/community" element={<EditorCommunity />} />
