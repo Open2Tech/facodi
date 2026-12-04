@@ -757,6 +757,12 @@ records and continue direct curricular and audiovisual work.
   checks but failed on the sitemap 503, before reaching the brand-asset checks.
   #561 and #676 remain open; a green Workers check is not evidence that
   real-data SEO is complete.
+- #734 merged as `3ad72164`, treating Cloudflare HTTP 520 like existing bounded
+  gateway failures without changing strict mode or publishing partial
+  discovery assets. Production build `aee5e53d-e5ed-4fa5-b045-c8f1e98879cd`
+  deployed that revision with three SQL timeouts and degraded SEO. Smoke
+  `47429055225` verified the deployment and route/404 checks, then failed on
+  the sitemap 503; `/llms.txt` also returned 503. The strict gate was retained.
 - The #720 strict preview gate is not integrated while provider timeouts
   prevent its own complete preview. Its complete local history, including
   checkpoint updates and commits `5649fda2` and `4176a3df`, was verified in a
@@ -775,8 +781,10 @@ records and continue direct curricular and audiovisual work.
   `facodi-kf-*` jobs remain inactive. No queued suggestion jobs or emails
   existed at the pre-activation readback.
 - Supabase has no preview branches and the GitHub repository retained only
-  `facodi` after cleanup. The unrelated `tube-o2` worktree remains because it
-  contains uncommitted changes; do not remove or overwrite them.
+  `facodi` after cleanup. The #734 preview was automatically removed; the 24
+  remaining historical preview configurations have `auto_delete=true`. The
+  unrelated `tube-o2` worktree remains because it contains uncommitted
+  changes; do not remove or overwrite them.
 - #727 merged with explicit native guide redirects, preserving navigation
   context and existing RLS. The proposed widening of direct public relation
   reads was removed. Its validation included lint, typecheck, 1,165 Vitest,
@@ -790,7 +798,14 @@ records and continue direct curricular and audiovisual work.
   acceptance criteria require retired KF/Odoo automation. Historical causes
   and source health were not asserted to be resolved. #723 remains open until
   the DOMPurify update also has a complete real-data preview.
+- The private Escola review API merged in #697 is not mounted in the current
+  session-local self-review UI. #735 tracks its safe completion, including
+  account/version isolation and real authenticated RLS validation.
+- The newly published Windows-only high advisory GHSA-w3gc-668g-rf8f affects
+  the development dependency `cross-spawn@7.1.0`. Bun's compatible lockfile
+  update selects `7.1.1`; production audit remains clear and four moderate
+  tooling advisories still require upstream-compatible fixes under #572.
 
-Next: verify the bounded HTTP 520 handling and investigate #561 only with
-bounded reads while Supabase is unstable. Do not retry builds aggressively,
-change RLS or treat a degraded sitemap as complete.
+Next: verify the security patch's exact CI, preview and deployment; investigate
+#561 only with bounded reads while Supabase is unstable. Do not retry builds
+aggressively, change RLS or treat a degraded sitemap as complete.
