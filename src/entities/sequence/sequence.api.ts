@@ -31,6 +31,16 @@ export async function listSequencesForUnit(unitId: string, signal?: AbortSignal)
   return mapSequenceSummaries(data ?? []);
 }
 
+/** Returns null only when an older database revision does not yet expose the path RPC. */
+export async function listSequencesForUnitPath(courseSlug: string, unitSlug: string, signal?: AbortSignal): Promise<SequenceSummary[] | null> {
+  const { data, error } = await supabase.rpc('list_public_editorial_sequences_for_unit_path_v1', {
+    p_course_slug: courseSlug, p_unit_slug: unitSlug,
+  }).abortSignal(signal);
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return mapSequenceSummaries(data ?? []);
+}
+
 function mapSequenceSummaries(data: import('@/integrations/supabase/types').Database['facodi']['Functions']['list_public_editorial_sequences_v1']['Returns']): SequenceSummary[] {
   return data.map(row => ({
     id: row.playlist_id, slug: row.playlist_slug, title: row.playlist_title, description: row.playlist_description ?? '',

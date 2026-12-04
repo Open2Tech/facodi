@@ -66,7 +66,7 @@ export default function UnitDetails() {
   const outcomesQuery = useUnitOutcomes(query.data?.unit.learning_object_id);
   const { playlistsQuery, modulesQuery, readingsQuery } = useUnitLinkedCatalogAssets(query.data?.unit.learning_object_id);
   const unitId = query.data?.unit.id;
-  const sequences = useUnitSequences(unitId);
+  const sequences = useUnitSequences(slug, unitSlug);
   const unitSequences = sequences.data ?? [];
   const sequencesPending = Boolean(unitId && sequences.isPending);
   const linkedAssetsPending = Boolean(query.data?.unit.learning_object_id
@@ -355,7 +355,7 @@ export default function UnitDetails() {
             {siblings.map(item => <li key={item.id}>
               <CurricularUnitLink courseSlug={course.slug} unitSlug={item.slug} state={location.state} className="flex items-baseline justify-between gap-4 py-4 hover:underline hover:underline-offset-4">
                 <span className="font-medium">{item.title}</span>
-                {ectsVerificationPending(item.metadata)
+                {item.ects_pending === true
                   ? <span className="shrink-0 text-xs text-muted-foreground">{t('ualgCurriculum.ectsPending')}</span>
                   : item.ects != null && <span className="shrink-0 font-mono text-sm tabular-nums text-muted-foreground">{item.ects} ECTS</span>}
               </CurricularUnitLink>
