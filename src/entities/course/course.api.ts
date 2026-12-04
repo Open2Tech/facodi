@@ -378,6 +378,9 @@ export async function getObjectTypeFacets(signal?: AbortSignal) {
 
 const VIDEO_FIELDS = 'id, slug, title, object_type, language, metadata, source_url';
 const APPROVED = ['metadata->>review_status', 'eq', 'approved'] as const;
+// The independently labelled Cinema reference preview is RLS-scoped to published endpoints.
+// Keep its publication evidence distinct from the ordinary editorial approval marker.
+const PUBLIC_CONTEXT_LINKS = 'metadata->>review_status.eq.approved,and(metadata->>publication_batch.eq.usp_audiovisual_public_preview_v1,metadata->>publication_review_status.eq.approved_reference_preview)';
 
 /**
  * Published videos a parent object (a curricular unit's learning object) contains, in curated order.
@@ -386,7 +389,7 @@ const APPROVED = ['metadata->>review_status', 'eq', 'approved'] as const;
 export async function listContainedVideos(parentObjectId: string, signal?: AbortSignal) {
   const { data, error } = await supabase.from('learning_object_relations')
     .select(`position, child:learning_objects!learning_object_relations_child_object_id_fkey!inner(${VIDEO_FIELDS})`)
-    .eq('parent_object_id', parentObjectId).eq('relation_type', 'contains').filter(...APPROVED)
+    .eq('parent_object_id', parentObjectId).eq('relation_type', 'contains').or(PUBLIC_CONTEXT_LINKS)
     .eq('child.object_type', 'video').eq('child.published', true).in('child.status', PUBLIC_RESOURCE_STATES)
     .order('position', { nullsFirst: false }).order('child_object_id').abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
@@ -414,7 +417,7 @@ export async function getResourceContext(resource: { id: string; object_type: st
     return { redirect: unit ? unitPath(unit.courses.slug, unit.slug) : null, units: [], sequence: [] };
   }
   const { data: links, error } = await supabase.from('learning_object_relations').select('parent_object_id')
-    .eq('child_object_id', resource.id).eq('relation_type', 'contains').filter(...APPROVED).abortSignal(signal);
+    .eq('child_object_id', resource.id).eq('relation_type', 'contains').or(PUBLIC_CONTEXT_LINKS).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   const parents = [...new Set(links.map(link => link.parent_object_id))];
   if (!parents.length) return { redirect: null, units: [], sequence: [] };
@@ -433,8 +436,10 @@ export async function getResourceContext(resource: { id: string; object_type: st
 export async function listFeaturedVideos(limit = 8, parentObjectIds: string[] = [], signal?: AbortSignal) {
   let query = supabase.from('learning_object_relations')
     .select(`position, child:learning_objects!learning_object_relations_child_object_id_fkey!inner(${VIDEO_FIELDS})`)
-    .eq('relation_type', 'contains').filter(...APPROVED);
-  if (parentObjectIds.length) query = query.in('parent_object_id', parentObjectIds);
+    .eq('relation_type', 'contains');
+  query = parentObjectIds.length
+    ? query.in('parent_object_id', parentObjectIds).or(PUBLIC_CONTEXT_LINKS)
+    : query.filter(...APPROVED);
   const { data, error } = await query
     .eq('child.object_type', 'video').eq('child.published', true).in('child.status', PUBLIC_RESOURCE_STATES)
     .order('position', { nullsFirst: false }).order('child_object_id').limit(120).abortSignal(signal);
