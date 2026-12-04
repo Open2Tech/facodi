@@ -1,13 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { sequenceQueryOptions } from './sequenceQuery';
 import { sequenceKeys } from '@/entities/sequence/sequence.keys';
-import { listMyCompletedSequencesForVideo, listMyProgress, listMySequences, listSequences, listSequencesForUnit, listSequencesForUnitPath, listSequencesForVideo, markStarted, resetProgress, saveProgress } from '@/entities/sequence/sequence.api';
+import { listMyCompletedSequencesForVideo, listMyProgress, listMySequences, listSequenceSummariesBySlug, listSequences, listSequencesForUnit, listSequencesForUnitPath, listSequencesForVideo, markStarted, resetProgress, saveProgress } from '@/entities/sequence/sequence.api';
 import type { VideoProgress } from '@/entities/sequence/sequence';
 import { useAuth } from '@/features/auth/useAuth';
 import { unitQueryOptions } from '@/features/courses/queries/unitQuery';
 
 export function useSequences(unitCode: string | null = null, enabled = true) {
   return useQuery({ queryKey: sequenceKeys.list(unitCode), queryFn: ({ signal }) => listSequences(unitCode, signal), enabled, staleTime: 5 * 60_000 });
+}
+
+export function useSequenceSummariesBySlug(slugs: readonly string[], enabled: boolean) {
+  return useQuery({
+    queryKey: sequenceKeys.bySlugs(slugs),
+    queryFn: ({ signal }) => listSequenceSummariesBySlug(slugs, signal),
+    enabled,
+    staleTime: 5 * 60_000,
+  });
 }
 
 export function useUnitSequences(courseSlug: string, unitSlug: string) {

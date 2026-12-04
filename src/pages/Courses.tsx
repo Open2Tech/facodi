@@ -2,7 +2,8 @@ import { useCatalogContinuity } from '@/shared/hooks/useCatalogContinuity';
 import { CommunityPathways } from '@/components/course/CommunityPathways';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useSequences } from '@/features/sequences/useSequences';
+import { useSequenceSummariesBySlug } from '@/features/sequences/useSequences';
+import { schoolStarterSequenceSlugs } from '@/entities/sequence/schoolStarterSequences';
 import { SchoolPathways } from '@/components/course/SchoolPathways';
 import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +26,7 @@ export default function Courses() {
   const { page, search, language, institution, degree, filter, reset } = useCatalogParams();
   const query = usePublicCourses();
   const showSchool = page === 1 && !search && !language && !institution && !degree;
-  const schoolSequences = useSequences(null, showSchool);
+  const schoolSequences = useSequenceSummariesBySlug(schoolStarterSequenceSlugs, showSchool);
   useEffect(() => {
     if (hash !== '#facodi-escola' || !showSchool) return;
     const section = document.getElementById('facodi-escola');
@@ -39,7 +40,8 @@ export default function Courses() {
     });
     return () => cancelAnimationFrame(frame);
   }, [hash, showSchool]);
-  const community = useCommunityCourses();
+  const showCommunity = page === 1 && !institution && !degree;
+  const community = useCommunityCourses(showCommunity);
   const editions = (community.data ?? []).filter(item =>
     (!language || item.language === language) && (!search || item.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())));
   const results = useRef<HTMLDivElement>(null);
@@ -66,7 +68,7 @@ export default function Courses() {
   return <>
     <StaticPageSeo path="/courses" />
     <CatalogHeader title={t('catalog.title')} description={t('catalog.description')} total={chips.length ? undefined : query.data?.length} />
-    {page === 1 && !institution && !degree && <CommunityPathways editions={editions} courses={matching} />}
+    {showCommunity && <CommunityPathways editions={editions} courses={matching} />}
     {showSchool && <div className="mb-6"><SchoolPathways courses={courses} catalogueReady={query.isSuccess && !query.isError} sequences={schoolSequences.isSuccess && !schoolSequences.isError ? schoolSequences.data : []} /></div>}
     <LearningContext focus="course" />
     <CatalogToolbar search={search} language={language} onFilter={filter}
