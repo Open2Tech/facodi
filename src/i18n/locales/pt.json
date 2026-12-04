@@ -259,6 +259,41 @@
     "coreNotice": "Ao guardares as respostas voluntárias, autorizas a sua utilização para compreender as tuas necessidades e orientar a oferta educativa. Podes eliminá-las quando quiseres."
   },
   "discoveryExperiments": {
+    "electronics": {
+      "title": "Circuito de Ohm",
+      "input": "Tensão (V)",
+      "first": "Corrente (mA)",
+      "second": "Corrente máxima neste exemplo (mA)",
+      "explanation": "Num resistor ideal de 100 Ω, I = V/R. Multiplica a corrente em amperes por 1 000 para obter miliamperes."
+    },
+    "biology": {
+      "title": "O equilíbrio das bases do DNA",
+      "input": "Pares G–C (%)",
+      "first": "Pares G–C (%)",
+      "second": "Pares A–T (%)",
+      "explanation": "Neste modelo de DNA de cadeia dupla, cada par é G–C ou A–T. Se a fração G–C aumenta, a fração A–T diminui na mesma proporção."
+    },
+    "economy": {
+      "title": "Oferta encontra procura",
+      "input": "Preço (€)",
+      "first": "Quantidade procurada",
+      "second": "Quantidade oferecida",
+      "explanation": "Neste mercado hipotético, a procura é 100 − 5p e a oferta é 5p. As quantidades coincidem ao preço de 10 €; mercados reais são mais complexos."
+    },
+    "computing": {
+      "title": "Pesquisa: linear ou binária?",
+      "input": "Elementos da lista ordenada",
+      "first": "Pesquisa linear (máx. comparações)",
+      "second": "Pesquisa binária (máx. comparações)",
+      "explanation": "A pesquisa linear pode examinar todos os elementos; a binária reduz o intervalo aproximadamente a metade a cada comparação. O modelo pressupõe uma lista ordenada e acesso direto aos elementos."
+    },
+    "networking": {
+      "title": "Quantos endereços cabem na sub-rede?",
+      "input": "Comprimento do prefixo IPv4 (CIDR)",
+      "first": "Endereços totais",
+      "second": "Endereços utilizáveis por hosts",
+      "explanation": "Uma sub-rede /p tem 2^(32−p) endereços. Para /24 a /30, reservam-se o endereço de rede e o de broadcast; os restantes podem ser atribuídos a hosts."
+    },
     "action": "Experimenta no laboratório",
     "reset": "Repor valor",
     "notice": "Modelo simplificado, sem avaliação.",

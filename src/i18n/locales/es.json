@@ -259,6 +259,41 @@
     "coreNotice": "Al guardar las respuestas voluntarias, autorizas su uso para comprender tus necesidades y orientar la oferta educativa. Puedes eliminarlas cuando quieras."
   },
   "discoveryExperiments": {
+    "electronics": {
+      "title": "Circuito de Ohm",
+      "input": "Tensión (V)",
+      "first": "Corriente (mA)",
+      "second": "Corriente máxima en este ejemplo (mA)",
+      "explanation": "En una resistencia ideal de 100 Ω, I = V/R. Multiplica la corriente en amperios por 1000 para obtener miliamperios."
+    },
+    "biology": {
+      "title": "El equilibrio de las bases del ADN",
+      "input": "Pares G–C (%)",
+      "first": "Pares G–C (%)",
+      "second": "Pares A–T (%)",
+      "explanation": "En este modelo de ADN de doble cadena, cada par es G–C o A–T. Si aumenta la fracción G–C, la fracción A–T disminuye en la misma proporción."
+    },
+    "economy": {
+      "title": "La oferta se encuentra con la demanda",
+      "input": "Precio (€)",
+      "first": "Cantidad demandada",
+      "second": "Cantidad ofrecida",
+      "explanation": "En este mercado hipotético, la demanda es 100 − 5p y la oferta es 5p. Las cantidades coinciden a un precio de 10 €; los mercados reales son más complejos."
+    },
+    "computing": {
+      "title": "¿Búsqueda lineal o binaria?",
+      "input": "Elementos de la lista ordenada",
+      "first": "Búsqueda lineal (máx. comparaciones)",
+      "second": "Búsqueda binaria (máx. comparaciones)",
+      "explanation": "La búsqueda lineal puede examinar todos los elementos; la binaria reduce el intervalo aproximadamente a la mitad con cada comparación. El modelo presupone una lista ordenada con acceso directo a los elementos."
+    },
+    "networking": {
+      "title": "¿Cuántas direcciones caben en la subred?",
+      "input": "Longitud del prefijo IPv4 (CIDR)",
+      "first": "Direcciones totales",
+      "second": "Direcciones utilizables por hosts",
+      "explanation": "Una subred /p tiene 2^(32−p) direcciones. De /24 a /30 se reservan las direcciones de red y de difusión; las demás pueden asignarse a hosts."
+    },
     "action": "Experimenta en el laboratorio",
     "reset": "Restablecer valor",
     "notice": "Modelo simplificado, sin evaluación.",
