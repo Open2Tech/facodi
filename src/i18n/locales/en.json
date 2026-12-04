@@ -4240,5 +4240,9 @@
     "about": "Complementary cultural references, without automatic curricular equivalence. Videos remain at their original sources; curation does not certify full review or grant academic credits.",
     "back": "Back to Culture",
     "originalCollection": "Original collection on Tube O2"
+  },
+  "coverageCsv": {
+    "download": "Export CSV",
+    "description": "Exports all {{count}} units in the current filter, not just this page. Includes observation time, counts and advisory criteria; unmeasured fields remain blank."
   }
 }
