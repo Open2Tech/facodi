@@ -734,3 +734,51 @@ recovery. Merge validated PRs against the current base and verify the
 corresponding production revision and smoke; #571's production-only smoke
 must specifically verify the updated setup-node action. Preserve unrelated
 local `.gitignore` edits.
+
+## Consolidation and retirement status — 2026-12-04
+
+This section supersedes the earlier operational instructions to run or
+observe KF/Odoo jobs. Those integrations are retired: do not reactivate
+webhooks, schedules, dispatches or synchronization. Preserve their historical
+records and continue direct curricular and audiovisual work.
+
+- #709 merged as `8c807b90`, including progressive sequence discovery, unit
+  navigation preloading, a lazy video player and the parallel-loading coverage
+  from #725. #719, #729, #730, #731, #732 and #733 also merged. Production
+  served `8c807b90`; the owner explicitly allowed verified fixes to ship during
+  degraded SEO, without bypassing checks or publishing a partial catalogue.
+- Production Workers build `7bacdf8d-b11e-4341-a3d2-f7da20e385da` succeeded
+  with `FACODI SEO DEGRADED` after three database timeouts. `/sitemap.xml` and
+  `/llms.txt` returned 503. #561 and #676 remain open; a green Workers check
+  is not evidence that real-data SEO is complete.
+- The #720 strict preview gate is not integrated while provider timeouts
+  prevent its own complete preview. Its complete local history, including
+  checkpoint updates and commits `5649fda2` and `4176a3df`, was verified in a
+  Git bundle in this session's persistent files before its worktree was
+  removed. Reassess it after provider recovery, without weakening checks.
+- #729 is integrated but `facodi-email-notifications` was still deployed at
+  version 29, byte-identical to the previous implementation. The merged
+  implementation passed 61 email tests and Deno type-checking; deploy its
+  exact three source files with the existing `verify_jwt=false` and internal
+  authentication, then verify the installed version without sending email.
+  At readback, its only historical KF outbox event was already sent, with no
+  pending KF events. The independent contributor notification cron must stay
+  enabled.
+- #727 was reopened with explicit native guide redirects, preserving navigation
+  context and existing RLS. The proposed widening of direct public relation
+  reads was removed. Its validation included lint, typecheck, 1,165 Vitest,
+  101 Node and 28 Chromium tests plus an offline build; remote checks and the
+  actual production deployment remain separate gates. Real-data Chromium
+  samples reached the guide heading in 11.1 s on mobile and 5.7 s on desktop,
+  with query and fragment retained. A subsequent mobile sample remained loading
+  for 35 s without a Supabase response; the first two samples do not establish
+  reliable latency or complete material loading.
+- #625, #621, #589, #584 and #387 were closed as not planned because their
+  acceptance criteria require retired KF/Odoo automation. Historical causes
+  and source health were not asserted to be resolved. #723 remains open until
+  the DOMPurify update also has a complete real-data preview.
+
+Next: verify #727's exact remote checks and production deployment, deploy the
+integrated email function when authenticated, and investigate #561 only with
+bounded reads while Supabase is unstable. Do not retry builds aggressively,
+change RLS or treat a degraded sitemap as complete.
