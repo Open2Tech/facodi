@@ -14,7 +14,7 @@ import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
 import { readUnitProgression, resolveUnitNeighbors } from '@/entities/course/unitProgression';
 import { readCoursePresentation } from '@/entities/course/coursePresentation';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Building2, Calendar, CalendarRange, ChevronRight, Clock, Hash, Languages, PlayCircle, type LucideIcon } from 'lucide-react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +41,6 @@ import { PageState } from '@/components/layout/PageState';
 import { SectionLink } from '@/components/layout/SectionLink';
 import { ShareButton } from '@/components/share/ShareButton';
 import { VideoThumbnail } from '@/components/resource/VideoCard';
-import { StudyVideo } from '@/components/resource/StudyVideo';
 import { Skeleton } from '@/components/ui/skeleton';
 import { moduleInUnitPath, sequenceInUnitPath, unitPath } from '@/entities/course/course.paths';
 import { formatDuration, videoInfo } from '@/entities/course/video';
@@ -53,6 +52,8 @@ import { brazilianCredits, ufesElectiveGroup, unitHours } from '@/entities/cours
 import { ectsVerificationPending } from '@/entities/course/ualgCurriculum';
 import { catalogReturnLinkState, catalogReturnPath } from '@/shared/lib/navigation';
 import { useContextSearchParams } from '@/shared/hooks/useContextSearchParams';
+
+const StudyVideo = lazy(() => import('@/components/resource/StudyVideo').then(module => ({ default: module.StudyVideo })));
 
 const FACT_ICONS: Record<string, LucideIcon> = {
   code: Hash, ects: Award, hours: Clock, brazilianCredits: Award, electiveGroup: CalendarRange, yearLabel: Calendar, semesterLabel: CalendarRange, language: Languages, institution: Building2,
@@ -222,8 +223,10 @@ export default function UnitDetails() {
                 <div className="min-w-0">
                   <div>
                     {selectedInfo.youtubeId
-                      ? <StudyVideo key={selected.id} resource={{ id: selected.id, slug: selected.slug, title: selected.title, type: 'video' }}
-                        videoId={selectedInfo.youtubeId} info={selectedInfo} autoPlay={engaged} onPlay={() => setEngaged(true)} />
+                      ? <Suspense fallback={<Skeleton className="aspect-video w-full" />}>
+                        <StudyVideo key={selected.id} resource={{ id: selected.id, slug: selected.slug, title: selected.title, type: 'video' }}
+                          videoId={selectedInfo.youtubeId} info={selectedInfo} autoPlay={engaged} onPlay={() => setEngaged(true)} />
+                      </Suspense>
                       : <div className="border border-foreground"><VideoThumbnail info={selectedInfo} /></div>}
                   </div>
                   <h3 className="mt-4 text-lg font-semibold leading-snug"><Link to={`/resources/${selected.slug}`} className="decoration-2 underline-offset-4 hover:underline">{selected.title}</Link></h3>

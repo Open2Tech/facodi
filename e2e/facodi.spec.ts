@@ -684,6 +684,10 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
     await route.fulfill({ json: units, headers });
   });
   const sequenceUnits: unknown[] = [];
+  const playerModules: string[] = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname.endsWith('/src/components/resource/StudyVideo.tsx')) playerModules.push(request.url());
+  });
   await page.route('**/rest/v1/rpc/list_public_editorial_sequences_for_unit_path_v1', route => {
     expect(route.request().headers()['content-profile']).toBe('facodi');
     sequenceUnits.push(route.request().postDataJSON());
@@ -697,7 +701,11 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   await page.getByRole('button', { name: /^Year 1/ }).click();
   await expect(page).toHaveURL(/year=1/);
   await expect.poll(() => listRequests.some(url => url.searchParams.get('courses.slug') === 'eq.test-course' && url.searchParams.get('year') === 'eq.1')).toBe(true);
-  await page.getByRole('link', { name: 'Logic I', exact: true }).click();
+  await page.getByRole('link', { name: 'Logic I', exact: true }).hover();
+  expect(sequenceUnits).toHaveLength(0);
+  await page.mouse.down();
+  await expect.poll(() => sequenceUnits.length).toBe(1);
+  await page.mouse.up();
   await expect.poll(() => unitRequested).toBe(true);
   await expect.poll(() => sequenceUnits.length).toBe(1);
   releaseUnit();
@@ -710,6 +718,7 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   await expect(page.getByRole('link', { name: /Next unit/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Logic in practice/ })).toHaveAttribute('href', '/sequences/logic-path?course=test-course&unit=u-1');
   expect(sequenceUnits).toEqual([{ p_course_slug: 'test-course', p_unit_slug: 'u-1' }]);
+  expect(playerModules).toEqual([]);
   await unitCatalogue.click();
   await expect(page).toHaveURL('/units?course=test-course&year=1');
   await page.getByRole('link', { name: 'Logic I', exact: true }).click();
