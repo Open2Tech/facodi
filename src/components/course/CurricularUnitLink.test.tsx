@@ -27,4 +27,42 @@ describe('CurricularUnitLink', () => {
     fireEvent.focus(a);
     expect(requests).toEqual(['eq.a']);
   });
+
+  it.each(['pointer', 'keyboard'])('starts the selected unit sequences on %s activation, not on focus', async method => {
+    const calls: unknown[] = [];
+    server.use(
+      http.get(`${getEnv().VITE_SUPABASE_URL}/rest/v1/courses`, () => HttpResponse.json({ id: 'c1', slug: 'math', outline: [], selected: [] })),
+      http.post(`${getEnv().VITE_SUPABASE_URL}/rest/v1/rpc/list_public_editorial_sequences_for_unit_path_v1`, async ({ request }) => {
+        calls.push(await request.json());
+        return HttpResponse.json([]);
+      }),
+    );
+    renderWithProviders(<CurricularUnitLink courseSlug="math" unitSlug="a">A</CurricularUnitLink>);
+    const link = screen.getByRole('link', { name: 'A' });
+    fireEvent.focus(link);
+    expect(calls).toEqual([]);
+    if (method === 'pointer') fireEvent.pointerDown(link, { button: 0 });
+    else fireEvent.keyDown(link, { key: 'Enter' });
+    await waitFor(() => expect(calls).toEqual([{ p_course_slug: 'math', p_unit_slug: 'a' }]));
+  });
+
+  it('does not request units or sequences merely by focusing a catalogue link', async () => {
+    const calls: string[] = [];
+    server.use(
+      http.get(`${getEnv().VITE_SUPABASE_URL}/rest/v1/courses`, () => {
+        calls.push('unit');
+        return HttpResponse.json({ id: 'c1', slug: 'math', outline: [], selected: [] });
+      }),
+      http.post(`${getEnv().VITE_SUPABASE_URL}/rest/v1/rpc/list_public_editorial_sequences_for_unit_path_v1`, () => {
+        calls.push('sequences');
+        return HttpResponse.json([]);
+      }),
+    );
+    renderWithProviders(<CurricularUnitLink courseSlug="math" unitSlug="a" prefetchOnFocus={false}>A</CurricularUnitLink>);
+    const link = screen.getByRole('link', { name: 'A' });
+    fireEvent.focus(link);
+    expect(calls).toEqual([]);
+    fireEvent.keyDown(link, { key: 'Enter' });
+    await waitFor(() => expect(calls.sort()).toEqual(['sequences', 'unit']));
+  });
 });

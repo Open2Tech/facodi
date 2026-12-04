@@ -14,7 +14,7 @@ import { FacetGroup } from '@/components/catalog/FacetFilters';
 import { SearchInput } from '@/components/catalog/SearchInput';
 import { Button } from '@/components/ui/button';
 import { useCatalogParams } from '@/shared/hooks/useCatalogParams';
-import { unitPath } from '@/entities/course/course.paths';
+import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
 import type { UnitSort } from '@/entities/course/course.types';
 import { ectsVerificationPending } from '@/entities/course/ualgCurriculum';
 
@@ -104,7 +104,6 @@ export default function Units() {
         {query.isPending ? <PageState loading /> : query.error ? <PageState level="h2" title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} /> : <>
           {query.data.items.length ? <ol className="mt-6 divide-y divide-input border-y border-input">
             {query.data.items.map(unit => {
-              const href = unitPath(unit.courses.slug, unit.slug);
               return <li key={unit.id} className="group relative isolate grid min-w-0 gap-x-8 gap-y-3 px-3 py-6 -mx-3 transition-colors hover:bg-brand-orange/10 motion-reduce:transition-none sm:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="min-w-0">
                   <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-wide text-muted-foreground">
@@ -112,7 +111,7 @@ export default function Units() {
                     <span className="font-semibold text-foreground">{unit.courses.code || unit.courses.title}</span>
                   </p>
                   <LearningCardTitle as="h2" className="text-xl">
-                    <Link to={href} state={{ catalogReturn: location.pathname + location.search + location.hash }} className={learningCardPrimaryLink}>{unit.title}</Link>
+                    <CurricularUnitLink courseSlug={unit.courses.slug} unitSlug={unit.slug} prefetchOnFocus={false} state={{ catalogReturn: location.pathname + location.search + location.hash }} className={learningCardPrimaryLink}>{unit.title}</CurricularUnitLink>
                   </LearningCardTitle>
                 </div>
                 <dl className="flex min-w-0 flex-wrap items-start gap-2 text-sm [overflow-wrap:anywhere] sm:max-w-56 sm:justify-end">

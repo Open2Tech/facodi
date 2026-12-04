@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { sequenceQueryOptions } from './sequenceQuery';
 import { sequenceKeys } from '@/entities/sequence/sequence.keys';
-import { listMyCompletedSequencesForVideo, listMyProgress, listMySequences, listSequenceSummariesBySlug, listSequences, listSequencesForUnit, listSequencesForUnitPath, listSequencesForVideo, markStarted, resetProgress, saveProgress } from '@/entities/sequence/sequence.api';
+import { listMyCompletedSequencesForVideo, listMyProgress, listMySequences, listSequenceSummariesBySlug, listSequences, listSequencesForVideo, markStarted, resetProgress, saveProgress } from '@/entities/sequence/sequence.api';
 import type { VideoProgress } from '@/entities/sequence/sequence';
 import { useAuth } from '@/features/auth/useAuth';
-import { unitQueryOptions } from '@/features/courses/queries/unitQuery';
+import { unitSequenceQueryOptions } from './unitSequenceQuery';
 
 export function useSequences(unitCode: string | null = null, enabled = true) {
   return useQuery({ queryKey: sequenceKeys.list(unitCode), queryFn: ({ signal }) => listSequences(unitCode, signal), enabled, staleTime: 5 * 60_000 });
@@ -21,17 +21,7 @@ export function useSequenceSummariesBySlug(slugs: readonly string[], enabled: bo
 
 export function useUnitSequences(courseSlug: string, unitSlug: string) {
   const client = useQueryClient();
-  return useQuery({
-    queryKey: sequenceKeys.forUnitPath(courseSlug, unitSlug),
-    queryFn: async ({ signal }) => {
-      const sequences = await listSequencesForUnitPath(courseSlug, unitSlug, signal);
-      if (sequences !== null) return sequences;
-      const unit = await client.fetchQuery(unitQueryOptions(courseSlug, unitSlug));
-      return unit ? listSequencesForUnit(unit.unit.id, signal) : [];
-    },
-    enabled: !!courseSlug && !!unitSlug,
-    staleTime: 5 * 60_000,
-  });
+  return useQuery(unitSequenceQueryOptions(client, courseSlug, unitSlug));
 }
 
 export function useSequence(slug: string, enabled = true) {
