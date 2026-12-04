@@ -66,7 +66,7 @@ export default function UnitDetails() {
   const outcomesQuery = useUnitOutcomes(query.data?.unit.learning_object_id);
   const { playlistsQuery, modulesQuery, readingsQuery } = useUnitLinkedCatalogAssets(query.data?.unit.learning_object_id);
   const unitId = query.data?.unit.id;
-  const sequences = useUnitSequences(unitId);
+  const sequences = useUnitSequences(slug, unitSlug);
   const unitSequences = sequences.data ?? [];
   const sequencesPending = Boolean(unitId && sequences.isPending);
   const linkedAssetsPending = Boolean(query.data?.unit.learning_object_id
