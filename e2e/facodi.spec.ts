@@ -746,6 +746,52 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
 });
 
+test('a native study guide opens before the sequence lookup finishes and preserves context', async ({ page }) => {
+  const module = {
+    id: 'm1', slug: 'study-guide', title: 'Study guide', description: null, object_type: 'module',
+    language: 'en', tags: [], metadata: { native_study_module_slug: 'study-guide' }, objectives: [], source_url: null,
+  };
+  const playlist = { ...module, id: 'p1', slug: 'study-path', object_type: 'playlist' };
+  let releaseSequence!: () => void;
+  const sequenceReleased = new Promise<void>(resolve => { releaseSequence = resolve; });
+  let startSequence!: () => void;
+  const sequenceStarted = new Promise<void>(resolve => { startSequence = resolve; });
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', async route => {
+    startSequence();
+    await sequenceReleased;
+    await route.fulfill({ json: [] });
+  });
+  await page.route('**/rest/v1/learning_objects*', async route => {
+    const slug = new URL(route.request().url()).searchParams.get('slug');
+    if (slug === 'eq.study-path') {
+      await sequenceStarted;
+      return route.fulfill({ json: playlist });
+    }
+    return route.fulfill({ json: module });
+  });
+
+  const context = '?course=cinema&unit=history#module-materials';
+  try {
+    await page.goto(`/sequences/study-path${context}`);
+    await expect(page).toHaveURL(`/modules/study-guide${context}`);
+    await expect(page.getByRole('heading', { level: 1, name: module.title })).toBeVisible();
+  } finally {
+    releaseSequence();
+  }
+  await page.goto(`/resources/study-guide${context}`);
+  await expect(page).toHaveURL(`/modules/study-guide${context}`);
+  await expect(page.getByRole('heading', { level: 1, name: module.title })).toBeVisible();
+});
+
+test('sequence loading errors remain visible when no native guide exists', async ({ page }) => {
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route =>
+    route.fulfill({ status: 500, json: { code: '57014', message: 'statement timeout' } }));
+  await page.route('**/rest/v1/learning_objects*', route => route.fulfill({ json: null }));
+  await page.goto('/sequences/unavailable');
+  await expect(page.getByText('statement timeout')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+});
+
 test('module details remain available when related materials are slow or fail', async ({ page }) => {
   const module = { id: 'm1', slug: 'study-algebra', title: 'Algebra study module', description: 'Study notes.', object_type: 'module', language: 'en', tags: [], metadata: {}, objectives: [], source_url: null };
   const child = { id: 'c1', slug: 'algebra-reading', title: 'Algebra reading', object_type: 'document', language: 'en', source_url: null };

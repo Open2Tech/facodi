@@ -61,7 +61,7 @@ export default function ResourceDetails() {
   const alias = ['document','module'].includes(resource.object_type) && readerAlias(resource.metadata);
   if (alias) return <Navigate replace to={alias + (resource.object_type === 'module' && new URLSearchParams(location.search).get('notes') === 'module' ? '&notes=module' : '')} />;
   const nativeModule = ['module', 'playlist'].includes(resource.object_type) ? nativeStudyModulePath(resource.metadata) : null;
-  if (nativeModule) return <Navigate replace to={nativeModule + location.search} state={location.state} />;
+  if (nativeModule) return <Navigate replace to={nativeModule + location.search + location.hash} state={location.state} />;
   return <ResourceContent resource={resource} slug={slug} />;
 }
 
