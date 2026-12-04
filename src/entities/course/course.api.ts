@@ -80,6 +80,11 @@ export const PUBLIC_COURSE_LIMIT = 500;
 
 /** Every published, active course with its count of publicly visible (active) curricular units. */
 export async function listPublicCourses(signal?: AbortSignal): Promise<PublicCourse[]> {
+  const catalog = await supabase.rpc('list_public_course_catalog_v1').abortSignal(signal);
+  if (!catalog.error) return (catalog.data ?? []).map(({ course, unit_count }) => ({ ...course, unit_count }));
+  if (catalog.error.code !== 'PGRST202') throw new Error(getSupabaseErrorMessage(catalog.error));
+
+  // Allows the frontend to run against an older database during deployment.
   const { data, error } = await supabase.from('courses').select('*, curricular_units(count)')
     .eq('published', true).eq('status', 'active').eq('curricular_units.status', 'active')
     .order('title').order('id').limit(PUBLIC_COURSE_LIMIT).abortSignal(signal);

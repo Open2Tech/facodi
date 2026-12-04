@@ -25,6 +25,19 @@ export async function listSequences(unitCode: string | null, signal?: AbortSigna
   return mapSequenceSummaries(data ?? []);
 }
 
+export async function listSequenceSummariesBySlug(slugs: readonly string[], signal: AbortSignal): Promise<SequenceSummary[]> {
+  if (!slugs.length) return [];
+  const { data: playlists, error: lookupError } = await supabase.from('learning_objects').select('id')
+    .in('slug', slugs).eq('object_type', 'playlist').eq('published', true).eq('status', 'active').abortSignal(signal);
+  if (lookupError) throw new Error(getSupabaseErrorMessage(lookupError));
+  if (!playlists?.length) return [];
+  const { data, error } = await supabase.rpc('get_public_editorial_sequence_summaries_v1', {
+    p_ids: playlists.map(playlist => playlist.id),
+  }).abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return mapSequenceSummaries(data ?? []);
+}
+
 export async function listSequencesForUnit(unitId: string, signal?: AbortSignal): Promise<SequenceSummary[]> {
   const { data, error } = await supabase.rpc('list_public_editorial_sequences_v2', { p_unit_id: unitId }).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));

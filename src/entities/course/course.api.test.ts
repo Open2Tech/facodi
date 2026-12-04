@@ -114,7 +114,17 @@ describe('FACODI Data API contract', () => {
       HttpResponse.json({ message: 'Coverage unavailable', code: '57014' }, { status: 500 })));
     await expect(getCourseCoverage('course-a')).rejects.toThrow('Coverage unavailable');
   });
-  it('loads published active courses with their active unit count through the FACODI profile', async () => {
+  it('uses the grouped public course catalogue with the FACODI profile', async () => {
+    server.use(http.post(`${endpoint}/rpc/list_public_course_catalog_v1`, ({ request }) => {
+      expect(request.headers.get('Content-Profile')).toBe('facodi');
+      return HttpResponse.json([{ course: { id: 'c1', slug: 'lesti' }, unit_count: 43 }]);
+    }));
+    expect(await listPublicCourses()).toEqual([{ id: 'c1', slug: 'lesti', unit_count: 43 }]);
+  });
+
+  it('uses embedded counts with an older schema that lacks the grouped catalogue', async () => {
+    server.use(http.post(`${endpoint}/rpc/list_public_course_catalog_v1`, () =>
+      HttpResponse.json({ code: 'PGRST202' }, { status: 404 })));
     server.use(http.get(`${endpoint}/courses`, ({ request }) => {
       const url = new URL(request.url);
       expect(request.headers.get('Accept-Profile')).toBe('facodi');
