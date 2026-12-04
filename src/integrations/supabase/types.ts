@@ -4790,6 +4790,13 @@ export type Database = {
           total: number
         }[]
       }
+      list_public_course_catalog_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          course: Database["facodi"]["Tables"]["courses"]["Row"]
+          unit_count: number
+        }[]
+      }
       list_public_course_creator_channels_v1: {
         Args: { p_course_code: string }
         Returns: {

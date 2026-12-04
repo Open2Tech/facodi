@@ -9,6 +9,7 @@ const readOnlyRpcs = new Set([
   'list_public_sequences_for_video_v1', 'get_public_course_creator_video_study_v1',
   'get_my_community_progress_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1',
   'list_public_editorial_sequences_v2', 'list_public_resource_topics_v1',
+  'list_public_course_catalog_v1', 'get_public_editorial_sequence_summaries_v1',
 ]);
 
 test.beforeEach(async ({ page }) => {
