@@ -28,7 +28,7 @@ it('lets a student retry and learn without modifying the discovery reward or aca
 });
 
 it('provides complete localized challenge data and valid answer options for all registered micro-challenges', () => {
-  expect(Object.keys(challengeAnswers)).toHaveLength(20);
+  expect(Object.keys(challengeAnswers)).toHaveLength(47);
   for (const locale of [pt,en,es,fr]) {
     const challenges: Record<string, { question: string; a: string; b: string; explanation: string }> = locale.discoveries.challenges;
     expect(Object.keys(challenges).sort()).toEqual(Object.keys(challengeAnswers).sort());
