@@ -810,6 +810,8 @@
     "ruaCase": "Hear the RUA FM story"
   },
   "brand": {
+    "beta": "Beta",
+    "betaNotice": "FACODI is in public beta. Some features may change or experience occasional instability.",
     "tagline": "An open digital campus",
     "description": "Courses, curricular units and educational resources to follow the thread of knowledge. Learn at your own pace with FACODI.",
     "home": "FACODI — home",
