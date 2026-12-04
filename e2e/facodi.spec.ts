@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
     await route.fulfill({ json: [], headers: { 'content-range': '0-0/0', 'access-control-expose-headers': 'content-range' } });
   });
   // Read-only side panels call these on every visit; tests that need rows route them themselves.
-  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_course_creator_video_study_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequences_v2', 'list_public_resource_topics_v1']) {
+  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_course_creator_video_study_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequences_v2', 'list_public_editorial_sequences_for_unit_path_v1', 'get_public_unit_facet_groups_v1', 'list_public_resource_topics_v1']) {
     await page.route(`**/rest/v1/rpc/${rpc}`, async route => {
       expect(route.request().headers()['content-profile']).toBe('facodi');
       await route.fulfill({ json: [] });
@@ -659,7 +659,22 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
     { id: 'u2', slug: 'u-2', title: 'Logic II', code: '1002', ects: 5, year: 1, semester: 1, position: 2, language: 'en', courses: course },
   ];
   const listRequests: URL[] = [];
-  await page.route('**/rest/v1/courses*', route => route.fulfill({ json: course }));
+  let unitRequested = false;
+  let releaseUnit!: () => void;
+  const unitResponse = new Promise<void>(resolve => { releaseUnit = resolve; });
+  await page.route('**/rest/v1/courses*', async route => {
+    const url = new URL(route.request().url());
+    if (url.searchParams.has('selected.slug')) {
+      unitRequested = true;
+      await unitResponse;
+      return route.fulfill({ json: { ...course, outline: units, selected: [{ ...units[0], summary: 'Test fixture only', description_html: null, learning_objects: null }] } });
+    }
+    return route.fulfill({ json: { ...course, units, resource: null } });
+  });
+  await page.route('**/rest/v1/rpc/get_public_unit_facet_groups_v1', route => {
+    expect(route.request().headers()['content-profile']).toBe('facodi');
+    return route.fulfill({ json: [{ course_slug: course.slug, course_label: course.code, year: 1, semester: 1, item_count: units.length }] });
+  });
   await page.route('**/rest/v1/curricular_units*', async route => {
     const url = new URL(route.request().url());
     const headers = { 'content-range': `0-1/${units.length}`, 'access-control-expose-headers': 'content-range' };
@@ -669,7 +684,7 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
     await route.fulfill({ json: units, headers });
   });
   const sequenceUnits: unknown[] = [];
-  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v2', route => {
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_for_unit_path_v1', route => {
     expect(route.request().headers()['content-profile']).toBe('facodi');
     sequenceUnits.push(route.request().postDataJSON());
     return route.fulfill({ json: [{ playlist_id: 'p1', playlist_slug: 'logic-path', playlist_title: 'Logic in practice', playlist_description: null,
@@ -683,6 +698,9 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   await expect(page).toHaveURL(/year=1/);
   await expect.poll(() => listRequests.some(url => url.searchParams.get('courses.slug') === 'eq.test-course' && url.searchParams.get('year') === 'eq.1')).toBe(true);
   await page.getByRole('link', { name: 'Logic I', exact: true }).click();
+  await expect.poll(() => unitRequested).toBe(true);
+  await expect.poll(() => sequenceUnits.length).toBe(1);
+  releaseUnit();
   await expect(page).toHaveURL(/\/courses\/test-course\/units\/u-1$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Logic I' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
@@ -691,7 +709,7 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   await expect(unitCatalogue).toHaveAttribute('href', '/units?course=test-course&year=1');
   await expect(page.getByRole('link', { name: /Next unit/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Logic in practice/ })).toHaveAttribute('href', '/sequences/logic-path?course=test-course&unit=u-1');
-  expect(sequenceUnits).toEqual([{ p_unit_id: 'u1' }]);
+  expect(sequenceUnits).toEqual([{ p_course_slug: 'test-course', p_unit_slug: 'u-1' }]);
   await unitCatalogue.click();
   await expect(page).toHaveURL('/units?course=test-course&year=1');
   await page.getByRole('link', { name: 'Logic I', exact: true }).click();
