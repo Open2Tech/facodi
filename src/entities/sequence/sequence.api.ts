@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import type { Completion } from './milestones';
-import { parseSequenceItems, parseSequenceUnits, youtubeThumbnail, type Sequence, type SequenceProgressSummary, type SequenceSummary, type VideoProgress, type VideoSequence } from './sequence';
+import { parseSequenceItems, parseSequenceUnits, youtubeThumbnail, type Sequence, type SequenceProgressSummary, type SequenceDirectoryEntry, type SequenceSummary, type VideoProgress, type VideoSequence } from './sequence';
 
 const PROGRESS_FIELDS = 'video_id, completed_at, last_position_seconds, updated_at';
 // Keep metadata JSON path selection dynamic to avoid recursive Supabase TS query type expansion.
@@ -21,6 +21,62 @@ const toProgress = (row: ProgressRow): VideoProgress => ({
 
 export async function listSequences(unitCode: string | null, signal?: AbortSignal): Promise<SequenceSummary[]> {
   const { data, error } = await supabase.rpc('list_public_editorial_sequences_v1', unitCode ? { p_unit_code: unitCode } : {}).abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return mapSequenceSummaries(data ?? []);
+}
+
+export const SEQUENCE_DIRECTORY_PAGE_SIZE = 50;
+export async function listSequenceDirectoryPage(cursor?: Pick<SequenceDirectoryEntry, 'id' | 'title'>, signal?: AbortSignal): Promise<SequenceDirectoryEntry[]> {
+  const { data, error } = await supabase.rpc('list_public_editorial_sequence_directory_page_v1', {
+    p_limit: SEQUENCE_DIRECTORY_PAGE_SIZE,
+    ...(cursor ? { p_after_id: cursor.id, p_after_title: cursor.title } : {}),
+  }).abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  if (!Array.isArray(data) || data.length > SEQUENCE_DIRECTORY_PAGE_SIZE) throw new Error('Invalid sequence directory page');
+  return data.map(row => ({ id: row.playlist_id, slug: row.playlist_slug, title: row.playlist_title,
+    description: row.playlist_description ?? '', language: row.language || null, unitCodes: row.unit_codes ?? [] }));
+}
+
+/** Sequential continuation; never repeat the first page or silently return a partial directory. */
+export async function completeSequenceDirectory(first: SequenceDirectoryEntry[], signal?: AbortSignal): Promise<SequenceDirectoryEntry[]> {
+  const rows = [...first];
+  const seen = new Set(rows.map(row => row.id));
+  if (seen.size !== rows.length) throw new Error('Repeated sequence directory entry');
+  let current = first;
+  for (let i = 0; current.length === SEQUENCE_DIRECTORY_PAGE_SIZE; i++) {
+    if (i >= 200) throw new Error('Sequence directory read limit exceeded');
+    current = await listSequenceDirectoryPage(current[current.length - 1], signal);
+    for (const row of current) {
+      if (seen.has(row.id)) throw new Error('Repeated sequence directory cursor');
+      seen.add(row.id);
+      rows.push(row);
+    }
+  }
+  return rows;
+}
+
+export async function listSequenceSummaries(ids: string[], signal?: AbortSignal): Promise<SequenceSummary[]> {
+  if (!ids.length) return [];
+  if (ids.length > 25) throw new Error('Maximum 25 sequence IDs');
+  const { data, error } = await supabase.rpc('get_public_editorial_sequence_summaries_v1', { p_ids: ids }).abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  const rows = mapSequenceSummaries(data ?? []);
+  const byId = new Map(rows.map(row => [row.id, row]));
+  if (byId.size !== ids.length || rows.length !== ids.length || ids.some(id => !byId.has(id))) {
+    throw new Error('Sequence directory changed; reload the catalogue');
+  }
+  return ids.map(id => byId.get(id)!);
+}
+
+export async function listSequenceSummariesBySlug(slugs: readonly string[], signal: AbortSignal): Promise<SequenceSummary[]> {
+  if (!slugs.length) return [];
+  const { data: playlists, error: lookupError } = await supabase.from('learning_objects').select('id')
+    .in('slug', slugs).eq('object_type', 'playlist').eq('published', true).eq('status', 'active').abortSignal(signal);
+  if (lookupError) throw new Error(getSupabaseErrorMessage(lookupError));
+  if (!playlists?.length) return [];
+  const { data, error } = await supabase.rpc('get_public_editorial_sequence_summaries_v1', {
+    p_ids: playlists.map(playlist => playlist.id),
+  }).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return mapSequenceSummaries(data ?? []);
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
-import { getSequence, listMySequences, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForUnitPath, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
+import { completeSequenceDirectory, listSequenceDirectoryPage, listSequenceSummaries, getSequence, listMySequences, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForUnitPath, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
 import { completionPercent, filterSequences, nextItem, sequenceStudyDuration, validLessonDuration, type SequenceItem, type SequenceSummary, type VideoProgress } from '@/entities/sequence/sequence';
 
 const base = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
@@ -204,5 +204,39 @@ describe('sequence study duration', () => {
     const items = [{ ...item('a'), durationSeconds: 100 }, item('b')];
     const progress = new Map<string, VideoProgress>([['a', { videoId: 'a', completedAt: null, lastPosition: 300, updatedAt: 'x' }]]);
     expect(sequenceStudyDuration(items, progress)).toMatchObject({ remainingSeconds: 0, unknownRemaining: 1, remainingLessons: 2 });
+  });
+});
+
+
+describe('bounded sequence catalogue', () => {
+  const fixture = (n: number) => ({ playlist_id: 'p'+n, playlist_slug: 's'+n, playlist_title: 'Title '+n, playlist_description: null, language: 'pt', unit_codes: ['UC'+n] });
+  it('continues the directory without reloading the initial page and searches all entries', async () => {
+    const calls: unknown[] = [];
+    server.use(http.post(`${base}/rpc/list_public_editorial_sequence_directory_page_v1`, async ({request}) => {
+      const body = await request.json() as {p_after_id?: string};
+      calls.push(body);
+      return HttpResponse.json(body.p_after_id ? [fixture(51)] : Array.from({length:50},(_,i)=>fixture(i+1)));
+    }));
+    const first = await listSequenceDirectoryPage();
+    const all = await completeSequenceDirectory(first);
+    expect(all).toHaveLength(51);
+    expect(filterSequences(all, 'UC51', 'pt')).toEqual([all[50]]);
+    expect(calls).toEqual([{p_limit:50},{p_limit:50,p_after_id:'p50',p_after_title:'Title 50'}]);
+  });
+  it('rejects repeated directory rows rather than returning an incomplete index', async () => {
+    const first = Array.from({length:50},(_,i)=>({id:'p'+(i+1),slug:'s'+(i+1),title:'Title '+(i+1),description:'',language:'pt',unitCodes:[]}));
+    server.use(http.post(`${base}/rpc/list_public_editorial_sequence_directory_page_v1`,()=>HttpResponse.json([fixture(50)])));
+    await expect(completeSequenceDirectory(first)).rejects.toThrow('Repeated sequence directory cursor');
+  });
+  it('fetches only requested visible summaries and preserves directory order', async () => {
+    server.use(http.post(`${base}/rpc/get_public_editorial_sequence_summaries_v1`,async ({request})=>{
+      expect(await request.json()).toEqual({p_ids:['p2','p1']});
+      return HttpResponse.json([fixture(1),fixture(2)].map(row=>({...row,item_count:3,cover_youtube_id:'abcdefghijk'})));
+    }));
+    expect((await listSequenceSummaries(['p2','p1'])).map(row=>row.id)).toEqual(['p2','p1']);
+  });
+  it('fails closed when a sequence disappears from the requested summaries', async () => {
+    server.use(http.post(`${base}/rpc/get_public_editorial_sequence_summaries_v1`,()=>HttpResponse.json([])));
+    await expect(listSequenceSummaries(['p1'])).rejects.toThrow('Sequence directory changed');
   });
 });

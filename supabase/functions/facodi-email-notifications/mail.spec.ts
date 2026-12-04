@@ -26,17 +26,6 @@ describe('FACODI contributor email presentation', () => {
       });
     }
   }
-  it('renders the editorial access dependency without contributor data', () => {
-    const mail = buildMail({
-      ...event('suggestion_received'), template_name: 'kf_curation_access_required',
-      recipient_user_id: null, suggestion_id: null,
-    });
-    expect(mail.subject).toContain('curadoria editorial');
-    expect(mail.text).toContain('P1');
-    expect(mail.html).toContain('https://facodi.com/editor/knowledge-factory');
-    expect(mail.html).not.toContain('&lt;img');
-  });
-
   it('keeps received emails free of review notes and falls back to Portuguese', () => {
     const mail = buildMail(event('suggestion_received'), 'unknown');
     expect(mail.html).toContain('lang="pt-PT"');

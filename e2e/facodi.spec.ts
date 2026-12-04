@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createRequire } from 'node:module';
+import { renderSnapshotBody } from '../src/shared/seo/snapshots';
 
 const require = createRequire(import.meta.url);
 test.beforeEach(async ({ page }) => {
@@ -9,13 +10,27 @@ test.beforeEach(async ({ page }) => {
     expect(route.request().url()).not.toContain('/rpc/');
     await route.fulfill({ json: [], headers: { 'content-range': '0-0/0', 'access-control-expose-headers': 'content-range' } });
   });
+  await page.route('**/rest/v1/rpc/list_public_course_catalog_v1', route =>
+    route.fulfill({ json: { code: 'PGRST202' }, status: 404 }));
   // Read-only side panels call these on every visit; tests that need rows route them themselves.
-  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_course_creator_video_study_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequences_v2', 'list_public_resource_topics_v1']) {
+  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_course_creator_video_study_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequences_v2', 'list_public_editorial_sequences_for_unit_path_v1', 'get_public_unit_facet_groups_v1', 'list_public_resource_topics_v1']) {
     await page.route(`**/rest/v1/rpc/${rpc}`, async route => {
       expect(route.request().headers()['content-profile']).toBe('facodi');
       await route.fulfill({ json: [] });
     });
   }
+  await page.route('**/rest/v1/rpc/get_public_catalog_counts_v1', route => {
+    expect(route.request().headers()['content-profile']).toBe('facodi');
+    return route.fulfill({ json: [{ courses: 0, units: 0, resources: 0, videos: 0 }] });
+  });
+});
+
+test('static SEO snapshots do not shift the body when the app replaces them', async ({ page }) => {
+  const snapshot = renderSnapshotBody({ title: 'Cursos', description: 'Catálogo.', path: '/courses' });
+  await page.setContent(`<style>body { margin: 0 }</style><div id="root">${snapshot}</div>`);
+  expect(await page.locator('body').evaluate(body => body.getBoundingClientRect().top)).toBe(0);
+  await page.locator('#root').evaluate(root => { root.innerHTML = '<div>Application</div>'; });
+  expect(await page.locator('body').evaluate(body => body.getBoundingClientRect().top)).toBe(0);
 });
 
 for (const width of [375, 768, 1280, 1440]) {
@@ -104,12 +119,15 @@ for (const width of [375, 1280]) {
     ];
     await page.route('**/rest/v1/courses*', route => {
       const url = new URL(route.request().url());
-      return route.fulfill({ json: url.searchParams.has('slug') ? course : [course] });
+      const unitSlug = url.searchParams.get('selected.slug')?.replace(/^eq\./, '');
+      if (unitSlug) return route.fulfill({ json: { ...course, outline: units, selected: units.filter(unit => unit.slug === unitSlug) } });
+      return route.fulfill({ json: url.searchParams.has('slug') ? { ...course, units, resource: null } : [course] });
     });
     await page.route('**/rest/v1/curricular_units*', route => {
       const id = new URL(route.request().url()).searchParams.get('id')?.replace(/^eq\./, '');
       return route.fulfill({ json: id ? units.find(unit => unit.id === id) : units });
     });
+    await page.route('**/rest/v1/rpc/list_public_editorial_sequences_for_unit_path_v1', route => route.fulfill({ json: [] }));
     await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v1', route => route.fulfill({ json: [{
       playlist_id: 'p1', playlist_slug: 'logic-sequence', playlist_title: 'Logic sequence', playlist_description: '',
       language: 'en', item_count: 2, unit_codes: ['L1'], cover_youtube_id: null,
@@ -151,7 +169,7 @@ for (const width of [375, 1280]) {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('/courses/logic#main');
     await expect(page.locator('main#main')).toBeFocused();
-    await page.getByRole('link', { name: 'Study plan', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Explore courses — Study plan' }).getByRole('link', { name: 'Study plan', exact: true }).click();
     await expect(page.locator('#units')).toBeInViewport();
     await page.goBack();
     await expect(page).toHaveURL(/#main$/);
@@ -659,7 +677,22 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
     { id: 'u2', slug: 'u-2', title: 'Logic II', code: '1002', ects: 5, year: 1, semester: 1, position: 2, language: 'en', courses: course },
   ];
   const listRequests: URL[] = [];
-  await page.route('**/rest/v1/courses*', route => route.fulfill({ json: course }));
+  let unitRequested = false;
+  let releaseUnit!: () => void;
+  const unitResponse = new Promise<void>(resolve => { releaseUnit = resolve; });
+  await page.route('**/rest/v1/courses*', async route => {
+    const url = new URL(route.request().url());
+    if (url.searchParams.has('selected.slug')) {
+      unitRequested = true;
+      await unitResponse;
+      return route.fulfill({ json: { ...course, outline: units, selected: [{ ...units[0], summary: 'Test fixture only', description_html: null, learning_objects: null }] } });
+    }
+    return route.fulfill({ json: { ...course, units, resource: null } });
+  });
+  await page.route('**/rest/v1/rpc/get_public_unit_facet_groups_v1', route => {
+    expect(route.request().headers()['content-profile']).toBe('facodi');
+    return route.fulfill({ json: [{ course_slug: course.slug, course_label: course.code, year: 1, semester: 1, item_count: units.length }] });
+  });
   await page.route('**/rest/v1/curricular_units*', async route => {
     const url = new URL(route.request().url());
     const headers = { 'content-range': `0-1/${units.length}`, 'access-control-expose-headers': 'content-range' };
@@ -669,7 +702,11 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
     await route.fulfill({ json: units, headers });
   });
   const sequenceUnits: unknown[] = [];
-  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v2', route => {
+  const playerModules: string[] = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname.endsWith('/src/components/resource/StudyVideo.tsx')) playerModules.push(request.url());
+  });
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_for_unit_path_v1', route => {
     expect(route.request().headers()['content-profile']).toBe('facodi');
     sequenceUnits.push(route.request().postDataJSON());
     return route.fulfill({ json: [{ playlist_id: 'p1', playlist_slug: 'logic-path', playlist_title: 'Logic in practice', playlist_description: null,
@@ -682,7 +719,14 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   await page.getByRole('button', { name: /^Year 1/ }).click();
   await expect(page).toHaveURL(/year=1/);
   await expect.poll(() => listRequests.some(url => url.searchParams.get('courses.slug') === 'eq.test-course' && url.searchParams.get('year') === 'eq.1')).toBe(true);
-  await page.getByRole('link', { name: 'Logic I', exact: true }).click();
+  await page.getByRole('link', { name: 'Logic I', exact: true }).hover();
+  expect(sequenceUnits).toHaveLength(0);
+  await page.mouse.down();
+  await expect.poll(() => sequenceUnits.length).toBe(1);
+  await page.mouse.up();
+  await expect.poll(() => unitRequested).toBe(true);
+  await expect.poll(() => sequenceUnits.length).toBe(1);
+  releaseUnit();
   await expect(page).toHaveURL(/\/courses\/test-course\/units\/u-1$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Logic I' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
@@ -691,7 +735,8 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   await expect(unitCatalogue).toHaveAttribute('href', '/units?course=test-course&year=1');
   await expect(page.getByRole('link', { name: /Next unit/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Logic in practice/ })).toHaveAttribute('href', '/sequences/logic-path?course=test-course&unit=u-1');
-  expect(sequenceUnits).toEqual([{ p_unit_id: 'u1' }]);
+  expect(sequenceUnits).toEqual([{ p_course_slug: 'test-course', p_unit_slug: 'u-1' }]);
+  expect(playerModules).toEqual([]);
   await unitCatalogue.click();
   await expect(page).toHaveURL('/units?course=test-course&year=1');
   await page.getByRole('link', { name: 'Logic I', exact: true }).click();
@@ -701,9 +746,71 @@ test('unit catalogue facets drive the URL and open the unit page inside its cour
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
 });
 
+test('module details remain available when related materials are slow or fail', async ({ page }) => {
+  const module = { id: 'm1', slug: 'study-algebra', title: 'Algebra study module', description: 'Study notes.', object_type: 'module', language: 'en', tags: [], metadata: {}, objectives: [], source_url: null };
+  const child = { id: 'c1', slug: 'algebra-reading', title: 'Algebra reading', object_type: 'document', language: 'en', source_url: null };
+  let releaseRelations!: () => void;
+  const released = new Promise<void>(resolve => { releaseRelations = resolve; });
+  let fail = true;
+  await page.route('**/rest/v1/learning_objects*', route => {
+    const url = new URL(route.request().url());
+    return route.fulfill({ json: url.searchParams.has('slug') ? module : [child] });
+  });
+  await page.route('**/rest/v1/learning_object_relations*', async route => {
+    await released;
+    if (fail) return route.fulfill({ status: 500, json: { code: '57014', message: 'statement timeout' } });
+    const url = new URL(route.request().url());
+    return route.fulfill({ json: url.searchParams.has('parent_object_id') ? [{ child_object_id: 'c1', position: 1 }] : [] });
+  });
+  try {
+    await page.goto('/modules/study-algebra');
+    await expect(page.getByRole('heading', { level: 1, name: module.title })).toBeVisible();
+    await expect(page.getByText('Algebra reading')).toHaveCount(0);
+    await expect(page.getByText('No materials yet')).toHaveCount(0);
+  } finally {
+    releaseRelations();
+  }
+  await expect(page.getByText('statement timeout')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: module.title })).toBeVisible();
+  fail = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('link', { name: /Algebra reading/ })).toBeVisible();
+  await expect(page.getByText('statement timeout')).toHaveCount(0);
+});
+
+test('module curricular context deep link waits for delayed relations', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 600 });
+  let releaseRelations!: () => void;
+  const released = new Promise<void>(resolve => { releaseRelations = resolve; });
+  await page.route('**/rest/v1/learning_objects*', route => route.fulfill({ json: {
+    id: 'm1', slug: 'study-algebra', title: 'Algebra study module', description: 'Study notes.',
+    language: 'en', tags: [], metadata: {}, objectives: [], source_url: null,
+  } }));
+  await page.route('**/rest/v1/learning_object_relations*', async route => {
+    await released;
+    const url = new URL(route.request().url());
+    await route.fulfill({ json: url.searchParams.has('child_object_id') ? [{ parent_object_id: 'unit-lo' }] : [] });
+  });
+  await page.route('**/rest/v1/curricular_units*', route => route.fulfill({ json: [{
+    id: 'u1', slug: 'algebra', title: 'Algebra', metadata: {}, courses: { slug: 'maths', published: true, status: 'active' },
+  }] }));
+  try {
+    await page.goto('/modules/study-algebra#module-curricular-context');
+    await expect(page.getByRole('heading', { level: 1, name: 'Algebra study module' })).toBeVisible();
+    await expect(page.locator('#module-curricular-context')).toHaveCount(0);
+  } finally {
+    releaseRelations();
+  }
+  await expect(page.locator('#module-curricular-context')).toBeInViewport();
+});
+
 test('module notes keep their filtered catalogue and reopen after sign-in', async ({ page }) => {
   const module = { id: 'm1', slug: 'study-algebra', title: 'Algebra study module', description: 'Study notes.', object_type: 'module', language: 'en', tags: [], metadata: {}, source_url: null };
   await mockAuth(page);
+  await page.route('**/rest/v1/rpc/get_public_catalog_counts_v1', route => {
+    expect(route.request().headers()['content-profile']).toBe('facodi');
+    return route.fulfill({ json: [{ courses: 1, units: 1, resources: 1, videos: 1 }] });
+  });
   await page.route('**/rest/v1/rpc/search_public_resources_v4', route => route.fulfill({ json: { items: [module], total: 1, types: [{ value: 'module', count: 1 }] } }));
   await page.route('**/rest/v1/learning_objects*', route => route.fulfill({ json: module }));
   const catalogue = '/resources?type=module&search=algebra';
@@ -1310,17 +1417,24 @@ async function mockSequenceJourney(page: Page) {
     position, video_id: id, youtube_id: `abcdefghij${position}`, title, channel: 'Canal Aberto', language: 'pt',
     youtube_url: `https://www.youtube.com/watch?v=abcdefghij${position}`, thumbnail_url: null, metadata_verified: true,
   });
+  const sequence = {
+    playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', playlist_description: 'Variables to functions.',
+    language: 'pt', item_count: 2, unit_codes: ['101', '102'], cover_youtube_id: 'abcdefghij1',
+  };
   await page.route('https://i.ytimg.com/**', route => route.fulfill({ status: 404, body: '' }));
   await page.route('**/rest/v1/**', async route => {
     const request = route.request();
     const url = new URL(request.url());
     expect(request.headers()['accept-profile'] ?? request.headers()['content-profile']).toBe('facodi');
-    if (url.pathname.endsWith('/rpc/list_public_editorial_sequences_v1')) return route.fulfill({ json: [{
-      playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', playlist_description: 'Variables to functions.',
-      language: 'pt', item_count: 2, unit_codes: ['101', '102'], cover_youtube_id: 'abcdefghij1',
-    }] });
+    if (url.pathname.endsWith('/rpc/list_public_editorial_sequences_v1')
+      || url.pathname.endsWith('/rpc/list_public_editorial_sequence_directory_page_v1')) return route.fulfill({ json: [sequence] });
+    if (url.pathname.endsWith('/rpc/get_public_editorial_sequence_summaries_v1')) {
+      expect(request.postDataJSON()).toEqual({ p_ids: ['p1'] });
+      return route.fulfill({ json: [sequence] });
+    }
+    if (url.pathname.endsWith('/rpc/get_public_sequence_community_completions_v1')) return route.fulfill({ json: null });
     if (url.pathname.endsWith('/rpc/get_public_editorial_playlist_v2')) {
-      expect(request.postDataJSON()).toEqual({ p_slug: 'python-basics' });
+      if (request.postDataJSON().p_slug !== 'python-basics') return route.fulfill({ json: [] });
       return route.fulfill({ json: [{
         playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', playlist_description: 'Variables to functions.',
         language: 'pt', verified_metadata_count: 2, items: [item(1, 'v1', 'Variables'), item(2, 'v2', 'Functions')],
@@ -1740,8 +1854,44 @@ for (const surface of ['sequence', 'unit'] as const) {
   }
 }
 
+test('sequence directory remains usable while summaries fail and recovers on retry', async ({ page }) => {
+  const row = {
+    playlist_id: 'p1', playlist_slug: 'sequence-one', playlist_title: 'Sequence one',
+    playlist_description: 'A real directory entry', language: 'en', unit_codes: [],
+    item_count: 3, cover_youtube_id: '',
+  };
+  let releaseSummary!: () => void;
+  const summaryReleased = new Promise<void>(resolve => { releaseSummary = resolve; });
+  let attempts = 0;
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequence_directory_page_v1', route => route.fulfill({ json: [row] }));
+  await page.route('**/rest/v1/rpc/get_public_editorial_sequence_summaries_v1', async route => {
+    attempts++;
+    if (attempts === 1) {
+      await summaryReleased;
+      return route.fulfill({ status: 500, json: { code: '57014', message: 'statement timeout' } });
+    }
+    return route.fulfill({ json: [row] });
+  });
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/rpc/get_public_sequence_community_completions_v1', route => route.fulfill({ json: null }));
+
+  try {
+    await page.goto('/sequences');
+    await expect(page.getByRole('link', { name: /Sequence one/ })).toBeVisible();
+    await expect(page.getByText('3 lessons')).toHaveCount(0);
+  } finally {
+    releaseSummary();
+  }
+  await expect(page.getByText('statement timeout')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Sequence one/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('3 lessons')).toBeVisible();
+  await expect(page.getByText('statement timeout')).toHaveCount(0);
+});
+
 test('study sequence catalogue searches, filters regional languages and paginates through the URL', async ({ page }) => {
-  const rows = Array.from({ length: 13 }, (_, index) => ({
+  await page.clock.install({ time: new Date('2026-07-01T12:00:00Z') });
+  const rows = Array.from({ length: 51 }, (_, index) => ({
     playlist_id: `p${index + 1}`,
     playlist_slug: `sequence-${index + 1}`,
     playlist_title: index === 0 ? 'Análise de dados com Python' : `Study sequence ${index + 1}`,
@@ -1751,17 +1901,55 @@ test('study sequence catalogue searches, filters regional languages and paginate
     unit_codes: index === 0 ? ['19411021'] : [],
     cover_youtube_id: '',
   }));
-  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v1', async route => {
+  let releaseContinuation!: () => void;
+  const continuationReleased = new Promise<void>(resolve => { releaseContinuation = resolve; });
+  let continuationRequests = 0;
+  let releaseSummaries!: () => void;
+  const summariesReleased = new Promise<void>(resolve => { releaseSummaries = resolve; });
+  let deferSummaries = false;
+  let waitingForSummaries = false;
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequence_directory_page_v1', async route => {
     expect(route.request().headers()['content-profile']).toBe('facodi');
-    return route.fulfill({ json: rows });
+    const body = route.request().postDataJSON();
+    if (!body.p_after_id) {
+      expect(body).toEqual({ p_limit: 50 });
+      return route.fulfill({ json: rows.slice(0, 50) });
+    }
+    expect(body).toEqual({ p_limit: 50, p_after_id: 'p50', p_after_title: 'Study sequence 50' });
+    continuationRequests++;
+    await continuationReleased;
+    return route.fulfill({ json: rows.slice(50) });
   });
+  await page.route('**/rest/v1/rpc/get_public_editorial_sequence_summaries_v1', async route => {
+    const { p_ids: ids } = route.request().postDataJSON() as { p_ids: string[] };
+    expect(ids.length).toBeLessThanOrEqual(12);
+    if (deferSummaries) {
+      waitingForSummaries = true;
+      await summariesReleased;
+    }
+    return route.fulfill({ json: rows.filter(row => ids.includes(row.playlist_id)) });
+  });
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({
+    json: route.request().postDataJSON().p_slug === 'sequence-10'
+      ? [{ ...rows[9], verified_metadata_count: 0, items: [], curricular_units: [] }] : [],
+  }));
+  await page.route('**/rest/v1/rpc/get_public_sequence_community_completions_v1', route => route.fulfill({ json: null }));
 
-  await page.goto('/sequences');
-  await expect(page.getByRole('heading', { level: 1, name: 'Study sequences' })).toBeVisible();
+  try {
+    await page.goto('/sequences');
+    await expect(page.getByRole('heading', { level: 1, name: 'Study sequences' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Análise de dados com Python/ })).toBeVisible();
+    await expect.poll(() => continuationRequests).toBe(1);
+    await expect(page.getByRole('navigation', { name: 'Pagination' })).toHaveCount(0);
+  } finally {
+    releaseContinuation();
+  }
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page).toHaveURL('/sequences?page=2');
   await expect(page.getByRole('link', { name: /Study sequence 13/ })).toBeVisible();
 
+  await page.getByRole('searchbox', { name: 'Search sequences' }).fill('Study sequence 51');
+  await expect(page.getByRole('link', { name: /Study sequence 51/ })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search sequences' }).fill('analise');
   await expect(page).toHaveURL(/search=analise/);
   await expect(page.getByRole('link', { name: /Análise de dados com Python/ })).toBeVisible();
@@ -1778,6 +1966,25 @@ test('study sequence catalogue searches, filters regional languages and paginate
   await page.getByRole('button', { name: 'Clear filters' }).first().click();
   await expect(page).toHaveURL('/sequences');
   await expect(page.getByRole('navigation', { name: 'Pagination' })).toBeVisible();
+
+  const selected = page.getByRole('link', { name: /Study sequence 10/ });
+  await selected.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const offset = await selected.evaluate(element => element.getBoundingClientRect().top);
+  await selected.click();
+  await expect(page).toHaveURL('/sequences/sequence-10');
+  await expect(page.getByRole('heading', { level: 1, name: 'Study sequence 10' })).toBeVisible();
+  await page.clock.fastForward('05:01');
+  deferSummaries = true;
+  try {
+    await page.goBack();
+    await expect.poll(() => waitingForSummaries).toBe(true);
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await expect(page.locator('[aria-label="Sequence results"]')).not.toBeFocused();
+  } finally {
+    releaseSummaries();
+  }
+  await expect(selected).toBeFocused();
+  expect(Math.abs(await selected.evaluate(element => element.getBoundingClientRect().top) - offset)).toBeLessThan(3);
 });
 
 test('unified resources catalogue searches every type with contextual facets, tag chips and legacy module URLs', async ({ page }) => {
@@ -1908,4 +2115,34 @@ test('a legacy Odoo link opens the public YouTube playlist player', async ({ pag
   await page.getByRole('button', { name: 'Previous video' }).click();
   await expect(page.getByText('Video 1 of 2')).toBeVisible();
 
+});
+
+test('a curricular unit exposes its sequence while supplementary materials are pending', async ({ page }) => {
+  const course = { id: 'course-a', slug: 'logic', title: 'Logic', published: true, status: 'active' };
+  const unit = { id: 'unit-a', slug: 'intro', title: 'Introduction to logic', code: 'L1', learning_object_id: 'object-a', metadata: {} };
+  let releaseMaterials!: () => void;
+  const materialsReady = new Promise<void>(resolve => { releaseMaterials = resolve; });
+  let materialsRequested = false;
+  await page.route('**/rest/v1/courses*', route => route.fulfill({ json: { ...course, outline: [unit], selected: [unit] } }));
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_for_unit_path_v1', route => route.fulfill({ json: [{
+    playlist_id: 'playlist-a', playlist_slug: 'logic-series', playlist_title: 'Logic series', item_count: 2, unit_codes: ['L1'],
+  }] }));
+  await page.route('**/rest/v1/learning_object_relations*', async route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get('select') === 'child_object_id,position,metadata') {
+      materialsRequested = true;
+      await materialsReady;
+    }
+    await route.fulfill({ json: [] });
+  });
+  const sequenceLink = page.locator('section[aria-labelledby="unit-resources"] a[href^="/sequences/logic-series?"]');
+  try {
+    await page.goto('/courses/logic/units/intro#unit-resources');
+    await expect.poll(() => materialsRequested).toBe(true);
+    await expect(page.getByRole('heading', { name: unit.title, level: 1 })).toBeVisible();
+    await expect(page.locator('#unit-study-path a[href^="/sequences/logic-series?"]').first()).toBeVisible();
+    await expect(sequenceLink).toBeVisible();
+  } finally {
+    releaseMaterials();
+  }
 });

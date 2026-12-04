@@ -80,7 +80,7 @@ function OrderEditor({ slug }: { slug: string }) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: sequenceKeys.editorOrder(slug) }),
         queryClient.invalidateQueries({ queryKey: sequenceKeys.detail(slug) }),
-        queryClient.invalidateQueries({ queryKey: sequenceKeys.list(null) }),
+        queryClient.invalidateQueries({ queryKey: sequenceKeys.public }),
       ]);
       toast.success(t('editorSequenceOrder.saved'));
     },

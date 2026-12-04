@@ -159,3 +159,41 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
   await expect(notebook).not.toBeVisible();
   expect(duplicateKeyErrors).toEqual([]);
 });
+
+test('the course catalogue renders while school sequence summaries are pending', async ({ page }) => {
+  const slug = 'facodi-math-funcoes-graficos';
+  const playlist = { id: 'playlist-1', slug };
+  let releaseSummaries!: () => void;
+  const summariesReady = new Promise<void>(resolve => { releaseSummaries = resolve; });
+  let summariesRequested = false;
+  await page.route('**/rest/v1/rpc/list_public_course_catalog_v1', route => route.fulfill({
+    json: [{ course: { id: 'course-1', slug: 'logic', title: 'Logic', published: true, status: 'active' }, unit_count: 2 }],
+  }));
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v1', () => {
+    throw new Error('Courses must never request the full sequence catalogue');
+  });
+  await page.route('**/rest/v1/learning_objects*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    return params.get('slug')?.includes(slug)
+      ? route.fulfill({ json: [playlist] })
+      : route.fallback();
+  });
+  await page.route('**/rest/v1/rpc/get_public_editorial_sequence_summaries_v1', async route => {
+    expect(route.request().postDataJSON()).toEqual({ p_ids: [playlist.id] });
+    summariesRequested = true;
+    await summariesReady;
+    await route.fulfill({
+      json: [{ playlist_id: playlist.id, playlist_slug: slug, playlist_title: 'Functions and graphs', item_count: 2 }],
+    });
+  });
+  try {
+    await page.goto('/courses');
+    await expect.poll(() => summariesRequested).toBe(true);
+    await expect(page.getByRole('link', { name: 'Logic', exact: true })).toBeVisible();
+    await expect(page.getByText('2 units', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Functions and graphs', exact: true })).toHaveCount(0);
+  } finally {
+    releaseSummaries();
+  }
+  await expect(page.getByRole('link', { name: 'Functions and graphs', exact: true })).toBeVisible();
+});

@@ -20,6 +20,15 @@ afterEach(() => {
 });
 
 describe('SiteHeader', () => {
+  it('identifies the public beta without changing the home link or adding a navigation stop', () => {
+    renderWithProviders(<SiteHeader />);
+    const brand = screen.getByRole('link', { name: 'FACODI — home' });
+    expect(brand).toHaveAttribute('href', '/');
+    expect(within(brand).getByText('Beta')).toBeVisible();
+    expect(brand).toHaveAccessibleDescription('FACODI is in public beta. Some features may change or experience occasional instability.');
+    expect(within(brand).queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it.each(['user', 'editor', 'admin'])('keeps %s account actions labelled and respects editorial permissions', async role => {
     auth.user = { id: 'learner' };
     auth.role = role;
