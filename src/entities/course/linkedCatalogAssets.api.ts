@@ -25,7 +25,7 @@ export async function listLinkedCatalogAssetGroups(parentId: string, types: read
   if (!types.length) return groups;
 
   const { data: relations, error } = await supabase.from('learning_object_relations')
-    .select('child_object_id, position, editorial_priority:metadata->>editorial_priority')
+    .select('child_object_id, position, metadata')
     .eq('parent_object_id', parentId)
     .eq('relation_type', 'contains')
     .order('position', { nullsFirst: false })
@@ -63,7 +63,7 @@ export async function listLinkedCatalogAssetGroups(parentId: string, types: read
     if (!entry || seen.has(entry.asset.id)) continue;
     seen.add(entry.asset.id);
     groups[entry.type]!.push(entry.type === 'external_resource'
-      ? { ...entry.asset, editorialPriority: readReadingPriority({ editorial_priority: relation.editorial_priority }) }
+      ? { ...entry.asset, editorialPriority: readReadingPriority(relation.metadata) }
       : entry.asset);
   }
   return groups;
