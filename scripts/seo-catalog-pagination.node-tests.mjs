@@ -316,14 +316,16 @@ test('sequence snapshot accepts an empty catalogue only when the resource snapsh
 test('sequence snapshot steps down only for a slow page, then recovers its page size', async () => {
   const resources = Array.from({length:42}, (_,i)=>sequenceFixture(i+1));
   const calls = [];
+  const pauses = [];
   const result = await fetchSnapshotSequences(async (_path, opts) => {
     calls.push(opts.body);
     const offset = opts.body.p_after_id ? resources.findIndex(r=>r.id===opts.body.p_after_id)+1 : 0;
     if (offset === 20 && opts.body.p_limit > 2) throw Object.assign(new Error('statement timeout'), {code:'57014'});
     return {data:resources.slice(offset,offset+opts.body.p_limit).map(asSequence)};
-  }, resources);
+  }, resources, async ms => pauses.push(ms));
   assert.deepEqual(result.map(r=>r.playlist_id), resources.map(r=>r.id));
   assert.deepEqual(calls.map(c=>c.p_limit),[10,10,10,5,2,5,10,10]);
+  assert.deepEqual(pauses,[1000,1000]);
   assert.ok(calls.slice(2,5).every(c=>c.p_after_id===resources[19].id));
 });
 test('sequence snapshot retries once at the one-row floor for a cold backend', async () => {
@@ -335,7 +337,7 @@ test('sequence snapshot retries once at the one-row floor for a cold backend', a
     if (opts.body.p_limit > 1 || floorFailures-- > 0) throw Object.assign(new Error('statement timeout'), {code:'57014'});
     const offset = opts.body.p_after_id ? resources.findIndex(r=>r.id===opts.body.p_after_id)+1 : 0;
     return {data:resources.slice(offset,offset+1).map(asSequence)};
-  }, resources);
+  }, resources, async () => {});
   assert.equal(result.length,3);
   assert.deepEqual(limits.slice(0,5),[10,5,2,1,1]);
 });
@@ -345,7 +347,7 @@ test('sequence snapshot stops after minimum page timeout or permission failure',
     await assert.rejects(fetchSnapshotSequences(async (_path, opts)=>{
       limits.push(opts.body.p_limit);
       throw Object.assign(new Error('read failed'),{code});
-    },[sequenceFixture(1)]),/read failed/);
+    },[sequenceFixture(1)],async () => {}),/read failed/);
     assert.deepEqual(limits,code==='57014'?[10,5,2,1,1]:[10]);
   }
 });

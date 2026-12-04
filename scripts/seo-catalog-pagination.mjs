@@ -1,9 +1,10 @@
 // SEO-only keyset scans; public UI pagination is unchanged.
+import { setTimeout as delay } from 'node:timers/promises';
 
 /** Scan bounded sequence pages and match every ID against the independently
  * read public learning-object snapshot. No client-side collation assumptions.
  * This detects missing/extra/duplicate rows, not a transactional revision. */
-export async function fetchSnapshotSequences(request, resources) {
+export async function fetchSnapshotSequences(request, resources, pause = delay) {
   const expected = new Map(resources.filter(row => row.object_type === 'playlist' && row.status === 'active' &&
     row.metadata?.playlist_type === 'facodi_owned_editorial_sequence' &&
     (row.metadata?.canonical_playlist_slug == null || row.metadata.canonical_playlist_slug === ''))
@@ -31,6 +32,8 @@ export async function fetchSnapshotSequences(request, resources) {
       // Only a proven SQL timeout permits changing the page size; the last
       // successful cursor is preserved. One retry at the floor absorbs a cold backend.
       if (error?.code !== '57014') throw error;
+      // Timeouts cluster during short database stalls; let one pass first.
+      await pause(1000);
       if (level === pageSizes.length - 1) {
         if (++floorTimeouts > 1) throw error;
         console.warn('SEO sequence page timed out at the minimum page size; retrying once.');

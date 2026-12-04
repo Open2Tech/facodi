@@ -888,3 +888,21 @@ worktree or production data was removed.
   strict real-data SEO build passed (293 requests, 0 statement timeouts,
   12,355 snapshots, 12,356 sitemap URLs). Lint, typecheck, 1,170 Vitest,
   102 Node and 144 Chromium tests passed.
+
+### Production SEO degradation — 2026-12-04 23:50 UTC
+
+- Production build of `9d625966` deployed the SPA but SEO stayed DEGRADED
+  (86 requests, 12 timeouts); `/sitemap.xml` and `/llms.txt` returned 503.
+- Evidence points to intermittent database CPU stalls, not query shape: the
+  same 10-row sequence page varied 0.39–4.51 s, cache hit rate 99.96%, the
+  194 MB database fits in memory, a 6.5 s stall coincided with a checkpoint,
+  and anon vs. bearer headers made no difference. `shared_buffers` 224 MB,
+  `effective_cache_size` 384 MB and `max_connections` 60 suggest a Micro
+  (shared CPU) instance.
+- Migration `20261204233439` tightens the bioeng/biotech/mech relation policy
+  guards with their required `review_batch` sets (identical anon count/hash;
+  full anon scan 2.0 s → 1.0 s).
+- SEO sequence paging now pauses 1 s after a `57014` before retrying smaller.
+- Remaining blocker: reliable strict SEO builds need either a compute upgrade
+  (owner cost decision) or rerunning the production build when the database is
+  quiet. Do not retry builds in a loop.
