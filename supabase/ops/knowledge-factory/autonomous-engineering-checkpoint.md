@@ -744,31 +744,44 @@ records and continue direct curricular and audiovisual work.
 
 - #709 merged as `8c807b90`, including progressive sequence discovery, unit
   navigation preloading, a lazy video player and the parallel-loading coverage
-  from #725. #719, #729, #730, #731, #732 and #733 also merged. Production
-  served `8c807b90`; the owner explicitly allowed verified fixes to ship during
-  degraded SEO, without bypassing checks or publishing a partial catalogue.
+  from #725. #719, #727, #729, #730, #731, #732 and #733 also merged. The
+  owner explicitly allowed verified fixes to ship during degraded SEO, without
+  bypassing checks or publishing a partial catalogue.
 - Production Workers build `7bacdf8d-b11e-4341-a3d2-f7da20e385da` succeeded
-  with `FACODI SEO DEGRADED` after three database timeouts. `/sitemap.xml` and
-  `/llms.txt` returned 503. #561 and #676 remain open; a green Workers check
-  is not evidence that real-data SEO is complete.
+  with `FACODI SEO DEGRADED` after three database timeouts. The #727 production
+  build `cd9c5da4-78c2-4864-adc8-f1d986a45fe4` failed on an upstream
+  Cloudflare HTTP 520; its single retry
+  `6786e6f9-87ba-4504-b763-4c45f1966377` deployed `94af9ee8` with degraded
+  SEO after three database timeouts. `/sitemap.xml` and `/llms.txt` returned
+  503. The rerun of production smoke `47425437024` passed its route and 404
+  checks but failed on the sitemap 503, before reaching the brand-asset checks.
+  #561 and #676 remain open; a green Workers check is not evidence that
+  real-data SEO is complete.
 - The #720 strict preview gate is not integrated while provider timeouts
   prevent its own complete preview. Its complete local history, including
   checkpoint updates and commits `5649fda2` and `4176a3df`, was verified in a
   Git bundle in this session's persistent files before its worktree was
   removed. Reassess it after provider recovery, without weakening checks.
-- #729 is integrated but `facodi-email-notifications` was still deployed at
-  version 29, byte-identical to the previous implementation. The merged
-  implementation passed 61 email tests and Deno type-checking; deploy its
-  exact three source files with the existing `verify_jwt=false` and internal
-  authentication, then verify the installed version without sending email.
-  At readback, its only historical KF outbox event was already sent, with no
-  pending KF events. The independent contributor notification cron must stay
-  enabled.
-- #727 was reopened with explicit native guide redirects, preserving navigation
+- #729 is deployed as `facodi-email-notifications` version 30; all three
+  deployed files match the merged source and `verify_jwt=false` and internal
+  authentication are preserved. The implementation passed 61 email tests and
+  Deno type-checking; unauthenticated, wrong-method and untrusted-origin
+  requests returned 401, 405 and 403 without sending email. The only historical
+  KF outbox event was already sent and no events were pending.
+- The independent `facodi-contributor-email` and
+  `facodi-suggestion-analysis` minute jobs were found inactive. With explicit
+  owner approval, both existing jobs were reactivated without changing their
+  commands, schedules or budgets; their first runs succeeded. All 14
+  `facodi-kf-*` jobs remain inactive. No queued suggestion jobs or emails
+  existed at the pre-activation readback.
+- Supabase has no preview branches and the GitHub repository retained only
+  `facodi` after cleanup. The unrelated `tube-o2` worktree remains because it
+  contains uncommitted changes; do not remove or overwrite them.
+- #727 merged with explicit native guide redirects, preserving navigation
   context and existing RLS. The proposed widening of direct public relation
   reads was removed. Its validation included lint, typecheck, 1,165 Vitest,
-  101 Node and 28 Chromium tests plus an offline build; remote checks and the
-  actual production deployment remain separate gates. Real-data Chromium
+  101 Node and 28 Chromium tests plus an offline build; all exact-head checks
+  passed and revision `94af9ee8` reached production. Real-data Chromium
   samples reached the guide heading in 11.1 s on mobile and 5.7 s on desktop,
   with query and fragment retained. A subsequent mobile sample remained loading
   for 35 s without a Supabase response; the first two samples do not establish
@@ -778,7 +791,6 @@ records and continue direct curricular and audiovisual work.
   and source health were not asserted to be resolved. #723 remains open until
   the DOMPurify update also has a complete real-data preview.
 
-Next: verify #727's exact remote checks and production deployment, deploy the
-integrated email function when authenticated, and investigate #561 only with
+Next: verify the bounded HTTP 520 handling and investigate #561 only with
 bounded reads while Supabase is unstable. Do not retry builds aggressively,
 change RLS or treat a degraded sitemap as complete.

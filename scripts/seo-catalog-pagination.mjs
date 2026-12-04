@@ -145,12 +145,16 @@ export function shouldRetrySnapshotTimeout(pathname, method, query = {}, retrySt
   return /^in\.\([^,()]+\)$/.test(query.parent_object_id ?? '');
 }
 
+export function isSnapshotGatewayFailure(status) {
+  return [502, 503, 504, 520].includes(status);
+}
+
 /** Gateway errors are not SQLSTATE 57014 and must not trigger parent-batch
  * splitting. Retry only safe reads with both per-request and per-build limits.
  * Do not retry permission, throttling or arbitrary server errors. */
 export function snapshotGatewayRetryDelay({ pathname, method, status, code, attempt, remaining, retryStatementTimeout = false }) {
   const safeRead = method === 'GET' || (method === 'POST' && (pathname === 'rpc/list_public_editorial_sequence_page_v1' || (retryStatementTimeout && pathname === 'rpc/list_public_editorial_sequences_v1')));
-  if (!safeRead || code === '57014' || ![502, 503, 504].includes(status) || attempt >= 2 || remaining <= 0) return null;
+  if (!safeRead || code === '57014' || !isSnapshotGatewayFailure(status) || attempt >= 2 || remaining <= 0) return null;
   return 3000 * (2 ** attempt);
 }
 

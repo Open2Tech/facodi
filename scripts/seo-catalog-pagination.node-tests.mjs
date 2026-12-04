@@ -210,9 +210,10 @@ test('backs off transient gateway failures only for bounded safe reads', () => {
   assert.equal(snapshotGatewayRetryDelay(args), 3000);
   assert.equal(snapshotGatewayRetryDelay({...args, status: 502, attempt: 1}), 6000);
   assert.equal(snapshotGatewayRetryDelay({...args, status: 503}), 3000);
+  assert.equal(snapshotGatewayRetryDelay({...args, status: 520}), 3000);
   assert.equal(snapshotGatewayRetryDelay({...args, attempt: 2}), null);
   assert.equal(snapshotGatewayRetryDelay({...args, remaining: 0}), null);
-  for (const status of [400, 401, 403, 429, 500, 501]) {
+  for (const status of [400, 401, 403, 429, 500, 501, 521]) {
     assert.equal(snapshotGatewayRetryDelay({...args, status}), null);
   }
   assert.equal(snapshotGatewayRetryDelay({...args, code: '57014'}), null);
