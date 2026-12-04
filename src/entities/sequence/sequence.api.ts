@@ -45,7 +45,7 @@ export async function completeSequenceDirectory(first: SequenceDirectoryEntry[],
   let current = first;
   for (let i = 0; current.length === SEQUENCE_DIRECTORY_PAGE_SIZE; i++) {
     if (i >= 200) throw new Error('Sequence directory read limit exceeded');
-    current = await listSequenceDirectoryPage(current.at(-1), signal);
+    current = await listSequenceDirectoryPage(current[current.length - 1], signal);
     for (const row of current) {
       if (seen.has(row.id)) throw new Error('Repeated sequence directory cursor');
       seen.add(row.id);
