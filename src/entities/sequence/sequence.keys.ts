@@ -1,4 +1,8 @@
+const publicSequenceKey = ['facodi', 'sequences', 'public'] as const;
+
 export const sequenceKeys = {
+  public: publicSequenceKey,
+  directory: [...publicSequenceKey, 'directory'] as const,
   list: (unitCode: string | null) => ['facodi', 'sequences', 'public', unitCode ?? 'all'] as const,
   forUnitPath: (courseSlug: string, unitSlug: string) => ['facodi', 'sequences', 'public', 'unit-path', courseSlug, unitSlug] as const,
   detail: (slug: string) => ['facodi', 'sequence', slug] as const,
