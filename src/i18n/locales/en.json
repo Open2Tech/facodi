@@ -259,6 +259,41 @@
     "coreNotice": "By saving voluntary answers, you agree to their use to understand your needs and inform educational provision. You can delete them whenever you wish."
   },
   "discoveryExperiments": {
+    "electronics": {
+      "title": "Ohm’s circuit",
+      "input": "Voltage (V)",
+      "first": "Current (mA)",
+      "second": "Maximum current in this example (mA)",
+      "explanation": "For an ideal 100 Ω resistor, I = V/R. Multiply current in amperes by 1,000 to obtain milliamperes."
+    },
+    "biology": {
+      "title": "DNA base balance",
+      "input": "G–C pairs (%)",
+      "first": "G–C pairs (%)",
+      "second": "A–T pairs (%)",
+      "explanation": "In this double-stranded DNA model, each pair is G–C or A–T. As the G–C fraction rises, the A–T fraction falls by the same amount."
+    },
+    "economy": {
+      "title": "Supply meets demand",
+      "input": "Price (€)",
+      "first": "Quantity demanded",
+      "second": "Quantity supplied",
+      "explanation": "In this hypothetical market, demand is 100 − 5p and supply is 5p. Quantities match at €10; real markets are more complex."
+    },
+    "computing": {
+      "title": "Search: linear or binary?",
+      "input": "Sorted list elements",
+      "first": "Linear search (max. comparisons)",
+      "second": "Binary search (max. comparisons)",
+      "explanation": "Linear search may examine every element; binary search roughly halves the interval on each comparison. The model assumes a sorted list with direct access to elements."
+    },
+    "networking": {
+      "title": "How many addresses fit in a subnet?",
+      "input": "IPv4 prefix length (CIDR)",
+      "first": "Total addresses",
+      "second": "Usable host addresses",
+      "explanation": "A /p subnet has 2^(32−p) addresses. For /24 to /30, the network and broadcast addresses are reserved; the rest can be assigned to hosts."
+    },
     "action": "Try the lab",
     "reset": "Reset value",
     "notice": "Simplified model, not an assessment.",

@@ -259,6 +259,41 @@
     "coreNotice": "En enregistrant tes réponses facultatives, tu acceptes leur utilisation pour comprendre tes besoins et orienter l’offre éducative. Tu peux les supprimer quand tu le souhaites."
   },
   "discoveryExperiments": {
+    "electronics": {
+      "title": "Le circuit d’Ohm",
+      "input": "Tension (V)",
+      "first": "Courant (mA)",
+      "second": "Courant maximal dans cet exemple (mA)",
+      "explanation": "Dans une résistance idéale de 100 Ω, I = V/R. Multiplie le courant en ampères par 1 000 pour obtenir des milliampères."
+    },
+    "biology": {
+      "title": "L’équilibre des bases de l’ADN",
+      "input": "Paires G–C (%)",
+      "first": "Paires G–C (%)",
+      "second": "Paires A–T (%)",
+      "explanation": "Dans ce modèle d’ADN double brin, chaque paire est G–C ou A–T. Si la fraction G–C augmente, la fraction A–T diminue dans la même proportion."
+    },
+    "economy": {
+      "title": "L’offre rencontre la demande",
+      "input": "Prix (€)",
+      "first": "Quantité demandée",
+      "second": "Quantité offerte",
+      "explanation": "Dans ce marché hypothétique, la demande vaut 100 − 5p et l’offre 5p. Les quantités coïncident au prix de 10 € ; les marchés réels sont plus complexes."
+    },
+    "computing": {
+      "title": "Recherche : linéaire ou dichotomique ?",
+      "input": "Éléments de la liste triée",
+      "first": "Recherche linéaire (comparaisons max.)",
+      "second": "Recherche dichotomique (comparaisons max.)",
+      "explanation": "La recherche linéaire peut examiner tous les éléments ; la recherche dichotomique divise approximativement l’intervalle par deux à chaque comparaison. Le modèle suppose une liste triée avec accès direct aux éléments."
+    },
+    "networking": {
+      "title": "Combien d’adresses dans un sous-réseau ?",
+      "input": "Longueur du préfixe IPv4 (CIDR)",
+      "first": "Nombre total d’adresses",
+      "second": "Adresses utilisables par les hôtes",
+      "explanation": "Un sous-réseau /p contient 2^(32−p) adresses. De /24 à /30, les adresses de réseau et de diffusion sont réservées ; les autres peuvent être attribuées aux hôtes."
+    },
     "action": "Essaie le laboratoire",
     "reset": "Réinitialiser la valeur",
     "notice": "Modèle simplifié, sans évaluation.",
