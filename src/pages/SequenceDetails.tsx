@@ -15,7 +15,7 @@ import { useAuth } from '@/features/auth/useAuth';
 import { useSequence, useSequenceProgress } from '@/features/sequences/useSequences';
 import { completedCount, nextItem, filterSequenceLessons, sequenceStudyDuration, type LessonFilter, type SequenceItem } from '@/entities/sequence/sequence';
 import { formatDuration, youtubePlaylistIdFromUrl, type VideoInfo } from '@/entities/course/video';
-import { unitPath } from '@/entities/course/course.paths';
+import { nativeStudyModulePath, unitPath } from '@/entities/course/course.paths';
 import { catalogReturnLinkState, catalogReturnPath, safeExternalUrl } from '@/shared/lib/navigation';
 import { PageState } from '@/components/layout/PageState';
 import { LearningContext } from '@/components/learning/LearningPathGuide';
@@ -95,6 +95,8 @@ export default function SequenceDetails() {
     if (legacyPlaylist.error) return <PageState title={t('common.error')} description={legacyPlaylist.error.message} retry={() => void legacyPlaylist.refetch()} />;
     const resource = legacyPlaylist.data;
     const metadata = resource?.metadata;
+    const nativeModule = resource?.object_type === 'playlist' ? nativeStudyModulePath(metadata) : null;
+    if (nativeModule) return <Navigate to={nativeModule + location.search} state={location.state} replace />;
     const redirectsToSequence = metadata && typeof metadata === 'object' && !Array.isArray(metadata)
       && (metadata.playlist_type === 'facodi_owned_editorial_sequence' || metadata.canonical_playlist_slug);
     // The Odoo mirror used the sequence route for public YouTube playlists as well.
