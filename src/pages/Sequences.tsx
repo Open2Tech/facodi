@@ -27,7 +27,6 @@ export default function Sequences() {
   const { first, complete } = useSequenceDirectory(requireComplete);
   const directory = complete.data ?? (!requireComplete ? first.data : undefined);
   const results = useRef<HTMLDivElement>(null);
-  const rememberDeparture = useCatalogContinuity(results, !!directory && !first.isError);
   const chips = useCatalogFilterChips({ search, language, area });
   const changePage = (value: number) => {
     filter('page', String(value));
@@ -39,6 +38,7 @@ export default function Sequences() {
   const areaCounts = complete.data ? countStudyAreas(unfilteredArea, sequence => sequence.title + ' ' + sequence.description) : undefined;
   const pageIds = matching.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(sequence => sequence.id);
   const summaries = useSequenceSummaries(pageIds, !!directory);
+  const rememberDeparture = useCatalogContinuity(results, !!directory && !first.isError && (!pageIds.length || summaries.isSuccess));
   const pageItems = summaries.data ?? [];
   const blockingError = first.error ?? (requireComplete ? complete.error : null) ?? summaries.error;
   const retry = () => { if (first.isError || summaries.isError) void first.refetch(); if (complete.isError) void complete.refetch(); if (summaries.isError) void summaries.refetch(); };

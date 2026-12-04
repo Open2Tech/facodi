@@ -1310,17 +1310,24 @@ async function mockSequenceJourney(page: Page) {
     position, video_id: id, youtube_id: `abcdefghij${position}`, title, channel: 'Canal Aberto', language: 'pt',
     youtube_url: `https://www.youtube.com/watch?v=abcdefghij${position}`, thumbnail_url: null, metadata_verified: true,
   });
+  const sequence = {
+    playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', playlist_description: 'Variables to functions.',
+    language: 'pt', item_count: 2, unit_codes: ['101', '102'], cover_youtube_id: 'abcdefghij1',
+  };
   await page.route('https://i.ytimg.com/**', route => route.fulfill({ status: 404, body: '' }));
   await page.route('**/rest/v1/**', async route => {
     const request = route.request();
     const url = new URL(request.url());
     expect(request.headers()['accept-profile'] ?? request.headers()['content-profile']).toBe('facodi');
-    if (url.pathname.endsWith('/rpc/list_public_editorial_sequences_v1')) return route.fulfill({ json: [{
-      playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', playlist_description: 'Variables to functions.',
-      language: 'pt', item_count: 2, unit_codes: ['101', '102'], cover_youtube_id: 'abcdefghij1',
-    }] });
+    if (url.pathname.endsWith('/rpc/list_public_editorial_sequences_v1')
+      || url.pathname.endsWith('/rpc/list_public_editorial_sequence_directory_page_v1')) return route.fulfill({ json: [sequence] });
+    if (url.pathname.endsWith('/rpc/get_public_editorial_sequence_summaries_v1')) {
+      expect(request.postDataJSON()).toEqual({ p_ids: ['p1'] });
+      return route.fulfill({ json: [sequence] });
+    }
+    if (url.pathname.endsWith('/rpc/get_public_sequence_community_completions_v1')) return route.fulfill({ json: null });
     if (url.pathname.endsWith('/rpc/get_public_editorial_playlist_v2')) {
-      expect(request.postDataJSON()).toEqual({ p_slug: 'python-basics' });
+      if (request.postDataJSON().p_slug !== 'python-basics') return route.fulfill({ json: [] });
       return route.fulfill({ json: [{
         playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', playlist_description: 'Variables to functions.',
         language: 'pt', verified_metadata_count: 2, items: [item(1, 'v1', 'Variables'), item(2, 'v2', 'Functions')],
@@ -1741,7 +1748,8 @@ for (const surface of ['sequence', 'unit'] as const) {
 }
 
 test('study sequence catalogue searches, filters regional languages and paginates through the URL', async ({ page }) => {
-  const rows = Array.from({ length: 13 }, (_, index) => ({
+  await page.clock.install({ time: new Date('2026-07-01T12:00:00Z') });
+  const rows = Array.from({ length: 51 }, (_, index) => ({
     playlist_id: `p${index + 1}`,
     playlist_slug: `sequence-${index + 1}`,
     playlist_title: index === 0 ? 'Análise de dados com Python' : `Study sequence ${index + 1}`,
@@ -1751,17 +1759,55 @@ test('study sequence catalogue searches, filters regional languages and paginate
     unit_codes: index === 0 ? ['19411021'] : [],
     cover_youtube_id: '',
   }));
-  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v1', async route => {
+  let releaseContinuation!: () => void;
+  const continuationReleased = new Promise<void>(resolve => { releaseContinuation = resolve; });
+  let continuationRequests = 0;
+  let releaseSummaries!: () => void;
+  const summariesReleased = new Promise<void>(resolve => { releaseSummaries = resolve; });
+  let deferSummaries = false;
+  let waitingForSummaries = false;
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequence_directory_page_v1', async route => {
     expect(route.request().headers()['content-profile']).toBe('facodi');
-    return route.fulfill({ json: rows });
+    const body = route.request().postDataJSON();
+    if (!body.p_after_id) {
+      expect(body).toEqual({ p_limit: 50 });
+      return route.fulfill({ json: rows.slice(0, 50) });
+    }
+    expect(body).toEqual({ p_limit: 50, p_after_id: 'p50', p_after_title: 'Study sequence 50' });
+    continuationRequests++;
+    await continuationReleased;
+    return route.fulfill({ json: rows.slice(50) });
   });
+  await page.route('**/rest/v1/rpc/get_public_editorial_sequence_summaries_v1', async route => {
+    const { p_ids: ids } = route.request().postDataJSON() as { p_ids: string[] };
+    expect(ids.length).toBeLessThanOrEqual(12);
+    if (deferSummaries) {
+      waitingForSummaries = true;
+      await summariesReleased;
+    }
+    return route.fulfill({ json: rows.filter(row => ids.includes(row.playlist_id)) });
+  });
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({
+    json: route.request().postDataJSON().p_slug === 'sequence-10'
+      ? [{ ...rows[9], verified_metadata_count: 0, items: [], curricular_units: [] }] : [],
+  }));
+  await page.route('**/rest/v1/rpc/get_public_sequence_community_completions_v1', route => route.fulfill({ json: null }));
 
-  await page.goto('/sequences');
-  await expect(page.getByRole('heading', { level: 1, name: 'Study sequences' })).toBeVisible();
+  try {
+    await page.goto('/sequences');
+    await expect(page.getByRole('heading', { level: 1, name: 'Study sequences' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Análise de dados com Python/ })).toBeVisible();
+    await expect.poll(() => continuationRequests).toBe(1);
+    await expect(page.getByRole('navigation', { name: 'Pagination' })).toHaveCount(0);
+  } finally {
+    releaseContinuation();
+  }
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page).toHaveURL('/sequences?page=2');
   await expect(page.getByRole('link', { name: /Study sequence 13/ })).toBeVisible();
 
+  await page.getByRole('searchbox', { name: 'Search sequences' }).fill('Study sequence 51');
+  await expect(page.getByRole('link', { name: /Study sequence 51/ })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search sequences' }).fill('analise');
   await expect(page).toHaveURL(/search=analise/);
   await expect(page.getByRole('link', { name: /Análise de dados com Python/ })).toBeVisible();
@@ -1778,6 +1824,25 @@ test('study sequence catalogue searches, filters regional languages and paginate
   await page.getByRole('button', { name: 'Clear filters' }).first().click();
   await expect(page).toHaveURL('/sequences');
   await expect(page.getByRole('navigation', { name: 'Pagination' })).toBeVisible();
+
+  const selected = page.getByRole('link', { name: /Study sequence 10/ });
+  await selected.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const offset = await selected.evaluate(element => element.getBoundingClientRect().top);
+  await selected.click();
+  await expect(page).toHaveURL('/sequences/sequence-10');
+  await expect(page.getByRole('heading', { level: 1, name: 'Study sequence 10' })).toBeVisible();
+  await page.clock.fastForward('05:01');
+  deferSummaries = true;
+  try {
+    await page.goBack();
+    await expect.poll(() => waitingForSummaries).toBe(true);
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await expect(page.locator('[aria-label="Sequence results"]')).not.toBeFocused();
+  } finally {
+    releaseSummaries();
+  }
+  await expect(selected).toBeFocused();
+  expect(Math.abs(await selected.evaluate(element => element.getBoundingClientRect().top) - offset)).toBeLessThan(3);
 });
 
 test('unified resources catalogue searches every type with contextual facets, tag chips and legacy module URLs', async ({ page }) => {

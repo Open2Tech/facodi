@@ -28,6 +28,8 @@ describe('FACODI query isolation', () => {
   });
   it('separates identities and editorial domains from public results', () => {
     const params = { page: 1, search: '', language: '' };
+    expect(courseKeys.educationalCoverage('alice')).not.toEqual(courseKeys.educationalCoverage('bob'));
+    expect(courseKeys.educationalCoverage('alice')).not.toEqual(courseKeys.coverage('alice'));
     expect(courseKeys.outcomeReviewContext('alice', 'o1')).not.toEqual(courseKeys.outcomeReviewContext('bob', 'o1'));
     expect(courseKeys.outcomeReviewChecks('alice', 'o1', 'v1')).not.toEqual(courseKeys.outcomeReviewChecks('alice', 'o1', 'v2'));
     expect(courseKeys.outcomeReviewChecks('alice', 'o1', 'v1')).not.toEqual(courseKeys.outcomeReviewChecks('alice', 'o2', 'v1'));
@@ -62,6 +64,8 @@ describe('FACODI query isolation', () => {
     expect(feedbackKeys.mine('alice', 'lo1')).not.toEqual(feedbackKeys.mine('bob', 'lo1'));
     expect(feedbackKeys.mine('alice', 'lo1').slice(0, 3)).toEqual(['facodi', 'private', 'alice']);
     expect(sequenceKeys.list(null).slice(0, 3)).toEqual(['facodi', 'sequences', 'public']);
+    expect(sequenceKeys.forUnitPath('course-a', 'unit')).not.toEqual(sequenceKeys.forUnitPath('course-b', 'unit'));
+    expect(sequenceKeys.forUnitPath('course', 'unit-a')).not.toEqual(sequenceKeys.forUnitPath('course', 'unit-b'));
     expect(sequenceKeys.forVideo('v1').slice(0, 3)).toEqual(['facodi', 'sequences', 'public']);
     expect(sequenceKeys.videoCompletion('alice', 'v1').slice(0, 4)).toEqual(sequenceKeys.progressAll('alice'));
   });

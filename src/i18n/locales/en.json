@@ -258,11 +258,111 @@
     "signupHint": "After confirming your account, you can complete an optional learning profile. Campus access stays free even if you skip it.",
     "coreNotice": "By saving voluntary answers, you agree to their use to understand your needs and inform educational provision. You can delete them whenever you wish."
   },
+  "discoveryExperiments": {
+    "action": "Try the lab",
+    "reset": "Reset value",
+    "notice": "Simplified model, not an assessment.",
+    "mechanicalEngineering": {
+      "title": "Gears in motion",
+      "input": "Driven gear teeth",
+      "first": "Input (rpm)",
+      "second": "Output (rpm)",
+      "explanation": "A 15-tooth gear spins at 120 rpm. The second gear's speed is 120 × 15 / tooth count in magnitude."
+    },
+    "mathematics": {
+      "title": "Revenue in motion",
+      "input": "Units sold",
+      "first": "Revenue (€)",
+      "second": "Maximum revenue in this example (€)",
+      "explanation": "Each unit sells for €5. This model excludes costs and discounts."
+    },
+    "logistics": {
+      "title": "When should you reorder?",
+      "input": "Lead time (days)",
+      "first": "Reorder point (units)",
+      "second": "Maximum in this example (units)",
+      "explanation": "With constant demand of 8 units per day and no safety stock, the reorder point equals demand × lead time."
+    },
+    "production": {
+      "title": "Find the bottleneck",
+      "input": "Third-stage capacity (pieces/h)",
+      "first": "Line capacity (pieces/h)",
+      "second": "First two stages' limit (pieces/h)",
+      "explanation": "The first two stages produce 20 and 15 pieces per hour. Sustainable throughput is the smallest of the three capacities."
+    },
+    "astronomy": {
+      "title": "A planet crosses its star",
+      "input": "Planet radius (% of stellar radius)",
+      "first": "Blocked light (%)",
+      "second": "Observed light (%)",
+      "explanation": "During a full transit of an opaque planet across a uniformly bright star, the blocked fraction is the square of the radius ratio."
+    }
+  },
   "discoveries": {
     "challengeAction": "Try the micro-challenge",
     "challengeCorrect": "Correct!",
     "challengeRetry": "Not quite. Try the other option.",
     "challenges": {
+      "accounting": {
+        "question": "A company pays €100 of a supplier debt. Its liabilities…",
+        "a": "Decrease by €100",
+        "b": "Increase by €100",
+        "explanation": "The payment reduces both the debt and cash by the same amount."
+      },
+      "computing": {
+        "question": "A sorted list contains 1,024 elements. Which strategy shrinks the search space faster?",
+        "a": "Check one at a time",
+        "b": "Halve the interval",
+        "explanation": "Binary search discards about half the candidates at each step."
+      },
+      "mathematics": {
+        "question": "Revenue is R(x) = 5x. If the quantity sold doubles, revenue…",
+        "a": "Doubles",
+        "b": "Increases fivefold",
+        "explanation": "The relation is linear and passes through the origin: R(2x) = 2R(x)."
+      },
+      "civil": {
+        "question": "A simply supported beam carries a vertical point load at its centre. Where is the absolute bending moment greatest?",
+        "a": "At the supports",
+        "b": "At the centre",
+        "explanation": "In this model, the moment increases towards the central load and decreases towards the other support."
+      },
+      "german": {
+        "question": "How do you say thank you in German?",
+        "a": "Danke",
+        "b": "Bitte",
+        "explanation": "Danke means thank you; Bitte can mean please or you're welcome."
+      },
+      "spanish": {
+        "question": "In Spanish, which word means currently?",
+        "a": "Eventualmente",
+        "b": "Actualmente",
+        "explanation": "Actualmente refers to the present; eventualmente denotes possibility or occasional occurrence, depending on context."
+      },
+      "french": {
+        "question": "Which French expression means see you tomorrow?",
+        "a": "À demain",
+        "b": "À bientôt",
+        "explanation": "À demain specifies the next day; À bientôt does not specify a date."
+      },
+      "italian": {
+        "question": "What is the Italian plural of libro?",
+        "a": "Libros",
+        "b": "Libri",
+        "explanation": "Many Italian masculine nouns ending in -o form the plural in -i."
+      },
+      "japanese": {
+        "question": "Which character is the hiragana for the vowel a?",
+        "a": "あ",
+        "b": "ア",
+        "explanation": "あ is hiragana; ア represents the same sound in katakana."
+      },
+      "professionalEnglish": {
+        "question": "Which sentence politely requests a deadline in a professional email?",
+        "a": "Send the file now.",
+        "b": "Could you send the file by Friday?",
+        "explanation": "Could you softens the request, and by Friday specifies the deadline."
+      },
       "biology": {
         "question": "If a DNA strand starts GGA, what is the complementary sequence?",
         "a": "GGA",
@@ -4126,25 +4226,6 @@
       "observed_last_24h": "Observed in last 24 hours",
       "observed_last_7d": "Observed in last 7 days",
       "oldest_due_at": "Oldest overdue recheck"
-    },
-    "externalPilot": {
-      "title": "External reference maintenance pilot",
-      "description": "Global pilot of six references. Demands registered in KF, not Odoo missions or confirmed failures. An inactive demand may mean departure from scope; it does not prove recovery.",
-      "open": "Open demands",
-      "inactive": "Inactive demands",
-      "state": {
-        "requires_review": "Review required",
-        "timeout_inconclusive": "Inconclusive",
-        "source_changed": "Source changed"
-      },
-      "native": {
-        "linked": "With task observation",
-        "notice": "Last recorded Odoo state, not live status or proof of recovery. No receipt does not prove no task exists.",
-        "task": "Task #{{id}}",
-        "archived": "Archived",
-        "recorded": "Recorded at",
-        "unlinked": "No reconciled task"
-      }
     },
     "baselines": {
       "title": "Operational baselines by modality",

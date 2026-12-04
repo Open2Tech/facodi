@@ -258,11 +258,111 @@
     "signupHint": "Después de confirmar tu cuenta, puedes completar un perfil de aprendizaje opcional. El acceso al campus sigue siendo gratuito aunque no respondas.",
     "coreNotice": "Al guardar las respuestas voluntarias, autorizas su uso para comprender tus necesidades y orientar la oferta educativa. Puedes eliminarlas cuando quieras."
   },
+  "discoveryExperiments": {
+    "action": "Experimenta en el laboratorio",
+    "reset": "Restablecer valor",
+    "notice": "Modelo simplificado, sin evaluación.",
+    "mechanicalEngineering": {
+      "title": "Engranajes en movimiento",
+      "input": "Dientes del engranaje conducido",
+      "first": "Entrada (rpm)",
+      "second": "Salida (rpm)",
+      "explanation": "Un engranaje de 15 dientes gira a 120 rpm. La magnitud de la velocidad del segundo es 120 × 15 / número de dientes."
+    },
+    "mathematics": {
+      "title": "Ingresos en movimiento",
+      "input": "Unidades vendidas",
+      "first": "Ingresos (€)",
+      "second": "Ingresos máximos en este ejemplo (€)",
+      "explanation": "Cada unidad se vende por 5 €. Este modelo no considera costes ni descuentos."
+    },
+    "logistics": {
+      "title": "¿Cuándo hacer un pedido?",
+      "input": "Plazo de reposición (días)",
+      "first": "Punto de pedido (unidades)",
+      "second": "Máximo en este ejemplo (unidades)",
+      "explanation": "Con una demanda constante de 8 unidades al día y sin existencias de seguridad, el punto de pedido es demanda × plazo."
+    },
+    "production": {
+      "title": "Encuentra el cuello de botella",
+      "input": "Capacidad de la tercera etapa (piezas/h)",
+      "first": "Capacidad de la línea (piezas/h)",
+      "second": "Límite de las dos primeras (piezas/h)",
+      "explanation": "Las dos primeras etapas producen 20 y 15 piezas por hora. El flujo sostenible es la menor de las tres capacidades."
+    },
+    "astronomy": {
+      "title": "Un planeta cruza su estrella",
+      "input": "Radio del planeta (% del radio estelar)",
+      "first": "Luz bloqueada (%)",
+      "second": "Luz observada (%)",
+      "explanation": "Durante un tránsito completo de un planeta opaco sobre una estrella de brillo uniforme, la fracción bloqueada es el cuadrado de la razón de radios."
+    }
+  },
   "discoveries": {
     "challengeAction": "Prueba el microdesafío",
     "challengeCorrect": "¡Correcto!",
     "challengeRetry": "Todavía no. Prueba la otra opción.",
     "challenges": {
+      "accounting": {
+        "question": "Una empresa paga 100 € de una deuda con un proveedor. El pasivo…",
+        "a": "Disminuye 100 €",
+        "b": "Aumenta 100 €",
+        "explanation": "El pago reduce la deuda y el efectivo en la misma cantidad."
+      },
+      "computing": {
+        "question": "Una lista ordenada tiene 1024 elementos. ¿Qué estrategia reduce más rápido el espacio de búsqueda?",
+        "a": "Comprobar uno a uno",
+        "b": "Dividir el intervalo por la mitad",
+        "explanation": "La búsqueda binaria descarta aproximadamente la mitad de los candidatos en cada paso."
+      },
+      "mathematics": {
+        "question": "Los ingresos son R(x) = 5x. Si se duplica la cantidad vendida, los ingresos…",
+        "a": "Se duplican",
+        "b": "Se multiplican por cinco",
+        "explanation": "La relación es lineal y pasa por el origen: R(2x) = 2R(x)."
+      },
+      "civil": {
+        "question": "Una viga simplemente apoyada recibe una carga vertical puntual en el centro. ¿Dónde es máximo el momento flector en valor absoluto?",
+        "a": "En los apoyos",
+        "b": "En el centro",
+        "explanation": "En este modelo, el momento aumenta hasta la carga central y disminuye hasta el otro apoyo."
+      },
+      "german": {
+        "question": "¿Cómo das las gracias en alemán?",
+        "a": "Danke",
+        "b": "Bitte",
+        "explanation": "Danke significa gracias; Bitte puede significar por favor o de nada."
+      },
+      "spanish": {
+        "question": "¿Qué palabra expresa que algo sucede en el momento presente?",
+        "a": "Eventualmente",
+        "b": "Actualmente",
+        "explanation": "Actualmente se refiere al presente; eventualmente indica posibilidad u ocasionalidad, según el contexto."
+      },
+      "french": {
+        "question": "¿Qué expresión francesa significa hasta mañana?",
+        "a": "À demain",
+        "b": "À bientôt",
+        "explanation": "À demain indica el día siguiente; À bientôt no especifica la fecha."
+      },
+      "italian": {
+        "question": "¿Cuál es el plural italiano de libro?",
+        "a": "Libros",
+        "b": "Libri",
+        "explanation": "Muchos sustantivos masculinos italianos terminados en -o forman el plural en -i."
+      },
+      "japanese": {
+        "question": "¿Cuál es el hiragana de la vocal a?",
+        "a": "あ",
+        "b": "ア",
+        "explanation": "あ es hiragana; ア representa el mismo sonido en katakana."
+      },
+      "professionalEnglish": {
+        "question": "¿Qué frase pide una entrega con plazo de forma cortés en un correo profesional?",
+        "a": "Send the file now.",
+        "b": "Could you send the file by Friday?",
+        "explanation": "Could you suaviza la petición y by Friday indica claramente el plazo."
+      },
       "biology": {
         "question": "Si una hebra de ADN empieza por GGA, ¿cuál es la secuencia complementaria?",
         "a": "GGA",
@@ -4126,25 +4226,6 @@
       "observed_last_24h": "Observados en las últimas 24 h",
       "observed_last_7d": "Observados en los últimos 7 días",
       "oldest_due_at": "Revisión vencida más antigua"
-    },
-    "externalPilot": {
-      "title": "Piloto de mantenimiento de referencias externas",
-      "description": "Piloto global de seis referencias. Demandas registradas en KF, no misiones Odoo ni fallos confirmados. Una demanda inactiva puede indicar salida del ámbito; no prueba recuperación.",
-      "open": "Demandas abiertas",
-      "inactive": "Demandas inactivas",
-      "state": {
-        "requires_review": "Revisión necesaria",
-        "timeout_inconclusive": "Inconcluso",
-        "source_changed": "Fuente modificada"
-      },
-      "native": {
-        "linked": "Con observación de misión",
-        "notice": "Último estado registrado en Odoo, no estado en tiempo real ni prueba de recuperación. La ausencia de recibo no demuestra ausencia de tarea.",
-        "task": "Misión #{{id}}",
-        "archived": "Archivada",
-        "recorded": "Registrado el",
-        "unlinked": "Sin tarea conciliada"
-      }
     },
     "baselines": {
       "title": "Metas operativas por modalidad",
