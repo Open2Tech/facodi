@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay, createSnapshotReadBudget } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotSequences, fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay, createSnapshotReadBudget } from './seo-catalog-pagination.mjs';
 
 const row = (n, slug) => ({ id: `00000000-0000-0000-0000-${String(n).padStart(12,'0')}`, slug });
 const count = value => Number(value);
@@ -282,4 +282,56 @@ test('exhausted budget aborts recursive relation split and never returns partial
     throw Object.assign(new Error('statement timeout'), {code:'57014'});
   },count,10,ids),/timeout budget exhausted/);
   assert.equal(calls,3);
+});
+
+const sequenceFixture = n => ({ ...row(n, 'sequence-' + n), title: 'Title ' + n, object_type: 'playlist', status: 'active', metadata: { playlist_type: 'facodi_owned_editorial_sequence' } });
+const asSequence = r => ({ playlist_id:r.id, playlist_slug:r.slug, playlist_title:r.title, item_count:0, cover_youtube_id:null });
+test('sequence snapshot walks bounded cursors and matches independently visible resources', async () => {
+  const resources = Array.from({length:50}, (_,i)=>sequenceFixture(i+1));
+  const calls = [];
+  const result = await fetchSnapshotSequences(async (path, opts) => {
+    calls.push(opts.body);
+    assert.equal(path, 'rpc/list_public_editorial_sequence_page_v1');
+    const offset = opts.body.p_after_id ? resources.findIndex(r=>r.id===opts.body.p_after_id)+1 : 0;
+    return {data:resources.slice(offset,offset+25).map(asSequence)};
+  }, [...resources, {...sequenceFixture(99), metadata:{playlist_type:'facodi_owned_editorial_sequence',canonical_playlist_slug:'other'}}, {...sequenceFixture(100),status:'published'}]);
+  assert.equal(result.length,50);
+  assert.equal(calls.length,3);
+  assert.deepEqual(calls[1], {p_limit:25,p_after_id:resources[24].id,p_after_title:resources[24].title});
+});
+test('sequence snapshot refuses missing, unexpected, duplicate or renamed sequences', async () => {
+  const resources = [sequenceFixture(1),sequenceFixture(2)];
+  for (const data of [[asSequence(resources[0])],[asSequence(resources[0]),asSequence(sequenceFixture(3))],[asSequence(resources[0]),asSequence(resources[0])],[{...asSequence(resources[0]),playlist_title:'renamed'},asSequence(resources[1])]]) {
+    await assert.rejects(fetchSnapshotSequences(async()=>({data}),resources),/changed during/);
+  }
+});
+test('sequence snapshot rejects non-array and oversized responses', async () => {
+  for(const data of [null,Array.from({length:26},(_,i)=>asSequence(sequenceFixture(i+1)))]) await assert.rejects(fetchSnapshotSequences(async()=>({data}),[]),/Unexpected public sequence page/);
+});
+test('sequence snapshot accepts an empty catalogue only when the resource snapshot agrees',async()=>{
+  assert.deepEqual(await fetchSnapshotSequences(async()=>({data:[]}),[]),[]);
+});
+
+test('sequence snapshot reduces page size after timeout and preserves successful cursor', async () => {
+  const resources = Array.from({length:42}, (_,i)=>sequenceFixture(i+1));
+  const calls = [];
+  const result = await fetchSnapshotSequences(async (_path, opts) => {
+    calls.push(opts.body);
+    const offset = opts.body.p_after_id ? resources.findIndex(r=>r.id===opts.body.p_after_id)+1 : 0;
+    if (offset === 25 && opts.body.p_limit > 5) throw Object.assign(new Error('statement timeout'), {code:'57014'});
+    return {data:resources.slice(offset,offset+opts.body.p_limit).map(asSequence)};
+  }, resources);
+  assert.deepEqual(result.map(r=>r.playlist_id), resources.map(r=>r.id));
+  assert.deepEqual(calls.slice(0,4).map(c=>c.p_limit),[25,25,10,5]);
+  assert.ok(calls.slice(1,4).every(c=>c.p_after_id===resources[24].id));
+});
+test('sequence snapshot stops after minimum page timeout or permission failure', async () => {
+  for (const code of ['57014','42501']) {
+    const limits = [];
+    await assert.rejects(fetchSnapshotSequences(async (_path, opts)=>{
+      limits.push(opts.body.p_limit);
+      throw Object.assign(new Error('read failed'),{code});
+    },[sequenceFixture(1)]),/read failed/);
+    assert.deepEqual(limits,code==='57014'?[25,10,5]:[25]);
+  }
 });

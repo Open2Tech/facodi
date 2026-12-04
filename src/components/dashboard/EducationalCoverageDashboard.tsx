@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowUpRight, RefreshCcw } from 'lucide-react';
+import { ArrowLeft, RefreshCcw } from 'lucide-react';
 import { useEducationalCoverage, useEducationalCoverageUnit, useResourceMaintenance } from '@/features/courses/queries/useEducationalCoverage';
-import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, type GapFilter, type CoverageUnit, maintenanceStatuses, maintenanceTypes, maintenancePageSize, safeMaintenanceUrl, coverageUnitPath, reviewedModality, choiceGuidance, summarizeChoiceGuidance, coverageProfile, baselineState, baselineMissing, summarizeBaselines, baselineStates, type MaintenanceStatus, type MaintenanceType } from '@/entities/knowledgeFactory/educationalCoverage';
-import { downloadCoverageCsv } from '@/entities/knowledgeFactory/educationalCoverageExport';
+import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, materialCount, summarizeMaterialType, summarizeOutcomeEvidence, summarizeAlignment, summarizeResourceHealth, type GapFilter, type CoverageUnit, maintenanceStatuses, maintenanceTypes, maintenancePageSize, safeMaintenanceUrl, coverageUnitPath, reviewedModality, choiceGuidance, summarizeChoiceGuidance, coverageProfile, baselineState, baselineMissing, summarizeBaselines, baselineStates, type MaintenanceStatus, type MaintenanceType } from '@/entities/course/educationalCoverage';
+import { downloadCoverageCsv } from '@/entities/course/educationalCoverageExport';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { learningActionClass } from '@/components/layout/learningActionClass';
@@ -60,11 +60,9 @@ export default function EducationalCoverageDashboard() {
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Button variant="ghost" className={learningActionClass('link')} asChild><Link to="/dashboard"><ArrowLeft aria-hidden="true"/>{t('nav.dashboard')}</Link></Button>
-      <Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/dashboard?view=knowledge-factory">Control Tower<ArrowUpRight aria-hidden="true"/></Link></Button>
     </div>
     <header className="border border-foreground border-t-4 border-t-brand-cyan bg-card p-4 sm:p-8">
-      <p className="text-sm font-semibold text-muted-foreground">FACODI · Educational Coverage Center</p>
-      <h1 className="mt-2 min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('coverage.title')}</h1>
+      <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('coverage.title')}</h1>
       <p className="mt-3 max-w-prose text-muted-foreground">{t('coverage.description')}</p>
       {data && <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
         <time dateTime={data.generated_at}>{t('coverage.observed')}: {new Date(data.generated_at).toLocaleString(i18n.language)}</time>
@@ -222,16 +220,6 @@ export default function EducationalCoverageDashboard() {
           <p className="text-sm text-muted-foreground">{t('coverage.auditBacklog.description')}</p>
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{(['total','never_checked','identity_changed','due','observed_last_24h','observed_last_7d'] as const).map(key=><div key={key} className="border border-border p-3"><dt className="text-xs text-muted-foreground">{t('coverage.auditBacklog.'+key)}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{fmt(data.youtube_audit_backlog![key])}</dd></div>)}</dl>
           <p className="text-sm">{t('coverage.auditBacklog.oldest_due_at')}: {data.youtube_audit_backlog.oldest_due_at?<time dateTime={data.youtube_audit_backlog.oldest_due_at}>{new Date(data.youtube_audit_backlog.oldest_due_at).toLocaleString(i18n.language)}</time>:'—'}</p>
-        </div>}
-        {data.external_maintenance_pilot&&<div className="space-y-3 border border-border bg-card p-4">
-          <h3 className="font-semibold">{t('coverage.externalPilot.title')}</h3>
-          <p className="text-sm text-muted-foreground">{t('coverage.externalPilot.description')}</p>
-          <div className="grid gap-3 sm:grid-cols-3">{(['open','inactive'] as const).map(key=><div key={key} className="border border-border p-3"><p className="text-xs text-muted-foreground">{t('coverage.externalPilot.'+key)}</p><p className="mt-1 text-xl font-semibold tabular-nums">{fmt(data.external_maintenance_pilot![key])}</p></div>)}<div className="border border-border p-3"><p className="text-xs text-muted-foreground">{t('coverage.externalPilot.native.linked')}</p><p className="mt-1 text-xl font-semibold tabular-nums">{fmt(data.external_maintenance_pilot.rows.filter(r=>r.native_task).length)} / {fmt(data.external_maintenance_pilot.open)}</p></div></div>
-          <p className="text-xs text-muted-foreground">{t('coverage.externalPilot.native.notice')}</p>
-          {data.external_maintenance_pilot.rows.length===0?<p className="text-sm text-muted-foreground">{t('coverage.maintenance.empty')}</p>:<Table>
-            <TableHeader><TableRow><TableHead>{t('coverage.maintenance.resource')}</TableHead><TableHead>{t('coverage.status')}</TableHead><TableHead className="text-right">{t('coverage.maintenance.impact')}</TableHead><TableHead>{t('coverage.health.latest_evidence')}</TableHead></TableRow></TableHeader>
-            <TableBody>{data.external_maintenance_pilot.rows.map(r=>{const url=safeMaintenanceUrl(r.source_url);return <TableRow key={r.incident_key}><TableCell className="min-w-52">{url?<a className="font-medium underline underline-offset-4" href={url} target="_blank" rel="noopener noreferrer">{r.title}</a>:r.title}<span className="block text-xs text-muted-foreground font-mono">{r.incident_key.slice(0,12)}</span></TableCell><TableCell>{t('coverage.externalPilot.state.'+r.check_status)}<div className="mt-2 border-t border-border pt-2 text-xs">{r.native_task?<><a className="font-medium underline underline-offset-4" href={`https://edu-facodi.odoo.com/web#id=${r.native_task.task_id}&model=project.task&view_type=form`} target="_blank" rel="noopener noreferrer">{t('coverage.externalPilot.native.task',{id:r.native_task.task_id})}</a><span className="block">{r.native_task.stage_name}{!r.native_task.active&&` · ${t('coverage.externalPilot.native.archived')}`}</span><span className="block text-muted-foreground">{t('coverage.externalPilot.native.recorded')}: <time dateTime={r.native_task.recorded_at}>{new Date(r.native_task.recorded_at).toLocaleString(i18n.language)}</time></span></>:<span className="text-muted-foreground">{t('coverage.externalPilot.native.unlinked')}</span>}</div></TableCell><TableCell className="text-right tabular-nums">{t('coverage.maintenance.units',{count:r.affected_units})}<span className="block text-xs text-muted-foreground">{t('coverage.maintenance.courses',{count:r.affected_courses})}</span></TableCell><TableCell><time dateTime={r.checked_at}>{new Date(r.checked_at).toLocaleDateString(i18n.language)}</time></TableCell></TableRow>})}</TableBody>
-          </Table>}
         </div>}
       </section>
       <ResourceMaintenanceQueue key={JSON.stringify([institution,course])} institution={institution} course={course} units={scope}/>

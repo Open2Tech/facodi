@@ -33,7 +33,6 @@ import { resolveUnitReviewPath } from '@/entities/course/outcomePractice';
 import { UnitOutcomeItem } from '@/components/course/UnitOutcomeItem';
 import { useUnitOutcomes } from '@/features/courses/queries/useUnitOutcomes';
 import { groupReadingsByPriority } from '@/entities/course/readingPriority';
-import { useUnitReadings } from '@/features/courses/queries/useUnitReadings';
 import { useUnitLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { useUnitSequences } from '@/features/sequences/useSequences';
 import { SuggestResourceCallout } from '@/components/suggestion/SuggestResourceCallout';
@@ -65,16 +64,18 @@ export default function UnitDetails() {
   const query = useUnit(slug, unitSlug);
   const videos = useUnitVideos(query.data?.unit.learning_object_id);
   const outcomesQuery = useUnitOutcomes(query.data?.unit.learning_object_id);
-  const readingsQuery = useUnitReadings(query.data?.unit.learning_object_id);
-  const { playlistsQuery, modulesQuery } = useUnitLinkedCatalogAssets(query.data?.unit.learning_object_id);
+  const { playlistsQuery, modulesQuery, readingsQuery } = useUnitLinkedCatalogAssets(query.data?.unit.learning_object_id);
   const unitId = query.data?.unit.id;
-  const sequences = useUnitSequences(unitId);
+  const sequences = useUnitSequences(slug, unitSlug);
   const unitSequences = sequences.data ?? [];
   const sequencesPending = Boolean(unitId && sequences.isPending);
   const linkedAssetsPending = Boolean(query.data?.unit.learning_object_id
     && (playlistsQuery.isPending || modulesQuery.isPending));
   const studyPath = parseStudyPath(query.data?.unit.metadata ?? null);
-  const composedPending = !studyPath && (sequencesPending || linkedAssetsPending);
+  // Public sequence results are sufficient to render the classroom. Supplementary
+  // playlists and guides enrich it when their independent request settles.
+  const hasVisibleSequences = unitSequences.some(item => item.itemCount > 0);
+  const composedPending = !studyPath && (sequencesPending || (!hasVisibleSequences && linkedAssetsPending));
   const [params, setParams] = useContextSearchParams();
   const [engaged, setEngaged] = useState(false);
   const location = useLocation();
@@ -354,7 +355,7 @@ export default function UnitDetails() {
             {siblings.map(item => <li key={item.id}>
               <CurricularUnitLink courseSlug={course.slug} unitSlug={item.slug} state={location.state} className="flex items-baseline justify-between gap-4 py-4 hover:underline hover:underline-offset-4">
                 <span className="font-medium">{item.title}</span>
-                {ectsVerificationPending(item.metadata)
+                {item.ects_pending === true
                   ? <span className="shrink-0 text-xs text-muted-foreground">{t('ualgCurriculum.ectsPending')}</span>
                   : item.ects != null && <span className="shrink-0 font-mono text-sm tabular-nums text-muted-foreground">{item.ects} ECTS</span>}
               </CurricularUnitLink>

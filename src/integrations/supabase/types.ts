@@ -1998,39 +1998,6 @@ export type Database = {
         }
         Relationships: []
       }
-      school_outcome_review_checks: {
-        Row: {
-          checked_at: string
-          content_fingerprint: string
-          criterion_index: number
-          outcome_id: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          checked_at?: string
-          content_fingerprint: string
-          criterion_index: number
-          outcome_id: string
-          user_id?: string
-        }
-        Update: {
-          checked_at?: string
-          content_fingerprint?: string
-          criterion_index?: number
-          outcome_id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "school_outcome_review_checks_outcome_id_fkey"
-            columns: ["outcome_id"]
-            isOneToOne: false
-            referencedRelation: "learning_outcomes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       learning_outcomes: {
         Row: {
           competency_id: string | null
@@ -2732,6 +2699,39 @@ export type Database = {
             columns: ["learning_object_id"]
             isOneToOne: false
             referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_outcome_review_checks: {
+        Row: {
+          checked_at: string
+          content_fingerprint: string
+          criterion_index: number
+          outcome_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          content_fingerprint: string
+          criterion_index: number
+          outcome_id: string
+          user_id?: string
+        }
+        Update: {
+          checked_at?: string
+          content_fingerprint?: string
+          criterion_index?: number
+          outcome_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_outcome_review_checks_outcome_id_fkey"
+            columns: ["outcome_id"]
+            isOneToOne: false
+            referencedRelation: "learning_outcomes"
             referencedColumns: ["id"]
           },
         ]
@@ -3621,6 +3621,18 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      kf_odoo_mirror_slides_batch_v1: {
+        Row: {
+          channel_key: string | null
+          external_id: string | null
+          html_content: string | null
+          priority: number | null
+          seq: number | null
+          title: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       kf_odoo_mirror_slides_v1: {
         Row: {
           channel_key: string | null
@@ -3913,6 +3925,18 @@ export type Database = {
         Args: { p_evidence: Json; p_job_id: string; p_object: string }
         Returns: boolean
       }
+      get_admin_content_overview_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: number
+          archived: number
+          draft: number
+          kind: string
+          published: number
+          published_state: number
+          total: number
+        }[]
+      }
       get_analysis_job_status: {
         Args: { p_job_id: string }
         Returns: {
@@ -3951,9 +3975,29 @@ export type Database = {
           teacher_validations_recorded: number
         }[]
       }
+      get_editorial_object_type_facets_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          item_count: number
+          value: string
+        }[]
+      }
       get_editorial_sequence_order_v1: {
         Args: { p_slug: string }
         Returns: Json
+      }
+      get_editorial_status_counts_v1: {
+        Args: {
+          p_kind: string
+          p_object_type?: string
+          p_title_pattern?: string
+        }
+        Returns: {
+          active: number
+          archived: number
+          draft: number
+          published: number
+        }[]
       }
       get_learning_object_children: {
         Args: { p_parent_object_id: string; p_relation_type?: string }
@@ -4043,30 +4087,6 @@ export type Database = {
           total_items: number
         }[]
       }
-      get_admin_content_overview_v1: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          active: number
-          archived: number
-          draft: number
-          kind: string
-          published: number
-          published_state: number
-          total: number
-        }[]
-      }
-      get_editorial_object_type_facets_v1: {
-        Args: Record<PropertyKey, never>
-        Returns: { value: string; item_count: number }[]
-      }
-      get_editorial_status_counts_v1: {
-        Args: { p_kind: string; p_title_pattern?: string; p_object_type?: string }
-        Returns: { active: number; archived: number; draft: number; published: number }[]
-      }
-      get_public_unit_facet_groups_v1: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
       get_public_catalog_counts_v1: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4144,6 +4164,19 @@ export type Database = {
           verified_metadata_count: number
         }[]
       }
+      get_public_editorial_sequence_summaries_v1: {
+        Args: { p_ids: string[] }
+        Returns: {
+          cover_youtube_id: string
+          item_count: number
+          language: string
+          playlist_description: string
+          playlist_id: string
+          playlist_slug: string
+          playlist_title: string
+          unit_codes: string[]
+        }[]
+      }
       get_public_math_sequence_v1: {
         Args: { p_playlist_slug: string }
         Returns: {
@@ -4200,6 +4233,10 @@ export type Database = {
           topics: Json
           videos: Json
         }[]
+      }
+      get_public_unit_facet_groups_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       get_public_unit_learning_path_v1: {
         Args: { p_course_code: string; p_unit_code: string }
@@ -4302,29 +4339,6 @@ export type Database = {
       }
       kf_dashboard_v1: { Args: { p_days?: number }; Returns: Json }
       kf_demand_plan_v1: { Args: Record<PropertyKey, never>; Returns: Json }
-      kf_educational_coverage_summary_v1: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
-      kf_educational_coverage_unit_v1: {
-        Args: { p_unit_id: string }
-        Returns: Json
-      }
-      kf_resource_maintenance_v1: {
-        Args: {
-          p_course_slug: string
-          p_institution: string
-          p_limit: number
-          p_offset: number
-          p_status: string
-          p_type: string
-        }
-        Returns: Json
-      }
-      kf_educational_coverage_v1: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
       kf_dispatch_curricular_reuse_review_v1: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -4336,6 +4350,18 @@ export type Database = {
       kf_editor_live_role_v1: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      kf_educational_coverage_summary_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      kf_educational_coverage_unit_v1: {
+        Args: { p_unit_id: string }
+        Returns: Json
+      }
+      kf_educational_coverage_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       kf_feedback_review_plan_v1: {
         Args: Record<PropertyKey, never>
@@ -4426,6 +4452,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      kf_pull_external_maintenance_tasks_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       kf_pull_odoo_outbox_v1: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -4447,6 +4477,10 @@ export type Database = {
       }
       kf_receive_editorial_receipt: {
         Args: { p_hash: string; p_payload: Json }
+        Returns: Json
+      }
+      kf_reconcile_ambiguous_mirror_slides_v1: {
+        Args: { p_batch: Json }
         Returns: Json
       }
       kf_record_curation_assessment_v1: {
@@ -4506,6 +4540,17 @@ export type Database = {
       }
       kf_release_reviewed_curricular_reuse_v1: {
         Args: { p_dry_run?: boolean; p_job: string; p_note: string }
+        Returns: Json
+      }
+      kf_resource_maintenance_v1: {
+        Args: {
+          p_course_slug: string
+          p_institution: string
+          p_limit: number
+          p_offset: number
+          p_status: string
+          p_type: string
+        }
         Returns: Json
       }
       kf_resource_public_review_scope_v1: {
@@ -4907,6 +4952,43 @@ export type Database = {
           unit_code: string
         }[]
       }
+      list_public_editorial_sequence_directory_page_v1: {
+        Args: { p_after_id?: string; p_after_title?: string; p_limit?: number }
+        Returns: {
+          language: string
+          playlist_description: string
+          playlist_id: string
+          playlist_slug: string
+          playlist_title: string
+          unit_codes: string[]
+        }[]
+      }
+      list_public_editorial_sequence_page_v1: {
+        Args: { p_after_id?: string; p_after_title?: string; p_limit?: number }
+        Returns: {
+          cover_youtube_id: string
+          item_count: number
+          language: string
+          playlist_description: string
+          playlist_id: string
+          playlist_slug: string
+          playlist_title: string
+          unit_codes: string[]
+        }[]
+      }
+      list_public_editorial_sequences_for_unit_path_v1: {
+        Args: { p_course_slug: string; p_unit_slug: string }
+        Returns: {
+          cover_youtube_id: string
+          item_count: number
+          language: string
+          playlist_description: string
+          playlist_id: string
+          playlist_slug: string
+          playlist_title: string
+          unit_codes: string[]
+        }[]
+      }
       list_public_editorial_sequences_v1: {
         Args: { p_unit_code?: string }
         Returns: {
@@ -5115,17 +5197,6 @@ export type Database = {
         }
         Returns: string
       }
-      withdraw_reviewed_cultural_video_v1: {
-        Args: {
-          p_confirm: boolean
-          p_expected_object_updated_at: string
-          p_expected_source_updated_at: string
-          p_expected_video_updated_at: string
-          p_object: string
-          p_reason: string
-        }
-        Returns: string
-      }
       reorder_editorial_sequence_v1: {
         Args: {
           p_expected_order: string[]
@@ -5180,6 +5251,14 @@ export type Database = {
         Args: { p_profile_id: string; p_reason: string }
         Returns: string
       }
+      school_outcome_review_context_v1: {
+        Args: { p_outcome_id: string }
+        Returns: Json
+      }
+      school_outcome_review_fingerprint_v1: {
+        Args: { p_outcome_id: string }
+        Returns: string
+      }
       search_public_catalog_v1: {
         Args: {
           p_limit?: number
@@ -5231,14 +5310,6 @@ export type Database = {
           p_tag?: string
         }
         Returns: Json
-      }
-      school_outcome_review_context_v1: {
-        Args: { p_outcome_id: string }
-        Returns: Json
-      }
-      school_outcome_review_fingerprint_v1: {
-        Args: { p_outcome_id: string }
-        Returns: string
       }
       set_my_community_progress_v1: {
         Args: { p_completed?: boolean; p_module_id: string }
@@ -5320,6 +5391,17 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      withdraw_reviewed_cultural_video_v1: {
+        Args: {
+          p_confirm: boolean
+          p_expected_object_updated_at: string
+          p_expected_source_updated_at: string
+          p_expected_video_updated_at: string
+          p_object: string
+          p_reason: string
+        }
+        Returns: string
       }
     }
     Enums: {

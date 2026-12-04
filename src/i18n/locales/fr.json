@@ -258,11 +258,308 @@
     "signupHint": "Après avoir confirmé ton compte, tu peux compléter un profil d’apprentissage facultatif. L’accès au campus reste gratuit même si tu ne réponds pas.",
     "coreNotice": "En enregistrant tes réponses facultatives, tu acceptes leur utilisation pour comprendre tes besoins et orienter l’offre éducative. Tu peux les supprimer quand tu le souhaites."
   },
+  "discoveryExperiments": {
+    "electronics": {
+      "title": "Le circuit d’Ohm",
+      "input": "Tension (V)",
+      "first": "Courant (mA)",
+      "second": "Courant maximal dans cet exemple (mA)",
+      "explanation": "Dans une résistance idéale de 100 Ω, I = V/R. Multiplie le courant en ampères par 1 000 pour obtenir des milliampères."
+    },
+    "biology": {
+      "title": "L’équilibre des bases de l’ADN",
+      "input": "Paires G–C (%)",
+      "first": "Paires G–C (%)",
+      "second": "Paires A–T (%)",
+      "explanation": "Dans ce modèle d’ADN double brin, chaque paire est G–C ou A–T. Si la fraction G–C augmente, la fraction A–T diminue dans la même proportion."
+    },
+    "economy": {
+      "title": "L’offre rencontre la demande",
+      "input": "Prix (€)",
+      "first": "Quantité demandée",
+      "second": "Quantité offerte",
+      "explanation": "Dans ce marché hypothétique, la demande vaut 100 − 5p et l’offre 5p. Les quantités coïncident au prix de 10 € ; les marchés réels sont plus complexes."
+    },
+    "computing": {
+      "title": "Recherche : linéaire ou dichotomique ?",
+      "input": "Éléments de la liste triée",
+      "first": "Recherche linéaire (comparaisons max.)",
+      "second": "Recherche dichotomique (comparaisons max.)",
+      "explanation": "La recherche linéaire peut examiner tous les éléments ; la recherche dichotomique divise approximativement l’intervalle par deux à chaque comparaison. Le modèle suppose une liste triée avec accès direct aux éléments."
+    },
+    "networking": {
+      "title": "Combien d’adresses dans un sous-réseau ?",
+      "input": "Longueur du préfixe IPv4 (CIDR)",
+      "first": "Nombre total d’adresses",
+      "second": "Adresses utilisables par les hôtes",
+      "explanation": "Un sous-réseau /p contient 2^(32−p) adresses. De /24 à /30, les adresses de réseau et de diffusion sont réservées ; les autres peuvent être attribuées aux hôtes."
+    },
+    "action": "Essaie le laboratoire",
+    "reset": "Réinitialiser la valeur",
+    "notice": "Modèle simplifié, sans évaluation.",
+    "mechanicalEngineering": {
+      "title": "Engrenages en mouvement",
+      "input": "Dents de la roue menée",
+      "first": "Entrée (tr/min)",
+      "second": "Sortie (tr/min)",
+      "explanation": "Une roue de 15 dents tourne à 120 tr/min. La valeur absolue de la vitesse de la seconde est 120 × 15 / nombre de dents."
+    },
+    "mathematics": {
+      "title": "Le chiffre d’affaires en mouvement",
+      "input": "Unités vendues",
+      "first": "Chiffre d’affaires (€)",
+      "second": "Maximum dans cet exemple (€)",
+      "explanation": "Chaque unité est vendue 5 €. Ce modèle ne tient pas compte des coûts ni des remises."
+    },
+    "logistics": {
+      "title": "Quand commander ?",
+      "input": "Délai de réapprovisionnement (jours)",
+      "first": "Point de commande (unités)",
+      "second": "Maximum dans cet exemple (unités)",
+      "explanation": "Avec une demande constante de 8 unités par jour et sans stock de sécurité, le point de commande est la demande × le délai."
+    },
+    "production": {
+      "title": "Trouve le goulot d’étranglement",
+      "input": "Capacité de la troisième étape (pièces/h)",
+      "first": "Capacité de la ligne (pièces/h)",
+      "second": "Limite des deux premières (pièces/h)",
+      "explanation": "Les deux premières étapes produisent 20 et 15 pièces par heure. Le débit soutenable est la plus petite des trois capacités."
+    },
+    "astronomy": {
+      "title": "Une planète traverse son étoile",
+      "input": "Rayon de la planète (% du rayon stellaire)",
+      "first": "Lumière bloquée (%)",
+      "second": "Lumière observée (%)",
+      "explanation": "Lors du transit complet d’une planète opaque devant une étoile de luminosité uniforme, la fraction bloquée est le carré du rapport des rayons."
+    }
+  },
   "discoveries": {
     "challengeAction": "Essaie le mini-défi",
     "challengeCorrect": "Bonne réponse !",
     "challengeRetry": "Pas tout à fait. Essaie l’autre option.",
     "challenges": {
+      "psychology": {
+        "question": "Deux variables sont corrélées dans une étude. Cela prouve-t-il une causalité ?",
+        "a": "Non",
+        "b": "Oui",
+        "explanation": "Une corrélation peut refléter d’autres facteurs ; la causalité exige des preuves supplémentaires."
+      },
+      "neuroscience": {
+        "question": "Quelle structure transmet des signaux entre de nombreux neurones ?",
+        "a": "Le noyau cellulaire",
+        "b": "La synapse",
+        "explanation": "Les synapses permettent la communication entre cellules nerveuses."
+      },
+      "biochemistry": {
+        "question": "Quel effet une enzyme catalytique a-t-elle sur l’énergie d’activation ?",
+        "a": "Elle réduit l’énergie nécessaire",
+        "b": "Elle augmente toujours l’énergie nécessaire",
+        "explanation": "Le catalyseur fournit une voie réactionnelle à énergie d’activation réduite."
+      },
+      "biomedicine": {
+        "question": "Un contrôle négatif aide surtout à détecter…",
+        "a": "L’âge du matériel",
+        "b": "Une contamination ou un signal de fond",
+        "explanation": "Un contrôle négatif identifie des signaux indépendants de la cible étudiée."
+      },
+      "marketing": {
+        "question": "Une annonce a obtenu 200 clics et 10 achats attribués. Quel est le taux de conversion par clic ?",
+        "a": "5 %",
+        "b": "20 %",
+        "explanation": "Dix achats divisés par 200 clics donnent 5 %."
+      },
+      "design": {
+        "question": "Qu’est-ce qui facilite la lecture du message principal d’une affiche ?",
+        "a": "Donner la même importance à tous les éléments",
+        "b": "Créer une hiérarchie visuelle claire",
+        "explanation": "Le contraste, la taille et l’espacement guident l’attention."
+      },
+      "economy": {
+        "question": "Tu étudies au lieu de travailler une heure rémunérée. Le salaire perdu représente…",
+        "a": "Un coût d’opportunité",
+        "b": "Un impôt",
+        "explanation": "Le coût d’opportunité est la valeur de la meilleure alternative abandonnée."
+      },
+      "english": {
+        "question": "Dans « Although it was raining, we left », le connecteur exprime…",
+        "a": "Une cause",
+        "b": "Une opposition concessive",
+        "explanation": "Although introduit une idée qui contraste avec le résultat de la proposition principale."
+      },
+      "electronics": {
+        "question": "Une résistance de 6 Ω est soumise à 12 V. Quel est le courant ?",
+        "a": "2 A",
+        "b": "72 A",
+        "explanation": "La loi d’Ohm donne I = V/R, donc 12/6 = 2 A."
+      },
+      "heritage": {
+        "question": "Dans une fouille non perturbée, quelle couche tend à être plus ancienne ?",
+        "a": "La couche supérieure",
+        "b": "La couche inférieure",
+        "explanation": "La superposition place les couches inférieures plus tôt dans une séquence de dépôts intacte."
+      },
+      "modeling": {
+        "question": "Sur un dessin à l’échelle 1:50, 2 cm représentent…",
+        "a": "1 m",
+        "b": "25 cm",
+        "explanation": "Multiplie la mesure du dessin par 50 : 100 cm valent 1 m."
+      },
+      "networking": {
+        "question": "Quel protocole résout les noms de domaine en adresses IP ?",
+        "a": "HTTP",
+        "b": "DNS",
+        "explanation": "Le DNS résout des noms comme example.org en enregistrements réseau, dont les adresses IP."
+      },
+      "education": {
+        "question": "Quelle pratique guide l’apprentissage pendant une activité ?",
+        "a": "Une rétroaction formative",
+        "b": "Uniquement une note finale",
+        "explanation": "La rétroaction formative indique comment progresser lorsqu’il est encore possible d’agir."
+      },
+      "sports": {
+        "question": "Quelle grandeur décrit la distance parcourue par unité de temps ?",
+        "a": "La force",
+        "b": "La vitesse",
+        "explanation": "La vitesse moyenne en valeur absolue est la distance totale divisée par le temps écoulé."
+      },
+      "management": {
+        "question": "Une équipe a une tâche urgente et importante. Dans une matrice de priorités, elle doit…",
+        "a": "La traiter en priorité",
+        "b": "La reporter automatiquement",
+        "explanation": "La matrice d’Eisenhower distingue urgence et importance pour orienter les priorités."
+      },
+      "administration": {
+        "question": "Quel document consigne les décisions d’une réunion ?",
+        "a": "Une facture",
+        "b": "Un procès-verbal",
+        "explanation": "Le procès-verbal consigne les décisions et engagements pour faciliter leur suivi."
+      },
+      "positioning": {
+        "question": "Le positionnement d’une marque définit surtout…",
+        "a": "Comment elle souhaite être perçue face aux alternatives",
+        "b": "La couleur de tous les emballages",
+        "explanation": "Le positionnement clarifie la proposition de valeur et la différenciation pertinente pour un public."
+      },
+      "communication": {
+        "question": "Tu reçois une information accompagnée d’une image sans contexte. Quelle est une bonne première vérification ?",
+        "a": "La partager immédiatement",
+        "b": "Chercher l’origine et le contexte de l’image",
+        "explanation": "L’origine, la date et le contexte permettent d’évaluer si l’image étaye l’affirmation."
+      },
+      "schoolPortugal": {
+        "question": "Si 80 € augmentent de 25 %, quel est le nouveau montant ?",
+        "a": "100 €",
+        "b": "105 €",
+        "explanation": "25 % de 80 € valent 20 € ; la somme est de 100 €."
+      },
+      "libras": {
+        "question": "En langue des signes brésilienne (Libras), les expressions faciales peuvent avoir une fonction…",
+        "a": "Purement décorative",
+        "b": "Grammaticale",
+        "explanation": "Les expressions non manuelles peuvent marquer les questions et d’autres éléments grammaticaux de la Libras."
+      },
+      "webInformatics": {
+        "question": "Quel élément HTML fournit une étiquette accessible à un champ de formulaire ?",
+        "a": "label",
+        "b": "br",
+        "explanation": "Un label associé à l’input identifie le champ, y compris pour les technologies d’assistance."
+      },
+      "bioengineering": {
+        "question": "Qu’est-ce qui rend la comparaison de deux biomatériaux plus informative ?",
+        "a": "Modifier toutes les conditions à la fois",
+        "b": "Maintenir des conditions comparables et contrôler les variables",
+        "explanation": "Le contrôle des variables aide à attribuer les différences observées au matériau étudié."
+      },
+      "marineBiology": {
+        "question": "Quel processus soutient une grande partie de la production primaire dans les eaux de surface éclairées ?",
+        "a": "La photosynthèse du phytoplancton",
+        "b": "L’évaporation",
+        "explanation": "Le phytoplancton utilise la lumière et le carbone inorganique pour produire de la matière organique."
+      },
+      "biotechnology": {
+        "question": "Quelle molécule est habituellement amplifiée par PCR conventionnelle ?",
+        "a": "Un lipide",
+        "b": "Un segment d’ADN",
+        "explanation": "La PCR utilise des cycles de réaction pour amplifier une séquence d’ADN définie."
+      },
+      "computerEngineering": {
+        "question": "Deux processus actualisent le même compteur sans synchronisation. Que peut-il arriver ?",
+        "a": "Une condition de concurrence",
+        "b": "Une résolution DNS",
+        "explanation": "Le résultat peut dépendre de l’ordre des opérations et entraîner des mises à jour perdues."
+      },
+      "businessManagement": {
+        "question": "Une entreprise vend 100 unités à 20 € chacune. Quel est le chiffre d’affaires avant déductions ?",
+        "a": "200 €",
+        "b": "2 000 €",
+        "explanation": "Le chiffre d’affaires brut est la quantité multipliée par le prix unitaire."
+      },
+      "tourism": {
+        "question": "Une région reçoit la majorité de ses visiteurs en août. Quel phénomène décrit cette concentration ?",
+        "a": "La saisonnalité",
+        "b": "L’inflation monétaire",
+        "explanation": "La saisonnalité est la variation prévisible de la demande au cours de l’année."
+      },
+      "accounting": {
+        "question": "Une entreprise règle 100 € d’une dette fournisseur. Son passif…",
+        "a": "Diminue de 100 €",
+        "b": "Augmente de 100 €",
+        "explanation": "Le paiement réduit la dette et la trésorerie du même montant."
+      },
+      "computing": {
+        "question": "Une liste triée contient 1 024 éléments. Quelle stratégie réduit le plus vite l’espace de recherche ?",
+        "a": "Vérifier un à un",
+        "b": "Diviser l’intervalle en deux",
+        "explanation": "La recherche dichotomique élimine environ la moitié des candidats à chaque étape."
+      },
+      "mathematics": {
+        "question": "Le chiffre d’affaires est R(x) = 5x. Si la quantité vendue double, le chiffre d’affaires…",
+        "a": "Double",
+        "b": "Est multiplié par cinq",
+        "explanation": "La relation est linéaire et passe par l’origine : R(2x) = 2R(x)."
+      },
+      "civil": {
+        "question": "Une poutre sur deux appuis simples reçoit une charge verticale ponctuelle au centre. Où le moment fléchissant est-il maximal en valeur absolue ?",
+        "a": "Aux appuis",
+        "b": "Au centre",
+        "explanation": "Dans ce modèle, le moment augmente jusqu’à la charge centrale puis diminue vers l’autre appui."
+      },
+      "german": {
+        "question": "Comment remercier en allemand ?",
+        "a": "Danke",
+        "b": "Bitte",
+        "explanation": "Danke signifie merci ; Bitte peut signifier s’il vous plaît ou de rien."
+      },
+      "spanish": {
+        "question": "En espagnol, quel mot signifie actuellement ?",
+        "a": "Eventualmente",
+        "b": "Actualmente",
+        "explanation": "Actualmente renvoie au présent ; eventualmente indique une possibilité ou un fait occasionnel, selon le contexte."
+      },
+      "french": {
+        "question": "Quelle expression indique que l’on se reverra le lendemain ?",
+        "a": "À demain",
+        "b": "À bientôt",
+        "explanation": "À demain désigne le lendemain ; À bientôt ne précise pas la date."
+      },
+      "italian": {
+        "question": "Quel est le pluriel italien de libro ?",
+        "a": "Libros",
+        "b": "Libri",
+        "explanation": "De nombreux noms masculins italiens terminés par -o forment leur pluriel en -i."
+      },
+      "japanese": {
+        "question": "Quel caractère est le hiragana de la voyelle a ?",
+        "a": "あ",
+        "b": "ア",
+        "explanation": "あ est un hiragana ; ア représente le même son en katakana."
+      },
+      "professionalEnglish": {
+        "question": "Quelle phrase demande poliment une livraison avec une échéance dans un courriel professionnel ?",
+        "a": "Send the file now.",
+        "b": "Could you send the file by Friday?",
+        "explanation": "Could you atténue la demande et by Friday précise l’échéance."
+      },
       "biology": {
         "question": "Si un brin d’ADN commence par GGA, quelle est la séquence complémentaire ?",
         "a": "GGA",
@@ -513,6 +810,8 @@
     "ruaCase": "Écouter le témoignage sur RUA FM"
   },
   "brand": {
+    "beta": "Bêta",
+    "betaNotice": "FACODI est en bêta publique. Certaines fonctionnalités peuvent évoluer ou présenter des instabilités ponctuelles.",
     "tagline": "Un campus numérique ouvert",
     "description": "Cours, unités d'enseignement et ressources éducatives pour suivre le fil du savoir. Apprenez à votre rythme avec FACODI.",
     "home": "FACODI — accueil",
@@ -4126,25 +4425,6 @@
       "observed_last_24h": "Observés dans les dernières 24 h",
       "observed_last_7d": "Observés dans les 7 derniers jours",
       "oldest_due_at": "Plus ancienne vérification en retard"
-    },
-    "externalPilot": {
-      "title": "Pilote de maintenance des références externes",
-      "description": "Pilote global de six références. Demandes enregistrées dans KF, et non missions Odoo ni pannes confirmées. Une demande inactive peut indiquer une sortie du périmètre ; elle ne prouve pas une récupération.",
-      "open": "Demandes ouvertes",
-      "inactive": "Demandes inactives",
-      "state": {
-        "requires_review": "Révision nécessaire",
-        "timeout_inconclusive": "Non concluant",
-        "source_changed": "Source modifiée"
-      },
-      "native": {
-        "linked": "Avec observation de mission",
-        "notice": "Dernier état enregistré dans Odoo, ni état en temps réel ni preuve de résolution. L’absence de reçu ne prouve pas l’absence de tâche.",
-        "task": "Mission #{{id}}",
-        "archived": "Archivée",
-        "recorded": "Enregistré le",
-        "unlinked": "Aucune tâche rapprochée"
-      }
     },
     "baselines": {
       "title": "Seuils opérationnels par modalité",

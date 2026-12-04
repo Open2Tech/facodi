@@ -258,11 +258,308 @@
     "signupHint": "After confirming your account, you can complete an optional learning profile. Campus access stays free even if you skip it.",
     "coreNotice": "By saving voluntary answers, you agree to their use to understand your needs and inform educational provision. You can delete them whenever you wish."
   },
+  "discoveryExperiments": {
+    "electronics": {
+      "title": "Ohm’s circuit",
+      "input": "Voltage (V)",
+      "first": "Current (mA)",
+      "second": "Maximum current in this example (mA)",
+      "explanation": "For an ideal 100 Ω resistor, I = V/R. Multiply current in amperes by 1,000 to obtain milliamperes."
+    },
+    "biology": {
+      "title": "DNA base balance",
+      "input": "G–C pairs (%)",
+      "first": "G–C pairs (%)",
+      "second": "A–T pairs (%)",
+      "explanation": "In this double-stranded DNA model, each pair is G–C or A–T. As the G–C fraction rises, the A–T fraction falls by the same amount."
+    },
+    "economy": {
+      "title": "Supply meets demand",
+      "input": "Price (€)",
+      "first": "Quantity demanded",
+      "second": "Quantity supplied",
+      "explanation": "In this hypothetical market, demand is 100 − 5p and supply is 5p. Quantities match at €10; real markets are more complex."
+    },
+    "computing": {
+      "title": "Search: linear or binary?",
+      "input": "Sorted list elements",
+      "first": "Linear search (max. comparisons)",
+      "second": "Binary search (max. comparisons)",
+      "explanation": "Linear search may examine every element; binary search roughly halves the interval on each comparison. The model assumes a sorted list with direct access to elements."
+    },
+    "networking": {
+      "title": "How many addresses fit in a subnet?",
+      "input": "IPv4 prefix length (CIDR)",
+      "first": "Total addresses",
+      "second": "Usable host addresses",
+      "explanation": "A /p subnet has 2^(32−p) addresses. For /24 to /30, the network and broadcast addresses are reserved; the rest can be assigned to hosts."
+    },
+    "action": "Try the lab",
+    "reset": "Reset value",
+    "notice": "Simplified model, not an assessment.",
+    "mechanicalEngineering": {
+      "title": "Gears in motion",
+      "input": "Driven gear teeth",
+      "first": "Input (rpm)",
+      "second": "Output (rpm)",
+      "explanation": "A 15-tooth gear spins at 120 rpm. The second gear's speed is 120 × 15 / tooth count in magnitude."
+    },
+    "mathematics": {
+      "title": "Revenue in motion",
+      "input": "Units sold",
+      "first": "Revenue (€)",
+      "second": "Maximum revenue in this example (€)",
+      "explanation": "Each unit sells for €5. This model excludes costs and discounts."
+    },
+    "logistics": {
+      "title": "When should you reorder?",
+      "input": "Lead time (days)",
+      "first": "Reorder point (units)",
+      "second": "Maximum in this example (units)",
+      "explanation": "With constant demand of 8 units per day and no safety stock, the reorder point equals demand × lead time."
+    },
+    "production": {
+      "title": "Find the bottleneck",
+      "input": "Third-stage capacity (pieces/h)",
+      "first": "Line capacity (pieces/h)",
+      "second": "First two stages' limit (pieces/h)",
+      "explanation": "The first two stages produce 20 and 15 pieces per hour. Sustainable throughput is the smallest of the three capacities."
+    },
+    "astronomy": {
+      "title": "A planet crosses its star",
+      "input": "Planet radius (% of stellar radius)",
+      "first": "Blocked light (%)",
+      "second": "Observed light (%)",
+      "explanation": "During a full transit of an opaque planet across a uniformly bright star, the blocked fraction is the square of the radius ratio."
+    }
+  },
   "discoveries": {
     "challengeAction": "Try the micro-challenge",
     "challengeCorrect": "Correct!",
     "challengeRetry": "Not quite. Try the other option.",
     "challenges": {
+      "psychology": {
+        "question": "Two variables correlate in a study. Does that prove causation?",
+        "a": "No",
+        "b": "Yes",
+        "explanation": "Correlation can reflect other factors; causation requires further evidence."
+      },
+      "neuroscience": {
+        "question": "Which structure transmits signals between many neurons?",
+        "a": "The cell nucleus",
+        "b": "The synapse",
+        "explanation": "Synapses enable communication between nerve cells."
+      },
+      "biochemistry": {
+        "question": "How does a catalytic enzyme affect activation energy?",
+        "a": "It lowers the required energy",
+        "b": "It always raises the required energy",
+        "explanation": "The catalyst provides a reaction pathway with lower activation energy."
+      },
+      "biomedicine": {
+        "question": "A negative control mainly helps detect…",
+        "a": "The age of the equipment",
+        "b": "Contamination or background signal",
+        "explanation": "A negative control identifies signals unrelated to the target being tested."
+      },
+      "marketing": {
+        "question": "An ad had 200 clicks and 10 attributed purchases. What was its click-to-purchase conversion rate?",
+        "a": "5%",
+        "b": "20%",
+        "explanation": "Ten purchases divided by 200 clicks equals 5%."
+      },
+      "design": {
+        "question": "What helps readers find the main message on an informational poster?",
+        "a": "Giving every element equal prominence",
+        "b": "Creating a clear visual hierarchy",
+        "explanation": "Contrast, size and spacing guide the reader’s attention."
+      },
+      "economy": {
+        "question": "You study instead of working a paid hour. The foregone wage represents…",
+        "a": "An opportunity cost",
+        "b": "A tax",
+        "explanation": "Opportunity cost is the value of the best alternative you give up."
+      },
+      "english": {
+        "question": "In “Although it was raining, we left”, the connector expresses…",
+        "a": "A cause",
+        "b": "A concessive contrast",
+        "explanation": "Although introduces an idea that contrasts with the outcome in the main clause."
+      },
+      "electronics": {
+        "question": "A 6 Ω resistor has 12 V across it. What is the current?",
+        "a": "2 A",
+        "b": "72 A",
+        "explanation": "Ohm’s law gives I = V/R, so 12/6 = 2 A."
+      },
+      "heritage": {
+        "question": "In an undisturbed excavation, which layer tends to be older?",
+        "a": "The upper layer",
+        "b": "The lower layer",
+        "explanation": "Superposition places lower layers earlier in an intact depositional sequence."
+      },
+      "modeling": {
+        "question": "On a 1:50 drawing, 2 cm represent…",
+        "a": "1 m",
+        "b": "25 cm",
+        "explanation": "Multiply the drawing dimension by 50: 100 cm equals 1 m."
+      },
+      "networking": {
+        "question": "Which protocol resolves domain names to IP addresses?",
+        "a": "HTTP",
+        "b": "DNS",
+        "explanation": "DNS resolves names such as example.org to network records, including IP addresses."
+      },
+      "education": {
+        "question": "Which practice helps guide learning during an activity?",
+        "a": "Formative feedback",
+        "b": "Only a final grade",
+        "explanation": "Formative feedback shows how to improve while there is still time to act."
+      },
+      "sports": {
+        "question": "Which quantity describes distance travelled per unit of time?",
+        "a": "Force",
+        "b": "Speed",
+        "explanation": "Average speed is total distance divided by elapsed time."
+      },
+      "management": {
+        "question": "A team has an urgent and important task. In a priority matrix, it should…",
+        "a": "Prioritize it",
+        "b": "Automatically postpone it",
+        "explanation": "The Eisenhower matrix separates urgency and importance to guide priorities."
+      },
+      "administration": {
+        "question": "Which document records decisions made during a meeting?",
+        "a": "An invoice",
+        "b": "Meeting minutes",
+        "explanation": "Minutes document decisions and commitments for follow-up."
+      },
+      "positioning": {
+        "question": "Brand positioning primarily defines…",
+        "a": "How the brand aims to be perceived relative to alternatives",
+        "b": "The colour of every package",
+        "explanation": "Positioning clarifies the value proposition and relevant differentiation for an audience."
+      },
+      "communication": {
+        "question": "You receive a news item with an image lacking context. What is a good first verification step?",
+        "a": "Share it immediately",
+        "b": "Trace the image’s origin and context",
+        "explanation": "Origin, date and context help determine whether the image supports the claim."
+      },
+      "schoolPortugal": {
+        "question": "If €80 increases by 25%, what is the new amount?",
+        "a": "€100",
+        "b": "€105",
+        "explanation": "25% of €80 is €20; adding gives €100."
+      },
+      "libras": {
+        "question": "In Brazilian Sign Language (Libras), facial expressions can have a…",
+        "a": "Purely decorative function",
+        "b": "Grammatical function",
+        "explanation": "Non-manual expressions can mark questions and other grammatical features in Libras."
+      },
+      "webInformatics": {
+        "question": "Which HTML element gives a form field an accessible label?",
+        "a": "label",
+        "b": "br",
+        "explanation": "A label associated with an input identifies the field, including for assistive technology."
+      },
+      "bioengineering": {
+        "question": "What makes a comparison of two biomaterials more informative?",
+        "a": "Changing all conditions at once",
+        "b": "Keeping comparable conditions and controlling variables",
+        "explanation": "Controlling variables helps attribute observed differences to the material being studied."
+      },
+      "marineBiology": {
+        "question": "What process supports much of primary production in sunlit surface waters?",
+        "a": "Phytoplankton photosynthesis",
+        "b": "Evaporation",
+        "explanation": "Phytoplankton use light and inorganic carbon to produce organic matter."
+      },
+      "biotechnology": {
+        "question": "Which molecule is typically amplified by conventional PCR?",
+        "a": "A lipid",
+        "b": "A DNA segment",
+        "explanation": "PCR uses reaction cycles to amplify a defined DNA sequence."
+      },
+      "computerEngineering": {
+        "question": "Two processes update the same counter without synchronization. What can occur?",
+        "a": "A race condition",
+        "b": "DNS resolution",
+        "explanation": "The result can depend on operation ordering, causing lost updates."
+      },
+      "businessManagement": {
+        "question": "A business sells 100 units at €20 each. What is sales revenue before deductions?",
+        "a": "€200",
+        "b": "€2,000",
+        "explanation": "Gross sales revenue is quantity multiplied by unit price."
+      },
+      "tourism": {
+        "question": "A region receives most visitors in August. What describes this concentration?",
+        "a": "Seasonality",
+        "b": "Monetary inflation",
+        "explanation": "Seasonality is the predictable variation in demand throughout the year."
+      },
+      "accounting": {
+        "question": "A company pays €100 of a supplier debt. Its liabilities…",
+        "a": "Decrease by €100",
+        "b": "Increase by €100",
+        "explanation": "The payment reduces both the debt and cash by the same amount."
+      },
+      "computing": {
+        "question": "A sorted list contains 1,024 elements. Which strategy shrinks the search space faster?",
+        "a": "Check one at a time",
+        "b": "Halve the interval",
+        "explanation": "Binary search discards about half the candidates at each step."
+      },
+      "mathematics": {
+        "question": "Revenue is R(x) = 5x. If the quantity sold doubles, revenue…",
+        "a": "Doubles",
+        "b": "Increases fivefold",
+        "explanation": "The relation is linear and passes through the origin: R(2x) = 2R(x)."
+      },
+      "civil": {
+        "question": "A simply supported beam carries a vertical point load at its centre. Where is the absolute bending moment greatest?",
+        "a": "At the supports",
+        "b": "At the centre",
+        "explanation": "In this model, the moment increases towards the central load and decreases towards the other support."
+      },
+      "german": {
+        "question": "How do you say thank you in German?",
+        "a": "Danke",
+        "b": "Bitte",
+        "explanation": "Danke means thank you; Bitte can mean please or you're welcome."
+      },
+      "spanish": {
+        "question": "In Spanish, which word means currently?",
+        "a": "Eventualmente",
+        "b": "Actualmente",
+        "explanation": "Actualmente refers to the present; eventualmente denotes possibility or occasional occurrence, depending on context."
+      },
+      "french": {
+        "question": "Which French expression means see you tomorrow?",
+        "a": "À demain",
+        "b": "À bientôt",
+        "explanation": "À demain specifies the next day; À bientôt does not specify a date."
+      },
+      "italian": {
+        "question": "What is the Italian plural of libro?",
+        "a": "Libros",
+        "b": "Libri",
+        "explanation": "Many Italian masculine nouns ending in -o form the plural in -i."
+      },
+      "japanese": {
+        "question": "Which character is the hiragana for the vowel a?",
+        "a": "あ",
+        "b": "ア",
+        "explanation": "あ is hiragana; ア represents the same sound in katakana."
+      },
+      "professionalEnglish": {
+        "question": "Which sentence politely requests a deadline in a professional email?",
+        "a": "Send the file now.",
+        "b": "Could you send the file by Friday?",
+        "explanation": "Could you softens the request, and by Friday specifies the deadline."
+      },
       "biology": {
         "question": "If a DNA strand starts GGA, what is the complementary sequence?",
         "a": "GGA",
@@ -513,6 +810,8 @@
     "ruaCase": "Hear the RUA FM story"
   },
   "brand": {
+    "beta": "Beta",
+    "betaNotice": "FACODI is in public beta. Some features may change or experience occasional instability.",
     "tagline": "An open digital campus",
     "description": "Courses, curricular units and educational resources to follow the thread of knowledge. Learn at your own pace with FACODI.",
     "home": "FACODI — home",
@@ -4126,25 +4425,6 @@
       "observed_last_24h": "Observed in last 24 hours",
       "observed_last_7d": "Observed in last 7 days",
       "oldest_due_at": "Oldest overdue recheck"
-    },
-    "externalPilot": {
-      "title": "External reference maintenance pilot",
-      "description": "Global pilot of six references. Demands registered in KF, not Odoo missions or confirmed failures. An inactive demand may mean departure from scope; it does not prove recovery.",
-      "open": "Open demands",
-      "inactive": "Inactive demands",
-      "state": {
-        "requires_review": "Review required",
-        "timeout_inconclusive": "Inconclusive",
-        "source_changed": "Source changed"
-      },
-      "native": {
-        "linked": "With task observation",
-        "notice": "Last recorded Odoo state, not live status or proof of recovery. No receipt does not prove no task exists.",
-        "task": "Task #{{id}}",
-        "archived": "Archived",
-        "recorded": "Recorded at",
-        "unlinked": "No reconciled task"
-      }
     },
     "baselines": {
       "title": "Operational baselines by modality",

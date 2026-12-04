@@ -1,4 +1,5 @@
 import type { Json } from '@/integrations/supabase/types';
+import { readReadingPriority, type ReadingPriority } from './readingPriority';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 
@@ -11,6 +12,7 @@ export interface LinkedCatalogAsset {
   language?: string | null;
   metadata?: Json | null;
   objectives?: Json | null;
+  editorialPriority?: ReadingPriority;
 }
 
 export type LinkedAssetType = 'playlist' | 'collection' | 'video' | 'module' | 'document' | 'external_resource';
@@ -23,7 +25,7 @@ export async function listLinkedCatalogAssetGroups(parentId: string, types: read
   if (!types.length) return groups;
 
   const { data: relations, error } = await supabase.from('learning_object_relations')
-    .select('child_object_id, position')
+    .select('child_object_id, position, metadata')
     .eq('parent_object_id', parentId)
     .eq('relation_type', 'contains')
     .order('position', { nullsFirst: false })
@@ -60,7 +62,9 @@ export async function listLinkedCatalogAssetGroups(parentId: string, types: read
     const entry = assets.get(relation.child_object_id);
     if (!entry || seen.has(entry.asset.id)) continue;
     seen.add(entry.asset.id);
-    groups[entry.type]!.push(entry.asset);
+    groups[entry.type]!.push(entry.type === 'external_resource'
+      ? { ...entry.asset, editorialPriority: readReadingPriority(relation.metadata) }
+      : entry.asset);
   }
   return groups;
 }

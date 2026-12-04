@@ -14,17 +14,19 @@ export function useLinkedCatalogAssets(parentId: string | null | undefined, type
   });
 }
 
-/** Both UC sections share a request and cache entry. */
+/** UC modules, playlists and readings share the same RLS-visible relation request. */
 export function useUnitLinkedCatalogAssets(parentId: string | null | undefined) {
   const query = useQuery({
-    queryKey: ['facodi', 'linked-catalog-assets', 'unit-playlists-and-modules', parentId ?? ''],
-    queryFn: ({ signal }) => listLinkedCatalogAssetGroups(parentId!, ['playlist', 'module'], signal),
+    queryKey: ['facodi', 'linked-catalog-assets', 'unit-materials', parentId ?? ''],
+    queryFn: ({ signal }) => listLinkedCatalogAssetGroups(parentId!, ['playlist', 'module', 'external_resource'], signal),
     enabled: !!parentId,
     staleTime: 10 * 60_000,
   });
   return {
     playlistsQuery: { ...query, data: query.data?.playlist },
     modulesQuery: { ...query, data: query.data?.module },
+    readingsQuery: { ...query, data: query.data?.external_resource?.flatMap(asset =>
+      asset.sourceUrl?.startsWith('https://') ? [{ ...asset, sourceUrl: asset.sourceUrl }] : []) },
   };
 }
 

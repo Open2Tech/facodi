@@ -226,12 +226,12 @@ describe('FACODI Data API contract', () => {
         expect(params.has('outline.published')).toBe(false);
         expect(params.has('selected.published')).toBe(false);
         expect(params.get('outline.order')).toBe('year.asc.nullslast,semester.asc.nullslast,position.asc.nullslast,title.asc,id.asc');
-        expect(params.get('select')).toContain('outline:curricular_units(');
+        expect(params.get('select')).toContain('outline:curricular_units(id,slug,title,code,ects,ects_pending:metadata->ects_requires_fchs_confirmation,year,semester,position)');
         expect(params.get('select')).toContain('selected:curricular_units(*,learning_objects(id,slug,title,published,status,metadata))');
         if (params.get('slug') !== 'eq.lesti') return HttpResponse.json(null);
         return HttpResponse.json({
           id: 'c1', slug: 'lesti',
-          outline: [{ id: 'u1', slug: 'a' }, { id: 'u2', slug: 'b' }, { id: 'u3', slug: 'b' }],
+          outline: [{ id: 'u1', slug: 'a', ects_pending: true }, { id: 'u2', slug: 'b', ects_pending: null }, { id: 'u3', slug: 'b', ects_pending: false }],
           selected: params.get('selected.slug') === 'eq.b'
             ? [{ id: 'u3', slug: 'b', title: 'Duplicate' }, { id: 'u2', slug: 'b', title: 'B', published: false }]
             : [],
@@ -244,6 +244,7 @@ describe('FACODI Data API contract', () => {
     expect(result?.course).toEqual({ id: 'c1', slug: 'lesti' });
     expect(result?.unit).toMatchObject({ id: 'u2', title: 'B', published: false });
     expect(result?.outline.map(item => item.id)).toEqual(['u1', 'u2', 'u3']);
+    expect(result?.outline.map(item => item.ects_pending)).toEqual([true, null, false]);
     expect(requests).toBe(3);
   });
   it('searches public resources through the v4 RPC with area, search, type and tag', async () => {
