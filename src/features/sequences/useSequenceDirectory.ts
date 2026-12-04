@@ -29,7 +29,7 @@ export function useSequenceDirectory(requireComplete: boolean) {
   const complete = useQuery({
     queryKey: [...sequenceKeys.directory, 'complete', first.dataUpdatedAt],
     queryFn: ({ signal }) => completeSequenceDirectory(first.data!, signal),
-    enabled: first.isSuccess && (requireComplete || firstIds.length === 0 || initial.isSuccess),
+    enabled: first.isSuccess && (requireComplete || firstIds.length === 0 || initial.isSuccess || initial.isError),
     staleTime,
     retry: false,
   });

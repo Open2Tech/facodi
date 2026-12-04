@@ -36,13 +36,14 @@ export default function Sequences() {
   const unfilteredArea = filterSequences(directory ?? [], search, language);
   const matching = area ? filterSequences(unfilteredArea, '', '', area) : unfilteredArea;
   const areaCounts = complete.data ? countStudyAreas(unfilteredArea, sequence => sequence.title + ' ' + sequence.description) : undefined;
-  const pageIds = matching.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(sequence => sequence.id);
+  const pageEntries = matching.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageIds = pageEntries.map(sequence => sequence.id);
   const summaries = useSequenceSummaries(pageIds, !!directory);
-  const rememberDeparture = useCatalogContinuity(results, !!directory && !first.isError && (!pageIds.length || summaries.isSuccess));
-  const pageItems = summaries.data ?? [];
-  const blockingError = first.error ?? (requireComplete ? complete.error : null) ?? summaries.error;
-  const retry = () => { if (first.isError || summaries.isError) void first.refetch(); if (complete.isError) void complete.refetch(); if (summaries.isError) void summaries.refetch(); };
-  const loading = !directory || (!!pageIds.length && summaries.isPending);
+  const rememberDeparture = useCatalogContinuity(results, !!directory && !first.isError && (!pageIds.length || summaries.isSuccess || summaries.isError));
+  const pageItems = summaries.data ?? pageEntries;
+  const blockingError = first.error ?? (requireComplete ? complete.error : null);
+  const retry = () => { if (first.isError) void first.refetch(); if (complete.isError) void complete.refetch(); };
+  const loading = !directory;
   const videoFilters = new URLSearchParams({ type: 'video' });
   if (search.trim()) videoFilters.set('search', search.trim());
   if (language) videoFilters.set('language', language);
@@ -70,6 +71,7 @@ export default function Sequences() {
         : pageItems.length ? <SequenceList sequences={pageItems} />
         : chips.length || page > 1 ? <PageState level="h2" title={t('sequences.noMatches')} description={t('sequences.noMatchesText')} />
         : <PageState level="h2" title={t('sequences.empty')} description={t('sequences.emptyText')} />}
+      {!blockingError && summaries.isError && <PageState compact level="h2" title={t('common.error')} description={summaries.error.message} retry={() => void summaries.refetch()} />}
       {complete.isSuccess && !blockingError && <Pagination page={page} total={matching.length} onChange={changePage} />}
       {!requireComplete && !blockingError && !loading && !complete.isSuccess && (complete.error
         ? <PageState compact level="h2" title={t('common.error')} description={complete.error.message} retry={() => void complete.refetch()} />

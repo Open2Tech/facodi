@@ -1774,6 +1774,41 @@ for (const surface of ['sequence', 'unit'] as const) {
   }
 }
 
+test('sequence directory remains usable while summaries fail and recovers on retry', async ({ page }) => {
+  const row = {
+    playlist_id: 'p1', playlist_slug: 'sequence-one', playlist_title: 'Sequence one',
+    playlist_description: 'A real directory entry', language: 'en', unit_codes: [],
+    item_count: 3, cover_youtube_id: '',
+  };
+  let releaseSummary!: () => void;
+  const summaryReleased = new Promise<void>(resolve => { releaseSummary = resolve; });
+  let attempts = 0;
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequence_directory_page_v1', route => route.fulfill({ json: [row] }));
+  await page.route('**/rest/v1/rpc/get_public_editorial_sequence_summaries_v1', async route => {
+    attempts++;
+    if (attempts === 1) {
+      await summaryReleased;
+      return route.fulfill({ status: 500, json: { code: '57014', message: 'statement timeout' } });
+    }
+    return route.fulfill({ json: [row] });
+  });
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/rpc/get_public_sequence_community_completions_v1', route => route.fulfill({ json: null }));
+
+  try {
+    await page.goto('/sequences');
+    await expect(page.getByRole('link', { name: /Sequence one/ })).toBeVisible();
+    await expect(page.getByText('3 lessons')).toHaveCount(0);
+  } finally {
+    releaseSummary();
+  }
+  await expect(page.getByText('statement timeout')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Sequence one/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('3 lessons')).toBeVisible();
+  await expect(page.getByText('statement timeout')).toHaveCount(0);
+});
+
 test('study sequence catalogue searches, filters regional languages and paginates through the URL', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-07-01T12:00:00Z') });
   const rows = Array.from({ length: 51 }, (_, index) => ({
