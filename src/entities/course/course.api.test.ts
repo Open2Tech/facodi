@@ -191,18 +191,27 @@ describe('FACODI Data API contract', () => {
     }));
     expect(await listUnits({ search: 'a,b%', language: '', page: 1, course: 'lesti', year: 2, semester: 3 })).toEqual({ items: [], total: 0 });
   });
-  it('builds unit facets from public units only', async () => {
-    server.use(http.get(`${endpoint}/curricular_units`, ({ request }) => {
-      const url = new URL(request.url);
-      expect(url.searchParams.get('status')).toBe('eq.active');
-      expect(url.searchParams.get('courses.published')).toBe('eq.true');
-      const course = { slug: 'lesti', code: 'LESTI', title: 'LESTI' };
-      return HttpResponse.json([{ year: 1, semester: 2, courses: course }, { year: 1, semester: 1, courses: course }, { year: 2, semester: 3, courses: course }]);
+  it('builds exact unit facets from grouped public units in one request', async () => {
+    let calls = 0;
+    server.use(http.post(`${endpoint}/rpc/get_public_unit_facet_groups_v1`, ({ request }) => {
+      calls++;
+      expect(request.headers.get('Content-Profile')).toBe('facodi');
+      return HttpResponse.json([
+        {course_slug:'lesti',course_label:'LESTI',year:1,semester:2,item_count:2001},
+        {course_slug:'lesti',course_label:'LESTI',year:1,semester:1,item_count:1},
+        {course_slug:'lesti',course_label:'LESTI',year:2,semester:3,item_count:1},
+      ]);
     }));
     const facets = await getUnitFacets();
-    expect(facets.courses).toEqual([{ value: 'lesti', label: 'LESTI', count: 3 }]);
-    expect(facets.years.map(option => [option.value, option.count])).toEqual([[1, 2], [2, 1]]);
-    expect(facets.semesterYears).toEqual({ 1: [1], 2: [1], 3: [2] });
+    expect(facets.total).toBe(2003);
+    expect(facets.courses).toEqual([{value:'lesti',label:'LESTI',count:2003}]);
+    expect(facets.years.map(option => [option.value, option.count])).toEqual([[1,2002],[2,1]]);
+    expect(facets.semesterYears).toEqual({1:[1],2:[1],3:[2]});
+    expect(calls).toBe(1);
+  });
+  it('does not mask public facet permission failures', async () => {
+    server.use(http.post(`${endpoint}/rpc/get_public_unit_facet_groups_v1`, () => HttpResponse.json({code:'42501',message:'Denied'},{status:403})));
+    await expect(getUnitFacets()).rejects.toThrow();
   });
   it('resolves a unit and ordered course outline in a single public request', async () => {
     let requests = 0;

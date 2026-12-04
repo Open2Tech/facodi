@@ -160,32 +160,51 @@ export async function listUnits({ search, page, course, year, semester, sort = '
 
 export interface FacetOption<T extends string | number = string | number> { value: T; label: string; count: number }
 
-function tally<T extends string | number>(map: Map<T, FacetOption<T>>, value: T | null, label: string) {
+function tally<T extends string | number>(map: Map<T, FacetOption<T>>, value: T | null, label: string, count = 1) {
   if (value == null) return;
   const entry = map.get(value);
-  if (entry) entry.count += 1;
-  else map.set(value, { value, label, count: 1 });
+  if (entry) entry.count += count;
+  else map.set(value, { value, label, count });
 }
 
-/** Facet counts across every public unit (bounded), so filters only offer values that exist. */
+type UnitFacetGroup = { course_slug: string; course_label: string; year: number | null; semester: number | null; item_count: number };
+
+function buildUnitFacets(groups: UnitFacetGroup[]) {
+  const courses = new Map<string, FacetOption<string>>();
+  const years = new Map<number, FacetOption<number>>();
+  const semesters = new Map<number, FacetOption<number>>();
+  const semesterYears: Record<number, number[]> = {};
+  let total = 0;
+  for (const row of groups) {
+    total += row.item_count;
+    if (row.semester != null && row.year != null && !(semesterYears[row.semester] ??= []).includes(row.year)) semesterYears[row.semester].push(row.year);
+    tally(courses, row.course_slug, row.course_label, row.item_count);
+    tally(years, row.year, String(row.year), row.item_count);
+    tally(semesters, row.semester, String(row.semester), row.item_count);
+  }
+  for (const values of Object.values(semesterYears)) values.sort((a, b) => a - b);
+  const byValue = <T extends string | number>(map: Map<T, FacetOption<T>>) => [...map.values()].sort((a, b) => String(a.value).localeCompare(String(b.value), undefined, { numeric: true }));
+  return { total, courses: byValue(courses), years: byValue(years), semesters: byValue(semesters), semesterYears };
+}
+
+/** Exact facet counts with caller RLS, without transferring every public unit. */
 export async function getUnitFacets(signal?: AbortSignal) {
+  const { data: groups, error: groupError } = await supabase.rpc('get_public_unit_facet_groups_v1').abortSignal(signal);
+  if (!groupError) {
+    if (!Array.isArray(groups)) throw new Error('Invalid curricular facet response');
+    return buildUnitFacets(groups as UnitFacetGroup[]);
+  }
+  if (groupError.code !== 'PGRST202') throw new Error(getSupabaseErrorMessage(groupError));
+  // Older database deployments only.
   const { data, error } = await supabase.from('curricular_units')
     .select('year, semester, courses!inner(slug, code, title, published, status)')
     .eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active')
     .limit(2000).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
-  const courses = new Map<string, FacetOption<string>>();
-  const years = new Map<number, FacetOption<number>>();
-  const semesters = new Map<number, FacetOption<number>>();
-  const semesterYears: Record<number, number[]> = {};
-  for (const row of data) {
-    if (row.semester != null && row.year != null && !(semesterYears[row.semester] ??= []).includes(row.year)) semesterYears[row.semester].push(row.year);
-    tally(courses, row.courses.slug, row.courses.code || row.courses.title);
-    tally(years, row.year, String(row.year));
-    tally(semesters, row.semester, String(row.semester));
-  }
-  const byValue = <T extends string | number>(map: Map<T, FacetOption<T>>) => [...map.values()].sort((a, b) => String(a.value).localeCompare(String(b.value), undefined, { numeric: true }));
-  return { total: data.length, courses: byValue(courses), years: byValue(years), semesters: byValue(semesters), semesterYears };
+  return buildUnitFacets(data.map(row => ({
+    course_slug: row.courses.slug, course_label: row.courses.code || row.courses.title,
+    year: row.year, semester: row.semester, item_count: 1,
+  })));
 }
 
 type ResourceRow = Pick<LearningObject,

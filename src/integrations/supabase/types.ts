@@ -4030,6 +4030,10 @@ export type Database = {
         Args: { p_kind: string; p_title_pattern?: string; p_object_type?: string }
         Returns: { active: number; archived: number; draft: number; published: number }[]
       }
+      get_public_unit_facet_groups_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_public_catalog_counts_v1: {
         Args: Record<PropertyKey, never>
         Returns: {
