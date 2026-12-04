@@ -63,6 +63,7 @@ export default function FacodiLayout() {
         <div>
           <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-2xl font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><img src="/favicon.svg" alt="" width="28" height="28" /><span>FACODI<span className="text-primary" aria-hidden="true">.</span></span></Link>
           <p className="mt-4 max-w-xs leading-relaxed text-ink-foreground/80">{t('brand.footer')}</p>
+          <p className="mt-3 max-w-xs border-l-2 border-brand-cyan pl-3 text-xs leading-relaxed text-ink-foreground/85">{t('brand.betaNotice')}</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link to="/suggest" className="inline-flex min-h-11 max-w-full items-center gap-1.5 border border-ink-foreground/25 bg-brand-cyan px-3 py-1.5 text-xs font-semibold text-ink transition-[filter] motion-reduce:transition-none hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               {t('suggest.nav')}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

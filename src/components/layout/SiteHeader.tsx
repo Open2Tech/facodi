@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, BookOpen, LayoutDashboard, Layers, Lightbulb, ListOrdered, ListVideo, LogOut, Menu, Moon, NotebookPen, PenSquare, Search, ShieldCheck, Sun, UserRound, UsersRound, Info, PlayCircle, X } from 'lucide-react';
@@ -36,6 +36,7 @@ export function SiteHeader() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const searchTrigger = useRef<HTMLButtonElement>(null);
+  const betaDescriptionId = useId();
   const dark = theme === 'dark';
   const primaryLinks = [
     { to: '/courses', title: t('nav.courses'), icon: BookOpen, hoverTone: 'hover:bg-primary hover:text-ink', activeTone: 'bg-primary text-ink hover:bg-primary-hover' },
@@ -103,8 +104,15 @@ export function SiteHeader() {
       <span className="bg-brand-coral" />
     </div>
     <div className="mx-auto flex h-20 max-w-screen-2xl items-center justify-between gap-3 px-5 min-[800px]:max-xl:grid min-[800px]:max-xl:h-auto min-[800px]:max-xl:grid-cols-[auto_1fr_auto] min-[800px]:max-xl:gap-x-4 min-[800px]:max-xl:gap-y-0 min-[800px]:max-xl:px-5 xl:gap-2 xl:px-4 2xl:gap-3 2xl:px-8">
-      <Link to="/" aria-label={t('brand.home')} className="flex shrink-0 items-center gap-2 text-2xl font-bold tracking-tight min-[800px]:max-xl:col-start-1 min-[800px]:max-xl:row-start-1 min-[800px]:max-xl:h-16 xl:max-2xl:text-xl">
-        <img src="/favicon.svg" alt="" width="34" height="34" className="xl:max-2xl:size-8" /><span className={cn(searchOpen && 'max-sm:sr-only')}>FACODI<span className="text-brand-cyan" aria-hidden="true">.</span></span>
+      <Link to="/" aria-label={t('brand.home')} aria-describedby={betaDescriptionId} className="flex shrink-0 items-center gap-2 text-2xl font-bold tracking-tight min-[800px]:max-xl:col-start-1 min-[800px]:max-xl:row-start-1 min-[800px]:max-xl:h-16 xl:max-2xl:text-xl">
+        <img src="/favicon.svg" alt="" width="34" height="34" className="xl:max-2xl:size-8" />
+        <span className={cn('flex flex-col items-start gap-0.5 leading-none', searchOpen && 'max-sm:sr-only')}>
+          <span>FACODI<span className="text-brand-cyan" aria-hidden="true">.</span></span>
+          <span aria-hidden="true" title={t('brand.betaNotice')} className="inline-flex items-center gap-1 border border-foreground/30 bg-brand-cyan/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase leading-none tracking-wider text-foreground">
+            <span className="size-1.5 bg-brand-cyan" />{t('brand.beta')}
+          </span>
+        </span>
+        <span id={betaDescriptionId} className="sr-only">{t('brand.betaNotice')}</span>
       </Link>
       {searchOpen && <div id="header-search" className="min-w-0 flex-1 max-w-xl min-[800px]:max-xl:col-start-2 min-[800px]:max-xl:row-start-1 min-[800px]:max-xl:mx-auto min-[800px]:max-xl:w-full xl:mx-4 xl:max-w-2xl">
         <HeaderSearch autoFocus onSubmitted={() => { setSearchOpen(false); searchTrigger.current?.focus(); }} />
