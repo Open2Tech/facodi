@@ -4732,6 +4732,24 @@
       "rightsSource": "Licence indiquée par le producteur",
       "rightsPending": "Justificatif spécifique de licence en attente."
     },
+    "pathReview": {
+      "videos": "Révision des vidéos",
+      "heading": "Révision des parcours culturels",
+      "scope": "Confirmez l’ordre, les activités de réflexion et le contexte du parcours. Chaque vidéo doit avoir fait l’objet d’une publication révisée. Aucune équivalence curriculaire n’est accordée.",
+      "ready": "{{ready}} références révisées et publiées sur {{total}}",
+      "blocked": "La publication est bloquée tant que toutes les vidéos et relations ne respectent pas le contrat éditorial.",
+      "memberReady": "Référence publiée",
+      "memberPending": "Référence pas encore admissible",
+      "publish": "Publier le parcours révisé",
+      "withdraw": "Retirer le parcours",
+      "order_checked": "J’ai confirmé l’ordre et la composition du parcours.",
+      "activities_checked": "J’ai examiné les activités et objectifs proposés.",
+      "scope_checked": "J’ai confirmé le contexte culturel et l’absence d’équivalence curriculaire automatique.",
+      "independent_review_attested": "J’atteste avoir effectué cette révision de manière indépendante.",
+      "confirmWithdraw": "Je confirme le retrait du parcours tout en préservant son historique.",
+      "completed": "Décision enregistrée.",
+      "reviewNote": "Motif de la décision (20–2000 caractères)"
+    },
     "paths": {
       "navigation": "Explorer la culture",
       "videos": "Bibliothèque culturelle",

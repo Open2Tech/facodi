@@ -3982,6 +3982,10 @@ export type Database = {
           value: string
         }[]
       }
+      get_cultural_path_review_v1: {
+        Args: { p_path: string }
+        Returns: Json
+      }
       get_editorial_sequence_order_v1: {
         Args: { p_slug: string }
         Returns: Json
@@ -4783,6 +4787,10 @@ export type Database = {
           youtube_id: string
         }[]
       }
+      list_cultural_path_review_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       list_my_editorial_sequences_v1: {
         Args: { p_limit?: number; p_user_id: string }
         Returns: {
@@ -5193,6 +5201,15 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      release_reviewed_cultural_path_v1: {
+        Args: {
+          p_expected_snapshot: Json
+          p_note: string
+          p_path: string
+          p_review: Json
+        }
+        Returns: string
+      }
       release_reviewed_cultural_video_v1: {
         Args: {
           p_expected_object_updated_at: string
@@ -5398,6 +5415,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      withdraw_reviewed_cultural_path_v1: {
+        Args: {
+          p_confirm: boolean
+          p_expected_snapshot: Json
+          p_note: string
+          p_path: string
+        }
+        Returns: string
       }
       withdraw_reviewed_cultural_video_v1: {
         Args: {
