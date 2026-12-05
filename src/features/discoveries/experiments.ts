@@ -11,6 +11,7 @@ type Experiment = {
 
 // Pure illustrative models. No API calls, persistence or grading.
 export const discoveryExperiments = {
+  cinema: { min: 12, max: 60, initial: 24, step: 6, scale: 600, values: (fps: number) => [10 * fps, 240] },
   mechanicalEngineering: { min: 15, max: 60, initial: 45, step: 5, scale: 120, values: (teeth: number) => [120, 120 * 15 / teeth] },
   mathematics: { min: 0, max: 20, initial: 10, step: 1, scale: 100, values: (units: number) => [5 * units, 100] },
   logistics: { min: 1, max: 10, initial: 4, step: 1, scale: 80, values: (days: number) => [8 * days, 80] },

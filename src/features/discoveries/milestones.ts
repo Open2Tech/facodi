@@ -5,5 +5,6 @@ export const discoveryMilestones = [
   { id: 'curious', target: 5 },
   { id: 'explorer', target: 15 },
   { id: 'classic', target: 27 },
-  { id: 'complete', target: discoveryLinks.length },
+  { id: 'complete', target: 50 },
+  { id: 'extended', target: discoveryLinks.length },
 ] as const;

@@ -331,6 +331,13 @@
       "first": "Luz bloqueada (%)",
       "second": "Luz observada (%)",
       "explanation": "Num trânsito completo de um planeta opaco sobre uma estrela de brilho uniforme, a fração bloqueada é o quadrado da razão entre os raios."
+    },
+    "cinema": {
+      "title": "Dez segundos de cinema",
+      "input": "Fotogramas por segundo",
+      "first": "Fotogramas na cadência escolhida",
+      "second": "Fotogramas a 24 fps",
+      "explanation": "O número de fotogramas em dez segundos é a cadência multiplicada por dez. O modelo compara quantidades, não a qualidade estética do movimento."
     }
   },
   "discoveries": {
@@ -619,6 +626,12 @@
         "a": "ㅏ",
         "b": "ㄴ",
         "explanation": "한 combina ㅎ (h), ㅏ (a) e ㄴ (n)."
+      },
+      "cinema": {
+        "question": "No efeito Kuleshov, o mesmo plano de um rosto pode parecer transmitir emoções diferentes. O que provoca essa mudança?",
+        "a": "Uma alteração obrigatória no rosto filmado",
+        "b": "O contexto criado pelos planos vizinhos",
+        "explanation": "A montagem leva o espectador a interpretar o rosto em relação às imagens que o antecedem ou sucedem."
       }
     },
     "search": "Pesquisar pistas",
@@ -637,7 +650,8 @@
       "first": "Primeira faísca",
       "curious": "Olhar curioso",
       "explorer": "Explorador do campus",
-      "complete": "Coleção completa"
+      "complete": "Coleção completa",
+      "extended": "Coleção ampliada"
     },
     "openAlbum": "Abrir álbum",
     "nextHint": "Próxima pista",
@@ -697,7 +711,8 @@
       "english": "As palavras de Língua Inglesa",
       "electronics": "O chip de Engenharia Eletrotécnica",
       "heritage": "As camadas de Arqueologia",
-      "communication": "A antena de Ciências da Comunicação"
+      "communication": "A antena de Ciências da Comunicação",
+      "cinema": "O segredo da montagem cinematográfica"
     },
     "messages": {
       "german": "Em alemão, os substantivos começam com maiúscula: die Sprache. Consegues encontrar outro substantivo numa frase?",
@@ -742,7 +757,8 @@
       "english": "Em inglês, «a novel» é um romance. Em «a novel idea», a mesma palavra é um adjetivo e significa «original». O contexto muda tudo.",
       "electronics": "Dois interruptores em série precisam de estar fechados para deixar passar corrente. O circuito ilustra a operação lógica E.",
       "heritage": "Numa sequência de camadas intacta, as camadas de baixo foram depositadas primeiro. Uma escavação começa por registar o contexto de cada achado.",
-      "communication": "Antes do direto, verifica a origem, a data e o contexto. Uma manchete pode esperar; a confiança do público, não."
+      "communication": "Antes do direto, verifica a origem, a data e o contexto. Uma manchete pode esperar; a confiança do público, não.",
+      "cinema": "Um corte pode mudar o sentido de um plano. Na montagem, a relação entre imagens também constrói significado."
     }
   },
   "lccNewsroom": {
@@ -2651,7 +2667,7 @@
   },
   "legal": {
     "common": {
-    "close": "Fechar",
+      "close": "Fechar",
       "updated": "Última atualização:",
       "toc": "Nesta página",
       "summary": "Em resumo",

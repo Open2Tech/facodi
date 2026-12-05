@@ -49,4 +49,5 @@ export const challengeAnswers: Partial<Record<CourseDiscovery, ChallengeOption>>
   computerEngineering: 'a',
   businessManagement: 'b',
   tourism: 'a',
+  cinema: 'b',
 };

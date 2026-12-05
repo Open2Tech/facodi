@@ -48,6 +48,7 @@ export const courseDiscoveries = {
   businessManagement: 'gestao-de-empresas',
   hotelManagement: 'gestao-hoteleira',
   tourism: 'turismo',
+  cinema: 'usp-cinema-audiovisual',
 } as const;
 
 export type CourseDiscovery = keyof typeof courseDiscoveries;
@@ -77,6 +78,7 @@ const additionalEmblems = {
   businessManagement: 'management',
   hotelManagement: 'hospitality',
   tourism: 'tourism',
+  cinema: 'communication',
 } as const satisfies Partial<Record<CourseDiscovery, CourseEmblemKind>>;
 
 export function discoveryEmblem(id: CourseDiscovery): CourseEmblemKind {
