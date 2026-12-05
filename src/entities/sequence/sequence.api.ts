@@ -6,8 +6,6 @@ import type { Completion } from './milestones';
 import { parseSequenceItems, parseSequenceUnits, youtubeThumbnail, type Sequence, type SequenceProgressSummary, type SequenceDirectoryEntry, type SequenceSummary, type VideoProgress, type VideoSequence } from './sequence';
 
 const PROGRESS_FIELDS = 'video_id, completed_at, last_position_seconds, updated_at';
-// Keep metadata JSON path selection dynamic to avoid recursive Supabase TS query type expansion.
-const SEQUENCE_ACTIVITY_FIELDS = 'child_object_id, metadata';
 const MAX_POSITION = 10_000_000;
 
 const sequenceOverviewSchema = z.array(z.object({
@@ -101,37 +99,16 @@ export async function getSequence(slug: string, signal?: AbortSignal): Promise<S
   if (error) throw new Error(getSupabaseErrorMessage(error));
   const row = data?.[0];
   if (!row) return null;
-  const items = parseSequenceItems(row.items);
-  const slugs = new Map<string, string>();
-  const activities = new Map<string, string>();
-  const inlineMetadata = Array.isArray(row.items) && row.items.every(item =>
-    item !== null && typeof item === 'object' && !Array.isArray(item) && 'slug' in item && 'activity' in item);
-  if (items.length && !inlineMetadata) {
-    // Compatibility with older backend revisions during a rolling deployment.
-    const [slugsReply, promptsReply] = await Promise.all([
-      supabase.from('learning_objects').select('id, slug')
-        .in('id', items.map(item => item.videoId)).abortSignal(signal),
-      supabase.from('learning_object_relations')
-        .select(SEQUENCE_ACTIVITY_FIELDS)
-        .eq('parent_object_id', row.playlist_id).eq('relation_type', 'contains').abortSignal(signal),
-    ]);
-    if (slugsReply.error) throw new Error(getSupabaseErrorMessage(slugsReply.error));
-    for (const video of slugsReply.data ?? []) slugs.set(video.id, video.slug);
-    // Activities are optional; if the independent relation query is unavailable,
-    // the learner can still watch videos and track their progress normally.
-    for (const relation of promptsReply.data ?? []) {
-      const metadata = relation.metadata;
-      if (metadata && typeof metadata === 'object' && !Array.isArray(metadata)
-        && metadata.review_status === 'approved' && typeof metadata.editorial_activity === 'string'
-        && metadata.editorial_activity.trim()) {
-        activities.set(relation.child_object_id, metadata.editorial_activity.trim());
-      }
-    }
+  if (!Array.isArray(row.items) || row.items.some(item =>
+    item !== null && typeof item === 'object' && !Array.isArray(item)
+    && typeof item.video_id === 'string' && typeof item.title === 'string'
+    && (!('slug' in item) || !('activity' in item)))) {
+    throw new Error('Invalid sequence lesson metadata');
   }
   return {
     id: row.playlist_id, slug: row.playlist_slug, title: row.playlist_title, description: row.playlist_description ?? '',
     language: row.language || null, verifiedCount: row.verified_metadata_count,
-    items: inlineMetadata ? items : items.map(item => ({ ...item, slug: slugs.get(item.videoId) ?? null, activity: activities.get(item.videoId) ?? null })),
+    items: parseSequenceItems(row.items),
     units: parseSequenceUnits(row.curricular_units),
   };
 }

@@ -50,7 +50,7 @@ for (const width of widths) {
     await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({ json: [{
       playlist_id: 'p1', playlist_slug: 'finance-math', playlist_title: 'Financial mathematics', language: 'en',
       verified_metadata_count: 1,
-      items: [{ position: 1, video_id: 'v1', youtube_id: 'abcdefghij1', title: 'Simple interest' }],
+      items: [{ position: 1, video_id: 'v1', youtube_id: 'abcdefghij1', title: 'Simple interest', slug: null, activity: null }],
       curricular_units: [{
         unit_code: unitCode, unit_slug: 'financial-mathematics', unit_title: 'Financial mathematics unit',
         course_code: courseCode, course_slug: 'ifes-administration',

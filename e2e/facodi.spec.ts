@@ -1483,6 +1483,7 @@ async function mockSequenceJourney(page: Page) {
   await mockAuth(page);
   const item = (position: number, id: string, title: string) => ({
     position, video_id: id, youtube_id: `abcdefghij${position}`, title, channel: 'Canal Aberto', language: 'pt',
+    slug: id === 'v1' ? 'variables' : 'functions', activity: null,
     youtube_url: `https://www.youtube.com/watch?v=abcdefghij${position}`, thumbnail_url: null, metadata_verified: true,
   });
   const sequence = {
@@ -1850,7 +1851,7 @@ for (const surface of ['sequence', 'unit'] as const) {
         if (url.pathname.endsWith('/rpc/get_public_editorial_playlist_v2')) return route.fulfill({ json: [{
           playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', language: 'en',
           items: videos.map((video, index) => ({ position: index + 1, video_id: video.id, title: video.title,
-            youtube_id: video.metadata.youtube_video_id, youtube_url: video.source_url })),
+            slug: video.slug, activity: null, youtube_id: video.metadata.youtube_video_id, youtube_url: video.source_url })),
           curricular_units: [], verified_metadata_count: 2,
         }] });
         if (url.pathname.endsWith('/courses')) {

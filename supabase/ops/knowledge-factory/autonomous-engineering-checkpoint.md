@@ -893,18 +893,36 @@ worktree or production data was removed.
 
 - Production build of `9d625966` deployed the SPA but SEO stayed DEGRADED
   (86 requests, 12 timeouts); `/sitemap.xml` and `/llms.txt` returned 503.
-- Root cause: long-lived PostgREST backends (up to 2.5 h old, started before
-  the policy/RPC migrations) ran the sequence RPC at ~1.2 s mean with 3 s
-  `57014` spikes, while fresh sessions ran the same calls in 0.1–0.2 s
-  (verified with custom and forced generic plans). After terminating only the
-  idle `authenticator` backends, five full 10-row walks returned all 466
-  sequences with p50 ≈ 210 ms and max ≤ 660 ms.
-- Runbook: after migrations that change RLS policies or RPCs used by public
-  reads, recycle idle PostgREST connections once:
-  `select pg_terminate_backend(pid) from pg_stat_activity where usename =
-  'authenticator' and state = 'idle' and backend_type = 'client backend';`
-  (`NOTIFY pgrst, 'reload schema'` does not replace connections).
+- PostgREST calls slowed after the migrations, while fresh SQL sessions were
+  faster. After idle `authenticator` connections were terminated, five full
+  10-row walks returned all 466 sequences with p50 ≈ 210 ms and max ≤ 660 ms.
+  This association does not establish stale connections as the cause: load
+  and timing were not controlled. Do not routinely terminate shared database
+  connections; investigate latency and use supported operations instead.
 - Migration `20261204233439` tightens the bioeng/biotech/mech relation policy
   guards with their required `review_batch` sets (identical anon count/hash;
   full anon scan 2.0 s → 1.0 s).
 - SEO sequence paging now pauses 1 s after a `57014` before retrying smaller.
+
+### Database-first baseline — 2026-12-05
+
+- The live schema has 22 permissive anonymous SELECT policies on
+  `learning_object_relations`; the endpoint returned a GraphQL error because
+  `pg_graphql` is not enabled. HTTP 200 alone is not evidence of GraphQL support.
+- With anon RLS, single `EXPLAIN ANALYZE` samples were 677 ms for unit
+  `19411002` sequences, 1,014 ms for a 50-row sequence directory and 627 ms
+  for sequence detail. These are not cold-database benchmarks or percentiles.
+- Chromium cold browser contexts on production showed the first unit heading
+  and sequence at 4.2/4.4 s for `lesti/19411008` and 1.4/2.7 s for
+  `gestao/14181197`. Neither sequence target is established as achieved.
+- The path RPC returned the same number of rows for the sampled unit, but
+  one direct SQL measurement took 3.5 s. Keep the existing unit lookup path
+  until the underlying query is made reliable; swapping RPCs alone would not
+  resolve the database latency. Test public/editor access before any RLS change.
+- Generated `facodi` types match the live schema. The sequence detail RPC
+  has returned lesson slug and activity inline since November; the frontend
+  no longer performs two legacy fallback reads if that contract is absent.
+- Next: profile the SQL inside the unit and directory RPCs under anon and
+  authenticated roles, including the reuse policy and its existing text
+  index. Compare bounded repeated runs and full results before considering
+  a reversible change; retain publication and editorial access semantics.
