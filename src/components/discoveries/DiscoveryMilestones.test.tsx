@@ -18,7 +18,8 @@ it.each([
   [1, 'Primeira faísca'],
   [5, 'Olhar curioso'],
   [15, 'Explorador do campus'],
-  [discoveryLinks.length, 'Coleção completa'],
+  [50, 'Coleção completa'],
+  [discoveryLinks.length, 'Coleção ampliada'],
 ])('unlocks the stamp at %i discoveries and rewards it once', async (target, label) => {
   const previous = discoveryLinks.filter(item => item.id !== 'compass').slice(0, target - 1).map(item => item.id);
   localStorage.setItem('facodi.discoveries.v1', JSON.stringify(previous));

@@ -331,6 +331,13 @@
       "first": "Lumière bloquée (%)",
       "second": "Lumière observée (%)",
       "explanation": "Lors du transit complet d’une planète opaque devant une étoile de luminosité uniforme, la fraction bloquée est le carré du rapport des rayons."
+    },
+    "cinema": {
+      "title": "Dix secondes de cinéma",
+      "input": "Images par seconde",
+      "first": "Images à la cadence choisie",
+      "second": "Images à 24 i/s",
+      "explanation": "Le nombre d’images en dix secondes est la cadence multipliée par dix. Ce modèle compare des quantités, pas la qualité esthétique du mouvement."
     }
   },
   "discoveries": {
@@ -619,6 +626,12 @@
         "a": "ㅏ",
         "b": "ㄴ",
         "explanation": "한 combine ㅎ (h), ㅏ (a) et ㄴ (n)."
+      },
+      "cinema": {
+        "question": "Dans l’effet Koulechov, le même plan d’un visage peut sembler exprimer des émotions différentes. Qu’est-ce qui provoque ce changement ?",
+        "a": "Une modification nécessaire du visage filmé",
+        "b": "Le contexte créé par les plans voisins",
+        "explanation": "Le montage amène le spectateur à interpréter le visage en fonction des images qui le précèdent ou le suivent."
       }
     },
     "search": "Rechercher des indices",
@@ -637,7 +650,8 @@
       "first": "Première étincelle",
       "curious": "Regard curieux",
       "explorer": "Explorateur du campus",
-      "complete": "Collection complète"
+      "complete": "Collection complète",
+      "extended": "Collection élargie"
     },
     "openAlbum": "Ouvrir l’album",
     "nextHint": "Indice suivant",
@@ -697,7 +711,8 @@
       "english": "Les mots de Langue anglaise",
       "electronics": "La puce du Génie électrique",
       "heritage": "Les couches d’Archéologie",
-      "communication": "L'antenne des Sciences de la communication"
+      "communication": "L'antenne des Sciences de la communication",
+      "cinema": "Le secret du montage cinématographique"
     },
     "messages": {
       "german": "En allemand, les noms commencent par une majuscule : die Sprache. Peux-tu en repérer un autre dans une phrase ?",
@@ -742,7 +757,8 @@
       "english": "En anglais, « a novel » est un roman. Dans « a novel idea », le même mot est un adjectif qui signifie « originale ». Le contexte change la lecture.",
       "electronics": "Deux interrupteurs en série doivent être fermés pour laisser passer le courant. Le circuit illustre l’opération logique ET.",
       "heritage": "Dans une séquence intacte, les couches inférieures se sont déposées en premier. Une fouille enregistre le contexte de chaque découverte.",
-      "communication": "Avant le direct, vérifie la source, la date et le contexte. Un titre peut attendre ; la confiance du public, non."
+      "communication": "Avant le direct, vérifie la source, la date et le contexte. Un titre peut attendre ; la confiance du public, non.",
+      "cinema": "Une coupe peut changer le sens d’un plan. Au montage, la relation entre les images construit aussi du sens."
     }
   },
   "lccNewsroom": {
@@ -2651,7 +2667,7 @@
   },
   "legal": {
     "common": {
-    "close": "Fermer",
+      "close": "Fermer",
       "updated": "Dernière mise à jour :",
       "toc": "Sur cette page",
       "summary": "En bref",

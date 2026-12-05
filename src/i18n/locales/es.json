@@ -331,6 +331,13 @@
       "first": "Luz bloqueada (%)",
       "second": "Luz observada (%)",
       "explanation": "Durante un tránsito completo de un planeta opaco sobre una estrella de brillo uniforme, la fracción bloqueada es el cuadrado de la razón de radios."
+    },
+    "cinema": {
+      "title": "Diez segundos de cine",
+      "input": "Fotogramas por segundo",
+      "first": "Fotogramas a la frecuencia elegida",
+      "second": "Fotogramas a 24 fps",
+      "explanation": "El número de fotogramas en diez segundos es la frecuencia multiplicada por diez. El modelo compara cantidades, no la calidad estética del movimiento."
     }
   },
   "discoveries": {
@@ -619,6 +626,12 @@
         "a": "ㅏ",
         "b": "ㄴ",
         "explanation": "한 combina ㅎ (h), ㅏ (a) y ㄴ (n)."
+      },
+      "cinema": {
+        "question": "En el efecto Kuleshov, el mismo plano de un rostro puede parecer transmitir emociones distintas. ¿Qué provoca ese cambio?",
+        "a": "Un cambio obligatorio en el rostro filmado",
+        "b": "El contexto creado por los planos contiguos",
+        "explanation": "El montaje lleva al espectador a interpretar el rostro en relación con las imágenes que lo preceden o suceden."
       }
     },
     "search": "Buscar pistas",
@@ -637,7 +650,8 @@
       "first": "Primera chispa",
       "curious": "Mirada curiosa",
       "explorer": "Explorador del campus",
-      "complete": "Colección completa"
+      "complete": "Colección completa",
+      "extended": "Colección ampliada"
     },
     "openAlbum": "Abrir álbum",
     "nextHint": "Siguiente pista",
@@ -697,7 +711,8 @@
       "english": "Las palabras de Lengua Inglesa",
       "electronics": "El chip de Ingeniería Eléctrica",
       "heritage": "Las capas de Arqueología",
-      "communication": "La antena de Ciencias de la Comunicación"
+      "communication": "La antena de Ciencias de la Comunicación",
+      "cinema": "El secreto del montaje cinematográfico"
     },
     "messages": {
       "german": "En alemán, los sustantivos empiezan con mayúscula: die Sprache. ¿Encuentras otro en una frase?",
@@ -742,7 +757,8 @@
       "english": "En inglés, «a novel» es una novela. En «a novel idea», la misma palabra es un adjetivo que significa «original». El contexto cambia la lectura.",
       "electronics": "Dos interruptores en serie deben estar cerrados para dejar pasar corriente. El circuito ilustra la operación lógica Y.",
       "heritage": "En una secuencia intacta, las capas inferiores se depositaron primero. Una excavación registra el contexto de cada hallazgo.",
-      "communication": "Antes de salir en directo, comprueba la fuente, la fecha y el contexto. Un titular puede esperar; la confianza del público, no."
+      "communication": "Antes de salir en directo, comprueba la fuente, la fecha y el contexto. Un titular puede esperar; la confianza del público, no.",
+      "cinema": "Un corte puede cambiar el significado de un plano. En el montaje, la relación entre imágenes también construye significado."
     }
   },
   "lccNewsroom": {
@@ -2651,7 +2667,7 @@
   },
   "legal": {
     "common": {
-    "close": "Cerrar",
+      "close": "Cerrar",
       "updated": "Última actualización:",
       "toc": "En esta página",
       "summary": "En resumen",

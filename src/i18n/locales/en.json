@@ -331,6 +331,13 @@
       "first": "Blocked light (%)",
       "second": "Observed light (%)",
       "explanation": "During a full transit of an opaque planet across a uniformly bright star, the blocked fraction is the square of the radius ratio."
+    },
+    "cinema": {
+      "title": "Ten seconds of cinema",
+      "input": "Frames per second",
+      "first": "Frames at the selected rate",
+      "second": "Frames at 24 fps",
+      "explanation": "The number of frames in ten seconds is the frame rate multiplied by ten. This model compares quantities, not the aesthetic quality of motion."
     }
   },
   "discoveries": {
@@ -619,6 +626,12 @@
         "a": "ㅏ",
         "b": "ㄴ",
         "explanation": "한 combines ㅎ (h), ㅏ (a) and ㄴ (n)."
+      },
+      "cinema": {
+        "question": "In the Kuleshov effect, the same shot of a face can seem to convey different emotions. What causes this change?",
+        "a": "A necessary change in the filmed face",
+        "b": "The context created by adjacent shots",
+        "explanation": "Editing leads viewers to interpret the face in relation to the images that precede or follow it."
       }
     },
     "search": "Search clues",
@@ -637,7 +650,8 @@
       "first": "First spark",
       "curious": "Curious mind",
       "explorer": "Campus explorer",
-      "complete": "Collection complete"
+      "complete": "Collection complete",
+      "extended": "Expanded collection"
     },
     "openAlbum": "Open album",
     "nextHint": "Next clue",
@@ -697,7 +711,8 @@
       "english": "The English Language words",
       "electronics": "The Electrical Engineering chip",
       "heritage": "The Archaeology layers",
-      "communication": "The Communication Sciences broadcast antenna"
+      "communication": "The Communication Sciences broadcast antenna",
+      "cinema": "The secret of film editing"
     },
     "messages": {
       "german": "German nouns start with a capital: die Sprache. Can you spot another noun in a sentence?",
@@ -742,7 +757,8 @@
       "english": "“Novel” can name a work of fiction or describe something original. Compare “a novel” with “a novel idea”.",
       "electronics": "Two switches in series both need to be closed to let current flow. The circuit illustrates the logical AND operation.",
       "heritage": "In an undisturbed sequence, the lower layers were deposited first. An excavation records the context of each find.",
-      "communication": "Before going live, verify the source, date and context. A headline can wait; your audience's trust cannot."
+      "communication": "Before going live, verify the source, date and context. A headline can wait; your audience's trust cannot.",
+      "cinema": "A cut can change the meaning of a shot. In editing, the relationship between images also creates meaning."
     }
   },
   "lccNewsroom": {
@@ -2651,7 +2667,7 @@
   },
   "legal": {
     "common": {
-    "close": "Close",
+      "close": "Close",
       "updated": "Last updated:",
       "toc": "On this page",
       "summary": "In short",

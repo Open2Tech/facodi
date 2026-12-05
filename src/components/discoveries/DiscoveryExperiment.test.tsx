@@ -7,7 +7,10 @@ import { DiscoveryExperiment } from '@/components/discoveries/DiscoveryExperimen
 import { CourseEmblem } from '@/components/course/CourseEmblem';
 import { discoveryExperiments } from '@/features/discoveries/experiments';
 
-it('computes the ten simplified models at their initial and boundary values', () => {
+it('computes the simplified models at their initial and boundary values', () => {
+  expect(discoveryExperiments.cinema.values(12)).toEqual([120, 240]);
+  expect(discoveryExperiments.cinema.values(24)).toEqual([240, 240]);
+  expect(discoveryExperiments.cinema.values(60)).toEqual([600, 240]);
   expect(discoveryExperiments.mechanicalEngineering.values(45)).toEqual([120, 40]);
   expect(discoveryExperiments.mechanicalEngineering.values(15)).toEqual([120, 120]);
   expect(discoveryExperiments.mathematics.values(0)).toEqual([0, 100]);
