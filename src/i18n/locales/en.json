@@ -338,6 +338,195 @@
       "first": "Frames at the selected rate",
       "second": "Frames at 24 fps",
       "explanation": "The number of frames in ten seconds is the frame rate multiplied by ten. This model compares quantities, not the aesthetic quality of motion."
+    },
+    "accounting": {
+      "title": "Break-even point",
+      "input": "Units sold",
+      "first": "Revenue (€)",
+      "second": "Total cost (€)",
+      "explanation": "In this fictional example, each unit earns €10, costs €7, and fixed costs are €300. Revenue equals costs at 100 units."
+    },
+    "management": {
+      "title": "Break-even point",
+      "input": "Units sold",
+      "first": "Revenue (€)",
+      "second": "Total cost (€)",
+      "explanation": "In this fictional example, each unit earns €10, costs €7, and fixed costs are €300. Revenue equals costs at 100 units."
+    },
+    "businessManagement": {
+      "title": "Break-even point",
+      "input": "Units sold",
+      "first": "Revenue (€)",
+      "second": "Total cost (€)",
+      "explanation": "In this fictional example, each unit earns €10, costs €7, and fixed costs are €300. Revenue equals costs at 100 units."
+    },
+    "administration": {
+      "title": "Break-even point",
+      "input": "Units sold",
+      "first": "Revenue (€)",
+      "second": "Total cost (€)",
+      "explanation": "In this fictional example, each unit earns €10, costs €7, and fixed costs are €300. Revenue equals costs at 100 units."
+    },
+    "marketing": {
+      "title": "From reach to action",
+      "input": "People taking action",
+      "first": "Action completed (%)",
+      "second": "No action (%)",
+      "explanation": "Of 100 people exposed to a fictional message, the percentage taking action equals the selected count. This rate does not establish causal impact."
+    },
+    "positioning": {
+      "title": "From reach to action",
+      "input": "People taking action",
+      "first": "Action completed (%)",
+      "second": "No action (%)",
+      "explanation": "Of 100 people exposed to a fictional message, the percentage taking action equals the selected count. This rate does not establish causal impact."
+    },
+    "communication": {
+      "title": "From reach to action",
+      "input": "People taking action",
+      "first": "Action completed (%)",
+      "second": "No action (%)",
+      "explanation": "Of 100 people exposed to a fictional message, the percentage taking action equals the selected count. This rate does not establish causal impact."
+    },
+    "design": {
+      "title": "Image scale and area",
+      "input": "Linear scale (%)",
+      "first": "Relative width (%)",
+      "second": "Relative area (%)",
+      "explanation": "With uniform image resizing, area changes with the square of linear scale. At 50% width and height, 25% of the area remains."
+    },
+    "modeling": {
+      "title": "Image scale and area",
+      "input": "Linear scale (%)",
+      "first": "Relative width (%)",
+      "second": "Relative area (%)",
+      "explanation": "With uniform image resizing, area changes with the square of linear scale. At 50% width and height, 25% of the area remains."
+    },
+    "civil": {
+      "title": "One load, two supports",
+      "input": "Load position (m)",
+      "first": "Left reaction (N)",
+      "second": "Right reaction (N)",
+      "explanation": "On an ideal 10 m beam with a 100 N point load, reactions sum to 100 N. Self-weight is ignored; this is not structural design."
+    },
+    "biochemistry": {
+      "title": "Relative concentration",
+      "input": "Dilution factor",
+      "first": "Final concentration (%)",
+      "second": "Initial concentration (%)",
+      "explanation": "Pure mathematical model: holding solute quantity constant, multiplying volume by a factor reduces concentration by the same factor. Not an experimental protocol."
+    },
+    "biotechnology": {
+      "title": "Relative concentration",
+      "input": "Dilution factor",
+      "first": "Final concentration (%)",
+      "second": "Initial concentration (%)",
+      "explanation": "Pure mathematical model: holding solute quantity constant, multiplying volume by a factor reduces concentration by the same factor. Not an experimental protocol."
+    },
+    "bioengineering": {
+      "title": "Relative concentration",
+      "input": "Dilution factor",
+      "first": "Final concentration (%)",
+      "second": "Initial concentration (%)",
+      "explanation": "Pure mathematical model: holding solute quantity constant, multiplying volume by a factor reduces concentration by the same factor. Not an experimental protocol."
+    },
+    "biomedicine": {
+      "title": "Signal sampling",
+      "input": "Sampling frequency (Hz)",
+      "first": "Samples in 10 s",
+      "second": "Reference at 20 Hz",
+      "explanation": "For this synthetic signal, sample count is frequency times duration. More samples do not guarantee biological interpretation or clinical quality."
+    },
+    "neuroscience": {
+      "title": "Signal sampling",
+      "input": "Sampling frequency (Hz)",
+      "first": "Samples in 10 s",
+      "second": "Reference at 20 Hz",
+      "explanation": "For this synthetic signal, sample count is frequency times duration. More samples do not guarantee biological interpretation or clinical quality."
+    },
+    "marineBiology": {
+      "title": "Mixing waters",
+      "input": "Saltwater fraction (%)",
+      "first": "Idealized salinity",
+      "second": "Saltwater reference",
+      "explanation": "Idealized mixing of freshwater at salinity 0 and seawater at salinity 35, assuming additive volumes. This does not model a real estuary."
+    },
+    "psychology": {
+      "title": "A sample is not the population",
+      "input": "Affirmative responses",
+      "first": "Affirmative (%)",
+      "second": "Other responses (%)",
+      "explanation": "In 100 fictional responses, the percentage equals the count. Representativeness depends on recruitment and measurement, not just the proportion."
+    },
+    "education": {
+      "title": "A sample is not the population",
+      "input": "Affirmative responses",
+      "first": "Affirmative (%)",
+      "second": "Other responses (%)",
+      "explanation": "In 100 fictional responses, the percentage equals the count. Representativeness depends on recruitment and measurement, not just the proportion."
+    },
+    "sports": {
+      "title": "Distance and speed",
+      "input": "Constant speed (m/s)",
+      "first": "Distance in 10 s (m)",
+      "second": "100 m reference",
+      "explanation": "In ideal uniform straight-line motion, distance = speed × time. This is not a training prescription or fatigue model."
+    },
+    "schoolBrazil": {
+      "title": "Successive discounts",
+      "input": "Discount at each step (%)",
+      "first": "Price after two discounts (€)",
+      "second": "Price if discounts were added (€)",
+      "explanation": "Starting at €100, two equal discounts apply successively to the remaining price. Two 20% discounts give €64, not €60."
+    },
+    "schoolPortugal": {
+      "title": "Successive discounts",
+      "input": "Discount at each step (%)",
+      "first": "Price after two discounts (€)",
+      "second": "Price if discounts were added (€)",
+      "explanation": "Starting at €100, two equal discounts apply successively to the remaining price. Two 20% discounts give €64, not €60."
+    },
+    "hotelManagement": {
+      "title": "Accommodation occupancy",
+      "input": "Occupied rooms out of 50",
+      "first": "Occupancy rate (%)",
+      "second": "Availability rate (%)",
+      "explanation": "In this fictional hotel with 50 available rooms, occupancy = occupied rooms / available rooms. This measures neither profitability nor quality."
+    },
+    "tourism": {
+      "title": "Accommodation occupancy",
+      "input": "Occupied rooms out of 50",
+      "first": "Occupancy rate (%)",
+      "second": "Availability rate (%)",
+      "explanation": "In this fictional hotel with 50 available rooms, occupancy = occupied rooms / available rooms. This measures neither profitability nor quality."
+    },
+    "webInformatics": {
+      "title": "How long does a transfer take?",
+      "input": "Transfer rate (Mbit/s)",
+      "first": "Ideal time (s)",
+      "second": "Reference at 100 Mbit/s (s)",
+      "explanation": "A 100 MB decimal file contains 800 Mbit. Ideal time is 800 divided by the rate; protocols, latency and other losses are ignored."
+    },
+    "technicalInformatics": {
+      "title": "How long does a transfer take?",
+      "input": "Transfer rate (Mbit/s)",
+      "first": "Ideal time (s)",
+      "second": "Reference at 100 Mbit/s (s)",
+      "explanation": "A 100 MB decimal file contains 800 Mbit. Ideal time is 800 divided by the rate; protocols, latency and other losses are ignored."
+    },
+    "computerEngineering": {
+      "title": "How long does a transfer take?",
+      "input": "Transfer rate (Mbit/s)",
+      "first": "Ideal time (s)",
+      "second": "Reference at 100 Mbit/s (s)",
+      "explanation": "A 100 MB decimal file contains 800 Mbit. Ideal time is 800 divided by the rate; protocols, latency and other losses are ignored."
+    },
+    "heritage": {
+      "title": "From map to terrain",
+      "input": "Distance on map (cm)",
+      "first": "Ground distance (m)",
+      "second": "100 m reference",
+      "explanation": "On a 1:1000 plan, one centimetre represents 10 metres. Scale does not establish survey accuracy or archaeological dating."
     }
   },
   "discoveries": {

@@ -8,6 +8,13 @@ import { CourseEmblem } from '@/components/course/CourseEmblem';
 import { discoveryExperiments } from '@/features/discoveries/experiments';
 
 it('computes the simplified models at their initial and boundary values', () => {
+  expect(Object.keys(discoveryExperiments)).toHaveLength(38);
+  expect(discoveryExperiments.accounting.values(100)).toEqual([1000, 1000]);
+  expect(discoveryExperiments.schoolBrazil.values(20)[0]).toBeCloseTo(64);
+  expect(discoveryExperiments.schoolBrazil.values(20)[1]).toBe(60);
+  expect(discoveryExperiments.civil.values(3)).toEqual([70, 30]);
+  expect(discoveryExperiments.webInformatics.values(10)).toEqual([80, 8]);
+  expect(discoveryExperiments.marineBiology.values(100)).toEqual([35, 35]);
   expect(discoveryExperiments.cinema.values(12)).toEqual([120, 240]);
   expect(discoveryExperiments.cinema.values(24)).toEqual([240, 240]);
   expect(discoveryExperiments.cinema.values(60)).toEqual([600, 240]);

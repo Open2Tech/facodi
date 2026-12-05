@@ -338,6 +338,195 @@
       "first": "Fotogramas a la frecuencia elegida",
       "second": "Fotogramas a 24 fps",
       "explanation": "El número de fotogramas en diez segundos es la frecuencia multiplicada por diez. El modelo compara cantidades, no la calidad estética del movimiento."
+    },
+    "accounting": {
+      "title": "Punto de equilibrio",
+      "input": "Unidades vendidas",
+      "first": "Ingresos (€)",
+      "second": "Coste total (€)",
+      "explanation": "En este ejemplo ficticio, cada unidad genera 10 €, cuesta 7 € y los costes fijos son 300 €. Los ingresos igualan los costes con 100 unidades."
+    },
+    "management": {
+      "title": "Punto de equilibrio",
+      "input": "Unidades vendidas",
+      "first": "Ingresos (€)",
+      "second": "Coste total (€)",
+      "explanation": "En este ejemplo ficticio, cada unidad genera 10 €, cuesta 7 € y los costes fijos son 300 €. Los ingresos igualan los costes con 100 unidades."
+    },
+    "businessManagement": {
+      "title": "Punto de equilibrio",
+      "input": "Unidades vendidas",
+      "first": "Ingresos (€)",
+      "second": "Coste total (€)",
+      "explanation": "En este ejemplo ficticio, cada unidad genera 10 €, cuesta 7 € y los costes fijos son 300 €. Los ingresos igualan los costes con 100 unidades."
+    },
+    "administration": {
+      "title": "Punto de equilibrio",
+      "input": "Unidades vendidas",
+      "first": "Ingresos (€)",
+      "second": "Coste total (€)",
+      "explanation": "En este ejemplo ficticio, cada unidad genera 10 €, cuesta 7 € y los costes fijos son 300 €. Los ingresos igualan los costes con 100 unidades."
+    },
+    "marketing": {
+      "title": "Del alcance a la acción",
+      "input": "Personas que realizan la acción",
+      "first": "Acción completada (%)",
+      "second": "Sin acción (%)",
+      "explanation": "De 100 personas expuestas a un mensaje ficticio, el porcentaje que actúa es el número elegido. Esta tasa no demuestra impacto causal."
+    },
+    "positioning": {
+      "title": "Del alcance a la acción",
+      "input": "Personas que realizan la acción",
+      "first": "Acción completada (%)",
+      "second": "Sin acción (%)",
+      "explanation": "De 100 personas expuestas a un mensaje ficticio, el porcentaje que actúa es el número elegido. Esta tasa no demuestra impacto causal."
+    },
+    "communication": {
+      "title": "Del alcance a la acción",
+      "input": "Personas que realizan la acción",
+      "first": "Acción completada (%)",
+      "second": "Sin acción (%)",
+      "explanation": "De 100 personas expuestas a un mensaje ficticio, el porcentaje que actúa es el número elegido. Esta tasa no demuestra impacto causal."
+    },
+    "design": {
+      "title": "Escala y área de la imagen",
+      "input": "Escala lineal (%)",
+      "first": "Anchura relativa (%)",
+      "second": "Área relativa (%)",
+      "explanation": "Al redimensionar uniformemente una imagen, el área varía con el cuadrado de la escala lineal. Al 50% de anchura y altura queda el 25% del área."
+    },
+    "modeling": {
+      "title": "Escala y área de la imagen",
+      "input": "Escala lineal (%)",
+      "first": "Anchura relativa (%)",
+      "second": "Área relativa (%)",
+      "explanation": "Al redimensionar uniformemente una imagen, el área varía con el cuadrado de la escala lineal. Al 50% de anchura y altura queda el 25% del área."
+    },
+    "civil": {
+      "title": "Una carga, dos apoyos",
+      "input": "Posición de la carga (m)",
+      "first": "Reacción izquierda (N)",
+      "second": "Reacción derecha (N)",
+      "explanation": "En una viga ideal de 10 m con carga puntual de 100 N, las reacciones suman 100 N. Se ignora el peso propio; no es un cálculo estructural real."
+    },
+    "biochemistry": {
+      "title": "Concentración relativa",
+      "input": "Factor de dilución",
+      "first": "Concentración final (%)",
+      "second": "Concentración inicial (%)",
+      "explanation": "Modelo puramente matemático: con la cantidad de soluto constante, multiplicar el volumen por un factor reduce la concentración en ese factor. No es un protocolo experimental."
+    },
+    "biotechnology": {
+      "title": "Concentración relativa",
+      "input": "Factor de dilución",
+      "first": "Concentración final (%)",
+      "second": "Concentración inicial (%)",
+      "explanation": "Modelo puramente matemático: con la cantidad de soluto constante, multiplicar el volumen por un factor reduce la concentración en ese factor. No es un protocolo experimental."
+    },
+    "bioengineering": {
+      "title": "Concentración relativa",
+      "input": "Factor de dilución",
+      "first": "Concentración final (%)",
+      "second": "Concentración inicial (%)",
+      "explanation": "Modelo puramente matemático: con la cantidad de soluto constante, multiplicar el volumen por un factor reduce la concentración en ese factor. No es un protocolo experimental."
+    },
+    "biomedicine": {
+      "title": "Muestreo de señales",
+      "input": "Frecuencia de muestreo (Hz)",
+      "first": "Muestras en 10 s",
+      "second": "Referencia a 20 Hz",
+      "explanation": "En esta señal sintética, las muestras son frecuencia por duración. Más muestras no garantizan interpretación biológica ni calidad clínica."
+    },
+    "neuroscience": {
+      "title": "Muestreo de señales",
+      "input": "Frecuencia de muestreo (Hz)",
+      "first": "Muestras en 10 s",
+      "second": "Referencia a 20 Hz",
+      "explanation": "En esta señal sintética, las muestras son frecuencia por duración. Más muestras no garantizan interpretación biológica ni calidad clínica."
+    },
+    "marineBiology": {
+      "title": "Mezcla de aguas",
+      "input": "Fracción de agua salada (%)",
+      "first": "Salinidad idealizada",
+      "second": "Referencia de agua salada",
+      "explanation": "Mezcla idealizada de agua dulce de salinidad 0 y salada de salinidad 35, suponiendo volúmenes aditivos. No representa un estuario real."
+    },
+    "psychology": {
+      "title": "Una muestra no es la población",
+      "input": "Respuestas afirmativas",
+      "first": "Afirmativas (%)",
+      "second": "Otras respuestas (%)",
+      "explanation": "En 100 respuestas ficticias, el porcentaje coincide con el recuento. La representatividad depende de la selección y la medición, no solo de la proporción."
+    },
+    "education": {
+      "title": "Una muestra no es la población",
+      "input": "Respuestas afirmativas",
+      "first": "Afirmativas (%)",
+      "second": "Otras respuestas (%)",
+      "explanation": "En 100 respuestas ficticias, el porcentaje coincide con el recuento. La representatividad depende de la selección y la medición, no solo de la proporción."
+    },
+    "sports": {
+      "title": "Distancia y velocidad",
+      "input": "Velocidad constante (m/s)",
+      "first": "Distancia en 10 s (m)",
+      "second": "Referencia de 100 m",
+      "explanation": "En un movimiento rectilíneo uniforme ideal, distancia = velocidad × tiempo. No es una prescripción de entrenamiento ni un modelo de fatiga."
+    },
+    "schoolBrazil": {
+      "title": "Descuentos sucesivos",
+      "input": "Descuento en cada paso (%)",
+      "first": "Precio tras dos descuentos (€)",
+      "second": "Precio si se sumaran los descuentos (€)",
+      "explanation": "Partiendo de 100 €, dos descuentos iguales se aplican sucesivamente al precio restante. Dos descuentos del 20% dan 64 €, no 60 €."
+    },
+    "schoolPortugal": {
+      "title": "Descuentos sucesivos",
+      "input": "Descuento en cada paso (%)",
+      "first": "Precio tras dos descuentos (€)",
+      "second": "Precio si se sumaran los descuentos (€)",
+      "explanation": "Partiendo de 100 €, dos descuentos iguales se aplican sucesivamente al precio restante. Dos descuentos del 20% dan 64 €, no 60 €."
+    },
+    "hotelManagement": {
+      "title": "Ocupación del alojamiento",
+      "input": "Habitaciones ocupadas de 50",
+      "first": "Tasa de ocupación (%)",
+      "second": "Tasa de disponibilidad (%)",
+      "explanation": "En este hotel ficticio de 50 habitaciones disponibles, ocupación = habitaciones ocupadas / disponibles. No mide rentabilidad ni calidad."
+    },
+    "tourism": {
+      "title": "Ocupación del alojamiento",
+      "input": "Habitaciones ocupadas de 50",
+      "first": "Tasa de ocupación (%)",
+      "second": "Tasa de disponibilidad (%)",
+      "explanation": "En este hotel ficticio de 50 habitaciones disponibles, ocupación = habitaciones ocupadas / disponibles. No mide rentabilidad ni calidad."
+    },
+    "webInformatics": {
+      "title": "¿Cuánto tarda una transferencia?",
+      "input": "Tasa de transferencia (Mbit/s)",
+      "first": "Tiempo ideal (s)",
+      "second": "Referencia a 100 Mbit/s (s)",
+      "explanation": "Un archivo de 100 MB decimales contiene 800 Mbit. El tiempo ideal es 800 dividido por la tasa; se ignoran protocolos, latencia y otras pérdidas."
+    },
+    "technicalInformatics": {
+      "title": "¿Cuánto tarda una transferencia?",
+      "input": "Tasa de transferencia (Mbit/s)",
+      "first": "Tiempo ideal (s)",
+      "second": "Referencia a 100 Mbit/s (s)",
+      "explanation": "Un archivo de 100 MB decimales contiene 800 Mbit. El tiempo ideal es 800 dividido por la tasa; se ignoran protocolos, latencia y otras pérdidas."
+    },
+    "computerEngineering": {
+      "title": "¿Cuánto tarda una transferencia?",
+      "input": "Tasa de transferencia (Mbit/s)",
+      "first": "Tiempo ideal (s)",
+      "second": "Referencia a 100 Mbit/s (s)",
+      "explanation": "Un archivo de 100 MB decimales contiene 800 Mbit. El tiempo ideal es 800 dividido por la tasa; se ignoran protocolos, latencia y otras pérdidas."
+    },
+    "heritage": {
+      "title": "Del mapa al territorio",
+      "input": "Distancia en el mapa (cm)",
+      "first": "Distancia real (m)",
+      "second": "Referencia de 100 m",
+      "explanation": "En un plano a escala 1:1000, un centímetro representa 10 metros. La escala no demuestra precisión del levantamiento ni datación arqueológica."
     }
   },
   "discoveries": {
