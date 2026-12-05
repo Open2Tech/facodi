@@ -4732,6 +4732,24 @@
       "rightsSource": "Licença indicada pelo produtor",
       "rightsPending": "Evidência específica de licença pendente."
     },
+    "pathReview": {
+      "videos": "Revisão de vídeos",
+      "heading": "Revisão dos percursos",
+      "scope": "Confirma a ordem, as propostas de reflexão e o enquadramento do percurso. Todos os vídeos têm de possuir uma publicação revista. Não concede equivalência curricular.",
+      "ready": "{{ready}} de {{total}} referências revistas e publicadas",
+      "blocked": "Publicação bloqueada até todos os vídeos e relações satisfazerem o contrato editorial.",
+      "memberReady": "Referência publicada",
+      "memberPending": "Referência ainda não elegível",
+      "publish": "Publicar percurso revisto",
+      "withdraw": "Retirar percurso",
+      "order_checked": "Confirmei a ordem e a composição do percurso.",
+      "activities_checked": "Revisei as atividades e os objetivos propostos.",
+      "scope_checked": "Confirmei o enquadramento cultural e a ausência de equivalência curricular automática.",
+      "independent_review_attested": "Declaro que realizei esta revisão de forma independente.",
+      "confirmWithdraw": "Confirmo a retirada do percurso, preservando o seu histórico.",
+      "completed": "Decisão registada.",
+      "reviewNote": "Fundamento da decisão (20–2000 caracteres)"
+    },
     "paths": {
       "navigation": "Explorar cultura",
       "videos": "Biblioteca cultural",

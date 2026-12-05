@@ -14,13 +14,15 @@ import { cultureReviewSnapshot } from '@/entities/course/cultureRelease';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
 import { useCultureReview, useCultureRelease, useCultureWithdrawal } from '@/features/courses/queries/useCourses';
+import { CulturePathReview } from '@/features/sequences/CulturePathReview';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 
 export default function EditorCulture() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const { page } = readCultureParams(params);
-  const query = useCultureReview(page);
+  const pathsView = params.get('view') === 'paths';
+  const query = useCultureReview(page, !pathsView);
   const { user, role } = useAuth();
   const reviewerId = user && !user.is_anonymous && canAccessFacodiRoute(role, 'editor') ? user.id : null;
   const release = useCultureRelease();
@@ -34,6 +36,11 @@ export default function EditorCulture() {
       <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">{t('culture.review.title')}</h1>
       <p className="mt-4 max-w-prose text-muted-foreground">{t('culture.review.description')}</p>
     </header>
+    <nav aria-label={t('culture.paths.navigation')} className="flex flex-wrap gap-2">
+      <Button asChild variant={pathsView ? 'outline' : 'default'} className="min-h-11"><Link to="/editor/culture" aria-current={!pathsView ? 'page' : undefined}>{t('culture.pathReview.videos')}</Link></Button>
+      <Button asChild variant={pathsView ? 'default' : 'outline'} className="min-h-11"><Link to="/editor/culture?view=paths" aria-current={pathsView ? 'page' : undefined}>{t('culture.paths.title')}</Link></Button>
+    </nav>
+    {pathsView ? reviewerId ? <CulturePathReview key={reviewerId} reviewerId={reviewerId} /> : <PageState title={t('common.error')} /> : <>
     <aside className="border border-foreground border-l-4 border-l-brand-mint p-5">
       <h2 className="text-lg font-semibold">{t('culture.review.checklist')}</h2>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
@@ -115,5 +122,6 @@ export default function EditorCulture() {
         </ul>}
         <Pagination page={page} total={query.data.total} onChange={value => { setSelected(null); setParams({ page: String(value) }); }} />
       </>}
+    </>}
   </div>;
 }

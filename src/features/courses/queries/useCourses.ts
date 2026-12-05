@@ -26,9 +26,9 @@ export function useUnitFacets() {
 export function useUnit(courseSlug: string, unitSlug: string) {
   return useQuery(unitQueryOptions(courseSlug, unitSlug));
 }
-export function useCultureReview(page: number) {
+export function useCultureReview(page: number, enabled = true) {
   const { user, role } = useAuth();
-  return useQuery({ queryKey: courseKeys.cultureReview(user?.id ?? '', page), queryFn: ({ signal }) => listCultureReview(page, signal), enabled: !!user && !user.is_anonymous && canAccessFacodiRoute(role, 'editor') });
+  return useQuery({ queryKey: courseKeys.cultureReview(user?.id ?? '', page), queryFn: ({ signal }) => listCultureReview(page, signal), enabled: enabled && !!user && !user.is_anonymous && canAccessFacodiRoute(role, 'editor') });
 }
 export function useCultureRelease() {
   const client = useQueryClient();

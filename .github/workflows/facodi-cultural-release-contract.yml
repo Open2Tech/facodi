@@ -69,6 +69,9 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/transaction-tests.sql
           python3 supabase/ops/culture/reviewed-release/concurrency-test.py
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/withdrawal-tests.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-candidate.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-tests.sql
 
   auth-integration:
     name: Local Supabase Auth and PostgREST
