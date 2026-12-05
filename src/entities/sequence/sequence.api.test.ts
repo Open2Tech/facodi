@@ -87,24 +87,19 @@ describe('FACODI editorial sequences', () => {
     expect(await listSequencesForUnit('unit-uuid')).toEqual([]);
   });
 
-  it('drops malformed lessons and links only the video pages the catalogue exposes', async () => {
+  it('rejects outdated lesson metadata instead of issuing extra reads', async () => {
+    let extraRequests = 0;
     server.use(
       http.post(`${base}/rpc/get_public_editorial_playlist_v2`, () => HttpResponse.json([{
         playlist_id: 'p1', playlist_slug: 'a', playlist_title: 'A', playlist_description: 'D', language: 'pt', item_count: 2, verified_metadata_count: 2,
-        items: [{ position: 1, video_id: 'v1', title: 'One', youtube_id: 'abcdefghijk' }, { position: 2, video_id: 'v2', title: 'Two' }, { position: 3, title: 'No id' }],
-        curricular_units: [{ unit_code: 'U1', unit_slug: 'u1', unit_title: 'Unit', course_code: 'C', course_slug: 'c' }, { unit_code: 'broken' }],
+        items: [{ position: 1, video_id: 'v1', title: 'One' }],
+        curricular_units: [],
       }])),
-      http.get(`${base}/learning_objects`, () => HttpResponse.json([{ id: 'v1', slug: 'one' }])),
-      http.get(`${base}/learning_object_relations`, () => HttpResponse.json([
-        { child_object_id: 'v1', metadata: { review_status: 'approved', editorial_activity: 'Draft an original headline and check two sources.' } },
-        { child_object_id: 'v2', metadata: { review_status: 'pending', editorial_activity: 'Unapproved activity must not display.' } },
-      ])),
+      http.get(`${base}/learning_objects`, () => { extraRequests++; return HttpResponse.json([]); }),
+      http.get(`${base}/learning_object_relations`, () => { extraRequests++; return HttpResponse.json([]); }),
     );
-    const sequence = await getSequence('a');
-    expect(sequence?.items.map(lesson => [lesson.videoId, lesson.slug])).toEqual([['v1', 'one'], ['v2', null]]);
-    expect(sequence?.units).toHaveLength(1);
-    expect(sequence?.items[0].activity).toBe('Draft an original headline and check two sources.');
-    expect(sequence?.items[1].activity).toBeNull();
+    await expect(getSequence('a')).rejects.toThrow('Invalid sequence lesson metadata');
+    expect(extraRequests).toBe(0);
   });
 
   it('loads reviewed lessons and metadata in one RPC without additional requests', async () => {
@@ -112,8 +107,8 @@ describe('FACODI editorial sequences', () => {
     server.use(
       http.post(`${base}/rpc/get_public_editorial_playlist_v2`, () => HttpResponse.json([{
         playlist_id: 'p1', playlist_slug: 'a', playlist_title: 'A', playlist_description: '', language: 'pt', item_count: 2, verified_metadata_count: 2,
-        items: [{ position: 1, video_id: 'v1', title: 'One', slug: 'one', activity: 'Read and reflect.', duration_seconds: 420 }, { position: 2, video_id: 'v2', title: 'Two', slug: 'two', activity: null }],
-        curricular_units: [],
+        items: [{ position: 1, video_id: 'v1', title: 'One', slug: 'one', activity: 'Read and reflect.', duration_seconds: 420 }, { position: 2, video_id: 'v2', title: 'Two', slug: 'two', activity: null }, { position: 3, title: 'No id' }],
+        curricular_units: [{ unit_code: 'U1', unit_slug: 'u1', unit_title: 'Unit', course_code: 'C', course_slug: 'c' }, { unit_code: 'broken' }],
       }])),
       http.get(`${base}/learning_objects`, () => { extraRequests++; return HttpResponse.json([]); }),
       http.get(`${base}/learning_object_relations`, () => { extraRequests++; return HttpResponse.json([]); }),
@@ -121,6 +116,7 @@ describe('FACODI editorial sequences', () => {
     const sequence = await getSequence('a');
     expect(sequence?.items.map(lesson => [lesson.slug, lesson.activity])).toEqual([['one', 'Read and reflect.'], ['two', null]]);
     expect(sequence?.items.map(lesson => lesson.durationSeconds)).toEqual([420, null]);
+    expect(sequence?.units).toHaveLength(1);
     expect(extraRequests).toBe(0);
   });
 
