@@ -338,6 +338,195 @@
       "first": "Fotogramas na cadência escolhida",
       "second": "Fotogramas a 24 fps",
       "explanation": "O número de fotogramas em dez segundos é a cadência multiplicada por dez. O modelo compara quantidades, não a qualidade estética do movimento."
+    },
+    "accounting": {
+      "title": "O ponto de equilíbrio",
+      "input": "Unidades vendidas",
+      "first": "Receita (€)",
+      "second": "Custo total (€)",
+      "explanation": "Num cenário fictício, cada unidade rende 10 €, custa 7 € e há 300 € de custos fixos. A receita iguala os custos a 100 unidades."
+    },
+    "management": {
+      "title": "O ponto de equilíbrio",
+      "input": "Unidades vendidas",
+      "first": "Receita (€)",
+      "second": "Custo total (€)",
+      "explanation": "Num cenário fictício, cada unidade rende 10 €, custa 7 € e há 300 € de custos fixos. A receita iguala os custos a 100 unidades."
+    },
+    "businessManagement": {
+      "title": "O ponto de equilíbrio",
+      "input": "Unidades vendidas",
+      "first": "Receita (€)",
+      "second": "Custo total (€)",
+      "explanation": "Num cenário fictício, cada unidade rende 10 €, custa 7 € e há 300 € de custos fixos. A receita iguala os custos a 100 unidades."
+    },
+    "administration": {
+      "title": "O ponto de equilíbrio",
+      "input": "Unidades vendidas",
+      "first": "Receita (€)",
+      "second": "Custo total (€)",
+      "explanation": "Num cenário fictício, cada unidade rende 10 €, custa 7 € e há 300 € de custos fixos. A receita iguala os custos a 100 unidades."
+    },
+    "marketing": {
+      "title": "Do alcance à ação",
+      "input": "Pessoas que realizam a ação",
+      "first": "Ação concluída (%)",
+      "second": "Sem ação (%)",
+      "explanation": "De 100 pessoas expostas a uma mensagem fictícia, a percentagem que realiza a ação é o número selecionado. Esta taxa não demonstra impacto causal."
+    },
+    "positioning": {
+      "title": "Do alcance à ação",
+      "input": "Pessoas que realizam a ação",
+      "first": "Ação concluída (%)",
+      "second": "Sem ação (%)",
+      "explanation": "De 100 pessoas expostas a uma mensagem fictícia, a percentagem que realiza a ação é o número selecionado. Esta taxa não demonstra impacto causal."
+    },
+    "communication": {
+      "title": "Do alcance à ação",
+      "input": "Pessoas que realizam a ação",
+      "first": "Ação concluída (%)",
+      "second": "Sem ação (%)",
+      "explanation": "De 100 pessoas expostas a uma mensagem fictícia, a percentagem que realiza a ação é o número selecionado. Esta taxa não demonstra impacto causal."
+    },
+    "design": {
+      "title": "Escala e área da imagem",
+      "input": "Escala linear (%)",
+      "first": "Largura relativa (%)",
+      "second": "Área relativa (%)",
+      "explanation": "Ao redimensionar uniformemente uma imagem, a área varia com o quadrado da escala linear. A 50% da largura e altura, resta 25% da área."
+    },
+    "modeling": {
+      "title": "Escala e área da imagem",
+      "input": "Escala linear (%)",
+      "first": "Largura relativa (%)",
+      "second": "Área relativa (%)",
+      "explanation": "Ao redimensionar uniformemente uma imagem, a área varia com o quadrado da escala linear. A 50% da largura e altura, resta 25% da área."
+    },
+    "civil": {
+      "title": "Uma carga, dois apoios",
+      "input": "Posição da carga (m)",
+      "first": "Reação esquerda (N)",
+      "second": "Reação direita (N)",
+      "explanation": "Numa viga ideal de 10 m com carga pontual de 100 N, as reações somam 100 N. O modelo ignora o peso próprio e não serve para dimensionamento real."
+    },
+    "biochemistry": {
+      "title": "Concentração relativa",
+      "input": "Fator de diluição",
+      "first": "Concentração final (%)",
+      "second": "Concentração inicial (%)",
+      "explanation": "Modelo puramente matemático: mantendo a quantidade de soluto, multiplicar o volume por um fator reduz a concentração pelo mesmo fator. Não é um protocolo experimental."
+    },
+    "biotechnology": {
+      "title": "Concentração relativa",
+      "input": "Fator de diluição",
+      "first": "Concentração final (%)",
+      "second": "Concentração inicial (%)",
+      "explanation": "Modelo puramente matemático: mantendo a quantidade de soluto, multiplicar o volume por um fator reduz a concentração pelo mesmo fator. Não é um protocolo experimental."
+    },
+    "bioengineering": {
+      "title": "Concentração relativa",
+      "input": "Fator de diluição",
+      "first": "Concentração final (%)",
+      "second": "Concentração inicial (%)",
+      "explanation": "Modelo puramente matemático: mantendo a quantidade de soluto, multiplicar o volume por um fator reduz a concentração pelo mesmo fator. Não é um protocolo experimental."
+    },
+    "biomedicine": {
+      "title": "Amostragem de sinais",
+      "input": "Frequência de amostragem (Hz)",
+      "first": "Amostras em 10 s",
+      "second": "Referência a 20 Hz",
+      "explanation": "Neste sinal sintético, o número de amostras é frequência vezes duração. Mais amostras não garantem interpretação biológica ou qualidade clínica."
+    },
+    "neuroscience": {
+      "title": "Amostragem de sinais",
+      "input": "Frequência de amostragem (Hz)",
+      "first": "Amostras em 10 s",
+      "second": "Referência a 20 Hz",
+      "explanation": "Neste sinal sintético, o número de amostras é frequência vezes duração. Mais amostras não garantem interpretação biológica ou qualidade clínica."
+    },
+    "marineBiology": {
+      "title": "Mistura de águas",
+      "input": "Fração de água salgada (%)",
+      "first": "Salinidade idealizada",
+      "second": "Referência de água salgada",
+      "explanation": "Mistura idealizada de água doce de salinidade 0 e água salgada de salinidade 35, assumindo volumes aditivos. Não representa a dinâmica de um estuário real."
+    },
+    "psychology": {
+      "title": "Uma amostra não é toda a população",
+      "input": "Respostas afirmativas",
+      "first": "Afirmativas (%)",
+      "second": "Outras respostas (%)",
+      "explanation": "Em 100 respostas fictícias, a percentagem coincide com a contagem. A representatividade depende do recrutamento e do instrumento, não apenas da proporção."
+    },
+    "education": {
+      "title": "Uma amostra não é toda a população",
+      "input": "Respostas afirmativas",
+      "first": "Afirmativas (%)",
+      "second": "Outras respostas (%)",
+      "explanation": "Em 100 respostas fictícias, a percentagem coincide com a contagem. A representatividade depende do recrutamento e do instrumento, não apenas da proporção."
+    },
+    "sports": {
+      "title": "Distância e velocidade",
+      "input": "Velocidade constante (m/s)",
+      "first": "Distância em 10 s (m)",
+      "second": "Referência de 100 m",
+      "explanation": "Num movimento retilíneo uniforme ideal, distância = velocidade × tempo. Não é uma prescrição de treino nem um modelo de fadiga."
+    },
+    "schoolBrazil": {
+      "title": "Descontos sucessivos",
+      "input": "Desconto em cada etapa (%)",
+      "first": "Preço após dois descontos (€)",
+      "second": "Preço se somasses os descontos (€)",
+      "explanation": "Partindo de 100 €, dois descontos iguais aplicam-se sucessivamente ao preço restante. Dois descontos de 20% dão 64 €, e não 60 €."
+    },
+    "schoolPortugal": {
+      "title": "Descontos sucessivos",
+      "input": "Desconto em cada etapa (%)",
+      "first": "Preço após dois descontos (€)",
+      "second": "Preço se somasses os descontos (€)",
+      "explanation": "Partindo de 100 €, dois descontos iguais aplicam-se sucessivamente ao preço restante. Dois descontos de 20% dão 64 €, e não 60 €."
+    },
+    "hotelManagement": {
+      "title": "Ocupação do alojamento",
+      "input": "Quartos ocupados de 50",
+      "first": "Taxa de ocupação (%)",
+      "second": "Taxa de disponibilidade (%)",
+      "explanation": "Neste hotel fictício de 50 quartos disponíveis, ocupação = quartos ocupados / quartos disponíveis. Não mede rentabilidade nem qualidade."
+    },
+    "tourism": {
+      "title": "Ocupação do alojamento",
+      "input": "Quartos ocupados de 50",
+      "first": "Taxa de ocupação (%)",
+      "second": "Taxa de disponibilidade (%)",
+      "explanation": "Neste hotel fictício de 50 quartos disponíveis, ocupação = quartos ocupados / quartos disponíveis. Não mede rentabilidade nem qualidade."
+    },
+    "webInformatics": {
+      "title": "Quanto demora a transferência?",
+      "input": "Taxa de transferência (Mbit/s)",
+      "first": "Tempo ideal (s)",
+      "second": "Referência a 100 Mbit/s (s)",
+      "explanation": "Um ficheiro de 100 MB decimais tem 800 Mbit. O tempo ideal é 800 dividido pela taxa; protocolos, latência e outras perdas não são considerados."
+    },
+    "technicalInformatics": {
+      "title": "Quanto demora a transferência?",
+      "input": "Taxa de transferência (Mbit/s)",
+      "first": "Tempo ideal (s)",
+      "second": "Referência a 100 Mbit/s (s)",
+      "explanation": "Um ficheiro de 100 MB decimais tem 800 Mbit. O tempo ideal é 800 dividido pela taxa; protocolos, latência e outras perdas não são considerados."
+    },
+    "computerEngineering": {
+      "title": "Quanto demora a transferência?",
+      "input": "Taxa de transferência (Mbit/s)",
+      "first": "Tempo ideal (s)",
+      "second": "Referência a 100 Mbit/s (s)",
+      "explanation": "Um ficheiro de 100 MB decimais tem 800 Mbit. O tempo ideal é 800 dividido pela taxa; protocolos, latência e outras perdas não são considerados."
+    },
+    "heritage": {
+      "title": "Do mapa ao território",
+      "input": "Distância no mapa (cm)",
+      "first": "Distância real (m)",
+      "second": "Referência de 100 m",
+      "explanation": "Numa planta à escala 1:1000, um centímetro representa 10 metros. A escala não indica precisão do levantamento nem datação arqueológica."
     }
   },
   "discoveries": {

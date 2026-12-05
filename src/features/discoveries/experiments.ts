@@ -9,8 +9,50 @@ type Experiment = {
   values: (value: number) => readonly [number, number];
 };
 
+// Shared quantitative models for related disciplines; each retains its own discovery ID.
+const breakEven: Experiment = { min: 0, max: 100, initial: 50, step: 5, scale: 1000, values: (units: number) => [10 * units, 300 + 7 * units] };
+const conversion: Experiment = { min: 0, max: 100, initial: 20, step: 5, scale: 100, values: (actions: number) => [actions, 100 - actions] };
+const imageScale: Experiment = { min: 25, max: 100, initial: 50, step: 5, scale: 100, values: (percent: number) => [percent, percent ** 2 / 100] };
+const beam: Experiment = { min: 0, max: 10, initial: 5, step: 1, scale: 100, values: (x: number) => [100 - 10 * x, 10 * x] };
+const dilution: Experiment = { min: 1, max: 10, initial: 4, step: 1, scale: 100, values: (factor: number) => [100 / factor, 100] };
+const signal: Experiment = { min: 1, max: 20, initial: 10, step: 1, scale: 200, values: (hz: number) => [10 * hz, 200] };
+const mixing: Experiment = { min: 0, max: 100, initial: 50, step: 5, scale: 35, values: (percent: number) => [35 * percent / 100, 35] };
+const survey: Experiment = { min: 0, max: 100, initial: 60, step: 5, scale: 100, values: (yes: number) => [yes, 100 - yes] };
+const motion: Experiment = { min: 1, max: 10, initial: 4, step: 1, scale: 100, values: (speed: number) => [10 * speed, 100] };
+const discount: Experiment = { min: 0, max: 40, initial: 20, step: 5, scale: 100, values: (d: number) => [100 * (1 - d / 100) ** 2, 100 - 2 * d] };
+const occupancy: Experiment = { min: 0, max: 50, initial: 35, step: 5, scale: 100, values: (rooms: number) => [2 * rooms, 100 - 2 * rooms] };
+const transfer: Experiment = { min: 10, max: 100, initial: 50, step: 10, scale: 80, values: (mbps: number) => [800 / mbps, 8] };
+const mapScale: Experiment = { min: 1, max: 10, initial: 5, step: 1, scale: 100, values: (cm: number) => [10 * cm, 100] };
+
 // Pure illustrative models. No API calls, persistence or grading.
 export const discoveryExperiments = {
+  accounting: breakEven,
+  management: breakEven,
+  businessManagement: breakEven,
+  administration: breakEven,
+  marketing: conversion,
+  positioning: conversion,
+  communication: conversion,
+  design: imageScale,
+  modeling: imageScale,
+  civil: beam,
+  biochemistry: dilution,
+  biotechnology: dilution,
+  bioengineering: dilution,
+  biomedicine: signal,
+  neuroscience: signal,
+  marineBiology: mixing,
+  psychology: survey,
+  education: survey,
+  sports: motion,
+  schoolBrazil: discount,
+  schoolPortugal: discount,
+  hotelManagement: occupancy,
+  tourism: occupancy,
+  webInformatics: transfer,
+  technicalInformatics: transfer,
+  computerEngineering: transfer,
+  heritage: mapScale,
   cinema: { min: 12, max: 60, initial: 24, step: 6, scale: 600, values: (fps: number) => [10 * fps, 240] },
   mechanicalEngineering: { min: 15, max: 60, initial: 45, step: 5, scale: 120, values: (teeth: number) => [120, 120 * 15 / teeth] },
   mathematics: { min: 0, max: 20, initial: 10, step: 1, scale: 100, values: (units: number) => [5 * units, 100] },

@@ -338,6 +338,195 @@
       "first": "Images à la cadence choisie",
       "second": "Images à 24 i/s",
       "explanation": "Le nombre d’images en dix secondes est la cadence multipliée par dix. Ce modèle compare des quantités, pas la qualité esthétique du mouvement."
+    },
+    "accounting": {
+      "title": "Seuil de rentabilité",
+      "input": "Unités vendues",
+      "first": "Chiffre d’affaires (€)",
+      "second": "Coût total (€)",
+      "explanation": "Dans cet exemple fictif, chaque unité rapporte 10 €, coûte 7 € et les coûts fixes sont de 300 €. Les recettes égalent les coûts à 100 unités."
+    },
+    "management": {
+      "title": "Seuil de rentabilité",
+      "input": "Unités vendues",
+      "first": "Chiffre d’affaires (€)",
+      "second": "Coût total (€)",
+      "explanation": "Dans cet exemple fictif, chaque unité rapporte 10 €, coûte 7 € et les coûts fixes sont de 300 €. Les recettes égalent les coûts à 100 unités."
+    },
+    "businessManagement": {
+      "title": "Seuil de rentabilité",
+      "input": "Unités vendues",
+      "first": "Chiffre d’affaires (€)",
+      "second": "Coût total (€)",
+      "explanation": "Dans cet exemple fictif, chaque unité rapporte 10 €, coûte 7 € et les coûts fixes sont de 300 €. Les recettes égalent les coûts à 100 unités."
+    },
+    "administration": {
+      "title": "Seuil de rentabilité",
+      "input": "Unités vendues",
+      "first": "Chiffre d’affaires (€)",
+      "second": "Coût total (€)",
+      "explanation": "Dans cet exemple fictif, chaque unité rapporte 10 €, coûte 7 € et les coûts fixes sont de 300 €. Les recettes égalent les coûts à 100 unités."
+    },
+    "marketing": {
+      "title": "De la portée à l’action",
+      "input": "Personnes qui passent à l’action",
+      "first": "Action réalisée (%)",
+      "second": "Sans action (%)",
+      "explanation": "Sur 100 personnes exposées à un message fictif, le pourcentage qui agit correspond au nombre choisi. Ce taux ne démontre pas un effet causal."
+    },
+    "positioning": {
+      "title": "De la portée à l’action",
+      "input": "Personnes qui passent à l’action",
+      "first": "Action réalisée (%)",
+      "second": "Sans action (%)",
+      "explanation": "Sur 100 personnes exposées à un message fictif, le pourcentage qui agit correspond au nombre choisi. Ce taux ne démontre pas un effet causal."
+    },
+    "communication": {
+      "title": "De la portée à l’action",
+      "input": "Personnes qui passent à l’action",
+      "first": "Action réalisée (%)",
+      "second": "Sans action (%)",
+      "explanation": "Sur 100 personnes exposées à un message fictif, le pourcentage qui agit correspond au nombre choisi. Ce taux ne démontre pas un effet causal."
+    },
+    "design": {
+      "title": "Échelle et aire de l’image",
+      "input": "Échelle linéaire (%)",
+      "first": "Largeur relative (%)",
+      "second": "Aire relative (%)",
+      "explanation": "Lors d’un redimensionnement uniforme, l’aire varie avec le carré de l’échelle linéaire. À 50 % de largeur et de hauteur, il reste 25 % de l’aire."
+    },
+    "modeling": {
+      "title": "Échelle et aire de l’image",
+      "input": "Échelle linéaire (%)",
+      "first": "Largeur relative (%)",
+      "second": "Aire relative (%)",
+      "explanation": "Lors d’un redimensionnement uniforme, l’aire varie avec le carré de l’échelle linéaire. À 50 % de largeur et de hauteur, il reste 25 % de l’aire."
+    },
+    "civil": {
+      "title": "Une charge, deux appuis",
+      "input": "Position de la charge (m)",
+      "first": "Réaction gauche (N)",
+      "second": "Réaction droite (N)",
+      "explanation": "Sur une poutre idéale de 10 m avec une charge ponctuelle de 100 N, les réactions totalisent 100 N. Le poids propre est ignoré ; ce n’est pas un dimensionnement réel."
+    },
+    "biochemistry": {
+      "title": "Concentration relative",
+      "input": "Facteur de dilution",
+      "first": "Concentration finale (%)",
+      "second": "Concentration initiale (%)",
+      "explanation": "Modèle purement mathématique : à quantité de soluté constante, multiplier le volume par un facteur réduit la concentration du même facteur. Ce n’est pas un protocole expérimental."
+    },
+    "biotechnology": {
+      "title": "Concentration relative",
+      "input": "Facteur de dilution",
+      "first": "Concentration finale (%)",
+      "second": "Concentration initiale (%)",
+      "explanation": "Modèle purement mathématique : à quantité de soluté constante, multiplier le volume par un facteur réduit la concentration du même facteur. Ce n’est pas un protocole expérimental."
+    },
+    "bioengineering": {
+      "title": "Concentration relative",
+      "input": "Facteur de dilution",
+      "first": "Concentration finale (%)",
+      "second": "Concentration initiale (%)",
+      "explanation": "Modèle purement mathématique : à quantité de soluté constante, multiplier le volume par un facteur réduit la concentration du même facteur. Ce n’est pas un protocole expérimental."
+    },
+    "biomedicine": {
+      "title": "Échantillonnage de signaux",
+      "input": "Fréquence d’échantillonnage (Hz)",
+      "first": "Échantillons en 10 s",
+      "second": "Référence à 20 Hz",
+      "explanation": "Pour ce signal synthétique, le nombre d’échantillons est la fréquence multipliée par la durée. Davantage d’échantillons ne garantit ni interprétation biologique ni qualité clinique."
+    },
+    "neuroscience": {
+      "title": "Échantillonnage de signaux",
+      "input": "Fréquence d’échantillonnage (Hz)",
+      "first": "Échantillons en 10 s",
+      "second": "Référence à 20 Hz",
+      "explanation": "Pour ce signal synthétique, le nombre d’échantillons est la fréquence multipliée par la durée. Davantage d’échantillons ne garantit ni interprétation biologique ni qualité clinique."
+    },
+    "marineBiology": {
+      "title": "Mélange des eaux",
+      "input": "Fraction d’eau salée (%)",
+      "first": "Salinité idéalisée",
+      "second": "Référence d’eau salée",
+      "explanation": "Mélange idéalisé d’eau douce de salinité 0 et d’eau salée de salinité 35, en supposant les volumes additifs. Il ne représente pas un estuaire réel."
+    },
+    "psychology": {
+      "title": "Un échantillon n’est pas la population",
+      "input": "Réponses affirmatives",
+      "first": "Affirmatives (%)",
+      "second": "Autres réponses (%)",
+      "explanation": "Sur 100 réponses fictives, le pourcentage égale le nombre. La représentativité dépend du recrutement et de la mesure, pas seulement de la proportion."
+    },
+    "education": {
+      "title": "Un échantillon n’est pas la population",
+      "input": "Réponses affirmatives",
+      "first": "Affirmatives (%)",
+      "second": "Autres réponses (%)",
+      "explanation": "Sur 100 réponses fictives, le pourcentage égale le nombre. La représentativité dépend du recrutement et de la mesure, pas seulement de la proportion."
+    },
+    "sports": {
+      "title": "Distance et vitesse",
+      "input": "Vitesse constante (m/s)",
+      "first": "Distance en 10 s (m)",
+      "second": "Référence de 100 m",
+      "explanation": "Dans un mouvement rectiligne uniforme idéal, distance = vitesse × temps. Ce n’est ni une prescription d’entraînement ni un modèle de fatigue."
+    },
+    "schoolBrazil": {
+      "title": "Remises successives",
+      "input": "Remise à chaque étape (%)",
+      "first": "Prix après deux remises (€)",
+      "second": "Prix si les remises étaient additionnées (€)",
+      "explanation": "En partant de 100 €, deux remises identiques s’appliquent successivement au prix restant. Deux remises de 20 % donnent 64 €, et non 60 €."
+    },
+    "schoolPortugal": {
+      "title": "Remises successives",
+      "input": "Remise à chaque étape (%)",
+      "first": "Prix après deux remises (€)",
+      "second": "Prix si les remises étaient additionnées (€)",
+      "explanation": "En partant de 100 €, deux remises identiques s’appliquent successivement au prix restant. Deux remises de 20 % donnent 64 €, et non 60 €."
+    },
+    "hotelManagement": {
+      "title": "Occupation de l’hébergement",
+      "input": "Chambres occupées sur 50",
+      "first": "Taux d’occupation (%)",
+      "second": "Taux de disponibilité (%)",
+      "explanation": "Dans cet hôtel fictif de 50 chambres disponibles, occupation = chambres occupées / disponibles. Cela ne mesure ni rentabilité ni qualité."
+    },
+    "tourism": {
+      "title": "Occupation de l’hébergement",
+      "input": "Chambres occupées sur 50",
+      "first": "Taux d’occupation (%)",
+      "second": "Taux de disponibilité (%)",
+      "explanation": "Dans cet hôtel fictif de 50 chambres disponibles, occupation = chambres occupées / disponibles. Cela ne mesure ni rentabilité ni qualité."
+    },
+    "webInformatics": {
+      "title": "Combien de temps dure un transfert ?",
+      "input": "Débit (Mbit/s)",
+      "first": "Durée idéale (s)",
+      "second": "Référence à 100 Mbit/s (s)",
+      "explanation": "Un fichier de 100 Mo décimaux contient 800 Mbit. La durée idéale est 800 divisé par le débit ; protocoles, latence et autres pertes sont ignorés."
+    },
+    "technicalInformatics": {
+      "title": "Combien de temps dure un transfert ?",
+      "input": "Débit (Mbit/s)",
+      "first": "Durée idéale (s)",
+      "second": "Référence à 100 Mbit/s (s)",
+      "explanation": "Un fichier de 100 Mo décimaux contient 800 Mbit. La durée idéale est 800 divisé par le débit ; protocoles, latence et autres pertes sont ignorés."
+    },
+    "computerEngineering": {
+      "title": "Combien de temps dure un transfert ?",
+      "input": "Débit (Mbit/s)",
+      "first": "Durée idéale (s)",
+      "second": "Référence à 100 Mbit/s (s)",
+      "explanation": "Un fichier de 100 Mo décimaux contient 800 Mbit. La durée idéale est 800 divisé par le débit ; protocoles, latence et autres pertes sont ignorés."
+    },
+    "heritage": {
+      "title": "De la carte au terrain",
+      "input": "Distance sur la carte (cm)",
+      "first": "Distance réelle (m)",
+      "second": "Référence de 100 m",
+      "explanation": "Sur un plan au 1:1000, un centimètre représente 10 mètres. L’échelle ne démontre ni précision du relevé ni datation archéologique."
     }
   },
   "discoveries": {
