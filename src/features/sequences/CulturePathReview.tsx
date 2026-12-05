@@ -18,7 +18,7 @@ export function CulturePathReview({ reviewerId }: { reviewerId: string }) {
   const key = courseKeys.culturePathsReview(reviewerId);
   const query = useQuery({ queryKey: key, queryFn: ({ signal }) => listCulturalPathReview(signal) });
   const decision = useMutation({
-    mutationFn: decideCulturalPath, retry: false,
+    mutationFn: (payload: CulturalPathDecision) => decideCulturalPath(payload), retry: false,
     onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
     onError: () => client.invalidateQueries({ queryKey: key }),
   });

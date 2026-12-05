@@ -7,6 +7,7 @@ on:
       - 'supabase/migrations/*_facodi_reviewed_cultural_video_v1.sql'
       - 'supabase/migrations/*_facodi_reviewed_cultural_withdrawal_v1.sql'
       - 'supabase/migrations/*_facodi_culture_reviewed_write_boundary.sql'
+      - 'supabase/migrations/*_facodi_culture_reviewed_paths.sql'
       - '.github/workflows/facodi-cultural-release-contract.yml'
       - 'bun.lock'
       - 'package.json'
@@ -17,6 +18,7 @@ on:
       - 'supabase/migrations/*_facodi_reviewed_cultural_video_v1.sql'
       - 'supabase/migrations/*_facodi_reviewed_cultural_withdrawal_v1.sql'
       - 'supabase/migrations/*_facodi_culture_reviewed_write_boundary.sql'
+      - 'supabase/migrations/*_facodi_culture_reviewed_paths.sql'
       - '.github/workflows/facodi-cultural-release-contract.yml'
       - 'bun.lock'
       - 'package.json'
@@ -70,7 +72,9 @@ jobs:
           python3 supabase/ops/culture/reviewed-release/concurrency-test.py
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/withdrawal-tests.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-fixture.sql
-          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-candidate.sql
+          path_migration=supabase/migrations/20261205160605_facodi_culture_reviewed_paths.sql
+          cmp "$path_migration" supabase/ops/culture/reviewed-release/path-candidate.sql
+          psql -X -v ON_ERROR_STOP=1 -f "$path_migration"
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-tests.sql
 
   auth-integration:
