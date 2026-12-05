@@ -41,17 +41,18 @@ fixture = (directory / "fixture.sql").read_text()
 fixture = fixture[fixture.index("create function facodi.is_facodi_editor()"):]
 sql(fixture + "\n" + (directory / "candidate.sql").read_text()
     + "\n" + (directory / "withdrawal-candidate.sql").read_text()
+    + "\n" + (directory / "write-boundary-candidate.sql").read_text()
     + "\nrevoke all on facodi.external_sources from public,anon;"
     + "\nnotify pgrst, 'reload schema';")
 
-def request(path, token, body=None, admin=False):
+def request(path, token, body=None, admin=False, method=None):
     key = admin_key if admin else anon_key
     headers = {"apikey": key, "Authorization": "Bearer " + token,
                "Content-Type": "application/json"}
     if path.startswith("/rest/v1/"):
         headers.update({"Accept-Profile": "facodi", "Content-Profile": "facodi"})
     req = urllib.request.Request(api.rstrip("/") + path,
-                                 data=None if body is None else json.dumps(body).encode(), headers=headers)
+                                 data=None if body is None else json.dumps(body).encode(), headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=15) as result:
             return result.status, json.loads(result.read() or b"null")
@@ -119,6 +120,13 @@ response = release(creator)
 assert response[0] == 409 and response[1]["code"] == "PT409" and response[1]["message"] == "culture_object_conflict"
 response = release(editor, p_expected_source_updated_at="2025-01-01T00:00:00Z")
 assert response[0] == 409 and response[1]["code"] == "PT409" and response[1]["message"] == "culture_source_conflict"
+for path, patch in (
+    (object_path, {"published": True, "status": "active"}),
+    (video_path, {"status": "published"}),
+    (source_path, {"metadata": {"culture_release_receipt_v1": {"id": "fabricated"}}}),
+):
+    response = request(path, creator, patch, method="PATCH")
+    assert response[0] == 403 and response[1]["message"] == "culture_direct_write_forbidden"
 assert ok(request(object_path, anon_key), "draft before release") == []
 receipt = str(uuid.UUID(ok(release(editor), "authorized local release")))
 for token in (anon_key, reader, guest):

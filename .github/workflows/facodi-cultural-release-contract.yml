@@ -56,12 +56,14 @@ jobs:
           migration=supabase/migrations/20261203221905_facodi_reviewed_cultural_video_v1.sql
           cmp "$migration" supabase/ops/culture/reviewed-release/candidate.sql
           psql -X -v ON_ERROR_STOP=1 -f "$migration"
-          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/negative-tests.sql
-          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/transaction-tests.sql
-          python3 supabase/ops/culture/reviewed-release/concurrency-test.py
           withdrawal_migration=supabase/migrations/20261203225843_facodi_reviewed_cultural_withdrawal_v1.sql
           cmp "$withdrawal_migration" supabase/ops/culture/reviewed-release/withdrawal-candidate.sql
           psql -X -v ON_ERROR_STOP=1 -f "$withdrawal_migration"
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/write-boundary-candidate.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/write-boundary-tests.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/negative-tests.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/transaction-tests.sql
+          python3 supabase/ops/culture/reviewed-release/concurrency-test.py
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/withdrawal-tests.sql
 
   auth-integration:
