@@ -69,6 +69,23 @@ export async function listSequenceSummaries(ids: string[], signal?: AbortSignal)
   return ids.map(id => byId.get(id)!);
 }
 
+/** Culture only: never download the campus-wide sequence catalogue for this tab. */
+export async function listCultureSequences(signal?: AbortSignal): Promise<SequenceSummary[]> {
+  const paths = await readAllPages((from, to) => supabase.from('learning_objects').select('id')
+    .eq('object_type', 'playlist').eq('published', true).eq('status', 'active')
+    .like('slug', 'cultura-percurso-%').order('title').order('id').range(from, to).abortSignal(signal));
+  const result: SequenceSummary[] = [];
+  for (let from = 0; from < paths.length; from += 25) {
+    // The existing public summary RPC enforces RLS, publication and native sequence eligibility.
+    const { data, error } = await supabase.rpc('get_public_editorial_sequence_summaries_v1', {
+      p_ids: paths.slice(from, from + 25).map(path => path.id),
+    }).abortSignal(signal);
+    if (error) throw new Error(getSupabaseErrorMessage(error));
+    result.push(...mapSequenceSummaries(data ?? []));
+  }
+  return result;
+}
+
 export async function listSequenceSummariesBySlug(slugs: readonly string[], signal: AbortSignal): Promise<SequenceSummary[]> {
   if (!slugs.length) return [];
   const { data: playlists, error: lookupError } = await supabase.from('learning_objects').select('id')

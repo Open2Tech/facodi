@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
-import { completeSequenceDirectory, listSequenceDirectoryPage, listSequenceSummaries, getSequence, listMySequences, listMyCompletions, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
+import { listCultureSequences, completeSequenceDirectory, listSequenceDirectoryPage, listSequenceSummaries, getSequence, listMySequences, listMyCompletions, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
 import { completionPercent, filterSequences, nextItem, sequenceStudyDuration, validLessonDuration, type SequenceItem, type SequenceSummary, type VideoProgress } from '@/entities/sequence/sequence';
 
 const base = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
@@ -242,5 +242,36 @@ describe('bounded sequence catalogue', () => {
   it('fails closed when a sequence disappears from the requested summaries', async () => {
     server.use(http.post(`${base}/rpc/get_public_editorial_sequence_summaries_v1`,()=>HttpResponse.json([])));
     await expect(listSequenceSummaries(['p1'])).rejects.toThrow('Sequence directory changed');
+  });
+});
+
+describe('culture sequence reads', () => {
+  it('only queries published cultural IDs and skips hydration when there are none', async () => {
+    let calls = 0;
+    server.use(http.get(`${base}/learning_objects`, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      expect(params.get('select')).toBe('id');
+      expect(params.get('slug')).toBe('like.cultura-percurso-%');
+      expect(params.get('published')).toBe('eq.true');
+      expect(params.get('status')).toBe('eq.active');
+      expect(params.get('object_type')).toBe('eq.playlist');
+      return HttpResponse.json([]);
+    }), http.post(`${base}/rpc/get_public_editorial_sequence_summaries_v1`, () => {
+      calls++; return HttpResponse.json([]);
+    }), http.post(`${base}/rpc/list_public_editorial_sequences_v1`, () => {
+      calls++; return HttpResponse.json([]);
+    }));
+    expect(await listCultureSequences()).toEqual([]);
+    expect(calls).toBe(0);
+  });
+  it('hydrates only cultural IDs with the existing bounded summary RPC', async () => {
+    server.use(http.get(`${base}/learning_objects`, () => HttpResponse.json([{id:'culture-a'}])),
+      http.post(`${base}/rpc/get_public_editorial_sequence_summaries_v1`, async ({request}) => {
+        expect(await request.json()).toEqual({p_ids:['culture-a']});
+        return HttpResponse.json([{playlist_id:'culture-a',playlist_slug:'cultura-percurso-arte',playlist_title:'Arte',
+          playlist_description:null,language:'pt',item_count:3,unit_codes:[],cover_youtube_id:null}]);
+      }));
+    expect(await listCultureSequences()).toEqual([{id:'culture-a',slug:'cultura-percurso-arte',title:'Arte',
+      description:'',language:'pt',itemCount:3,unitCodes:[],cover:null}]);
   });
 });
