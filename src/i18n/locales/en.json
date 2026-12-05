@@ -4732,6 +4732,24 @@
       "rightsSource": "Publisher's stated licence",
       "rightsPending": "Specific licence evidence pending."
     },
+    "pathReview": {
+      "videos": "Video review",
+      "heading": "Cultural path review",
+      "scope": "Confirm the order, reflection activities and context of the path. Every video must have a reviewed publication. This does not grant curricular equivalence.",
+      "ready": "{{ready}} of {{total}} references reviewed and published",
+      "blocked": "Publication is blocked until every video and relationship meets the editorial contract.",
+      "memberReady": "Published reference",
+      "memberPending": "Reference not yet eligible",
+      "publish": "Publish reviewed path",
+      "withdraw": "Withdraw path",
+      "order_checked": "I confirmed the order and membership of the path.",
+      "activities_checked": "I reviewed the proposed activities and objectives.",
+      "scope_checked": "I confirmed the cultural context and absence of automatic curricular equivalence.",
+      "independent_review_attested": "I attest that I conducted this review independently.",
+      "confirmWithdraw": "I confirm withdrawal of this path while preserving its history.",
+      "completed": "Decision recorded.",
+      "reviewNote": "Decision rationale (20–2000 characters)"
+    },
     "paths": {
       "navigation": "Explore culture",
       "videos": "Cultural library",

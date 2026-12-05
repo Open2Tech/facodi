@@ -4,12 +4,12 @@ import { Pagination } from '@/components/course/Pagination';
 import { SequenceList } from '@/components/sequence/SequenceList';
 import { cultureSequences } from '@/entities/course/culture';
 import { PAGE_SIZE } from '@/entities/course/course.types';
-import { useSequences } from '@/features/sequences/useSequences';
+import { useCultureSequences } from '@/features/sequences/useSequences';
 
-/** Mounted only on the cultural paths view; shares the native public sequence cache. */
+/** Mounted only on the cultural paths view; queries only the cultural subset of the native public sequences. */
 export function CulturePaths({ page, onPage }: { page: number; onPage: (page: number) => void }) {
   const { t } = useTranslation();
-  const query = useSequences();
+  const query = useCultureSequences();
   const sequences = cultureSequences(query.data ?? []);
   const items = sequences.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   return <section aria-labelledby="culture-paths" aria-busy={query.isPending || undefined} className="space-y-5">
