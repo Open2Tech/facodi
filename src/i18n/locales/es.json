@@ -1264,6 +1264,8 @@
       "health": "Salud y deporte",
       "law": "Derecho y sector público",
       "humanities": "Historia y humanidades",
+      "biblioteconomia": "Bibliotecología e información",
+      "turismo": "Turismo y hospitalidad",
       "erp": "ERP y sistemas de gestión",
       "mathematics": "Matemáticas y estadística",
       "technology": "Tecnología e informática",
@@ -1735,6 +1737,7 @@
   },
   "resource": {
     "objectives": "Objetivos de aprendizaje",
+    "exportCitation": "Exportar referencia",
     "keywords": "Palabras clave",
     "about": "Sobre este recurso"
   },

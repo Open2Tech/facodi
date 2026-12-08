@@ -16,6 +16,8 @@ export const STUDY_AREAS = [
   { key: 'law', matcher: /direito|juridic|juridical|legislac|legislation|(^|[^a-z0-9])law($|[^a-z0-9])|fiscalidade|snc-ap|administracao publica/ },
   { key: 'humanities', matcher: /histor|arqueolog|archaeolog|patrimonio|heritage|filosof|philosoph|sociolog|antropolog|anthropolog|mitolog|mytholog|patrimonio cultural|cultural heritage/ },
   { key: 'erp', matcher: /odoo|(^|[^a-z0-9])erp($|[^a-z0-9])|sistemas de gestao|enterprise resource planning|field service|ptplus/ },
+  { key: 'biblioteconomia', matcher: /bibliotec|bibliometr|catalogacao|arquivolog|library science|ciencia da informacao|documentacao bibliografica|metadados/ },
+  { key: 'turismo', matcher: /turis[mt]|touris[mt]|hotelaria|hospitalidade|ecotour|hospitality/ },
 ] as const;
 
 export type StudyAreaKey = (typeof STUDY_AREAS)[number]['key'];

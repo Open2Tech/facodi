@@ -8,13 +8,16 @@ const sequence = (id: string, title: string, description = '', language = 'pt-BR
 
 describe('FACODI thematic study areas', () => {
   it('accepts only supported shareable area IDs', () => {
-    expect(STUDY_AREAS).toHaveLength(12);
+    expect(STUDY_AREAS).toHaveLength(14);
     expect(isStudyArea('mathematics')).toBe(true);
     expect(isStudyArea('psychology')).toBe(true);
     expect(isStudyArea('fictional-area')).toBe(false);
   });
 
   it('classifies accented Portuguese and cross-discipline titles', () => {
+    expect(matchesStudyArea('Catalogação e metadados', 'biblioteconomia')).toBe(true);
+    expect(matchesStudyArea('Destinos turísticos', 'turismo')).toBe(true);
+    expect(matchesStudyArea('Gestão financeira', 'turismo')).toBe(false);
     expect(matchesStudyArea('Álgebra e cálculo diferencial', 'mathematics')).toBe(true);
     expect(matchesStudyArea('Introdução à Astronomia e Astrofísica', 'science')).toBe(true);
     expect(matchesStudyArea('Análise de Dados com Python', 'technology')).toBe(true);
