@@ -1,3 +1,4 @@
+import { citationFiles } from '@/entities/course/citation';
 import { nativeStudyModulePath } from '@/entities/course/course.paths';
 import { AcademicSource } from '@/components/course/AcademicSource';
 import { cultureInfo, culturePublicCredit } from '@/entities/course/culture';
@@ -114,6 +115,8 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
   const cultural = resource.source_type === 'tube' ? cultureInfo(resource.metadata) : null;
   const culturalCredit = cultural && resource.published && ['active', 'published'].includes(resource.status) ? culturePublicCredit(resource.metadata) : null;
   const source = safeExternalUrl(resource.source_url);
+  const citations = source && resource.object_type === 'external_resource'
+    ? citationFiles(resource.title, source, resource.metadata) : [];
   const objectives = stringList(resource.objectives);
   const typeLabel = t(`objectTypes.${resource.object_type}`, { defaultValue: resource.object_type });
   const units = context.data?.units ?? [];
@@ -247,11 +250,18 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
           <LearningSectionHeading id="resource-about">{t(isVideo ? 'video.about' : 'resource.about')}</LearningSectionHeading>
           {resource.description && <div className="mt-4"><SafeHtml html={resource.description} /></div>}
           {resource.object_type === 'external_resource' && <AcademicSource metadata={resource.metadata} />}
+          {citations.length > 0 && <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted-foreground">{t('resource.exportCitation')}</span>
+            {citations.map(file => <Button key={file.label} asChild variant="outline" size="sm">
+              <a href={file.href} download={file.file}>{file.label}</a>
+            </Button>)}
+          </div>}
           <LearningFacts layout="grid" facts={facts.map(([key, value]) => ({ key, label: t(`video.facts.${key}`), value }))} />
           {!!studyTopics(resource.tags).length && <ul className="mt-6 flex flex-wrap gap-2">{studyTopics(resource.tags).map(tag => <li key={tag}>
             <Link to={`/resources?tag=${encodeURIComponent(tag)}`} className="inline-block border border-input px-3 py-1 text-sm transition-colors hover:border-foreground hover:bg-primary hover:text-primary-foreground">{tag}</Link>
           </li>)}</ul>}
-          {!!resource.keywords.length && <p className="mt-4 text-sm leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">{t('resource.keywords')}:</span> {resource.keywords.join(' · ')}</p>}
+          {!!resource.keywords.length && <p className="mt-4 text-sm leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">{t('resource.keywords')}:</span> {[...new Set(resource.keywords)].map((word, i) =>
+            <span key={word}>{i > 0 && ' · '}<Link className="underline underline-offset-4 hover:text-foreground" to={`/resources?search=${encodeURIComponent(word)}`}>{word}</Link></span>)}</p>}
         </section>
 
         {resource.object_type === 'module' && <section aria-labelledby="module-study-sequences">
