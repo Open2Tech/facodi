@@ -49,7 +49,7 @@ export function useVideoSequences(videoId: string | null) {
   return { sequences, completed };
 }
 
-export function useMySequences(limit: number) {
+export function useMySequences(limit = 4) {
   const { user } = useAuth();
   return useQuery({
     queryKey: [...sequenceKeys.overview(user?.id ?? ''), limit],
