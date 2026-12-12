@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /login
 Disallow: /auth
+Disallow: /barbarizador
 Disallow: /dashboard
 Disallow: /profile
 Disallow: /editor

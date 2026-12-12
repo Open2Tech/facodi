@@ -28,6 +28,7 @@ const Login = lazy(() => import('@/pages/Login'));
 const AuthCallback = lazy(() => import('@/pages/AuthCallback'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
+const Barbarizador = lazy(() => import('@/pages/Barbarizador'));
 const Profile = lazy(() => import('@/pages/Profile'));
 const Editor = lazy(() => import('@/pages/Editor'));
 const EditorCulture = lazy(() => import('@/pages/EditorCulture'));
@@ -83,6 +84,7 @@ export function AppRoutes() {
       <Route path="/facodi" element={<Navigate to="/courses" replace />} />
       <Route element={<ProtectedRoute key={sessionKey} />}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/barbarizador" element={<Barbarizador />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/playlists/submit" element={<PlaylistSubmit />} />
         <Route path="/community/join" element={<CommunityJoin />} />

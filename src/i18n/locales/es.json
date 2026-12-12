@@ -4815,5 +4815,52 @@
   "coverageCsv": {
     "download": "Exportar CSV",
     "description": "Exporta las {{count}} unidades del filtro actual, no solo esta página. Incluye fecha de observación, recuentos y criterios indicativos; los campos sin medición quedan vacíos."
+  },
+  "barbarizador": {
+    "title": "Barbarizador",
+    "headline": "¡Monynha, vamos a arrasar!",
+    "description": "Convierte un objetivo de estudio en una hoja de ruta personal, con un plazo, recursos de FACODI y etapas a tu ritmo.",
+    "myPlans": "Mis Barbarizadores",
+    "create": "Crear Barbarizador",
+    "formIntro": "Define tu objetivo, elige la asignatura y las secuencias que quieres estudiar.",
+    "goal": "¿Cuál es tu objetivo?",
+    "example": "Aprobar el segundo examen de Cálculo II",
+    "course": "Curso",
+    "chooseCourse": "Elige un curso",
+    "unit": "Asignatura",
+    "chooseUnit": "Elige una asignatura",
+    "deadline": "Fecha del objetivo",
+    "focus": "Secuencias de estudio",
+    "focusHelp": "Selecciona hasta {{max}} secuencias publicadas. Puedes omitir temas que ya dominas.",
+    "noSequences": "Esta asignatura aún no tiene secuencias publicadas. Tu hoja de ruta incluirá diagnóstico, práctica y repaso con acceso a la asignatura.",
+    "selected": "{{count}} / {{max}} seleccionadas",
+    "invalid": "Introduce un objetivo válido, una asignatura y una fecha a partir de hoy.",
+    "generate": "Generar hoja de ruta",
+    "empty": "Todavía no tienes una hoja de ruta. ¡Empieza por tu próximo reto!",
+    "roadmap": "Tu hoja de ruta",
+    "progress": "{{done}} de {{total}} etapas completadas",
+    "next": "Siguiente etapa",
+    "finished": "¡Lo lograste! Has completado todas las etapas.",
+    "overdue": "El plazo ha pasado. Puedes continuar con tu hoja de ruta.",
+    "archived": "Archivado",
+    "archive": "Archivar hoja de ruta",
+    "restore": "Reactivar hoja de ruta",
+    "unitUnavailable": "Esta asignatura ya no está disponible en el catálogo. Tu hoja de ruta sigue guardada.",
+    "sequenceUnavailable": "Secuencia no disponible",
+    "openMaterial": "Abrir material",
+    "selfDeclared": "El progreso es un registro personal de estudio, no una nota, certificación ni finalización automática de las clases.",
+    "accountRequired": "Necesitas una cuenta para guardar tu hoja de ruta de forma privada.",
+    "unitAction": "Barbarizar esta asignatura",
+    "steps": {
+      "diagnose": "Diagnosticar lo que ya sabes",
+      "practice": "Practicar y corregir dificultades",
+      "review": "Repaso final y autoevaluación"
+    },
+    "instructions": {
+      "diagnose": "Confirma el contenido de la evaluación e identifica los temas que aún necesitas estudiar.",
+      "sequence": "Sigue las clases y registra dudas y conceptos importantes en tu cuaderno.",
+      "practice": "Resuelve los ejercicios o exámenes disponibles sin consultar las soluciones. Revisa tus errores.",
+      "review": "Explica los conceptos con tus propias palabras, repite los ejercicios difíciles y comprueba si alcanzaste tu objetivo."
+    }
   }
 }

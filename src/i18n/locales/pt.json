@@ -4815,5 +4815,52 @@
   "coverageCsv": {
     "download": "Exportar CSV",
     "description": "Exporta todas as {{count}} UCs do filtro atual, não apenas esta página. Inclui data da observação, contagens e critérios indicativos; campos sem medição ficam vazios."
+  },
+  "barbarizador": {
+    "title": "Barbarizador",
+    "headline": "Monynha, vamos barbarizar!",
+    "description": "Transforma um objetivo de estudo num roteiro personalizado, com um prazo, materiais da FACODI e etapas que podes concluir ao teu ritmo.",
+    "myPlans": "Os meus Barbarizadores",
+    "create": "Criar Barbarizador",
+    "formIntro": "Define o teu objetivo, escolhe a unidade curricular e as sequências que queres estudar.",
+    "goal": "Qual é o teu objetivo?",
+    "example": "Passar na segunda frequência de Análise Matemática II",
+    "course": "Curso",
+    "chooseCourse": "Escolhe um curso",
+    "unit": "Unidade curricular",
+    "chooseUnit": "Escolhe a unidade",
+    "deadline": "Data do objetivo",
+    "focus": "Sequências de estudo",
+    "focusHelp": "Seleciona até {{max}} sequências publicadas para o teu roteiro. Podes deixar de fora temas que já dominas.",
+    "noSequences": "Esta unidade ainda não tem sequências publicadas. O teu roteiro incluirá diagnóstico, prática e revisão com acesso à UC.",
+    "selected": "{{count}} / {{max}} selecionadas",
+    "invalid": "Preenche um objetivo válido, uma unidade e uma data a partir de hoje.",
+    "generate": "Gerar roteiro",
+    "empty": "Ainda não tens um roteiro. Começa pelo teu próximo desafio!",
+    "roadmap": "O teu roteiro",
+    "progress": "{{done}} de {{total}} etapas concluídas",
+    "next": "Próxima etapa",
+    "finished": "Barbarizaste! Concluíste todas as etapas do teu roteiro.",
+    "overdue": "O prazo passou. Podes continuar o teu roteiro.",
+    "archived": "Arquivado",
+    "archive": "Arquivar roteiro",
+    "restore": "Reativar roteiro",
+    "unitUnavailable": "Esta unidade já não está disponível no catálogo. O teu roteiro continua guardado.",
+    "sequenceUnavailable": "Sequência indisponível",
+    "openMaterial": "Abrir material",
+    "selfDeclared": "O progresso deste roteiro é uma marcação pessoal de estudo, não uma nota, certificação ou conclusão automática das aulas.",
+    "accountRequired": "É necessária uma conta para guardar o teu roteiro de forma privada.",
+    "unitAction": "Barbarizar nesta UC",
+    "steps": {
+      "diagnose": "Diagnosticar o que já sabes",
+      "practice": "Praticar e corrigir dificuldades",
+      "review": "Revisão final e autoavaliação"
+    },
+    "instructions": {
+      "diagnose": "Confirma o conteúdo da avaliação e identifica os temas que ainda precisas de estudar.",
+      "sequence": "Segue as aulas e regista dúvidas e conceitos importantes no teu caderno.",
+      "practice": "Resolve exercícios ou provas disponíveis na UC sem consultar a resolução. Revê os erros.",
+      "review": "Explica os conceitos com as tuas palavras, refaz os exercícios difíceis e verifica se atingiste o objetivo."
+    }
   }
 }
