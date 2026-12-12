@@ -76,6 +76,8 @@ jobs:
           cmp "$path_migration" supabase/ops/culture/reviewed-release/path-candidate.sql
           psql -X -v ON_ERROR_STOP=1 -f "$path_migration"
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-tests.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-native-candidate.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-native-tests.sql
 
   auth-integration:
     name: Local Supabase Auth and PostgREST
