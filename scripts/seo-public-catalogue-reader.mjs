@@ -96,34 +96,35 @@ export function createPublicCatalogueReader(env = process.env) {
   }
 
 
-  async function readPublicCatalogue() {
-    // Bounded sequence pages and relation counts must not compete with each other.
-    // Avoid competing catalogue scans during live Workers builds; preserve all
-    // completeness checks and retry semantics, rather than publishing partial SEO.
+  async function readPublicPages() {
     const courses = await fetchRows('courses', {
       select: 'slug,title,summary,description_html,code,language,institution,ects_total,learning_object_id',
       published: 'eq.true', status: 'eq.active', order: 'slug.asc',
     });
     const units = await fetchRows('curricular_units', {
       select: 'slug,title,summary,description_html,code,language,ects,learning_object_id,courses!inner(slug,title,institution,published,status)',
-      slug: 'not.is.null', status: 'eq.active', 'courses.published': 'eq.true', 'courses.status': 'eq.active', order: 'slug.asc',
+      slug: 'not.is.null', published: 'eq.true', status: 'eq.active', 'courses.published': 'eq.true', 'courses.status': 'eq.active', order: 'slug.asc',
     });
     const resources = await retryCatalogScan('learning_objects', () => fetchSnapshotResources(request, exactSnapshotCount));
-    // Match all sequence IDs, titles and slugs to the independent public resource scan.
-    const sequences = await fetchSnapshotSequences(request, resources);
-    // Only unit trails, module materials and public sequence lessons are consumed below.
-    // Read these same public relations under anon RLS in bounded parent-index batches.
-    const parentIds = snapshotRelationParents(units, resources, sequences);
-    const relations = await retryCatalogScan('learning_object_relations', () => fetchSnapshotRelations(request, exactSnapshotCount, 500, parentIds));
-    if (!courses.length && !units.length && !resources.length && !sequences.length) {
+    if (!courses.length && !units.length && !resources.length) {
       throw new Error('Supabase returned no public catalogue rows; refusing to publish a static-only sitemap for a configured project.');
     }
 
+    return { courses, units, resources };
+  }
+
+  // The independent staging export still verifies the full learning graph.
+  // Public page discovery needs no relation scan or second video catalogue.
+  async function readPublicCatalogue() {
+    const { courses, units, resources } = await readPublicPages();
+    const sequences = await fetchSnapshotSequences(request, resources);
+    const parentIds = snapshotRelationParents(units, resources, sequences);
+    const relations = await retryCatalogScan('learning_object_relations', () => fetchSnapshotRelations(request, exactSnapshotCount, 500, parentIds));
     const videos = await fetchRows('youtube_videos', {
       select: 'id,learning_object_id,youtube_video_id',
       status: 'eq.published', order: 'id.asc',
     });
     return { courses, units, sequences, resources, relations, videos };
   }
-  return { isBuildPlaceholder, readPublicCatalogue, summary: () => readBudget.summary() };
+  return { isBuildPlaceholder, readPublicPages, readPublicCatalogue, summary: () => readBudget.summary() };
 }

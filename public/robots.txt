@@ -1,3 +1,5 @@
+# Public discovery policy also applies to compliant search and AI crawlers.
+# Authentication, learner data and editorial areas are not public crawl targets.
 User-agent: *
 Allow: /
 Disallow: /login

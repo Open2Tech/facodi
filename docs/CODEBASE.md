@@ -263,16 +263,52 @@ unidades, learning objects e sequências públicos no schema `facodi`, usando
 `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (sem service key nem
 alterações de base de dados). Escreve um ficheiro `route.html` por rota em
 `dist/`; Workers Assets serve `/route` sem redirecionar e a aplicação React
-continua a hidratar normalmente. O mesmo conjunto de rotas cria
-`dist/sitemap.xml`. O service worker não precacheia snapshots de detalhes. Em
+substitui o conteúdo inicial quando carrega. O mesmo conjunto de rotas cria
+`dist/sitemap.xml`, ordenado e sem duplicados, queries, rotas privadas ou datas
+de alteração inventadas. Não existe sitemap manual em `public/`.
+`dist/llms.txt` oferece um mapa resumido; `dist/llms-full.txt` contém títulos,
+descrições e ligações de todas as páginas públicas. Estes ficheiros e
+`robots.txt` são servidos diretamente por Workers Assets, sem consultas à base
+de dados no pedido, e revalidados após cada deploy.
+O service worker não precacheia snapshots de detalhes ou ficheiros de descoberta. Em
 builds de CI com URL `.invalid`, só são gerados snapshots das páginas estáticas.
-O build falha com variáveis em falta ou URL inválido, e também quando a RPC de
-sequências é truncada ou atinge o limite SQL de 500, pois nesse caso a paginação
-HTTP não garante um sitemap completo.
+O leitor faz paginação por UUID e verifica contagens; as sequências vêm dos
+objetos públicos que satisfazem os mesmos critérios de candidatos do diretório
+editorial. O build não consulta RPCs de contagens/aulas, `learning_object_relations`
+ou `youtube_videos`. Não publica nomes de aulas, contagens ou associações
+curriculares que não tenha lido; os detalhes continuam disponíveis na aplicação.
+O export independente `bun run seo:export` mantém a validação do grafo completo,
+mas não é uma dependência nem uma cache do deploy.
+Erros no catálogo essencial, variáveis inválidas e violações dos limites XML
+fazem falhar o build. Não se publica um novo deploy sem os ficheiros de
+descoberta; a versão anterior permanece disponível. A geração não é uma
+transação única com a base de dados.
 Os dados ficam congelados até ao próximo build. Para rotas sem snapshot, o
 Worker serve a shell SPA com HTTP 200 nas rotas reconhecidas e 404 nas
 restantes. Se a shell estiver indisponível, devolve 503 sem cache, em vez de
 apresentar uma página de erro como sucesso ou como rota inexistente.
+
+### Descoberta e operação
+
+- `robots.txt` permite rastreio público, incluindo bots de pesquisa e IA que
+  respeitem o protocolo; áreas autenticadas mantêm `noindex` e RLS.
+- Canonicals usam apenas `https://facodi.com`. Não há `hreflang` inventado:
+  os idiomas da interface não têm URLs públicas distintas. Snapshots usam o
+  idioma conhecido do conteúdo no atributo `lang`.
+- JSON-LD, Open Graph, cartões sociais e previews de imagens grandes reutilizam
+  os mesmos descritores da aplicação; não são acrescentadas avaliações, autoria,
+  licenças ou acreditações não verificadas.
+- `llms.txt` é uma convenção experimental de descoberta, não garantia de inclusão
+  em respostas de IA. `robots.txt` também não controla bots que o ignorem.
+- Registar a propriedade do domínio no Google Search Console e Bing Webmaster
+  Tools, verificar com uma conta autorizada e submeter `/sitemap.xml`. Não colocar
+  tokens de verificação fictícios nem chaves de IndexNow no frontend.
+- Após alterações editoriais que precisem de descoberta imediata, executar um
+  novo build/deploy; não há cron, ping externo ou atualização em runtime.
+- Validar `bun run test:workers:smoke` depois do deploy e acompanhar indexação,
+  exclusões, erros de rastreio e Core Web Vitals nas ferramentas dos motores.
+  Rollback: restaurar o deploy anterior completo; nunca copiar um sitemap antigo
+  para um novo build nem publicar exportações cuja visibilidade não foi verificada.
 
 ## Verificação
 

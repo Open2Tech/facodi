@@ -1,4 +1,5 @@
 import { SITE_NAME, SITE_ORIGIN, canonicalUrl, headTags, renderHeadTags, STATIC_HEAD_ATTRIBUTE, type PageMeta } from './seo';
+import { isPrivateRoute } from './indexingPolicy';
 
 const SEO_BLOCK = /<!-- seo:start[^>]*-->[\s\S]*?<!-- seo:end -->/;
 const SNAPSHOT_SEGMENT = /^[A-Za-z0-9._~%-]+$/;
@@ -89,7 +90,9 @@ export function renderSnapshotBody(page: PageMeta, sections: SnapshotSection[] =
 export function renderSnapshotHtml(shell: string, page: PageMeta, sections: SnapshotSection[] = []) {
   if (!SEO_BLOCK.test(shell)) throw new Error('SPA shell is missing its seo:start/end block.');
   const tags = renderHeadTags(headTags(page));
-  const html = shell.replace(SEO_BLOCK, () => `<!-- seo:start · generated for ${page.path} -->\n    ${tags}\n    <!-- seo:end -->`);
+  const language = page.language && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(page.language) ? page.language : 'pt';
+  const html = shell.replace(/(<html\b[^>]*\blang=")[^"]*(")/i, `$1${language}$2`)
+    .replace(SEO_BLOCK, () => `<!-- seo:start · generated for ${page.path} -->\n    ${tags}\n    <!-- seo:end -->`);
   return html.includes(ROOT_ELEMENT)
     ? html.replace(ROOT_ELEMENT, () => `<div id="root">\n    ${renderSnapshotBody(page, sections)}\n    </div>`)
     : html;
@@ -132,13 +135,24 @@ function escapeXml(value: string) {
 
 /** Produces a deterministic sitemap from canonical public paths only. */
 export function renderSitemap(paths: string[]) {
-  const canonicalPaths = [...new Set(paths.map(canonicalUrl))];
+  for (const path of paths) {
+    const clean = path.split(/[?#]/)[0];
+    if (!clean.startsWith('/') || clean.startsWith('//') || isPrivateRoute(clean)) {
+      throw new Error(`Invalid public sitemap path: ${path}`);
+    }
+  }
+  const canonicalPaths = [...new Set(paths.map(canonicalUrl))].sort();
+  if (canonicalPaths.length > 50_000) throw new Error('Sitemap exceeds the 50,000 URL limit; split it before publishing.');
   const locations = canonicalPaths.map(url => `  <url><loc>${escapeXml(url)}</loc></url>`);
-  return [
+  const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...locations,
     '</urlset>',
     '',
   ].join('\n');
+  if (new TextEncoder().encode(xml).byteLength > 50 * 1024 * 1024) {
+    throw new Error('Sitemap exceeds the 50 MB limit; split it before publishing.');
+  }
+  return xml;
 }

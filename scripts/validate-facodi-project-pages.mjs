@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { STATIC_SEO_PATHS } from '../src/shared/seo/staticPages.ts';
+import { isAppRoute, isPrivateRoute } from '../src/worker/routes.ts';
 
 const read = path => readFileSync(path, 'utf8');
-const sitemap = read('public/sitemap.xml');
 const robots = read('public/robots.txt');
 const pageSeo = read('src/shared/seo/seo.ts');
 const about = read('src/pages/About.tsx');
@@ -10,24 +11,9 @@ const community = read('src/pages/Community.tsx');
 const admin = read('src/pages/EditorProjectCredits.tsx');
 const projectApi = read('src/entities/project/project.api.ts');
 
-const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-const required = [
-  'https://facodi.com/',
-  'https://facodi.com/courses',
-  'https://facodi.com/units',
-  'https://facodi.com/how-it-works',
-  'https://facodi.com/resources',
-  'https://facodi.com/sequences',
-  'https://facodi.com/about',
-  'https://facodi.com/community',
-  'https://facodi.com/privacy',
-  'https://facodi.com/terms',
-  'https://facodi.com/cookies',
-  'https://facodi.com/copyright',
-  'https://facodi.com/accessibility',
-  'https://facodi.com/legal',
-];
-assert.deepEqual(urls, required, 'Public sitemap must not include private or unverified routes');
+for (const route of STATIC_SEO_PATHS) {
+  assert.ok(isAppRoute(route) && !isPrivateRoute(route), `Invalid static SEO route: ${route}`);
+}
 assert.match(robots, /Sitemap: https:\/\/facodi\.com\/sitemap\.xml/);
 for (const prefix of ['/login', '/auth', '/editor', '/admin', '/profile', '/dashboard', '/suggest', '/notes', '/community/join']) {
   assert.ok(robots.includes(`Disallow: ${prefix}`), `Private route missing from robots: ${prefix}`);

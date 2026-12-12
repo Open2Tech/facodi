@@ -61,6 +61,18 @@ assert.equal(sitemap.response.status, 200);
 assert.match(sitemap.text, /<urlset/i);
 assert.ok(sitemap.text.includes(`<loc>${canonical}/about</loc>`));
 assert.ok(!sitemap.text.includes(origin), 'Preview URL must not appear in sitemap');
+assert.match(sitemap.response.headers.get('content-type') ?? '', /application\/xml/i);
+assert.match(sitemap.text, /<loc>https:\/\/facodi\.com\/courses\/[^<]+<\/loc>/);
+assert.match(sitemap.text, /<loc>https:\/\/facodi\.com\/sequences\/[^<]+<\/loc>/);
+assert.match(sitemap.text, /<loc>https:\/\/facodi\.com\/resources\/[^<]+<\/loc>/);
+assert.doesNotMatch(sitemap.text, /<loc>[^<]*\/(?:login|auth|dashboard|editor|admin|suggest|barbarizador)(?:\/|<)/);
+for (const pathname of ['/llms.txt', '/llms-full.txt']) {
+  const text = await get(pathname, 'text/plain');
+  assert.equal(text.response.status, 200, `Missing static discovery asset: ${pathname}`);
+  assert.match(text.response.headers.get('content-type') ?? '', /text\/plain/i);
+  assert.match(text.text, /^# FACODI\n/);
+  assert.ok(text.text.includes('https://facodi.com/courses'), `Missing canonical catalogue links: ${pathname}`);
+}
 
 console.log('FACODI Workers SPA-shell smoke checks passed (read-only, no Auth, no email, no data mutation).');
 console.log('Note: HTML-shell checks do not prove that Supabase data rendered; validate representative routes in a browser separately.');
