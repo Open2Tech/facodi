@@ -35,6 +35,12 @@ https://:version.:subdomain.workers.dev/*
 /community/join*
   X-Robots-Tag: noindex, nofollow, noarchive
 
+# Always revalidate the service worker and its registration script.
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/registerSW.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
 # The public build revision must reflect the currently deployed assets.
 /build-revision.txt
   Cache-Control: no-store
