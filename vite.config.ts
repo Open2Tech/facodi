@@ -25,7 +25,6 @@ export default defineConfig(({ mode }) => {
           // Do not serve an obsolete cached SPA for online deep links.
           navigateFallback: null,
           directoryIndex: null,
-          cleanURLs: false,
           cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,html,svg,woff2}'],
           globIgnores: [
