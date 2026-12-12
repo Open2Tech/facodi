@@ -54,6 +54,18 @@ const infoOf = (item: SequenceItem): VideoInfo => ({
   reviewScope: null, fullReviewed: false, licenseVerified: false,
 });
 
+/** Keep the selected row visible without moving the document or keyboard focus. */
+function revealActiveLesson(row: HTMLLIElement | null) {
+  const list = row?.parentElement;
+  if (!row || !list) return;
+  const item = row.getBoundingClientRect();
+  const viewport = list.getBoundingClientRect();
+  const top = viewport.top + list.clientTop;
+  const bottom = top + list.clientHeight;
+  if (item.top < top) list.scrollTop += item.top - top;
+  else if (item.bottom > bottom) list.scrollTop += item.bottom - bottom;
+}
+
 export default function SequenceDetails() {
   const { slug = '' } = useParams();
   const { t } = useTranslation();
@@ -157,6 +169,9 @@ export default function SequenceDetails() {
   function select(videoId: string, focusPlayer = true) {
     if (selected?.videoId !== videoId) {
       setFocusedLesson(focusPlayer ? videoId : null);
+      if (focusPlayer && !items.some(item => item.videoId === videoId && item.youtubeId)) {
+        document.getElementById('sequence-lessons')?.focus({ preventScroll: true });
+      }
       if (keepPlaying && items.some(item => item.videoId === videoId && item.youtubeId)) startPlayback(videoId);
       else setPlayback(null);
     }
@@ -169,8 +184,6 @@ export default function SequenceDetails() {
   function selectWithKeyboard(item: SequenceItem) {
     if (progress.toggle.isPending || progress.reset.isPending) return;
     select(item.videoId, true);
-    // Fallback focus for lessons without a playable embed.
-    if (!item.youtubeId) document.getElementById('sequence-lessons')?.focus({ preventScroll: true });
   }
   function toggle(item: SequenceItem) {
     if (progress.toggle.isPending || progress.reset.isPending) return;
@@ -197,6 +210,7 @@ export default function SequenceDetails() {
         current.delete('t');
         current.set('v', following.videoId);
         setFocusedLesson(following.videoId);
+        if (!following.youtubeId) document.getElementById('sequence-lessons')?.focus({ preventScroll: true });
         if (keepPlaying && following.youtubeId) startPlayback(following.videoId);
         else setPlayback(null);
         void navigate({ pathname: location.pathname, search: '?' + current.toString(), hash: window.location.hash },
@@ -377,7 +391,7 @@ export default function SequenceDetails() {
             const active = item.videoId === selected.videoId;
             const row = rows.get(item.videoId);
             const complete = !!row?.completedAt;
-            return <li key={item.videoId} className={cn('flex items-stretch', active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+            return <li key={item.videoId} ref={active ? revealActiveLesson : undefined} className={cn('flex items-stretch', active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
               <button type="button" aria-current={active ? 'true' : undefined} onClick={() => {
                   select(item.videoId);
                   if (!active && (focusMode || window.matchMedia('(max-width: 1023px)').matches)) {
