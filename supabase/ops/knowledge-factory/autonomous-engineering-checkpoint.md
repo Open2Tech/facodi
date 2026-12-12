@@ -926,3 +926,20 @@ worktree or production data was removed.
   authenticated roles, including the reuse policy and its existing text
   index. Compare bounded repeated runs and full results before considering
   a reversible change; retain publication and editorial access semantics.
+
+### Public sequence RPCs as definer — 2026-12-13
+
+- Root cause of the remaining sequence latency: each row read by the invoker
+  RPCs paid for ~25 permissive anon policies on `learning_object_relations`
+  (first call per backend 0.4–1.4 s; summaries up to 4 s; anon timeout 3 s).
+- Migration `20261213120000_facodi_public_sequence_rpcs_definer` makes the
+  directory, summaries, unit list (v2, wrapped by v1), sequences-for-video and
+  playlist RPCs `SECURITY DEFINER`, adding the one predicate their bodies left
+  to RLS (the parent unit's learning object must be public). Grants unchanged.
+- Rolled-back production comparison as anon over every input (1,079 playlists
+  and slugs, 1,731 units, 1,528 unit codes, 2,431 videos): identical output
+  hashes. Batch time invoker → definer: directory 1.34 → 0.16 s, summaries
+  4.08 → 0.29 s, playlists 43.1 → 2.7 s, video lookups 105 → 3.7 s, unit
+  lists 346 → 27 s (3,259 calls). Global list now ~80 ms server time.
+- `get_public_catalog_counts_v1` stays invoker: it is ~20 ms warm and a
+  definer version would have to duplicate the restrictive Escola module guard.
