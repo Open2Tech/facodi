@@ -60,6 +60,40 @@ describe('focused keyboard controls', () => {
     expect(onPlay).toHaveBeenCalledTimes(1);
   });
 
+  it('focuses an explicitly selected lesson and restores focus after play or reload', () => {
+    const { container } = render(<YouTubePlayer videoId="abcdefghijk" title="Study lesson" thumbnail={null} focusOnMount />);
+    const surface = screen.getByRole('group', { name: 'video.keyboardPlayer' });
+    expect(surface).toHaveFocus();
+    const play = screen.getByRole('button', { name: 'video.play' });
+    play.focus();
+    fireEvent.click(play, { detail: 1 });
+    expect(surface).toHaveFocus();
+    expect(container.querySelector('iframe')).not.toBeNull();
+    const reload = screen.getByRole('button', { name: 'video.reloadPlayer' });
+    reload.focus();
+    fireEvent.click(reload);
+    expect(surface).toHaveFocus();
+  });
+
+  it('supports fullscreen before playback without loading the third-party iframe', () => {
+    const { container } = render(<YouTubePlayer videoId="abcdefghijk" title="Study lesson" thumbnail={null} />);
+    const surface = screen.getByRole('group', { name: 'video.keyboardPlayer' });
+    const request = vi.fn().mockResolvedValue(undefined);
+    const original = Object.getOwnPropertyDescriptor(document, 'fullscreenEnabled');
+    Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true });
+    Object.defineProperty(surface, 'requestFullscreen', { configurable: true, value: request });
+    try {
+      surface.focus();
+      fireEvent.keyDown(surface, { key: 'f' });
+      fireEvent.keyDown(surface, { key: 'f', repeat: true });
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(container.querySelector('iframe')).toBeNull();
+    } finally {
+      if (original) Object.defineProperty(document, 'fullscreenEnabled', original);
+      else Reflect.deleteProperty(document, 'fullscreenEnabled');
+    }
+  });
+
   it('sends bounded keyboard commands only to the current trusted iframe', () => {
     const { container } = render(<YouTubePlayer videoId="abcdefghijk" title="Study lesson" thumbnail={null} autoPlay />);
     const frame = container.querySelector('iframe')!;
