@@ -22,7 +22,10 @@ export default defineConfig(({ mode }) => {
         registerType: 'autoUpdate',
         manifest: false,
         workbox: {
-          navigateFallback: '/index.html',
+          // Do not serve an obsolete cached SPA for online deep links.
+          navigateFallback: null,
+          directoryIndex: null,
+          cleanURLs: false,
           cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,html,svg,woff2}'],
           globIgnores: [
@@ -37,6 +40,10 @@ export default defineConfig(({ mode }) => {
           // Only immutable, same-origin locale chunks may enter runtime cache.
           // Never cache authentication, database responses or arbitrary requests.
           runtimeCaching: [{
+            urlPattern: ({ sameOrigin, request }) => sameOrigin && request.mode === 'navigate',
+            handler: 'NetworkOnly',
+            options: { precacheFallback: { fallbackURL: '/index.html' } },
+          }, {
             urlPattern: ({ sameOrigin, url, request }) => sameOrigin
               && request.destination === 'script'
               && /^\/assets\/(?:es|fr)-[A-Za-z0-9_-]+\.js$/.test(url.pathname),

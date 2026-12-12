@@ -16,5 +16,6 @@ for (const locale of ['en', 'pt', 'es', 'fr']) {
   assert.equal(html.includes(path), locale === 'en', 'Unexpected eager locale in HTML: ' + chunks[0]);
 }
 assert.ok(worker.includes('index.html'), 'Offline app shell must remain precached');
+assert.ok(worker.includes('NetworkOnly') && worker.includes('PrecacheFallbackPlugin'), 'Online navigations must use the network with an offline shell fallback');
 assert.ok(worker.includes('facodi-secondary-locales-v1'), 'On-demand locale cache is missing');
 console.log('PWA locale precache guard passed.');
