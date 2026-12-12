@@ -28,10 +28,10 @@ export interface Screening {
 
 export interface UnitOption {
   id: string;
-  code: string;
+  code: string | null;
   title: string;
-  slug: string;
-  course: { id: string; code: string; title: string; slug: string };
+  slug: string | null;
+  course: { id: string; code: string | null; title: string; slug: string };
 }
 
 /** Metadata recognised from the URL and, when available, a public metadata API. */

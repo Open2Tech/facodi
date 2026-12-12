@@ -1340,13 +1340,15 @@ test('learner submits the analysed link and can follow its screening verdict in 
   let submitted: Record<string, unknown> | undefined;
   const unit = { id: '0b5f4f8e-8f0e-4d55-9c55-1f1f81907e01', code: '19411006', title: 'Programação Orientada a Objetos', slug: 'poo',
     courses: { id: '0b5f4f8e-8f0e-4d55-9c55-1f1f81907e02', code: 'LESTI', title: 'Systems Engineering', slug: 'lesti' } };
+  const uncodedUnit = { id: '0b5f4f8e-8f0e-4d55-9c55-1f1f81907e03', code: null, title: 'History', slug: 'history',
+    courses: { id: '0b5f4f8e-8f0e-4d55-9c55-1f1f81907e04', code: null, title: 'Humanities', slug: 'humanities' } };
   await page.route('**/rest/v1/**', async route => {
     const request = route.request();
     const url = new URL(request.url());
     expect(request.headers()['accept-profile'] ?? request.headers()['content-profile']).toBe('facodi');
     if (url.pathname.includes('/rpc/')) return route.fallback();
     expect(url.pathname).not.toContain('/rpc/');
-    if (url.pathname.endsWith('/curricular_units')) return route.fulfill({ json: [unit] });
+    if (url.pathname.endsWith('/curricular_units')) return route.fulfill({ json: [unit, uncodedUnit] });
     if (url.pathname.endsWith('/resource_suggestions') && request.method() === 'POST') {
       const body = request.postDataJSON() as Record<string, unknown>;
       posted.push(body);
@@ -1391,6 +1393,7 @@ test('learner submits the analysed link and can follow its screening verdict in 
   await expect(page.getByText('Title and authorship read from the source.', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Title *')).toHaveValue('Programação orientada a objetos em Java');
   await expect(page.getByLabel('Author or channel')).toHaveValue('Canal Aberto');
+  await expect(page.getByRole('option', { name: 'Humanities' })).toHaveCount(1);
   await expect(page.getByRole('radio', { name: /Programação Orientada a Objetos/ })).toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
