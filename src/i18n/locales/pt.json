@@ -1042,7 +1042,12 @@
     "themeDark": "Mudar para tema escuro",
     "notes": "Caderno",
     "sequences": "Sequências",
-    "modules": "Módulos de estudo"
+    "modules": "Módulos de estudo",
+    "home": "Início",
+    "explore": "Explorar",
+    "tabs": "Áreas principais",
+    "back": "Voltar",
+    "paths": "Caminhos"
   },
   "common": {
     "close": "Fechar",
@@ -3297,6 +3302,20 @@
                 "Não necessário: guarda a tua própria escolha de consentimento."
               ],
               [
+                "facodi-install-hint",
+                "Armazenamento de sessão; armazenamento local só com autorização",
+                "Lembra que dispensaste a sugestão de instalar a FACODI. Só é criado quando a dispensas.",
+                "Até fechares o separador, ou até retirares a autorização",
+                "Não necessário na sessão. Necessário para lembrar entre visitas (opção «Lembrar idioma e tema»)."
+              ],
+              [
+                "facodi-stale-bundle-reload",
+                "Armazenamento de sessão",
+                "Evita recarregar a página em ciclo quando uma nova versão da FACODI substitui ficheiros da versão aberta. Guarda apenas a hora da última recarga.",
+                "Até fechares o separador",
+                "Não necessário: é técnico, sem dados pessoais, e serve para entregar a aplicação que abres."
+              ],
+              [
                 "facodi-notes:v1:guest",
                 "Armazenamento local",
                 "Guarda as notas que escreves sem sessão iniciada neste dispositivo. Depois de entrares na conta, podes optar por importar essas notas; a importação não é automática.",
@@ -4864,5 +4883,16 @@
       "practice": "Resolve exercícios ou provas disponíveis na UC sem consultar a resolução. Revê os erros.",
       "review": "Explica os conceitos com as tuas palavras, refaz os exercícios difíceis e verifica se atingiste o objetivo."
     }
+  },
+  "install": {
+    "action": "Instalar a FACODI",
+    "title": "A FACODI no teu ecrã principal",
+    "description": "Abre num toque, em ecrã inteiro, como uma app. Sem loja e quase sem ocupar espaço.",
+    "iosShare": "Toca em Partilhar na barra do navegador.",
+    "iosAdd": "Escolhe «Adicionar ao ecrã principal».",
+    "dismiss": "Dispensar a sugestão de instalação"
+  },
+  "connectivity": {
+    "offline": "Sem ligação. O que já carregou continua disponível; o resto volta com a rede."
   }
 }

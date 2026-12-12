@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
  * persisted to localStorage after the visitor opts in, as required by art. 5 of Lei 41/2004
  * (see the cookie policy). The opt-in flag itself records that choice.
  */
-export const PREFERENCE_KEYS = { language: 'i18nextLng', theme: 'facodi-theme' } as const;
+export const PREFERENCE_KEYS = { language: 'i18nextLng', theme: 'facodi-theme', installHint: 'facodi-install-hint' } as const;
 export const REMEMBER_PREFERENCES_KEY = 'facodi-remember-preferences';
 
 export type PreferenceKey = typeof PREFERENCE_KEYS[keyof typeof PREFERENCE_KEYS];

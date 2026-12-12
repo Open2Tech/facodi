@@ -242,6 +242,18 @@ As rotas privadas aguardam a hidratação. Logout, troca de identidade e
 alteração de papel cancelam consultas e limpam caches de queries/mutações.
 As respostas Supabase não são guardadas pelo service worker.
 
+### App no telemóvel (PWA)
+
+A FACODI instala-se a partir do navegador (Android: convite nativo no menu ou no
+cartão de `/my`; iOS: Partilhar → «Adicionar ao ecrã principal»). Abaixo de
+800 px, uma barra inferior dá acesso a Início, Explorar, Caminhos, Cultura e
+Caderno; o manifest expõe os mesmos atalhos. Sem rede, as páginas já carregadas
+continuam disponíveis e um aviso indica a falta de ligação. As atualizações só
+são aplicadas na mudança de página seguinte. Limitações conhecidas: iOS não
+permite convite nativo nem ecrãs de arranque sem imagens dedicadas; o vídeo do
+YouTube controla o seu próprio ecrã inteiro e picture-in-picture; notificações
+push não estão ativas.
+
 ### Catálogos públicos e contribuições
 
 `/units` lista unidades ativas cujo curso está publicado e ativo (join

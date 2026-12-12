@@ -101,3 +101,10 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Phone tab bar: the pressed chip is the touch feedback, and the bar yields its
+   space while the on-screen keyboard is open for a text field. */
+[data-tab-bar] a { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 799px) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea, [contenteditable="true"]):focus) [data-tab-bar] { display: none; }
+}

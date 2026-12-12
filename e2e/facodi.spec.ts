@@ -49,10 +49,15 @@ for (const width of [375, 768, 1280, 1440]) {
     await expect(page.getByText('No courses to show yet.')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: `test-results/facodi-home-${width}.png`, fullPage: true });
-    if (width < 1280) await page.getByRole('button', { name: 'Open menu' }).click();
-    await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Explore courses' })).toBeVisible();
-    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Explore courses' }).click();
+    if (width >= 800 && width < 1280) await page.getByRole('button', { name: 'Open menu' }).click();
+    // Phones reach the catalogue from the bottom tab bar, which the menu then does not repeat.
+    const explore = width < 800
+      ? page.getByRole('navigation', { name: 'Main areas' }).getByRole('link', { name: 'Explore' })
+      : page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Explore courses' });
+    await expect(explore).toBeVisible();
+    await explore.click();
     await expect(page).toHaveURL(/\/courses$/);
+    if (width < 800) await expect(explore).toHaveAttribute('aria-current', 'page');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: `test-results/facodi-catalog-${width}.png`, fullPage: true });
   });
@@ -432,7 +437,7 @@ for (const [width, height] of [[320, 568], [375, 667], [768, 500]]) {
     await expect(sheet).toBeHidden();
     await expect(trigger).toBeFocused();
     await trigger.click();
-    await sheet.getByRole('link', { name: 'Culture', exact: true }).click();
+    await sheet.getByRole('link', { name: 'Units', exact: true }).click();
     await expect(sheet).toBeHidden();
     await trigger.click();
     await sheet.getByRole('searchbox').fill('partial derivatives');

@@ -87,3 +87,19 @@ export function projectSourceUrl(value: string | null | undefined, language: str
   url.pathname = (locale === 'en' ? '/en' : '/pt_PT') + url.pathname.replace(/^\/(?:pt_PT|en)(?=\/)/, '');
   return url.href;
 }
+
+export type MobileTabKey = 'home' | 'explore' | 'paths' | 'culture' | 'notes';
+const under = (path: string, root: string) => path === root || path.startsWith(`${root}/`);
+const EXPLORE_ROOTS = ['/courses', '/units', '/resources', '/modules', '/labs'];
+
+/** Primary mobile areas; the header menu omits whatever these destinations already reach. */
+export function mobileTabs(hasAccount: boolean): { key: MobileTabKey; to: string; active: (path: string) => boolean }[] {
+  const notes = hasAccount ? MY_ROUTES.notes : '/notes';
+  return [
+    { key: 'home', to: hasAccount ? MY_ROUTES.overview : '/', active: path => hasAccount ? under(path, MY_ROUTES.overview) && !under(path, notes) : path === '/' },
+    { key: 'explore', to: '/courses', active: path => EXPLORE_ROOTS.some(root => under(path, root)) },
+    { key: 'paths', to: '/sequences', active: path => under(path, '/sequences') },
+    { key: 'culture', to: '/cultura', active: path => under(path, '/cultura') },
+    { key: 'notes', to: notes, active: path => under(path, notes) },
+  ];
+}

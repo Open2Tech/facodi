@@ -1,18 +1,20 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, BookOpen, Clapperboard, LayoutDashboard, Layers, Lightbulb, ListOrdered, ListVideo, LogOut, Menu, Moon, PenSquare, Search, ShieldCheck, Sun, UserRound, UsersRound, Info, PlayCircle, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Clapperboard, LayoutDashboard, Layers, Lightbulb, ListOrdered, ListVideo, LogOut, Menu, Moon, PenSquare, Search, ShieldCheck, Sun, UserRound, UsersRound, Info, PlayCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 import { HeaderSearch } from '@/components/layout/HeaderSearch';
+import { InstallAppPrompt } from '@/components/layout/InstallAppPrompt';
+import { useStandalone } from '@/shared/lib/pwa';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
 import { INTERFACE_LANGUAGES, setInterfaceLanguage } from '@/i18n/config';
 import { useTheme } from '@/shared/theme/theme';
-import { MY_ROUTES } from '@/shared/lib/navigation';
+import { MY_ROUTES, mobileTabs } from '@/shared/lib/navigation';
 import { cn } from '@/lib/utils';
 
 const DESKTOP_QUERY = '(min-width: 800px)';
@@ -33,6 +35,8 @@ export function SiteHeader() {
   const { user, role, loading, signOut } = useAuth();
   const { theme, setTheme } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
+  const standalone = useStandalone();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -50,6 +54,11 @@ export function SiteHeader() {
     ...(!hasAccount ? [{ to: '/community', title: t('projectCommunity.nav'), icon: UsersRound, hoverTone: 'hover:bg-brand-mint hover:text-ink', activeTone: 'bg-brand-mint text-ink hover:brightness-95' }] : []),
     { to: '/suggest', title: t('suggest.nav'), icon: Lightbulb, hoverTone: 'border border-brand-cyan/60 bg-brand-cyan/15 hover:border-brand-cyan hover:bg-brand-cyan hover:text-ink', activeTone: 'border border-foreground bg-brand-cyan text-ink hover:brightness-95' },
   ];
+  const tabDestinations = mobileTabs(hasAccount).map(tab => tab.to);
+  // The phone menu skips what the tab bar already reaches.
+  const menuLinks = primaryLinks.filter(link => !tabDestinations.includes(link.to));
+  // Installed apps have no browser back button; offer one after in-app navigation away from an area root.
+  const showBack = standalone && location.key !== 'default' && !tabDestinations.includes(location.pathname);
   const accountLinks = [
     { to: '/playlists/submit', title: t('playlistSubmit.nav'), icon: ListVideo },
     ...(canAccessFacodiRoute(role, 'editor') ? [{ to: '/editor', title: t('nav.editor'), icon: PenSquare }] : []),
@@ -92,7 +101,7 @@ export function SiteHeader() {
       isActive ? activeTone : hoverTone,
     );
 
-  return <header data-site-header className="sticky top-0 z-30 border-b border-foreground/25 bg-background">
+  return <header data-site-header className="sticky top-0 z-30 border-b border-foreground/25 bg-background pt-[env(safe-area-inset-top)] [@media(max-height:500px)]:static">
     <div aria-hidden="true" className="grid h-1 grid-cols-6">
       <span className="bg-primary" />
       <span className="bg-brand-orange" />
@@ -101,9 +110,10 @@ export function SiteHeader() {
       <span className="bg-brand-mint" />
       <span className="bg-brand-coral" />
     </div>
-    <div className="mx-auto flex h-20 max-w-screen-2xl items-center justify-between gap-3 px-5 min-[800px]:max-xl:grid min-[800px]:max-xl:h-auto min-[800px]:max-xl:grid-cols-[auto_1fr_auto] min-[800px]:max-xl:gap-x-4 min-[800px]:max-xl:gap-y-0 min-[800px]:max-xl:px-5 xl:gap-2 xl:px-4 2xl:gap-3 2xl:px-8">
-      <Link to="/" aria-label={t('brand.home')} aria-describedby={betaDescriptionId} className="flex shrink-0 items-center gap-2 text-2xl font-bold tracking-tight min-[800px]:max-xl:col-start-1 min-[800px]:max-xl:row-start-1 min-[800px]:max-xl:h-16 xl:max-2xl:text-xl">
-        <img src="/favicon.svg" alt="" width="34" height="34" className="xl:max-2xl:size-8" />
+    <div className="mx-auto flex h-14 max-w-screen-2xl items-center justify-between gap-3 px-4 min-[800px]:h-20 min-[800px]:px-5 min-[800px]:max-xl:grid min-[800px]:max-xl:h-auto min-[800px]:max-xl:grid-cols-[auto_1fr_auto] min-[800px]:max-xl:gap-x-4 min-[800px]:max-xl:gap-y-0 min-[800px]:max-xl:px-5 xl:gap-2 xl:px-4 2xl:gap-3 2xl:px-8">
+      {showBack && <Button type="button" variant="ghost" size="icon" className="-ml-2 size-11 shrink-0 min-[800px]:hidden" aria-label={t('nav.back')} onClick={() => navigate(-1)}><ArrowLeft /></Button>}
+      <Link to="/" aria-label={t('brand.home')} aria-describedby={betaDescriptionId} className="mr-auto flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight min-[800px]:mr-0 min-[800px]:text-2xl min-[800px]:max-xl:col-start-1 min-[800px]:max-xl:row-start-1 min-[800px]:max-xl:h-16 xl:max-2xl:text-xl">
+        <img src="/favicon.svg" alt="" width="34" height="34" className="size-7 min-[800px]:size-[34px] xl:max-2xl:size-8" />
         <span className={cn('flex flex-col items-start gap-0.5 leading-none', searchOpen && 'max-sm:sr-only')}>
           <span>FACODI<span className="text-brand-cyan" aria-hidden="true">.</span></span>
           <span aria-hidden="true" title={t('brand.betaNotice')} className="inline-flex items-center gap-1 border border-foreground/30 bg-brand-cyan/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase leading-none tracking-wider text-foreground">
@@ -157,7 +167,7 @@ export function SiteHeader() {
             <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
               <HeaderSearch onSubmitted={() => setOpen(false)} />
               <nav aria-label={t('nav.main')} className="flex flex-col gap-1">
-                {primaryLinks.map(({ to, title, icon: Icon, hoverTone, activeTone }) => <NavLink key={to} to={to} className={navigationClass(hoverTone, activeTone)} onClick={() => setOpen(false)}><Icon className="size-4 shrink-0" aria-hidden="true" />{title}</NavLink>)}
+                {menuLinks.map(({ to, title, icon: Icon, hoverTone, activeTone }) => <NavLink key={to} to={to} className={navigationClass(hoverTone, activeTone)} onClick={() => setOpen(false)}><Icon className="size-4 shrink-0" aria-hidden="true" />{title}</NavLink>)}
               </nav>
               {!loading && <>
                 <Separator />
@@ -167,6 +177,7 @@ export function SiteHeader() {
                   <Button variant="outline" className="mt-3 min-h-11" disabled={signingOut} onClick={logout}><LogOut />{t('nav.logout')}</Button>
                 </nav> : <Button asChild className="min-h-11"><Link to="/login">{t('nav.login')}<ArrowUpRight /></Link></Button>}
               </>}
+              <InstallAppPrompt variant="menu" />
               <Separator />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <LanguageSelect />

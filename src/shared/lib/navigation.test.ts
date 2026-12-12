@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogReturnLinkState, catalogReturnPath, projectSourceUrl, safeExternalUrl, safeReturnPath } from '@/shared/lib/navigation';
+import { catalogReturnLinkState, catalogReturnPath, mobileTabs, projectSourceUrl, safeExternalUrl, safeReturnPath } from '@/shared/lib/navigation';
 
 describe('safe navigation', () => {
   it.each(['//evil.test', '/\\evil.test', 'https://evil.test', '/auth/callback', '/%2f%2fevil.test', '/admin\n', '/videos', '/login?next=/admin', '/sequences/a/b', '/resources/%2f%2fevil.test', '/resources/', '/modules/a/b', '/modules/%2f%2fevil.test', '/labs/other', '/my/unknown', '//evil.test/labs'])('rejects unsafe or obsolete return destination %s', value => {
@@ -63,4 +63,21 @@ it('only marks explicit catalogue returns with a valid matching origin', () => {
   expect(catalogReturnLinkState({ catalogReturn: '//evil.test/resources' }, '/resources')).toBeUndefined();
   expect(catalogReturnLinkState({ catalogReturn: '/courses' }, '/resources')).toBeUndefined();
   expect(catalogReturnLinkState(undefined, '/resources')).toBeUndefined();
+});
+
+const activeTab = (hasAccount: boolean, path: string) => mobileTabs(hasAccount).filter(tab => tab.active(path)).map(tab => tab.key);
+
+describe('mobileTabs', () => {
+  it('routes accounts to the personal area and guests to public pages', () => {
+    expect(mobileTabs(true).map(tab => tab.to)).toEqual(['/my', '/courses', '/sequences', '/cultura', '/my/notes']);
+    expect(mobileTabs(false).map(tab => tab.to)).toEqual(['/', '/courses', '/sequences', '/cultura', '/notes']);
+  });
+
+  it('marks exactly one area for nested routes', () => {
+    expect(activeTab(true, '/my/notes/abc')).toEqual(['notes']);
+    expect(activeTab(true, '/my/barbarizadores')).toEqual(['home']);
+    expect(activeTab(false, '/units/x')).toEqual(['explore']);
+    expect(activeTab(false, '/coursesx')).toEqual([]);
+    expect(activeTab(false, '/my')).toEqual([]);
+  });
 });
