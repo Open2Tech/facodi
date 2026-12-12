@@ -48,7 +48,7 @@ export default function Home() {
   const communitySection = useNearViewport(hash === '#community-pathways-heading');
   const communityCourses = useCommunityCourses(communitySection.enabled);
   const topics = useTopics(topicSection.enabled);
-  const videos = useFeaturedVideos(6, [], videoSection.enabled);
+  const videos = useFeaturedVideos(6, videoSection.enabled);
   const paths = [
     { to: '/courses', key: 'courses', count: counts.data?.courses, icon: BookOpen, tone: 'bg-primary' },
     { to: '/units', key: 'units', count: counts.data?.units, icon: Layers, tone: 'bg-brand-orange' },

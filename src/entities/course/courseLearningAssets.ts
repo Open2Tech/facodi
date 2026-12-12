@@ -30,6 +30,7 @@ export interface CourseAssetRelation {
   parent_object_id: string;
   child_object_id: string;
   position: number | null;
+  review_status?: string | null;
 }
 
 export interface CourseAssetObject {
@@ -42,6 +43,11 @@ export interface CourseAssetObject {
   /** Sparse JSON fields selected by PostgREST rather than the entire metadata blob. */
   youtube_video_id?: string | null;
   duration_seconds?: number | null;
+  /** Channel keys read by videoInfo(); legacy imports use the last three. */
+  channel_name?: string | null;
+  publisher_channel?: string | null;
+  source_creator?: string | null;
+  publisher?: string | null;
   object_type: string;
   /** Separate external playlists, topic-based study guides, and playable FACODI sequences. */
   source_type?: string | null;
@@ -88,10 +94,7 @@ export function composeCourseLearningAssets(
       asset = {
         id: item.id, slug: item.slug, title: item.title,
         description: item.description, sourceUrl: item.source_url,
-        metadata: item.metadata ?? (item.object_type === 'video'
-          && (item.youtube_video_id != null || item.duration_seconds != null)
-          ? { youtube_video_id: item.youtube_video_id ?? null, duration_seconds: item.duration_seconds ?? null }
-          : undefined),
+        metadata: item.metadata ?? (item.object_type === 'video' ? sparseVideoMetadata(item) : undefined),
         unitTitles: [], unitIds: [],
       };
       buckets.set(item.id, asset);
@@ -102,6 +105,42 @@ export function composeCourseLearningAssets(
     if (label && !asset.unitTitles.includes(label)) asset.unitTitles.push(label);
   }
   return result;
+}
+
+const VIDEO_METADATA_KEYS = ['youtube_video_id', 'duration_seconds', 'channel_name', 'publisher_channel', 'source_creator', 'publisher'] as const;
+
+function sparseVideoMetadata(item: CourseAssetObject): Json | undefined {
+  const entries = VIDEO_METADATA_KEYS.flatMap(key => item[key] != null ? [[key, item[key]] as const] : []);
+  return entries.length ? Object.fromEntries(entries) : undefined;
+}
+
+/**
+ * Opening videos of the units' approved trails, in curated position order and without repeats.
+ * Mirrors the public featured-video rule so the course page needs no second relations read.
+ */
+export function pickCourseFeaturedVideos(
+  unitObjectIds: readonly string[],
+  relations: readonly CourseAssetRelation[],
+  objects: readonly CourseAssetObject[],
+  limit: number,
+): CourseLearningAsset[] {
+  const units = new Set(unitObjectIds);
+  const byId = new Map(objects.map(object => [object.id, object]));
+  const picked = new Map<string, CourseLearningAsset>();
+  const ordered = relations.filter(relation => units.has(relation.parent_object_id) && relation.review_status === 'approved'
+    && byId.get(relation.child_object_id)?.object_type === 'video')
+    .sort((a, b) => (a.position ?? Number.MAX_SAFE_INTEGER) - (b.position ?? Number.MAX_SAFE_INTEGER)
+      || a.child_object_id.localeCompare(b.child_object_id));
+  for (const relation of ordered) {
+    if (picked.size === limit) break;
+    if (picked.has(relation.child_object_id)) continue;
+    const item = byId.get(relation.child_object_id)!;
+    picked.set(item.id, {
+      id: item.id, slug: item.slug, title: item.title, description: item.description, sourceUrl: item.source_url,
+      metadata: item.metadata ?? sparseVideoMetadata(item), unitTitles: [], unitIds: [relation.parent_object_id],
+    });
+  }
+  return [...picked.values()];
 }
 
 /** Accent-insensitive local filtering. Course-wide assets remain available in every UC. */

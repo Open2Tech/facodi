@@ -422,7 +422,7 @@ describe('FACODI Data API contract', () => {
     expect(await listContainedVideos('unit-lo')).toEqual([{ id: 'v1', title: 'Limits' }]);
   });
 
-  it('features one approved trail video per channel globally, and any per video within a course', async () => {
+  it('features one approved trail video per channel', async () => {
     const video = (id: string, channel: string) => ({ position: 1, child: { id, metadata: { channel_name: channel }, source_url: null } });
     const parents: (string | null)[] = [];
     server.use(http.get(`${endpoint}/learning_object_relations`, ({ request }) => {
@@ -433,8 +433,7 @@ describe('FACODI Data API contract', () => {
       return HttpResponse.json([video('a', 'One'), video('b', 'One'), video('a', 'One'), video('c', 'Two')]);
     }));
     expect((await listFeaturedVideos(5)).map(item => item.id)).toEqual(['a', 'c']);
-    expect((await listFeaturedVideos(2, ['u1', 'u2'])).map(item => item.id)).toEqual(['a', 'b']);
-    expect(parents).toEqual([null, 'in.(u1,u2)']);
+    expect(parents).toEqual([null]);
   });
 
   it('resolves a video to its public units and the first unit sequence', async () => {

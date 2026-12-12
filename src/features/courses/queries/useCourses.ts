@@ -83,10 +83,10 @@ export function useChannelVideos(channel: string | null, excludeId: string) {
     enabled: !!channel && !!excludeId,
   });
 }
-export function useFeaturedVideos(limit = 8, parentObjectIds: string[] = [], enabled = true) {
+export function useFeaturedVideos(limit = 8, enabled = true) {
   return useQuery({
-    queryKey: courseKeys.featuredVideos(limit, parentObjectIds),
-    queryFn: ({ signal }) => listFeaturedVideos(limit, parentObjectIds, signal),
+    queryKey: courseKeys.featuredVideos(limit),
+    queryFn: ({ signal }) => listFeaturedVideos(limit, signal),
     enabled,
     staleTime: 10 * 60_000,
   });

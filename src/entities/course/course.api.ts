@@ -434,23 +434,20 @@ export async function getResourceContext(resource: { id: string; object_type: st
 }
 
 /**
- * Opening videos of curated unit trails (optionally only the given units' trails), one per channel (globally) so
- * the selection shows the range of sources. Uses the same approved-and-published rule as unit sequences.
+ * Opening videos of curated unit trails, one per channel so the selection shows the range of sources.
+ * Uses the same approved-and-published rule as unit sequences; course pages pick theirs from course assets.
  */
-export async function listFeaturedVideos(limit = 8, parentObjectIds: string[] = [], signal?: AbortSignal) {
-  let query = supabase.from('learning_object_relations')
+export async function listFeaturedVideos(limit = 8, signal?: AbortSignal) {
+  const { data, error } = await supabase.from('learning_object_relations')
     .select(`position, child:learning_objects!learning_object_relations_child_object_id_fkey!inner(${VIDEO_FIELDS})`)
-    .eq('relation_type', 'contains').filter(...APPROVED);
-  if (parentObjectIds.length) query = query.in('parent_object_id', parentObjectIds);
-  const { data, error } = await query
+    .eq('relation_type', 'contains').filter(...APPROVED)
     .eq('child.object_type', 'video').eq('child.published', true).in('child.status', PUBLIC_RESOURCE_STATES)
     .order('position', { nullsFirst: false }).order('child_object_id').limit(120).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   const seen = new Set<string>();
   const picked: (typeof data)[number]['child'][] = [];
   for (const { child } of data) {
-    // Course banners already share a context, so only the global selection spreads across channels.
-    const channel = parentObjectIds.length ? child.id : videoInfo(child.metadata, child.source_url).channel ?? child.id;
+    const channel = videoInfo(child.metadata, child.source_url).channel ?? child.id;
     if (seen.has(channel) || seen.has(child.id)) continue;
     seen.add(channel).add(child.id);
     picked.push(child);
