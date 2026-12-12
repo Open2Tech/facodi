@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Building2, Clock, GraduationCap, Hash, Languages, Layers, School, type LucideIcon } from 'lucide-react';
 import { PageSeo, NoIndex } from '@/components/layout/PageSeo';
 import { courseMeta } from '@/shared/seo/seo';
-import { useCourse, useFeaturedVideos } from '@/features/courses/queries/useCourses';
+import { useCourse } from '@/features/courses/queries/useCourses';
 import { useCourseCoverage } from '@/features/courses/queries/useCourseCoverage';
 import { useCourseLearningAssets } from '@/features/courses/queries/useCourseLearningAssets';
 import { mergeCourseMaterialCoverage } from '@/entities/course/courseMaterialCoverage';
@@ -80,11 +80,12 @@ export default function CourseDetails() {
     query.units.isSuccess,
   );
   const collections = useLinkedCatalogAssets(query.data?.course.learning_object_id, 'collection');
-  const unitObjects = (query.data?.units ?? []).flatMap(unit => unit.learning_object_id ? [unit.learning_object_id] : []);
-  const videos = useFeaturedVideos(6, unitObjects, unitObjects.length > 0);
+  const videos = (courseAssets.data?.featured ?? []).map(video => ({
+    id: video.id, slug: video.slug, title: video.title, metadata: video.metadata ?? null, source_url: video.sourceUrl,
+  }));
   const map = useExploredUnits();
   const anchorReady = Boolean(query.data) && (
-    location.hash === '#course-videos' ? Boolean(videos.data?.length) :
+    location.hash === '#course-videos' ? videos.length > 0 :
     location.hash === '#course-collections' ? Boolean(collections.data?.length) : true
   );
   useEffect(() => {
@@ -145,7 +146,7 @@ export default function CourseDetails() {
       <SchoolPilotNotice course={course} />
     </LearningDetailHeader>
     <CourseSectionNavigation studyPlanLabel={studyPlanLabel} hasMaterials={Boolean(units.length || course.learning_object_id)}
-      hasNotes={noteResources.length > 0} hasVideos={Boolean(videos.data?.length)} hasCollections={Boolean(collections.data?.length)} />
+      hasNotes={noteResources.length > 0} hasVideos={videos.length > 0} hasCollections={Boolean(collections.data?.length)} />
     <section aria-labelledby="units" className="mt-8 border-t border-foreground pt-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <LearningSectionHeading id="units" size="large">{studyPlanLabel}</LearningSectionHeading>
@@ -214,7 +215,7 @@ export default function CourseDetails() {
     {presentation.sections.includes('media_lab') && <CommunicationMediaLab unitCodes={units.flatMap(unit => unit.code ? [unit.code] : [])} />}
     {presentation.sections.includes('newsroom_challenge') && <CommunicationNewsroomChallenge />}
     <div id="course-notes" tabIndex={-1} className="mb-12 scroll-mt-28"><StudyNotesReview kind="course" resources={noteResources} /></div>
-    {!!videos.data?.length && <VideoMosaic id="course-videos" className="mb-12" title={t('course.videosTitle')} description={t('course.videosText', { count: units.length })} videos={videos.data}
+    {videos.length > 0 && <VideoMosaic id="course-videos" className="mb-12" title={t('course.videosTitle')} description={t('course.videosText', { count: units.length })} videos={videos}
       action={<SectionLink hash="#units" className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4">{studyPlanLabel}<ArrowRight className="h-4 w-4" aria-hidden="true" /></SectionLink>} />}
     {presentation.sections.includes('year_journey') && <IfesLearningJourney courseSlug={course.slug} courseCode={course.code} />}
     {!!collections.data?.length && <section aria-labelledby="course-collections" className="mb-12 border-t border-foreground pt-9">

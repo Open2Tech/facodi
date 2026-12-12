@@ -37,7 +37,24 @@ describe('getCourseLearningAssets', () => {
     expect(result.guides).toEqual([]);
   });
 
+  it('features approved unit-trail videos by curated position without repeats', async () => {
+    const video = (id: string) => ({ ...child, id, slug: id, channel_name: 'Canal ' + id });
+    server.use(http.get(endpoint + '/learning_object_relations', ({ request }) => {
+      expect(new URL(request.url).searchParams.get('select')).toContain('review_status:metadata->>review_status');
+      return HttpResponse.json([
+        { parent_object_id: 'course', child_object_id: 'c', position: 0, review_status: 'approved', child: video('c') },
+        { parent_object_id: 'unit-a', child_object_id: 'p', position: 0, review_status: 'pending', child: video('p') },
+        { parent_object_id: 'unit-b', child_object_id: 'b', position: 2, review_status: 'approved', child: video('b') },
+        { parent_object_id: 'unit-a', child_object_id: 'a', position: 1, review_status: 'approved', child: video('a') },
+        { parent_object_id: 'unit-b', child_object_id: 'a', position: 3, review_status: 'approved', child: video('a') },
+      ]);
+    }));
+    const result = await getCourseLearningAssets('course', [{ learningObjectId: 'unit-a', title: 'A' }, { learningObjectId: 'unit-b', title: 'B' }]);
+    expect(result.featured.map(video => video.id)).toEqual(['a', 'b']);
+    expect(result.featured[0].metadata).toMatchObject({ youtube_video_id: 'abcdefghijk', channel_name: 'Canal a' });
+  });
+
   it('does not request data without parents', async () => {
-    expect(await getCourseLearningAssets(null, [])).toEqual({ videos: [], playlists: [], references: [], guides: [] });
+    expect(await getCourseLearningAssets(null, [])).toEqual({ videos: [], playlists: [], references: [], guides: [], featured: [] });
   });
 });
