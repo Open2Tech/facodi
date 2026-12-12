@@ -964,3 +964,23 @@ worktree or production data was removed.
   python+technology 822 → 102 ms, python+pt 678 → 95 ms; empty, area-only and
   1–2 character terms unchanged. An invoker-only prefilter was rejected: RLS
   blocked the index path and some combinations became slower.
+
+### Course page single relations read and remaining latency — 2026-12-13
+
+- PR #760: the course page read the units' approved video relations twice
+  (course materials and the video mosaic); the mosaic read hit `57014`
+  under concurrent cold requests. The mosaic is now picked from the course
+  assets rows with the same rule; identical selection on four production
+  courses. Course page 10 → 9 requests.
+- Post-deploy sweeps (Playwright, Pixel 7 and desktop Chrome, guest and
+  authenticated, 38 page loads each): guest pages error-free in the repeat
+  sweep; one episodic wave of timeouts across cheap RPCs in the first.
+- Remaining risk: authenticated pages fire 16–20 concurrent requests and
+  occasionally reach the 8 s timeout (`/my` 4.9–18 s). In SQL the same reads
+  cost 50–160 ms warm and up to 1.6 s on a new backend (planning the ~22
+  public relation policies plus relcache build). The database (225 MB) fits
+  in memory (99.99 % hit), so the limit is CPU on the small shared instance
+  and cold pooled connections, not I/O or missing indexes.
+- Next: decide on a compute upgrade (cost decision for the owner), or
+  consolidate the public relation policies into one reviewed predicate with a
+  full anon/authenticated visibility equivalence test and editorial sign-off.
