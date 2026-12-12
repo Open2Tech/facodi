@@ -74,6 +74,14 @@ describe('public cultural credits', () => {
     expect(culturePublicCredit({ ...metadata, culture_release_contract: 'unknown' })).toBeNull();
     expect(culturePublicCredit({ ...metadata, culture: { version: 2, theme: 'arts' } })).toBeNull();
   });
+  it('shows owner-authorized original-source attribution without claiming a reviewed licence', () => {
+    const owner = { ...metadata, culture_release_contract: 'owner_authorized_reference_v1' };
+    expect(culturePublicCredit(owner)).toEqual({ licence: null, attribution: 'Example producer', url: 'https://example.invalid/licence' });
+    expect(culturePublicCredit({ ...owner, culture_credit: { attribution: 'UNESCO', source_url: 'https://ich.unesco.org/' } }))
+      .toEqual({ licence: null, attribution: 'UNESCO', url: 'https://ich.unesco.org/' });
+    expect(culturePublicCredit({ ...owner, publication_scope: 'other' })).toBeNull();
+    expect(culturePublicCredit({ ...owner, culture_credit: { attribution: 'UNESCO', source_url: 'javascript:alert(1)' } })).toBeNull();
+  });
   it('rejects missing credits, unsafe schemes, credentials and oversized values', () => {
     for (const source_url of ['javascript:alert(1)', 'http://example.invalid', 'https://user:pass@example.invalid', 'not a URL']) {
       expect(culturePublicCredit({ ...metadata, culture_credit: { ...metadata.culture_credit, source_url } })).toBeNull();
