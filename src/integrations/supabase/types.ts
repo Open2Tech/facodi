@@ -234,6 +234,78 @@ export type Database = {
           },
         ]
       }
+      barbarizadores: {
+        Row: {
+          archived_at: string | null
+          completed_steps: string[]
+          created_at: string
+          goal: string
+          id: string
+          owner_id: string
+          sequence_ids: string[]
+          start_date: string
+          target_date: string
+          unit_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          completed_steps?: string[]
+          created_at?: string
+          goal: string
+          id?: string
+          owner_id?: string
+          sequence_ids?: string[]
+          start_date: string
+          target_date: string
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          completed_steps?: string[]
+          created_at?: string
+          goal?: string
+          id?: string
+          owner_id?: string
+          sequence_ids?: string[]
+          start_date?: string
+          target_date?: string
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "barbarizadores_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "course_unit_content_coverage"
+            referencedColumns: ["curricular_unit_id"]
+          },
+          {
+            foreignKeyName: "barbarizadores_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "curricular_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "barbarizadores_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "kf_curricular_depth_rows_v1"
+            referencedColumns: ["unit_id"]
+          },
+          {
+            foreignKeyName: "barbarizadores_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "kf_curricular_triage_v1"
+            referencedColumns: ["unit_id"]
+          },
+        ]
+      }
       community_participation_requests: {
         Row: {
           consent_to_contact: boolean

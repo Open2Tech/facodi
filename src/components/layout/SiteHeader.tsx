@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, BookOpen, LayoutDashboard, Layers, Lightbulb, ListOrdered, ListVideo, LogOut, Menu, Moon, NotebookPen, PenSquare, Search, ShieldCheck, Sun, UserRound, UsersRound, Info, PlayCircle, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, LayoutDashboard, Layers, Lightbulb, ListOrdered, ListVideo, LogOut, Menu, Moon, NotebookPen, PenSquare, Search, ShieldCheck, Sun, Target, UserRound, UsersRound, Info, PlayCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -49,6 +49,7 @@ export function SiteHeader() {
   ];
   const accountLinks = [
     { to: '/dashboard', title: t('nav.dashboard'), icon: LayoutDashboard },
+    { to: '/barbarizador', title: t('barbarizador.title'), icon: Target },
     { to: '/notes', title: t('nav.notes'), icon: NotebookPen },
     { to: '/profile', title: t('nav.profile'), icon: UserRound },
     { to: '/suggest', title: t('suggest.nav'), icon: Lightbulb },

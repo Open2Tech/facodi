@@ -8,6 +8,7 @@ describe('safe navigation', () => {
   it('preserves approved internal destinations and search', () => {
     expect(safeReturnPath('/editor?view=courses')).toBe('/editor?view=courses');
     expect(safeReturnPath('/profile')).toBe('/profile');
+    expect(safeReturnPath('/barbarizador?course=lesti&unit=19411008')).toBe('/barbarizador?course=lesti&unit=19411008');
     expect(safeReturnPath('/labs?model=first_law#practice')).toBe('/labs?model=first_law#practice');
     expect(safeReturnPath('/editor/study-paths?status=accepted')).toBe('/editor/study-paths?status=accepted');
     expect(safeReturnPath('/editor/course-quality')).toBe('/editor/course-quality');

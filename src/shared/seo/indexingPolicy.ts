@@ -3,7 +3,7 @@
  * This is SEO policy only; authentication and RLS enforce access separately.
  */
 export const PRIVATE_ROUTE_PREFIXES = [
-  '/login', '/auth', '/dashboard', '/profile', '/editor', '/admin',
+  '/login', '/auth', '/barbarizador', '/dashboard', '/profile', '/editor', '/admin',
   '/notes', '/suggest', '/playlists', '/community/join',
 ] as const;
 

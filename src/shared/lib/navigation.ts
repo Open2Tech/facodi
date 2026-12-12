@@ -1,5 +1,6 @@
 const privateDestinations = [
   '/dashboard',
+  '/barbarizador',
   '/profile',
   '/notes',
   '/playlists/submit',

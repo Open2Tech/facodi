@@ -16,6 +16,8 @@ https://:version.:subdomain.workers.dev/*
   X-Robots-Tag: noindex, nofollow, noarchive
 /auth*
   X-Robots-Tag: noindex, nofollow, noarchive
+/barbarizador*
+  X-Robots-Tag: noindex, nofollow, noarchive
 /dashboard*
   X-Robots-Tag: noindex, nofollow, noarchive
 /profile*

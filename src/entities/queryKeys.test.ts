@@ -4,6 +4,7 @@ import { contributionKeys } from '@/entities/contribution/contribution.keys';
 import { notesKeys } from '@/entities/notes/notes.keys';
 import { suggestionKeys } from '@/entities/suggestion/suggestion.keys';
 import { sequenceKeys } from '@/entities/sequence/sequence.keys';
+import { barbarizadorKeys } from '@/entities/barbarizador/barbarizador.keys';
 import { feedbackKeys } from '@/entities/feedback/feedback.keys';
 
 describe('FACODI query isolation', () => {
@@ -54,6 +55,8 @@ describe('FACODI query isolation', () => {
     expect(contributionKeys.blueprintPage('alice', 'draft', 1)).not.toEqual(contributionKeys.blueprintPage('alice', 'accepted', 1));
     expect(contributionKeys.blueprintPage('alice', 'draft', 1).slice(0, 4)).toEqual(contributionKeys.blueprints('alice'));
     expect(contributionKeys.myPlaylists('alice').slice(0, 3)).toEqual(['facodi', 'private', 'alice']);
+    expect(barbarizadorKeys.mine('alice')).not.toEqual(barbarizadorKeys.mine('bob'));
+    expect(barbarizadorKeys.mine('alice').slice(0, 3)).toEqual(['facodi', 'private', 'alice']);
     expect(notesKeys.mine('alice')).not.toEqual(notesKeys.mine('bob'));
     expect(notesKeys.mine('alice').slice(0, 3)).toEqual(['facodi', 'private', 'alice']);
     expect(suggestionKeys.mine('alice')).not.toEqual(suggestionKeys.mine('bob'));

@@ -4815,5 +4815,52 @@
   "coverageCsv": {
     "download": "Exporter CSV",
     "description": "Exporte les {{count}} unités du filtre actuel, pas seulement cette page. Inclut la date d’observation, les comptages et les critères indicatifs ; les champs non mesurés restent vides."
+  },
+  "barbarizador": {
+    "title": "Barbarizador",
+    "headline": "Monynha, on va tout déchirer !",
+    "description": "Transforme un objectif d’étude en feuille de route personnelle, avec une échéance, des ressources FACODI et des étapes à ton rythme.",
+    "myPlans": "Mes Barbarizadores",
+    "create": "Créer un Barbarizador",
+    "formIntro": "Définis ton objectif, choisis l’unité d’enseignement et les séquences à étudier.",
+    "goal": "Quel est ton objectif ?",
+    "example": "Réussir le deuxième examen d’analyse mathématique II",
+    "course": "Cursus",
+    "chooseCourse": "Choisis un cursus",
+    "unit": "Unité d’enseignement",
+    "chooseUnit": "Choisis une unité",
+    "deadline": "Date de l’objectif",
+    "focus": "Séquences d’étude",
+    "focusHelp": "Sélectionne jusqu’à {{max}} séquences publiées. Tu peux écarter les sujets déjà maîtrisés.",
+    "noSequences": "Cette unité n’a pas encore de séquences publiées. Ta feuille de route comprendra un diagnostic, des exercices et une révision avec accès à l’unité.",
+    "selected": "{{count}} / {{max}} sélectionnées",
+    "invalid": "Saisis un objectif valide, une unité et une date à partir d’aujourd’hui.",
+    "generate": "Générer la feuille de route",
+    "empty": "Pas encore de feuille de route. Commence par ton prochain défi !",
+    "roadmap": "Ta feuille de route",
+    "progress": "{{done}} étapes sur {{total}} terminées",
+    "next": "Prochaine étape",
+    "finished": "Tu as tout déchiré ! Toutes les étapes sont terminées.",
+    "overdue": "L’échéance est passée. Tu peux poursuivre ta feuille de route.",
+    "archived": "Archivé",
+    "archive": "Archiver la feuille de route",
+    "restore": "Réactiver la feuille de route",
+    "unitUnavailable": "Cette unité n’est plus disponible dans le catalogue. Ta feuille de route reste enregistrée.",
+    "sequenceUnavailable": "Séquence indisponible",
+    "openMaterial": "Ouvrir la ressource",
+    "selfDeclared": "La progression est une liste personnelle d’étude, pas une note, un certificat ou une validation automatique des cours.",
+    "accountRequired": "Un compte est nécessaire pour enregistrer ta feuille de route de manière privée.",
+    "unitAction": "Barbariser cette unité",
+    "steps": {
+      "diagnose": "Évaluer tes connaissances",
+      "practice": "Pratiquer et corriger les difficultés",
+      "review": "Révision finale et autoévaluation"
+    },
+    "instructions": {
+      "diagnose": "Confirme le programme de l’évaluation et repère les sujets à étudier.",
+      "sequence": "Suis les leçons et note tes questions et les concepts importants dans ton carnet.",
+      "practice": "Résous les exercices ou examens disponibles sans consulter les solutions. Analyse tes erreurs.",
+      "review": "Explique les concepts avec tes propres mots, refais les exercices difficiles et vérifie si tu as atteint ton objectif."
+    }
   }
 }

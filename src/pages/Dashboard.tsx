@@ -7,7 +7,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { PageState } from '@/components/layout/PageState';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, BookOpen, Flag, FlaskConical, Lightbulb, ListVideo, NotebookPen, PenSquare, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Flag, FlaskConical, Lightbulb, ListVideo, NotebookPen, PenSquare, ShieldCheck, Target, UserRound, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
@@ -58,6 +58,11 @@ export default function Dashboard() {
       { hash: '#dashboard-notebook', label: t('notes.overviewTitle'), icon: NotebookPen },
       { hash: '#dashboard-milestones', label: t('milestones.title'), icon: Flag },
     ]} />
+    <Link to="/barbarizador" className="group mt-6 flex items-center gap-4 border border-foreground bg-card p-5 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+      <span className="grid size-12 shrink-0 place-items-center border border-foreground bg-brand-pink text-brand-ink"><Target className="size-6" aria-hidden="true" /></span>
+      <span className="min-w-0 flex-1"><span className="block font-semibold">{t('barbarizador.title')}</span><span className="mt-1 block text-sm text-muted-foreground">{t('barbarizador.description')}</span></span>
+      <ArrowUpRight className="shrink-0" aria-hidden="true" />
+    </Link>
     <ContinueLearning className="mt-8" />
     <MyCourse className="mt-8" />
     <LearnerDiscoveryOverview />

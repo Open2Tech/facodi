@@ -43,7 +43,7 @@ reference; its former Odoo implementation is not.
   Videos play through YouTube embeds; external references open the source.
 - Accounts use Supabase Auth with email and password (`/login`,
   `/auth/callback`, `/auth/reset-password`). The account area holds the
-  dashboard, profile and owner-only study notes (`/notes`).
+  dashboard, profile, owner-only study notes (`/notes`) and personal goal-oriented Barbarizador roadmaps (`/barbarizador`).
 - Contributions go through authenticated forms: playlist submission,
   resource suggestions and community join requests. They are reviewed by
   editors before anything is published.

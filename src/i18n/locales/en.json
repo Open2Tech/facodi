@@ -4815,5 +4815,52 @@
   "coverageCsv": {
     "download": "Export CSV",
     "description": "Exports all {{count}} units in the current filter, not just this page. Includes observation time, counts and advisory criteria; unmeasured fields remain blank."
+  },
+  "barbarizador": {
+    "title": "Barbarizador",
+    "headline": "Monynha, let’s smash that goal!",
+    "description": "Turn a study goal into a personal roadmap, with a deadline, FACODI resources and steps you can complete at your own pace.",
+    "myPlans": "My Barbarizadores",
+    "create": "Create Barbarizador",
+    "formIntro": "Define your goal, choose the curricular unit and the sequences you want to study.",
+    "goal": "What is your goal?",
+    "example": "Pass the second Calculus II exam",
+    "course": "Course",
+    "chooseCourse": "Choose a course",
+    "unit": "Curricular unit",
+    "chooseUnit": "Choose a unit",
+    "deadline": "Goal date",
+    "focus": "Study sequences",
+    "focusHelp": "Select up to {{max}} published sequences for your roadmap. Leave out topics you already know.",
+    "noSequences": "This unit has no published sequences yet. Your roadmap will include assessment, practice and review with access to the unit.",
+    "selected": "{{count}} / {{max}} selected",
+    "invalid": "Enter a valid goal, unit and date from today onwards.",
+    "generate": "Generate roadmap",
+    "empty": "No roadmaps yet. Start with your next challenge!",
+    "roadmap": "Your roadmap",
+    "progress": "{{done}} of {{total}} steps completed",
+    "next": "Next step",
+    "finished": "You smashed it! Every step in your roadmap is complete.",
+    "overdue": "Your deadline has passed. You can still continue your roadmap.",
+    "archived": "Archived",
+    "archive": "Archive roadmap",
+    "restore": "Restore roadmap",
+    "unitUnavailable": "This unit is no longer available in the catalogue. Your roadmap is still saved.",
+    "sequenceUnavailable": "Sequence unavailable",
+    "openMaterial": "Open material",
+    "selfDeclared": "Roadmap progress is a personal study checklist, not a grade, certificate or automatic lesson completion.",
+    "accountRequired": "An account is required to save your roadmap privately.",
+    "unitAction": "Barbarize this unit",
+    "steps": {
+      "diagnose": "Assess what you already know",
+      "practice": "Practise and address difficulties",
+      "review": "Final review and self-assessment"
+    },
+    "instructions": {
+      "diagnose": "Confirm the assessment scope and identify topics you still need to study.",
+      "sequence": "Follow the lessons and record questions and key concepts in your notebook.",
+      "practice": "Solve available exercises or past papers without checking the solutions. Review your mistakes.",
+      "review": "Explain the concepts in your own words, retry difficult exercises and check whether you reached your goal."
+    }
   }
 }
