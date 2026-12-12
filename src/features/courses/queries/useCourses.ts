@@ -97,9 +97,13 @@ export function useCatalogCounts() {
 export function useTopics(enabled = true) {
   return useQuery({ queryKey: courseKeys.topics(), queryFn: ({ signal }) => listTopics(6, signal), enabled, staleTime: 5 * 60_000 });
 }
+export function useCourseUnits(slug: string) {
+  return useQuery({ queryKey: courseKeys.courseUnits(slug), queryFn: ({ signal }) => listCourseUnits(slug, signal), enabled: !!slug, staleTime: 5 * 60_000 });
+}
+
 export function useCourse(slug: string) {
   const course = useQuery({ queryKey: courseKeys.detail(slug), queryFn: ({ signal }) => getCourse(slug, signal), enabled: !!slug, staleTime: 5 * 60_000 });
-  const units = useQuery({ queryKey: courseKeys.courseUnits(slug), queryFn: ({ signal }) => listCourseUnits(slug, signal), enabled: !!slug, staleTime: 5 * 60_000 });
+  const units = useCourseUnits(slug);
   return { ...course, data: course.data ? { ...course.data, units: units.data ?? [] } : null, units };
 }
 export function useResource(slug: string, enabled = true) {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCourse, usePublicCourses } from '@/features/courses/queries/useCourses';
+import { useCourseUnits, usePublicCourses } from '@/features/courses/queries/useCourses';
 import { useUnitSequences } from '@/features/sequences/useSequences';
 import { barbarizadorInput, localDate, MAX_SEQUENCES, type BarbarizadorInput } from '@/entities/barbarizador/barbarizador';
 import { Button } from '@/components/ui/button';
@@ -19,19 +19,20 @@ export function BarbarizadorForm({ initialCourse = '', initialUnit = '', onCreat
   const [selection, setSelection] = useState<string[] | null>(null);
   const [invalid, setInvalid] = useState(false);
   const courses = usePublicCourses();
-  const course = useCourse(courseSlug);
-  const units = (course.units.data ?? []).filter(u => u.slug);
+  const courseUnits = useCourseUnits(courseSlug);
+  const units = (courseUnits.data ?? []).filter(u => u.slug);
   const unit = units.find(u => u.slug === unitSlug);
   const courseExists = (courses.data ?? []).some(item => item.slug === courseSlug);
   const sequences = useUnitSequences(courseSlug, unit ? unitSlug : '');
   const options = (sequences.data ?? []).filter(s => s.itemCount > 0);
   const selected = (selection ?? options.slice(0, MAX_SEQUENCES).map(s => s.id)).filter(id => options.some(s => s.id === id));
+  const ready = !!unit && sequences.isSuccess && courseUnits.isSuccess && courses.isSuccess && courseExists;
   const today = localDate();
   const valid = barbarizadorInput.safeParse({ goal, unit_id: unit?.id, start_date: today, target_date: targetDate, sequence_ids: selected });
   const control = 'h-11 w-full min-w-0 border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
   return <form className="space-y-5 border border-foreground bg-card p-5 sm:p-7" onSubmit={event => {
     event.preventDefault();
-    if (!valid.success || !sequences.isSuccess || !course.units.isSuccess || !courses.isSuccess || !courseExists) { setInvalid(true); return; }
+    if (!valid.success || !ready) { setInvalid(true); return; }
     onCreate(valid.data);
   }}>
     <div className="flex items-start gap-3">
@@ -50,14 +51,14 @@ export function BarbarizadorForm({ initialCourse = '', initialUnit = '', onCreat
         </select>
       </label>
       <label className="block min-w-0 space-y-2 text-sm font-medium"><span>{t('barbarizador.unit')}</span>
-        <select className={control} value={unitSlug} onChange={event => { setUnit(event.target.value); setSelection(null); }} required disabled={!courseSlug || course.units.isPending || pending}>
+        <select className={control} value={unitSlug} onChange={event => { setUnit(event.target.value); setSelection(null); }} required disabled={!courseSlug || courseUnits.isPending || pending}>
           <option value="">{t('barbarizador.chooseUnit')}</option>
           {units.map(item => <option key={item.id} value={item.slug!}>{item.title}</option>)}
         </select>
       </label>
     </div>
     {courses.isError && <PageState compact level="h3" title={t('common.error')} description={courses.error.message} retry={() => void courses.refetch()} />}
-    {courseSlug && course.units.isError && <PageState compact level="h3" title={t('common.error')} description={course.units.error.message} retry={() => void course.units.refetch()} />}
+    {courseSlug && courseUnits.isError && <PageState compact level="h3" title={t('common.error')} description={courseUnits.error.message} retry={() => void courseUnits.refetch()} />}
     <label className="block space-y-2 text-sm font-medium"><span>{t('barbarizador.deadline')}</span>
       <Input type="date" value={targetDate} min={today} onChange={event => setTargetDate(event.target.value)} required disabled={pending} />
     </label>
@@ -77,7 +78,7 @@ export function BarbarizadorForm({ initialCourse = '', initialUnit = '', onCreat
       </>)}
     </fieldset>}
     {invalid && !valid.success && <p role="alert" className="text-sm text-destructive">{t('barbarizador.invalid')}</p>}
-    <Button className="w-full sm:w-auto" type="submit" disabled={pending || !unit || !sequences.isSuccess || !courses.isSuccess || !courseExists || !course.units.isSuccess}>
+    <Button className="w-full sm:w-auto" type="submit" disabled={pending || !ready}>
       {pending ? t('common.loading') : t('barbarizador.generate')}<ArrowRight aria-hidden="true" />
     </Button>
   </form>;
