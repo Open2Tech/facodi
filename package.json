@@ -6,7 +6,7 @@
   "packageManager": "bun@1.3.14",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/validate-facodi-media.mjs && node scripts/validate-facodi-email-templates.mjs && node scripts/validate-facodi-project-pages.mjs && vite build && node scripts/check-pwa-locale-precache.mjs && bun scripts/generate-seo-snapshots.mjs && bun scripts/write-workers-build-revision.mjs",
+    "build": "node scripts/validate-facodi-media.mjs && node scripts/validate-facodi-email-templates.mjs && bun scripts/validate-facodi-project-pages.mjs && vite build && node scripts/check-pwa-locale-precache.mjs && bun scripts/generate-seo-snapshots.mjs && bun scripts/write-workers-build-revision.mjs",
     "seo:export": "bun scripts/export-seo-catalogue.mjs",
     "build:dev": "vite build --mode development",
     "build:analyze": "FACODI_BUILD_ANALYZE=1 vite build",
@@ -20,7 +20,7 @@
     "test:coverage": "vitest run --coverage && bun run test:node",
     "preview": "vite preview",
     "test:email": "bun scripts/generate-facodi-email-templates.ts --check && node scripts/validate-facodi-email-templates.mjs && vitest run --config vitest.email.config.ts",
-    "test:project": "node scripts/validate-facodi-project-pages.mjs",
+    "test:project": "bun scripts/validate-facodi-project-pages.mjs",
     "test:workers:smoke": "node scripts/smoke-facodi-workers.mjs",
     "test:media": "node scripts/validate-facodi-media.mjs",
     "email:generate": "bun scripts/generate-facodi-email-templates.ts"

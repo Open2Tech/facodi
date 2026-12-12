@@ -1,14 +1,18 @@
 // SEO-only keyset scans; public UI pagination is unchanged.
 import { setTimeout as delay } from 'node:timers/promises';
 
+/** Same canonical playlist scope as the public sequence directory's candidates. */
+export function snapshotSequenceObjects(resources) {
+  return resources.filter(row => row.object_type === 'playlist' && row.status === 'active' &&
+    row.metadata?.playlist_type === 'facodi_owned_editorial_sequence' &&
+    (row.metadata?.canonical_playlist_slug == null || row.metadata.canonical_playlist_slug === ''));
+}
+
 /** Scan bounded sequence pages and match every ID against the independently
  * read public learning-object snapshot. No client-side collation assumptions.
  * This detects missing/extra/duplicate rows, not a transactional revision. */
 export async function fetchSnapshotSequences(request, resources, pause = delay) {
-  const expected = new Map(resources.filter(row => row.object_type === 'playlist' && row.status === 'active' &&
-    row.metadata?.playlist_type === 'facodi_owned_editorial_sequence' &&
-    (row.metadata?.canonical_playlist_slug == null || row.metadata.canonical_playlist_slug === ''))
-    .map(row => [row.id, row]));
+  const expected = new Map(snapshotSequenceObjects(resources).map(row => [row.id, row]));
   // Each row costs 0.1–0.7 s under anon RLS, so 10 rows stay well below the
   // 3 s anon timeout; dense regions step down and recover after a success.
   const pageSizes = [10, 5, 2, 1];

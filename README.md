@@ -40,6 +40,20 @@ A documentação de configuração e o estado de builds
 na Cloudflare devem ser consultados diretamente no painel de Workers & Pages;
 este repositório não contém uma chave de gestão Cloudflare.
 
+### Descoberta por motores de busca e IA
+
+`bun run build` gera automaticamente o sitemap completo, os snapshots HTML
+indexáveis e os mapas `/llms.txt` e `/llms-full.txt` em `dist/`. São ficheiros
+estáticos públicos, servidos sem consultas Supabase em runtime. A geração lê
+apenas o catálogo publicado, sem carregar o grafo de relações educativas.
+Uma falha nessa leitura bloqueia o novo deploy, em vez de substituir o sitemap
+por um erro 503. Os dados são atualizados no próximo build.
+
+Robots, canonicals, JSON-LD e previews sociais mantêm uma única fonte de
+verdade. Ver [operação SEO e verificações](docs/CODEBASE.md#seo-e-partilha),
+incluindo submissão do sitemap no Google Search Console e Bing Webmaster Tools.
+Indexação e presença em respostas de IA dependem dos motores, não são garantidas.
+
 ## Executar
 
 ```sh

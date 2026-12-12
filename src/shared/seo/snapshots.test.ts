@@ -58,6 +58,23 @@ describe('build-time SEO snapshots', () => {
     ].join('\n'));
   });
 
+  it('rejects private paths, external origins and oversized sitemaps', () => {
+    for (const path of ['/suggest', '/dashboard', '/editor/review', '//other.example', 'https://other.example/']) {
+      expect(() => renderSitemap([path])).toThrow('Invalid public sitemap path');
+    }
+    expect(() => renderSitemap(Array.from({ length: 50_001 }, (_, i) => `/resources/${i}`))).toThrow('50,000 URL limit');
+    expect(renderSitemap(['/resources/z', '/courses/b', '/courses/a']))
+      .toBe(renderSitemap(['/courses/a', '/resources/z', '/courses/b']));
+  });
+
+  it('sets the static document language from known page metadata', () => {
+    const shell = '<html lang="pt"><head><!-- seo:start -->old<!-- seo:end --></head></html>';
+    expect(renderSnapshotHtml(shell, { title: 'Study', description: 'Public.', path: '/resources/study', language: 'en' }))
+      .toContain('<html lang="en">');
+    expect(renderSnapshotHtml(shell, { title: 'Study', description: 'Public.', path: '/resources/study', language: 'en" onload="bad' }))
+      .toContain('<html lang="pt">');
+  });
+
   it('gives crawlers without JavaScript the heading, description, breadcrumb and public links', () => {
     const page = courseMeta({ slug: 'lesti', title: 'LESTI <beta>', summary: 'Curso & percurso.' }, { courses: 'Cursos' });
     const shell = '<head><!-- seo:start -->old<!-- seo:end --></head><body><div id="root"></div></body>';

@@ -90,6 +90,13 @@ describe('page metadata', () => {
     expect(page.jsonLd?.[0]).not.toHaveProperty('itemListElement');
   });
 
+  it('does not claim zero lessons or a generated cover before sequence details are known', () => {
+    const page = sequenceMeta({ slug: 'study', title: 'Study' }, { sequences: 'Sequences' });
+    expect(page.jsonLd?.[0]).not.toHaveProperty('numberOfItems');
+    expect(page.jsonLd?.[0]).not.toHaveProperty('itemListElement');
+    expect(page.image).toBeNull();
+  });
+
   it('never lets catalogue text close the JSON-LD script', () => {
     const tags = headTags({ title: 'x', description: 'x', path: '/', jsonLd: [{ name: '</script><script>alert(1)</script>' }] });
     const html = renderHeadTags(tags);

@@ -124,7 +124,10 @@ export function headTags(page: PageMeta): HeadTag[] {
     { tag: 'meta', name: 'description', content: page.description },
   ];
   if (page.noindex) tags.push({ tag: 'meta', name: 'robots', content: 'noindex, follow' });
-  else tags.push({ tag: 'link', rel: 'canonical', href: url });
+  else tags.push(
+    { tag: 'meta', name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' },
+    { tag: 'link', rel: 'canonical', href: url },
+  );
   tags.push(
     { tag: 'meta', property: 'og:type', content: page.type ?? 'website' },
     { tag: 'meta', property: 'og:site_name', content: SITE_NAME },
@@ -254,11 +257,11 @@ export function videoJsonLd(video: {
   });
 }
 
-export function itemListJsonLd(list: { path: string; title: string; description: string; items: { name: string; path?: string | null }[]; itemCount?: number }): JsonLd {
+export function itemListJsonLd(list: { path: string; title: string; description: string; items?: { name: string; path?: string | null }[]; itemCount?: number }): JsonLd {
   return compact({
     '@context': 'https://schema.org', '@type': 'ItemList', '@id': canonicalUrl(list.path), url: canonicalUrl(list.path),
-    name: list.title, description: list.description, numberOfItems: list.itemCount ?? list.items.length,
-    itemListElement: list.items.length ? list.items.map((item, index) => compact({
+    name: list.title, description: list.description, numberOfItems: list.itemCount ?? list.items?.length,
+    itemListElement: list.items?.length ? list.items.map((item, index) => compact({
       '@type': 'ListItem', position: index + 1, name: item.name, url: item.path ? canonicalUrl(item.path) : undefined,
     })) : undefined,
   });
@@ -341,21 +344,21 @@ export function resourceMeta(
 export function sequenceMeta(
   sequence: {
     slug: string; title: string; description?: string | null; language?: string | null;
-    items: { title: string; slug: string | null; youtubeId: string | null }[];
+    items?: { title: string; slug: string | null; youtubeId: string | null }[];
     itemCount?: number; coverYoutubeId?: string | null;
   },
   labels: { sequences: string },
 ): PageMeta {
   const path = sequencePath(sequence.slug);
   const description = subjectDescription(sequence.title, sequence.description, sequence.title);
-  const cover = sequence.coverYoutubeId ?? sequence.items.find(item => item.youtubeId)?.youtubeId;
+  const cover = sequence.coverYoutubeId ?? sequence.items?.find(item => item.youtubeId)?.youtubeId;
   return {
     title: sequence.title, description, path, language: sequence.language,
-    image: sequencePreview(sequence, cover),
+    image: sequence.items !== undefined || sequence.coverYoutubeId !== undefined ? sequencePreview(sequence, cover) : null,
     jsonLd: [
       itemListJsonLd({
         path, title: sequence.title, description, itemCount: sequence.itemCount,
-        items: sequence.items.map(item => ({ name: item.title, path: item.slug ? resourcePath(item.slug) : null })),
+        items: sequence.items?.map(item => ({ name: item.title, path: item.slug ? resourcePath(item.slug) : null })),
       }),
       breadcrumbJsonLd([{ name: labels.sequences, path: '/sequences' }, { name: sequence.title, path }]),
     ],
