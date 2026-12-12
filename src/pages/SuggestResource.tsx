@@ -142,9 +142,9 @@ export default function SuggestResource() {
   const screening = verdict ? parseScreening(verdict.screening) : null;
 
   return <div>
-    <Link to={contextUnit ? unitPath(contextUnit.course.slug, contextUnit.slug) : '/about#contribute'}
+    <Link to={contextUnit?.slug ? unitPath(contextUnit.course.slug, contextUnit.slug) : '/about#contribute'}
       className={learningActionClass('link', 'mb-6')}>
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t(contextUnit ? 'suggest.backToUnit' : 'suggest.back')}
+      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t(contextUnit?.slug ? 'suggest.backToUnit' : 'suggest.back')}
     </Link>
     <header className="mb-10 max-w-3xl border-t-4 border-t-brand-cyan pt-6">
       <div className="mb-3 flex items-center gap-3">

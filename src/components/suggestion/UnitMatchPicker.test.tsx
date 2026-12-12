@@ -28,3 +28,18 @@ it('clears the unit on course change and lets a match choose course and unit tog
   fireEvent.click(screen.getAllByRole('radio')[1]);
   expect(onChange).toHaveBeenLastCalledWith({ courseId: lei.id, unitId: 'u-pr' });
 });
+
+it('allows courses and units without codes to be selected', () => {
+  const withoutCodes: UnitOption = {
+    id: 'u-uncoded', code: null, title: 'História', slug: 'historia',
+    course: { id: 'c-uncoded', code: null, title: 'Ciências Humanas', slug: 'humanas' },
+  };
+  const onChange = vi.fn();
+  render(<UnitMatchPicker units={[units[0], withoutCodes]} matches={[{ unit: withoutCodes, score: 80 }]}
+    courseId={withoutCodes.course.id} unitId="" onChange={onChange} />);
+
+  expect(screen.getByRole('option', { name: 'Ciências Humanas' })).toBeInTheDocument();
+  expect(screen.getByRole('option', { name: 'História' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('radio'));
+  expect(onChange).toHaveBeenCalledWith({ courseId: withoutCodes.course.id, unitId: withoutCodes.id });
+});

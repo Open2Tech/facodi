@@ -27,7 +27,7 @@ export function UnitMatchPicker({ units, matches, courseId, unitId, onChange, di
   const courses = useMemo(() => {
     const byId = new Map<string, UnitOption['course']>();
     for (const unit of units) byId.set(unit.course.id, unit.course);
-    return [...byId.values()].sort((a, b) => a.code.localeCompare(b.code));
+    return [...byId.values()].sort((a, b) => (a.code || a.title).localeCompare(b.code || b.title));
   }, [units]);
   const courseUnits = useMemo(() => units.filter(unit => unit.course.id === courseId), [units, courseId]);
   const visibleMatches = courseId ? matches.filter(({ unit }) => unit.course.id === courseId) : matches;
@@ -40,7 +40,7 @@ export function UnitMatchPicker({ units, matches, courseId, unitId, onChange, di
         <select className={formSelectClass} value={courseId} aria-describedby={hintId}
           onChange={event => onChange({ courseId: event.target.value, unitId: '' })}>
           <option value="">{t('suggest.courseNone')}</option>
-          {courses.map(course => <option key={course.id} value={course.id}>{course.code} · {course.title}</option>)}
+          {courses.map(course => <option key={course.id} value={course.id}>{[course.code, course.title].filter(Boolean).join(' · ')}</option>)}
         </select>
       </label>
       <label className="block min-w-0 space-y-2 text-sm">
@@ -48,7 +48,7 @@ export function UnitMatchPicker({ units, matches, courseId, unitId, onChange, di
         <select className={formSelectClass} value={unitId} disabled={disabled || !courseId}
           onChange={event => onChange({ courseId, unitId: event.target.value })}>
           <option value="">{t('suggest.noUnit')}</option>
-          {courseUnits.map(unit => <option key={unit.id} value={unit.id}>{unit.code} · {unit.title}</option>)}
+          {courseUnits.map(unit => <option key={unit.id} value={unit.id}>{[unit.code, unit.title].filter(Boolean).join(' · ')}</option>)}
         </select>
       </label>
     </div>
@@ -62,7 +62,7 @@ export function UnitMatchPicker({ units, matches, courseId, unitId, onChange, di
               onChange={() => onChange({ courseId: unit.course.id, unitId: unit.id })} />
             <span className="min-w-0 flex-1">
               <span className="block [overflow-wrap:anywhere] text-sm font-medium">{unit.title}</span>
-              <span className="block text-xs text-muted-foreground">{unit.course.code} · {unit.code}</span>
+              {(unit.course.code || unit.code) && <span className="block text-xs text-muted-foreground">{[unit.course.code, unit.code].filter(Boolean).join(' · ')}</span>}
             </span>
             <span className="shrink-0 font-mono text-sm tabular-nums" aria-label={t('suggest.matchScore', { score })}>{score}%</span>
           </label>;
