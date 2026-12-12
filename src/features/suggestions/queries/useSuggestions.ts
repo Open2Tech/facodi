@@ -50,7 +50,7 @@ export function useSubmitSuggestion() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: submitSuggestion,
-    onSuccess: () => client.invalidateQueries({ queryKey: suggestionKeys.all(user?.id ?? '') }),
+    onSuccess: () => { void client.invalidateQueries({ queryKey: suggestionKeys.all(user?.id ?? '') }); },
   });
 }
 
