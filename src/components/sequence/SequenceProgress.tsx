@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useTranslation } from 'react-i18next';
 import { CountProgressTrack, normalizeCounts } from '@/components/ui/CountProgressTrack';
-import { breakpoints, fonts, spacing } from '@/shared/design/constants.stylex';
+import { fonts, spacing } from '@/shared/design/constants.stylex';
 import { colors } from '@/shared/design/tokens.stylex';
 
 const styles = stylex.create({
@@ -17,7 +17,7 @@ const styles = stylex.create({
     alignItems: 'baseline',
     columnGap: {
       default: spacing.xs,
-      [breakpoints.medium]: spacing.sm,
+      '@media (min-width: 800px)': spacing.sm,
     },
     display: 'flex',
     flexWrap: 'wrap',

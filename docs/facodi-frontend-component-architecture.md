@@ -86,7 +86,9 @@ removed after evidence capture.
 
 StyleX variables in `tokens.stylex.ts` reference the runtime variables in
 `src/index.css`. This avoids maintaining two palettes. Static, non-theme values
-use `defineConsts` in `constants.stylex.ts`.
+use `defineConsts` in `constants.stylex.ts`. Keep media-query keys literal in
+`stylex.create`; using `defineConsts` values as computed keys emits invalid CSS
+selectors and breaks Vite's development CSS collection.
 
 ## Coexistence rules
 

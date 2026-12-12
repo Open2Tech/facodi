@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { dimensions, motion, timings } from '@/shared/design/constants.stylex';
+import { dimensions, timings } from '@/shared/design/constants.stylex';
 import { colors } from '@/shared/design/tokens.stylex';
 
 const styles = stylex.create({
@@ -11,7 +11,7 @@ const styles = stylex.create({
     height: '100%',
     transitionDuration: {
       default: timings.normal,
-      [motion.reduced]: '0s',
+      '@media (prefers-reduced-motion: reduce)': '0s',
     },
     transitionProperty: 'width',
     transitionTimingFunction: 'ease-out',
