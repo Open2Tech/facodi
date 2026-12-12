@@ -1741,6 +1741,24 @@ test('lesson search keeps playback and original lesson numbering intact', async 
   await expect(iframe).toHaveAttribute('data-test-session', 'original');
 });
 
+test('sequence keyboard navigation keeps the active lesson visible and the player focused', async ({ page }) => {
+  await mockSequenceJourney(page);
+  await page.goto('/sequences/python-basics?v=v1');
+  const list = page.getByRole('list', { name: 'Lessons in this sequence' });
+  await list.evaluate(node => { node.style.maxHeight = '100px'; });
+  const firstPlayer = page.getByRole('group', { name: 'Video player: Variables' });
+  await firstPlayer.focus();
+  await page.keyboard.press('Shift+n');
+  const nextPlayer = page.getByRole('group', { name: 'Video player: Functions' });
+  await expect(nextPlayer).toBeFocused();
+  await expect(list.getByRole('button', { name: /Functions/ })).toHaveAttribute('aria-current', 'true');
+  await expect.poll(() => list.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press('Shift+p');
+  await expect(firstPlayer).toBeFocused();
+  await expect.poll(() => list.evaluate(node => node.scrollTop)).toBe(0);
+  await expect(page.locator('iframe[src*="youtube-nocookie.com"]')).toHaveCount(0);
+});
+
 test('sequence navigation carries playback consent between lessons until reload', async ({ page }) => {
   await mockSequenceJourney(page);
   await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '' }));
