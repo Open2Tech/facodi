@@ -10,8 +10,8 @@ import { BarbarizadorForm } from './BarbarizadorForm';
 
 const base = getEnv().VITE_SUPABASE_URL + '/rest/v1';
 const course = { id: 'a0a00000-0000-4000-8000-000000000001', slug: 'lesti', title: 'LESTI', institution: 'UAlg' };
-const unit = { id: 'a0a00000-0000-4000-8000-000000000002', slug: 'calculus', title: 'Calculus II' };
-const playlist = { playlist_id: 'a0a00000-0000-4000-8000-000000000003', playlist_slug: 'integrals', playlist_title: 'Integrals', playlist_description: '', language: 'pt', item_count: 7, unit_codes: [], cover_youtube_id: null };
+const unit = { id: 'a0a00000-0000-3000-4000-000000000002', slug: 'calculus', title: 'Calculus II' };
+const playlist = { playlist_id: 'a0a00000-0000-3000-4000-000000000003', playlist_slug: 'integrals', playlist_title: 'Integrals', playlist_description: '', language: 'pt', item_count: 7, unit_codes: [], cover_youtube_id: null };
 
 describe('Barbarizador creation', () => {
   it('prefills the UC from the entrypoint and uses only its published sequence choices', async () => {

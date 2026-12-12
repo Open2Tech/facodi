@@ -1,13 +1,14 @@
 import { z } from 'zod';
+import { postgresUuidSchema } from '@/shared/api/supabase/postgresUuid';
 
 export const MAX_SEQUENCES = 12;
 const dateOnly = z.iso.date();
 export const barbarizadorInput = z.object({
   goal: z.string().trim().min(3).max(160),
-  unit_id: z.uuid(),
+  unit_id: postgresUuidSchema,
   start_date: dateOnly,
   target_date: dateOnly,
-  sequence_ids: z.array(z.uuid()).max(MAX_SEQUENCES),
+  sequence_ids: z.array(postgresUuidSchema).max(MAX_SEQUENCES),
 }).refine(value => value.target_date >= value.start_date && new Set(value.sequence_ids).size === value.sequence_ids.length);
 export type BarbarizadorInput = z.infer<typeof barbarizadorInput>;
 
