@@ -81,6 +81,6 @@ export default function Admin() {
       </Table>
     </>}
     <p className="mt-6 max-w-prose text-sm text-muted-foreground">{t('admin.visibility')}</p>
-    <div className="mt-8 flex flex-wrap gap-3"><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/dashboard?view=coverage">{t('coverage.title')}<ArrowRight /></Link></Button><Button className={learningActionClass()} asChild><Link to="/editor">{t('nav.editor')}<ArrowRight /></Link></Button></div>
+    <div className="mt-8 flex flex-wrap gap-3"><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/my?view=coverage">{t('coverage.title')}<ArrowRight /></Link></Button><Button className={learningActionClass()} asChild><Link to="/editor">{t('nav.editor')}<ArrowRight /></Link></Button></div>
   </>;
 }

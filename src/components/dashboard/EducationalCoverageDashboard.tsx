@@ -59,7 +59,7 @@ export default function EducationalCoverageDashboard() {
   }), [courses, course, scope]);
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Button variant="ghost" className={learningActionClass('link')} asChild><Link to="/dashboard"><ArrowLeft aria-hidden="true"/>{t('nav.dashboard')}</Link></Button>
+      <Button variant="ghost" className={learningActionClass('link')} asChild><Link to="/my"><ArrowLeft aria-hidden="true"/>{t('nav.dashboard')}</Link></Button>
     </div>
     <header className="border border-foreground border-t-4 border-t-brand-cyan bg-card p-4 sm:p-8">
       <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('coverage.title')}</h1>

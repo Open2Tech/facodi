@@ -65,7 +65,7 @@ assert.match(sitemap.response.headers.get('content-type') ?? '', /application\/x
 assert.match(sitemap.text, /<loc>https:\/\/facodi\.com\/courses\/[^<]+<\/loc>/);
 assert.match(sitemap.text, /<loc>https:\/\/facodi\.com\/sequences\/[^<]+<\/loc>/);
 assert.match(sitemap.text, /<loc>https:\/\/facodi\.com\/resources\/[^<]+<\/loc>/);
-assert.doesNotMatch(sitemap.text, /<loc>[^<]*\/(?:login|auth|dashboard|editor|admin|suggest|barbarizador)(?:\/|<)/);
+assert.doesNotMatch(sitemap.text, /<loc>[^<]*\/(?:login|auth|my|dashboard|editor|admin|suggest|barbarizador)(?:\/|<)/);
 for (const pathname of ['/llms.txt', '/llms-full.txt']) {
   const text = await get(pathname, 'text/plain');
   assert.equal(text.response.status, 200, `Missing static discovery asset: ${pathname}`);

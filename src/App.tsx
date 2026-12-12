@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next';
+import { MY_ROUTES, LEGACY_MY_ROUTES } from '@/shared/lib/navigation';
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, Outlet, NavLink, useLocation } from 'react-router-dom';
 import FacodiLayout from '@/components/layout/FacodiLayout';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { PageState } from '@/components/layout/PageState';
@@ -54,12 +56,36 @@ function LegacyModulesRedirect() {
   return <Navigate to={'/resources?' + params.toString()} replace />;
 }
 
+function PersonalRedirect({ to }: { to: string }) {
+  const { search, hash, state } = useLocation();
+  return <Navigate to={{ pathname: to, search, hash }} state={state} replace />;
+}
+
+function PersonalLayout() {
+  const { t } = useTranslation();
+  const links = [
+    [MY_ROUTES.overview, 'nav.personalOverview'],
+    [MY_ROUTES.barbarizers, 'barbarizador.title'],
+    [MY_ROUTES.notes, 'nav.notes'],
+    [MY_ROUTES.profile, 'nav.profile'],
+  ] as const;
+  return <>
+    <nav aria-label={t('nav.dashboard')} className="mb-6 flex flex-wrap gap-1 border-b border-border pb-2">
+      {links.map(([to, label]) => <NavLink key={to} to={to} end className={({ isActive }) =>
+        `inline-flex min-h-11 items-center px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`
+      }>{t(label)}</NavLink>)}
+    </nav>
+    <Suspense fallback={<PageState loading />}><Outlet /></Suspense>
+  </>;
+}
+
 export function AppRoutes() {
-  const { user, role } = useAuth();
+  const { user, role, loading } = useAuth();
+  const hasAccount = !!user && !user.is_anonymous;
   const sessionKey = `${user?.id ?? 'public'}:${role}`;
   return <Suspense fallback={<PageState loading />}><Routes>
     <Route element={<FacodiLayout />}>
-      <Route index element={<Home key={sessionKey} />} />
+      <Route index element={loading ? <PageState loading /> : hasAccount ? <PersonalRedirect to={MY_ROUTES.overview} /> : <Home key={sessionKey} />} />
       <Route path="/courses" element={<Courses key={sessionKey} />} />
       <Route path="/courses/:slug" element={<CourseDetails key={sessionKey} />} />
       <Route path="/courses/:slug/units/:unit" element={<UnitDetails key={sessionKey} />} />
@@ -73,7 +99,8 @@ export function AppRoutes() {
       <Route path="/resources/:slug" element={<ResourceDetails key={sessionKey} />} />
       <Route path="/sequences" element={<Sequences key={sessionKey} />} />
       <Route path="/sequences/:slug" element={<SequenceDetails key={sessionKey} />} />
-      <Route path="/notes" element={<Notebook key={sessionKey} />} />
+      <Route path="/notes" element={loading ? <PageState loading /> : hasAccount ? <PersonalRedirect to={MY_ROUTES.notes} /> : <Notebook key={sessionKey} />} />
+      {Object.entries(LEGACY_MY_ROUTES).map(([from, to]) => <Route key={from} path={from} element={<PersonalRedirect to={to} />} />)}
       <Route path="/about" element={<About />} />
       <Route path="/community" element={<Community />} />
       {LEGAL_DOCUMENTS.map(document => <Route key={document} path={legalPath(document)} element={<LegalPage document={document} />} />)}
@@ -83,9 +110,12 @@ export function AppRoutes() {
       <Route path="/auth" element={<Navigate to="/login" replace />} />
       <Route path="/facodi" element={<Navigate to="/courses" replace />} />
       <Route element={<ProtectedRoute key={sessionKey} />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/barbarizador" element={<Barbarizador />} />
-        <Route path="/profile" element={<Profile />} />
+        <Route element={<PersonalLayout />}>
+          <Route path={MY_ROUTES.overview} element={<Dashboard />} />
+          <Route path={MY_ROUTES.barbarizers} element={<Barbarizador />} />
+          <Route path={MY_ROUTES.profile} element={<Profile />} />
+          <Route path={MY_ROUTES.notes} element={<Notebook />} />
+        </Route>
         <Route path="/playlists/submit" element={<PlaylistSubmit />} />
         <Route path="/community/join" element={<CommunityJoin />} />
         <Route path="/suggest" element={<SuggestResource />} />

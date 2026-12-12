@@ -176,7 +176,7 @@ export default function UnitDetails() {
       </p>}
       <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
         <ShareButton title={unit.title} />
-        {unit.slug && <Link className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-4" to={'/barbarizador?' + new URLSearchParams({ course: course.slug, unit: unit.slug }).toString()}>
+        {unit.slug && <Link className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-4" to={'/my/barbarizadores?' + new URLSearchParams({ course: course.slug, unit: unit.slug }).toString()}>
           {t('barbarizador.unitAction')}<ArrowUpRight className="size-4" aria-hidden="true" />
         </Link>}
         {unit.learning_object_id && <StudyNotesAction scope="unit" resource={{ id: unit.learning_object_id, slug: unit.slug, title: unit.title, type: 'curricular_unit', href: unitPath(course.slug, unit.slug) }} />}

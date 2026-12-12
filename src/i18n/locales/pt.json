@@ -1024,7 +1024,8 @@
   },
   "nav": {
     "courses": "Explorar cursos",
-    "dashboard": "Área pessoal",
+    "dashboard": "A minha FACODI",
+    "personalOverview": "Visão geral",
     "profile": "Perfil",
     "editor": "Gestão editorial",
     "admin": "Administração",

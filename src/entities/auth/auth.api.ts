@@ -1,5 +1,5 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
-import { safeReturnPath } from '@/shared/lib/navigation';
+import { MY_ROUTES, safeReturnPath } from '@/shared/lib/navigation';
 
 export async function signUpWithEmail(email: string, password: string, name?: string, next?: string) {
   return supabase.auth.signUp({
@@ -52,7 +52,7 @@ export async function requestPasswordReset(email: string) {
   if (error) throw error;
 }
 
-const profileCallback = () => `${window.location.origin}/auth/callback?next=/profile`;
+const profileCallback = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(MY_ROUTES.profile)}`;
 
 /** Saves the display name and, when it differs, starts a Supabase email change. */
 export async function updateAccount(values: { name: string; email: string }) {

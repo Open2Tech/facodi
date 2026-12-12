@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, BookOpen, LayoutDashboard, Layers, Lightbulb, ListOrdered, ListVideo, LogOut, Menu, Moon, NotebookPen, PenSquare, Search, ShieldCheck, Sun, Target, UserRound, UsersRound, Info, PlayCircle, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Clapperboard, LayoutDashboard, Layers, Lightbulb, ListOrdered, ListVideo, LogOut, Menu, Moon, PenSquare, Search, ShieldCheck, Sun, UserRound, UsersRound, Info, PlayCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -12,6 +12,7 @@ import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
 import { INTERFACE_LANGUAGES, setInterfaceLanguage } from '@/i18n/config';
 import { useTheme } from '@/shared/theme/theme';
+import { MY_ROUTES } from '@/shared/lib/navigation';
 import { cn } from '@/lib/utils';
 
 const DESKTOP_QUERY = '(min-width: 800px)';
@@ -38,26 +39,22 @@ export function SiteHeader() {
   const searchTrigger = useRef<HTMLButtonElement>(null);
   const betaDescriptionId = useId();
   const dark = theme === 'dark';
+  const hasAccount = !!user && !user.is_anonymous;
   const primaryLinks = [
+    ...(hasAccount ? [{ to: MY_ROUTES.overview, title: t('nav.dashboard'), icon: LayoutDashboard, hoverTone: 'hover:bg-primary hover:text-ink', activeTone: 'bg-primary text-ink' }] : []),
     { to: '/courses', title: t('nav.courses'), icon: BookOpen, hoverTone: 'hover:bg-primary hover:text-ink', activeTone: 'bg-primary text-ink hover:bg-primary-hover' },
     { to: '/units', title: t('nav.units'), icon: Layers, hoverTone: 'hover:bg-brand-orange hover:text-ink', activeTone: 'bg-brand-orange text-ink hover:brightness-95' },
     { to: '/resources', title: t('nav.resources'), icon: PlayCircle, hoverTone: 'hover:bg-brand-mint hover:text-ink', activeTone: 'bg-brand-mint text-ink hover:brightness-95' },
     { to: '/sequences', title: t('nav.sequences'), icon: ListOrdered, hoverTone: 'hover:bg-brand-pink hover:text-ink', activeTone: 'bg-brand-pink text-ink hover:brightness-95' },
-    { to: '/about', title: t('nav.about'), icon: Info, hoverTone: 'hover:bg-brand-coral hover:text-ink', activeTone: 'bg-brand-coral text-ink hover:brightness-95' },
-    { to: '/community', title: t('projectCommunity.nav'), icon: UsersRound, hoverTone: 'hover:bg-brand-mint hover:text-ink', activeTone: 'bg-brand-mint text-ink hover:brightness-95' },
+    { to: hasAccount ? '/cultura' : '/about', title: t(hasAccount ? 'culture.nav' : 'nav.about'), icon: hasAccount ? Clapperboard : Info, hoverTone: 'hover:bg-brand-coral hover:text-ink', activeTone: 'bg-brand-coral text-ink hover:brightness-95' },
+    ...(!hasAccount ? [{ to: '/community', title: t('projectCommunity.nav'), icon: UsersRound, hoverTone: 'hover:bg-brand-mint hover:text-ink', activeTone: 'bg-brand-mint text-ink hover:brightness-95' }] : []),
     { to: '/suggest', title: t('suggest.nav'), icon: Lightbulb, hoverTone: 'border border-brand-cyan/60 bg-brand-cyan/15 hover:border-brand-cyan hover:bg-brand-cyan hover:text-ink', activeTone: 'border border-foreground bg-brand-cyan text-ink hover:brightness-95' },
   ];
   const accountLinks = [
-    { to: '/dashboard', title: t('nav.dashboard'), icon: LayoutDashboard },
-    { to: '/barbarizador', title: t('barbarizador.title'), icon: Target },
-    { to: '/notes', title: t('nav.notes'), icon: NotebookPen },
-    { to: '/profile', title: t('nav.profile'), icon: UserRound },
-    { to: '/suggest', title: t('suggest.nav'), icon: Lightbulb },
     { to: '/playlists/submit', title: t('playlistSubmit.nav'), icon: ListVideo },
     ...(canAccessFacodiRoute(role, 'editor') ? [{ to: '/editor', title: t('nav.editor'), icon: PenSquare }] : []),
     ...(role === 'admin' ? [{ to: '/admin', title: t('nav.admin'), icon: ShieldCheck }] : []),
   ];
-  const mobileAccountLinks = accountLinks.filter(link => !primaryLinks.some(primary => primary.to === link.to));
 
   useEffect(() => { setOpen(false); setSearchOpen(false); }, [location]);
   useEffect(() => {
@@ -132,7 +129,7 @@ export function SiteHeader() {
           {dark ? <Sun /> : <Moon />}
         </Button>
         <div className="hidden min-[800px]:block">
-          {!loading && (user ? <DropdownMenu>
+          {!loading && (hasAccount ? <DropdownMenu>
             <DropdownMenuTrigger asChild><Button type="button" variant="outline" size="icon" className="size-11" aria-label={t('footer.account')} title={t('footer.account')}><UserRound /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="max-h-[var(--radix-dropdown-menu-content-available-height)] w-64 overflow-y-auto">
               <DropdownMenuLabel>{t('footer.account')}</DropdownMenuLabel>
@@ -164,9 +161,9 @@ export function SiteHeader() {
               </nav>
               {!loading && <>
                 <Separator />
-                {user ? <nav aria-label={t('footer.account')} className="flex flex-col gap-1">
+                {hasAccount ? <nav aria-label={t('footer.account')} className="flex flex-col gap-1">
                   <p className="mb-1 px-3 text-sm font-semibold text-muted-foreground">{t('footer.account')}</p>
-                  {mobileAccountLinks.map(({ to, title, icon: Icon }) => <NavLink key={to} to={to} className={navigationClass()} onClick={() => setOpen(false)}><Icon className="size-4 shrink-0" aria-hidden="true" />{title}</NavLink>)}
+                  {accountLinks.map(({ to, title, icon: Icon }) => <NavLink key={to} to={to} className={navigationClass()} onClick={() => setOpen(false)}><Icon className="size-4 shrink-0" aria-hidden="true" />{title}</NavLink>)}
                   <Button variant="outline" className="mt-3 min-h-11" disabled={signingOut} onClick={logout}><LogOut />{t('nav.logout')}</Button>
                 </nav> : <Button asChild className="min-h-11"><Link to="/login">{t('nav.login')}<ArrowUpRight /></Link></Button>}
               </>}

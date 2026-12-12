@@ -158,7 +158,7 @@ export default function Notebook() {
     <footer className="mt-10 space-y-3 border border-input border-t-4 border-t-brand-mint bg-card p-4 sm:p-5">
       <NotebookStorage isGuest={notebook.isGuest} />
       <GuestImport />
-      {notebook.isGuest && <p className="text-sm">{t('notes.guestNotice')} <Link to={`/login?next=${encodeURIComponent('/notes')}`} className="font-semibold underline underline-offset-4">{t('notes.signIn')}</Link></p>}
+      {notebook.isGuest && <p className="text-sm">{t('notes.guestNotice')} <Link to={`/login?next=${encodeURIComponent('/my/notes')}`} className="font-semibold underline underline-offset-4">{t('notes.signIn')}</Link></p>}
     </footer>
   </>;
 }

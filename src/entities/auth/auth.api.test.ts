@@ -47,7 +47,7 @@ describe('FACODI email authentication flows', () => {
   it('does not allow attacker-controlled external return locations', async () => {
     await signUpWithEmail('student@example.com', 'secure-pass', 'Estudante', '//untrusted.example');
     expect(signUp.mock.calls[0][0].options.emailRedirectTo).toBe(
-      `${window.location.origin}/auth/callback?next=%2Fdashboard`,
+      `${window.location.origin}/auth/callback?next=%2Fmy`,
     );
   });
 
@@ -57,7 +57,7 @@ describe('FACODI email authentication flows', () => {
       type: 'signup',
       email: 'student@example.com',
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Fprofile`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Fmy%2Fprofile`,
       },
     });
   });
@@ -79,7 +79,7 @@ describe('FACODI email authentication flows', () => {
     expect(updateUser).toHaveBeenCalledWith({
       data: { full_name: 'Estudante' }, email: 'updated@example.com',
     }, {
-      emailRedirectTo: `${window.location.origin}/auth/callback?next=/profile`,
+      emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Fmy%2Fprofile`,
     });
     await updateAccount({ name: 'Estudante', email: 'original@example.com' });
     expect(updateUser.mock.calls[1][0]).toEqual({ data: { full_name: 'Estudante' } });
@@ -114,7 +114,7 @@ describe('FACODI email authentication flows', () => {
 describe('Google authentication', () => {
   it.each(['/suggest', '/sequences/example?v=lesson&notes=open#notes', '//untrusted.example'])('starts OAuth with a safe PKCE callback for %s', async next => {
     await signInWithGoogle(next);
-    const destination = next.startsWith('//') ? '/dashboard' : next;
+    const destination = next.startsWith('//') ? '/my' : next;
     expect(signInWithOAuth).toHaveBeenCalledWith({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}` },

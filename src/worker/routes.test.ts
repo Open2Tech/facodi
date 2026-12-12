@@ -22,6 +22,11 @@ describe('isAppRoute', () => {
   });
   it('marks the private areas like public/_headers does', () => {
     expect(isPrivateRoute('/dashboard')).toBe(true);
+    for (const path of ['/my', '/my/profile', '/my/notes', '/my/barbarizadores']) {
+      expect(isAppRoute(path), path).toBe(true);
+      expect(isPrivateRoute(path), path).toBe(true);
+    }
+    expect(isAppRoute('/my/unknown')).toBe(false);
     expect(isPrivateRoute('/barbarizador')).toBe(true);
     expect(isPrivateRoute('/editor/playlists')).toBe(true);
     expect(isPrivateRoute('/editor/knowledge-factory')).toBe(true);
