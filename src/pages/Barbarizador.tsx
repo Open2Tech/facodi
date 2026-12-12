@@ -20,7 +20,7 @@ export default function Barbarizador() {
   const showForm = creating || (query.isSuccess && !selected);
   const busy = create.isPending || update.isPending;
   return <article className="space-y-6">
-    <PageSeo title={t('barbarizador.title')} description={t('barbarizador.description')} path="/barbarizador" noindex />
+    <PageSeo title={t('barbarizador.title')} description={t('barbarizador.description')} path="/my/barbarizadores" noindex />
     <header className="border border-foreground border-t-4 border-t-brand-pink bg-card p-6 sm:p-8">
       <p className="flex items-center gap-2 font-mono text-sm font-semibold uppercase"><Target className="size-5" aria-hidden="true" />{t('barbarizador.title')}</p>
       <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{t('barbarizador.headline')}</h1>

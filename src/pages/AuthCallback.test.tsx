@@ -27,7 +27,7 @@ afterEach(() => {
 describe('OAuth callback', () => {
   it.each([
     ['/sequences/intro?notes=open#lesson', '/sequences/intro?notes=open#lesson'],
-    ['https://untrusted.example', '/dashboard'],
+    ['https://untrusted.example', '/my'],
   ])('exchanges the code then returns to a safe destination', async (next, expected) => {
     exchangeCodeForSession.mockResolvedValue({ data: { session: { access_token: 'test-token' } }, error: null });
     callback(`?code=google-code&next=${encodeURIComponent(next)}`);

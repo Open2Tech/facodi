@@ -6,6 +6,7 @@ import { Helmet } from 'react-helmet-async';
 import { useSeoClaims } from '@/components/layout/seoClaims';
 import { LEGAL_DOCUMENTS, legalPath } from '@/components/legal/legalDocuments';
 import { useAuth } from '@/features/auth/useAuth';
+import { MY_ROUTES } from '@/shared/lib/navigation';
 import { SOCIAL_PROFILES } from '@/shared/seo/seo';
 import { isPrivateRoute, isPreviewHost, NOINDEX } from '@/shared/seo/indexingPolicy';
 import { SectionLink } from '@/components/layout/SectionLink';
@@ -31,8 +32,8 @@ export default function FacodiLayout() {
   const footer = [
     { title: t('footer.learn'), swatch: 'bg-primary', textTone: 'text-primary', links: [{ to: '/courses', title: t('content.courses') }, { to: '/units', title: t('content.curricular_units') }, { to: '/resources', title: t('nav.resources') }, { to: '/cultura', title: t('culture.nav') }, { to: '/sequences', title: t('nav.sequences') }] },
     { title: t('footer.project'), swatch: 'bg-brand-cyan', textTone: 'text-brand-cyan', links: [{ to: '/about', title: t('nav.about') }, { to: '/how-it-works', title: t('learningGuide.nav') }, { to: '/community', title: t('projectCommunity.nav') }, { to: '/about#contribute', title: t('footer.contribute') }] },
-    { title: t('footer.account'), swatch: 'bg-brand-mint', textTone: 'text-brand-mint', links: user
-      ? [{ to: '/dashboard', title: t('nav.dashboard') }, { to: '/notes', title: t('nav.notes') }, { to: '/profile', title: t('nav.profile') }]
+    { title: t('footer.account'), swatch: 'bg-brand-mint', textTone: 'text-brand-mint', links: user && !user.is_anonymous
+      ? [{ to: MY_ROUTES.overview, title: t('nav.dashboard') }]
       : [{ to: '/login', title: t('nav.login') }, { to: '/notes', title: t('nav.notes') }] },
   ];
   const legalLinks = LEGAL_DOCUMENTS.map(document => ({ to: legalPath(document), title: t(`legal.nav.${document}`) }));

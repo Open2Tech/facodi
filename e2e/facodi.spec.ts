@@ -386,8 +386,9 @@ for (const role of [undefined, 'user', 'editor', 'admin']) {
       await expect(header.getByRole('button', { name: 'Account' })).toHaveCount(0);
       return;
     }
+    await expect(header.getByRole('navigation', { name: 'Main navigation' }).getByRole('link').first()).toHaveAccessibleName('My FACODI');
     await header.getByRole('button', { name: 'Account' }).click();
-    for (const name of ['My space', 'Notebook', 'Profile', 'Suggest a resource', 'Contribute', 'Sign out']) {
+    for (const name of ['Contribute', 'Sign out']) {
       await expect(page.getByRole('menuitem', { name, exact: true })).toBeVisible();
     }
     await expect(page.getByRole('menuitem', { name: 'Editorial workspace' })).toHaveCount(role === 'editor' || role === 'admin' ? 1 : 0);
@@ -431,8 +432,7 @@ for (const [width, height] of [[320, 568], [375, 667], [768, 500]]) {
     await expect(sheet).toBeHidden();
     await expect(trigger).toBeFocused();
     await trigger.click();
-    // Selecting the current route also dismisses the sheet.
-    await sheet.getByRole('link', { name: 'About', exact: true }).click();
+    await sheet.getByRole('link', { name: 'Culture', exact: true }).click();
     await expect(sheet).toBeHidden();
     await trigger.click();
     await sheet.getByRole('searchbox').fill('partial derivatives');
@@ -468,8 +468,8 @@ test('signup confirmation, safe return path, profile and logout', async ({ page 
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page.getByText('Check your email.')).toBeVisible();
   await page.goto('/auth/callback?code=test-confirmation&next=//evil.test');
-  await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole('heading', { name: 'Hello, Test Learner.' })).toBeVisible();
+  await expect(page).toHaveURL(/\/my$/);
+  await expect(page.getByRole('heading', { name: 'My FACODI', level: 1 })).toBeVisible();
   await page.goto('/profile');
   await page.getByLabel('Name', { exact: true }).fill('New Name');
   await page.getByRole('button', { name: 'Save changes', exact: true }).click();

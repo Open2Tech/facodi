@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { catalogReturnLinkState, catalogReturnPath, projectSourceUrl, safeExternalUrl, safeReturnPath } from '@/shared/lib/navigation';
 
 describe('safe navigation', () => {
-  it.each(['//evil.test', '/\\evil.test', 'https://evil.test', '/auth/callback', '/%2f%2fevil.test', '/admin\n', '/videos', '/login?next=/admin', '/sequences/a/b', '/resources/%2f%2fevil.test', '/resources/', '/modules/a/b', '/modules/%2f%2fevil.test', '/labs/other', '//evil.test/labs'])('rejects unsafe or obsolete return destination %s', value => {
-    expect(safeReturnPath(value)).toBe('/dashboard');
+  it.each(['//evil.test', '/\\evil.test', 'https://evil.test', '/auth/callback', '/%2f%2fevil.test', '/admin\n', '/videos', '/login?next=/admin', '/sequences/a/b', '/resources/%2f%2fevil.test', '/resources/', '/modules/a/b', '/modules/%2f%2fevil.test', '/labs/other', '/my/unknown', '//evil.test/labs'])('rejects unsafe or obsolete return destination %s', value => {
+    expect(safeReturnPath(value)).toBe('/my');
   });
   it('preserves approved internal destinations and search', () => {
     expect(safeReturnPath('/editor?view=courses')).toBe('/editor?view=courses');
-    expect(safeReturnPath('/profile')).toBe('/profile');
-    expect(safeReturnPath('/barbarizador?course=lesti&unit=19411008')).toBe('/barbarizador?course=lesti&unit=19411008');
+    expect(safeReturnPath('/my/notes?q=algebra#results')).toBe('/my/notes?q=algebra#results');
+    expect(safeReturnPath('/notes#results')).toBe('/my/notes#results');
+    expect(safeReturnPath('/profile')).toBe('/my/profile');
+    expect(safeReturnPath('/barbarizador?course=lesti&unit=19411008')).toBe('/my/barbarizadores?course=lesti&unit=19411008');
     expect(safeReturnPath('/labs?model=first_law#practice')).toBe('/labs?model=first_law#practice');
     expect(safeReturnPath('/editor/study-paths?status=accepted')).toBe('/editor/study-paths?status=accepted');
     expect(safeReturnPath('/editor/course-quality')).toBe('/editor/course-quality');
@@ -20,7 +22,7 @@ describe('safe navigation', () => {
     expect(safeReturnPath('/courses/ifes-cariacica-administracao-integrado-2026/units/matematica')).toBe('/courses/ifes-cariacica-administracao-integrado-2026/units/matematica');
     expect(safeReturnPath('/resources/intro-to-sql#timestamp-90')).toBe('/resources/intro-to-sql#timestamp-90');
     expect(safeReturnPath('/modules/algebra?notes=module#practice')).toBe('/modules/algebra?notes=module#practice');
-    expect(safeReturnPath('//example.invalid/courses/ifes-cariacica-administracao-integrado-2026')).toBe('/dashboard');
+    expect(safeReturnPath('//example.invalid/courses/ifes-cariacica-administracao-integrado-2026')).toBe('/my');
     expect(safeReturnPath('/resources/intro-to-sql')).toBe('/resources/intro-to-sql');
   });
   it('permits HTTP resource links but not executable, local or credentialed URLs', () => {

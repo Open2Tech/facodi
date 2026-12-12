@@ -25,6 +25,6 @@ describe('learner discovery overview', () => {
     expect(screen.getByRole('region', { name: 'learnerDiscovery.title' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'learnerDiscovery.destinations.school' })).toHaveAttribute('href', '/courses#facodi-escola');
     expect(screen.getByRole('link', { name: 'learnerDiscovery.destinations.technology' })).toHaveAttribute('href', '/resources?area=technology');
-    expect(screen.getByRole('link', { name: 'learnerDiscovery.edit' })).toHaveAttribute('href', '/profile#learning');
+    expect(screen.getByRole('link', { name: 'learnerDiscovery.edit' })).toHaveAttribute('href', '/my/profile#learning');
   });
 });

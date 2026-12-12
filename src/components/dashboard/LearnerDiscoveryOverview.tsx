@@ -25,7 +25,7 @@ export function LearnerDiscoveryView({ shortcuts }: { shortcuts: ReturnType<type
   if (!shortcuts.length) return null;
   return <section aria-labelledby="learner-discovery" className="mt-8">
     <DashboardSectionHeading id="learner-discovery" title={t('learnerDiscovery.title')} icon={Compass} accent="mint"
-      aside={<Link to="/profile#learning" className="text-sm font-semibold underline underline-offset-4">{t('learnerDiscovery.edit')}</Link>} />
+      aside={<Link to="/my/profile#learning" className="text-sm font-semibold underline underline-offset-4">{t('learnerDiscovery.edit')}</Link>} />
     <p className="mt-3 text-sm text-muted-foreground">{t('learnerDiscovery.description')}</p>
     <ul className="mt-4 grid gap-px border border-input bg-input sm:grid-cols-3">
       {shortcuts.map(({ key, href }) => <li key={key} className="min-w-0 bg-background">

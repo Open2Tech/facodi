@@ -52,7 +52,7 @@ describe('Google sign-in entry', () => {
     expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
     expect(screen.getByLabelText('Email')).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Create an account' })).toBeEnabled();
-    expect(signInWithGoogle).toHaveBeenCalledExactlyOnceWith('/dashboard');
+    expect(signInWithGoogle).toHaveBeenCalledExactlyOnceWith('/my');
     vi.mocked(signInWithGoogle).mockReturnValue(new Promise(() => {}));
     await user.click(screen.getByRole('button', { name: 'Continue with Google' }));
     await waitFor(() => expect(signInWithGoogle).toHaveBeenCalledTimes(2));

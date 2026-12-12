@@ -32,10 +32,15 @@ describe('SiteHeader', () => {
   it.each(['user', 'editor', 'admin'])('keeps %s account actions labelled and respects editorial permissions', async role => {
     auth.user = { id: 'learner' };
     auth.role = role;
-    renderWithProviders(<SiteHeader />);
+    renderWithProviders(<SiteHeader />, { route: '/my/profile' });
+    const main = screen.getByRole('navigation', { name: 'Main navigation' });
+    const personal = within(main).getAllByRole('link')[0];
+    expect(personal).toHaveAccessibleName('My FACODI');
+    expect(personal).toHaveAttribute('href', '/my');
+    expect(personal).toHaveAttribute('aria-current', 'page');
     await userEvent.click(screen.getByRole('button', { name: 'Account' }));
     const menu = screen.getByRole('menu');
-    for (const title of ['My space', 'Notebook', 'Profile', 'Suggest a resource', 'Contribute', 'Sign out']) {
+    for (const title of ['Contribute', 'Sign out']) {
       expect(within(menu).getByRole('menuitem', { name: title })).toBeVisible();
     }
     expect(within(menu).queryByRole('menuitem', { name: 'Editorial workspace' }) !== null).toBe(role !== 'user');
@@ -46,6 +51,7 @@ describe('SiteHeader', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
     const panel = screen.getByRole('dialog', { name: 'Main navigation' });
     expect(within(panel).getAllByRole('link', { name: 'Suggest a resource' })).toHaveLength(1);
+    expect(within(panel).getAllByRole('link', { name: 'My FACODI' })).toHaveLength(1);
   });
 
   it('shows icons and the suggestion link in the public navigation', async () => {

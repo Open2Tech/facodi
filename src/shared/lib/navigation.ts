@@ -1,8 +1,18 @@
+export const MY_ROUTES = {
+  overview: '/my',
+  profile: '/my/profile',
+  notes: '/my/notes',
+  barbarizers: '/my/barbarizadores',
+} as const;
+
+export const LEGACY_MY_ROUTES = {
+  '/dashboard': MY_ROUTES.overview,
+  '/profile': MY_ROUTES.profile,
+  '/barbarizador': MY_ROUTES.barbarizers,
+} as const;
+
 const privateDestinations = [
-  '/dashboard',
-  '/barbarizador',
-  '/profile',
-  '/notes',
+  ...Object.values(MY_ROUTES),
   '/playlists/submit',
   '/community/join',
   '/suggest',
@@ -31,9 +41,13 @@ function internalUrl(value: unknown): URL | null {
 
 export function safeReturnPath(value: string | null | undefined): string {
   const url = internalUrl(value);
-  return url && (privateDestinations.includes(url.pathname) || url.pathname === '/labs' || contentDestination.test(url.pathname))
-    ? `${url.pathname}${url.search}${url.hash}`
-    : '/dashboard';
+  if (!url) return MY_ROUTES.overview;
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  const destination = path === '/notes' ? MY_ROUTES.notes
+    : Object.entries(LEGACY_MY_ROUTES).find(([legacy]) => legacy === path)?.[1] ?? path;
+  return privateDestinations.includes(destination) || destination === '/labs' || contentDestination.test(destination)
+    ? `${destination}${url.search}${url.hash}`
+    : MY_ROUTES.overview;
 }
 
 /** Use a catalogue origin only when it points to the expected local listing. */

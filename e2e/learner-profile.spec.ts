@@ -97,7 +97,7 @@ for (const width of [375, 1280]) {
     await page.getByLabel('Email', { exact: true }).fill(session.user.email);
     await page.getByLabel('Password', { exact: true }).fill('test-password-123');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await expect(page).toHaveURL('/profile#learning');
+    await expect(page).toHaveURL('/my/profile#learning');
     const section = page.getByRole('region', { name: 'My learning profile' });
     await expect(section.getByText(/The learning profile is temporarily being prepared/)).toBeVisible();
     await expect(section.getByLabel('What is your main goal?')).toBeDisabled();
