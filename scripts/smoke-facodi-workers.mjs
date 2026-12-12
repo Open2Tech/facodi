@@ -2,14 +2,17 @@ import assert from 'node:assert/strict';
 
 const origin = (process.env.FACODI_WORKERS_ORIGIN ?? 'https://facodi.marcelo-0d6.workers.dev').replace(/\/$/, '');
 const canonical = 'https://facodi.com';
-const routes = ['/', '/about', '/community', '/courses', '/modules', '/how-it-works', '/community/join',
-  '/editor/email-templates', '/barbarizador', '/auth/callback', '/auth/reset-password',
+const isPreview = origin !== canonical;
+const privateRoutes = ['/my', '/my/profile', '/my/notes', '/my/barbarizadores',
+  '/dashboard', '/profile', '/notes', '/barbarizador', '/community/join',
+  '/editor/email-templates', '/editor/course-quality', '/auth/callback', '/auth/reset-password'];
+const routes = ['/', '/about', '/community', '/courses', '/modules', '/how-it-works',
+  ...privateRoutes,
   // The Workers build must support the real FACODI SPA deep links, not just its home page.
   '/courses/ifes-cariacica-administracao-integrado-2026',
   '/modules/ifes-adm26-estudo-3-matematica',
   '/sequences/facodi-playlist-ifes-aladim-historia-brasil',
   '/resources/youtube-I8sRO8QlN4c',
-  '/editor/course-quality',
   '/courses/lesti',
   '/courses/ufes-letras-ingles',
   '/resources/facodi-oito-canais-guto',
@@ -34,15 +37,16 @@ for (const route of routes) {
   // Static SEO snapshots pre-render semantic content inside #root for crawlers; SPA-only
   // routes can still return an empty root. Both are valid React hydration shells.
   assert.match(text, /<div id="root">/i, `Missing React root at ${route}`);
-  assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/i,
-    `Workers preview ${route} must not be indexed`);
+  const expectNoindex = isPreview || privateRoutes.includes(route);
+  assert.equal(/noindex/i.test(response.headers.get('x-robots-tag') ?? ''), expectNoindex,
+    `Unexpected indexing policy at ${route}`);
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff',
     `Missing security headers at ${route}`);
-  console.log('OK', route, response.status, '(noindex)');
+  console.log('OK', route, response.status, expectNoindex ? '(noindex)' : '(public)');
 }
 // Regression guard for the Cloudflare Worker introduced in #107: unknown routes
 // must return actual 404s, not an indexable SPA shell with status 200.
-for (const route of ['/pagina-que-nao-existe', '/courses/lesti/extra', '/wp-admin']) {
+for (const route of ['/pagina-que-nao-existe', '/courses/lesti/extra', '/my/nao-existe', '/wp-admin']) {
   const { response, text } = await get(route);
   assert.equal(response.status, 404, `Unknown route ${route} must return HTTP 404`);
   assert.ok((response.headers.get('content-type') ?? '').includes('text/html'),
@@ -60,7 +64,7 @@ const sitemap = await get('/sitemap.xml','application/xml');
 assert.equal(sitemap.response.status, 200);
 assert.match(sitemap.text, /<urlset/i);
 assert.ok(sitemap.text.includes(`<loc>${canonical}/about</loc>`));
-assert.ok(!sitemap.text.includes(origin), 'Preview URL must not appear in sitemap');
+if (isPreview) assert.ok(!sitemap.text.includes(origin), 'Preview URL must not appear in sitemap');
 assert.match(sitemap.response.headers.get('content-type') ?? '', /application\/xml/i);
 assert.match(sitemap.text, /<loc>https:\/\/facodi\.com\/courses\/[^<]+<\/loc>/);
 assert.match(sitemap.text, /<loc>https:\/\/facodi\.com\/sequences\/[^<]+<\/loc>/);
@@ -132,7 +136,7 @@ for (const route of ['/privacy', '/terms', '/cookies', '/copyright', '/accessibi
   assert.equal(page.response.status, 200, 'Legal snapshot not served at ' + route);
   assert.match(page.text, new RegExp('https://facodi[.]com' + route + '["<]'),
     'Missing canonical URL in static snapshot for ' + route);
-  assert.match(page.response.headers.get('x-robots-tag') ?? '', /noindex/i,
-    'Preview legal page must not be indexed: ' + route);
+  assert.equal(/noindex/i.test(page.response.headers.get('x-robots-tag') ?? ''), isPreview,
+    'Unexpected indexing policy at legal snapshot ' + route);
 }
 console.log('FACODI brand assets, Open Graph metadata, manifest and legal snapshots passed (read-only).');
