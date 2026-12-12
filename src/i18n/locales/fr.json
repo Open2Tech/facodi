@@ -1792,6 +1792,7 @@
     "playbackUnavailable": "La lecture a échoué dans ce lecteur. Rechargez-le ou ouvrez YouTube.",
     "reloadPlayer": "Recharger le lecteur",
     "keyboardPlayer": "Lecteur vidéo : {{title}}",
+    "fullscreen": "Plein écran",
     "keyboardShortcuts": "Raccourcis clavier",
     "keyboardHint": "Avec le lecteur ciblé : Espace/K — lecture ou pause ; J/L — ±10 s ; ←/→ — ±5 s ; ↑/↓ — volume ; M — son ; 0–9 — position ; F — plein écran. Les raccourcis dépendent de l’état communiqué par la vidéo.",
     "keyboardPlaylistHint": "Maj+N/P — vidéo suivante/précédente de la liste.",

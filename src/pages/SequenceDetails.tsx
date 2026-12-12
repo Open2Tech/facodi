@@ -67,7 +67,7 @@ export default function SequenceDetails() {
   const readings = useLinkedCatalogAssets(query.data?.id, 'external_resource');
   const progress = useSequenceProgress(query.data?.id);
   const [params, setParams] = useContextSearchParams();
-  const [keyboardLesson, setKeyboardLesson] = useState<string | null>(null);
+  const [focusedLesson, setFocusedLesson] = useState<string | null>(null);
   const [advancingVideo, setAdvancingVideo] = useState<string | null>(null);
   const [lessonFilters, setLessonFilters] = useState<{ slug: string; search: string; filter: LessonFilter }>({ slug: '', search: '', filter: 'all' });
   const [focusSlug, setFocusSlug] = useState<string | null>(null);
@@ -154,9 +154,9 @@ export default function SequenceDetails() {
     void progress.start(videoId);
   }
 
-  function select(videoId: string, keyboard = false) {
-    setKeyboardLesson(keyboard ? videoId : null);
+  function select(videoId: string, focusPlayer = true) {
     if (selected?.videoId !== videoId) {
+      setFocusedLesson(focusPlayer ? videoId : null);
       if (keepPlaying && items.some(item => item.videoId === videoId && item.youtubeId)) startPlayback(videoId);
       else setPlayback(null);
     }
@@ -176,7 +176,7 @@ export default function SequenceDetails() {
     if (progress.toggle.isPending || progress.reset.isPending) return;
     const completed = !rows.get(item.videoId)?.completedAt;
     // Pin the current lesson so marking it done does not swap the player underneath the learner.
-    if (selected) select(selected.videoId);
+    if (selected) select(selected.videoId, false);
     progress.toggle.mutate({ videoId: item.videoId, completed }, {
       onError: () => toast.error(t('sequences.saveFailed')),
     });
@@ -186,7 +186,7 @@ export default function SequenceDetails() {
       || progress.isError || progress.toggle.isPending || progress.reset.isPending) return;
     // Keep this lesson pinned while the optimistic update is being saved.
     setAdvancingVideo(selected.videoId);
-    select(selected.videoId);
+    select(selected.videoId, false);
     progress.toggle.mutate({ videoId: selected.videoId, completed: true }, {
       onError: () => toast.error(t('sequences.saveFailed')),
       onSettled: () => setAdvancingVideo(null),
@@ -196,6 +196,7 @@ export default function SequenceDetails() {
         if (window.location.pathname !== location.pathname || current.get('v') !== selected.videoId) return;
         current.delete('t');
         current.set('v', following.videoId);
+        setFocusedLesson(following.videoId);
         if (keepPlaying && following.youtubeId) startPlayback(following.videoId);
         else setPlayback(null);
         void navigate({ pathname: location.pathname, search: '?' + current.toString(), hash: window.location.hash },
@@ -304,10 +305,10 @@ export default function SequenceDetails() {
                 ? <StudyVideo key={selected.videoId} resource={{ id: selected.videoId, slug: selected.slug, title: selected.title, type: 'video' }}
                   videoId={selected.youtubeId} info={infoOf(selected)} start={resumeAt} signInReturn={sequenceReturn}
                   autoPlay={keepPlaying} onPlay={() => startPlayback(selected.videoId)} onTime={seconds => trackTime(selected.videoId, seconds)}
-                  onPreviousLesson={previous ? () => selectWithKeyboard(previous) : undefined} onNextLesson={following ? () => selectWithKeyboard(following) : undefined} focusOnMount={keyboardLesson === selected.videoId} />
+                  onPreviousLesson={previous ? () => selectWithKeyboard(previous) : undefined} onNextLesson={following ? () => selectWithKeyboard(following) : undefined} focusOnMount={focusedLesson === selected.videoId} />
                 : <YouTubePlayer key={selected.videoId} videoId={selected.youtubeId} title={selected.title} thumbnail={selected.thumbnail}
                   start={resumeAt} autoPlay={keepPlaying} onPlay={() => startPlayback(selected.videoId)} onTime={seconds => trackTime(selected.videoId, seconds)}
-                  onPreviousLesson={previous ? () => selectWithKeyboard(previous) : undefined} onNextLesson={following ? () => selectWithKeyboard(following) : undefined} focusOnMount={keyboardLesson === selected.videoId} />
+                  onPreviousLesson={previous ? () => selectWithKeyboard(previous) : undefined} onNextLesson={following ? () => selectWithKeyboard(following) : undefined} focusOnMount={focusedLesson === selected.videoId} />
               : <div className="border border-foreground"><VideoThumbnail info={infoOf(selected)} /></div>}
           </div>
           <p role="status" className="mt-4 font-mono text-xs tabular-nums text-muted-foreground">{t('sequences.position', { current: selectedIndex + 1, total: items.length })}</p>
