@@ -984,3 +984,30 @@ worktree or production data was removed.
 - Next: decide on a compute upgrade (cost decision for the owner), or
   consolidate the public relation policies into one reviewed predicate with a
   full anon/authenticated visibility equivalence test and editorial sign-off.
+
+### Relation policy consolidation rejected; transient read retry — 2026-12-13
+
+- Owner decision: no compute upgrade.
+- Consolidating the 22 public `learning_object_relations` SELECT policies into
+  one SECURITY INVOKER plpgsql predicate (generated mechanically from the live
+  quals and the existing `facodi_relation_policy` bodies) was tested in rolled
+  back production transactions. Visible rows were identical (anon and an
+  authenticated learner, md5 over all ids) and planning fell 18 → 0.2 ms, but
+  per-row EXISTS replaced the hashed subplans: home featured videos
+  0.69 → 1.47 s, full anon scan 0.79 → 2.4 s (anon limit 3 s). Branch order
+  and dropping `SET search_path` did not help. Not applied; policies unchanged.
+- Cold database: on fresh and reused backends alike, the first queries after
+  the instance idles cost 0.7–3.5 s (`curricular_units` count 3.5 s vs 4 ms
+  warm; facets RPC 2.4 s vs 9 ms). Data fits in shared buffers and cron jobs
+  average 0.03–0.07 s, so this is instance-level warm-up, not query shape.
+- Cross-browser production sweep (Playwright WebKit iPhone 13, Chromium
+  Pixel 7, WebKit desktop; guest and authenticated learner; 69 loads): no
+  horizontal overflow, no blank roots, manifest (standalone, 3 icons,
+  4 shortcuts) and `/sw.js` active in both engines, legacy `/barbarizador`
+  and UTM entry points resolve. Only failures were `57014` on cold bursts,
+  occasionally leaving error states on `/courses/lesti` and `/sequences`.
+- PR #762: reads retry statement timeouts, pool waits and dropped
+  connections up to three times with backoff (other errors keep one retry,
+  aborts none); the sequence directory no longer opts out of retries.
+- Not covered: real iOS/Android devices and installed-PWA sessions were not
+  available; WebKit and Chromium runs are emulated.

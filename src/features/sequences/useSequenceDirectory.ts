@@ -11,7 +11,6 @@ export function useSequenceSummaries(ids: string[], enabled = true) {
     queryFn: ({ signal }) => listSequenceSummaries(ids, signal),
     enabled: enabled && ids.length > 0,
     staleTime,
-    retry: false,
   });
 }
 
@@ -22,7 +21,6 @@ export function useSequenceDirectory(requireComplete: boolean) {
     queryKey: [...sequenceKeys.directory, 'first'],
     queryFn: ({ signal }) => listSequenceDirectoryPage(undefined, signal),
     staleTime,
-    retry: false,
   });
   const firstIds = (first.data ?? []).slice(0, PAGE_SIZE).map(row => row.id);
   const initial = useSequenceSummaries(firstIds, !requireComplete && first.isSuccess);
@@ -31,7 +29,6 @@ export function useSequenceDirectory(requireComplete: boolean) {
     queryFn: ({ signal }) => completeSequenceDirectory(first.data!, signal),
     enabled: first.isSuccess && (requireComplete || firstIds.length === 0 || initial.isSuccess || initial.isError),
     staleTime,
-    retry: false,
   });
   return { first, complete };
 }
