@@ -210,6 +210,11 @@ uma primitiva presente em `components/ui` está necessariamente em uso.
   `destructive`, `outline`, `secondary`, `ghost`, `link`, `hero` e `accent`,
   os tamanhos `default`, `sm`, `lg`, `xl` e `icon`, e `asChild` para compor
   links sem criar um botão dentro de outro elemento interativo.
+- O POC StyleX migrou `CountProgressTrack` e `SequenceProgress`. Novas
+  primitivas partilhadas e migrações locais devem seguir o
+  [contrato de arquitetura frontend](facodi-frontend-component-architecture.md).
+  Tailwind continua a coexistir durante a migração; uma declaração de
+  `stylex.props()` nunca partilha o mesmo elemento com `className` ou `style`.
 - **Partilhados** em `components/layout`, `components/catalog` e
   `components/auth` compõem navegação, estados e campos. `PageState` cobre
   loading, vazio e erro com retry; `SearchInput` mantém um draft local e

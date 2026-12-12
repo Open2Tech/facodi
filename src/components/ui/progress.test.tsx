@@ -25,7 +25,8 @@ describe('shared progress indicators', () => {
     rerender(<CountProgressTrack label="Lessons" completed={2} total={4} valueText="2 of 4" />);
     const bar = screen.getByRole('progressbar');
     expect(bar).toHaveAttribute('aria-valuetext', '2 of 4');
-    expect(bar.firstElementChild).toHaveStyle({ width: '50%' });
+    expect(bar).toHaveAttribute('aria-valuenow', '2');
+    expect(bar).toHaveAttribute('aria-valuemax', '4');
   });
   it('normalizes non-finite and out-of-range counts', () => {
     expect(normalizeCounts(Infinity, 4)).toEqual({ completed: 0, total: 4, percent: 0 });
