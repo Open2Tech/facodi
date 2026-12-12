@@ -1011,3 +1011,10 @@ worktree or production data was removed.
   aborts none); the sequence directory no longer opts out of retries.
 - Not covered: real iOS/Android devices and installed-PWA sessions were not
   available; WebKit and Chromium runs are emulated.
+- Post-deploy (merge `8359b19`, bundle `index-BvzDz00S.js` carries the
+  retry): same sweep, 68 loads, zero visible error states, zero overflow or
+  blank roots. Cold `57014` responses still appear in the console during the
+  parallel three-browser burst, but every page recovered on retry. Serial
+  anon RPC timing confirms warm-up: catalog counts 2.2 s cold, then
+  0.25–0.31 s; course catalog 1.0 s, then 0.53–0.63 s. A compute upgrade was
+  declined; revisit it if cold timeouts start exhausting the three retries.
