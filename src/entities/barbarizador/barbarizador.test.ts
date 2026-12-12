@@ -22,4 +22,11 @@ describe('Barbarizador roadmaps', () => {
     expect(barbarizadorInput.safeParse({ ...base, target_date: '2026-02-31' }).success).toBe(false);
     expect(barbarizadorInput.safeParse({ ...base, sequence_ids: [id, id] }).success).toBe(false);
   });
+  it('accepts PostgreSQL catalogue UUIDs while rejecting malformed identifiers', () => {
+    const databaseId = '771c6392-0f2c-35b4-4e31-8945b63bd270';
+    const input = { goal: 'Pass the exam', unit_id: databaseId, start_date: '2026-12-12', target_date: '2026-12-20', sequence_ids: [databaseId] };
+    expect(barbarizadorInput.safeParse(input).success).toBe(true);
+    expect(barbarizadorInput.safeParse({ ...input, unit_id: 'not-a-uuid' }).success).toBe(false);
+    expect(barbarizadorInput.safeParse({ ...input, sequence_ids: ['not-a-uuid'] }).success).toBe(false);
+  });
 });
