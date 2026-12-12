@@ -8,12 +8,10 @@ import { learningRowFocus, LearningCardTitle } from '@/components/layout/Learnin
 import { cn } from '@/lib/utils';
 import { SequenceProgress } from './SequenceProgress';
 
-const LIMIT = 4;
-
 /** Sequences the learner is following, most recently active first. */
 export function SequenceOverview() {
   const { t } = useTranslation();
-  const query = useMySequences(LIMIT);
+  const query = useMySequences();
   return <section aria-labelledby="dashboard-sequences" className="mt-8">
     <DashboardSectionHeading id="dashboard-sequences" title={t('sequences.overviewTitle')} icon={ListVideo} accent="pink" aside={<>{!!query.data?.total && <p className="font-mono text-xs tabular-nums text-muted-foreground">{t('sequences.overviewTotal', { count: query.data.total })}</p>}</>} />
     {query.isError ? <PageState compact description={t('sequences.loadFailed')} retry={() => void query.refetch()} />

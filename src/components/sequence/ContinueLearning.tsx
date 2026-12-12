@@ -9,9 +9,6 @@ import { cn } from '@/lib/utils';
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { SequenceProgress } from './SequenceProgress';
 
-/** Same page size as the dashboard overview, so both read one cached query. */
-const RECENT = 4;
-
 /**
  * "Pick up where you left off": the most recently active sequence that is not finished, with its next
  * lesson. Renders nothing for visitors or for learners with nothing in progress. The sequence page opens
@@ -20,7 +17,7 @@ const RECENT = 4;
 export function ContinueLearning({ className }: { className?: string }) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const mine = useMySequences(RECENT);
+  const mine = useMySequences();
   const current = mine.data?.items.find(item => item.total > 0 && item.completed < item.total) ?? null;
   const sequence = useSequence(current?.slug ?? '', !!current);
   const progress = useSequenceProgress(sequence.data?.id);

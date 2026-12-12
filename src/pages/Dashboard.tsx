@@ -3,8 +3,8 @@ import { LabProgressOverview } from '@/components/dashboard/LabProgressOverview'
 import { CommunityReviewOverview } from '@/components/dashboard/CommunityReviewOverview';
 import { CommunityProgressOverview } from '@/components/dashboard/CommunityProgressOverview';
 import { DiscoveryAlbum } from '@/components/discoveries/DiscoveryAlbum';
-import { Link, useSearchParams } from 'react-router-dom';
-import { lazy, Suspense } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { PageState } from '@/components/layout/PageState';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, BookOpen, Flag, FlaskConical, Lightbulb, ListVideo, NotebookPen, PenSquare, ShieldCheck, Target, UserRound, type LucideIcon } from 'lucide-react';
@@ -19,16 +19,36 @@ import { MonthlyChallenge } from '@/components/sequence/MonthlyChallenge';
 import { LearnerDiscoveryOverview } from '@/components/dashboard/LearnerDiscoveryOverview';
 import { MyCourse } from '@/components/dashboard/MyCourse';
 import { IfesProgressOverview } from '@/components/course/IfesProgressOverview';
+import { useMySequences } from '@/features/sequences/useSequences';
 import { InstallAppPrompt } from '@/components/layout/InstallAppPrompt';
 
 const EducationalCoverageDashboard = lazy(() => import('@/components/dashboard/EducationalCoverageDashboard'));
 
 export default function Dashboard() {
+  const { role } = useAuth();
+  const [params] = useSearchParams();
+  if (canAccessFacodiRoute(role, 'editor') && params.get('view') === 'coverage') {
+    return <Suspense fallback={<PageState loading />}><EducationalCoverageDashboard /></Suspense>;
+  }
+  return <LearnerDashboard />;
+}
+
+const SECONDARY_WAIT_MS = 800;
+
+function LearnerDashboard() {
   const { t } = useTranslation();
   const { user, role } = useAuth();
-  const [params] = useSearchParams();
-  const canMonitor = canAccessFacodiRoute(role, 'editor');
-  if (canMonitor && params.get('view') === 'coverage') return <Suspense fallback={<PageState loading />}><EducationalCoverageDashboard /></Suspense>;
+  const { hash } = useLocation();
+  const recent = useMySequences();
+  const [waitElapsed, setWaitElapsed] = useState(false);
+  // Give the shared recent-study request a head start. A slow connection or a
+  // direct link to a section must never hold the rest of the dashboard hostage.
+  const showSecondary = !!hash || !recent.isPending || waitElapsed;
+  useEffect(() => {
+    if (showSecondary) return;
+    const timeout = window.setTimeout(() => setWaitElapsed(true), SECONDARY_WAIT_MS);
+    return () => window.clearTimeout(timeout);
+  }, [showSecondary]);
   const name = typeof user?.user_metadata.full_name === 'string' ? user.user_metadata.full_name.trim() : '';
   const links: { to: string; title: string; description: string; icon: LucideIcon; fill: string; hoverTint: string }[] = [
     { to: '/courses', title: t('nav.courses'), description: t('dashboard.catalog'), icon: BookOpen, fill: 'bg-primary', hoverTint: 'hover:bg-primary/15' },
@@ -47,36 +67,38 @@ export default function Dashboard() {
         <div><dt className="text-muted-foreground">{t('dashboard.role')}</dt><dd className="mt-1"><span className="inline-flex border border-foreground/40 bg-primary px-2.5 py-0.5 font-mono text-xs font-semibold text-brand-ink">{t(`roles.${role}`)}</span></dd></div>
       </dl>
     </header>
-    {canMonitor && <Link to="/my?view=coverage" className="group mt-6 flex items-center gap-4 border border-foreground bg-card p-5 transition-colors motion-reduce:transition-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+    {canAccessFacodiRoute(role, 'editor') && <Link to="/my?view=coverage" className="group mt-6 flex items-center gap-4 border border-foreground bg-card p-5 transition-colors motion-reduce:transition-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
       <span className="grid h-12 w-12 shrink-0 place-items-center border border-foreground bg-brand-mint text-brand-ink"><BookOpen className="h-6 w-6" aria-hidden="true"/></span>
       <span className="min-w-0 flex-1"><span className="block font-semibold">{t('coverage.title')}</span><span className="mt-1 block text-sm text-muted-foreground">{t('coverage.description')}</span></span>
       <ArrowUpRight className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true"/>
     </Link>}
     <ContinueLearning className="mt-8" />
     <InstallAppPrompt variant="card" className="mt-6" />
-    <StudySectionIndex label={t('dashboard.shortcuts')} sections={[
-      { hash: '#my-course', label: t('myCourse.eyebrow'), icon: BookOpen, visible: Boolean(user) },
-      { hash: '#dashboard-sequences', label: t('sequences.overviewTitle'), icon: ListVideo },
-      { hash: '#dashboard-lab-progress', label: t('labChallenges.overviewTitle'), icon: FlaskConical, visible: Boolean(user && !user.is_anonymous) },
-      { hash: '#dashboard-notebook', label: t('notes.overviewTitle'), icon: NotebookPen },
-      { hash: '#dashboard-milestones', label: t('milestones.title'), icon: Flag },
-    ]} />
     <Link to="/my/barbarizadores" className="group mt-6 flex items-center gap-4 border border-foreground bg-card p-5 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
       <span className="grid size-12 shrink-0 place-items-center border border-foreground bg-brand-pink text-brand-ink"><Target className="size-6" aria-hidden="true" /></span>
       <span className="min-w-0 flex-1"><span className="block font-semibold">{t('barbarizador.title')}</span><span className="mt-1 block text-sm text-muted-foreground">{t('barbarizador.description')}</span></span>
       <ArrowUpRight className="shrink-0" aria-hidden="true" />
     </Link>
-    <MyCourse className="mt-8" />
-    <LearnerDiscoveryOverview />
-    <SequenceOverview />
-    <CommunityProgressOverview />
-    <LabProgressOverview />
-    <IfesProgressOverview />
-    <NotebookOverview />
-    <CommunityReviewOverview />
-    <StudyMilestones />
-    <MonthlyChallenge className="mt-8" />
-    <DiscoveryAlbum className="mt-8" />
+    {showSecondary ? <>
+      <StudySectionIndex label={t('dashboard.shortcuts')} sections={[
+        { hash: '#my-course', label: t('myCourse.eyebrow'), icon: BookOpen, visible: Boolean(user) },
+        { hash: '#dashboard-sequences', label: t('sequences.overviewTitle'), icon: ListVideo },
+        { hash: '#dashboard-lab-progress', label: t('labChallenges.overviewTitle'), icon: FlaskConical, visible: Boolean(user && !user.is_anonymous) },
+        { hash: '#dashboard-notebook', label: t('notes.overviewTitle'), icon: NotebookPen },
+        { hash: '#dashboard-milestones', label: t('milestones.title'), icon: Flag },
+      ]} />
+      <MyCourse className="mt-8" />
+      <LearnerDiscoveryOverview />
+      <SequenceOverview />
+      <CommunityProgressOverview />
+      <LabProgressOverview />
+      <IfesProgressOverview />
+      <NotebookOverview />
+      <CommunityReviewOverview />
+      <StudyMilestones />
+      <MonthlyChallenge className="mt-8" />
+      <DiscoveryAlbum className="mt-8" />
+    </> : <PageState compact loading />}
     <h2 className="sr-only">{t('dashboard.shortcuts')}</h2>
     <ul className="mt-8 grid gap-px border border-foreground bg-foreground sm:grid-cols-2">
       {links.map(({ to, title, description, icon: Icon, fill, hoverTint }) => <li key={to} className="bg-background sm:last:odd:col-span-2">
