@@ -943,3 +943,24 @@ worktree or production data was removed.
   lists 346 → 27 s (3,259 calls). Global list now ~80 ms server time.
 - `get_public_catalog_counts_v1` stays invoker: it is ~20 ms warm and a
   definer version would have to duplicate the restrictive Escola module guard.
+
+### Course coverage view and public search indexes — 2026-12-13
+
+- Production sweep (Playwright, mobile/desktop, guest/authenticated) found
+  intermittent 500s on `/courses/lesti` (coverage view) and `/modules`
+  (cold `search_public_resources_v4`). No overflow or blank pages.
+- `course_unit_content_coverage` compared uuids as `::text`, which defeated
+  the indexes (9–29 s per course as anon). Migration
+  `20261213130000_facodi_sargable_course_coverage` rewrites the view with uuid
+  equality, keeping `security_invoker` and the ACL. Identical rows on four
+  courses; lesti 25.5 → 0.29 s; HTTP 200 in 0.3–0.5 s.
+- Public search recomputed `to_tsvector`/`unaccent` over ~13.4k objects per
+  query (~0.85 s warm, up to ~5 s cold). Migration
+  `20261213140000_facodi_indexed_public_search` adds immutable wrappers with
+  partial GIN (tsvector and `pg_trgm` title) indexes and a non-exposed definer
+  prefilter returning candidate ids for terms of 3+ characters; `matches()`
+  still reads as the caller under RLS and applies every original predicate.
+  Identical v4 output hashes over 45 query/filter combinations. v4 as anon:
+  python+technology 822 → 102 ms, python+pt 678 → 95 ms; empty, area-only and
+  1–2 character terms unchanged. An invoker-only prefilter was rejected: RLS
+  blocked the index path and some combinations became slower.
