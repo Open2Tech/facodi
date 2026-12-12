@@ -1,6 +1,6 @@
 import { useEffect, useId, useImperativeHandle, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, Play, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, Maximize, Play, RotateCcw } from 'lucide-react';
 import { PlaybackNavigation } from './PlaybackNavigation';
 import { learningActionClass } from '@/components/layout/learningActionClass';
 import { readPreferredRate, savePreferredRate } from './playbackPreference';
@@ -124,6 +124,7 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
   }, [playing, playlistId]);
 
   function reload() {
+    keyboardSurface.current?.focus({ preventScroll: true });
     // Retry only on explicit learner action, preserving the last known position for a video.
     if (!playlistId) setStartAt(Math.floor(lastTime.current));
     setLoaded(false);
@@ -139,6 +140,7 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
   }
 
   function move(command: 'previousVideo' | 'nextVideo') {
+    keyboardSurface.current?.focus({ preventScroll: true });
     frame.current?.contentWindow?.postMessage(commandMessage(command), YOUTUBE_EMBED_ORIGIN);
   }
   function changeRate(rate: number) {
@@ -147,6 +149,15 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
     requestedRate.current = rate;
     frame.current?.contentWindow?.postMessage(commandMessage('setPlaybackRate', [rate]), YOUTUBE_EMBED_ORIGIN);
     // Keep the displayed rate tied to the iframe's confirmation, not the command.
+  }
+  function toggleFullscreen() {
+    const surface = keyboardSurface.current;
+    if (document.fullscreenElement === surface && document.exitFullscreen) {
+      void document.exitFullscreen().catch(() => undefined);
+    } else if (!document.fullscreenElement && document.fullscreenEnabled && surface?.requestFullscreen) {
+      surface.focus({ preventScroll: true });
+      void surface.requestFullscreen().catch(() => undefined);
+    }
   }
   function handleKeyboard(event: KeyboardEvent<HTMLDivElement>) {
     // Character shortcuts are scoped to this focused surface, not the document.
@@ -168,17 +179,12 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
       onPlay?.();
       return;
     }
-    if (!playing || playbackError) return;
     if (key === 'f') {
-      if (document.fullscreenElement === keyboardSurface.current && document.exitFullscreen) {
-        event.preventDefault();
-        void document.exitFullscreen().catch(() => undefined);
-      } else if (!document.fullscreenElement && document.fullscreenEnabled && keyboardSurface.current?.requestFullscreen) {
-        event.preventDefault();
-        void keyboardSurface.current.requestFullscreen().catch(() => undefined);
-      }
+      event.preventDefault();
+      toggleFullscreen();
       return;
     }
+    if (!playing || playbackError) return;
     if (!loaded || !frame.current?.contentWindow) return;
     if (key === '<' || key === '>') {
       const rate = adjacentPlaybackRate(ratesRef.current, key === '>' ? 1 : -1);
@@ -214,7 +220,7 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
           referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
         />
-        : <button type="button" onClick={event => { if (event.detail === 0) keyboardSurface.current?.focus(); setPlaying(true); onPlay?.(); }} aria-label={t(playlistId ? 'video.playPlaylist' : 'video.play', { title })}
+        : <button type="button" onClick={() => { keyboardSurface.current?.focus({ preventScroll: true }); setPlaying(true); onPlay?.(); }} aria-label={t(playlistId ? 'video.playPlaylist' : 'video.play', { title })}
           className="group absolute inset-0 block h-full w-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-primary">
           {thumbnail && !imageFailed && <img src={thumbnail} alt="" decoding="async" onError={() => setImageFailed(true)} className="h-full w-full object-cover opacity-75 transition-opacity duration-300 group-hover:opacity-95 motion-reduce:transition-none" />}
           <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center bg-primary text-primary-foreground shadow-[0_10px_30px_rgb(0_0_0/0.45)] transition-transform duration-200 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:h-20 sm:w-20">
@@ -241,6 +247,9 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
           className={learningActionClass('link')}>
           {t('video.watchOnYoutube')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </a>
+        {document.fullscreenEnabled && <button type="button" onClick={toggleFullscreen} className={learningActionClass('link')}>
+          <Maximize className="h-4 w-4" aria-hidden="true" />{t('video.fullscreen')}
+        </button>}
         {playing && <button type="button" onClick={reload}
           className={learningActionClass('link', 'text-muted-foreground')}>
           <RotateCcw className="h-4 w-4" aria-hidden="true" />{t('video.reloadPlayer')}
