@@ -1,5 +1,6 @@
 import type { Json } from '@/integrations/supabase/types';
 
+export const CULTURE_SOURCE_TYPES = ['tube', 'youtube'] as const;
 export const CULTURE_THEMES = ['cinema', 'history', 'lusophony', 'arts', 'society'] as const;
 export type CultureTheme = typeof CULTURE_THEMES[number];
 export type CultureView = 'videos' | 'paths';
@@ -88,12 +89,14 @@ export function culturePublicationState(object: { published: boolean; status: st
 /** Public credit is scoped to the released original reference, not a licence certification. */
 export function culturePublicCredit(metadata: Json | null | undefined) {
   const root = record(metadata);
-  if (!cultureInfo(metadata) || root.culture_release_contract !== 'reviewed_video_v1'
+  const reviewed = root.culture_release_contract === 'reviewed_video_v1';
+  const ownerAuthorized = root.culture_release_contract === 'owner_authorized_reference_v1';
+  if (!cultureInfo(metadata) || (!reviewed && !ownerAuthorized)
       || root.publication_scope !== 'original_youtube_reference') return null;
   const credit = record(root.culture_credit);
-  const licence = typeof credit.license === 'string' ? credit.license.trim() : '';
+  const licence = reviewed && typeof credit.license === 'string' ? credit.license.trim() : null;
   const attribution = typeof credit.attribution === 'string' ? credit.attribution.trim() : '';
-  if (!licence || licence.length > 240 || !attribution || attribution.length > 2048
+  if ((reviewed && (!licence || licence.length > 240)) || !attribution || attribution.length > 2048
       || typeof credit.source_url !== 'string' || credit.source_url.length > 2048) return null;
   try {
     const url = new URL(credit.source_url);
