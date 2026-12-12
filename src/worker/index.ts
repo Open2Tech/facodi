@@ -7,6 +7,8 @@ export interface Env { ASSETS: AssetsBinding }
 
 function respond(source: Response, status: number, url: URL, noindex: boolean) {
   const headers = new Headers(source.headers);
+  // SPA shell must not remain stale across releases or be cached as a private navigation.
+  headers.set('Cache-Control', 'no-cache, must-revalidate');
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
   if (noindex || isPreviewHost(url.hostname)) headers.set('X-Robots-Tag', NOINDEX);
   return new Response(source.body, { status, statusText: status === 404 ? 'Not Found' : 'OK', headers });
