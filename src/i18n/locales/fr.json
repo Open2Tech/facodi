@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 70652)
-Total output lines: 4867
-
 {
   "academicSource": {
     "kinds": {
@@ -1822,7 +1819,1355 @@ Total output lines: 4867
     "facts": {
       "channel": "Chaîne",
       "duration": "Durée",
-…20652 tokens truncated…autorisation, contourner les limites d’envoi ou perturber le service ;",
+      "language": "Langue",
+      "type": "Type"
+    },
+    "curation": "État de la curation",
+    "curationText": "FACODI renvoie vers des vidéos ouvertes de tiers. Voici ce que l’équipe éditoriale a déjà confirmé, et ce qui ne l’est pas encore.",
+    "selection": "Critère de sélection",
+    "scopeTitleChannel": "Titre et chaîne",
+    "fullReviewed": "Vidéo revue en entier",
+    "licenseVerified": "Licence vérifiée",
+    "rights": "Les droits de la vidéo appartiennent à son auteur sur YouTube. FACODI n’héberge ni ne modifie le contenu.",
+    "moreFromChannel": "Plus de {{channel}}"
+  },
+  "unitVideos": {
+    "title": "Cours vidéo ({{count}})",
+    "note": "Ressources complémentaires sélectionnées d'après les sujets de leurs titres et de leurs chaînes. Elles ne remplacent ni le programme officiel ni une vérification complète.",
+    "empty": "Aucune vidéo suffisamment pertinente n'est encore disponible pour cette unité.",
+    "channel": "Chaîne",
+    "openSource": "Voir la vidéo originale sur YouTube",
+    "playlist": "Vidéos de cette unité"
+  },
+  "unitOutcomes": {
+    "title": "Objectifs d'étude suggérés",
+    "notice": "Propositions pédagogiques de FACODI fondées sur les sujets de cette unité. Ce ne sont pas des acquis officiels et elles ne remplacent pas la fiche universitaire.",
+    "empty": "Les objectifs d'étude ne sont pas encore disponibles pour cette unité."
+  },
+  "unitReadings": {
+    "title": "Lectures et documentation",
+    "notice": "Références publiques complémentaires. Les liens renvoient aux sites d'origine ; leur contenu n'a été ni copié ni homologué par l'université.",
+    "openSource": "Consulter la référence",
+    "priority": {
+      "recommended": "Ressources recommandées",
+      "complementary": "Ressources complémentaires",
+      "other": "Autres ressources"
+    }
+  },
+  "authPanel": {
+    "title": "Le campus reste grand ouvert.",
+    "text": "Aucun compte n’est nécessaire pour étudier, lire ou regarder des cours. Connecte-toi quand tu veux garder ton rythme, prendre des notes ou proposer des références."
+  },
+  "communityReviewOverview": {
+    "title": "Révisions des parcours communautaires",
+    "intro": "Dernier résultat par édition · bonnes réponses dès le premier essai.",
+    "topics": "Thèmes à revoir",
+    "all": "Tous les thèmes réussis dès le premier essai.",
+    "open": "Ouvrir le parcours",
+    "error": "Impossible de charger les révisions."
+  },
+  "studyReview": {
+    "open": "Réviser les parcours",
+    "back": "Retour à l'éditeur",
+    "title": "Révision des parcours et cursus",
+    "description": "Évaluez les parcours élaborés à partir de contenus existants. L'acceptation n'est qu'une décision éditoriale interne, sans publication automatique.",
+    "filter": "Statut de révision",
+    "status": {
+      "draft": "À vérifier",
+      "accepted": "Accepté",
+      "rejected": "Rejeté"
+    },
+    "count": "{{count}} documents",
+    "itemCount": "{{count}} éléments",
+    "courseMap": "Carte du cursus",
+    "unitPlan": "Parcours d'unité",
+    "untitled": "Document sans titre",
+    "previousNote": "Note précédente",
+    "accept": "Accepter",
+    "reject": "Rejeter",
+    "empty": "Aucun document",
+    "emptyDescription": "Aucun parcours avec ce statut.",
+    "additional": "{{count}} éléments supplémentaires",
+    "disclaimer": "Plan éditorial, et non programme officiel de l'université.",
+    "saved": "Décision enregistrée.",
+    "confirmDescription": "La décision est associée à votre identité et à la date. Elle ne publie rien automatiquement.",
+    "note": "Remarques",
+    "notePlaceholder": "Motif ou modifications requises (facultatif)",
+    "ects": "{{count}} ECTS",
+    "links": "{{videos}} vidéos · {{readings}} lectures disponibles",
+    "createdOn": "Généré le {{date}}",
+    "reviewedOn": "Révisé le {{date}}",
+    "officialPlan": "Plan d'études officiel"
+  },
+  "playlistSubmit": {
+    "nav": "Contribuer",
+    "back": "Retour au projet",
+    "title": "Tu as une playlist qui sauve le semestre ?",
+    "description": "Associe une playlist YouTube à une unité d'enseignement pour aider celles et ceux qui suivent. Chaque proposition passe par une révision éditoriale avant publication.",
+    "course": "Cours",
+    "unit": "Unité",
+    "selectCourse": "Sélectionner un cours",
+    "selectUnit": "Sélectionner une unité",
+    "url": "URL de la playlist YouTube",
+    "urlHint": "Utilisez le lien complet avec le paramètre list=.",
+    "optionalTitle": "Titre (facultatif)",
+    "optionalDescription": "Contexte et pertinence (facultatif)",
+    "maxVideos": "Nombre maximal de vidéos",
+    "manualTitle": "Importation alternative : identifiants",
+    "manualHint": "Si YouTube bloque l'extraction, saisissez des identifiants de 11 caractères séparés par des lignes ou des virgules. Leur appartenance à la playlist n'est pas vérifiée automatiquement.",
+    "reviewNotice": "Seules les propositions authentifiées sont acceptées. La publication exige une révision éditoriale.",
+    "sending": "Importation en cours…",
+    "send": "Soumettre la playlist",
+    "received": "Playlist reçue pour révision",
+    "receivedCounts": "{{count}} vidéos proposées · {{linked}} associées · {{missing}} non identifiées",
+    "history": "Mes soumissions",
+    "historyEmpty": "Vous n'avez pas soumis de playlist.",
+    "status": {
+      "pending": "À vérifier",
+      "approved": "Approuvée",
+      "rejected": "Rejetée"
+    },
+    "errors": {
+      "invalid_course_unit_or_youtube_playlist": "Sélectionnez cours, unité et URL valide.",
+      "too_many_submissions": "Limite de soumissions atteinte.",
+      "playlist_videos_not_detected": "Aucune vidéo détectée. Utilisez des identifiants valides.",
+      "invalid_youtube_video_ids": "Saisissez au plus 100 identifiants valides de 11 caractères.",
+      "sign_in_required": "Connectez-vous.",
+      "unit_not_accessible": "Unité inaccessible.",
+      "invalid_session": "Session expirée.",
+      "playlist_submission_failed": "Échec de la soumission.",
+      "youtube_unreachable": "Impossible de consulter YouTube. Utilisez des identifiants manuels."
+    },
+    "language": "Langue des vidéos",
+    "submittedOn": "Envoyée le {{date}}",
+    "legalNote": "En envoyant, les règles sur les [contributions](/terms#contributions) et les [vidéos intégrées](/copyright#videos) s’appliquent.",
+    "options": "Options : titre, description, langue, limite et ID manuels"
+  },
+  "playlistReview": {
+    "open": "Réviser les playlists",
+    "back": "Retour à l'éditeur",
+    "title": "Modération des playlists",
+    "description": "Révisez les propositions par unité. L'approbation ne publie que des liens vers les vidéos originales de YouTube.",
+    "queue": "En attente ({{count}})",
+    "refresh": "Actualiser",
+    "empty": "Aucune playlist à vérifier.",
+    "emptyDescription": "La file éditoriale est vide.",
+    "import": "Importation",
+    "source": "Ouvrir la playlist",
+    "scope": "Vérifiez chaque vidéo et sa pertinence avant approbation.",
+    "videos": "Vidéos ({{count}})",
+    "unresolved": "{{count}} vidéo(s) sans correspondance; approbation bloquée.",
+    "linked": "Associée",
+    "missing": "Non identifiée",
+    "reject": "Rejeter",
+    "approve": "Approuver et publier",
+    "confirm": "Cette décision est enregistrée. L'approbation crée les liens publics de manière atomique sans accréditation universitaire.",
+    "note": "Motif de la décision (facultatif)",
+    "saved": "Décision enregistrée.",
+    "submitted": "Envoyée le",
+    "importStatus": {
+      "pending": "Import en attente",
+      "partial": "Import partiel",
+      "completed": "Import terminé",
+      "failed": "Échec de l'import"
+    }
+  },
+  "notes": {
+    "exportPdf": "Exporter en PDF (A4)",
+    "pdfEdition": "Édition personnelle",
+    "pdfCoverLabel": "Vos notes, à votre façon",
+    "pdfCoverSubtitle": "Idées, formules, découvertes et moments d'apprentissage à conserver.",
+    "pdfContents": "Plan du carnet",
+    "pdfResource": "Ressource d'étude",
+    "pdfNotes": "notes",
+    "pdfResources": "ressources",
+    "pdfUpdated": "Mise à jour",
+    "pdfMoment": "Moment du cours",
+    "pdfPrivate": "Document personnel : relisez le contenu avant de le partager.",
+    "pdfPrint": "Enregistrer en PDF",
+    "pdfPrintHint": "Dans la fenêtre d'impression, choisissez « Enregistrer en PDF » et activez les arrière-plans.",
+    "pdfGenerated": "Préparé localement sur facodi.com — sans envoyer les notes à des services externes.",
+    "pdfBlocked": "Le navigateur a bloqué l'aperçu du PDF. Autorisez les fenêtres pour FACODI et réessayez.",
+    "pdfFailed": "Impossible de préparer l'aperçu du PDF. Réessayez.",
+    "open": "Carnet d’étude",
+    "title": "Carnet d’étude",
+    "close": "Fermer",
+    "syncLive": "Lié à la vidéo à",
+    "syncIdle": "Lancez la vidéo pour relier chaque note au moment où vous l’écrivez.",
+    "composerNew": "Nouvelle note",
+    "composerEdit": "Modifier la note",
+    "fieldTitle": "Titre ou notion",
+    "titlePlaceholder": "Ex. : régularisation Ridge ou Lasso",
+    "fieldTags": "Étiquettes",
+    "tagsPlaceholder": "#examen #pratique",
+    "fieldBody": "Note",
+    "bodyPlaceholder": "Idées, formules, questions ou code…",
+    "bodyHint": "**gras**, *italique*, `code` et blocs ``` sont mis en forme.",
+    "toolbar": "Mise en forme",
+    "format": {
+      "bold": "Gras",
+      "italic": "Italique",
+      "code": "Code en ligne",
+      "codeBlock": "Bloc de code"
+    },
+    "markNow": "Marquer {{time}}",
+    "removeStamp": "Retirer le repère {{time}}",
+    "shortcut": "Ctrl ou ⌘ + Entrée pour enregistrer",
+    "save": "Enregistrer la note",
+    "saved": "Note enregistrée.",
+    "updated": "Note mise à jour.",
+    "deleted": "Note supprimée.",
+    "undo": "Annuler",
+    "storageFailed": "Le navigateur n’a pas permis d’enregistrer la note. Libérez de l’espace ou vérifiez vos paramètres de confidentialité, puis réessayez.",
+    "listTitle": "Notes sur cette ressource",
+    "count_zero": "Aucune note",
+    "count_one": "{{count}} note",
+    "count_many": "{{count}} notes",
+    "count_other": "{{count}} notes",
+    "filters": "Filtrer les notes",
+    "filter": {
+      "all": "Toutes",
+      "timed": "Avec repère",
+      "code": "Avec code",
+      "pinned": "Épinglées"
+    },
+    "clearTag": "Ne plus filtrer par #{{tag}}",
+    "empty": "Aucune note ici pour l’instant. Écrivez la première ci-dessus.",
+    "emptyFiltered": "Aucune note ne correspond à ce filtre.",
+    "jumpTo": "Aller à {{time}}",
+    "jumpAria": "Aller à {{time}} dans la vidéo",
+    "pin": "Épingler en haut",
+    "unpin": "Désépingler",
+    "pinned": "Épinglée",
+    "editNamed": "Modifier « {{title}} »",
+    "delete": "Supprimer",
+    "deleteNamed": "Supprimer « {{title}} »",
+    "storedLocally": "Les notes restent uniquement dans ce navigateur et ne sont jamais envoyées à FACODI.",
+    "guestNotice": "Sans connexion, ces notes sont visibles par toute personne utilisant ce navigateur.",
+    "signIn": "Se connecter pour avoir son carnet",
+    "export": "Exporter en Markdown (.md)",
+    "exportSource": "Source",
+    "exportedAt": "Exporté le",
+    "timeline": "Vos notes dans la vidéo",
+    "timelineMarker": "Aller à {{time}} : {{title}}",
+    "quickAdd": "Prendre une note",
+    "inlinePanel": "Notes à côté de la vidéo",
+    "draftInSession": "Brouillon conservé dans cet onglet jusqu’à l’enregistrement.",
+    "draftUnavailable": "Impossible de conserver le brouillon dans cet onglet. Enregistrez la note avant de partir.",
+    "quickAddAt": "Note à {{time}}",
+    "overviewTitle": "Votre carnet",
+    "overviewTotals": "{{notes}} · {{resources}}",
+    "overviewEmpty": "Ton carnet est encore vierge — prêt à être griffonné ! Ouvre une vidéo ou une ressource et épingle idées, formules ou code à la seconde près.",
+    "overviewBrowse": "Explorer les vidéos",
+    "overviewLatest": "Dernière : {{title}}",
+    "resourceCount_one": "{{count}} ressource",
+    "resourceCount_many": "{{count}} ressources",
+    "resourceCount_other": "{{count}} ressources",
+    "overviewMore_one": "Et {{count}} autre ressource avec des notes.",
+    "overviewMore_many": "Et {{count}} autres ressources avec des notes.",
+    "overviewMore_other": "Et {{count}} autres ressources avec des notes.",
+    "storedAccount": "Synchronisées avec votre compte FACODI. Vous seul les voyez, sur tous vos appareils.",
+    "saveFailed": "La modification n’a pas pu être enregistrée. Vérifiez votre connexion et réessayez.",
+    "loadFailed": "Votre carnet n’a pas pu être chargé.",
+    "guestPending_one": "Il y a {{count}} note de visiteur dans ce navigateur.",
+    "guestPending_many": "Il y a {{count}} notes de visiteur dans ce navigateur.",
+    "guestPending_other": "Il y a {{count}} notes de visiteur dans ce navigateur.",
+    "guestImport": "Déplacer vers mon compte",
+    "guestImported_one": "{{count}} note déplacée vers votre compte.",
+    "guestImported_many": "{{count}} notes déplacées vers votre compte.",
+    "guestImported_other": "{{count}} notes déplacées vers votre compte.",
+    "guestImportPartial_one": "{{count}} note est restée dans ce navigateur car sa ressource n’est plus disponible.",
+    "guestImportPartial_many": "{{count}} notes sont restées dans ce navigateur car leur ressource n’est plus disponible.",
+    "guestImportPartial_other": "{{count}} notes sont restées dans ce navigateur car leur ressource n’est plus disponible.",
+    "resourceUnavailable": "Ressource indisponible",
+    "openAt": "Ouvrir la ressource à {{time}}"
+  },
+  "notebookPage": {
+    "title": "Carnet d’étude",
+    "description": "Toutes tes notes, de chaque vidéo et ressource, au même endroit. Cherche par idée, étiquette ou ressource et reviens au moment exact.",
+    "search": "Rechercher dans les notes",
+    "searchPlaceholder": "Concept, formule, #étiquette ou ressource…",
+    "tags": "Étiquettes",
+    "clear": "Effacer les filtres",
+    "exportAll": "Tout exporter (.md)",
+    "openNotebook": "Ouvrir avec le carnet",
+    "openAll": "Ouvrir le carnet complet"
+  },
+  "suggest": {
+    "nav": "Suggérer une ressource",
+    "back": "Comment contribuer",
+    "title": "Suggérer une ressource",
+    "description": "Collez l’adresse d’une vidéo, d’un dépôt ou d’un document ouvert. FACODI reconnaît la source, lit les métadonnées publiques et propose l’unité d’enseignement. Les vidéos qui correspondent clairement au cours indiqué sont publiées automatiquement ; les autres passent par l’équipe éditoriale.",
+    "backToUnit": "Revenir à l’unité d’enseignement",
+    "unitContext": "Tu proposes une ressource pour {{unit}} ({{course}}). Tu peux modifier la sélection avant l’envoi.",
+    "signInDescription": "Connecte-toi ou crée un compte pour proposer une ressource et suivre son traitement dans ton historique.",
+    "playlistLink": "Partager une playlist YouTube",
+    "invite": {
+      "library": {
+        "title": "Une pépite dans tes favoris ?",
+        "description": "Partage le lien de ce cours, de cette lecture ou de ce guide ouvert qui a sauvé ta séance de révision."
+      },
+      "search": {
+        "title": "Il manque une ressource dans ces résultats ?",
+        "description": "Si tu as déjà un bon lien sur ce sujet, glisse-le ici pour la prochaine personne qui cherchera."
+      },
+      "sequences": {
+        "title": "Tu connais une vidéo qui aurait sa place dans une séquence ?",
+        "description": "Envoie le lien et précise le thème ou l’unité d’enseignement qui lui correspond — l’équipe éditoriale y jettera un œil.",
+        "browseVideos": "Chercher des vidéos dans la bibliothèque"
+      },
+      "unit": {
+        "title": "Qu’est-ce qui t’a aidé à étudier cette unité ?",
+        "description": "Ce cours ou cette lecture qui a débloqué la matière peut aider quelqu’un qui la travaille en ce moment."
+      },
+      "guide": {
+        "title": "Aide une ressource à trouver sa place",
+        "description": "Colle le lien, indique la formation ou l’unité si tu sais où elle s’intègre et suis tout dans ton historique."
+      }
+    },
+    "url": "Adresse de la ressource",
+    "urlHint": "HTTPS de préférence. Seule cette adresse est envoyée aux API publiques de la source, jamais votre session.",
+    "urlChanged": "Analyse le nouveau lien pour remplir les informations sur la ressource.",
+    "urlInvalid": "Indiquez une adresse HTTP ou HTTPS valide.",
+    "analyse": "Analyser",
+    "providersLabel": "Sources reconnues",
+    "detected": "détectée",
+    "providers": {
+      "youtube": "YouTube",
+      "github": "GitHub",
+      "zenodo": "Zenodo",
+      "openstax": "OpenStax",
+      "doaj": "DOAJ",
+      "arxiv": "arXiv",
+      "web": "Autre source web"
+    },
+    "recognition": "Reconnaissance",
+    "stages": {
+      "source": "Source",
+      "sourceGeneric": "Source web générique : la curation la vérifie avec plus de soin.",
+      "sourceMine": "Vous avez déjà suggéré cette adresse.",
+      "metadata": "Métadonnées",
+      "metadataFound": "Titre et auteur lus depuis la source.",
+      "metadataFailed": "La source n’a pas répondu ; complétez les données à la main.",
+      "metadataManual": "Pas d’API publique ; complétez les données à la main.",
+      "license": "Licence",
+      "licenseMissing": "La source n’indique pas de licence.",
+      "unit": "Unité d’enseignement",
+      "unitFound": "{{unit}} · {{score}} % de vocabulaire commun",
+      "unitNone": "Aucune unité ne partage de vocabulaire avec cette ressource."
+    },
+    "licenseClass": {
+      "open": "Ouverte",
+      "restricted": "Restreinte",
+      "unknown": "À vérifier"
+    },
+    "details": "Confirmez les données",
+    "fields": {
+      "title": "Titre",
+      "author": "Auteur ou chaîne",
+      "license": "Licence",
+      "type": "Type",
+      "language": "Langue",
+      "tags": "Étiquettes",
+      "note": "Note pour la curation"
+    },
+    "licenseHint": "Ex. : CC BY 4.0, MIT. Les licences NC/ND sont refusées.",
+    "languageUnknown": "Non indiquée",
+    "tagsHint": "Séparées par des virgules, 8 au maximum.",
+    "course": "Cursus",
+    "courseHint": "Avec un cursus indiqué, FACODI choisit l’unité d’enseignement et publie seule lorsque deux modèles confirment la correspondance.",
+    "courseNone": "Sans cursus (la curation décide)",
+    "unit": "Unité d’enseignement (facultatif)",
+    "matches": "Unités suggérées",
+    "matchScore": "{{score}} % de vocabulaire commun",
+    "noMatches": "Aucune unité ne partage de vocabulaire. Choisissez simplement le cursus : l’analyse automatique cherche l’unité.",
+    "unitAll": "Unités",
+    "noUnit": "Laisser FACODI choisir l’unité",
+    "noteCount": "{{length}}/500 caractères",
+    "declarations": "Déclarations",
+    "licenseDeclared": "Je confirme que la licence permet un usage éducatif de la ressource.",
+    "attributionDeclared": "Je confirme que l’auteur indiqué est celui de la source originale.",
+    "errors": {
+      "declaration": "Confirmez les deux déclarations pour envoyer.",
+      "already_suggested": "Vous avez déjà suggéré cette ressource.",
+      "daily_limit": "Vous avez atteint la limite de 20 suggestions par jour. Réessayez demain.",
+      "forbidden": "Vous n’avez pas l’autorisation pour cette action."
+    },
+    "sending": "Envoi…",
+    "send": "Envoyer à la curation",
+    "restart": "Recommencer",
+    "another": "Suggérer une autre ressource",
+    "status": {
+      "pending": "En curation",
+      "duplicate": "Doublon",
+      "approved": "Approuvée",
+      "rejected": "Refusée"
+    },
+    "recommendation": {
+      "fast_track": "Voie rapide",
+      "review": "Révision",
+      "reject": "À refuser"
+    },
+    "verdict": {
+      "title": "Suggestion reçue",
+      "duplicateTitle": "Cette ressource existe déjà sur FACODI",
+      "fast_track": "Source reconnue, licence ouverte et cursus choisi : elle est en tête de file.",
+      "review": "Certains signaux manquent ; l’équipe éditoriale vérifiera la source et la licence.",
+      "reject": "La vérification a relevé un obstacle. L’équipe éditoriale confirme avant de décider.",
+      "analysis": "Suis l’analyse et la décision dans ton historique."
+    },
+    "signals": {
+      "sourceKnown": "Source reconnue : {{provider}}.",
+      "sourceGeneric": "Source web générique.",
+      "license": {
+        "open": "Licence ouverte.",
+        "restricted": "Licence restreinte (NC/ND ou tous droits réservés).",
+        "unknown": "Licence à vérifier."
+      },
+      "unitSelected": "Unité d’enseignement choisie.",
+      "unitMissing": "Sans unité d’enseignement.",
+      "duplicate": "Une ressource avec cette adresse existe déjà.",
+      "openExisting": "Ouvrir la ressource",
+      "unique": "Aucun doublon dans le catalogue.",
+      "level": {
+        "ok": "Rempli",
+        "attention": "Attention",
+        "blocked": "Obstacle"
+      }
+    },
+    "history": "Mes suggestions",
+    "viewHistory": "Voir l’historique",
+    "historyEmpty": "Vous n’avez encore suggéré aucune ressource.",
+    "submittedOn": "Envoyée le {{date}}",
+    "reviewNote": "Note de la curation",
+    "criteria": {
+      "title": "Critères de curation",
+      "fast_track": "Source reconnue, licence ouverte et cursus choisi.",
+      "review": "Source générique, licence à vérifier ou sans cursus.",
+      "reject": "Ressource déjà existante ou licence NC/ND.",
+      "manual": "Une vidéo fortement liée au cursus indiqué, confirmée par deux modèles, est publiée automatiquement. Le reste passe par la curation."
+    },
+    "legalNote": "En envoyant, les règles sur les [contributions](/terms#contributions) et le [droit d’auteur](/copyright#contributors) s’appliquent.",
+    "analysis": {
+      "title": "Analyse automatique",
+      "pending": "Analyse de la ressource… cela prend généralement une à deux minutes.",
+      "waiting": "En file d’attente : la limite quotidienne d’analyses est atteinte. Reprise automatique demain.",
+      "failed": "L’analyse n’a pas pu aboutir. L’équipe éditoriale peut la relancer.",
+      "none": "Aucune unité d’enseignement ne correspond à cette ressource.",
+      "fit": {
+        "strong": "Correspondance forte",
+        "partial": "Correspondance partielle"
+      },
+      "topics": "Thèmes",
+      "disclaimer": "Analyse automatique, susceptible d’erreurs. Une vidéo fortement liée au cursus indiqué, confirmée par un second modèle, est publiée automatiquement ; l’équipe éditoriale peut la corriger ou la dépublier.",
+      "autoPublished": "Publié automatiquement.",
+      "viewResource": "Voir la ressource",
+      "evidence": {
+        "content_video": "A visionné les premières minutes de la vidéo",
+        "metadata_rich": "A lu la description et l’historique du catalogue",
+        "metadata_only": "A lu uniquement le titre et l’auteur"
+      },
+      "confirmed": "Confirmée par un second modèle",
+      "notConfirmed": "Non confirmée par le second modèle",
+      "quote": "Indice"
+    }
+  },
+  "suggestReview": {
+    "open": "Suggestions de ressources",
+    "back": "Retour à l’éditeur",
+    "title": "Suggestions de ressources",
+    "description": "Suggestions que la publication automatique a laissées en revue. Approuver crée un brouillon dans l’éditeur.",
+    "queue": "En attente ({{count}})",
+    "empty": "Aucune suggestion en attente",
+    "emptyDescription": "Les nouvelles suggestions apparaissent ici par ordre d’arrivée.",
+    "screening": "Vérification automatique",
+    "scope": "Approuver crée (ou réutilise) une ressource en brouillon et la lie à l’unité choisie. Vérifiez la licence et publiez-la dans l’éditeur.",
+    "reject": "Refuser",
+    "approve": "Approuver en brouillon",
+    "confirmApprove": "La ressource reste en brouillon jusqu’à sa publication dans l’éditeur.",
+    "confirmReject": "La note sera visible par la personne qui l’a suggérée.",
+    "approved": "Brouillon créé. Vérifiez-le et publiez-le dans l’éditeur.",
+    "rejected": "Suggestion refusée.",
+    "confirmApproveExisting": "La ressource existe déjà : l’approbation la réutilise (et la lie à l’unité, le cas échéant) sans en créer une nouvelle.",
+    "approvedExisting": "Ressource existante réutilisée, sans nouveau brouillon.",
+    "analyse": "Analyser",
+    "reanalyse": "Analyser à nouveau",
+    "analysisQueued": "Analyse en file d’attente. Le résultat apparaît dans environ une minute.",
+    "unitChoice": "Unité à associer",
+    "unitLearner": "Choisie par la personne qui l’a suggérée",
+    "unitAnalysis": "Proposée par l’analyse",
+    "unitNone": "Aucune unité",
+    "reviewReason": "Pourquoi une revue est nécessaire",
+    "reasons": {
+      "auto_publish_disabled": "La publication automatique est désactivée.",
+      "not_a_video": "Seules les vidéos YouTube sont publiées automatiquement.",
+      "no_course": "Aucune unité d’enseignement indiquée : le contexte du cours manque.",
+      "screening": "La vérification a trouvé une licence restreinte.",
+      "no_strong_match_in_course": "Aucune correspondance forte dans le cours indiqué.",
+      "existing_not_public": "La ressource existe déjà en brouillon ou archivée.",
+      "no_candidates": "Aucune unité candidate dans le catalogue.",
+      "not_confirmed": "Le premier modèle a vu une forte correspondance, mais le second ne l’a pas confirmée. Choisissez l’unité avant d’approuver."
+    },
+    "autoPublished": "Publiés automatiquement",
+    "autoPublishedHint": "14 derniers jours. Vérifiez-les et dépubliez-les dans l’éditeur si nécessaire.",
+    "autoPublishedEmpty": "Aucune publication automatique récente.",
+    "editResource": "Modifier ou dépublier"
+  },
+  "courseArchive": {
+    "title": "Anciens plans d’études",
+    "notice": "Les anciens cursus sont conservés séparément. Des codes communs ne prouvent pas une équivalence académique ou une possibilité de validation des crédits.",
+    "unitCount": "{{count}} unités/options",
+    "credits": "Parcours du diplôme : {{count}} ECTS, avec choix des options requises",
+    "codeOverlap": "{{count}} codes communs au plan actuel",
+    "equivalenceNotice": "Ces unités sont historiques. Consultez l’UAlg pour les équivalences et validations d’acquis. Les options d’un même groupe sont alternatives, et non cumulatives.",
+    "officialSource": "Consulter le plan officiel de l’UAlg",
+    "unit": "Unité d’enseignement",
+    "term": "Semestre",
+    "elective": "Option {{group}}",
+    "annual": "Annuel",
+    "error": "Impossible de charger l’ancien plan d’études.",
+    "brazilianCreditsNotice": "Cursus brésilien : charge horaire exprimée en heures, sans conversion artificielle en ECTS.",
+    "equivalenceNoticeGeneral": "Archive historique. Les équivalences et validations de crédits requièrent l'approbation de l'université. Les options ne sont pas cumulables automatiquement.",
+    "officialSourceGeneral": "Consulter le document officiel de l'établissement",
+    "unscheduled": "Unités historiques sans semestre fixe",
+    "notScheduled": "Sans semestre fixe",
+    "hours": "Heures",
+    "equivalences": "{{count}} relations d'équivalence documentées",
+    "equivalencesWarning": "Liste issue de la section des équivalences du PPC UFES 2019. Les correspondances ne confèrent aucun crédit automatiquement; l'établissement décide de leur applicabilité.",
+    "priorCode": "Code de cursus 2006",
+    "currentCode": "Code de cursus 2019",
+    "categories": {
+      "required": "Obligatoire dans le cursus 2006",
+      "supervised_internship": "Stage supervisé obligatoire (2006)",
+      "credit_use_only": "Uniquement pour la validation d'études",
+      "elective_offering": "Option historique"
+    }
+  },
+  "projectStory": {
+    "eyebrow": "FACODI / L'ORIGINE",
+    "title": "Une question. Mille onglets. Un campus ouvert.",
+    "origin": "Tu connais ça ? Une question, une vidéo, de la documentation, une autre explication… et soudain des dizaines d'onglets sans carte pour se repérer.",
+    "mission": "FACODI relie ces découvertes aux thèmes, cours et unités. La communauté peut améliorer les parcours; la révision éditoriale garantit le contexte.",
+    "line": "Le savoir prend encore plus de valeur quand on rend la route plus claire pour les autres.",
+    "founderEyebrow": "À l'origine du projet",
+    "authorSource": "Lire l'histoire",
+    "timelineEyebrow": "CHAPITRES / 2026",
+    "timelineTitle": "Petits pas, grands horizons.",
+    "timelineUpdated": "Étapes documentées",
+    "allNews": "Toutes les actualités de FACODI",
+    "source": "Voir la source",
+    "ecosystemEyebrow": "DES LIENS AVEC DU CONTEXTE",
+    "ecosystemTitle": "Un réseau. Plusieurs rôles. Sans confusion.",
+    "ecosystemDescription": "Une référence universitaire n'est pas une accréditation. Une collaboration technique n'est pas une propriété. Une inspiration créative n'est pas un partenariat officiel.",
+    "groups": {
+      "context": "Université et programme",
+      "collaboration": "Technologie et open source",
+      "inspiration": "Inspiration créative",
+      "contributors": "Contributeurs nommés et vérifiés"
+    },
+    "boundary": "Les crédits publics reposent sur des sources vérifiées. Les propositions non confirmées ne sont pas affichées comme partenariats.",
+    "communityEyebrow": "FACODI t'appartient aussi",
+    "communityTitle": "Curieux et curieuses, bienvenue !",
+    "communityDescription": "Nul besoin d'un titre pour aider : une bonne référence ou une correction réfléchie suffit pour commencer.",
+    "communityCta": "Découvrir la communauté"
+  },
+  "projectCommunity": {
+    "nav": "Communauté",
+    "eyebrow": "FACODI / LES IDÉES SE RELIENT",
+    "title": "On n'apprend pas seul. Et tant mieux.",
+    "lead": "FACODI invite chacun à apprendre ouvertement, partager ce qui fonctionne et aider les autres à trouver leur chemin. Sans barrières inutiles, avec une vraie curation.",
+    "noteLabel": "NOTE DU CAMPUS",
+    "note": "Une bonne découverte mérite d'être partagée.",
+    "actionsEyebrow": "PARTICIPE À TA FAÇON",
+    "actionsTitle": "Il y a mille façons de contribuer.",
+    "actions": {
+      "explore": {
+        "title": "Viens apprendre",
+        "description": "Explore les cours et les ressources. Tout commence par une question.",
+        "cta": "Explorer"
+      },
+      "suggest": {
+        "title": "Un cours t’a donné le déclic ?",
+        "description": "Partage le lien d’une vidéo, d’un article ou d’un guide ouvert et indique à quel sujet ou à quelle unité il correspond.",
+        "cta": "Proposer"
+      },
+      "playlist": {
+        "title": "Une playlist utile ?",
+        "description": "Associe-la à une unité; les éditeurs la vérifieront.",
+        "cta": "Soumettre"
+      },
+      "build": {
+        "title": "Tu aimes créer ?",
+        "description": "Code ouvert, interfaces, documentation et accessibilité.",
+        "cta": "Voir le code"
+      }
+    },
+    "rolesEyebrow": "PARTICIPATION OUVERTE",
+    "rolesTitle": "Apprendre. Réviser. Construire.",
+    "rolesDescription": "Ce sont des invitations, pas une liste de membres. Les crédits personnels exigent vérification et consentement.",
+    "transparencyTitle": "Du crédit, oui. Des confusions, non.",
+    "transparencyText": "Les propositions sont révisées avant publication. Envoyer un lien ne signifie pas être auteur de la ressource.",
+    "consentText": "Nous ne publions pas les noms issus d'emails privés ou de réunions sans confirmation et accord.",
+    "degreeText": "FACODI ne délivre ni diplôme ni crédits ni équivalences académiques.",
+    "ecosystemCta": "Voir l'écosystème",
+    "ctaTitle": "Écris le prochain chapitre avec nous.",
+    "ctaDescription": "Une petite contribution peut changer beaucoup pour quelqu'un.",
+    "ctaButton": "Partager une idée"
+  },
+  "projectCredits": {
+    "open": "Crédits des contributeurs",
+    "back": "Retour à l'éditeur",
+    "title": "Qui a fait quoi ?",
+    "lead": "Un crédit public exige du contexte. Vérifiez le rôle, le consentement et une source publique avant publication.",
+    "count": "{{count}} crédits en attente",
+    "pending": "À vérifier",
+    "draft": "Consentement public non confirmé",
+    "unverified": "Cette attribution potentielle a été proposée par le responsable du projet ou repérée dans la documentation. Vérifie le nom, la contribution réelle, une source publique et l'accord avant publication.",
+    "role": "Rôle vérifié",
+    "headline": "Présentation courte",
+    "description": "Contribution effectivement réalisée",
+    "publicSource": "Source publique vérifiable",
+    "sourceHint": "Une page publique justifiant le rôle. Ne collez pas de courriel privé ni de document interne.",
+    "consent": "Comment l'accord a été confirmé",
+    "written": "Accord écrit direct",
+    "publicIdentification": "Identification publique par la personne",
+    "reviewNote": "Justification interne",
+    "reviewNoteHint": "Décrivez la vérification sans copier de données privées.",
+    "privateNote": "Cette note reste réservée à l'audit éditorial.",
+    "ack": "Je confirme avoir vérifié le rôle, une source publique et l'accord d'attribution.",
+    "ackRequired": "Confirmez ces conditions.",
+    "saved": "Crédit validé pour affichage public.",
+    "saving": "Enregistrement...",
+    "publish": "Vérifier et publier",
+    "empty": "Aucun crédit en attente",
+    "emptyDescription": "Aucun profil à valider.",
+    "footer": "Les références universitaires, les partenaires techniques et les personnes ont des rôles distincts. Une réunion ne suffit pas pour publier un nom.",
+    "approvedTitle": "Crédits individuels publiés",
+    "approvedDescription": "Si le consentement est retiré ou si une attribution est incorrecte, le crédit peut être masqué sans effacer l'historique privé.",
+    "loadingApproved": "Chargement des crédits…",
+    "noneApproved": "Aucun contributeur individuel validé pour le moment.",
+    "withdrawAction": "Retirer le crédit",
+    "withdrawConfirm": "Le nom disparaîtra immédiatement de la présentation publique ; l'historique sera conservé.",
+    "withdrawReason": "Motif du retrait (privé)",
+    "withdrawReasonHint": "Par exemple, demande explicite de la personne ou correction justifiée.",
+    "withdrawAcknowledge": "Je confirme la nécessité du retrait et l'existence d'un motif documenté. Le crédit ne sera pas réactivé automatiquement.",
+    "withdrawConfirmButton": "Confirmer le retrait",
+    "withdrawValidation": "Confirmez et renseignez un motif d'au moins 25 caractères.",
+    "withdrawSuccess": "Crédit retiré du site public. Historique conservé."
+  },
+  "sequences": {
+    "sectionIndex": "Dans cette séquence",
+    "simPopulation": "Explorer la croissance démographique",
+    "simPopulationHelp": "Compare la croissance exponentielle et logistique à partir de 50 individus hypothétiques pendant 20 unités de temps. Ces modèles continus ne sont ni des observations ni des prévisions.",
+    "simGrowthRate": "Taux de croissance (r)",
+    "simCapacity": "Capacité de charge (K)",
+    "simExponential": "Exponentielle à t=20",
+    "simLogistic": "Logistique à t=20",
+    "simPopulationLegend": "Longs pointillés : exponentielle ; trait continu : logistique ; pointillés courts : capacité K. L’échelle verticale s’adapte.",
+    "simLinear": "Explorer les transformations linéaires",
+    "simLinearHelp": "Modifie les coefficients de la matrice 2×2 et observe l’image du carré unité.",
+    "simAreaFactor": "Facteur d’aire",
+    "simSingular": "Transformation singulière : l’aire s’annule.",
+    "simReversed": "L’orientation est inversée.",
+    "simPreserved": "L’orientation est conservée.",
+    "simLinearLegend": "Pointillés : carré initial. Trait mis en évidence : image transformée. Les axes ont la même échelle.",
+    "simQuadratic": "Explorer les fonctions quadratiques",
+    "simQuadraticHelp": "Modifie a, h et k pour observer l’ouverture, l’orientation et la translation. Si a=0, la fonction est constante.",
+    "simConstant": "Fonction constante : il n’existe pas de sommet unique.",
+    "simVertex": "Sommet : ({{h}}, {{k}})",
+    "simAutoScale": "L’échelle verticale s’adapte aux valeurs du graphique.",
+    "simVectors": "Explorer la somme de vecteurs",
+    "simVectorsHelp": "Modifie les quatre composantes pour construire la somme par la méthode bout à bout.",
+    "simVectorLegend": "Trait fin continu : u ; pointillé : v ; trait mis en évidence : résultante. Le cercle indique l’extrémité de la résultante.",
+    "plotExplore": "Explorer le graphique",
+    "plotSampleHelp": "Sélectionne une courbe et parcours ses points calculés. Le repère affiche les valeurs existantes, sans interpolation.",
+    "plotSeries": "Courbe",
+    "plotPoint": "Point de la courbe",
+    "title": "Séquences d’étude",
+    "backToSequence": "Retour à la séquence",
+    "description": "Parcours de cours YouTube ouverts ordonnés par FACODI pour avancer sur un sujet du début à la fin sans perdre le fil.",
+    "search": "Rechercher des séquences",
+    "searchPlaceholder": "Titre, thème ou code d’UE",
+    "noMatches": "Aucune séquence ne correspond à ta recherche.",
+    "notice": "Collections éditoriales de liens vers des vidéos externes. FACODI n’a ni hébergé ni téléchargé les vidéos ; la correspondance thématique a été vérifiée d’après les titres et les sources.",
+    "empty": "Aucune séquence publiée pour l’instant.",
+    "emptyText": "Les séquences apparaissent ici dès que l’équipe éditoriale les publie.",
+    "lessons_one": "{{count}} cours",
+    "lessons_many": "{{count}} cours",
+    "lessons_other": "{{count}} cours",
+    "unitCount_one": "{{count}} unité",
+    "unitCount_many": "{{count}} unités",
+    "unitCount_other": "{{count}} unités",
+    "yourProgress": "Ta progression",
+    "guest": "Connecte-toi pour marquer les cours comme terminés et reprendre là où tu t’es arrêté. La progression reste privée sur ton compte.",
+    "signIn": "Se connecter pour enregistrer",
+    "loadFailed": "Impossible de charger ta progression.",
+    "saveFailed": "Impossible d’enregistrer la progression. Réessaie.",
+    "progressCount": "{{completed}} sur {{total}} terminés",
+    "progressLabel": "Progression dans {{title}}",
+    "selfReported": "C’est toi qui marques les cours terminés ; toi seul vois cette progression.",
+    "finished": "Tu as terminé tous les cours de cette séquence.",
+    "continue": "Continuer : {{title}}",
+    "reset": "Recommencer la séquence",
+    "resetConfirm": "Efface les cours terminés et les positions enregistrées de cette séquence. Action irréversible.",
+    "lessonsHeading": "Cours de la séquence",
+    "lessonSearch": "Rechercher des cours",
+    "lessonSearchPlaceholder": "Titre ou chaîne",
+    "lessonFilterLabel": "Filtrer par progression",
+    "lessonFilter": {
+      "all": "Tous",
+      "remaining": "À terminer",
+      "completed": "Terminés"
+    },
+    "lessonResults": "{{visible}} cours sur {{total}}",
+    "lessonDuration": "Durée : {{time}}",
+    "totalStudyTime": "Durée totale : {{time}}",
+    "knownStudyTime": "Durée connue : {{time}}",
+    "studyTimeUnavailable": "Durée pas encore disponible",
+    "durationCoverage": "Durée renseignée pour {{known}} cours sur {{total}}",
+    "remainingStudyTime": "Temps vidéo restant : {{time}}",
+    "knownRemainingTime": "Temps restant connu : {{time}}",
+    "remainingUnknown_one": "{{count}} cours restant sans durée",
+    "remainingUnknown_other": "{{count}} cours restants sans durée",
+    "remainingUnknown_many": "{{count}} cours restants sans durée",
+    "lessonNoMatches": "Aucun cours ne correspond aux filtres.",
+    "lessonClear": "Effacer les filtres",
+    "focusMode": "Mode concentration",
+    "position": "Cours {{current}} sur {{total}}",
+    "resumeAt": "Reprise à {{time}}",
+    "completed": "Terminé",
+    "markComplete": "Marquer comme terminé",
+    "completeAndContinue": "Terminer et continuer",
+    "started": "Commencé",
+    "previous": "Leçon précédente",
+    "next": "Cours suivant",
+    "markItem": "Marquer « {{title}} » comme terminé",
+    "unmarkItem": "Marquer « {{title}} » comme non terminé",
+    "noLessons": "Cette séquence n’a pas encore de cours visibles.",
+    "noLessonsText": "Les cours apparaissent après la révision éditoriale.",
+    "units": "Unités curriculaires liées",
+    "forUnit": "Séquences d’étude",
+    "forUnitText": "Parcours ordonnés de cours pour étudier les sujets de cette unité.",
+    "overviewTitle": "Séquences en cours",
+    "overviewTotal_one": "{{count}} séquence commencée",
+    "overviewTotal_many": "{{count}} séquences commencées",
+    "overviewTotal_other": "{{count}} séquences commencées",
+    "overviewEmpty": "Tu n’as encore lancé aucune séquence. Choisis un parcours et coche chaque cours au fil de ta progression !",
+    "browse": "Voir les séquences d’étude",
+    "inSequences": "Dans les séquences d’étude",
+    "videoSequencesLoadFailed": "Impossible de charger les séquences de cette vidéo.",
+    "videoProgressLoadFailed": "Impossible de charger ta progression dans ces séquences.",
+    "results": "Résultats des séquences",
+    "noMatchesText": "Essaie d’autres mots ou une autre langue. La recherche ignore les accents et trouve aussi les codes d’UE."
+  },
+  "shareCard": {
+    "communityEyebrow": "Parcours terminé",
+    "button": "Partager ma réussite",
+    "eyebrow": "Séquence terminée",
+    "text": "J’ai terminé « {{title}} » sur FACODI.",
+    "saved": "Image enregistrée. Tu peux la partager.",
+    "failed": "Impossible de créer l’image."
+  },
+  "continueLearning": {
+    "eyebrow": "Reprends là où tu en étais",
+    "next": "Prochain cours : {{title}}",
+    "cta": "Continuer à étudier"
+  },
+  "milestones": {
+    "title": "Tes étapes",
+    "private": "Cette section n’est visible que par toi.",
+    "loadFailed": "Impossible de charger tes étapes.",
+    "streakTitle": "Semaines d’étude d’affilée",
+    "streakDone": "Cette semaine compte déjà.",
+    "streakKeep": "Termine un cours cette semaine pour continuer la série.",
+    "streakStart": "Termine un cours d’une séquence pour commencer.",
+    "best_one": "Meilleure série : {{count}} semaine",
+    "best_many": "Meilleure série : {{count}} semaines",
+    "best_other": "Meilleure série : {{count}} semaines",
+    "reached": "Atteint",
+    "progress": "{{value}} sur {{target}}",
+    "items": {
+      "firstLesson": "Premier cours terminé",
+      "tenLessons": "10 cours terminés",
+      "fiftyLessons": "50 cours terminés",
+      "firstSequence": "Première séquence complète",
+      "threeSequences": "3 séquences complètes",
+      "firstNote": "Première note dans le carnet",
+      "tenNotes": "10 notes dans le carnet",
+      "fourWeeks": "4 semaines d’affilée"
+    }
+  },
+  "projectSeo": {
+    "about": {
+      "title": "FACODI | D'une question à un campus ouvert",
+      "description": "Découvrez l'origine de FACODI, son créateur Marcelo Santos, le parcours SEA-EU et les collaborations au service de l'apprentissage ouvert."
+    },
+    "community": {
+      "title": "Communauté FACODI | Apprendre, partager, créer",
+      "description": "Rejoignez FACODI : explorez des cours, proposez des ressources et des playlists, ou contribuez au code ouvert."
+    }
+  },
+  "communityJoin": {
+    "cta": "Je veux contribuer",
+    "back": "Retour à la communauté",
+    "title": "Une idée ? Construisons-la.",
+    "description": "Dis-nous comment tu aimerais contribuer à FACODI. La proposition reste privée, sous révision éditoriale. Aucun rôle n'est accordé automatiquement et aucun email n'est envoyé.",
+    "interest": "Comment aimerais-tu participer ?",
+    "interests": {
+      "learner": "Apprendre et aider les étudiants",
+      "educator": "Partager mon expérience pédagogique",
+      "curator": "Réviser et organiser les ressources",
+      "developer": "Développer du logiciel libre",
+      "designer": "Design et expérience utilisateur",
+      "translator": "Traduction et accessibilité",
+      "organization": "Collaboration institutionnelle"
+    },
+    "motivation": "Que voudrais-tu faire ?",
+    "motivationPlaceholder": "Décris tes idées, ton expérience et tes envies de participation…",
+    "motivationHint": "Entre 30 et 1 200 caractères. Ne fournis pas d'informations sensibles.",
+    "portfolio": "Portfolio ou lien public (facultatif)",
+    "consent": "J'accepte que les éditeurs FACODI examinent ma proposition et utilisent mon compte pour parler de cette collaboration. Cela n'autorise pas la publication de mon nom ni de mon travail.",
+    "consentRequired": "Un accord explicite est nécessaire.",
+    "privacy": "Propositions privées, sans liste publique, crédits automatiques ni envoi d'email. Trois propositions au maximum en sept jours.",
+    "send": "Envoyer ma proposition",
+    "success": "Proposition reçue ! Suis ici son statut de révision.",
+    "history": "Mes propositions",
+    "historyDescription": "Toi et les éditeurs autorisés êtes les seuls à les voir.",
+    "empty": "Pas encore de proposition.",
+    "status": {
+      "pending": "À vérifier",
+      "accepted": "Intérêt accepté",
+      "rejected": "Non retenu pour le moment"
+    },
+    "reviewSaved": "Décision enregistrée. Aucun email envoyé.",
+    "reviewNotApplied": "Cette proposition n'est plus disponible pour révision.",
+    "openEditor": "Propositions communautaires",
+    "backEditor": "Retour à l'éditeur",
+    "reviewTitle": "Construisons ensemble",
+    "reviewDescription": "Révision privée des intentions de collaboration. Aucune attribution publique, permission d'équipe ou email.",
+    "reviewEmpty": "Aucune proposition en attente.",
+    "queueCount": "{{count}} propositions en attente",
+    "reviewPrivacy": "Ces données servent exclusivement à l'examen privé. Ne les publiez pas sans autorisation distincte.",
+    "reviewNote": "Note éditoriale (visible par le contributeur)",
+    "accept": "Accepter l'intérêt",
+    "reject": "Refuser pour l'instant",
+    "confirmReview": "Confirmer la décision ?",
+    "acceptNote": "L'acceptation ne crée pas de rôle, n'accorde aucun accès et n'envoie aucun message.",
+    "rejectNote": "La décision est visible dans l'historique privé du contributeur.",
+    "withdraw": "Retirer la proposition",
+    "withdrawConfirm": "Retirer la proposition et supprimer son historique privé ? Cette opération est irréversible.",
+    "withdrawConfirmButton": "Confirmer le retrait",
+    "withdrawUnavailable": "Cette proposition n'est plus disponible ou n'appartient pas à votre compte.",
+    "legalNote": "Comment nous traitons ces données : [Politique de confidentialité](/privacy#purposes)."
+  },
+  "editorEmails": {
+    "open": "Modèles d'email",
+    "back": "Retour à l'éditeur",
+    "title": "Emails FACODI, sans confusion.",
+    "lead": "Les modèles sont préparés dans Supabase, versionnés et utilisent www.facodi.com.",
+    "isolationLabel": "Séparation de l'authentification",
+    "isolationTitle": "Aperçu seulement, aucun envoi",
+    "isolationDescription": "Ces modèles sont propres au catalogue FACODI. Supabase Auth reste partagé avec Tube O2; les paramètres globaux des emails n'ont pas changé. Cette page n'envoie aucun message.",
+    "count": "{{count}} modèles préparés",
+    "empty": "Aucun modèle disponible.",
+    "enabled": "Envoi activé",
+    "previewOnly": "Aucun envoi",
+    "placeholders": "Les liens et codes restent des variables {{ .ConfirmationURL }} ou {{ .Token }} jusqu'au traitement réel par Supabase Auth.",
+    "previewTitle": "Aperçu : {{subject}}"
+  },
+  "courseCollections": {
+    "title": "Collections de vidéos pour ce cursus",
+    "notice": "Sélections thématiques constituées par FACODI à partir de chaînes externes. Ce ne sont ni des playlists officielles des créateurs, ni des cours validés par l'université.",
+    "open": "Explorer la collection"
+  },
+  "unitPlaylists": {
+    "title": "Playlists externes suggérées",
+    "notice": "Liens vers des playlists YouTube. Les titres et les URL ont été vérifiés, mais ni la propriété ni l'intégralité des vidéos n'ont été auditées.",
+    "openDetails": "Consulter la playlist"
+  },
+  "collectionVideos": {
+    "title": "Vidéos de cette collection",
+    "notice": "Séquence proposée par FACODI à partir des vidéos publiques des chaînes d'origine. Il ne s'agit pas nécessairement d'une playlist officielle du créateur.",
+    "empty": "Aucune vidéo publique n'est encore associée à cette collection."
+  },
+  "learningGuide": {
+    "nav": "Comment ça marche",
+    "eyebrow": "FACODI / CARTE D'APPRENTISSAGE",
+    "title": "Chaque élément a son rôle. À toi de choisir.",
+    "lead": "Un cursus suit un plan d'études. Une unité donne un contexte. Un module approfondit un thème. Une séquence ordonne des ressources. Tu n'as pas à suivre toutes les étapes.",
+    "more": "Comprendre l'organisation",
+    "explore": "Explorer",
+    "contextLabel": "La place de ce contenu dans FACODI",
+    "reuseNote": "Les séquences et ressources peuvent servir plusieurs unités ou modules. Cette carte aide à apprendre; elle n'est pas une hiérarchie stricte.",
+    "parts": {
+      "course": {
+        "title": "Cursus",
+        "short": "Le programme : matières, années, semestres et références institutionnelles.",
+        "example": "Ex. : Licence en gestion."
+      },
+      "unit": {
+        "title": "Unité d'enseignement (UC)",
+        "short": "Une matière d'un cursus, avec ses objectifs et ressources associées.",
+        "example": "Ex. : Statistiques pour la gestion I."
+      },
+      "module": {
+        "title": "Module d'étude",
+        "short": "Un thème ciblé avec des activités proposées et ressources choisies.",
+        "example": "Ex. : Introduction aux probabilités."
+      },
+      "sequence": {
+        "title": "Séquence d'étude",
+        "short": "Des vidéos externes dans un ordre suggéré, avec suivi personnel possible.",
+        "example": "Ex. : Les probabilités pas à pas."
+      },
+      "resource": {
+        "title": "Ressource",
+        "short": "Une vidéo, un document, un sujet ou un lien consultable indépendamment."
+      }
+    },
+    "context": {
+      "course": "Découvre ici le plan et les matières. Les modules et séquences sont des ressources complémentaires, pas des crédits ou matières supplémentaires.",
+      "unit": "Une unité fait partie d'un cursus. Elle peut réunir modules, vidéos, lectures et séquences sans remplacer le programme officiel.",
+      "module": "Un module rassemble des ressources et parfois des activités. Il peut soutenir une matière et réutiliser des ressources d'autres domaines.",
+      "sequence": "Une séquence propose un ordre pour des vidéos externes. Ce n'est ni un cours diplômant ni une évaluation officielle; avance à ton rythme.",
+      "resource": "Une ressource est un élément pédagogique, pas une formation complète. Vérifie son contexte et sa source d'origine."
+    },
+    "pageTitle": "Comment apprendre avec FACODI ?",
+    "pageDescription": "Commence par un cursus entier ou une seule vidéo. Comprends la différence entre structures académiques et ressources éditoriales.",
+    "modulesTitle": "Modules : approfondir un thème",
+    "modulesText": "Un module relie objectifs et ressources. Les exercices proposés sont des activités autonomes, pas des devoirs officiels.",
+    "modulesCta": "Découvrir les modules",
+    "sequencesTitle": "Séquences : suivre le fil des leçons",
+    "sequencesText": "Les séquences ordonnent des vidéos externes. Elles peuvent être utilisées dans plusieurs unités et modules, avec progression personnelle.",
+    "sequencesCta": "Voir les séquences",
+    "resourcesTitle": "Et les ressources ?",
+    "resourcesText": "Une ressource est une vidéo, un document, une lecture, un thème ou un lien. Elle peut servir plusieurs parcours.",
+    "resourcesCta": "Explorer les ressources",
+    "unitNotesTitle": "Sur la page de chaque unité",
+    "disclaimerTitle": "Apprentissage ouvert, diplômes distincts",
+    "disclaimerText": "FACODI organise des ressources ouvertes. Les références universitaires ne transforment pas les modules en matières officielles et ne confèrent aucun diplôme, ECTS ou évaluation certifiée. La curation ne garantit pas la vérification intégrale des vidéos."
+  },
+  "studyModules": {
+    "title": "Modules d'étude",
+    "description": "Guides thématiques FACODI avec ressources liées et parfois des activités proposées.",
+    "open": "Explorer un module",
+    "empty": "Aucun module publié pour le moment.",
+    "emptyDescription": "Les modules apparaissent après préparation éditoriale.",
+    "disclaimer": "Ces modules sont des ressources éditoriales d'étude autonome. Ce ne sont pas des matières officielles; ils n'octroient ni ECTS ni évaluation certifiée.",
+    "resourceCount": "{{count}} ressources associées",
+    "linkedUnits": "Unités associées",
+    "linkedUnitsDescription": "Ce module soutient ces matières sans remplacer leur programme officiel.",
+    "practice": "Passe à la pratique",
+    "practiceNotice": "Activité autonome, pas une évaluation officielle ni un travail noté par un enseignant.",
+    "activity": "Activité proposée",
+    "deliverable": "Ce que tu peux produire",
+    "selfReview": "Comment relire ton travail",
+    "workedSolution": "Correction détaillée",
+    "estimate": {
+      "duration": "Durée suggérée",
+      "difficulty": "Difficulté suggérée",
+      "minutes": "{{count}} min",
+      "notice": "Estimations éditoriales non officielles. Étudie à ton rythme.",
+      "levels": {
+        "beginner": "Débutante",
+        "intermediate": "Intermédiaire",
+        "advanced": "Avancée"
+      }
+    },
+    "conceptNote": "Avant de commencer",
+    "quiz": {
+      "title": "Teste tes connaissances",
+      "notice": "Autoévaluation sans note officielle. Les réponses restent sur cette page et ne sont pas enregistrées.",
+      "check": "Vérifier les réponses",
+      "retry": "Réessayer",
+      "correct": "Réponse correcte.",
+      "incorrect": "Relis cette réponse.",
+      "answer": "Réponse attendue : {{answer}}",
+      "result": "{{score}}/{{total}} réponses correctes",
+      "answered": "{{count}}/{{total}} réponses données"
+    },
+    "materials": "Ressources du module",
+    "materialsDescription": "Ressources publiques associées. Le classement est éditorial; vérifie les sources et leurs droits d'utilisation.",
+    "groupTitles": {
+      "module": "Modules associés",
+      "topic": "Thèmes",
+      "playlist": "Séquences et playlists",
+      "video": "Vidéos",
+      "document": "Documents",
+      "external_resource": "Lectures et références"
+    },
+    "noMaterials": "Aucune ressource disponible",
+    "noMaterialsText": "Ce module n'a pas encore de ressources publiques.",
+    "forUnit": "Modules associés à cette unité",
+    "forUnitText": "Guides thématiques liés à cette unité, avec ressources et activités pour travailler en autonomie.",
+    "guidedAssessment": "Autoévaluation guidée",
+    "guidedAssessmentNotice": "Activités facultatives avec références originales ; aucune note automatique ni synchronisation des résultats externes.",
+    "assessmentReferences": "Références d’autoévaluation",
+    "assessmentVideo": "Vidéo de référence",
+    "outcomeReview": {
+      "notice": "Autoévaluation facultative, sans note. Les sélections restent sur cette page et ne sont pas enregistrées.",
+      "checked": "{{count}} critères cochés sur {{total}}",
+      "workedCheck": "Voir un exemple de vérification"
+    }
+  },
+  "yearJourney": {
+    "eyebrow": "FACODI · Étude autonome",
+    "title": "Apprends par année et par matière",
+    "description": "Consulte les guides, activités pratiques et playlists des créateurs d’origine. Ce sont des ressources complémentaires, et non des cours officiels ou des évaluations de l’établissement.",
+    "ifesDescription": "Consulte les guides, activités pratiques et playlists des créateurs d’origine. Ces ressources complètent le PPC de 2026 ; ce ne sont ni des cours officiels ni des évaluations de l’Ifes.",
+    "allSequences": "Toutes les séquences",
+    "yearLabel": "Année du cursus",
+    "year": "Année {{year}}",
+    "loadError": "Impossible de charger les parcours.",
+    "empty": "Aucun parcours annuel n’est encore disponible.",
+    "unitCount_one": "{{count}} matière",
+    "unitCount_other": "{{count}} matières",
+    "projects": "Projets interdisciplinaires facultatifs",
+    "playlists": "Playlists et cours vidéo",
+    "playlistError": "Impossible de charger les playlists.",
+    "playlistEmpty": "Pas encore de playlists supplémentaires pour cette année.",
+    "videoCount_one": "{{count}} vidéo",
+    "videoCount_other": "{{count}} vidéos",
+    "guide": "guide d’étude",
+    "openSequence": "Voir la séquence"
+  },
+  "curricularProgress": {
+    "suggestion": "Suggestion d’étude",
+    "resumeReason": "Tu as déjà commencé ce module",
+    "exploreReason": "Un module à découvrir",
+    "chooseContext": "Choisis l’unité d’enseignement pour suivre ta progression",
+    "title": "Ta progression dans les modules"
+  },
+  "ifesProgress": {
+    "generalDisclaimer": "Progression volontaire, privée et déclarée par toi. Il ne s’agit ni d’une note, ni d’une évaluation, ni d’une certification officielle.",
+    "title": "Ton rythme, ta progression",
+    "summary": "{{completed}} guides sur {{total}} terminés · cette année : {{yearCompleted}} sur {{yearTotal}}",
+    "loading": "Chargement de ta progression…",
+    "overallProgress": "Progression globale des guides",
+    "disclaimer": "Progression facultative, privée et auto-déclarée. Ce n'est ni une note, ni une évaluation, ni un certificat officiel de l'Ifes.",
+    "guest": "Explore librement les guides. Connecte-toi pour noter ce que tu as étudié et reprendre quand tu veux.",
+    "signIn": "Se connecter pour sauvegarder",
+    "resources": "{{topics}} sujets · {{videos}} vidéos · {{readings}} lectures",
+    "openGuide": "Ouvrir le guide pratique",
+    "complete": "Marquer comme terminé",
+    "reopen": "Reprendre l'étude",
+    "saved": "Progression enregistrée. Avance à ton rythme !",
+    "saveError": "Impossible d'enregistrer la progression. Réessaie.",
+    "loadError": "Impossible de charger ta progression.",
+    "dashboardTitle": "Reprends ton parcours",
+    "dashboardSummary": "Tu as terminé {{completed}} guides sur {{total}}. Continue à ton rythme.",
+    "dashboardResume": "Continuer à apprendre"
+  },
+  "legal": {
+    "common": {
+      "close": "Fermer",
+      "updated": "Dernière mise à jour :",
+      "toc": "Sur cette page",
+      "summary": "En bref",
+      "related": "Politiques et informations légales",
+      "pending": "À confirmer",
+      "reviewTitle": "Version en cours de révision",
+      "reviewText": "Cette page distingue le responsable de FACODI des informations publiques relatives à l’UAlg. Les obligations supplémentaires d’identification éventuellement applicables au projet personnel et à son responsable restent soumises à une vérification juridique ; aucune donnée personnelle non publique ni aucun détail interne d’infrastructure n’est divulgué."
+    },
+    "nav": {
+      "privacy": "Confidentialité",
+      "terms": "Conditions d’utilisation",
+      "cookies": "Cookies et stockage",
+      "copyright": "Droit d’auteur",
+      "accessibility": "Accessibilité",
+      "legal": "Mentions légales"
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "description": "Quelles données personnelles FACODI traite, pourquoi, avec quels prestataires, pendant combien de temps et comment exercer vos droits au titre du RGPD.",
+      "lead": "Vous pouvez explorer le catalogue sans compte. Avec un compte, nous enregistrons votre étude et vos contributions ; vous pouvez aussi compléter un profil d’apprentissage facultatif.",
+      "summary": [
+        "Pas de publicité, pas de suivi publicitaire, pas de vente de données.",
+        "Le catalogue public fonctionne sans compte et sans cookies propres.",
+        "Avec un compte, nous conservons votre e-mail, le nom que vous indiquez, vos notes, votre progression et les contributions que vous envoyez.",
+        "Le profil d’apprentissage et le questionnaire d’impact sont facultatifs. Nous ne transmettons pas de réponses individuelles aux investisseurs, partenaires ou employeurs.",
+        "Nous recourons à des prestataires hors de l’Espace économique européen, dont une base de données aux États-Unis. Nous expliquons plus bas lesquels et pourquoi.",
+        "Vous pouvez demander l’accès, la rectification ou la suppression de vos données à [hello@open2.tech](mailto:hello@open2.tech)."
+      ],
+      "sections": [
+        {
+          "id": "controller",
+          "title": "Responsable du traitement",
+          "body": [
+            "FACODI est un campus numérique ouvert et un projet personnel de Marcelo Santos. Il est né dans le contexte des SEA-EU Student-Led Projects 2026 et de l’Université de l’Algarve, tout en restant géré de manière indépendante.",
+            "Marcelo Santos est responsable du projet et son interlocuteur public. Nous ne publions ni adresse personnelle, ni identifiants fiscaux, ni coordonnées privées, ni détails techniques des serveurs. Les mentions supplémentaires exigées par la loi seront examinées après vérification du cadre applicable. L’origine académique ne fait pas de l’Université de l’Algarve ou de SEA-EU un responsable du traitement.",
+            "Contact confidentialité : [hello@open2.tech](mailto:hello@open2.tech). Aucun délégué à la protection des données n’a été désigné ; la nécessité d’en désigner un est en cours d’évaluation."
+          ]
+        },
+        {
+          "id": "data",
+          "title": "Données traitées",
+          "body": [
+            "Nous traitons les données nécessaires au service et les réponses que vous choisissez de fournir. Nous ne collectons ni localisation précise, ni données de paiement, ni carnets d’adresses, ni catégories particulières de données, et ne créons aucun profil publicitaire."
+          ],
+          "items": [
+            "Compte : adresse e-mail, nom (facultatif), mot de passe (conservé par Supabase Auth uniquement sous forme chiffrée irréversible et jamais visible par l’équipe), identifiant interne, dates d’inscription et de dernière connexion, confirmation de l’e-mail et, lorsqu’il est attribué manuellement, le rôle éditorial.",
+            "Étude : notes enregistrées dans le compte, progression dans les séquences vidéo (vidéo, position et achèvement) et état des modules d’étude.",
+            "Contributions : suggestions de ressources (lien, métadonnées, note facultative et déclarations de licence), playlists envoyées, propositions de collaboration (intérêt, motivation et portfolio facultatif) ainsi que les décisions et notes de la révision éditoriale.",
+            "Notifications : une file d’e-mails sur le statut des playlists que vous envoyez, qui conserve l’identifiant du compte destinataire et non l’adresse e-mail.",
+            "Données techniques : adresse IP, date et heure, navigateur et pages demandées, traitées par les prestataires d’hébergement et de base de données dans leurs journaux de fonctionnement et de sécurité.",
+            "Uniquement sur votre appareil : langue et thème (pendant la session seulement, sauf si vous demandez à les mémoriser) et notes écrites sans être connecté. Elles ne sont pas envoyées à FACODI avant votre connexion. Voir [Cookies et stockage](/cookies).",
+            "Profil facultatif : contexte d’apprentissage, objectif principal et type d’établissement. Pour les adultes consentant séparément à la mesure d’impact : tranche d’âge, région large déclarée, niveau d’études, situation professionnelle et confiance numérique."
+          ]
+        },
+        {
+          "id": "purposes",
+          "title": "Finalités et bases juridiques",
+          "body": [
+            "Chaque traitement repose sur l’une des bases de l’article 6 du [Règlement général sur la protection des données (RGPD)](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32016R0679)."
+          ],
+          "table": {
+            "caption": "Finalités, données et bases juridiques",
+            "columns": [
+              "Finalité",
+              "Données",
+              "Base juridique"
+            ],
+            "rows": [
+              [
+                "Créer le compte, authentifier et maintenir la session",
+                "Compte et données techniques",
+                "Exécution d’un contrat, à savoir les [Conditions d’utilisation](/terms) (art. 6.1.b)"
+              ],
+              [
+                "Enregistrer les notes et la progression d’étude",
+                "Étude",
+                "Exécution d’un contrat (art. 6.1.b)"
+              ],
+              [
+                "Examiner les suggestions et playlists et communiquer la décision",
+                "Contributions et notifications",
+                "Exécution d’un contrat (art. 6.1.b)"
+              ],
+              [
+                "Examiner les propositions de collaboration communautaire",
+                "Contributions",
+                "Consentement, que vous pouvez retirer à tout moment (art. 6.1.a)"
+              ],
+              [
+                "Publier des crédits de collaboration nominatifs",
+                "Nom et rôle indiqués",
+                "Consentement confirmé avant publication (art. 6.1.a)"
+              ],
+              [
+                "Protéger le service, prévenir les abus et appliquer des limites d’envoi",
+                "Compte, contributions et données techniques",
+                "Intérêt légitime à la sécurité du service et de ses utilisateurs (art. 6.1.f)"
+              ],
+              [
+                "Répondre aux demandes légitimes des autorités",
+                "Les données requises par chaque demande",
+                "Obligation légale (art. 6.1.c)"
+              ],
+              [
+                "Enregistrer le profil facultatif pour comprendre les besoins et orienter l’offre éducative",
+                "Contexte, objectif et type d’établissement",
+                "Consentement volontaire lors de l’enregistrement des réponses (art. 6, par. 1, a)"
+              ],
+              [
+                "Évaluer la portée et les besoins socio-éducatifs et préparer des rapports statistiques d’impact",
+                "Réponses facultatives des adultes et indicateurs d’apprentissage couverts par la notice de participation",
+                "Consentement distinct (art. 6, par. 1, a)"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "accounts",
+          "title": "Authentification et compte",
+          "body": [
+            "L’authentification utilise Supabase Auth avec email et mot de passe ou, si tu le choisis, Google, via le flux PKCE. La session est conservée dans le stockage local du navigateur et renouvelée automatiquement jusqu’à ta déconnexion.",
+            "Si tu choisis Google, Supabase reçoit l’identifiant de ton compte Google, ton email et des informations de profil de base, comme ton nom et ta photo. FACODI ne reçoit pas ton mot de passe Google et ne demande pas l’accès à Gmail, Drive ou aux contacts. Google gère la connexion selon sa [Politique de confidentialité](https://policies.google.com/privacy).",
+            "L’authentification utilise une infrastructure partagée avec une autre application du même écosystème ; les données éducatives de FACODI restent soumises à des autorisations distinctes. Ces données ne sont pas utilisées à des fins publicitaires.",
+            "Les rôles d’éditeur et d’administrateur sont attribués manuellement, jamais automatiquement. L’accès aux données est contrôlé dans la base de données par des règles de sécurité au niveau des lignes : les notes d’étude ne sont visibles que par vous et les contributions seulement par vous et par l’équipe éditoriale qui les examine."
+          ]
+        },
+        {
+          "id": "learner-impact",
+          "title": "Profil d’apprentissage et mesure d’impact",
+          "body": [
+            "Les réponses sont facultatives ; elles ne conditionnent pas l’accès au campus et ne servent pas à décider de l’éligibilité aux aides, à l’emploi ou au financement.",
+            "Le questionnaire d’impact exige un consentement distinct et une déclaration de majorité. Les réponses restent dans Supabase, liées à votre compte et accessibles selon les permissions du service. Elles ne sont pas synchronisées individuellement avec Odoo.",
+            "Des indicateurs statistiques pourront être produits après examen du risque de réidentification ; aucun petit groupe ni réponse individuelle ne sera communiqué aux financeurs, établissements ou employeurs. La participation enregistrée ou la confiance numérique autodéclarée n’équivaut pas à une compétence certifiée.",
+            "La participation et la suppression sont gérées dans votre profil. Cette version de la notice est soumise à la révision des durées de conservation et des garanties internationales avant activation de la collecte."
+          ]
+        },
+        {
+          "id": "processors",
+          "title": "Prestataires et services externes",
+          "body": [
+            "Nous travaillons avec les prestataires suivants. Certains traitent des données pour notre compte (sous-traitants) ; YouTube, GitHub et Zenodo sont des tiers indépendants dotés de leurs propres politiques."
+          ],
+          "table": {
+            "caption": "Prestataires et services externes",
+            "columns": [
+              "Service",
+              "Usage dans FACODI",
+              "Données concernées"
+            ],
+            "rows": [
+              [
+                "Supabase",
+                "Base de données, authentification, e-mails de connexion et fonctions serveur. Infrastructure hébergée aux États-Unis.",
+                "Compte, étude, contributions, notifications, profil facultatif et journaux techniques"
+              ],
+              [
+                "Cloudflare",
+                "Hébergement de l’application sur facodi.com et diffusion des contenus, avec des journaux de requêtes pour le fonctionnement et la sécurité.",
+                "Adresse IP et données de la requête"
+              ],
+              [
+                "Resend",
+                "Envoi d’e-mails sur le statut des playlists envoyées.",
+                "Adresse e-mail et contenu de la notification"
+              ],
+              [
+                "YouTube (Google)",
+                "Miniatures et lecture des vidéos intégrées. Le lecteur n’est chargé que lorsque vous lancez la lecture.",
+                "Adresse IP et, après la lecture, les données collectées par YouTube"
+              ],
+              [
+                "GitHub, Zenodo et oEmbed de YouTube",
+                "Aperçu des métadonnées lorsque vous suggérez une ressource. La requête part de votre navigateur, sans identifiants.",
+                "Adresse IP et lien suggéré"
+              ],
+              [
+                "Google Gemini API et OpenAI API (solution de repli)",
+                "Analyse automatique des ressources suggérées : propose des unités d’enseignement et publie les vidéos qui correspondent fortement au cours indiqué. OpenAI n’est utilisé que si Gemini échoue.",
+                "Titre, étiquettes, langue et type de la ressource suggérée, titre et chaîne publics sur YouTube et noms publics des unités ; aucune donnée de compte"
+              ],
+              [
+                "Vercel",
+                "Aperçus techniques utilisés pendant le développement.",
+                "Adresse IP des visiteurs de ces aperçus"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "transfers",
+          "title": "Transferts internationaux",
+          "body": [
+            "La base de données et l’authentification sont hébergées aux États-Unis. Cloudflare exploite un réseau mondial, et Resend, Vercel et Google sont des entreprises établies aux États-Unis. Vos données peuvent donc être traitées hors de l’Espace économique européen.",
+            "Ces transferts doivent reposer sur un mécanisme du chapitre V du RGPD, comme la décision d’adéquation EU-U.S. Data Privacy Framework lorsque le prestataire est certifié, ou des clauses contractuelles types approuvées par la Commission européenne. Le mécanisme de chaque prestataire est à confirmer et sera indiqué ici."
+          ]
+        },
+        {
+          "id": "retention",
+          "title": "Conservation",
+          "items": [
+            "Compte, notes, progression et contributions : tant que le compte existe. À la suppression du compte, ses notes, suggestions, propositions de collaboration et notifications sont supprimées automatiquement.",
+            "Les playlists et contenus approuvés qui font déjà partie du catalogue peuvent être conservés pour des raisons éditoriales. Lors de votre demande de suppression, nous vous indiquerons ce qui est conservé et pourquoi.",
+            "Journaux techniques : pendant les durées fixées par chaque prestataire pour le fonctionnement et la sécurité.",
+            "Données sur votre appareil : jusqu’à ce que vous les effaciez dans le navigateur.",
+            "Les durées maximales pour les comptes inactifs restent à définir.",
+            "Profil facultatif : jusqu’à la suppression des réponses, au retrait du consentement applicable ou à la suppression du compte, sous réserve de délais maximaux plus courts à définir avant activation. Le retrait efface les champs réservés à l’impact."
+          ]
+        },
+        {
+          "id": "rights",
+          "title": "Vos droits",
+          "body": [
+            "Au titre des articles 15 à 22 du RGPD, vous pouvez demander l’accès à vos données, leur rectification, leur effacement, la limitation du traitement et la portabilité, et vous opposer aux traitements fondés sur l’intérêt légitime. Lorsque le traitement repose sur le consentement, vous pouvez le retirer à tout moment, sans remettre en cause le traitement déjà effectué.",
+            "Vous pouvez corriger votre nom, votre e-mail et votre mot de passe directement dans [votre profil](/profile). Pour les autres demandes, écrivez à [hello@open2.tech](mailto:hello@open2.tech) depuis l’adresse e-mail du compte. Nous répondons dans un délai d’un mois, prolongeable dans les cas prévus à l’article 12 du RGPD.",
+            "Dans votre [profil d’apprentissage](/profile#learning), vous pouvez corriger ou supprimer le profil et retirer votre participation à l’impact sans perdre l’accès gratuit ni votre progression."
+          ]
+        },
+        {
+          "id": "deletion",
+          "title": "Supprimer le compte",
+          "body": [
+            "L’application n’a pas encore de bouton pour supprimer le compte. En attendant, envoyez la demande à [hello@open2.tech](mailto:hello@open2.tech) depuis l’adresse du compte, avec l’objet « Supprimer le compte FACODI ».",
+            "Nous vérifions votre identité avant d’agir, supprimons le compte d’authentification et les données associées décrites dans « Conservation », puis confirmons la suppression par e-mail. Les notes enregistrées uniquement sur votre appareil sont effacées en supprimant les données du site dans le navigateur."
+          ]
+        },
+        {
+          "id": "minors",
+          "title": "Mineurs",
+          "body": [
+            "FACODI ne vérifie pas l’âge des personnes qui créent un compte. Au Portugal, le consentement des mineurs aux services de la société de l’information n’est valable qu’à partir de 13 ans (article 16 de la loi 58/2019). L’âge minimum pour créer un compte et les règles applicables aux mineurs restent à définir lors d’une révision juridique.",
+            "Le questionnaire d’impact est réservé aux personnes déclarant avoir 18 ans ou plus ; cette déclaration ne constitue pas une vérification d’âge."
+          ]
+        },
+        {
+          "id": "complaints",
+          "title": "Contact et réclamations",
+          "body": [
+            "Pour toute question de confidentialité, écrivez à [hello@open2.tech](mailto:hello@open2.tech).",
+            "Vous avez le droit d’introduire une réclamation auprès d’une autorité de contrôle (article 77 du RGPD). Au Portugal, il s’agit de la Comissão Nacional de Proteção de Dados ([CNPD](https://www.cnpd.pt))."
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Modifications de cette politique",
+          "body": [
+            "Nous mettons cette politique à jour lorsque le fonctionnement de FACODI change. La date en haut de page indique la dernière révision. Les changements touchant des données déjà collectées seront signalés dans l’application avant de s’appliquer."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Conditions d’utilisation",
+      "description": "Conditions d’accès et d’utilisation de FACODI : catalogue ouvert, comptes, contributions, curation éditoriale, contenus de tiers et limites du service.",
+      "lead": "Les règles d’utilisation de FACODI, écrites pour être lues : ce que nous offrons, ce que nous vous demandons et ce que deviennent vos contributions.",
+      "summary": [
+        "Lire le catalogue est gratuit et ne demande pas de compte.",
+        "FACODI organise des ressources de tiers ; ce n’est pas un établissement d’enseignement et il ne délivre pas de certificats.",
+        "Rien de ce que vous envoyez n’est publié sans révision éditoriale.",
+        "Les vidéos et sites liés appartiennent à leurs auteurs et ont leurs propres règles."
+      ],
+      "sections": [
+        {
+          "id": "about",
+          "title": "Qu’est-ce que FACODI",
+          "body": [
+            "FACODI est un campus numérique ouvert qui organise des cours, des unités d’enseignement, des modules, des séquences d’apprentissage et des ressources externes, afin de faciliter la recherche de matériel académique de qualité et de comprendre la place de chaque élément dans un parcours.",
+            "Il s’agit d’une initiative éducative personnelle de Marcelo Santos, développée dans le contexte des SEA-EU Student-Led Projects 2026 et de l’Université de l’Algarve. Les structures de cours de FACODI sont des reconstructions éditoriales, non des programmes homologués, et n’attribuent ni crédits, ni diplômes, ni certificats, ni équivalences."
+          ]
+        },
+        {
+          "id": "acceptance",
+          "title": "Acceptation de ces conditions",
+          "body": [
+            "En créant un compte ou en envoyant une contribution, vous acceptez ces conditions. La consultation du catalogue sans compte est soumise aux mêmes règles d’usage acceptable.",
+            "Nous pouvons mettre à jour les conditions lorsque le service évolue. La date en haut de page indique la version en vigueur et les changements importants seront signalés dans l’application."
+          ]
+        },
+        {
+          "id": "access",
+          "title": "Accès au service",
+          "items": [
+            "Le catalogue publié est consultable gratuitement, sans compte et sans paywall.",
+            "Un compte vous permet d’enregistrer des notes et votre progression, de suggérer des ressources, d’envoyer des playlists et de proposer une collaboration.",
+            "L’utilisation de FACODI est gratuite. Si cela change, ce sera avec un préavis et de nouvelles conditions."
+          ]
+        },
+        {
+          "id": "accounts",
+          "title": "Votre compte",
+          "items": [
+            "Utilisez une adresse e-mail que vous contrôlez et gardez votre mot de passe secret. Le compte est personnel.",
+            "Vous pouvez modifier votre nom, votre e-mail et votre mot de passe dans le profil et vous déconnecter de tous les appareils.",
+            "Les rôles d’éditeur et d’administrateur sont attribués manuellement par l’équipe et peuvent être retirés.",
+            "Nous pouvons suspendre ou fermer les comptes utilisés pour des abus, des fraudes ou en violation de ces conditions, en expliquant le motif chaque fois que possible.",
+            "Vous pouvez cesser d’utiliser FACODI à tout moment et demander la suppression de votre compte, comme décrit dans la [Politique de confidentialité](/privacy#deletion)."
+          ]
+        },
+        {
+          "id": "conduct",
+          "title": "Usage acceptable",
+          "body": [
+            "En utilisant FACODI, vous vous engagez à ne pas :"
+          ],
+          "items": [
+            "envoyer des contenus illicites, trompeurs, discriminatoires, incitant à la haine ou à la violence, ou portant atteinte aux droits de tiers ;",
+            "suggérer des liens vers du contenu piraté ou malveillant, ou que vous n’avez pas le droit de partager ;",
+            "tenter d’accéder à des données ou des espaces sans autorisation, contourner les limites d’envoi ou perturber le service ;",
             "collecter des données d’autres personnes ou utiliser des processus automatisés qui surchargent la plateforme ;",
             "vous faire passer pour une autre personne ou une institution."
           ]
