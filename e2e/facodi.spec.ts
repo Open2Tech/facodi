@@ -810,7 +810,8 @@ test('sequence loading errors remain visible when no native guide exists', async
     route.fulfill({ status: 500, json: { code: '57014', message: 'statement timeout' } }));
   await page.route('**/rest/v1/learning_objects*', route => route.fulfill({ json: null }));
   await page.goto('/sequences/unavailable');
-  await expect(page.getByText('statement timeout')).toBeVisible();
+  // Timeouts are retried with backoff (1 s, 2 s, 4 s) before the error is shown.
+  await expect(page.getByText('statement timeout')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
 
@@ -1949,7 +1950,7 @@ for (const surface of ['sequence', 'unit'] as const) {
   }
 }
 
-test('sequence directory remains usable while summaries fail and recovers on retry', async ({ page }) => {
+test('sequence directory remains usable while summaries time out and recovers automatically', async ({ page }) => {
   const row = {
     playlist_id: 'p1', playlist_slug: 'sequence-one', playlist_title: 'Sequence one',
     playlist_description: 'A real directory entry', language: 'en', unit_codes: [],
@@ -1977,11 +1978,10 @@ test('sequence directory remains usable while summaries fail and recovers on ret
   } finally {
     releaseSummary();
   }
-  await expect(page.getByText('statement timeout')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Sequence one/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('3 lessons')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Sequence one/ })).toBeVisible();
   await expect(page.getByText('statement timeout')).toHaveCount(0);
+  expect(attempts).toBe(2);
 });
 
 test('study sequence catalogue searches, filters regional languages and paginates through the URL', async ({ page }) => {
