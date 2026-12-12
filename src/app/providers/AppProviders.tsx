@@ -8,6 +8,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { SeoScope } from '@/components/layout/PageSeo';
 import i18n from '@/i18n/config';
 import { getEnv } from '@/shared/config/env';
+import { retryRead } from '@/shared/api/supabase/supabaseErrors';
 import { ThemeProvider } from '@/shared/theme/ThemeProvider';
 
 const queryClient = new QueryClient({
@@ -16,7 +17,7 @@ const queryClient = new QueryClient({
       staleTime: 60_000,
       gcTime: 5 * 60_000,
       refetchOnWindowFocus: false,
-      retry: 1,
+      retry: retryRead,
     },
   },
 });
