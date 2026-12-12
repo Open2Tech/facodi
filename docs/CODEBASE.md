@@ -164,6 +164,23 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   (em `/cookies` e no perfil). Usa sempre este módulo e o `useTheme` de
   [src/shared/theme](../src/shared/theme) em vez de escrever no `localStorage`;
   um novo armazenamento no navegador exige atualizar a política de cookies.
+- [src/shared/lib/pwa.ts](../src/shared/lib/pwa.ts): runtime da app instalada,
+  iniciado em `main.tsx` antes do render. Guarda o `beforeinstallprompt` (o
+  convite a instalar só aparece no menu e num cartão dispensável em `/my`; em iOS
+  mostra os passos de Partilhar), expõe ligação e modo standalone, e protege as
+  atualizações: uma nova versão do service worker só recarrega na mudança de
+  página seguinte, nunca a meio de uma tarefa; apps retomadas verificam
+  atualizações ao voltar ao primeiro plano (no máximo a cada 15 min). Se um
+  deploy remover um chunk ainda referenciado (`vite:preloadError`), recarrega
+  uma única vez por minuto (`facodi-stale-bundle-reload`) em vez de deixar a
+  página em branco.
+- [src/components/layout/MobileTabBar.tsx](../src/components/layout/MobileTabBar.tsx):
+  barra inferior abaixo de 800 px (Início ou A minha FACODI, Explorar, Caminhos,
+  Cultura, Caderno). Os destinos vêm de `mobileTabs()` em
+  [navigation.ts](../src/shared/lib/navigation.ts), que o menu do cabeçalho usa
+  para não repetir estas áreas. A barra respeita as safe areas, compacta-se em
+  paisagem baixa e esconde-se enquanto o teclado virtual edita texto; na app
+  instalada o cabeçalho mostra «Voltar» fora das raízes das áreas.
 - [src/i18n/locales](../src/i18n/locales): quatro idiomas, um único conjunto de keys.
   Inglês é o fallback eager; português, espanhol e francês são importados
   quando selecionados. O arranque aguarda `i18nReady`. PT/EN mantêm precache

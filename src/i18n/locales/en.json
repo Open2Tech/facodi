@@ -1042,7 +1042,12 @@
     "themeDark": "Switch to dark theme",
     "notes": "Notebook",
     "sequences": "Sequences",
-    "modules": "Study modules"
+    "modules": "Study modules",
+    "home": "Home",
+    "explore": "Explore",
+    "tabs": "Main areas",
+    "back": "Back",
+    "paths": "Paths"
   },
   "common": {
     "close": "Close",
@@ -3297,6 +3302,20 @@
                 "Not required: stores your own consent choice."
               ],
               [
+                "facodi-install-hint",
+                "Session storage; local storage only with permission",
+                "Remembers that you dismissed the suggestion to install FACODI. Only created when you dismiss it.",
+                "Until you close the tab, or until you withdraw permission",
+                "Not required for the session. Required to remember between visits (“Remember language and theme” option)."
+              ],
+              [
+                "facodi-stale-bundle-reload",
+                "Session storage",
+                "Prevents a reload loop when a new FACODI version replaces files of the open version. Stores only the time of the last reload.",
+                "Until you close the tab",
+                "Not required: technical, with no personal data, and used to deliver the application you open."
+              ],
+              [
                 "facodi-notes:v1:guest",
                 "Local storage",
                 "Stores notes you write without signing in on this device. After signing in, you can choose to import them; importing is not automatic.",
@@ -4864,5 +4883,16 @@
       "practice": "Solve available exercises or past papers without checking the solutions. Review your mistakes.",
       "review": "Explain the concepts in your own words, retry difficult exercises and check whether you reached your goal."
     }
+  },
+  "install": {
+    "action": "Install FACODI",
+    "title": "FACODI on your home screen",
+    "description": "Opens in one tap, full screen, like an app. No store, and it barely uses any space.",
+    "iosShare": "Tap Share in the browser bar.",
+    "iosAdd": "Choose “Add to Home Screen”.",
+    "dismiss": "Dismiss the install suggestion"
+  },
+  "connectivity": {
+    "offline": "You are offline. What has already loaded stays available; the rest returns with the network."
   }
 }

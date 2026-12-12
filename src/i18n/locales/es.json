@@ -1042,7 +1042,12 @@
     "themeDark": "Cambiar al tema oscuro",
     "notes": "Cuaderno",
     "sequences": "Secuencias",
-    "modules": "Módulos de estudio"
+    "modules": "Módulos de estudio",
+    "home": "Inicio",
+    "explore": "Explorar",
+    "tabs": "Áreas principales",
+    "back": "Volver",
+    "paths": "Caminos"
   },
   "common": {
     "close": "Cerrar",
@@ -3297,6 +3302,20 @@
                 "No necesario: guarda tu propia elección de consentimiento."
               ],
               [
+                "facodi-install-hint",
+                "Almacenamiento de sesión; almacenamiento local solo con autorización",
+                "Recuerda que descartaste la sugerencia de instalar FACODI. Solo se crea cuando la descartas.",
+                "Hasta que cierres la pestaña, o hasta que retires la autorización",
+                "No necesario en la sesión. Necesario para recordar entre visitas (opción «Recordar idioma y tema»)."
+              ],
+              [
+                "facodi-stale-bundle-reload",
+                "Almacenamiento de sesión",
+                "Evita recargar la página en bucle cuando una nueva versión de FACODI sustituye archivos de la versión abierta. Guarda solo la hora de la última recarga.",
+                "Hasta que cierres la pestaña",
+                "No necesario: es técnico, sin datos personales, y sirve para entregar la aplicación que abres."
+              ],
+              [
                 "facodi-notes:v1:guest",
                 "Almacenamiento local",
                 "Guarda en este dispositivo las notas que escribes sin iniciar sesión. Después de entrar en la cuenta puedes elegir importarlas; no se importan automáticamente.",
@@ -4864,5 +4883,16 @@
       "practice": "Resuelve los ejercicios o exámenes disponibles sin consultar las soluciones. Revisa tus errores.",
       "review": "Explica los conceptos con tus propias palabras, repite los ejercicios difíciles y comprueba si alcanzaste tu objetivo."
     }
+  },
+  "install": {
+    "action": "Instalar FACODI",
+    "title": "FACODI en tu pantalla de inicio",
+    "description": "Se abre con un toque, a pantalla completa, como una app. Sin tienda y casi sin ocupar espacio.",
+    "iosShare": "Toca Compartir en la barra del navegador.",
+    "iosAdd": "Elige «Añadir a pantalla de inicio».",
+    "dismiss": "Descartar la sugerencia de instalación"
+  },
+  "connectivity": {
+    "offline": "Sin conexión. Lo que ya se cargó sigue disponible; el resto vuelve con la red."
   }
 }

@@ -51,7 +51,8 @@ describe('SiteHeader', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
     const panel = screen.getByRole('dialog', { name: 'Main navigation' });
     expect(within(panel).getAllByRole('link', { name: 'Suggest a resource' })).toHaveLength(1);
-    expect(within(panel).getAllByRole('link', { name: 'My FACODI' })).toHaveLength(1);
+    // The mobile tab bar owns the primary areas, so the menu does not repeat them.
+    expect(within(panel).queryByRole('link', { name: 'My FACODI' })).not.toBeInTheDocument();
   });
 
   it('shows icons and the suggestion link in the public navigation', async () => {

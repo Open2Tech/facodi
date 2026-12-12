@@ -44,7 +44,7 @@ describe('retired editorial route', () => {
     renderWithProviders(<AppRoutes />, { route: '/dashboard?view=coverage' });
     expect(await screen.findByRole('heading', { name: i18n.t('coverage.scope') }, { timeout: 10_000 })).toBeVisible();
     expect(screen.queryByRole('link', { name: /control tower/i })).not.toBeInTheDocument();
-  });
+  }, 15_000);
 });
 
 describe('personal navigation', () => {

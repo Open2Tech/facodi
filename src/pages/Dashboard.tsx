@@ -19,6 +19,7 @@ import { MonthlyChallenge } from '@/components/sequence/MonthlyChallenge';
 import { LearnerDiscoveryOverview } from '@/components/dashboard/LearnerDiscoveryOverview';
 import { MyCourse } from '@/components/dashboard/MyCourse';
 import { IfesProgressOverview } from '@/components/course/IfesProgressOverview';
+import { InstallAppPrompt } from '@/components/layout/InstallAppPrompt';
 
 const EducationalCoverageDashboard = lazy(() => import('@/components/dashboard/EducationalCoverageDashboard'));
 
@@ -41,7 +42,7 @@ export default function Dashboard() {
       <h1 className="break-words text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-5xl">{t('nav.dashboard')}</h1>
       <p className="mt-3 max-w-prose text-muted-foreground">{name ? t('dashboard.welcome', { name }) : t('dashboard.description')}</p>
       {!name && <p className="mt-3 text-sm"><Link to="/my/profile" className="font-semibold underline underline-offset-4">{t('dashboard.addName')}</Link></p>}
-      <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4 border-t border-input pt-5 text-sm">
+      <dl className="mt-6 flex flex-wrap max-sm:hidden gap-x-10 gap-y-4 border-t border-input pt-5 text-sm">
         <div><dt className="text-muted-foreground">{t('auth.email')}</dt><dd className="mt-1 break-all font-medium">{user?.email}</dd></div>
         <div><dt className="text-muted-foreground">{t('dashboard.role')}</dt><dd className="mt-1"><span className="inline-flex border border-foreground/40 bg-primary px-2.5 py-0.5 font-mono text-xs font-semibold text-brand-ink">{t(`roles.${role}`)}</span></dd></div>
       </dl>
@@ -52,6 +53,7 @@ export default function Dashboard() {
       <ArrowUpRight className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true"/>
     </Link>}
     <ContinueLearning className="mt-8" />
+    <InstallAppPrompt variant="card" className="mt-6" />
     <StudySectionIndex label={t('dashboard.shortcuts')} sections={[
       { hash: '#my-course', label: t('myCourse.eyebrow'), icon: BookOpen, visible: Boolean(user) },
       { hash: '#dashboard-sequences', label: t('sequences.overviewTitle'), icon: ListVideo },
