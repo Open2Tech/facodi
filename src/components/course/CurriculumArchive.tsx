@@ -1,9 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, History } from 'lucide-react';
-import { listCourseCurriculumArchives } from '@/entities/course/curriculumArchive.api';
-import { courseKeys } from '@/entities/course/course.keys';
 import { PageState } from '@/components/layout/PageState';
+import { useCourseCurriculumArchives } from '@/features/courses/queries/useCourses';
 import type { Json } from '@/integrations/supabase/types';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 
@@ -59,11 +57,7 @@ function comparisonInfo(value: Json): { exactOverlap: number | null; equivalence
  */
 export function CurriculumArchive({ courseId }: { courseId: string }) {
   const { t } = useTranslation();
-  const query = useQuery({
-    queryKey: courseKeys.curriculumArchives(courseId),
-    queryFn: ({ signal }) => listCourseCurriculumArchives(courseId, signal),
-    staleTime: 10 * 60_000,
-  });
+  const query = useCourseCurriculumArchives(courseId);
 
   if (query.isPending) return <PageState loading compact />;
   if (query.error) return <PageState compact description={t('courseArchive.error')} retry={() => void query.refetch()} />;

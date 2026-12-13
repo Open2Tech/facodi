@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { useUnit } from '@/features/courses/queries/useCourses';
-import { useUnitSequences } from '@/features/sequences/useSequences';
+import { useChallengeCommunityCompletions, useUnitSequences } from '@/features/sequences/useSequences';
+import { challengeFor, type MonthlyChallenge } from '@/entities/sequence/monthlyChallenge';
 import { getEnv } from '@/shared/config/env';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { server } from '@/shared/test/mswServer';
@@ -26,6 +27,14 @@ function UnitQueries() {
     {sequences.isError && <p>Sequence error</p>}
     {sequences.data?.map(item => <p key={item.id}>{item.title}</p>)}
   </>;
+}
+
+function ChallengeCompletions({ challenge }: { challenge: MonthlyChallenge | null }) {
+  const query = useChallengeCommunityCompletions(challenge);
+  if (!challenge) return <p>No challenge</p>;
+  if (query.isPending) return <p>Challenge loading</p>;
+  if (query.isError) return <p>Challenge error</p>;
+  return <p>{query.data ?? 'Hidden total'}</p>;
 }
 
 describe('unit sequence loading', () => {
@@ -85,5 +94,36 @@ describe('unit sequence loading', () => {
     renderWithProviders(<UnitQueries />);
     expect(await screen.findByText('Sequence error')).toBeVisible();
     expect(pathRequests).toBe(0);
+  });
+});
+
+describe('monthly challenge community completions', () => {
+  it('loads the privacy-safe total using the challenge month bounds', async () => {
+    const challenge = challengeFor(new Date(2026, 11, 18))!;
+    server.use(
+      http.post(`${base}/rpc/get_public_sequence_community_completions_v1`, async ({ request }) => {
+        expect(await request.json()).toEqual({
+          p_slug: challenge.slug,
+          p_from: '2026-12-01T00:00:00.000Z',
+          p_to: '2027-01-01T00:00:00.000Z',
+        });
+        return HttpResponse.json(123);
+      }),
+    );
+    renderWithProviders(<ChallengeCompletions challenge={challenge} />);
+    expect(await screen.findByText('123')).toBeVisible();
+  });
+
+  it('does not request a total when there is no challenge this month', () => {
+    let requests = 0;
+    server.use(
+      http.post(`${base}/rpc/get_public_sequence_community_completions_v1`, () => {
+        requests++;
+        return HttpResponse.json(123);
+      }),
+    );
+    renderWithProviders(<ChallengeCompletions challenge={null} />);
+    expect(screen.getByText('No challenge')).toBeVisible();
+    expect(requests).toBe(0);
   });
 });

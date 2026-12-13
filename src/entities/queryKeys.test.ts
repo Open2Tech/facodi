@@ -27,6 +27,7 @@ describe('FACODI query isolation', () => {
     expect(courseKeys.outcomes('unit-a')).not.toEqual(courseKeys.outcomes('unit-b'));
     expect(courseKeys.coverage('course-a')).not.toEqual(courseKeys.coverage('course-b'));
     expect(courseKeys.courseUnits('a')).not.toEqual(courseKeys.detail('a'));
+    expect(courseKeys.curriculumArchives('course-a')).not.toEqual(courseKeys.curriculumArchives('course-b'));
     expect(courseKeys.linkedAssets('a', ['video', 'playlist'])).toEqual(courseKeys.linkedAssets('a', ['playlist', 'video']));
     expect(courseKeys.linkedAssets('a', ['video'])).not.toEqual(courseKeys.linkedAssets('a', ['playlist']));
   });
@@ -74,6 +75,8 @@ describe('FACODI query isolation', () => {
     expect(sequenceKeys.forUnitPath('course', 'unit').slice(0, 3)).toEqual(sequenceKeys.public);
     expect(sequenceKeys.forUnitPath('course-a', 'unit')).not.toEqual(sequenceKeys.forUnitPath('course-b', 'unit'));
     expect(sequenceKeys.forUnitPath('course', 'unit-a')).not.toEqual(sequenceKeys.forUnitPath('course', 'unit-b'));
+    expect(sequenceKeys.challengeCompletions('challenge-a', '2026-12')).not.toEqual(sequenceKeys.challengeCompletions('challenge-b', '2026-12'));
+    expect(sequenceKeys.challengeCompletions('challenge-a', '2026-12')).not.toEqual(sequenceKeys.challengeCompletions('challenge-a', '2027-01'));
     expect(sequenceKeys.forVideo('v1').slice(0, 3)).toEqual(['facodi', 'sequences', 'public']);
     expect(sequenceKeys.videoCompletion('alice', 'v1').slice(0, 4)).toEqual(sequenceKeys.progressAll('alice'));
   });

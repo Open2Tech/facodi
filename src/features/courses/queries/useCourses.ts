@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { unitQueryOptions } from './unitQuery';
 import { courseKeys } from '@/entities/course/course.keys';
 import { listCultureResources, listCultureReview, releaseReviewedCulturalVideo, withdrawReviewedCulturalVideo } from '@/entities/course/course.api';
+import { listCourseCurriculumArchives } from '@/entities/course/curriculumArchive.api';
 import type { CultureWithdrawalPayload } from '@/entities/course/cultureWithdrawal';
 import type { CultureReleasePayload } from '@/entities/course/cultureRelease';
 import type { CultureParams } from '@/entities/course/culture';
@@ -99,6 +100,14 @@ export function useTopics(enabled = true) {
 }
 export function useCourseUnits(slug: string) {
   return useQuery({ queryKey: courseKeys.courseUnits(slug), queryFn: ({ signal }) => listCourseUnits(slug, signal), enabled: !!slug, staleTime: 5 * 60_000 });
+}
+
+export function useCourseCurriculumArchives(courseId: string) {
+  return useQuery({
+    queryKey: courseKeys.curriculumArchives(courseId),
+    queryFn: ({ signal }) => listCourseCurriculumArchives(courseId, signal),
+    staleTime: 10 * 60_000,
+  });
 }
 
 export function useCourse(slug: string) {
