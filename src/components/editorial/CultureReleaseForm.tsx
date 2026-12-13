@@ -60,7 +60,7 @@ function ReviewForm({ snapshot, title, onRelease, onCancel }: Props) {
       {CULTURE_REVIEW_CHECKS.map(key => <label key={key} htmlFor={checksId + key}
         className="flex min-h-11 cursor-pointer items-start gap-3 border border-input p-3 text-sm">
         <Checkbox id={checksId + key} checked={checks[key] === true} disabled={busy || completed || failed}
-          className="mt-1 h-5 w-5" onCheckedChange={value => setChecks(previous => ({ ...previous, [key]: value === true }))} />
+          variant="aligned" onCheckedChange={value => setChecks(previous => ({ ...previous, [key]: value === true }))} />
         <span className="min-w-0 break-words">{t('culture.decision.attestation.' + key)}</span>
       </label>)}
       <FormField label={t('culture.decision.note')} hint={t('culture.decision.noteHint')}>

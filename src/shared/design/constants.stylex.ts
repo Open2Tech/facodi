@@ -29,6 +29,7 @@ export const motion = stylex.defineConsts({
 
 export const radii = stylex.defineConsts({
   none: '0px',
+  small: '2px',
 });
 
 export const shadows = stylex.defineConsts({

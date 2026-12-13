@@ -373,7 +373,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
         </section>}
       </div>
       <aside aria-label={t('video.context')} className="space-y-6 self-start lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        {context.isPending ? <div className="space-y-3"><Skeleton className="h-56 w-full" /><Skeleton className="h-64 w-full" /></div>
+        {context.isPending ? <div className="space-y-3"><Skeleton shape="details" /><Skeleton shape="related" /></div>
           : context.error ? <PageState compact className="my-0" description={context.error.message} retry={() => void context.refetch()} />
           : primary && unitHref ? <>
             <section aria-labelledby="video-unit" className="border border-foreground bg-primary p-5 text-brand-ink">

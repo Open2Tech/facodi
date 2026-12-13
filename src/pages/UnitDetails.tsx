@@ -208,7 +208,7 @@ export default function UnitDetails() {
       <div className="min-w-0 space-y-10">
         {composedPending && <UnitClassroom title={t('composedPath.title')} busy>
           <p role="status" className="mt-3 text-sm text-muted-foreground">{t('common.loading')}</p>
-          <Skeleton className="mt-5 h-24 w-full" />
+          <div className="mt-5"><Skeleton shape="summary" /></div>
         </UnitClassroom>}
         {sequences.isError && <PageState compact description={t('common.error')} retry={() => void sequences.refetch()} />}
         {composedPath && <UnitComposedStudyPath config={composedPath} sequences={unitSequences} modules={modulesQuery.data ?? []}
@@ -218,7 +218,7 @@ export default function UnitDetails() {
         <UnitLabs groups={labs} courseSlug={course.slug} unitSlug={unit.slug} />
         {(openVideoLibrary || !!videoList.length || !!videos.error || (!composedPending && (!hasPath || videos.isLoading))) && <UnitVideoLibraryFrame collapsed={hasPath} count={videoList.length} forceOpen={openVideoLibrary}><section aria-labelledby="unit-resources">
           <LearningSectionHeading id="unit-resources">{t('unit.resources')}</LearningSectionHeading>
-          {videos.isLoading ? <ul className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map(key => <li key={key}><Skeleton className="aspect-video w-full" /></li>)}</ul>
+          {videos.isLoading ? <ul aria-hidden="true" className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map(key => <li key={key}><Skeleton shape="video" /></li>)}</ul>
             : videos.error ? <PageState compact description={videos.error.message} retry={() => void videos.refetch()} />
             : selected && selectedInfo ? <>
               <p className="mt-2 text-sm text-muted-foreground">{t('unit.videoCount', { count: videoList.length })}</p>
@@ -227,7 +227,7 @@ export default function UnitDetails() {
                 <div className="min-w-0">
                   <div>
                     {selectedInfo.youtubeId
-                      ? <Suspense fallback={<Skeleton className="aspect-video w-full" />}>
+                      ? <Suspense fallback={<Skeleton shape="video" />}>
                         <StudyVideo key={selected.id} resource={{ id: selected.id, slug: selected.slug, title: selected.title, type: 'video' }}
                           videoId={selectedInfo.youtubeId} info={selectedInfo} autoPlay={engaged} onPlay={() => setEngaged(true)} />
                       </Suspense>
