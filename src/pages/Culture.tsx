@@ -55,7 +55,7 @@ export default function Culture() {
       <label htmlFor="culture-search" className="block text-sm font-medium">{t('culture.search')}</label>
       <div className="relative max-w-2xl">
         <Search className="pointer-events-none absolute left-4 top-4 size-5 text-muted-foreground" aria-hidden="true" />
-        <SearchInput id="culture-search" value={filters.search} onSearch={value => filter('q', value.slice(0, 120))} placeholder={t('culture.search')} className="h-14 pl-12 text-base" />
+        <SearchInput id="culture-search" value={filters.search} onSearch={value => filter('q', value.slice(0, 120))} placeholder={t('culture.search')} variant="prominent" />
       </div>
       <div role="group" aria-label={t('culture.themes')} className="flex flex-wrap gap-2">
         {(['', ...CULTURE_THEMES] as const).map(theme => <Button key={theme} type="button" variant={filters.theme === theme ? 'default' : 'outline'} aria-pressed={filters.theme === theme} className="min-h-11 whitespace-normal" onClick={() => filter('theme', theme)}>{theme ? t('culture.theme.' + theme) : t('culture.all')}</Button>)}

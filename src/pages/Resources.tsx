@@ -85,7 +85,7 @@ export default function Resources() {
       <div className="relative max-w-3xl">
         <Search className="pointer-events-none absolute left-4 top-4 h-5 w-5 text-muted-foreground" aria-hidden="true" />
         <SearchInput id="resource-search" value={search} onSearch={value => filter('search', value)}
-          placeholder={t('resourceExplorer.searchPlaceholder')} className="h-14 pl-12 text-base" />
+          placeholder={t('resourceExplorer.searchPlaceholder')} variant="prominent" />
       </div>
     </div>
     <Collapsible open={filtersOpen} onOpenChange={setFiltersOpen} className="border-b border-input pb-5">

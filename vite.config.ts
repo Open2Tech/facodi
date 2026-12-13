@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => {
           type: 'commonJS',
         },
         useCSSLayers: {
-          before: ['base', 'components'],
+          before: ['reset', 'base', 'components'],
           after: ['utilities'],
           prefix: 'facodi',
         },

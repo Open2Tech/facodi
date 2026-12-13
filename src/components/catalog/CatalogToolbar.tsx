@@ -22,7 +22,7 @@ export function CatalogToolbar({ search, language, onFilter, withLanguage = true
   const { t } = useTranslation();
   return <div className="mb-8 mt-9 flex flex-col gap-5 border-t border-input pt-5 sm:flex-row">
     <label className="min-w-0 flex-1 space-y-2 text-sm font-medium"><span className="block">{searchLabel ?? t('catalog.search')}</span>
-      <SearchInput className="min-h-11" value={search} onSearch={value => onFilter('search', value)} placeholder={searchPlaceholder ?? t('catalog.searchPlaceholder')} />
+      <SearchInput value={search} onSearch={value => onFilter('search', value)} placeholder={searchPlaceholder ?? t('catalog.searchPlaceholder')} />
     </label>
     {withLanguage && <label className="space-y-2 text-sm font-medium"><span className="block">{t('common.language')}</span>
       <select className={cn(formSelectClass, 'sm:w-48')} value={language} onChange={e => onFilter('language', e.target.value)}>

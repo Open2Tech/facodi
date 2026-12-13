@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import * as stylex from '@stylexjs/stylex';
 import { ArrowLeft, BookOpenCheck, FileSearch, Globe, Lightbulb, Link2, RotateCcw, Scale, ShieldCheck } from 'lucide-react';
 import { unitPath } from '@/entities/course/course.paths';
 import { classifyLicense, parseSuggestionTags, rankUnits, recognizeUrl, type Recognition } from '@/entities/suggestion/recognition';
@@ -30,7 +31,12 @@ import { Input } from '@/components/ui/input';
 import { LegalRichText } from '@/components/legal/LegalRichText';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { fonts } from '@/shared/design/constants.stylex';
 
+const styles = stylex.create({
+  url: { fontFamily: fonts.mono },
+  license: { flexGrow: 1, flexShrink: 1, flexBasis: '8rem', fontFamily: fonts.mono },
+});
 
 /** A word-overlap match is preselected only when it shares at least half of the vocabulary. */
 const PRESELECT_SCORE = 50;
@@ -162,7 +168,7 @@ export default function SuggestResource() {
           <label htmlFor="suggest-url" className="block text-sm font-semibold">{t('suggest.url')}</label>
           <div className="mt-2 flex flex-col gap-3 sm:flex-row">
             <Input id="suggest-url" type="url" inputMode="url" maxLength={2048} value={urlDraft} placeholder="https://" disabled={busy}
-              aria-invalid={urlError} aria-describedby="suggest-url-hint" className="min-h-11 min-w-0 font-mono"
+              aria-invalid={urlError} aria-describedby="suggest-url-hint" xstyle={styles.url}
               onChange={event => { setUrlDraft(event.target.value); setUrlError(false); }} />
             <Button type="submit" className={learningActionClass('primary', 'shrink-0')} disabled={!urlDraft.trim() || busy}>
               <FileSearch aria-hidden="true" />{t('suggest.analyse')}
@@ -218,7 +224,7 @@ export default function SuggestResource() {
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField label={t('suggest.fields.license')} error={errors.license?.message} hint={t('suggest.licenseHint')}>
               {props => <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <Input {...props} maxLength={80} className="min-w-0 flex-1 basis-32 font-mono" placeholder="CC BY 4.0" {...form.register('license')} />
+                <Input {...props} maxLength={80} xstyle={styles.license} placeholder="CC BY 4.0" {...form.register('license')} />
                 <span className={cn('shrink-0 px-2 py-1 text-xs font-semibold text-ink', LICENSE_FILLS[licenseClass])} aria-live="polite">
                   {t(`suggest.licenseClass.${licenseClass}`)}
                 </span>

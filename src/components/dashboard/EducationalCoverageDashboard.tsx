@@ -226,7 +226,7 @@ export default function EducationalCoverageDashboard() {
       <section className="space-y-3" aria-labelledby="coverage-units">
         <h2 id="coverage-units" className={managementHeading}>{t('coverage.units')}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.search')}</span><Input className="min-h-11" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}} placeholder={t('coverage.search')}/></label>
+          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.search')}</span><Input value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}} placeholder={t('coverage.search')}/></label>
           <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.gaps')}</span><select className={selectClass} value={gap} onChange={e=>filter(e.target.value as GapFilter)}>{gapFilters.map(g=><option key={g} value={g}>{t('coverage.filter.'+g)}</option>)}</select></label>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3"><p aria-live="polite" className="text-sm text-muted-foreground">{t('coverage.results',{count:filtered.length})}</p><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" disabled={!filtered.length||query.isFetching} onClick={()=>downloadCoverageCsv(filtered,data.generated_at,gap)}>{t('coverageCsv.download')}</Button><Button variant="ghost" size="sm" onClick={reset}>{t('coverage.reset')}</Button></div></div>

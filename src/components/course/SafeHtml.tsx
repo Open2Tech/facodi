@@ -7,5 +7,5 @@ export function SafeHtml({ html }: { html: string | null }) {
     ALLOWED_ATTR: ['href', 'title'],
     ALLOW_DATA_ATTR: false,
   }), [html]);
-  return <div className="prose max-w-prose break-words text-foreground prose-headings:font-sans prose-a:text-foreground dark:prose-invert" dangerouslySetInnerHTML={{ __html: clean }} />;
+  return <div className="max-w-prose break-words text-foreground" dangerouslySetInnerHTML={{ __html: clean }} />;
 }

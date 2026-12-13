@@ -1018,3 +1018,18 @@ worktree or production data was removed.
   anon RPC timing confirms warm-up: catalog counts 2.2 s cold, then
   0.25–0.31 s; course catalog 1.0 s, then 0.53–0.63 s. A compute upgrade was
   declined; revisit it if cold timeouts start exhausting the three retries.
+
+### StyleX shared Input and dependency cleanup — 2026-12-13
+
+- `Input` and all its callers migrated to semantic StyleX variants and a
+  narrow typed extension. Tailwind Preflight is now in a lower `reset` layer;
+  without this, the browser reset won against StyleX padding and typography.
+- Removed 24 unused UI primitives, orphaned helpers, CVA and other unused
+  packages (53 to 35 direct production dependencies, 30 to 29 development).
+- Local gates passed: typecheck, lint, frozen install, production build,
+  1,196 Vitest tests, 102 Node tests, and seven Chromium checks against the
+  compiled build, including focus in both themes and mobile/desktop spacing.
+- Pending: CI, review, and production verification for this batch. Next:
+  migrate Button variants including `asChild`, learning-action links and
+  alert-dialog actions, then the shell and route surfaces. Tailwind and its
+  tooling remain required by live UI; do not remove them before parity checks.

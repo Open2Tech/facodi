@@ -103,7 +103,7 @@ export default function CommunityJoin() {
       </label>
       <label className="block space-y-2 text-sm font-semibold">
         <span>{t('communityJoin.portfolio')}</span>
-        <Input className="min-h-11" type="url" maxLength={500} placeholder="https://..."
+        <Input type="url" maxLength={500} placeholder="https://..."
           value={portfolioUrl} disabled={submit.isPending}
           onChange={event => setPortfolioUrl(event.target.value)} />
       </label>

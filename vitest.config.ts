@@ -14,7 +14,7 @@ export default defineConfig({
         type: 'commonJS',
       },
       useCSSLayers: {
-        before: ['base', 'components'],
+        before: ['reset', 'base', 'components'],
         after: ['utilities'],
         prefix: 'facodi',
       },
