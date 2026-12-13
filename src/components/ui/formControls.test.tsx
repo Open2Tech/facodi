@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { renderWithProviders } from '@/shared/test/renderWithProviders';
+import { SectionLink } from '@/components/layout/SectionLink';
 import { Button } from './button';
 import { Input } from './input';
 import { Textarea } from './textarea';
@@ -21,5 +23,13 @@ describe('shared form controls', () => {
     render(<Button asChild variant="outline" className="h-auto"><a href="/about">About</a></Button>);
     expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
     expect(screen.getByRole('link', { name: 'About' })).toHaveClass('h-auto');
+  });
+  it('preserves the current route and search for contextual section links', () => {
+    renderWithProviders(
+      <Button asChild layout="contextual"><SectionLink hash="#unit-study-path">Start learning</SectionLink></Button>,
+      { route: '/courses/a/units/b?v=lesson' },
+    );
+    expect(screen.getByRole('link', { name: 'Start learning' })).toHaveAttribute('href', '/courses/a/units/b?v=lesson#unit-study-path');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

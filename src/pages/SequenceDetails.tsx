@@ -1,4 +1,3 @@
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
 import { SectionLink } from '@/components/layout/SectionLink';
@@ -43,6 +42,12 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { plainText } from '@/shared/lib/text';
 import { cn } from '@/lib/utils';
 import { useContextSearchParams } from '@/shared/hooks/useContextSearchParams';
+import * as stylex from '@stylexjs/stylex';
+import { spacing } from '@/shared/design/constants.stylex';
+
+const actionStyles = stylex.create({
+  afterContent: { marginTop: spacing.md },
+});
 
 /** Positions closer than this to the start are not worth resuming from. */
 const RESUME_MIN_SECONDS = 15;
@@ -427,9 +432,9 @@ export default function SequenceDetails() {
             <h4 id="sequence-mission-heading" className="mt-2 text-lg font-semibold">{t('studyMissions.title')}</h4>
             <p className="mt-2 text-sm leading-relaxed">{selected.activity}</p>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t('studyMissions.notice')}</p>
-            <SectionLink hash="#sequence-notes" className={learningActionClass('link', 'mt-4')}>
+            <Button asChild layout="contextual" variant="link" xstyle={actionStyles.afterContent}><SectionLink hash="#sequence-notes">
               {t('studyMissions.notebook')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </SectionLink>
+            </SectionLink></Button>
           </section>}
     </section> : <PageState level="h2" title={t('sequences.noLessons')} description={t('sequences.noLessonsText')} />}
 

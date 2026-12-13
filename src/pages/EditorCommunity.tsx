@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ExternalLink, HeartHandshake, ShieldCheck } from 'lucide-react';
+import { ExternalLink, HeartHandshake, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { listPendingParticipationRequests, reviewParticipationRequest, type ParticipationDecision } from '@/entities/community/community.api';
 import { communityKeys } from '@/entities/community/community.keys';
 import { safeExternalUrl } from '@/shared/lib/navigation';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { Button } from '@/components/ui/button';
+import { BackLink } from '@/components/layout/BackLink';
 import { PageState } from '@/components/layout/PageState';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -41,9 +40,7 @@ export default function EditorCommunity() {
   });
   const source = safeExternalUrl(selected?.portfolio_url ?? null);
   return <article>
-    <Link to="/editor" className={learningActionClass('link', 'mb-6')}>
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('communityJoin.backEditor')}
-    </Link>
+    <BackLink to="/editor">{t('communityJoin.backEditor')}</BackLink>
     <header className="mb-10 border-b border-foreground pb-9">
       <div className="mb-5 grid h-12 w-12 place-items-center border border-foreground bg-brand-mint text-ink">
         <HeartHandshake className="h-6 w-6" aria-hidden="true" />
@@ -98,9 +95,9 @@ export default function EditorCommunity() {
         </label>
         {moderation.error && <p role="alert" className="text-sm text-destructive">{moderation.error.message}</p>}
         <div className="flex flex-wrap gap-3">
-          <Button type="button" variant="outline" className={learningActionClass('secondary')} disabled={moderation.isPending}
+          <Button type="button" layout="contextual" variant="outline" disabled={moderation.isPending}
             onClick={() => setDecision({ id: selected.id, action: 'rejected' })}>{t('communityJoin.reject')}</Button>
-          <Button type="button" className={learningActionClass()} disabled={moderation.isPending || !!decision}
+          <Button type="button" layout="contextual" disabled={moderation.isPending || !!decision}
             onClick={() => setDecision({ id: selected.id, action: 'accepted' })}>{t('communityJoin.accept')}</Button>
         </div>
         {decision && selected.id !== decision.id && <p role="alert" className="text-sm text-destructive">{t('common.error')}</p>}
@@ -110,11 +107,11 @@ export default function EditorCommunity() {
             {decision.action==='accepted' ? t('communityJoin.acceptNote') : t('communityJoin.rejectNote')}
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button type="button" disabled={moderation.isPending || selected.id !== decision.id} className={learningActionClass()}
+            <Button type="button" disabled={moderation.isPending || selected.id !== decision.id} layout="contextual"
               onClick={() => { if (!moderation.isPending && selected.id === decision.id && !requests.isError) moderation.mutate({id:decision.id,action:decision.action,explanation:note}); }}>
               {t('common.confirm')}
             </Button>
-            <Button type="button" variant="outline" className={learningActionClass('secondary')} disabled={moderation.isPending}
+            <Button type="button" layout="contextual" variant="outline" disabled={moderation.isPending}
               onClick={() => setDecision(null)}>{t('common.cancel')}</Button>
           </div>
         </div>}

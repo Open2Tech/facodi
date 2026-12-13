@@ -9,13 +9,18 @@ import { useAuth } from '@/features/auth/useAuth';
 import { sessionNoteDraftKey } from '@/entities/notes/notes.drafts';
 import { useResourceNotes } from '@/features/notes/useNotebook';
 import { useNoteActions } from '@/features/notes/useNoteActions';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { PageState } from '@/components/layout/PageState';
 import { cn } from '@/lib/utils';
 import { NoteCard } from './NoteCard';
 import { ExportNotesPdfButton } from './ExportNotesPdfButton';
 import { NoteComposer } from './NoteComposer';
 import { GuestImport, NotebookStorage } from './NotebookStorage';
+import * as stylex from '@stylexjs/stylex';
+
+const actionStyles = stylex.create({
+  pushEnd: { marginInlineStart: 'auto' },
+  fullWidth: { width: '100%' },
+});
 
 type Filter = 'all' | 'timed' | 'code';
 // Keep feedback clear of the drawer, which owns the right edge while open.
@@ -76,7 +81,7 @@ export function StudyNotebook({ resource, timed, playerTime, onSeek, open, onOpe
               ? <><h3 className="text-xl font-semibold tracking-[-0.02em]">{t('notes.title')}</h3><p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{resource.title}</p></>
               : <><SheetTitle className="text-xl tracking-[-0.02em]">{t('notes.title')}</SheetTitle><SheetDescription className="mt-0.5 line-clamp-2">{resource.title}</SheetDescription></>}
           </div>
-          <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)} className={learningActionClass('secondary', 'ml-auto')}><X aria-hidden="true" />{t('notes.close')}</Button>
+          <Button type="button" layout="contextual" variant="outline" xstyle={actionStyles.pushEnd} onClick={() => onOpenChange(false)}><X aria-hidden="true" />{t('notes.close')}</Button>
         </div>
         {timed && <p className="mt-4 flex items-center gap-2 border border-input bg-muted/60 px-3 py-2 text-xs">
           <span aria-hidden="true" className={cn('h-2 w-2 shrink-0', playerTime !== null ? 'bg-brand-mint ring-1 ring-foreground' : 'bg-muted-foreground/50')} />
@@ -139,8 +144,8 @@ export function StudyNotebook({ resource, timed, playerTime, onSeek, open, onOpe
         <GuestImport />
         {notebook.isGuest && <p className="text-xs">{t('notes.guestNotice')} <Link to={`/login?next=${encodeURIComponent(signInReturn ?? `${location.pathname}${location.search}${location.hash}`)}`} state={location.state} className="font-semibold underline underline-offset-4">{t('notes.signIn')}</Link></p>}
         <div className="grid gap-2 sm:grid-cols-2">
-          <Button type="button" variant="outline" className={learningActionClass('secondary', 'w-full')} disabled={!notebook.ready || notebook.failed || !notes.length} onClick={exportMarkdown}><Download />{t('notes.export')}</Button>
-          <ExportNotesPdfButton className="w-full" notes={notebook.ready && !notebook.failed ? notes : []} resource={resource} />
+          <Button type="button" layout="contextual" variant="outline" xstyle={actionStyles.fullWidth} disabled={!notebook.ready || notebook.failed || !notes.length} onClick={exportMarkdown}><Download />{t('notes.export')}</Button>
+          <ExportNotesPdfButton xstyle={actionStyles.fullWidth} notes={notebook.ready && !notebook.failed ? notes : []} resource={resource} />
         </div>
       </footer>
   </>;

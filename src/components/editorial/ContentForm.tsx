@@ -10,7 +10,6 @@ import { formSelectClass } from '@/components/auth/formSelectClass';
 import { FormField } from '@/components/auth/FormField';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/useAuth';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
@@ -92,6 +91,6 @@ export function ContentForm({ kind, content, saving, onSave, onCancel, error }: 
     {kind === 'curricular_units' && <RelationPicker disabled={busy} kind="courses" label={t('editor.course')} value={form.watch('course_id')} onChange={value => form.setValue('course_id', value, { shouldValidate: true, shouldDirty: true })} error={form.formState.errors.course_id?.message} />}
     {kind !== 'learning_objects' && <RelationPicker disabled={busy} kind="learning_objects" label={t('editor.resource')} value={form.watch('learning_object_id')} onChange={value => form.setValue('learning_object_id', value, { shouldValidate: true, shouldDirty: true })} error={form.formState.errors.learning_object_id?.message} />}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    <div className="flex flex-wrap gap-3"><Button type="submit" className={learningActionClass()} disabled={busy}>{t(saving ? 'common.working' : 'common.save')}</Button><Button type="button" variant="outline" className={learningActionClass('secondary')} disabled={busy} onClick={onCancel}>{t('common.cancel')}</Button></div>
+    <div className="flex flex-wrap gap-3"><Button type="submit" layout="contextual" disabled={busy}>{t(saving ? 'common.working' : 'common.save')}</Button><Button type="button" layout="contextual" variant="outline" disabled={busy} onClick={onCancel}>{t('common.cancel')}</Button></div>
   </form>;
 }

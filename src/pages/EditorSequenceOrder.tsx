@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, GripVertical, RotateCcw, Save } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, GripVertical, RotateCcw, Save } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -10,10 +10,10 @@ import { useSequences } from '@/features/sequences/useSequences';
 import { sequenceKeys } from '@/entities/sequence/sequence.keys';
 import { changedPositions, moveVideo, matchesOrderConfirmation, type OrderConfirmation } from '@/entities/sequence/sequence-order';
 import { youtubeThumbnail } from '@/entities/sequence/sequence';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { formSelectClass } from '@/components/auth/formSelectClass';
 import { PageState } from '@/components/layout/PageState';
 import { Button } from '@/components/ui/button';
+import { BackLink } from '@/components/layout/BackLink';
 import { Input } from '@/components/ui/input';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -101,10 +101,9 @@ function OrderEditor({ slug }: { slug: string }) {
           {t('editorSequenceOrder.lessonCount', { count: current.length })} · {t('editorSequenceOrder.revision', { count: source.revision })}
         </p>
       </div>
-      <Link to={`/sequences/${encodeURIComponent(source.slug)}`} target="_blank" rel="noopener noreferrer"
-        className={learningActionClass('link')}>
+      <Button asChild layout="contextual" variant="link"><Link to={`/sequences/${encodeURIComponent(source.slug)}`} target="_blank" rel="noopener noreferrer">
         {t('editorSequenceOrder.viewPublic')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-      </Link>
+      </Link></Button>
     </div>
     <p className="mb-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">{t('editorSequenceOrder.instructions')}</p>
     {mutation.error && <div role="alert" className="mb-4 border border-destructive p-4 text-sm">
@@ -173,10 +172,10 @@ function OrderEditor({ slug }: { slug: string }) {
       </ul>
     </section>}
     <div className="mt-6 flex flex-wrap gap-3">
-      <Button className={learningActionClass()} onClick={() => { if (!proposal || snapshot.isFetching) return; mutation.reset(); setConfirm({ ...proposal, original: [...original], proposed: [...draft] }); }} disabled={!dirty || busy || snapshot.isFetching}>
+      <Button layout="contextual" onClick={() => { if (!proposal || snapshot.isFetching) return; mutation.reset(); setConfirm({ ...proposal, original: [...original], proposed: [...draft] }); }} disabled={!dirty || busy || snapshot.isFetching}>
         <Save className="h-4 w-4" aria-hidden="true" />{t('editorSequenceOrder.save')}
       </Button>
-      <Button variant="outline" className={learningActionClass('secondary')} disabled={!dirty || busy || !!confirm}
+      <Button layout="contextual" variant="outline" disabled={!dirty || busy || !!confirm}
         onClick={() => { setDraft(original); mutation.reset(); }}>
         <RotateCcw className="h-4 w-4" aria-hidden="true" />{t('editorSequenceOrder.discard')}
       </Button>
@@ -211,9 +210,7 @@ export default function EditorSequenceOrder() {
   const filtered = all.filter(item => (item.title + ' ' + item.slug + ' ' + item.unitCodes.join(' '))
     .toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
   return <article>
-    <Link to="/editor" className={learningActionClass('link', 'mb-6')}>
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('editorSequenceOrder.back')}
-    </Link>
+    <BackLink to="/editor">{t('editorSequenceOrder.back')}</BackLink>
     <header className="mb-8 max-w-3xl">
       <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('editorSequenceOrder.title')}</h1>
       <p className="mt-4 text-muted-foreground">{t('editorSequenceOrder.description')}</p>

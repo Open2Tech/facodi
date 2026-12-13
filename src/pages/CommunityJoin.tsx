@@ -1,18 +1,17 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowUpRight, HeartHandshake, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, HeartHandshake, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/features/auth/useAuth';
 import {
   listMyParticipationRequests, submitParticipationRequest, withdrawParticipationRequest,
 } from '@/entities/community/community.api';
 import { communityKeys } from '@/entities/community/community.keys';
 import { Button } from '@/components/ui/button';
+import { BackLink } from '@/components/layout/BackLink';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { formSelectClass } from '@/components/auth/formSelectClass';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { PageState } from '@/components/layout/PageState';
 import { LegalRichText } from '@/components/legal/LegalRichText';
 
@@ -73,9 +72,7 @@ export default function CommunityJoin() {
   };
 
   return <article className="mx-auto max-w-3xl">
-    <Link to="/community" className={learningActionClass('link', 'mb-6')}>
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('communityJoin.back')}
-    </Link>
+    <BackLink to="/community">{t('communityJoin.back')}</BackLink>
     <header className="border-b border-foreground border-t-4 border-t-brand-mint pb-9 pt-6">
       <div className="flex items-center gap-3">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-foreground bg-brand-mint text-brand-ink">
@@ -121,7 +118,7 @@ export default function CommunityJoin() {
       {success && <p role="status" className="border border-foreground bg-brand-mint p-4 font-semibold text-brand-ink">
         {t('communityJoin.success')}
       </p>}
-      <Button type="submit" className={learningActionClass()} disabled={submit.isPending || !consent || motivation.trim().length < 30}>
+      <Button type="submit" layout="contextual" disabled={submit.isPending || !consent || motivation.trim().length < 30}>
         {submit.isPending ? t('common.working') : t('communityJoin.send')}
         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
       </Button>
@@ -144,12 +141,12 @@ export default function CommunityJoin() {
                 <p className="text-sm">{t('communityJoin.withdrawConfirm')}</p>
                 {withdrawal.error && <p role="alert" className="text-sm text-destructive">{withdrawal.error.message}</p>}
                 <div className="flex flex-wrap gap-2">
-                  <Button className={learningActionClass()} type="button" disabled={withdrawal.isPending}
+                  <Button layout="contextual" type="button" disabled={withdrawal.isPending}
                     onClick={() => withdrawal.mutate(item.id)}>{t('communityJoin.withdrawConfirmButton')}</Button>
-                  <Button className={learningActionClass('secondary')} variant="outline" type="button" disabled={withdrawal.isPending}
+                  <Button layout="contextual" variant="outline" type="button" disabled={withdrawal.isPending}
                     onClick={() => setWithdrawId(null)}>{t('common.cancel')}</Button>
                 </div>
-              </div> : <Button type="button" className={learningActionClass('secondary')} variant="outline" disabled={withdrawal.isPending}
+              </div> : <Button type="button" layout="contextual" variant="outline" disabled={withdrawal.isPending}
                 onClick={() => {withdrawal.reset();setWithdrawId(item.id);}}>
                   {t('communityJoin.withdraw')}
               </Button>}

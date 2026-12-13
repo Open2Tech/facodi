@@ -11,6 +11,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Button also accepts icons from a slotted child, which need no extra markup. */
+@layer utilities {
+  .facodi-button svg {
+    pointer-events: none;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
 @layer base {
   /* facodi.com palette: warm paper, navy ink, sun yellow and a set of marker accents. */
   :root {

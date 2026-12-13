@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { postgresUuidSchema } from '@/shared/api/supabase/postgresUuid';
 import { ifesEditorialIssueSchema } from '@/entities/course/ifesEditorialReview.schema';
-import { ArrowLeft, ArrowRight, ClipboardCheck, ExternalLink, RefreshCcw } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, ExternalLink, RefreshCcw } from 'lucide-react';
 import {
   getEditorIfesCourseQuality, listEditorCourseReviewQueue, listLearningObjectLinks, recordEditorCourseReview,
 } from '@/entities/course/ifesEditorialReview.api';
@@ -14,14 +14,20 @@ import { editorialKeys } from '@/entities/editorial/editorial.keys';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
 import { safeExternalUrl } from '@/shared/lib/navigation';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { formSelectClass } from '@/components/auth/formSelectClass';
 import { Button } from '@/components/ui/button';
+import { BackLink } from '@/components/layout/BackLink';
 import { PageState } from '@/components/layout/PageState';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import * as stylex from '@stylexjs/stylex';
+import { spacing } from '@/shared/design/constants.stylex';
+
+const actionStyles = stylex.create({
+  afterSummary: { marginTop: spacing.sm },
+});
 
 const COURSE = 'IFES-CAR-ADM-INT-2026';
 const COURSE_SLUG = 'ifes-cariacica-administracao-integrado-2026';
@@ -136,9 +142,7 @@ function IfesCourseQuality() {
   if (!allowed) return <PageState title="Acesso reservado" description="Esta área exige o perfil editorial da FACODI." />;
 
   return <div>
-    <Link to="/editor" className={learningActionClass('link', 'mb-6')}>
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar à equipa editorial
-    </Link>
+    <BackLink to="/editor">Voltar à equipa editorial</BackLink>
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0 max-w-3xl">
         <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">FACODI · Revisão académica</p>
@@ -149,7 +153,7 @@ function IfesCourseQuality() {
           conteúdos públicos e não resolve divergências institucionais.
         </p>
       </div>
-      <Button variant="outline" type="button" className={learningActionClass('secondary')} disabled={queue.isFetching || quality.isFetching || review.isPending} onClick={() => {
+      <Button type="button" layout="contextual" variant="outline" disabled={queue.isFetching || quality.isFetching || review.isPending} onClick={() => {
         void queue.refetch(); void quality.refetch();
       }}><RefreshCcw className="h-4 w-4" aria-hidden="true" /> Atualizar</Button>
     </header>
@@ -195,7 +199,7 @@ function IfesCourseQuality() {
       {queue.isPending && <p role="status" className="mt-6 text-sm">A carregar as verificações...</p>}
       {queue.error && <div role="alert" className="mt-6 border border-destructive p-5 text-sm">
         Não foi possível consultar a fila. Atualiza a página ou tenta novamente.
-        <Button className={learningActionClass('secondary', 'mt-3')} variant="outline" type="button" onClick={() => void queue.refetch()}>Repetir</Button>
+        <Button layout="contextual" variant="outline" xstyle={actionStyles.afterSummary} type="button" onClick={() => void queue.refetch()}>Repetir</Button>
       </div>}
       {queue.isSuccess && <p className="mt-5 font-mono text-xs text-muted-foreground" aria-live="polite">
         {filtered.length} itens encontrados · {Math.min(page, maxPage)} / {maxPage}
@@ -224,7 +228,7 @@ function IfesCourseQuality() {
               </Link>}
               {originalSource && <a href={originalSource} target="_blank" rel="noopener noreferrer" className="ml-4 mt-3 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4">Fonte original <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a>}
             </div>
-            <Button variant="outline" className={learningActionClass('secondary')} disabled={review.isPending || queue.isFetching} onClick={() => {
+            <Button layout="contextual" variant="outline" disabled={review.isPending || queue.isFetching} onClick={() => {
               review.reset(); setSelected(item); setDecision('revision_required'); setNote('');
             }}><ClipboardCheck className="h-4 w-4" aria-hidden="true" />
               {item.latest_editorial_decision ? 'Nova revisão' : 'Rever'}
@@ -234,9 +238,9 @@ function IfesCourseQuality() {
       </ul>}
       {queue.isSuccess && !filtered.length && <p className="mt-5 text-sm text-muted-foreground">Nenhum item corresponde aos filtros escolhidos.</p>}
       {queue.isSuccess && maxPage > 1 && <nav className="mt-5 flex flex-wrap items-center justify-end gap-3" aria-label="Paginação da fila">
-        <Button type="button" className={learningActionClass('secondary')} variant="outline" disabled={activePage <= 1} onClick={() => setPage(Math.max(1, activePage - 1))}>Anterior</Button>
+        <Button type="button" layout="contextual" variant="outline" disabled={activePage <= 1} onClick={() => setPage(Math.max(1, activePage - 1))}>Anterior</Button>
         <span className="font-mono text-xs tabular-nums">{activePage} / {maxPage}</span>
-        <Button type="button" className={learningActionClass('secondary')} variant="outline" disabled={activePage >= maxPage} onClick={() => setPage(Math.min(maxPage, activePage + 1))}>
+        <Button type="button" layout="contextual" variant="outline" disabled={activePage >= maxPage} onClick={() => setPage(Math.min(maxPage, activePage + 1))}>
           Próxima <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </nav>}
@@ -287,8 +291,8 @@ export default function EditorCourseQuality() {
   if (!user || user.is_anonymous || !canAccessFacodiRoute(role,'editor')) return <PageState title="Acesso reservado" description="Esta área exige o perfil editorial da FACODI." />;
   return <>
     <div role="group" aria-label={t('schoolReview.title')} className="mb-5 flex flex-wrap gap-2">
-      <Button type="button" variant={view==='ifes'?'default':'outline'} className={learningActionClass(view==='ifes'?'primary':'secondary')} aria-pressed={view==='ifes'} onClick={()=>setView('ifes')}>{t('schoolReview.legacy')}</Button>
-      <Button type="button" variant={view==='school'?'default':'outline'} className={learningActionClass(view==='school'?'primary':'secondary')} aria-pressed={view==='school'} onClick={()=>setView('school')}>{t('schoolReview.tab')}</Button>
+      <Button type="button" layout="contextual" variant={view==='ifes' ? 'default' : 'outline'} aria-pressed={view==='ifes'} onClick={()=>setView('ifes')}>{t('schoolReview.legacy')}</Button>
+      <Button type="button" layout="contextual" variant={view==='school' ? 'default' : 'outline'} aria-pressed={view==='school'} onClick={()=>setView('school')}>{t('schoolReview.tab')}</Button>
     </div>
     {view==='school' ? <SchoolEditorialReview key={user.id} userId={user.id} /> : <IfesCourseQuality />}
   </>;

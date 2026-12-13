@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, ExternalLink, X } from 'lucide-react';
+import { Check, ExternalLink, X } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Blueprint, BlueprintDecision, BlueprintStatus } from '@/entities/contribution/contribution.types';
 import { readBlueprint } from '@/entities/contribution/blueprint';
 import { useBlueprintCounts, useBlueprints, useReviewBlueprint } from '@/features/contributions/queries/useContributions';
 import { TypeBadge } from '@/components/catalog/TypeBadge';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { Button } from '@/components/ui/button';
+import { BackLink } from '@/components/layout/BackLink';
 import { Textarea } from '@/components/ui/textarea';
 import { Pagination } from '@/components/course/Pagination';
 import { PageState } from '@/components/layout/PageState';
@@ -56,9 +56,9 @@ function BlueprintItem({ blueprint, busy, onDecide }: { blueprint: Blueprint; bu
         </a>}
       </div>
       {blueprint.status === 'draft' && <div className="flex shrink-0 flex-wrap gap-2">
-        <Button type="button" variant="outline" className={learningActionClass('secondary')} disabled={busy} onClick={() => onDecide('rejected')}
+        <Button type="button" layout="contextual" variant="outline" disabled={busy} onClick={() => onDecide('rejected')}
           aria-label={`${t('studyReview.reject')}: ${title}`}><X className="h-4 w-4" aria-hidden="true" />{t('studyReview.reject')}</Button>
-        <Button type="button" className={learningActionClass()} disabled={busy} onClick={() => onDecide('accepted')}
+        <Button type="button" layout="contextual" disabled={busy} onClick={() => onDecide('accepted')}
           aria-label={`${t('studyReview.accept')}: ${title}`}><Check className="h-4 w-4" aria-hidden="true" />{t('studyReview.accept')}</Button>
       </div>}
     </div>
@@ -116,16 +116,14 @@ export default function EditorStudyPaths() {
   };
 
   return <div>
-    <Link to="/editor" className={learningActionClass('link', 'mb-6')}>
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('studyReview.back')}
-    </Link>
+    <BackLink to="/editor">{t('studyReview.back')}</BackLink>
     <header className="mb-7 max-w-3xl">
       <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('studyReview.title')}</h1>
       <p className="mt-4 text-muted-foreground">{t('studyReview.description')}</p>
     </header>
     <div className="mb-7 flex flex-wrap items-center gap-2" role="group" aria-label={t('studyReview.filter')}>
-      {STATES.map(value => <Button key={value} type="button" variant={status === value ? 'default' : 'outline'}
-        className={learningActionClass(status === value ? 'primary' : 'secondary')} aria-pressed={status === value} disabled={review.isPending} onClick={() => update({ status: value })}>
+      {STATES.map(value => <Button key={value} type="button"
+        layout="contextual" variant={status === value ? 'default' : 'outline'} aria-pressed={status === value} disabled={review.isPending} onClick={() => update({ status: value })}>
         {t(`studyReview.status.${value}`)}
         {counts.data && <span className="font-mono text-xs tabular-nums opacity-75">{counts.data[value]}</span>}
       </Button>)}

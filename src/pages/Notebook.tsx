@@ -17,7 +17,6 @@ import {
 } from '@/entities/notes/notes';
 import { useNotebook } from '@/features/notes/useNotebook';
 import { useNoteActions } from '@/features/notes/useNoteActions';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { cn } from '@/lib/utils';
 
 const TAG_LIMIT = 16;
@@ -71,7 +70,7 @@ export default function Notebook() {
         <p className="mt-4 text-muted-foreground">{t('notebookPage.description')}</p>
       </div>
       {notebook.ready && !notebook.failed && notebook.all.length > 0 && <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" className={learningActionClass('secondary')} onClick={exportAll}><Download />{t('notebookPage.exportAll')}</Button>
+        <Button type="button" layout="contextual" variant="outline" onClick={exportAll}><Download />{t('notebookPage.exportAll')}</Button>
         <ExportNotesPdfButton notes={notebook.all} />
       </div>}
     </header>
@@ -127,9 +126,9 @@ export default function Notebook() {
                       </h2>
                       <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">{t('notes.count', { count: group.notes.length })}</p>
                     </div>
-                    {href && <Link to={group.openHref!} className={learningActionClass('link')}>
+                    {href && <Button asChild layout="contextual" variant="link"><Link to={group.openHref!}>
                       {t('notebookPage.openNotebook')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>}
+                    </Link></Button>}
                   </header>
                   <ul className="grid items-start gap-3 lg:grid-cols-2">
                     {group.notes.map(note => <li key={note.id} className="min-w-0">

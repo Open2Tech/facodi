@@ -3,7 +3,7 @@ import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 
 import { cn } from "@/lib/utils";
 import { overlayClass, modalFooterClass, overlayTitleClass, overlayDescriptionClass, modalPanelClass } from "./overlayClass";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 const AlertDialog = AlertDialogPrimitive.Root;
 
@@ -73,20 +73,20 @@ AlertDialogDescription.displayName = AlertDialogPrimitive.Description.displayNam
 const AlertDialogAction = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Action>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Action>
->(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Action ref={ref} className={cn(buttonVariants(), "h-auto min-h-11 max-w-full whitespace-normal [overflow-wrap:anywhere]", className)} {...props} />
+>(({ asChild, children, className, ...props }, ref) => (
+  <AlertDialogPrimitive.Action {...props} asChild ref={ref}>
+    <Button asChild={asChild} layout="wrap" className={className}>{children}</Button>
+  </AlertDialogPrimitive.Action>
 ));
 AlertDialogAction.displayName = AlertDialogPrimitive.Action.displayName;
 
 const AlertDialogCancel = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Cancel>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Cancel>
->(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Cancel
-    ref={ref}
-    className={cn(buttonVariants({ variant: "outline" }), "h-auto min-h-11 max-w-full whitespace-normal [overflow-wrap:anywhere]", className)}
-    {...props}
-  />
+>(({ asChild, children, className, ...props }, ref) => (
+  <AlertDialogPrimitive.Cancel {...props} asChild ref={ref}>
+    <Button asChild={asChild} variant="outline" layout="wrap" className={className}>{children}</Button>
+  </AlertDialogPrimitive.Cancel>
 ));
 AlertDialogCancel.displayName = AlertDialogPrimitive.Cancel.displayName;
 

@@ -8,7 +8,8 @@ creating a second component package or changing the application identity.
 
 StyleX has a production build path and a token facade. It styles the count
 and sequence progress tracks, `Input`, `Checkbox`, `Skeleton`, the native
-label in `FormField`, `MobileTabBar`, and the `Button` variants and sizes.
+label in `FormField`, `MobileTabBar`, and the `Button` variants, sizes and
+contextual layouts.
 Tailwind remains active
 during the transition. Global CSS owns document defaults and theme values;
 Radix primitives provide accessible behavior and are not a competing styling
@@ -57,6 +58,10 @@ The reproducible audit is `bun run audit:ui`. Current findings:
   Existing `className` overrides still compose through the utility layer during
   migration; do not add new Tailwind overrides, and convert these callers to
   semantic variants or typed StyleX recipes before removing that compatibility.
+- Migrated all 128 `learningActionClass` call sites to the contextual `Button`
+  layout. The audit reports 140 fewer `className` occurrences (4,675 to 4,535),
+  not 140 fewer Tailwind components. Removing unused Vercel Analytics reduced
+  direct production dependencies from 33 to 32.
 - Remaining Tailwind use is tracked by `bun run audit:ui`.
   Treat `className` counts as a proxy, not a count of Tailwind-dependent
   components: CSS and third-party classes may remain after the migration.
@@ -110,6 +115,18 @@ use `defineConsts` in `constants.stylex.ts`. Keep media-query keys literal in
 `stylex.create`; using `defineConsts` values as computed keys emits invalid CSS
 selectors and breaks Vite's development CSS collection.
 
+The contextual action batch was measured against `2d27435d`, using
+`bun run build` with the same CI placeholder environment and gzip budgets:
+
+| Metric (gzip) | Before | After |
+| --- | ---: | ---: |
+| Initial JavaScript | 330,474 B | 330,964 B |
+| Initial CSS | 18,434 B | 18,591 B |
+| All JavaScript chunks | 935,350 B | 937,026 B |
+
+All budgets passed. These small increases do not demonstrate a performance
+gain; the benefit here is one typed action contract and fewer legacy callers.
+
 ## Coexistence rules
 
 - Keep existing Tailwind components unchanged unless the component is being
@@ -124,6 +141,10 @@ selectors and breaks Vite's development CSS collection.
 - Use `className` as a migration boundary, not as an extension mechanism for a
   StyleX component. Prefer a narrowly typed `StyleXStyles<...>` prop when
   extension is a deliberate contract.
+- Pass the base, variant, layout and `xstyle` to one `stylex.props()` call,
+  in that order. The order of concatenated class names cannot resolve atomic
+  StyleX conflicts. See [Using styles](https://stylexjs.com/docs/learn/styling-ui/using-styles/)
+  and the [official authoring guide for agents](https://github.com/facebook/stylex/blob/main/packages/docs/static/llm/stylex-authoring.md).
 - Do not add a PostCSS custom pipeline. The official unplugin owns StyleX.
 - While Tailwind is installed, keep Preflight in the named `reset` layer:
   an unlayered reset beats layered StyleX padding and typography even on
@@ -160,22 +181,19 @@ file.
 
 ## Canonical component contract
 
-Use native event and attribute types whenever possible:
+Use native event and attribute types whenever possible. For a navigation
+action, keep routing props on a single child:
 
 ```tsx
-import * as stylex from '@stylexjs/stylex';
-import type { StyleXStyles } from '@stylexjs/stylex';
-
-type Props = {
-  children: React.ReactNode;
-  variant?: 'primary' | 'secondary' | 'destructive';
-  xstyle?: StyleXStyles<{ marginTop?: string }>;
-};
-
-export function Example({ children, variant = 'primary', xstyle }: Props) {
-  return <div {...stylex.props(styles.root, styles[variant], xstyle)}>{children}</div>;
-}
+<Button asChild layout="contextual" variant="outline" xstyle={styles.courseAction}>
+  <Link to="/courses">{t('nav.courses')}</Link>
+</Button>
 ```
+
+For complete examples see [`BackLink`](../src/components/layout/BackLink.tsx)
+and [`Login`](../src/pages/Login.tsx). Contextual layout rejects `className`
+at type check. Use `layout="wrap"` when only wrapping and a minimum touch
+target are needed, such as for Radix alert-dialog actions.
 
 Rules:
 
@@ -205,13 +223,11 @@ Rules:
 No phase starts by rewriting unrelated pages. Each migration keeps a focused
 test and visual checkpoint.
 
-The next shared-control priority is `Button`: migrate its `asChild` calls,
-the `learningActionClass` consumers (including links), and alert-dialog actions
-together before removing the legacy variant export. CVA has been removed;
-the remaining legacy variants use typed class maps. Remove the Tailwind tooling
-and `tailwind-merge` only after migrating the live utility callers, replacing
-the document reset, checking selector-based tests, and validating production
-builds and rendered desktop, mobile, dark-mode and PWA workflows.
+Contextual buttons and alert-dialog actions no longer use the legacy variant
+export. Next, convert the remaining `Button` overrides and migrate layout
+and shell styles. Remove Tailwind and `tailwind-merge` only after migrating
+the live utility callers, replacing the document reset, checking selector-based
+tests, and validating production desktop, mobile, dark-mode and PWA workflows.
 
 ## Automated checks
 

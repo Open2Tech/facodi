@@ -7,11 +7,15 @@ import { gapFilters, matchesGap, priority, summarizeCoverage, materialTypes, mat
 import { downloadCoverageCsv } from '@/entities/course/educationalCoverageExport';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { managementHeading, managementTableRegion } from '@/components/layout/managementLayout';
 import { formSelectClass } from '@/components/auth/formSelectClass';
 import { PageState } from '@/components/layout/PageState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import * as stylex from '@stylexjs/stylex';
+
+const actionStyles = stylex.create({
+  countLink: { flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center', gap: 0, textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
+});
 
 const pageSize = 40;
 const selectClass = formSelectClass;
@@ -59,7 +63,7 @@ export default function EducationalCoverageDashboard() {
   }), [courses, course, scope]);
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Button variant="ghost" className={learningActionClass('link')} asChild><Link to="/my"><ArrowLeft aria-hidden="true"/>{t('nav.dashboard')}</Link></Button>
+      <Button layout="contextual" variant="link" asChild><Link to="/my"><ArrowLeft aria-hidden="true"/>{t('nav.dashboard')}</Link></Button>
     </div>
     <header className="border border-foreground border-t-4 border-t-brand-cyan bg-card p-4 sm:p-8">
       <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('coverage.title')}</h1>
@@ -96,7 +100,7 @@ export default function EducationalCoverageDashboard() {
         <Table containerProps={managementTableRegion('coverage-courses')}>
           <TableHeader><TableRow><TableHead>{t('coverage.course')}</TableHead><TableHead className="text-right">{t('coverage.total')}</TableHead><TableHead className="text-right">{t('coverage.metric.covered')}</TableHead><TableHead className="text-right">{t('coverage.metric.editorial')}</TableHead><TableHead className="text-right">{t('coverage.metric.structured')}</TableHead><TableHead className="text-right">{t('coverage.metric.empty')}</TableHead></TableRow></TableHeader>
           <TableBody>{courses.map(c=>({c,s:summarizeCoverage(data.units.filter(u=>u.course_slug===c.course_slug))})).sort((a,b)=>b.s.empty-a.s.empty || a.c.course_title.localeCompare(b.c.course_title)).map(({c,s})=><TableRow key={c.course_slug}>
-            <TableCell><button type="button" className={learningActionClass('link')} onClick={()=>{setCourse(c.course_slug);setPage(0);}}>{c.course_title}</button></TableCell>
+            <TableCell><Button type="button" layout="contextual" variant="link" onClick={()=>{setCourse(c.course_slug);setPage(0);}}>{c.course_title}</Button></TableCell>
             <TableCell className="text-right tabular-nums">{fmt(s.total)}</TableCell>
             <TableCell className="text-right tabular-nums">{percent(s.covered,s.measured)}</TableCell>
             <TableCell className="text-right tabular-nums">{percent(s.editorial,s.measured)}</TableCell>
@@ -124,9 +128,9 @@ export default function EducationalCoverageDashboard() {
           <TableBody>{matrix.map(row=><TableRow key={row.course.course_slug}>
             <TableCell className="font-medium">{row.course.course_title}</TableCell><TableCell className="text-right tabular-nums">{fmt(row.total)}</TableCell>
             {row.cells.map((cell,i)=><TableCell key={materialTypes[i]} className="text-right">
-              <button type="button" className={learningActionClass('link', 'inline-flex flex-col items-end justify-center gap-0 text-right tabular-nums')} onClick={()=>{setCourse(row.course.course_slug);filter(materialTypes[i]);}} aria-label={row.course.course_title+' · '+t('coverage.filter.'+materialTypes[i])}>
+              <Button type="button" layout="contextual" variant="link" xstyle={actionStyles.countLink} onClick={()=>{setCourse(row.course.course_slug);filter(materialTypes[i]);}} aria-label={row.course.course_title+' · '+t('coverage.filter.'+materialTypes[i])}>
                 {percent(cell.covered,cell.measured)}<span className="block text-xs text-muted-foreground">{fmt(cell.covered)}/{fmt(cell.measured)} · {fmt(cell.associations)}</span>
-              </button>
+              </Button>
             </TableCell>)}
           </TableRow>)}</TableBody>
         </Table>

@@ -6,7 +6,7 @@ Fast-start guide for AI coding agents in this repository. Keep changes small, fo
 
 - Product: FACODI, an open digital campus (courses, curricular units, learning objects).
 - Organization: Open 2 Technology (Open2 / O2T).
-- Stack: React, TypeScript, Vite, Tailwind, shadcn/ui, Supabase (Auth + `facodi` schema), TanStack Query.
+- Stack: React, TypeScript, Vite, StyleX, Radix, legacy Tailwind, Supabase (Auth + `facodi` schema), TanStack Query.
 - Package manager: Bun only (`bun install`, `bun run <script>`, `bunx <tool>`). If missing from PATH: `export PATH="$HOME/.bun/bin:$PATH"`.
 - Source of truth: [README.md](README.md), [AI_RULES.md](AI_RULES.md), [docs/CODEBASE.md](docs/CODEBASE.md), and scoped rules in [.github/instructions](.github/instructions).
 - Supabase project ref: `wvkjainfwsyiyfcmbtid`. No Odoo integration, no `public` schema data. FACODI Edge Functions: `facodi-submit-playlist` and `facodi-email-notifications` (invoked from `src/entities/contribution`); `facodi-email-notifications` also drains the private contributor outbox every minute via authenticated cron, independently of the cron-driven analysis worker `facodi-suggestion-analysis`; never call legacy Tube O2 functions.
@@ -84,8 +84,8 @@ Never expose service-role or other secrets through `VITE_*`.
 - Reuse schemas from [src/shared/lib/validation.ts](src/shared/lib/validation.ts); forms use React Hook Form + Zod.
 - Server state via TanStack Query hooks in `src/features/*/queries`, keys from `src/entities/*/*.keys.ts` (covered by [src/entities/queryKeys.test.ts](src/entities/queryKeys.test.ts)).
 - Supabase access only in `src/entities/*/*.api.ts`, through [src/shared/api/supabase/supabaseClient.ts](src/shared/api/supabase/supabaseClient.ts); use `getSupabaseErrorMessage()` for errors.
-- Prefer shadcn/ui primitives and Tailwind; compose classes with `cn()` from [src/lib/utils.ts](src/lib/utils.ts). `src/lib/` holds only `cn()`.
-- StyleX is the preferred path for new shared primitives and migrated style-heavy components. Keep Tailwind for existing surfaces during migration; never combine `stylex.props()` with `className` or `style` on the same element.
+- Reuse FACODI primitives in `src/components/ui`. Use StyleX for new shared primitives and migrated components; reserve Tailwind and `cn()` for unmigrated surfaces.
+- Compose styles with one `stylex.props()` call per element. Pass a typed `xstyle` to migrated primitives instead of concatenating generated classes.
 - Read [the frontend architecture contract](docs/facodi-frontend-component-architecture.md) before adding shared UI. Put shared StyleX tokens in [src/shared/design](src/shared/design), keep component styles in the component file, and expose typed `StyleXStyles` only when extension is intentional.
 - No hard-coded user-facing strings; update all four locale files together.
 - Use `@/` alias imports.

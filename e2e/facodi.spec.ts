@@ -500,27 +500,55 @@ test('header search restores focus and mobile navigation releases the page after
   await expect(page.locator('body')).not.toHaveAttribute('data-scroll-locked');
 });
 
-test('StyleX button variants preserve touch size, semantic colors and keyboard focus', async ({ page }) => {
-  await page.goto('/login');
-  const primary = page.getByRole('button', { name: 'Sign in', exact: true });
-  const secondary = page.getByRole('button', { name: 'Continue with Google', exact: true });
-  const link = page.getByRole('button', { name: 'Create an account', exact: true });
+for (const { theme, width, height } of [
+  { theme: 'light', width: 390, height: 844 },
+  { theme: 'dark', width: 1280, height: 900 },
+]) {
+  test(`StyleX button variants preserve contextual actions at ${width}px in ${theme} mode`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(value => sessionStorage.setItem('facodi-theme', value), theme);
+    await page.goto('/login');
+    const form = page.getByRole('main');
+    const primary = form.getByRole('button', { name: 'Sign in', exact: true });
+    const secondary = form.getByRole('button', { name: 'Continue with Google', exact: true });
+    const resetLink = form.locator('a[href="/auth/reset-password"]');
+    const linkAction = form.getByRole('button', { name: 'Create an account', exact: true });
 
-  await expect(primary).toHaveCSS('min-height', '44px');
-  await expect(primary).toHaveCSS('white-space', 'normal');
-  await expect(secondary).toHaveCSS('background-color', /rgb/);
-  expect(await secondary.evaluate(element => getComputedStyle(element).backgroundColor))
-    .not.toBe(await primary.evaluate(element => getComputedStyle(element).backgroundColor));
-  await expect(link).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    for (const button of [primary, secondary]) {
+      await expect(button).toHaveCSS('min-height', '44px');
+      await expect(button).toHaveCSS('white-space', 'normal');
+      await expect(button).toHaveCSS('overflow-wrap', 'anywhere');
+      await expect(button).toHaveCSS('padding-inline-start', '16px');
+      await expect(button).toHaveCSS('padding-block-start', '8px');
+      const widthDifference = await button.evaluate(element =>
+        element.getBoundingClientRect().width - element.parentElement!.getBoundingClientRect().width);
+      expect(widthDifference).toBeCloseTo(0, 0);
+    }
+    await expect(primary).toHaveCSS('font-size', '14px');
+    await expect(primary).toHaveCSS('font-weight', '600');
+    await expect(secondary).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    for (const link of [linkAction, resetLink]) {
+      await expect(link).toHaveCSS('text-decoration-line', 'underline');
+      await expect(link).toHaveCSS('padding-inline-start', '0px');
+      await expect(link).toHaveCSS('min-height', '44px');
+    }
 
-  let primaryFocused = false;
-  for (let tab = 0; tab < 20 && !primaryFocused; tab++) {
-    await page.keyboard.press('Tab');
-    primaryFocused = await primary.evaluate(element => element.matches(':focus-visible'));
-  }
-  expect(primaryFocused).toBe(true);
-  await expect(primary).toHaveCSS('box-shadow', /0px 0px 0px 4px/);
+    for (const control of [secondary, primary, linkAction, resetLink]) {
+      for (let tab = 0; tab < 30 && !(await control.evaluate(element => element.matches(':focus-visible'))); tab++) {
+        await page.keyboard.press('Tab');
+      }
+      await expect(control).toBeFocused();
+      await expect(control).toHaveCSS('outline-style', 'solid');
+      await expect(control).toHaveCSS('outline-width', '2px');
+      await expect(control).toHaveCSS('outline-offset', '2px');
+      if (control === primary) await expect(primary).toHaveCSS('box-shadow', /0px 0px 0px 4px/);
+    }
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL('/auth/reset-password');
+  });
+}
 
+test('StyleX button variants still honor legacy utility overrides', async ({ page }) => {
   await page.goto('/about');
   const brandedLink = page.locator('a.bg-brand-ink[href="/suggest"]');
   await expect(brandedLink).toBeVisible();

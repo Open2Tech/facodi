@@ -7,7 +7,7 @@ import { ModuleConceptNote } from '@/components/course/ModuleConceptNote';
 import { ModuleSelfReview } from '@/components/course/ModuleSelfReview';
 import { ModuleStudyEstimate } from '@/components/course/ModuleStudyEstimate';
 import { ModuleCurricularProgress } from '@/components/course/ModuleCurricularProgress';
-import { learningActionClass } from '@/components/layout/learningActionClass';
+import { Button } from '@/components/ui/button';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { useEffect } from 'react';
 import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
@@ -105,9 +105,9 @@ export default function ModuleDetails() {
         {plainText(studyDescription(module.description, guidedAssessment))}
       </p>}
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <SectionLink hash="#module-materials" className={learningActionClass()}>
+        <Button asChild layout="contextual"><SectionLink hash="#module-materials">
           <BookOpen className="h-4 w-4" aria-hidden="true" />{t('studyModules.materials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </SectionLink>
+        </SectionLink></Button>
         <ShareButton title={module.title} /><StudyNotesAction scope="module" resource={{ id: module.id, slug: module.slug, title: module.title, type: 'module', href: `/modules/${encodeURIComponent(module.slug)}` }} /></div>
     </LearningDetailHeader>
     {contents.isSuccess && <ModuleCurricularProgress module={module} units={units} />}

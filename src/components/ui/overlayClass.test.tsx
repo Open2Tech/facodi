@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import i18n from '@/i18n/config';
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './dialog';
-import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from './alert-dialog';
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from './alert-dialog';
 
 describe('shared transient surfaces', () => {
   it('bounds dialog content, labels the close action and restores keyboard focus', async () => {
@@ -20,10 +20,17 @@ describe('shared transient surfaces', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
   });
-  it('keeps confirmation semantics and wrapping actions', () => {
-    renderWithProviders(<AlertDialog open><AlertDialogContent><AlertDialogTitle>Review</AlertDialogTitle><AlertDialogDescription>Confirm the review</AlertDialogDescription><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction>Confirm</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>);
-    expect(screen.getByRole('alertdialog', { name: 'Review' })).toHaveClass('overflow-y-auto');
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass('min-h-11','whitespace-normal');
-    expect(screen.getByRole('button', { name: 'Confirm' })).toHaveClass('min-h-11','whitespace-normal');
+    it('focuses Cancel, respects a prevented confirmation and restores focus on dismissal', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<AlertDialog><AlertDialogTrigger>Open review</AlertDialogTrigger><AlertDialogContent><AlertDialogTitle>Review</AlertDialogTitle><AlertDialogDescription>Confirm the review</AlertDialogDescription><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={event => event.preventDefault()}>Confirm</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>);
+      const trigger = screen.getByRole('button', { name: 'Open review' });
+      await user.click(trigger);
+      const cancel = screen.getByRole('button', { name: 'Cancel' });
+      expect(cancel).toHaveFocus();
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
+      expect(screen.getByRole('alertdialog', { name: 'Review' })).toBeVisible();
+      await user.click(cancel);
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+      expect(trigger).toHaveFocus();
   });
 });

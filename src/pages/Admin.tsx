@@ -5,12 +5,17 @@ import { useOverview } from '@/features/courses/queries/useCourses';
 import { kindTone } from '@/components/catalog/contentTone';
 import { StateSwatch } from '@/components/editorial/StatusBadge';
 import { stateSwatch } from '@/components/editorial/statusTone';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { managementTableRegion, managementHeading } from '@/components/layout/managementLayout';
 import { PageState } from '@/components/layout/PageState';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import * as stylex from '@stylexjs/stylex';
+import { dimensions } from '@/shared/design/constants.stylex';
+
+const actionStyles = stylex.create({
+  countLink: { minWidth: dimensions.touch, justifyContent: 'flex-end' },
+});
 
 const BAR_STATES = ['active', 'published', 'draft', 'archived', 'other'] as const;
 const COLUMNS = ['total', 'draft', 'active', 'published', 'archived', 'other', 'flag'] as const;
@@ -72,7 +77,7 @@ export default function Admin() {
               const status = COLUMN_STATUS[column];
               return <TableCell key={column} className="text-right font-mono tabular-nums">
                 {status !== undefined && value > 0
-                  ? <Link to={editorPath(row.kind, status)} className={learningActionClass('link', 'justify-end min-w-11')} aria-label={`${t(`content.${row.kind}`)} · ${t(`admin.${column}`)}: ${value}`}>{value}</Link>
+                  ? <Button asChild layout="contextual" variant="link" xstyle={actionStyles.countLink}><Link to={editorPath(row.kind, status)} aria-label={`${t(`content.${row.kind}`)} · ${t(`admin.${column}`)}: ${value}`}>{value}</Link></Button>
                   : value}
               </TableCell>;
             })}
@@ -81,6 +86,6 @@ export default function Admin() {
       </Table>
     </>}
     <p className="mt-6 max-w-prose text-sm text-muted-foreground">{t('admin.visibility')}</p>
-    <div className="mt-8 flex flex-wrap gap-3"><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/my?view=coverage">{t('coverage.title')}<ArrowRight /></Link></Button><Button className={learningActionClass()} asChild><Link to="/editor">{t('nav.editor')}<ArrowRight /></Link></Button></div>
+    <div className="mt-8 flex flex-wrap gap-3"><Button layout="contextual" variant="outline" asChild><Link to="/my?view=coverage">{t('coverage.title')}<ArrowRight /></Link></Button><Button layout="contextual" asChild><Link to="/editor">{t('nav.editor')}<ArrowRight /></Link></Button></div>
   </>;
 }
