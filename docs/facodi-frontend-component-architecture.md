@@ -215,6 +215,9 @@ Rules:
 - Preserve native disabled, loading, focus and event semantics.
 - Icon-only controls require an accessible name.
 - Use Radix for dialogs, sheets, menus, selects and other complex interaction.
+- Use [`Separator`](../src/components/ui/separator.tsx) for decorative rules.
+  It uses a native `hr` hidden from assistive technology; `layout="fill"`
+  shares the available width around a label without utility classes.
 - Use `PageState` for distinct loading, empty and recoverable error states.
 - User-visible copy comes from all four locale files.
 

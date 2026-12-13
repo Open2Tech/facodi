@@ -1,20 +1,24 @@
-import * as React from "react";
-import * as SeparatorPrimitive from "@radix-ui/react-separator";
+import * as stylex from '@stylexjs/stylex';
+import { dimensions } from '@/shared/design/constants.stylex';
+import { colors } from '@/shared/design/tokens.stylex';
 
-import { cn } from "@/lib/utils";
+const styles = stylex.create({
+  rule: {
+    width: '100%',
+    height: dimensions.borderThin,
+    flexShrink: 0,
+    borderWidth: 0,
+    backgroundColor: colors.border,
+  },
+  fill: {
+    width: 'auto',
+    minWidth: 0,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '0%',
+  },
+});
 
-const Separator = React.forwardRef<
-  React.ElementRef<typeof SeparatorPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof SeparatorPrimitive.Root>
->(({ className, orientation = "horizontal", decorative = true, ...props }, ref) => (
-  <SeparatorPrimitive.Root
-    ref={ref}
-    decorative={decorative}
-    orientation={orientation}
-    className={cn("shrink-0 bg-border", orientation === "horizontal" ? "h-[1px] w-full" : "h-full w-[1px]", className)}
-    {...props}
-  />
-));
-Separator.displayName = SeparatorPrimitive.Root.displayName;
-
-export { Separator };
+export function Separator({ layout = 'block' }: { layout?: 'block' | 'fill' }) {
+  return <hr aria-hidden="true" {...stylex.props(styles.rule, layout === 'fill' && styles.fill)} />;
+}
