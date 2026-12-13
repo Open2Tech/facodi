@@ -4770,6 +4770,18 @@
       "rightsSource": "Licence indiquée par le producteur",
       "rightsPending": "Justificatif spécifique de licence en attente."
     },
+    "workFacts": {
+      "title": "Fiche culturelle",
+      "director": "Réalisation",
+      "productionYear": "Année de production",
+      "workYear": "Année de l’œuvre",
+      "publicationYear": "Année de publication de la vidéo",
+      "company": "Société de production",
+      "institution": "Institution",
+      "studio": "Localisation du studio",
+      "runtime": "Durée de l’œuvre (référence)",
+      "runtimeScope": "Peut différer de la durée de lecture."
+    },
     "pathReview": {
       "videos": "Révision des vidéos",
       "heading": "Révision des parcours culturels",
