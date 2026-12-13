@@ -31,10 +31,7 @@ export async function listCommunityOverviewData(courseIds: string[], signal?: Ab
     relations.push(...batch);
   }
   const moduleIds = [...new Set(relations.map(row => row.child_object_id))];
-  const progress = [];
-  for (let offset = 0; offset < moduleIds.length; offset += 60) {
-    progress.push(...await listCommunityProgress(moduleIds.slice(offset, offset + 60), signal));
-  }
+  const progress = moduleIds.length ? await listCommunityProgress(moduleIds, signal) : [];
   return { relations, activeModules: new Set(moduleIds), progress };
 }
 

@@ -52,6 +52,26 @@ describe('linked curricular assets', () => {
     expect(result.progress).toMatchObject([{ module_id: 'module-a', status: 'in_progress' }]);
   });
 
+  it('loads progress for a large pathway set in one request', async () => {
+    const moduleIds = Array.from({ length: 121 }, (_, index) => `module-${index}`);
+    const progressCalls: unknown[] = [];
+    server.use(
+      http.get(`${endpoint}/learning_object_relations`, () => HttpResponse.json(
+        moduleIds.map(child_object_id => ({ parent_object_id: 'course-a', child_object_id, position: null })),
+      )),
+      http.post(`${endpoint}/rpc/get_my_community_progress_v1`, async ({ request }) => {
+        progressCalls.push(await request.json());
+        return HttpResponse.json([]);
+      }),
+    );
+
+    const result = await listCommunityOverviewData(['course-a']);
+
+    expect(progressCalls).toEqual([{ p_module_ids: moduleIds }]);
+    expect(result.activeModules).toEqual(new Set(moduleIds));
+    expect(result.progress).toEqual([]);
+  });
+
   it('joins eligible children in one request, preserving type, curated order, deduplication and reading priority', async () => {
     let requests = 0;
     server.use(
