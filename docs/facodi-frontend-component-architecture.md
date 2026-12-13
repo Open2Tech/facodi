@@ -8,7 +8,8 @@ creating a second component package or changing the application identity.
 
 StyleX has a production build path and a token facade. It styles the count
 and sequence progress tracks, `Input`, `Checkbox`, `Skeleton`, the native
-label in `FormField`, and `MobileTabBar`. Tailwind remains active
+label in `FormField`, `MobileTabBar`, and the `Button` variants and sizes.
+Tailwind remains active
 during the transition. Global CSS owns document defaults and theme values;
 Radix primitives provide accessible behavior and are not a competing styling
 system.
@@ -52,6 +53,10 @@ The reproducible audit is `bun run audit:ui`. Current findings:
   These consume Radix state and placement attributes, preserve exit lifetimes,
   and omit motion under reduced-motion settings. `tailwindcss-animate` and
   the global `@apply` rules are gone; Tailwind utility generation remains.
+- `Button` now owns semantic variant and size styling through StyleX tokens.
+  Existing `className` overrides still compose through the utility layer during
+  migration; do not add new Tailwind overrides, and convert these callers to
+  semantic variants or typed StyleX recipes before removing that compatibility.
 - Remaining Tailwind use is tracked by `bun run audit:ui`.
   Treat `className` counts as a proxy, not a count of Tailwind-dependent
   components: CSS and third-party classes may remain after the migration.

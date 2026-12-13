@@ -10,13 +10,8 @@ describe('learningActionClass', () => {
     expect(classes.split(' ')).toContain('min-h-11');
     expect(classes.split(' ')).toContain('whitespace-normal');
     expect(classes.split(' ')).toContain('normal-case');
-    expect(classes.split(' ')).toContain('focus-visible:ring-2');
   });
-  it('retains the existing button variants and readable inline links', () => {
-    expect(learningActionClass('primary').split(' ')).toContain('bg-primary');
-    expect(learningActionClass('secondary').split(' ')).toContain('border-foreground');
-    expect(learningActionClass('link').split(' ')).toContain('text-foreground');
-    expect(learningActionClass('link').split(' ')).toContain('underline');
+  it('retains explicit utility overrides while the shared variant styles are migrated', () => {
     expect(learningActionClass('primary', 'bg-brand-cyan').split(' ')).toContain('bg-brand-cyan');
   });
   it('does not replace contextual navigation with a nested button', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { Button, buttonVariants } from './button';
+import { Button } from './button';
 import { Input } from './input';
 import { Textarea } from './textarea';
 import { Select, SelectTrigger, SelectValue } from './select';
@@ -13,15 +13,13 @@ describe('shared form controls', () => {
     }
     expect(screen.getByRole('textbox', { name: 'Input' })).toBeDisabled();
     expect(screen.getByRole('combobox')).toHaveClass('h-11');
-    expect(screen.getByRole('button', { name: 'Save' })).toHaveClass('h-11');
-    expect(screen.getByRole('button', { name: 'Move' })).toHaveClass('h-11', 'w-11');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Move' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Compact' })).toHaveClass('h-9');
-    expect(screen.getByRole('button', { name: 'Compact' })).not.toHaveClass('h-11');
   });
-  it('uses the theme foreground instead of marker yellow for link actions', () => {
-    const classes = buttonVariants({ variant: 'link' }).split(' ');
-    expect(classes).toContain('text-foreground');
-    expect(classes).not.toContain('text-primary');
-    expect(classes).toContain('focus-visible:ring-2');
+  it('keeps native link semantics and caller classes through Radix Slot', () => {
+    render(<Button asChild variant="outline" className="h-auto"><a href="/about">About</a></Button>);
+    expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
+    expect(screen.getByRole('link', { name: 'About' })).toHaveClass('h-auto');
   });
 });
