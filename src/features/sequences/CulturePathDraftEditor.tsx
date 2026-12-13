@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/components/auth/FormField';
+import { Pagination } from '@/components/course/Pagination';
 import { courseKeys } from '@/entities/course/course.keys';
 import { listCultureResources } from '@/entities/course/course.api';
 import type { CulturalPathDraftEdit, CulturalPathReview } from '@/entities/course/culturePath.api';
@@ -78,10 +79,7 @@ export function CulturePathDraftEditor({ path, disabled, save, cancel }: {
               onClick={() => setMembers(previous => previous.length >= 200 || previous.some(m => m.video_id === item.id) ? previous :
                 [...previous, { video_id: item.id, title: item.title, activity: '', ready: true }])}>{t('culture.draftEdit.add')}</Button>
           </li>)}</ul>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" disabled={page === 1 || catalogue.isFetching} onClick={() => setPage(p => p - 1)}>{t('culture.draftEdit.previous')}</Button>
-            <Button type="button" variant="outline" disabled={page * 12 >= catalogue.data.total || catalogue.isFetching} onClick={() => setPage(p => p + 1)}>{t('culture.draftEdit.next')}</Button>
-          </div>
+          <Pagination page={page} total={catalogue.data.total} onChange={setPage} />
         </>}
     </fieldset>
     {failed && <p role="alert" className="text-sm text-destructive">{t('culture.decision.reload')}</p>}
