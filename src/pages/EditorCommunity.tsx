@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, HeartHandshake, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
-import { listPendingParticipationRequests, reviewParticipationRequest, type ParticipationDecision } from '@/entities/community/community.api';
-import { communityKeys } from '@/entities/community/community.keys';
+import type { ParticipationDecision } from '@/entities/community/community.api';
+import { usePendingParticipationRequests, useReviewParticipation } from '@/features/community/useParticipation';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 import { Button } from '@/components/ui/button';
 import { BackLink } from '@/components/layout/BackLink';
@@ -15,29 +14,13 @@ type Decision = ParticipationDecision;
 
 export default function EditorCommunity() {
   const { t } = useTranslation();
-  const client = useQueryClient();
   const [selectedId, setSelectedId] = useState('');
   const [note, setNote] = useState('');
   const [decision, setDecision] = useState<{ id: string; action: Decision } | null>(null);
-  const requests = useQuery({
-    queryKey: communityKeys.editorPending(),
-    queryFn: listPendingParticipationRequests,
-  });
+  const requests = usePendingParticipationRequests();
   const selected = requests.data?.find(item => item.id === selectedId)
     ?? requests.data?.[0];
-  const moderation = useMutation({
-    mutationFn: async ({ id, action, explanation }: { id: string; action: Decision; explanation: string }) => {
-      const data = await reviewParticipationRequest(id, action, explanation);
-      if (!data || data.length !== 1) throw new Error(t('communityJoin.reviewNotApplied'));
-    },
-    onSuccess: async () => {
-      setDecision(null);
-      setSelectedId('');
-      setNote('');
-      await client.invalidateQueries({ queryKey: communityKeys.participation() });
-      toast.success(t('communityJoin.reviewSaved'));
-    },
-  });
+  const moderation = useReviewParticipation();
   const source = safeExternalUrl(selected?.portfolio_url ?? null);
   return <article>
     <BackLink to="/editor">{t('communityJoin.backEditor')}</BackLink>
@@ -108,7 +91,14 @@ export default function EditorCommunity() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Button type="button" disabled={moderation.isPending || selected.id !== decision.id} layout="contextual"
-              onClick={() => { if (!moderation.isPending && selected.id === decision.id && !requests.isError) moderation.mutate({id:decision.id,action:decision.action,explanation:note}); }}>
+              onClick={() => { if (!moderation.isPending && selected.id === decision.id && !requests.isError) moderation.mutate({ id: decision.id, action: decision.action, explanation: note }, {
+                onSuccess: () => {
+                  setDecision(null);
+                  setSelectedId('');
+                  setNote('');
+                  toast.success(t('communityJoin.reviewSaved'));
+                },
+              }); }}>
               {t('common.confirm')}
             </Button>
             <Button type="button" layout="contextual" variant="outline" disabled={moderation.isPending}

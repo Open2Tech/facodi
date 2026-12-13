@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, ArrowUpRight, GripVertical, RotateCcw, Save } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import type { Json } from '@/integrations/supabase/types';
-import { getEditorialSequenceOrder, reorderEditorialSequence } from '@/entities/sequence/sequence.api';
 import { useSequences } from '@/features/sequences/useSequences';
-import { sequenceKeys } from '@/entities/sequence/sequence.keys';
+import { useEditorialSequenceOrder, useReorderEditorialSequence } from '@/features/sequences/useSequenceOrder';
 import { changedPositions, moveVideo, matchesOrderConfirmation, type OrderConfirmation } from '@/entities/sequence/sequence-order';
 import { youtubeThumbnail } from '@/entities/sequence/sequence';
 import { PageState } from '@/components/layout/PageState';
@@ -20,40 +17,9 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
-type Lesson = { videoId: string; title: string; youtubeId: string; channel: string | null; position: number };
-type Snapshot = { id: string; slug: string; title: string; revision: number; items: Lesson[] };
-
-function parseSnapshot(raw: Json): Snapshot | null {
-  if (raw === null) return null;
-  if (!raw || Array.isArray(raw) || typeof raw !== 'object') throw new Error('invalid_sequence_snapshot');
-  if (typeof raw.id !== 'string' || typeof raw.slug !== 'string' ||
-      typeof raw.title !== 'string' || typeof raw.revision !== 'number' ||
-      !Number.isInteger(raw.revision) || !Array.isArray(raw.items)) throw new Error('invalid_sequence_snapshot');
-  const items = raw.items.map(entry => {
-    if (!entry || typeof entry !== 'object' || Array.isArray(entry) ||
-        typeof entry.videoId !== 'string' || typeof entry.title !== 'string' ||
-        typeof entry.youtubeId !== 'string' || typeof entry.position !== 'number') throw new Error('invalid_sequence_item');
-    return {
-      videoId: entry.videoId, title: entry.title, youtubeId: entry.youtubeId,
-      position: entry.position, channel: typeof entry.channel === 'string' ? entry.channel : null,
-    };
-  });
-  return { id: raw.id, slug: raw.slug, title: raw.title, revision: raw.revision, items };
-}
-
-async function getOrder(slug: string, signal?: AbortSignal) {
-  return parseSnapshot(await getEditorialSequenceOrder(slug, signal));
-}
-
 function OrderEditor({ slug }: { slug: string }) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const snapshot = useQuery({
-    queryKey: sequenceKeys.editorOrder(slug),
-    queryFn: ({ signal }) => getOrder(slug, signal),
-    staleTime: Infinity,
-    refetchOnWindowFocus: false,
-  });
+  const snapshot = useEditorialSequenceOrder(slug);
   const [draft, setDraft] = useState<string[]>([]);
   const [confirm, setConfirm] = useState<OrderConfirmation | null>(null);
   useEffect(() => {
@@ -70,21 +36,8 @@ function OrderEditor({ slug }: { slug: string }) {
   const proposal = snapshot.data ? { id: snapshot.data.id, revision: snapshot.data.revision, original, proposed: draft } : null;
   const confirmationCurrent = !!confirm && !!proposal && !snapshot.isError && !snapshot.isFetching && matchesOrderConfirmation(confirm, proposal);
 
-  const mutation = useMutation({
-    mutationFn: async (accepted: OrderConfirmation) => {
-      if (!dirty || !proposal || snapshot.isError || snapshot.isFetching || !matchesOrderConfirmation(accepted, proposal)) throw new Error('order_conflict');
-      return reorderEditorialSequence(accepted.id, accepted.revision, [...accepted.original], [...accepted.proposed]);
-    },
-    onSuccess: async () => {
-      setConfirm(null);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: sequenceKeys.editorOrder(slug) }),
-        queryClient.invalidateQueries({ queryKey: sequenceKeys.detail(slug) }),
-        queryClient.invalidateQueries({ queryKey: sequenceKeys.public }),
-      ]);
-      toast.success(t('editorSequenceOrder.saved'));
-    },
-  });
+  const mutation = useReorderEditorialSequence(slug, accepted =>
+    dirty && !!proposal && !snapshot.isError && !snapshot.isFetching && matchesOrderConfirmation(accepted, proposal));
   const conflict = mutation.error && /order_conflict|sequence_membership_changed|40001/i.test(mutation.error.message);
   const busy = mutation.isPending;
 
@@ -192,7 +145,9 @@ function OrderEditor({ slug }: { slug: string }) {
           <AlertDialogCancel disabled={busy}>{t('common.cancel')}</AlertDialogCancel>
           <AlertDialogAction disabled={busy || !dirty || !confirmationCurrent} onClick={event => {
             event.preventDefault();
-            if (confirm && confirmationCurrent && !busy) mutation.mutate(confirm);
+            if (confirm && confirmationCurrent && !busy) mutation.mutate(confirm, {
+              onSuccess: () => { setConfirm(null); toast.success(t('editorSequenceOrder.saved')); },
+            });
           }}>{busy ? t('common.working') : t('common.confirm')}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

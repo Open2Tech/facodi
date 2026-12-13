@@ -230,6 +230,14 @@ non-test `src/components` files, including aliased imports. Existing
 `useQueryClient` prefetch/continuity consumers remain permitted. Use entity
 keys and feature hooks for new server-state orchestration.
 
+The same rule now covers non-test `src/pages` files. The last page-owned
+sites moved to feature hooks: `useIfesEditorialReview` (Ifes quality review,
+also localized under `ifesQuality`), `useParticipation` (community intake and
+moderation), `useProjectCredits`, `useEmailTemplates` and `useSequenceOrder`
+(snapshot parsing moved to `entities/sequence/sequence-order.ts`). Hooks own
+queries, validation that guards the request, and cache invalidation; pages
+keep form state and per-call effects such as closing a dialog or a toast.
+
 | Metric | Before | After |
 | --- | ---: | ---: |
 | Component-owned query/mutation sites (audit) | 4 | 0 |

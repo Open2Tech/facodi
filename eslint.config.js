@@ -41,14 +41,14 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/components/**/*.{ts,tsx}"],
-    ignores: ["src/components/**/*.test.{ts,tsx}"],
+    files: ["src/components/**/*.{ts,tsx}", "src/pages/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.{ts,tsx}"],
     rules: {
       "no-restricted-imports": ["error", {
         paths: [{
           name: "@tanstack/react-query",
           importNames: ["useQuery", "useQueries", "useInfiniteQuery", "useSuspenseQuery", "useSuspenseQueries", "useSuspenseInfiniteQuery", "useMutation"],
-          message: "Keep server-state orchestration in src/features; components consume feature hooks.",
+          message: "Keep server-state orchestration in src/features; components and pages consume feature hooks.",
         }],
       }],
     },
