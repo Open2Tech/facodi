@@ -71,7 +71,7 @@ const styles = stylex.create({
     borderWidth: 0,
     color: colors.foreground,
     letterSpacing: 'normal',
-    outlineStyle: { ':focus-visible': 'none' },
+    outlineStyle: 'none',
     textDecorationLine: { default: 'none', ':hover': 'underline' },
     textUnderlineOffset: '4px',
     textTransform: 'none',
