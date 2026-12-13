@@ -16,6 +16,11 @@ import { HomeHero } from '@/components/home/HomeHero';
 import { LearningPathGuide } from '@/components/learning/LearningPathGuide';
 import { PageState } from '@/components/layout/PageState';
 import { ContinueLearning } from '@/components/sequence/ContinueLearning';
+import * as stylex from '@stylexjs/stylex';
+
+const styles = stylex.create({
+  continueLearning: { marginBottom: '2.5rem' },
+});
 
 const STEPS: { key: 'ask' | 'explore' | 'connect' | 'contribute'; icon: LucideIcon; badgeTone: string; numTone: string }[] = [
   { key: 'ask', icon: CircleHelp, badgeTone: 'bg-primary text-brand-ink', numTone: 'text-primary' },
@@ -58,7 +63,7 @@ export default function Home() {
   return <>
     <StaticPageSeo path="/" />
     {/* Signed-in learners with a sequence in progress get straight back to it. */}
-    <ContinueLearning className="mb-10" />
+    <ContinueLearning xstyle={styles.continueLearning} />
     <HomeHero counts={counts.data} />
     <div className="my-8 flex flex-wrap items-start gap-3"><CampusDiscovery discovery="compass" /><DiscoveryAlbum className="min-w-0 flex-1 basis-60" /></div>
 

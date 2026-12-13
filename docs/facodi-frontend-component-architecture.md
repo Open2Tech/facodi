@@ -396,7 +396,32 @@ tests, and validating production desktop, mobile, dark-mode and PWA workflows.
 
 Future type-strictness work is tracked as a dedicated migration: remove
 nullable values from UI contracts at domain boundaries, then enable strict
-mode after the current 158 diagnostics reach zero.
+mode after the current 154 diagnostics reach zero.
+
+## Learning resumption migration
+
+`ContinueLearning` now keeps its local layout in StyleX and accepts only
+typed margin extensions through `xstyle`. Dashboard and Home supply their
+existing spacing without utility overrides. Existing theme variables, square
+geometry, pink marker, responsive columns and sequence navigation remain.
+The marker label has explicit mono typography and wraps less at 320px.
+Failed overview, sequence or progress reads use the existing recoverable
+`PageState`; cached resumption stays available and retry refreshes only failed
+reads. No failed overview is represented as an empty learning history.
+
+Validation includes 320/390/768/1024/1440px in both themes, keyboard navigation,
+the next lesson, real fixture progress and the sequence deep link. Two scoped
+axe scans cover the resume section at 320px dark and 1440px light; they do not
+establish whole-site WCAG compliance. Captures before and after at phone and
+desktop sizes preserve the established composition with explicit keyboard focus.
+
+Compared with the query-boundary increment, `audit:ui` counts move from 4,386
+to 4,377 `className` occurrences, 342 to 339 arbitrary utility matches and
+43 to 46 StyleX imports. Dependencies remain 31 production / 29 development.
+The CI-environment production build passes its budgets: entry gzip 150,223B,
+initial JS 332,800B, initial CSS 21,088B and total JS 942,145B. These small
+increases are not a performance improvement; no field LCP, INP or CLS was
+measured. Tailwind still has thousands of consumers and cannot be removed yet.
 
 ## Representative validation tasks
 

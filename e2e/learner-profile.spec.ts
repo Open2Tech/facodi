@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import axe from 'axe-core';
 
 const cors = {
   'access-control-allow-origin': '*',
@@ -83,6 +84,81 @@ for (const width of [375, 1280]) {
     expect(columns).toBe(width < 640 ? 1 : 2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
+}
+
+// All account and profile responses are intercepted fixtures, never real users.
+for (const width of [320, 390, 768, 1024, 1440]) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`learning resume keeps its next lesson and action at ${width}px / ${theme}`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.route('**/rest/v1/rpc/**', async route => {
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+        const path = new URL(route.request().url()).pathname;
+        if (path.endsWith('/get_public_catalog_counts_v1')) return route.fallback();
+        if (path.endsWith('/list_my_editorial_sequences_v1')) return route.fulfill({
+          json: [{ total: 1, items: [{ slug: 'resume-example', title: 'A sequence with a deliberately long learning objective',
+            total: 2, started: 1, completed: 1, updatedAt: '2026-01-01T00:00:00Z' }] }], headers: cors,
+        });
+        if (path.endsWith('/get_public_editorial_playlist_v2')) return route.fulfill({
+          json: [{
+            playlist_id: 'resume-playlist', playlist_slug: 'resume-example',
+            playlist_title: 'A sequence with a deliberately long learning objective',
+            language: 'en', verified_metadata_count: 2, curricular_units: [],
+            items: [
+              { position: 1, video_id: 'completed-video', youtube_id: null, title: 'Completed lesson', slug: null, activity: null },
+              { position: 2, video_id: 'next-video', youtube_id: null, title: 'Next learning activity', slug: null, activity: null },
+            ],
+          }], headers: cors,
+        });
+        return route.fulfill({ json: [], headers: cors });
+      });
+      await page.route('**/rest/v1/editorial_playlist_progress*', route => route.fulfill({
+        json: [{ video_id: 'completed-video', completed_at: '2026-01-01T00:00:00Z',
+          last_position_seconds: 0, updated_at: '2026-01-01T00:00:00Z' }], headers: cors,
+      }));
+      await mockAuth(page);
+      await page.goto('/login');
+      await page.getByLabel('Email', { exact: true }).fill('learner@example.test');
+      await page.getByLabel('Password', { exact: true }).fill('test-password-123');
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+      await expect(page).toHaveURL('/my');
+      await expect(page.locator('html')).toHaveClass(new RegExp(theme));
+      const resume = page.locator('section[aria-labelledby="continue-learning"]');
+      await expect(resume.getByText('Next lesson: Next learning activity')).toBeVisible();
+      const action = resume.getByRole('link', { name: 'Keep studying' });
+      await expect(action).toHaveAttribute('href', '/sequences/resume-example');
+      await action.focus();
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Shift+Tab');
+      await expect(action).toBeFocused();
+      await expect(action).toHaveCSS('outline-offset', '2px');
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const bar = resume.getByRole('progressbar');
+      await expect(bar).toHaveAttribute('aria-valuenow', '1');
+      await expect(bar).toHaveAttribute('aria-valuemax', '2');
+      await expect(resume).toHaveCSS('margin-top', '32px');
+      const columns = await resume.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(/\s+/).length);
+      expect(columns).toBe(width < 768 ? 1 : 2);
+      const personalCapture = testInfo.outputPath('resume-personal.png');
+      await resume.screenshot({ path: personalCapture });
+      await testInfo.attach('resume-personal', { path: personalCapture, contentType: 'image/png' });
+      if ((width === 320 && theme === 'dark') || (width === 1440 && theme === 'light')) {
+        await page.addScriptTag({ content: axe.source });
+        const violations = await page.evaluate(async () => {
+          const engine = (window as typeof window & { axe: typeof axe }).axe;
+          return (await engine.run('section[aria-labelledby="continue-learning"]', {
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
+          })).violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }));
+        });
+        expect(violations).toEqual([]);
+      }
+      await action.press('Enter');
+      await expect(page).toHaveURL('/sequences/resume-example');
+      await expect(page.getByRole('heading', { level: 1, name: 'A sequence with a deliberately long learning objective' })).toBeVisible();
+    });
+  }
 }
 
 // All account and profile responses are intercepted fixtures, never real users.

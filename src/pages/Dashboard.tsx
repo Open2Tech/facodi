@@ -27,6 +27,7 @@ import { colors } from '@/shared/design/tokens.stylex';
 const EducationalCoverageDashboard = lazy(() => import('@/components/dashboard/EducationalCoverageDashboard'));
 
 const styles = stylex.create({
+  continueLearning: { marginTop: spacing.xl },
   hero: {
     borderWidth: dimensions.borderThin,
     borderStyle: 'solid',
@@ -260,7 +261,7 @@ function LearnerDashboard() {
       <span {...stylex.props(styles.coverageText)}><span {...stylex.props(styles.coverageTitle)}>{t('coverage.title')}</span><span {...stylex.props(styles.coverageDescription)}>{t('coverage.description')}</span></span>
       <ArrowUpRight {...stylex.props(styles.coverageArrow)} aria-hidden="true"/>
     </Link>}
-    <ContinueLearning className="mt-8" />
+    <ContinueLearning xstyle={styles.continueLearning} />
     <InstallAppPrompt variant="card" className="mt-6" />
     <Link to="/my/barbarizadores" {...stylex.props(styles.barbarizadorLink)}>
       <span aria-hidden="true" {...stylex.props(styles.barbarizadorIcon)}><Target {...stylex.props(styles.icon)} /></span>
