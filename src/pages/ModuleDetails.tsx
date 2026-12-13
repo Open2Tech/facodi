@@ -1,4 +1,5 @@
 import { groupReadingsByPriority } from '@/entities/course/readingPriority';
+import { AcademicSource } from '@/components/course/AcademicSource';
 import { readGuidedAssessment, studyDescription, resolveAssessmentReferences, readAssessmentVideo, assessmentVideoPath } from '@/entities/module/guidedAssessment';
 import { StudyReferenceText } from '@/components/course/StudyReferenceText';
 import { ModuleFormativeQuiz } from '@/components/course/ModuleFormativeQuiz';
@@ -173,13 +174,14 @@ export default function ModuleDetails() {
             {subgroup.items.map((item: LearningItem) => <li key={item.id}>
               <Link className="group flex min-h-12 items-start justify-between gap-3 px-2 py-4 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:gap-4"
                 to={moduleResourcePath(item.object_type,item.slug)}>
-                <span className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 space-y-1">
                   <span className="block break-words font-semibold group-hover:underline group-hover:underline-offset-4">{item.title}</span>
-                  {item.description && <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-muted-foreground">{plainText(item.description)}</span>}
+                  {item.description && <span className="line-clamp-2 block text-sm leading-relaxed text-muted-foreground">{plainText(item.description)}</span>}
+                  {(item.object_type === 'external_resource' || item.object_type === 'document') && <AcademicSource metadata={item} compact />}
                   <TypeBadge type={item.object_type}
                     label={t(`objectTypes.${item.object_type}`,{defaultValue:item.object_type})}
                     className="mt-2" />
-                </span>
+                </div>
                 <Link2 className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
             </li>)}

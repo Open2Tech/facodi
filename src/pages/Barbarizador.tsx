@@ -10,11 +10,17 @@ import { BarbarizadorRoadmap } from '@/components/barbarizador/BarbarizadorRoadm
 import { useBarbarizadores } from '@/features/barbarizador/useBarbarizadores';
 
 export default function Barbarizador() {
-  const { t } = useTranslation();
   const [params] = useSearchParams();
+  const course = params.get('course') ?? '';
+  const unit = params.get('unit') ?? '';
+  return <BarbarizadorWorkspace key={JSON.stringify([course, unit])} course={course} unit={unit} />;
+}
+
+function BarbarizadorWorkspace({ course, unit }: { course: string; unit: string }) {
+  const { t } = useTranslation();
   const { query, create, update, enabled } = useBarbarizadores();
   const [active, setActive] = useState<string | null>(null);
-  const [creating, setCreating] = useState(Boolean(params.get('course') || params.get('unit')));
+  const [creating, setCreating] = useState(Boolean(course || unit));
   const plans = query.data ?? [];
   const selected = plans.find(plan => plan.id === active) ?? plans.find(plan => !plan.archived_at);
   const showForm = creating || (query.isSuccess && !selected);
@@ -26,11 +32,13 @@ export default function Barbarizador() {
       <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{t('barbarizador.headline')}</h1>
       <p className="mt-3 max-w-prose text-lg text-muted-foreground">{t('barbarizador.description')}</p>
     </header>
-    {!enabled ? <PageState title={t('access.denied')} description={t('barbarizador.accountRequired')} /> : query.isPending ? <PageState loading /> : query.isError ? <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} /> : <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    {!enabled ? <PageState title={t('access.denied')} description={t('barbarizador.accountRequired')} /> : <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <aside className="min-w-0 border border-foreground bg-card p-5">
         <h2 className="text-xl font-semibold">{t('barbarizador.myPlans')}</h2>
         <Button className="mt-4 w-full" type="button" disabled={busy} variant={showForm ? 'default' : 'outline'} onClick={() => { setCreating(true); create.reset(); update.reset(); }}><Plus aria-hidden="true" />{t('barbarizador.create')}</Button>
-        {plans.length === 0 && <p className="mt-4 text-sm text-muted-foreground">{t('barbarizador.empty')}</p>}
+        {(query.isPending || query.isFetching) && <PageState compact loading />}
+        {query.isError && <PageState compact level="h3" title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />}
+        {query.isSuccess && !query.isFetching && plans.length === 0 && <p className="mt-4 text-sm text-muted-foreground">{t('barbarizador.empty')}</p>}
         <ul className="mt-4 divide-y divide-border">
           {plans.map(plan => <li key={plan.id}><button className="block w-full break-words px-2 py-3 text-left hover:bg-muted aria-[pressed=true]:bg-brand-pink/20" type="button" disabled={busy} aria-pressed={!showForm && selected?.id === plan.id} onClick={() => { setActive(plan.id); setCreating(false); create.reset(); update.reset(); }}>
             <span className="block font-semibold">{plan.goal}</span>
@@ -41,7 +49,7 @@ export default function Barbarizador() {
       <div className="min-w-0 space-y-4">
         {create.error && <p role="alert" className="border border-destructive p-3 text-sm text-destructive">{create.error.message}</p>}
         {update.error && <p role="alert" className="border border-destructive p-3 text-sm text-destructive">{update.error.message}</p>}
-        {showForm ? <BarbarizadorForm initialCourse={params.get('course') ?? ''} initialUnit={params.get('unit') ?? ''} pending={create.isPending} onCreate={input => create.mutate(input, { onSuccess: id => { setActive(id); setCreating(false); } })} /> : selected && <BarbarizadorRoadmap key={selected.id} plan={selected} pending={update.isPending} onChange={changes => update.mutate({ plan: selected, changes })} />}
+        {showForm ? <BarbarizadorForm initialCourse={course} initialUnit={unit} pending={create.isPending} onCreate={input => create.mutate(input, { onSuccess: plan => { setActive(plan.id); setCreating(false); } })} /> : selected && <BarbarizadorRoadmap key={selected.id} plan={selected} pending={update.isPending} onChange={changes => update.mutate({ plan: selected, changes })} />}
       </div>
     </div>}
   </article>;

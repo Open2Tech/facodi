@@ -2812,6 +2812,13 @@
     "assessmentVideo": "Reference lesson video",
     "outcomeReview": {
       "notice": "Optional self-review, without a grade. Selections stay on this page and are not saved.",
+      "privateNotice": "Optional self-review. Only you can see your selections. They don't affect grades or course progress.",
+      "loading": "Loading self-review…",
+      "unavailable": "This self-review is no longer available in this version.",
+      "readError": "Couldn't load the self-review.",
+      "saving": "Confirming the change…",
+      "saveError": "Couldn't confirm the change. Reload the self-review before marking criteria again.",
+      "reload": "Reload self-review",
       "checked": "{{count}} of {{total}} criteria checked",
       "workedCheck": "View a worked example"
     }

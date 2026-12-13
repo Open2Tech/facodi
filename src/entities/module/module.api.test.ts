@@ -27,6 +27,8 @@ describe('public module visibility', () => {
         if (params.has('parent_object_id')) {
           expect(params.get('parent_object_id')).toBe('eq.m1');
           expect(params.get('select')).toContain('child:learning_objects!learning_object_relations_child_object_id_fkey!inner(');
+          expect(params.get('select')).toContain('author:metadata->author,publication_year:metadata->publication_year');
+          expect(params.get('select')).not.toContain('source_url,language,metadata');
           expect(params.get('child.published')).toBe('eq.true');
           expect(params.get('child.status')).toBe('in.(active,published)');
           return HttpResponse.json([
