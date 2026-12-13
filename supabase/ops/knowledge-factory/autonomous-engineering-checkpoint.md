@@ -1076,13 +1076,25 @@ worktree or production data was removed.
   after PR gates and the Workers production smoke. Both merged branches
   were removed; the unrelated Tube O2 worktree was preserved.
 - Header layout, navigation tones, search and their Button call sites now
-  use StyleX. Radix still owns dialog/menu semantics, focus and dismissal.
-  The portal wrappers and install prompt are outside this migration.
+  use StyleX (#782, `cd465467`). The live build revision was verified. Radix
+  still owns dialog/menu semantics, focus and dismissal; the portal wrappers
+  and install prompt are outside this migration.
 - Local build and gzip budgets, lint, typecheck, the search form unit test,
   and 24 Chromium regressions passed. Chromium and WebKit matched the
   expected layout at 390, 640, 800, 1280 and 1536 px. CI now tests the exact
   breakpoint edges against production CSS to catch minifier rounding.
-- After the header gates: migrate remaining Button overrides and Radix
-  wrappers, then `/my`. The architecture audit still counts 4,451
-  `className` occurrences (not a count of Tailwind utilities); this is
-  not yet a safe point to remove Tailwind or its dependencies.
+- #783 (`450c4771`) replaced four decorative rules with native `hr` in
+  StyleX and removed `@radix-ui/react-separator` (32 to 31 direct runtime
+  dependencies). All ten PR checks passed. The exact production revision
+  is tracked by [Workers smoke 49082135445](https://github.com/Open2Tech/facodi/actions/runs/49082135445).
+- The first `/my` batch extracts `PersonalLayout` from `App.tsx` and styles
+  its navigation in StyleX without moving the access guard or changing the
+  routes. The navigation matches at 320 and 1280 px; focus and `aria-current`
+  work after keyboard navigation. The remaining page content is not migrated.
+  The combined build passed the gzip budgets (332,727 B initial JS and
+  19,905 B initial CSS) and five compiled browser checks for the header and
+  account flows. The audit reports 4,447 `className` occurrences, which are
+  not a count of Tailwind utilities.
+- Next: migrate dashboard and profile surfaces, remaining Button overrides
+  and shared Radix wrapper styles. Keep Tailwind, `tailwind-merge` and the
+  reset until their remaining consumers are migrated and validated.

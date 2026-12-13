@@ -181,6 +181,9 @@ gain; the benefit here is one typed action contract and fewer legacy callers.
 
 - `src/components/ui`: generic primitives with native or Radix behavior.
 - `src/components/layout`: application shell and shared page composition.
+  [`PersonalLayout`](../src/components/layout/PersonalLayout.tsx) owns the
+  `/my` navigation and loading boundary; `App.tsx` registers the routes
+  and keeps the access guard outside that layout.
 - `src/components/catalog`, `auth`, `editorial` and other domains: composed
   patterns with a specific product role.
 - `src/entities`: domain types, API calls and query keys.
