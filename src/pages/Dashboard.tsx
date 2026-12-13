@@ -28,6 +28,7 @@ const EducationalCoverageDashboard = lazy(() => import('@/components/dashboard/E
 
 const styles = stylex.create({
   continueLearning: { marginTop: spacing.xl },
+  installPrompt: { marginTop: spacing.lg },
   hero: {
     borderWidth: dimensions.borderThin,
     borderStyle: 'solid',
@@ -262,7 +263,7 @@ function LearnerDashboard() {
       <ArrowUpRight {...stylex.props(styles.coverageArrow)} aria-hidden="true"/>
     </Link>}
     <ContinueLearning xstyle={styles.continueLearning} />
-    <InstallAppPrompt variant="card" className="mt-6" />
+    <InstallAppPrompt variant="card" xstyle={styles.installPrompt} />
     <Link to="/my/barbarizadores" {...stylex.props(styles.barbarizadorLink)}>
       <span aria-hidden="true" {...stylex.props(styles.barbarizadorIcon)}><Target {...stylex.props(styles.icon)} /></span>
       <span {...stylex.props(styles.coverageText)}><span {...stylex.props(styles.coverageTitle)}>{t('barbarizador.title')}</span><span {...stylex.props(styles.coverageDescription)}>{t('barbarizador.description')}</span></span>
