@@ -6,7 +6,10 @@ import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { IfesLearningJourney } from './IfesLearningJourney';
 
 const mocks = vi.hoisted(() => ({ read: vi.fn() }));
-vi.mock('@/entities/course/publicLearning.api', () => ({ publicLearningRows: mocks.read }));
+vi.mock('@/entities/course/publicLearning.api', async importOriginal => ({
+  ...await importOriginal<typeof import('@/entities/course/publicLearning.api')>(),
+  publicLearningRows: mocks.read,
+}));
 vi.mock('@/components/course/IfesStudyProgressPanel', () => ({ IfesStudyProgressPanel: () => null }));
 
 const year = (school_year: number, unit_count: number) => ({
@@ -20,6 +23,18 @@ beforeEach(async () => {
 });
 
 describe('annual learning journey', () => {
+  it('keeps the annual journey available when the independent playlist read fails', async () => {
+    mocks.read.mockImplementation((name: string) => name === 'get_public_course_year_journey_v1'
+      ? Promise.resolve([year(2, 1)]) : Promise.reject(new Error('Playlist unavailable')));
+    renderWithProviders(<IfesLearningJourney courseSlug="new-course" courseCode="NEW" />);
+    expect(await screen.findByRole('heading', { name: 'Public year 2' })).toBeVisible();
+    expect(await screen.findByText('Não foi possível carregar as playlists.')).toBeVisible();
+    expect(mocks.read).toHaveBeenCalledWith('get_public_course_year_journey_v1',
+      { p_course_code: 'NEW' }, expect.anything(), expect.any(AbortSignal));
+    expect(mocks.read).toHaveBeenCalledWith('list_public_course_creator_playlists_v1',
+      { p_course_code: 'NEW' }, expect.anything(), expect.any(AbortSignal));
+  });
+
   it('only presents years supplied by the catalogue, starting with the first available', async () => {
     mocks.read.mockImplementation((name: string) => Promise.resolve(
       name === 'get_public_course_year_journey_v1' ? [year(4, 5), year(2, 1)] : [],

@@ -83,6 +83,7 @@ Never expose service-role or other secrets through `VITE_*`.
 
 - Reuse schemas from [src/shared/lib/validation.ts](src/shared/lib/validation.ts); forms use React Hook Form + Zod.
 - Server state via TanStack Query hooks in `src/features/*/queries`, keys from `src/entities/*/*.keys.ts` (covered by [src/entities/queryKeys.test.ts](src/entities/queryKeys.test.ts)).
+- ESLint forbids TanStack query/mutation hook imports in non-test components; cache prefetch via `useQueryClient` remains allowed.
 - Supabase access only in `src/entities/*/*.api.ts`, through [src/shared/api/supabase/supabaseClient.ts](src/shared/api/supabase/supabaseClient.ts); use `getSupabaseErrorMessage()` for errors.
 - Reuse FACODI primitives in `src/components/ui`. Use StyleX for new shared primitives and migrated components; reserve Tailwind and `cn()` for unmigrated surfaces.
 - Compose styles with one `stylex.props()` call per element. Pass a typed `xstyle` to migrated primitives instead of concatenating generated classes.

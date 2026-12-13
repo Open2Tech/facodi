@@ -1,11 +1,10 @@
 import { StudyReferenceText } from '@/components/course/StudyReferenceText';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formSelectClass } from '@/components/auth/formSelectClass';
 import { Button } from '@/components/ui/button';
-import { courseKeys } from '@/entities/course/course.keys';
-import { listSchoolReviewCourses, listSchoolReviewQueue, recordSchoolReview, type SchoolReviewDecision, type SchoolReviewItem } from '@/entities/course/schoolEditorialReview.api';
+import { type SchoolReviewDecision, type SchoolReviewItem } from '@/entities/course/schoolEditorialReview.api';
+import { useRecordSchoolReview, useSchoolReviewCourses, useSchoolReviewQueue } from '@/features/courses/queries/useSchoolEditorialReview';
 import { parseFormativeQuiz } from '@/entities/module/formativeQuiz';
 
 // Exact initial beta scope; a priority label is not an approval or publication.
@@ -36,20 +35,13 @@ const isOpenActivity = (item: SchoolReviewItem) => {
 
 function ReviewForm({ item, userId, onBusyChange }: { item: SchoolReviewItem; userId: string; onBusyChange: (busy:boolean)=>void }) {
   const { t } = useTranslation();
-  const client = useQueryClient();
   const [decision,setDecision] = useState<SchoolReviewDecision>('revision_required');
   const [note,setNote] = useState('');
   const [confirmed,setConfirmed] = useState(false);
   const quiz = parseFormativeQuiz(item.review_content);
   const openActivity = isOpenActivity(item);
   const assessmentValid = !!quiz || openActivity;
-  const mutation = useMutation({
-    mutationFn: () => recordSchoolReview(item,decision,note),
-    onSuccess: async () => {
-      setNote(''); setConfirmed(false);
-      await client.invalidateQueries({ queryKey: courseKeys.schoolReviewQueue(userId,item.course_id) });
-    },
-  });
+  const mutation = useRecordSchoolReview(userId, item);
   const submitting = useRef(false);
   const eligible = confirmed && note.trim().length >= 8 && note.trim().length <= 2000 &&
     (decision !== 'editorial_verified' || assessmentValid);
@@ -74,7 +66,10 @@ function ReviewForm({ item, userId, onBusyChange }: { item: SchoolReviewItem; us
       event.preventDefault();
       if (!eligible || mutation.isPending || submitting.current) return;
       submitting.current = true; onBusyChange(true);
-      try { await mutation.mutateAsync(); }
+      try {
+        await mutation.mutateAsync({ decision, note });
+        setNote(''); setConfirmed(false);
+      }
       catch { /* Mutation error is rendered below. */ }
       finally { submitting.current = false; onBusyChange(false); }
     }}>
@@ -107,10 +102,9 @@ export function SchoolEditorialReview({ userId }: { userId: string }) {
   const [selectedModule,setSelectedModule] = useState('');
   const [filter,setFilter] = useState('pending');
   const [reviewBusy,setReviewBusy] = useState(false);
-  const courses = useQuery({queryKey:courseKeys.schoolReviewCourses(userId),queryFn:listSchoolReviewCourses,retry:false});
+  const courses = useSchoolReviewCourses(userId);
   const course = courses.data?.find(c=>c.id===selectedCourse) ?? courses.data?.[0];
-  const queue = useQuery({queryKey:courseKeys.schoolReviewQueue(userId,course?.id ?? ''),
-    queryFn:()=>listSchoolReviewQueue(course!.id),enabled:!!course && courses.isSuccess,retry:false});
+  const queue = useSchoolReviewQueue(userId, course?.id, courses.isSuccess);
   const items = queue.isSuccess ? queue.data.filter(item=>filter==='all' || !item.latest_editorial_decision) : [];
   const pilotItems = items.filter(isPilot);
   const otherItems = items.filter(item => !isPilot(item));

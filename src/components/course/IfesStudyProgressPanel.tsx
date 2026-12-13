@@ -1,13 +1,10 @@
 import { useMemo } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CountProgressTrack } from '@/components/ui/CountProgressTrack';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, Check, LogIn, RotateCcw } from 'lucide-react';
-import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/useAuth';
-import { courseGuideProgressKey, useCourseGuideProgress } from '@/features/courses/queries/useCourseGuideProgress';
-import { setMyStudyModuleCompletion } from '@/entities/course/curricularProgress.api';
+import { useCourseGuideProgress, useSaveCourseGuideProgress } from '@/features/courses/queries/useCourseGuideProgress';
 import { unitPath } from '@/entities/course/course.paths';
 
 export type IfesProgressUnit = {
@@ -30,20 +27,8 @@ export function IfesStudyProgressPanel({ courseSlug, courseCode, units }: Props)
   const { t } = useTranslation();
   const location = useLocation();
   const { user } = useAuth();
-  const queryClient = useQueryClient();
-  const progressKey = courseGuideProgressKey(user?.id, courseCode);
   const progress = useCourseGuideProgress(user?.id, courseCode);
-  const save = useMutation({
-    mutationFn: async ({ slug, completed }: { slug: string; completed: boolean }) => {
-      const data = await setMyStudyModuleCompletion(slug, completed);
-      if (!Array.isArray(data) || !data.length) throw new Error(t('ifesProgress.saveError'));
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: progressKey });
-      toast.success(t('ifesProgress.saved'));
-    },
-    onError: () => toast.error(t('ifesProgress.saveError')),
-  });
+  const save = useSaveCourseGuideProgress(user?.id, courseCode);
 
   const byModule = useMemo(
     () => new Map(progress.data?.map(row => [row.module_slug, row]) ?? []),

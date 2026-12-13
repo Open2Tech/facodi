@@ -37,12 +37,12 @@ The reproducible audit is `bun run audit:ui`. Current findings:
 
 - The architecture has a strong data boundary: no presentational component
   imports the Supabase client.
-- Four presentation components still own TanStack Query orchestration:
+- Four presentation components originally owned TanStack Query orchestration:
   `IfesLearningJourney`, `IfesStudyProgressPanel`, `SchoolEditorialReview` and
   `CreatorLearningPanel`. `MonthlyChallenge` and `CurriculumArchive` now use
   `useChallengeCommunityCompletions` and `useCourseCurriculumArchives` in
-  `features`, with cache identities defined in their entity key modules. Move
-  the remaining queries behind feature hooks as each area is migrated.
+  `features`, with cache identities defined in their entity key modules. All
+  four now consume feature hooks; see the learning-query boundary below.
 - The cleanup removed 24 unused UI primitives and their orphaned helpers.
   Tests for live content/status badges remain. The unused typography plugin
   was installed but not configured, so its inert selectors were removed.
@@ -202,6 +202,67 @@ keyboards, unstable connectivity, full role/locale/zoom combinations and
 LCP/INP/CLS measurements. No field analytics or tracking were introduced.
 Strict-mode debt and the four remaining component-owned query sites are
 unchanged; Tailwind and its merge helper still have live consumers.
+
+### Learning-query boundary
+
+The next increment starts at `de61676f`, including #791. All four remaining
+component-owned query/mutation sites now consume feature hooks:
+
+- `IfesLearningJourney` and `CreatorLearningPanel` use `usePublicLearning`.
+  Nested educational response schemas live in `entities/course/publicLearning.api.ts`,
+  alongside the generated-argument RPC reader.
+- `IfesStudyProgressPanel` uses `useSaveCourseGuideProgress`. Completion still
+  requires a nonempty RPC response, invalidates the owner/course cache and
+  reports success or failure through the existing localized notifications.
+- `SchoolEditorialReview` uses `useSchoolEditorialReview`. The course/queue
+  read guards, no-retry policy, exact review payload, fingerprint and queue
+  invalidation are preserved. Selection and explicit confirmation stay local
+  to the component; RLS remains the authorization boundary.
+
+`courseKeys` owns their cache identities, preserving the existing tuple
+values and the compatibility export `courseGuideProgressKey`. Optional
+annual RPC filters are omitted instead of passing `null` to generated
+non-null TypeScript arguments; the SQL defaults are `NULL`. Video reflection
+requires a real identifier before it can execute.
+
+ESLint now rejects query and mutation hook imports from TanStack Query in
+non-test `src/components` files, including aliased imports. Existing
+`useQueryClient` prefetch/continuity consumers remain permitted. Use entity
+keys and feature hooks for new server-state orchestration.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Component-owned query/mutation sites (audit) | 4 | 0 |
+| Strict diagnostics (separate, non-gating probe) | 158 | 154 |
+| `className` occurrences | 4,386 | 4,386 |
+| StyleX imports | 43 | 43 |
+| Production / development dependencies | 31 / 29 | 31 / 29 |
+
+This is a responsibility-boundary increment, not a visual redesign or a
+claim of runtime performance improvement. The configured type check and
+lint pass. Focused tests exercise independent read failures, inactive video
+queries, required identifiers, malformed responses, account/course cache
+isolation, private completion and editorial submission safeguards.
+The four fixed strict diagnostics came from annual filters and the nullable
+video identifier; global strict mode is not yet enabled.
+
+Local validation passed 31 focused tests and 33 compiled-browser scenarios
+for account permissions, private profile rights, editorial operations,
+independent course loading, study completion, laboratory keyboard/contrast
+and sequence reflow. Twelve additional header locale cases passed in
+development with the project storage key expected by their fixtures.
+The module-error scenario passed in isolation on both base and head but
+timed out in the parallel batch; its timing is not evidence of a regression.
+The full CI-placeholder production build passed the existing budgets:
+332,796 B initial JavaScript, 20,985 B initial CSS and 941,845 B all JavaScript
+(gzip). The CSS remains one initial asset. These are artifact sizes, not
+LCP, INP, CLS or field performance measurements.
+
+The refreshed public browser sample covers nine routes at 320/light,
+390/dark, 768/light, 1024/dark and 1440/light: 45 visits, no page errors and no
+horizontal document overflow. These are paired samples, not every role,
+theme, viewport or learning state. No physical-PWA or Core Web Vitals
+conformance is inferred from them.
 
 ## Coexistence rules
 
