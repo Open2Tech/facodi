@@ -979,9 +979,13 @@ test('sequence loading errors remain visible when no native guide exists', async
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
 
-test('module details remain available when related materials are slow or fail', async ({ page }) => {
+test('module details remain available when related materials are slow or fail', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 375, height: 780 });
   const module = { id: 'm1', slug: 'study-algebra', title: 'Algebra study module', description: 'Study notes.', object_type: 'module', language: 'en', tags: [], metadata: {}, objectives: [], source_url: null };
-  const child = { id: 'c1', slug: 'algebra-reading', title: 'Algebra reading', object_type: 'document', language: 'en', source_url: null };
+  const child = {
+    id: 'c1', slug: 'algebra-reading', title: 'Algebra reading', object_type: 'document', language: 'en', source_url: null,
+    source_first: true, resource_kind: 'published_exercises', author: 'Original Author', publisher: 'University Archive', publication_year: 2024,
+  };
   let releaseRelations!: () => void;
   const released = new Promise<void>(resolve => { releaseRelations = resolve; });
   let fail = true;
@@ -1004,11 +1008,15 @@ test('module details remain available when related materials are slow or fail', 
   } finally {
     releaseRelations();
   }
-  await expect(page.getByText('statement timeout')).toBeVisible();
+  await expect(page.getByText('statement timeout')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { level: 1, name: module.title })).toBeVisible();
   fail = false;
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByRole('link', { name: /Algebra reading/ })).toBeVisible();
+  const reference = page.getByRole('link', { name: /Algebra reading/ });
+  await expect(reference).toHaveAttribute('href', '/resources/algebra-reading');
+  await expect(reference.getByText('Original Author · University Archive · 2024')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await reference.screenshot({ path: testInfo.outputPath('module-source.png') });
   await expect(page.getByText('statement timeout')).toHaveCount(0);
 });
 
