@@ -65,6 +65,10 @@ StyleX is accepted for incremental adoption under these conditions:
 The POC covers a simple component (`CountProgressTrack`) and a composed
 component (`SequenceProgress`), including typed tokens, both themes,
 responsive spacing, reduced motion and ARIA progress semantics.
+Breakpoint and motion constants are centralized for subsequent consumers.
+The POC uses literal media-query keys locally because StyleX 0.19's Vite
+development transform can emit invalid `@media var(...)` output during the first
+collection when those keys are imported from another module.
 
 Measured production evidence:
 
