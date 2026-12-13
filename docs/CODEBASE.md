@@ -56,7 +56,10 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   cache e cancelamento. As respetivas keys estão em `course.keys.ts`, sem
   alterar os formatos anteriores. A RLS pública atual exige também
   `curricular_units.published IS TRUE`; mocks HTTP não demonstram permissões
-  reais. `/courses`
+  reais. Na página de um curso, o cabeçalho e o plano carregam
+  independentemente. A cobertura enriquecida, o mosaico e a secção de
+  materiais partilham a leitura de relações iniciada após o plano (ou
+  limitada aos materiais diretos se o plano falhar). `/courses`
   carrega os cursos públicos pela RPC `list_public_course_catalog_v1`;
   apenas instalações antigas usam o embed `curricular_units(count)`,
   paginado e com filtros explícitos de publicação. Filtra no

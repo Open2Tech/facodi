@@ -2386,26 +2386,43 @@ test('a legacy Odoo link opens the public YouTube playlist player', async ({ pag
 
 for (const fail of [false, true]) {
   test(`course heading remains available while its independent unit outline ${fail ? 'fails' : 'loads'}`, async ({ page }) => {
-    const course = { id: 'course-a', slug: 'logic', title: 'Logic course', summary: 'A public course.', published: true, status: 'active', metadata: {} };
-    const unit = { id: 'unit-a', slug: 'intro', title: 'Introduction to logic', code: 'L1', year: 1, semester: 1, position: 1, metadata: {} };
+    const course = { id: 'course-a', slug: 'logic', title: 'Logic course', summary: 'A public course.', published: true, status: 'active', metadata: {}, learning_object_id: 'course-object' };
+    const unit = { id: 'unit-a', slug: 'intro', title: 'Introduction to logic', code: 'L1', year: 1, semester: 1, position: 1, metadata: {}, learning_object_id: 'unit-object' };
+    const child = { id: 'video-a', slug: 'logic-lesson', title: 'Logic lesson', object_type: 'video', youtube_video_id: 'dQw4w9WgXcQ' };
+    const assetsRequests: (string | null)[] = [];
     let releaseUnits!: () => void;
     const unitsReady = new Promise<void>(resolve => { releaseUnits = resolve; });
     await page.route('**/rest/v1/courses*', route => route.fulfill({ json: course }));
+    await page.route('**/rest/v1/course_unit_content_coverage*', route => route.fulfill({ json: [] }));
     await page.route('**/rest/v1/curricular_units*', async route => {
       await unitsReady;
       return fail ? route.fulfill({ status: 403, json: { message: 'Unit outline unavailable' } })
         : route.fulfill({ json: [unit] });
     });
+    await page.route('**/rest/v1/learning_object_relations*', route => {
+      const params = new URL(route.request().url()).searchParams;
+      if (params.get('child.object_type') !== 'in.(video,playlist,external_resource,document)') return route.fulfill({ json: [] });
+      assetsRequests.push(params.get('parent_object_id'));
+      return route.fulfill({ json: [{
+        parent_object_id: fail ? course.learning_object_id : unit.learning_object_id,
+        child_object_id: child.id, position: 1, review_status: 'approved', child,
+      }] });
+    });
+    const materials = page.locator('#course-materials');
     try {
-      await page.goto('/courses/logic');
+      await page.goto('/courses/logic#course-materials');
       await expect(page.getByRole('heading', { name: course.title, level: 1 })).toBeVisible();
       await expect(page.getByText(unit.title, { exact: true })).toHaveCount(0);
       await expect(page.getByText('No curricular units found.')).toHaveCount(0);
+      await expect(materials.getByRole('status')).toBeVisible();
     } finally {
       releaseUnits();
     }
     if (fail) await expect(page.getByText('Unit outline unavailable')).toBeVisible();
     else await expect(page.getByRole('link', { name: `${unit.title} ${unit.code}`, exact: true })).toBeVisible();
+    await expect(materials.getByRole('link', { name: /Logic lesson/ })).toBeVisible();
+    if (!fail) await expect(page.locator('section[aria-labelledby="course-videos"]').getByRole('link', { name: /Logic lesson/ })).toBeVisible();
+    expect(assetsRequests).toEqual([fail ? 'in.(course-object)' : 'in.(course-object,unit-object)']);
     await expect(page.getByRole('heading', { name: course.title, level: 1 })).toBeVisible();
   });
 }
