@@ -447,6 +447,24 @@ inspected. No install interruption, duplicate player or new dependency was added
 build passes budgets at 150,377B entry, 332,954B initial JS, 21,133B initial CSS
 and 942,258B total JS (gzip). These are bundle measurements, not field metrics.
 
+## Release evidence and remaining scope
+
+The learning-query, resumption and PWA increments landed through #792, #793
+and #794 after their required checks passed. Matching Workers production
+deployments and read-only smoke checks passed for `4c629598`, `605a631b`
+and `00d82ede`, respectively. Canonical `facodi.com` smoke passed after the
+latest code deployment. A real public search for `UFES` retained focus,
+showed two results and preserved its query when returning from course detail.
+Private journeys use intercepted fixtures, not production account promotion.
+
+This is not completion of the entire StyleX migration. `MyCourse`, remaining
+personal/domain surfaces and Radix overlays still need bounded migrations.
+There are 154 strict diagnostics and thousands of live utility consumers;
+the legacy reset, Tailwind and `tailwind-merge` cannot yet be deleted safely.
+Physical PWA, comprehensive private-role visual coverage and field performance
+remain unverified. The operational checkpoint records those next actions and
+the dirty historical worktrees that must be preserved during cleanup.
+
 ## Representative validation tasks
 
 Use these tasks to judge AI-agent ergonomics without self-reported claims:

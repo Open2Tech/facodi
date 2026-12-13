@@ -1131,3 +1131,61 @@ worktree or production data was removed.
   and `CreatorLearningPanel`, then composed `/my` content and overlay
   primitives. Tailwind/reset removal remains blocked by real consumers.
   No Supabase schema, Auth, roles, editorial publication or data changed.
+
+### Learning boundaries, resumption and PWA composition — 2026-12-13
+
+- The catalogue gate above is closed: #791 integrated in `de61676f`.
+  Rebased this work on that revision, not on the earlier catalogue branch.
+- #792 integrated in `4c629598`: the four named educational components
+  consume feature hooks; educational schemas and cache keys are centralized.
+  ESLint now rejects TanStack query/mutation hooks in components outside
+  tests, while preserving `useQueryClient` for prefetch and continuity.
+  Existing cache tuples, notifications and editorial submission safeguards
+  remain unchanged. The strict probe fell from 158 to 154 diagnostics.
+- #793 integrated in `605a631b`: `ContinueLearning` and its Dashboard/Home
+  margin callers use StyleX. Failed overview, sequence or progress reads
+  expose retry rather than silently hiding learning history; cached learning
+  remains actionable and retries refresh only failed reads.
+- #794 integrated in `00d82ede`: both installation compositions and the
+  Dashboard margin use StyleX. At 320px the original action exceeded its
+  content column; the wrapping contextual Button and phone layout fix that
+  measured defect. The decorative app icon remains on wider screens.
+  Native prompt, expandable iOS guidance, dismissal and session-only
+  preference storage were preserved.
+- All three increments passed their required checks before merge.
+  Matching Workers deployments and production smoke passed for each exact
+  revision; the latest code deployment serves `00d82ede`. Canonical
+  `https://facodi.com` route, noindex, security-header, asset, manifest and
+  social-preview smoke also passed after that deployment.
+- Public browser evidence: search `UFES` kept focus, produced two real
+  course results, opened the English-language course and returned with the
+  search preserved. No document overflow was observed in that phone sample.
+  This supplements the earlier 45 public route/viewport/theme visits.
+- Local validation: lint, repository typecheck and production bundle budgets
+  passed; 31 boundary-focused, 14 resumption-focused and ten PWA/preference/
+  Dashboard unit cases passed in their respective runs. The final personal
+  browser suite passed 19 cases, including five widths in both themes,
+  keyboard focus, next lesson, deep link, dismissal across reload and iOS
+  guidance still available from the menu. Before/after phone and desktop
+  captures were inspected. The iOS case is a Chromium fixture, not a device
+  or installed-PWA certification; two focused axe scans are not full WCAG.
+- Current audit: 4,360 `className` occurrences, 339 arbitrary utility matches,
+  48 StyleX imports, no detected component queries/mutations or direct
+  Supabase access. Dependencies remain 31 production / 29 development.
+  Gzip budgets pass at 150,377B entry, 332,954B initial JS, 21,133B initial
+  CSS and 942,258B total JS. No field LCP, INP, CLS or productivity gain is
+  claimed. The final strict probe remains 154 diagnostics.
+- Integrated implementation branches were removed. Preserve the older
+  `learning-boundaries` worktree: it has uncommitted work. Also preserve the
+  unrelated Tube O2 worktree. Never force-delete either to make cleanup look
+  complete. Remove only the clean checkpoint worktree after its PR lands.
+- Next executable work: inspect and migrate `MyCourse` with its existing
+  curricular-progress tests, then remaining `/my` composition and shared
+  Radix overlays. Resolve the remaining strict diagnostics at real domain
+  boundaries and align hardcoded CreatorLearningPanel copy in all locales.
+  Keep Tailwind, `tailwind-merge` and the reset until their live consumers
+  are replaced and validated. Physical PWA, private-role visual coverage
+  and full accessibility/performance audits remain open.
+- No schema, Auth, roles, educational publication, user data or operational
+  jobs were changed. Knowledge Factory/Odoo history remains reference only;
+  none of its retired integrations or periodic jobs were reactivated.
