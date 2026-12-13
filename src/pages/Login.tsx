@@ -99,9 +99,9 @@ function LoginForm({ signup, next, onToggleMode }: { signup: boolean; next: stri
       <span className="normal-case font-medium tracking-normal">{t(googlePending ? 'auth.googleRedirecting' : 'auth.continueWithGoogle')}</span>
     </Button>
     <div className="flex items-center gap-3">
-      <Separator className="min-w-0 flex-1" />
+      <Separator layout="fill" />
       <span className="text-sm text-muted-foreground">{t('auth.orWithEmail')}</span>
-      <Separator className="min-w-0 flex-1" />
+      <Separator layout="fill" />
     </div>
     {error && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
     <form className="flex flex-col gap-5" noValidate onSubmit={form.handleSubmit(async values => {
