@@ -9,7 +9,8 @@ creating a second component package or changing the application identity.
 StyleX has a production build path and a token facade. It styles the count
 and sequence progress tracks, `Input`, `Checkbox`, `Skeleton`, the native
 label in `FormField`, `MobileTabBar`, the shell frame, offline notice and
-footer, and the `Button` variants, sizes and contextual layouts.
+footer, header layout and search, and the `Button` variants, sizes and
+contextual layouts.
 Tailwind remains active during the transition. Global CSS owns document
 defaults and theme values;
 Radix primitives provide accessible behavior and are not a competing styling
@@ -157,6 +158,13 @@ gain; the benefit here is one typed action contract and fewer legacy callers.
   [`MobileTabBar`](../src/components/layout/MobileTabBar.tsx) share the tab
   heights; changing them must keep the body padding and offline notice in
   sync, including the compact viewport and safe-area insets.
+- [`SiteHeader`](../src/components/layout/SiteHeader.tsx) keeps navigation
+  destinations independent of its StyleX tone recipes. Its mobile sheet
+  and account dropdown still use the existing Radix wrappers. Use a
+  negated minimum for an exclusive breakpoint bound, e.g.
+  `@media (min-width: 800px) and (not (min-width: 1280px))`: the production
+  minifier can lower `< 1280px` to a fractional maximum that Chromium
+  rounds back to 1280px. CI checks the exact edges against the built CSS.
 
 ## Source-of-truth map
 
@@ -228,8 +236,8 @@ No phase starts by rewriting unrelated pages. Each migration keeps a focused
 test and visual checkpoint.
 
 Contextual buttons and alert-dialog actions no longer use the legacy variant
-export. Next, convert the remaining `Button` overrides and migrate the header
-and domain styles. Remove Tailwind and `tailwind-merge` only after migrating
+export. Next, convert the remaining `Button` overrides and migrate the shared
+overlay primitives and `/my` styles. Remove Tailwind and `tailwind-merge` only after migrating
 the live utility callers, replacing the document reset, checking selector-based
 tests, and validating production desktop, mobile, dark-mode and PWA workflows.
 
@@ -241,6 +249,8 @@ tests, and validating production desktop, mobile, dark-mode and PWA workflows.
   checks.
 - `bunx vitest run <path>`: focused component behavior.
 - `bun run build`: official Vite, PWA and SEO production path.
+- `PLAYWRIGHT_PREVIEW=1 bunx playwright test <spec>`: test the existing
+  production build instead of starting Vite in development mode.
 
 Future type-strictness work is tracked as a dedicated migration: remove
 nullable values from UI contracts at domain boundaries, then enable strict

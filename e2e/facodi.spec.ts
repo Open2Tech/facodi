@@ -510,6 +510,36 @@ test('header search restores focus and mobile navigation releases the page after
   await expect(page.locator('body')).not.toHaveAttribute('data-scroll-locked');
 });
 
+test('header search swaps navigation only at its exact responsive boundaries', async ({ page }) => {
+  await page.setViewportSize({ width: 639, height: 900 });
+  await page.goto('/about');
+  const header = page.getByRole('banner');
+  const search = header.getByRole('button', { name: 'Search the library' });
+  const menu = header.getByRole('button', { name: 'Open menu' });
+  const nav = header.getByRole('navigation', { name: 'Main navigation' });
+  const beta = header.getByText('Beta', { exact: true });
+
+  await search.click();
+  await expect(header.getByRole('searchbox')).toBeFocused();
+  await expect(menu).toBeHidden();
+  await expect(beta).toBeHidden();
+  await page.setViewportSize({ width: 640, height: 900 });
+  await expect(menu).toBeVisible();
+  await expect(beta).toBeVisible();
+  await page.setViewportSize({ width: 800, height: 900 });
+  await expect(menu).toBeHidden();
+  await expect(nav.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(nav).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(search).toBeFocused();
+  const navLink = nav.getByRole('link', { name: 'About' });
+  await expect(navLink).toBeInViewport();
+  await expect(navLink).toHaveCSS('font-size', '13px');
+  await page.setViewportSize({ width: 1536, height: 900 });
+  await expect(navLink).toHaveCSS('font-size', '14px');
+});
+
 for (const { theme, width, height } of [
   { theme: 'light', width: 390, height: 844 },
   { theme: 'dark', width: 1280, height: 900 },
