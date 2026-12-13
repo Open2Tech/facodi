@@ -1,21 +1,16 @@
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useSequence } from '@/features/sequences/useSequences';
-import { challengeFor, getCommunityCompletions, goalPercent } from '@/entities/sequence/monthlyChallenge';
+import { useChallengeCommunityCompletions, useSequence } from '@/features/sequences/useSequences';
+import { challengeFor, goalPercent } from '@/entities/sequence/monthlyChallenge';
 import { cn } from '@/lib/utils';
 
 /** The month's spotlight sequence with the community's anonymous total. Nothing renders off-calendar. */
 export function MonthlyChallenge({ className, today = new Date() }: { className?: string; today?: Date }) {
   const challenge = challengeFor(today);
   const sequence = useSequence(challenge?.slug ?? '', !!challenge);
-  const total = useQuery({
-    queryKey: ['facodi', 'sequences', 'public', 'challenge', challenge?.slug ?? '', challenge?.month ?? ''],
-    queryFn: ({ signal }) => getCommunityCompletions(challenge!, signal),
-    enabled: !!challenge, staleTime: 10 * 60_000, retry: false,
-  });
+  const total = useChallengeCommunityCompletions(challenge);
   if (!challenge || !sequence.data) return null;
   return <MonthlyChallengeView className={className} month={challenge.from} slug={challenge.slug} title={sequence.data.title}
     lessons={sequence.data.items.length} goal={challenge.goal} total={total.data ?? null} />;

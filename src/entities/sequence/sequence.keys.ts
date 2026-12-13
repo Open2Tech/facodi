@@ -7,6 +7,7 @@ export const sequenceKeys = {
   list: (unitCode: string | null) => ['facodi', 'sequences', 'public', unitCode ?? 'all'] as const,
   bySlugs: (slugs: readonly string[]) => ['facodi', 'sequences', 'public', 'slugs', slugs] as const,
   forUnitPath: (courseSlug: string, unitSlug: string) => ['facodi', 'sequences', 'public', 'unit-path', courseSlug, unitSlug] as const,
+  challengeCompletions: (slug: string, month: string) => [...publicSequenceKey, 'challenge', slug, month] as const,
   detail: (slug: string) => ['facodi', 'sequence', slug] as const,
   editorOrder: (slug: string) => ['facodi', 'editor', 'sequence-order', slug] as const,
   forVideo: (videoId: string) => ['facodi', 'sequences', 'public', 'video', videoId] as const,

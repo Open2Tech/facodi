@@ -5,6 +5,7 @@ import { listCultureSequences, listMyCompletedSequencesForVideo, listMyProgress,
 import type { VideoProgress } from '@/entities/sequence/sequence';
 import { useAuth } from '@/features/auth/useAuth';
 import { unitSequenceQueryOptions } from './unitSequenceQuery';
+import { getCommunityCompletions, type MonthlyChallenge } from '@/entities/sequence/monthlyChallenge';
 
 export function useSequences(unitCode: string | null = null, enabled = true) {
   return useQuery({ queryKey: sequenceKeys.list(unitCode), queryFn: ({ signal }) => listSequences(unitCode, signal), enabled, staleTime: 5 * 60_000 });
@@ -30,6 +31,16 @@ export function useUnitSequences(courseSlug: string, unitSlug: string) {
 
 export function useSequence(slug: string, enabled = true) {
   return useQuery({ ...sequenceQueryOptions(slug), enabled });
+}
+
+export function useChallengeCommunityCompletions(challenge: MonthlyChallenge | null) {
+  return useQuery({
+    queryKey: sequenceKeys.challengeCompletions(challenge?.slug ?? '', challenge?.month ?? ''),
+    queryFn: ({ signal }) => getCommunityCompletions(challenge!, signal),
+    enabled: !!challenge,
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
 }
 
 /** Public sequences containing a video, plus (signed in) which of them already count it as done. */
