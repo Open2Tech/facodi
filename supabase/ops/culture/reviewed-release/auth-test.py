@@ -45,6 +45,8 @@ sql(fixture + "\n" + (directory / "candidate.sql").read_text()
     + "\n" + (directory / "write-boundary-candidate.sql").read_text()
     + "\n" + (directory / "path-fixture.sql").read_text()
     + "\n" + (directory / "path-candidate.sql").read_text()
+    + "\n" + (directory / "path-native-candidate.sql").read_text()
+    + "\n" + (directory / "path-draft-edit-candidate.sql").read_text()
     + "\nrevoke all on facodi.external_sources from public,anon;"
     + "\nnotify pgrst, 'reload schema';")
 
@@ -176,6 +178,34 @@ assert path_snapshot(creator)["eligible"] is False
 assert release_path(creator, path_snapshot(creator))[0] == 409, "creator accepted"
 assert release_path(editor, snap, p_review={})[0] == 400
 assert release_path(editor, {**snap,"updated_at":"stale"})[0] == 409
+# Real Auth/PostgREST draft editing; race two edits against the same snapshot.
+from concurrent.futures import ThreadPoolExecutor
+
+def edit_path(token, snapshot, activity):
+    return request("/rest/v1/rpc/edit_cultural_path_draft_v1", token, {
+        "p_path": PATH_ID, "p_expected_snapshot": snapshot,
+        "p_members": [{"video_id": OBJ, "activity": activity}],
+    })
+
+creator_snap = path_snapshot(creator)
+for token in (anon_key, reader, guest, admin_key):
+    assert edit_path(token, creator_snap, "Unauthorized attempt.")[0] in (401, 403, 404)
+with ThreadPoolExecutor(max_workers=2) as pool:
+    results = list(pool.map(lambda activity: edit_path(creator, creator_snap, activity),
+                            ("Synthetic concurrent edit A.", "Synthetic concurrent edit B.")))
+assert sorted(response[0] for response in results) == [200, 409], "one edit must win"
+winner = next(response[1] for response in results if response[0] == 200)
+assert winner["published"] is False and winner["eligible"] is False
+assert winner["members"][0]["review_status"] == "pending"
+assert winner["members"][0]["activity"] in ("Synthetic concurrent edit A.", "Synthetic concurrent edit B.")
+assert edit_path(creator, creator_snap, "Replay edit.")[0] == 409
+assert release_path(creator, path_snapshot(creator))[0] == 409
+assert release_path(editor, snap)[0] == 409, "old review snapshot must be invalidated"
+assert ok(request(path_table, anon_key), "draft after editing") == []
+assert ok(request(relation_table, anon_key), "pending members remain private") == []
+snap = path_snapshot(editor)
+assert snap["eligible"] is True
+print("culture_real_auth_draft_edit_concurrency_local_passed")
 path_receipt = str(uuid.UUID(ok(release_path(editor, snap), "authorized local path review")))
 for token in (anon_key, reader, guest):
     public_path = ok(request(path_table, token), "public reviewed path")
@@ -185,6 +215,7 @@ for token in (anon_key, reader, guest):
     assert public_rel[0]["metadata"]["review_status"] == "approved"
     assert "actor_id" not in public_path[0]["metadata"] and "note" not in public_path[0]["metadata"]
 assert release_path(editor, snap)[0] == 409
+assert edit_path(editor, path_snapshot(editor), "Forbidden published edit.")[0] == 409
 print("culture_real_auth_path_publication_local_passed")
 
 # Real local Auth withdrawal of the synthetic published reference.
