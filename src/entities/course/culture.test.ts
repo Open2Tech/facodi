@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cultureFacetOptions, cultureInfo, culturePublicCredit, culturePublicationState, cultureSequences, cultureSourceEvidence, readCultureParams, readCultureView } from './culture';
+import { cultureFacetOptions, cultureInfo, cultureWorkFacts, culturePublicCredit, culturePublicationState, cultureSequences, cultureSourceEvidence, readCultureParams, readCultureView } from './culture';
 
 describe('FACODI Cultura', () => {
   it('accepts only supported facets and bounded pagination and search', () => {
@@ -94,5 +94,26 @@ describe('public cultural credits', () => {
     }
     expect(culturePublicCredit({ ...metadata, culture_credit: { ...metadata.culture_credit, attribution: ' ' } })).toBeNull();
     expect(culturePublicCredit({ ...metadata, culture_credit: { ...metadata.culture_credit, license: 'x'.repeat(241) } })).toBeNull();
+  });
+});
+
+describe('cultural work facts', () => {
+  const culture = { version: 1, theme: 'cinema', country_codes: ['BR', 'BR', 'bad'],
+    production_year: 2007, work_year: 2006, video_publication_year: 2020,
+    production_company: 'Example Studio', institution: 'Example Archive',
+    runtime_reference_seconds: 6720, runtime_reference_source_url: 'https://example.invalid/film',
+    runtime_reference_scope: 'publisher_work_runtime_not_verified_youtube_duration' };
+  it('distinguishes production, work and video publication years and sourced work runtime', () => {
+    expect(cultureWorkFacts({ culture })).toMatchObject({ countries: ['BR'], year: 2007, workYear: 2006,
+      publicationYear: 2020, company: 'Example Studio', institution: 'Example Archive',
+      runtime: { seconds: 6720, source: 'https://example.invalid/film' } });
+  });
+  it('rejects unsourced runtime and keeps studio location separate', () => {
+    expect(cultureWorkFacts({ culture: { ...culture, runtime_reference_source_url: 'javascript:alert(1)' } })?.runtime).toBeNull();
+    expect(cultureWorkFacts({ culture: { ...culture, runtime_reference_scope: null } })?.runtime).toBeNull();
+    expect(cultureWorkFacts({ culture: { ...culture, country_codes: [], production_base_country_code: 'NL',
+      production_base_scope: 'studio_location_not_film_nationality' } })).toMatchObject({ countries: [], studio: 'NL' });
+    expect(cultureWorkFacts({ culture: { ...culture, production_base_country_code: 'NL' } })?.studio).toBeNull();
+    expect(cultureWorkFacts({ culture: { ...culture, version: 2 } })).toBeNull();
   });
 });

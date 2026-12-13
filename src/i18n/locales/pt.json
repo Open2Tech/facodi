@@ -4763,6 +4763,18 @@
       "rightsSource": "Licença indicada pelo produtor",
       "rightsPending": "Evidência específica de licença pendente."
     },
+    "workFacts": {
+      "title": "Ficha cultural",
+      "director": "Realização",
+      "productionYear": "Ano de produção",
+      "workYear": "Ano da obra",
+      "publicationYear": "Ano de publicação do vídeo",
+      "company": "Produtora",
+      "institution": "Instituição",
+      "studio": "Localização do estúdio",
+      "runtime": "Duração da obra (referência)",
+      "runtimeScope": "Não corresponde necessariamente à duração do vídeo."
+    },
     "pathReview": {
       "videos": "Revisão de vídeos",
       "heading": "Revisão dos percursos",

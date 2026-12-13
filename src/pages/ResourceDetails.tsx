@@ -2,6 +2,7 @@ import { citationFiles } from '@/entities/course/citation';
 import { nativeStudyModulePath } from '@/entities/course/course.paths';
 import { AcademicSource } from '@/components/course/AcademicSource';
 import { CULTURE_SOURCE_TYPES, cultureInfo, culturePublicCredit } from '@/entities/course/culture';
+import { CultureWorkFacts } from '@/components/resource/CultureWorkFacts';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { ResourceRelatedList } from '@/components/resource/ResourceRelatedList';
@@ -177,6 +178,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
       <Link to={catalogReturnPath(location.state, '/cultura')} className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"><ArrowLeft className="size-4" aria-hidden="true" />{t('culture.back')}</Link>
       {cultural.playlist && <a href={cultural.playlist} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('culture.originalCollection')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
       <p className="w-full text-sm text-muted-foreground">{t('culture.about')}</p>
+      {culturalCredit && <CultureWorkFacts metadata={resource.metadata} />}
       {culturalCredit && <section aria-label={t('culture.credit.title')} className="w-full space-y-2 border-t border-input pt-3 text-sm">
         <h2 className="font-semibold">{t('culture.credit.title')}</h2>
         <p className="break-words">{culturalCredit.attribution}</p>

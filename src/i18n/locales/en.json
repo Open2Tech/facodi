@@ -4763,6 +4763,18 @@
       "rightsSource": "Publisher's stated licence",
       "rightsPending": "Specific licence evidence pending."
     },
+    "workFacts": {
+      "title": "Cultural details",
+      "director": "Director",
+      "productionYear": "Production year",
+      "workYear": "Work year",
+      "publicationYear": "Video publication year",
+      "company": "Production company",
+      "institution": "Institution",
+      "studio": "Studio location",
+      "runtime": "Work runtime (reference)",
+      "runtimeScope": "May differ from the playback duration."
+    },
     "pathReview": {
       "videos": "Video review",
       "heading": "Cultural path review",
