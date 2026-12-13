@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import * as stylex from '@stylexjs/stylex';
+import type { StyleXStyles } from '@stylexjs/stylex';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
@@ -11,10 +13,154 @@ import { unitPath, moduleInUnitPath } from '@/entities/course/course.paths';
 import { curricularProgressEnabled, summarizeCurricularUnitProgress, recommendCurricularModule } from '@/entities/course/curricularProgress';
 import { useCurricularProgress } from '@/features/courses/queries/useCurricularProgress';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
-import { cn } from '@/lib/utils';
 import { PageState } from '@/components/layout/PageState';
-import { LearningCardTitle, learningRowFocus } from '@/components/layout/LearningCard';
 import { NativeSelect } from '@/components/ui/native-select';
+import { breakpoints, dimensions, fonts, motion, spacing, timings } from '@/shared/design/constants.stylex';
+import { colors } from '@/shared/design/tokens.stylex';
+
+type MyCourseXStyle = StyleXStyles<{ marginTop?: string }>;
+
+const focusRing = {
+  outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+  outlineWidth: '2px',
+  outlineOffset: '2px',
+  outlineColor: colors.ring,
+} as const;
+
+const styles = stylex.create({
+  section: {
+    minWidth: 0,
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: colors.foreground,
+    borderTopWidth: '4px',
+    borderTopColor: colors.brandCyan,
+    backgroundColor: colors.card,
+    padding: { default: spacing.md, [breakpoints.small]: spacing.xl },
+  },
+  eyebrow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: spacing.xs,
+    fontFamily: fonts.mono,
+    fontSize: '0.75rem',
+    lineHeight: '1rem',
+    textTransform: 'uppercase',
+    letterSpacing: '0.1em',
+    color: colors.mutedForeground,
+  },
+  marker: {
+    width: '0.625rem',
+    height: '0.625rem',
+    flexShrink: 0,
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: colors.foreground,
+    backgroundColor: colors.brandCyan,
+  },
+  heading: {
+    marginTop: spacing.sm,
+    scrollMarginTop: '7rem',
+    fontSize: { default: '1.5rem', [breakpoints.small]: '1.875rem' },
+    lineHeight: { default: '2rem', [breakpoints.small]: '2.25rem' },
+    fontWeight: 600,
+    letterSpacing: '-0.02em',
+  },
+  muted: { color: colors.mutedForeground },
+  intro: { marginTop: spacing.xs, maxWidth: '65ch' },
+  year: { marginTop: spacing.xxs },
+  form: {
+    display: 'grid',
+    gap: spacing.md,
+    marginTop: spacing.lg,
+    alignItems: { default: 'stretch', '@media (min-width: 768px)': 'end' },
+    gridTemplateColumns: { default: 'minmax(0, 1fr)', '@media (min-width: 768px)': 'minmax(0, 1fr) minmax(0, 10rem) auto' },
+  },
+  field: { display: 'grid', minWidth: 0, gap: spacing.xs, fontSize: '0.875rem', lineHeight: '1.25rem' },
+  fieldLabel: { fontWeight: 500 },
+  error: { marginTop: spacing.sm, fontSize: '0.875rem', lineHeight: '1.25rem', color: colors.destructive },
+  actions: { display: 'flex', flexWrap: 'wrap', columnGap: spacing.lg, marginTop: spacing.sm },
+  summary: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md },
+  summaryText: { minWidth: 0 },
+  courseLink: {
+    display: 'inline-flex',
+    minWidth: 0,
+    alignItems: 'center',
+    gap: spacing.sm,
+    textDecorationLine: 'underline',
+    textDecorationThickness: { default: '1px', ':hover': '2px' },
+    textUnderlineOffset: '4px',
+    ...focusRing,
+  },
+  wrap: { minWidth: 0, overflowWrap: 'anywhere' },
+  suggestion: {
+    marginTop: spacing.lg,
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: colors.input,
+    borderLeftWidth: '4px',
+    borderLeftColor: colors.brandMint,
+    backgroundColor: colors.card,
+    padding: spacing.md,
+  },
+  suggestionTitle: { fontSize: '0.875rem', lineHeight: '1.25rem', fontWeight: 600 },
+  small: { fontSize: '0.75rem', lineHeight: '1rem' },
+  reason: { marginTop: spacing.xxs },
+  suggestionLink: {
+    display: 'flex',
+    minHeight: dimensions.touch,
+    marginTop: spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    fontWeight: 600,
+    textDecorationLine: 'underline',
+    textUnderlineOffset: '4px',
+    ...focusRing,
+  },
+  arrow: { width: '1rem', height: '1rem', flexShrink: 0 },
+  units: {
+    display: 'grid',
+    gap: dimensions.borderThin,
+    marginTop: spacing.lg,
+    gridTemplateColumns: { default: 'minmax(0, 1fr)', [breakpoints.small]: 'repeat(2, minmax(0, 1fr))' },
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: colors.input,
+    backgroundColor: colors.input,
+  },
+  unit: { display: 'flex', minWidth: 0, flexDirection: 'column', backgroundColor: colors.background },
+  unitLink: {
+    display: 'flex',
+    flexGrow: 1,
+    minHeight: dimensions.touch,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    padding: spacing.md,
+    backgroundColor: { default: 'transparent', ':hover': colors.muted },
+    outlineStyle: 'none',
+    boxShadow: { default: 'none', ':focus-visible': `inset 0 0 0 2px ${colors.ring}` },
+    transitionProperty: 'background-color',
+    transitionDuration: { default: timings.fast, [motion.reduced]: '0s' },
+  },
+  unitTitle: {
+    display: 'block',
+    minWidth: 0,
+    fontWeight: 600,
+    lineHeight: 1.375,
+    overflowWrap: 'anywhere',
+    textDecorationLine: { default: 'none', [stylex.when.ancestor(':hover')]: 'underline', [stylex.when.ancestor(':focus-visible')]: 'underline' },
+    textDecorationThickness: '2px',
+    textUnderlineOffset: '4px',
+  },
+  semester: { display: 'block', marginTop: spacing.xxs, fontSize: '0.875rem', lineHeight: '1.25rem' },
+  unitProgress: { paddingInline: spacing.md, paddingBottom: spacing.md },
+  progressLabel: { marginBottom: spacing.xs },
+  footnote: { marginTop: spacing.md },
+  allUnits: { marginTop: spacing.xs },
+});
+
 
 export interface MyCourseOption { slug: string; title: string; code: string | null; duration_semesters: number | null }
 export interface MyCourseUnit { id: string; slug: string; title: string; semester: number | null; ects: number | null }
@@ -23,7 +169,7 @@ export interface MyCourseUnit { id: string; slug: string; title: string; semeste
  * First-access guide: the learner names their course (and year, if they want). From then on the dashboard
  * lists that year's curricular units. The choice lives in the learner's own auth metadata, nowhere public.
  */
-export function MyCourse({ className }: { className?: string }) {
+export function MyCourse({ xstyle }: { xstyle?: MyCourseXStyle }) {
   const { user, loading } = useAuth();
   const choice = readStudyChoice(user?.user_metadata);
   const courses = usePublicCourses();
@@ -60,7 +206,7 @@ export function MyCourse({ className }: { className?: string }) {
     catch (e) { setError(e instanceof Error ? e.message : String(e)); }
     finally { setSaving(false); }
   };
-  return <MyCourseView className={className} courses={courses.data ?? []} choice={choice} editing={editing || !choice}
+  return <MyCourseView xstyle={xstyle} courses={courses.data ?? []} choice={choice} editing={editing || !choice}
     units={choice && units.isSuccess && !units.isPlaceholderData ? units.data.items.filter(unit => unit.courses.slug === choice.course) : null}
     unitsTotal={choice && units.isSuccess && !units.isPlaceholderData ? units.data.total : 0}
     unitsLoading={!!choice && (units.isPending || units.isPlaceholderData)} unitsError={!!choice && units.isError} onRetryUnits={() => void units.refetch()}
@@ -68,8 +214,8 @@ export function MyCourse({ className }: { className?: string }) {
     progressByUnit={progressByUnit} suggested={suggested} saving={saving} error={error} onSave={save} onEdit={() => setEditing(true)} onCancel={choice ? () => setEditing(false) : undefined} />;
 }
 
-export function MyCourseView({ className, courses, choice, editing, units, unitsTotal, unitsLoading, unitsError, onRetryUnits, coursesLoading, coursesError, onRetryCourses, progressByUnit, suggested, saving, error, onSave, onEdit, onCancel }: {
-  className?: string; courses: MyCourseOption[]; choice: StudyChoice | null; editing: boolean;
+export function MyCourseView({ xstyle, courses, choice, editing, units, unitsTotal, unitsLoading, unitsError, onRetryUnits, coursesLoading, coursesError, onRetryCourses, progressByUnit, suggested, saving, error, onSave, onEdit, onCancel }: {
+  xstyle?: MyCourseXStyle; courses: MyCourseOption[]; choice: StudyChoice | null; editing: boolean;
   units: MyCourseUnit[] | null; unitsTotal: number; unitsLoading: boolean; saving: boolean; error: string | null;
   unitsError?: boolean; onRetryUnits?: () => void; coursesLoading?: boolean; coursesError?: boolean; onRetryCourses?: () => void;
   suggested?: { title: string; unitTitle: string; started: boolean; href: string };
@@ -85,25 +231,25 @@ export function MyCourseView({ className, courses, choice, editing, units, units
     event.preventDefault();
     if (draftCourse) onSave({ course: draftCourse, year: draftYear ? Number(draftYear) : null });
   };
-  const eyebrow = <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
-    <span className="h-2.5 w-2.5 border border-foreground bg-brand-cyan" aria-hidden="true" />{t('myCourse.eyebrow')}
+  const eyebrow = <p {...stylex.props(styles.eyebrow)}>
+    <span aria-hidden="true" {...stylex.props(styles.marker)} />{t('myCourse.eyebrow')}
   </p>;
 
-  if (editing) return <section aria-labelledby="my-course" className={cn('min-w-0 border border-foreground border-t-4 border-t-brand-cyan bg-card p-4 sm:p-8', className)}>
+  if (editing) return <section aria-labelledby="my-course" {...stylex.props(styles.section, xstyle)}>
     {eyebrow}
-    <h2 id="my-course" tabIndex={-1} className="mt-3 scroll-mt-28 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">{t('myCourse.pickTitle')}</h2>
-    <p className="mt-2 max-w-prose text-muted-foreground">{t('myCourse.pickText')}</p>
-    {coursesError ? <PageState compact description={t('common.error')} retry={onRetryCourses} /> : coursesLoading ? <PageState compact loading /> : <form onSubmit={submit} className="mt-6 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,10rem)_auto] md:items-end">
-      <label className="block min-w-0 space-y-2 text-sm">
-        <span className="block font-medium">{t('myCourse.course')}</span>
+    <h2 id="my-course" tabIndex={-1} {...stylex.props(styles.heading)}>{t('myCourse.pickTitle')}</h2>
+    <p {...stylex.props(styles.intro, styles.muted)}>{t('myCourse.pickText')}</p>
+    {coursesError ? <PageState compact description={t('common.error')} retry={onRetryCourses} /> : coursesLoading ? <PageState compact loading /> : <form onSubmit={submit} {...stylex.props(styles.form)}>
+      <label {...stylex.props(styles.field)}>
+        <span {...stylex.props(styles.fieldLabel)}>{t('myCourse.course')}</span>
         <NativeSelect value={draftCourse} required disabled={saving}
           onChange={event => { setDraftCourse(event.target.value); setDraftYear(''); }}>
           <option value="">{t('myCourse.coursePlaceholder')}</option>
           {courses.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
         </NativeSelect>
       </label>
-      <label className="block min-w-0 space-y-2 text-sm">
-        <span className="block font-medium">{t('myCourse.year')}</span>
+      <label {...stylex.props(styles.field)}>
+        <span {...stylex.props(styles.fieldLabel)}>{t('myCourse.year')}</span>
         <NativeSelect value={draftYear} disabled={saving || !draftCourse} onChange={event => setDraftYear(event.target.value)}>
           <option value="">{t('myCourse.allYears')}</option>
           {courseYears(draft?.duration_semesters).map(year => <option key={year} value={year}>{t('catalog.year', { value: year })}</option>)}
@@ -111,35 +257,35 @@ export function MyCourseView({ className, courses, choice, editing, units, units
       </label>
       <Button type="submit" layout="contextual" disabled={saving || !draftCourse}>{t('myCourse.save')}</Button>
     </form>}
-    {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
-    <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+    {error && <p role="alert" {...stylex.props(styles.error)}>{error}</p>}
+    <div {...stylex.props(styles.actions)}>
       {onCancel
-        ? <button type="button" onClick={onCancel} className="font-semibold underline underline-offset-4">{t('common.cancel')}</button>
-        : <Link to="/resources" className="font-semibold underline underline-offset-4">{t('myCourse.byTopic')}</Link>}
-      {choice && <button type="button" disabled={saving} onClick={() => onSave(null)} className="text-muted-foreground underline underline-offset-4">{t('myCourse.clear')}</button>}
-    </p>
+        ? <Button type="button" onClick={onCancel} layout="contextual" variant="link">{t('common.cancel')}</Button>
+        : <Button asChild layout="contextual" variant="link"><Link to="/resources">{t('myCourse.byTopic')}</Link></Button>}
+      {choice && <Button type="button" disabled={saving} onClick={() => onSave(null)} layout="contextual" variant="link">{t('myCourse.clear')}</Button>}
+    </div>
   </section>;
 
   const allHref = `/units?course=${encodeURIComponent(choice?.course ?? '')}${choice?.year ? `&year=${choice.year}` : ''}`;
-  return <section aria-labelledby="my-course" className={cn('min-w-0 border border-foreground border-t-4 border-t-brand-cyan bg-card p-4 sm:p-8', className)}>
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0">
+  return <section aria-labelledby="my-course" {...stylex.props(styles.section, xstyle)}>
+    <div {...stylex.props(styles.summary)}>
+      <div {...stylex.props(styles.summaryText)}>
         {eyebrow}
-        <h2 id="my-course" tabIndex={-1} className="mt-3 scroll-mt-28 flex items-start gap-3 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
-          {course ? <Link to={`/courses/${encodeURIComponent(course.slug)}`} className="inline-flex min-w-0 items-center gap-3 underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-ring">
+        <h2 id="my-course" tabIndex={-1} {...stylex.props(styles.heading)}>
+          {course ? <Link to={`/courses/${encodeURIComponent(course.slug)}`} {...stylex.props(styles.courseLink)}>
             <CourseEmblem course={course} />
-            <span className="min-w-0 [overflow-wrap:anywhere]">{course.title}</span>
+            <span {...stylex.props(styles.wrap)}>{course.title}</span>
           </Link> : choice?.course}
         </h2>
-        {choice?.year && <p className="mt-1 text-muted-foreground">{t('catalog.year', { value: choice.year })}</p>}
+        {choice?.year && <p {...stylex.props(styles.year, styles.muted)}>{t('catalog.year', { value: choice.year })}</p>}
       </div>
       <Button type="button" onClick={() => { setDraftCourse(choice?.course ?? ''); setDraftYear(choice?.year ? String(choice.year) : ''); onEdit(); }} layout="contextual" variant="link">{t('myCourse.change')}</Button>
     </div>
-    {suggested && <div className="mt-6 border border-input border-l-4 border-l-brand-mint bg-card p-4">
-      <h3 className="text-sm font-semibold">{t('curricularProgress.suggestion')}</h3>
-      <p className="mt-1 text-xs text-muted-foreground">{suggested.unitTitle} · {t(suggested.started ? 'curricularProgress.resumeReason' : 'curricularProgress.exploreReason')}</p>
-      <Link to={suggested.href} className="group mt-2 flex min-h-11 items-center justify-between gap-3 font-semibold underline underline-offset-4 focus-visible:outline-ring">
-        <span className="min-w-0 break-words">{suggested.title}</span><ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+    {suggested && <div {...stylex.props(styles.suggestion)}>
+      <h3 {...stylex.props(styles.suggestionTitle)}>{t('curricularProgress.suggestion')}</h3>
+      <p {...stylex.props(styles.reason, styles.small, styles.muted)}>{suggested.unitTitle} · {t(suggested.started ? 'curricularProgress.resumeReason' : 'curricularProgress.exploreReason')}</p>
+      <Link to={suggested.href} {...stylex.props(styles.suggestionLink)}>
+        <span {...stylex.props(styles.wrap)}>{suggested.title}</span><ArrowRight aria-hidden="true" {...stylex.props(styles.arrow)} />
       </Link>
     </div>}
     {unitsError
@@ -147,26 +293,26 @@ export function MyCourseView({ className, courses, choice, editing, units, units
       : unitsLoading
       ? <PageState compact loading />
       : units?.length
-        ? <ul className="mt-6 grid gap-px border border-input bg-input sm:grid-cols-2">
-            {units.map(unit => <li key={unit.id} className="flex min-w-0 flex-col bg-background">
-              <Link to={unitPath(choice!.course, unit.slug)} className={cn('group flex min-h-11 flex-1 items-center justify-between gap-3 p-4 hover:bg-muted', learningRowFocus)}>
-                <span className="min-w-0">
-                  <LearningCardTitle className="block [overflow-wrap:anywhere]">{unit.title}</LearningCardTitle>
-                  {unit.semester && <span className="mt-1 block text-sm text-muted-foreground">{t('myCourse.semester', { value: unit.semester })}</span>}
+        ? <ul {...stylex.props(styles.units)}>
+            {units.map(unit => <li key={unit.id} {...stylex.props(styles.unit)}>
+              <Link to={unitPath(choice!.course, unit.slug)} {...stylex.props(stylex.defaultMarker(), styles.unitLink)}>
+                <span {...stylex.props(styles.summaryText)}>
+                  <span {...stylex.props(styles.unitTitle)}>{unit.title}</span>
+                  {unit.semester && <span {...stylex.props(styles.semester, styles.muted)}>{t('myCourse.semester', { value: unit.semester })}</span>}
                 </span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <ArrowRight aria-hidden="true" {...stylex.props(styles.arrow)} />
               </Link>
-              {progressByUnit?.has(unit.id) && <div className="px-4 pb-4">
-                <p className="mb-2 text-xs text-muted-foreground">{t('curricularProgress.title')}</p>
+              {progressByUnit?.has(unit.id) && <div {...stylex.props(styles.unitProgress)}>
+                <p {...stylex.props(styles.progressLabel, styles.small, styles.muted)}>{t('curricularProgress.title')}</p>
                 <SequenceProgress {...progressByUnit.get(unit.id)!}
                   label={`${unit.title} · ${t('curricularProgress.title')}`} />
               </div>}
             </li>)}
           </ul>
         : <PageState compact description={t('myCourse.noUnits')} />}
-    {!!progressByUnit?.size && <p className="mt-4 text-xs text-muted-foreground">{t('ifesProgress.generalDisclaimer')}</p>}
-    {unitsTotal > (units?.length ?? 0) && <p className="mt-4 text-sm">
-      <Link to={allHref} className="font-semibold underline underline-offset-4">{t('myCourse.allUnits', { count: unitsTotal })}</Link>
+    {!!progressByUnit?.size && <p {...stylex.props(styles.footnote, styles.small, styles.muted)}>{t('ifesProgress.generalDisclaimer')}</p>}
+    {unitsTotal > (units?.length ?? 0) && <p {...stylex.props(styles.allUnits)}>
+      <Button asChild layout="contextual" variant="link"><Link to={allHref}>{t('myCourse.allUnits', { count: unitsTotal })}</Link></Button>
     </p>}
   </section>;
 }

@@ -19,6 +19,7 @@ export const colors = stylex.defineVars({
   input: 'hsl(var(--input))',
   ink: 'hsl(var(--ink))',
   inkForeground: 'hsl(var(--ink-foreground))',
+  inkForegroundMuted: 'hsl(var(--ink-foreground) / 80%)',
   muted: 'hsl(var(--muted))',
   mutedForeground: 'hsl(var(--muted-foreground))',
   primary: 'hsl(var(--primary))',

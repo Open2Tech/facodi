@@ -20,6 +20,7 @@ import * as stylex from '@stylexjs/stylex';
 
 const styles = stylex.create({
   continueLearning: { marginBottom: '2.5rem' },
+  album: { minWidth: 0, flexGrow: 1, flexBasis: '15rem' },
 });
 
 const STEPS: { key: 'ask' | 'explore' | 'connect' | 'contribute'; icon: LucideIcon; badgeTone: string; numTone: string }[] = [
@@ -65,7 +66,7 @@ export default function Home() {
     {/* Signed-in learners with a sequence in progress get straight back to it. */}
     <ContinueLearning xstyle={styles.continueLearning} />
     <HomeHero counts={counts.data} />
-    <div className="my-8 flex flex-wrap items-start gap-3"><CampusDiscovery discovery="compass" /><DiscoveryAlbum className="min-w-0 flex-1 basis-60" /></div>
+    <div className="my-8 flex flex-wrap items-start gap-3"><CampusDiscovery discovery="compass" /><DiscoveryAlbum xstyle={styles.album} /></div>
 
     <section aria-labelledby="paths" className="border-t border-foreground pt-10">
       <h2 id="paths" className="text-3xl font-semibold tracking-[-0.02em]">{t('home.pathsTitle')}</h2>

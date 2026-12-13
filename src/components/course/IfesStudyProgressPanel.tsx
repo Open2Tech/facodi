@@ -1,11 +1,15 @@
 import { useMemo } from 'react';
 import { CountProgressTrack } from '@/components/ui/CountProgressTrack';
+import * as stylex from '@stylexjs/stylex';
+import { spacing } from '@/shared/design/constants.stylex';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, Check, LogIn, RotateCcw } from 'lucide-react';
 import { useAuth } from '@/features/auth/useAuth';
 import { useCourseGuideProgress, useSaveCourseGuideProgress } from '@/features/courses/queries/useCourseGuideProgress';
 import { unitPath } from '@/entities/course/course.paths';
+
+const trackStyles = stylex.create({ track: { marginTop: spacing.md } });
 
 export type IfesProgressUnit = {
   unit_slug: string;
@@ -60,7 +64,7 @@ export function IfesStudyProgressPanel({ courseSlug, courseCode, units }: Props)
         </span>}
       </div>
       {progress.isSuccess && <CountProgressTrack
-        className="mt-4" completed={completed} total={total}
+        xstyle={trackStyles.track} completed={completed} total={total}
         label={t('ifesProgress.overallProgress')}
         valueText={t('ifesProgress.summary', { completed, total, yearCompleted: selectedCompleted, yearTotal: selectedTotal })}
       />}
