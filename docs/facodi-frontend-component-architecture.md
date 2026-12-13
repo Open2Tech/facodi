@@ -8,8 +8,8 @@ creating a second component package or changing the application identity.
 
 StyleX has a production build path and a token facade. It styles the count
 and sequence progress tracks, `Input`, `Checkbox`, `Skeleton`, the native
-label in `FormField`, `MobileTabBar`, and the `Button` variants, sizes and
-contextual layouts.
+label in `FormField`, `MobileTabBar`, the shell frame and offline notice, and
+the `Button` variants, sizes and contextual layouts.
 Tailwind remains active
 during the transition. Global CSS owns document defaults and theme values;
 Radix primitives provide accessible behavior and are not a competing styling
@@ -153,6 +153,10 @@ gain; the benefit here is one typed action contract and fewer legacy callers.
   as the reference: keep native props and refs, replace real caller overrides
   with semantic variants or a narrow `xstyle`, and verify computed styles
   at mobile and desktop sizes rather than checking generated class strings.
+- [`FacodiLayout`](../src/components/layout/FacodiLayout.tsx) and
+  [`MobileTabBar`](../src/components/layout/MobileTabBar.tsx) share the tab
+  heights; changing them must keep the body padding and offline notice in
+  sync, including the compact viewport and safe-area insets.
 
 ## Source-of-truth map
 
@@ -224,8 +228,8 @@ No phase starts by rewriting unrelated pages. Each migration keeps a focused
 test and visual checkpoint.
 
 Contextual buttons and alert-dialog actions no longer use the legacy variant
-export. Next, convert the remaining `Button` overrides and migrate layout
-and shell styles. Remove Tailwind and `tailwind-merge` only after migrating
+export. Next, convert the remaining `Button` overrides and migrate the header,
+footer and domain styles. Remove Tailwind and `tailwind-merge` only after migrating
 the live utility callers, replacing the document reset, checking selector-based
 tests, and validating production desktop, mobile, dark-mode and PWA workflows.
 

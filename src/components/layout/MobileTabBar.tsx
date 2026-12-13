@@ -5,7 +5,7 @@ import { Clapperboard, Compass, House, ListOrdered, NotebookPen, type LucideIcon
 import * as stylex from '@stylexjs/stylex';
 import { useAuth } from '@/features/auth/useAuth';
 import { mobileTabs, type MobileTabKey } from '@/shared/lib/navigation';
-import { layers, spacing, timings } from '@/shared/design/constants.stylex';
+import { dimensions, layers, spacing, timings } from '@/shared/design/constants.stylex';
 import { colors } from '@/shared/design/tokens.stylex';
 
 const tabIcons: Record<MobileTabKey, LucideIcon> = {
@@ -33,7 +33,7 @@ const styles = stylex.create({
     display: 'grid',
     gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
     maxWidth: '32rem',
-    height: { default: '4rem', '@media (max-height: 500px)': spacing.xxl },
+    height: { default: dimensions.phoneTabsHeight, '@media (max-height: 500px)': dimensions.compactPhoneTabsHeight },
   },
   item: { minWidth: 0 },
   link: {
