@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 export const breakpoints = stylex.defineConsts({
   medium: '@media (min-width: 800px)',
+  small: '@media (min-width: 640px)',
 });
 
 export const dimensions = stylex.defineConsts({

@@ -55,6 +55,36 @@ async function mockAuth(page: Page, role?: string) {
   });
 }
 
+for (const width of [375, 1280]) {
+  test(`personal dashboard keeps shortcuts and account details responsive at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route('**/rest/v1/rpc/**', async route => {
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      if (new URL(route.request().url()).pathname.endsWith('/get_public_catalog_counts_v1')) return route.fallback();
+      return route.fulfill({ json: [], headers: cors });
+    });
+    await mockAuth(page);
+    await page.goto('/login');
+    await page.getByLabel('Email', { exact: true }).fill('learner@example.test');
+    await page.getByLabel('Password', { exact: true }).fill('test-password-123');
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page).toHaveURL('/my');
+
+    const metadata = page.locator('main dl');
+    if (width < 640) await expect(metadata).toBeHidden();
+    else await expect(metadata).toBeVisible();
+
+    const shortcuts = page.locator('section[aria-labelledby="dashboard-shortcuts"]');
+    await expect(shortcuts).toBeVisible();
+    await expect(shortcuts.getByRole('link')).toHaveCount(3);
+    const columns = await shortcuts.locator('ul').evaluate(element =>
+      getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length,
+    );
+    expect(columns).toBe(width < 640 ? 1 : 2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
+
 // All account and profile responses are intercepted fixtures, never real users.
 for (const width of [375, 1280]) {
   test(`paused learning profile preserves campus access and optional rights at ${width}px`, async ({ page }) => {

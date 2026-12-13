@@ -8,7 +8,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { PageState } from '@/components/layout/PageState';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, BookOpen, Flag, FlaskConical, Lightbulb, ListVideo, NotebookPen, PenSquare, ShieldCheck, Target, UserRound, type LucideIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import * as stylex from '@stylexjs/stylex';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
 import { NotebookOverview } from '@/components/notes/NotebookOverview';
@@ -21,8 +21,196 @@ import { MyCourse } from '@/components/dashboard/MyCourse';
 import { IfesProgressOverview } from '@/components/course/IfesProgressOverview';
 import { useMySequences } from '@/features/sequences/useSequences';
 import { InstallAppPrompt } from '@/components/layout/InstallAppPrompt';
+import { breakpoints, dimensions, fonts, motion, spacing, timings } from '@/shared/design/constants.stylex';
+import { colors } from '@/shared/design/tokens.stylex';
 
 const EducationalCoverageDashboard = lazy(() => import('@/components/dashboard/EducationalCoverageDashboard'));
+
+const styles = stylex.create({
+  hero: {
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: colors.foreground,
+    borderTopWidth: '4px',
+    borderTopColor: colors.primary,
+    backgroundColor: colors.card,
+    padding: { default: spacing.lg, [breakpoints.small]: spacing.xl },
+  },
+  heroHeading: {
+    overflowWrap: 'break-word',
+    fontSize: { default: '2.25rem', [breakpoints.small]: '3rem' },
+    fontWeight: 600,
+    lineHeight: 1.05,
+    letterSpacing: '-0.03em',
+    textWrap: 'balance',
+  },
+  description: { marginTop: spacing.sm, maxWidth: '65ch', color: colors.mutedForeground },
+  addName: {
+    display: 'inline-block',
+    marginTop: spacing.sm,
+    fontSize: '0.875rem',
+    fontWeight: 600,
+    textDecorationLine: 'underline',
+    textUnderlineOffset: '4px',
+  },
+  metadata: {
+    display: { default: 'none', [breakpoints.small]: 'flex' },
+    flexWrap: 'wrap',
+    columnGap: '2.5rem',
+    rowGap: spacing.md,
+    marginTop: spacing.lg,
+    borderTopWidth: dimensions.borderThin,
+    borderTopStyle: 'solid',
+    borderTopColor: colors.input,
+    paddingTop: spacing.pageGutter,
+    fontSize: '0.875rem',
+  },
+  metadataLabel: { color: colors.mutedForeground },
+  metadataValue: { marginTop: spacing.xxs, fontWeight: 500, overflowWrap: 'anywhere' },
+  roleBadge: {
+    display: 'inline-flex',
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: colors.foregroundMediumBorder,
+    backgroundColor: colors.primary,
+    paddingInline: '0.625rem',
+    paddingBlock: '0.125rem',
+    fontFamily: fonts.mono,
+    fontSize: '0.75rem',
+    fontWeight: 600,
+    color: colors.brandInk,
+  },
+  coverageLink: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.lg,
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: { default: colors.foreground, ':hover': colors.primary },
+    backgroundColor: colors.card,
+    padding: spacing.pageGutter,
+    transitionProperty: 'border-color, background-color',
+    transitionDuration: { default: timings.fast, [motion.reduced]: '0s' },
+    boxShadow: { ':focus-visible': `0 0 0 2px ${colors.ring}` },
+  },
+  coverageIcon: {
+    display: 'grid',
+    width: spacing.xxl,
+    height: spacing.xxl,
+    flexShrink: 0,
+    placeItems: 'center',
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: colors.foreground,
+    backgroundColor: colors.brandMint,
+    color: colors.brandInk,
+  },
+  icon: { width: spacing.md, height: spacing.md },
+  coverageTitle: { display: 'block', fontWeight: 600 },
+  coverageDescription: { display: 'block', marginTop: spacing.xxs, fontSize: '0.875rem', color: colors.mutedForeground },
+  coverageText: { minWidth: 0, flexGrow: 1, flexShrink: 1, flexBasis: '0%' },
+  coverageArrow: { flexShrink: 0 },
+  barbarizadorLink: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.lg,
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    backgroundColor: colors.card,
+    padding: spacing.pageGutter,
+    borderColor: { default: colors.foreground, ':hover': colors.primary },
+    boxShadow: { ':focus-visible': `0 0 0 2px ${colors.ring}` },
+  },
+  barbarizadorIcon: {
+    display: 'grid',
+    width: spacing.xxl,
+    height: spacing.xxl,
+    flexShrink: 0,
+    placeItems: 'center',
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: colors.foreground,
+    backgroundColor: colors.brandPink,
+    color: colors.brandInk,
+  },
+  shortcutsHeading: {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    padding: 0,
+    margin: '-1px',
+    overflow: 'hidden',
+    clip: 'rect(0, 0, 0, 0)',
+    whiteSpace: 'nowrap',
+    borderWidth: 0,
+  },
+  actionList: {
+    display: 'grid',
+    gridTemplateColumns: { default: 'minmax(0, 1fr)', [breakpoints.small]: 'repeat(2, minmax(0, 1fr))' },
+    gap: dimensions.borderThin,
+    marginTop: spacing.xl,
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: colors.foreground,
+    backgroundColor: colors.foreground,
+  },
+  actionItem: { backgroundColor: colors.background },
+  lastActionItem: { gridColumnStart: 1, gridColumnEnd: -1 },
+  actionLink: {
+    display: 'flex',
+    height: '100%',
+    alignItems: 'flex-start',
+    gap: spacing.pageGutter,
+    padding: spacing.lg,
+    transitionProperty: 'background-color',
+    transitionDuration: { default: timings.fast, [motion.reduced]: '0s' },
+    outlineStyle: { ':focus-visible': 'none' },
+    boxShadow: { ':focus-visible': `inset 0 0 0 2px ${colors.ring}` },
+  },
+  actionIcon: {
+    display: 'grid',
+    width: spacing.xxl,
+    height: spacing.xxl,
+    flexShrink: 0,
+    placeItems: 'center',
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: colors.foreground,
+    color: colors.brandInk,
+  },
+  actionPrimaryIcon: { backgroundColor: colors.primary },
+  actionCyanIcon: { backgroundColor: colors.brandCyan },
+  actionOrangeIcon: { backgroundColor: colors.brandOrange },
+  actionMintIcon: { backgroundColor: colors.brandMint },
+  actionCoralIcon: { backgroundColor: colors.brandCoral },
+  actionPrimaryHover: { backgroundColor: { ':hover': colors.primarySubtle } },
+  actionCyanHover: { backgroundColor: { ':hover': colors.brandCyanSubtle } },
+  actionOrangeHover: { backgroundColor: { ':hover': colors.brandOrangeSubtle } },
+  actionMintHover: { backgroundColor: { ':hover': colors.brandMintSubtle } },
+  actionCoralHover: { backgroundColor: { ':hover': colors.brandCoralSubtle } },
+  actionTitle: {
+    display: 'block',
+    fontSize: '1.25rem',
+    fontWeight: 600,
+    textDecorationLine: { default: 'none', [stylex.when.ancestor(':hover')]: 'underline' },
+    textDecorationThickness: '2px',
+    textUnderlineOffset: '4px',
+  },
+  actionDescription: { display: 'block', marginTop: spacing.xs, color: colors.mutedForeground },
+  actionText: { minWidth: 0, flexGrow: 1, flexShrink: 1, flexBasis: '0%' },
+  actionArrow: { marginTop: spacing.xxs, flexShrink: 0 },
+});
+
+type ActionTone = 'primary' | 'cyan' | 'orange' | 'mint' | 'coral';
+const actionTones = {
+  primary: { icon: styles.actionPrimaryIcon, hover: styles.actionPrimaryHover },
+  cyan: { icon: styles.actionCyanIcon, hover: styles.actionCyanHover },
+  orange: { icon: styles.actionOrangeIcon, hover: styles.actionOrangeHover },
+  mint: { icon: styles.actionMintIcon, hover: styles.actionMintHover },
+  coral: { icon: styles.actionCoralIcon, hover: styles.actionCoralHover },
+};
 
 export default function Dashboard() {
   const { role } = useAuth();
@@ -50,34 +238,34 @@ function LearnerDashboard() {
     return () => window.clearTimeout(timeout);
   }, [showSecondary]);
   const name = typeof user?.user_metadata.full_name === 'string' ? user.user_metadata.full_name.trim() : '';
-  const links: { to: string; title: string; description: string; icon: LucideIcon; fill: string; hoverTint: string }[] = [
-    { to: '/courses', title: t('nav.courses'), description: t('dashboard.catalog'), icon: BookOpen, fill: 'bg-primary', hoverTint: 'hover:bg-primary/15' },
-    { to: '/my/profile', title: t('nav.profile'), description: t('dashboard.account'), icon: UserRound, fill: 'bg-brand-cyan', hoverTint: 'hover:bg-brand-cyan/15' },
-    { to: '/suggest#suggest-history', title: t('suggest.history'), description: t('dashboard.suggestions'), icon: Lightbulb, fill: 'bg-brand-orange', hoverTint: 'hover:bg-brand-orange/15' },
-    ...(canAccessFacodiRoute(role, 'editor') ? [{ to: '/editor', title: t('nav.editor'), description: t('dashboard.editor'), icon: PenSquare, fill: 'bg-brand-mint', hoverTint: 'hover:bg-brand-mint/15' }] : []),
-    ...(role === 'admin' ? [{ to: '/admin', title: t('nav.admin'), description: t('dashboard.admin'), icon: ShieldCheck, fill: 'bg-brand-coral', hoverTint: 'hover:bg-brand-coral/15' }] : []),
+  const links: { to: string; title: string; description: string; icon: LucideIcon; tone: ActionTone }[] = [
+    { to: '/courses', title: t('nav.courses'), description: t('dashboard.catalog'), icon: BookOpen, tone: 'primary' },
+    { to: '/my/profile', title: t('nav.profile'), description: t('dashboard.account'), icon: UserRound, tone: 'cyan' },
+    { to: '/suggest#suggest-history', title: t('suggest.history'), description: t('dashboard.suggestions'), icon: Lightbulb, tone: 'orange' },
+    ...(canAccessFacodiRoute(role, 'editor') ? [{ to: '/editor', title: t('nav.editor'), description: t('dashboard.editor'), icon: PenSquare, tone: 'mint' as const }] : []),
+    ...(role === 'admin' ? [{ to: '/admin', title: t('nav.admin'), description: t('dashboard.admin'), icon: ShieldCheck, tone: 'coral' as const }] : []),
   ];
   return <>
-    <header className="border border-foreground border-t-4 border-t-primary bg-card p-6 sm:p-8">
-      <h1 className="break-words text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-5xl">{t('nav.dashboard')}</h1>
-      <p className="mt-3 max-w-prose text-muted-foreground">{name ? t('dashboard.welcome', { name }) : t('dashboard.description')}</p>
-      {!name && <p className="mt-3 text-sm"><Link to="/my/profile" className="font-semibold underline underline-offset-4">{t('dashboard.addName')}</Link></p>}
-      <dl className="mt-6 flex flex-wrap max-sm:hidden gap-x-10 gap-y-4 border-t border-input pt-5 text-sm">
-        <div><dt className="text-muted-foreground">{t('auth.email')}</dt><dd className="mt-1 break-all font-medium">{user?.email}</dd></div>
-        <div><dt className="text-muted-foreground">{t('dashboard.role')}</dt><dd className="mt-1"><span className="inline-flex border border-foreground/40 bg-primary px-2.5 py-0.5 font-mono text-xs font-semibold text-brand-ink">{t(`roles.${role}`)}</span></dd></div>
+    <header {...stylex.props(styles.hero)}>
+      <h1 {...stylex.props(styles.heroHeading)}>{t('nav.dashboard')}</h1>
+      <p {...stylex.props(styles.description)}>{name ? t('dashboard.welcome', { name }) : t('dashboard.description')}</p>
+      {!name && <p><Link to="/my/profile" {...stylex.props(styles.addName)}>{t('dashboard.addName')}</Link></p>}
+      <dl {...stylex.props(styles.metadata)}>
+        <div><dt {...stylex.props(styles.metadataLabel)}>{t('auth.email')}</dt><dd {...stylex.props(styles.metadataValue)}>{user?.email}</dd></div>
+        <div><dt {...stylex.props(styles.metadataLabel)}>{t('dashboard.role')}</dt><dd {...stylex.props(styles.metadataValue)}><span {...stylex.props(styles.roleBadge)}>{t(`roles.${role}`)}</span></dd></div>
       </dl>
     </header>
-    {canAccessFacodiRoute(role, 'editor') && <Link to="/my?view=coverage" className="group mt-6 flex items-center gap-4 border border-foreground bg-card p-5 transition-colors motion-reduce:transition-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="grid h-12 w-12 shrink-0 place-items-center border border-foreground bg-brand-mint text-brand-ink"><BookOpen className="h-6 w-6" aria-hidden="true"/></span>
-      <span className="min-w-0 flex-1"><span className="block font-semibold">{t('coverage.title')}</span><span className="mt-1 block text-sm text-muted-foreground">{t('coverage.description')}</span></span>
-      <ArrowUpRight className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true"/>
+    {canAccessFacodiRoute(role, 'editor') && <Link to="/my?view=coverage" {...stylex.props(styles.coverageLink)}>
+      <span aria-hidden="true" {...stylex.props(styles.coverageIcon)}><BookOpen {...stylex.props(styles.icon)} /></span>
+      <span {...stylex.props(styles.coverageText)}><span {...stylex.props(styles.coverageTitle)}>{t('coverage.title')}</span><span {...stylex.props(styles.coverageDescription)}>{t('coverage.description')}</span></span>
+      <ArrowUpRight {...stylex.props(styles.coverageArrow)} aria-hidden="true"/>
     </Link>}
     <ContinueLearning className="mt-8" />
     <InstallAppPrompt variant="card" className="mt-6" />
-    <Link to="/my/barbarizadores" className="group mt-6 flex items-center gap-4 border border-foreground bg-card p-5 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="grid size-12 shrink-0 place-items-center border border-foreground bg-brand-pink text-brand-ink"><Target className="size-6" aria-hidden="true" /></span>
-      <span className="min-w-0 flex-1"><span className="block font-semibold">{t('barbarizador.title')}</span><span className="mt-1 block text-sm text-muted-foreground">{t('barbarizador.description')}</span></span>
-      <ArrowUpRight className="shrink-0" aria-hidden="true" />
+    <Link to="/my/barbarizadores" {...stylex.props(styles.barbarizadorLink)}>
+      <span aria-hidden="true" {...stylex.props(styles.barbarizadorIcon)}><Target {...stylex.props(styles.icon)} /></span>
+      <span {...stylex.props(styles.coverageText)}><span {...stylex.props(styles.coverageTitle)}>{t('barbarizador.title')}</span><span {...stylex.props(styles.coverageDescription)}>{t('barbarizador.description')}</span></span>
+      <ArrowUpRight {...stylex.props(styles.coverageArrow)} aria-hidden="true" />
     </Link>
     {showSecondary ? <>
       <StudySectionIndex label={t('dashboard.shortcuts')} sections={[
@@ -99,15 +287,17 @@ function LearnerDashboard() {
       <MonthlyChallenge className="mt-8" />
       <DiscoveryAlbum className="mt-8" />
     </> : <PageState compact loading />}
-    <h2 className="sr-only">{t('dashboard.shortcuts')}</h2>
-    <ul className="mt-8 grid gap-px border border-foreground bg-foreground sm:grid-cols-2">
-      {links.map(({ to, title, description, icon: Icon, fill, hoverTint }) => <li key={to} className="bg-background sm:last:odd:col-span-2">
-        <Link to={to} className={cn('group flex h-full items-start gap-5 p-6 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', hoverTint)}>
-          <span className={cn('grid h-12 w-12 shrink-0 place-items-center border border-foreground text-brand-ink', fill)} aria-hidden="true"><Icon className="h-6 w-6" strokeWidth={1.75} /></span>
-          <span className="min-w-0 flex-1"><span className="block text-xl font-semibold decoration-2 underline-offset-4 group-hover:underline">{title}</span><span className="mt-2 block text-muted-foreground">{description}</span></span>
-          <ArrowUpRight className="mt-1 shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
-        </Link>
-      </li>)}
-    </ul>
+    <section aria-labelledby="dashboard-shortcuts">
+      <h2 id="dashboard-shortcuts" {...stylex.props(styles.shortcutsHeading)}>{t('dashboard.shortcuts')}</h2>
+      <ul {...stylex.props(styles.actionList)}>
+        {links.map(({ to, title, description, icon: Icon, tone }, index) => <li key={to} {...stylex.props(styles.actionItem, index === links.length - 1 && links.length % 2 === 1 && styles.lastActionItem)}>
+          <Link to={to} {...stylex.props(styles.actionLink, actionTones[tone].hover)}>
+            <span aria-hidden="true" {...stylex.props(styles.actionIcon, actionTones[tone].icon)}><Icon {...stylex.props(styles.icon)} strokeWidth={1.75} /></span>
+            <span {...stylex.props(styles.actionText)}><span {...stylex.props(styles.actionTitle)}>{title}</span><span {...stylex.props(styles.actionDescription)}>{description}</span></span>
+            <ArrowUpRight {...stylex.props(styles.actionArrow)} aria-hidden="true" />
+          </Link>
+        </li>)}
+      </ul>
+    </section>
   </>;
 }
