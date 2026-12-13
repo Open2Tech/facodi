@@ -7,6 +7,7 @@ export const colors = stylex.defineVars({
   brandCoral: 'hsl(var(--brand-coral))',
   brandInk: 'hsl(var(--brand-ink))',
   brandMint: 'hsl(var(--brand-mint))',
+  brandOrange: 'hsl(var(--brand-orange))',
   brandPink: 'hsl(var(--brand-pink))',
   card: 'hsl(var(--card))',
   destructive: 'hsl(var(--destructive))',

@@ -318,7 +318,8 @@ all have sharp corners. The only curves come from icons and the F favicon.
 | Typed StyleX tokens and shared constants | `shared/design/tokens.stylex.ts`, `shared/design/constants.stylex.ts` |
 | Migrated progress primitive and composition | `components/ui/CountProgressTrack.tsx`, `components/sequence/SequenceProgress.tsx` |
 | Typography and sheets | `components/layout/surfaceClass.ts` |
-| Actions and form controls | `components/layout/learningActionClass.ts`, `components/ui/formControlClass.ts`, `components/auth/formSelectClass.ts` |
+| Actions and form controls | `components/ui/button.tsx`, `components/layout/BackLink.tsx`, `components/ui/input.tsx`, `components/auth/formSelectClass.ts` |
+| Navigation and brand rule | `components/layout/SiteHeader.tsx`, `components/layout/SiteFooter.tsx`, `components/layout/BrandRule.tsx`, `components/layout/MobileTabBar.tsx` |
 | Content and status labels | `components/catalog/contentTone.ts`, `components/editorial/statusTone.ts`, `components/ui/badgeLayoutClass.ts` |
 | Progress | `components/ui/progressStyle.ts`, `components/ui/CountProgressTrack.tsx` |
 | Overlay composition | `components/ui/overlayClass.ts` |
