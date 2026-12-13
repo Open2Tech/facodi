@@ -4786,6 +4786,18 @@
       "save": "Save draft",
       "completed": "Draft saved. Independent review is required."
     },
+    "workFacts": {
+      "title": "Cultural details",
+      "director": "Director",
+      "productionYear": "Production year",
+      "workYear": "Work year",
+      "publicationYear": "Video publication year",
+      "company": "Production company",
+      "institution": "Institution",
+      "studio": "Studio location",
+      "runtime": "Work runtime (reference)",
+      "runtimeScope": "May differ from the playback duration."
+    },
     "pathReview": {
       "videos": "Video review",
       "heading": "Cultural path review",

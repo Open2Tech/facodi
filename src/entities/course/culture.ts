@@ -130,3 +130,30 @@ export function culturePublicCredit(metadata: Json | null | undefined) {
     return { licence, attribution, url: url.href };
   } catch { return null; }
 }
+
+/** Display only recorded cultural context; a work's runtime is not its playback duration. */
+export function cultureWorkFacts(metadata: Json | null | undefined) {
+  const info = cultureInfo(metadata);
+  if (!info) return null;
+  const c = record(record(metadata).culture);
+  const text = (value: Json | undefined) => typeof value === 'string' && value.trim() && value.length <= 240 ? value.trim() : null;
+  const year = (value: Json | undefined) => typeof value === 'number' && Number.isInteger(value) && value >= 1888 && value <= 2100 ? value : null;
+  const source = (value: Json | undefined) => {
+    if (typeof value !== 'string' || value.length > 2048) return null;
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+    } catch { return null; }
+  };
+  const runtimeSource = source(c.runtime_reference_source_url);
+  const seconds = c.runtime_reference_seconds;
+  const runtime = c.runtime_reference_scope === 'publisher_work_runtime_not_verified_youtube_duration'
+    && runtimeSource && typeof seconds === 'number' && Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 86400
+    ? { seconds, source: runtimeSource } : null;
+  const countries = cultureCountryCodes(c.country_codes);
+  const studio = c.production_base_scope === 'studio_location_not_film_nationality'
+    && typeof c.production_base_country_code === 'string' && /^[A-Z]{2}$/.test(c.production_base_country_code)
+    ? c.production_base_country_code : null;
+  return { ...info, countries, studio, company: text(c.production_company), institution: text(c.institution),
+    workYear: year(c.work_year), publicationYear: year(c.video_publication_year), runtime };
+}

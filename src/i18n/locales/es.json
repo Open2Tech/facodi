@@ -4786,6 +4786,18 @@
       "save": "Guardar borrador",
       "completed": "Borrador guardado. Requiere revisión independiente."
     },
+    "workFacts": {
+      "title": "Ficha cultural",
+      "director": "Dirección",
+      "productionYear": "Año de producción",
+      "workYear": "Año de la obra",
+      "publicationYear": "Año de publicación del vídeo",
+      "company": "Productora",
+      "institution": "Institución",
+      "studio": "Ubicación del estudio",
+      "runtime": "Duración de la obra (referencia)",
+      "runtimeScope": "Puede diferir de la duración del vídeo."
+    },
     "pathReview": {
       "videos": "Revisión de vídeos",
       "heading": "Revisión de itinerarios culturales",
