@@ -39,7 +39,9 @@ reset role;
 set local role anon;
 do $$ begin
  if has_function_privilege('anon','facodi.edit_cultural_path_draft_v1(uuid,jsonb,jsonb)','execute')
- or has_function_privilege('anon','facodi_culture_private.edit_cultural_path_draft_v1(uuid,jsonb,jsonb)','execute')
+ or exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+     where n.nspname='facodi_culture_private' and p.proname='edit_cultural_path_draft_v1'
+       and has_function_privilege('anon',p.oid,'execute'))
  then raise exception 'anonymous edit grant'; end if;
 end $$;
 rollback;
