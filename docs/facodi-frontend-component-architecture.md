@@ -6,10 +6,11 @@ This is the operational contract for adding and migrating frontend components.
 It turns the existing FACODI visual system into predictable, typed APIs without
 creating a second component package or changing the application identity.
 
-StyleX has a production build path, a token facade, the progress components
-and the shared `Input`. Tailwind remains active during the transition. Global
-CSS still owns document defaults and theme values; Radix primitives still
-provide accessible behavior and are not a competing styling system.
+StyleX has a production build path and a token facade. It styles the progress
+components, the shared `Input`, and `MobileTabBar`. Tailwind remains active
+during the transition. Global CSS owns document defaults and theme values;
+Radix primitives provide accessible behavior and are not a competing styling
+system.
 
 ## Baseline and measured findings
 

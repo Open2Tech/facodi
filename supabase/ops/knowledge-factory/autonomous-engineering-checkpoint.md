@@ -1033,3 +1033,7 @@ worktree or production data was removed.
   migrate Button variants including `asChild`, learning-action links and
   alert-dialog actions, then the shell and route surfaces. Tailwind and its
   tooling remain required by live UI; do not remove them before parity checks.
+
+- Follow-up: `MobileTabBar` no longer uses Tailwind classes. Five Chromium
+  checks cover navigation, the 799/800 px boundary, short viewports and
+  print. The document-level keyboard visibility rule remains in global CSS.

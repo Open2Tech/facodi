@@ -16,6 +16,7 @@ export const fonts = stylex.defineConsts({
 });
 
 export const layers = stylex.defineConsts({
+  bottomNavigation: '30',
   header: '40',
   modal: '60',
   overlay: '50',
