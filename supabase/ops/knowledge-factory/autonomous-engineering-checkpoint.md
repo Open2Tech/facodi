@@ -1098,3 +1098,36 @@ worktree or production data was removed.
 - Next: migrate dashboard and profile surfaces, remaining Button overrides
   and shared Radix wrapper styles. Keep Tailwind, `tailwind-merge` and the
   reset until their remaining consumers are migrated and validated.
+
+### Catalogue grammar and discovery audit
+
+- Dashboard frame and section headings shipped in #790 (`e6eeda77`).
+  CI and the Workers production smoke passed; `/`, `/my`, `/login` and
+  `/courses` returned 200. Its merged branch was removed.
+- Rebased the UX audit on that main-branch revision, with no open PRs.
+  Sampled 45 public route/viewport/theme combinations and ran 19 existing
+  role/locale scenarios with fixtures, without changing production accounts.
+- The catalogue increment migrates `CatalogHeader`, `CatalogToolbar`,
+  `ActiveFilters` and `FacetGroup` to StyleX. Courses and sequences expose a
+  direct search action without removing discovery content; labelled fields
+  keep both caption and keyboard focus below the sticky header.
+- Fixed filter reset submitting a containing form, constrained long chips
+  and made filter targets 44 px. A real-data follow-up found a 6 px overflow
+  from the monthly challenge CTA at 320 px; the existing wrapping Button
+  contract fixes it without rewriting the challenge.
+- Local lint, typecheck, build, gzip budgets, nine focused unit tests and
+  26 compiled Chromium scenarios passed. New cases cover five widths in
+  both themes, long filters and a populated challenge. Focused axe scans
+  passed; this is not full WCAG, physical-PWA or Core Web Vitals evidence.
+- Audit: 4,412 to 4,386 `className` occurrences; 40 to 43 StyleX imports.
+  Dependencies remain 31 production / 29 development. Strict debt remains
+  158 diagnostics in 33 files. Detailed measurements and limits are in
+  [the frontend contract](../../../docs/facodi-frontend-component-architecture.md#catalogue-interaction-grammar).
+- Integration gate at this checkpoint: submit the catalogue increment, wait
+  for required checks/review, merge, then verify the exact live revision and
+  public search/focus behavior. Do not treat local validation as deployment.
+- After that gate, prioritize the remaining query orchestration in
+  `IfesLearningJourney`, `IfesStudyProgressPanel`, `SchoolEditorialReview`
+  and `CreatorLearningPanel`, then composed `/my` content and overlay
+  primitives. Tailwind/reset removal remains blocked by real consumers.
+  No Supabase schema, Auth, roles, editorial publication or data changed.

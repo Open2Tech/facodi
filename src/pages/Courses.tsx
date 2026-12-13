@@ -2,6 +2,9 @@ import { useCatalogContinuity } from '@/shared/hooks/useCatalogContinuity';
 import { CommunityPathways } from '@/components/course/CommunityPathways';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
+import { ArrowDown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { SectionLink } from '@/components/layout/SectionLink';
 import { useSequenceSummariesBySlug } from '@/features/sequences/useSequences';
 import { schoolStarterSequenceSlugs } from '@/entities/sequence/schoolStarterSequences';
 import { SchoolPathways } from '@/components/course/SchoolPathways';
@@ -67,11 +70,14 @@ export default function Courses() {
 
   return <>
     <StaticPageSeo path="/courses" />
-    <CatalogHeader title={t('catalog.title')} description={t('catalog.description')} total={chips.length ? undefined : query.data?.length} />
+    <CatalogHeader title={t('catalog.title')} description={t('catalog.description')} total={chips.length ? undefined : query.data?.length}
+      action={<Button asChild layout="contextual" variant="outline">
+        <SectionLink hash="#course-search">{t('catalog.searchCourses')}<ArrowDown aria-hidden="true" /></SectionLink>
+      </Button>} />
     {showCommunity && <CommunityPathways editions={editions} courses={matching} />}
     {showSchool && <div className="mb-6"><SchoolPathways courses={courses} catalogueReady={query.isSuccess && !query.isError} sequences={schoolSequences.isSuccess && !schoolSequences.isError ? schoolSequences.data : []} /></div>}
     <LearningContext focus="course" />
-    <CatalogToolbar search={search} language={language} onFilter={filter}
+    <CatalogToolbar searchId="course-search" search={search} language={language} onFilter={filter}
       searchLabel={t('catalog.searchCourses')} searchPlaceholder={t('catalog.searchCoursesPlaceholder')} />
     {(showFacet(institutions, institution) || showFacet(degrees, degree)) && <div className="-mt-2 mb-8 grid gap-6 lg:grid-cols-2">
       {showFacet(institutions, institution) && <FacetGroup title={t('catalog.filterInstitution')} value={institution} scroll

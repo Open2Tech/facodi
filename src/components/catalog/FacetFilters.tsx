@@ -1,5 +1,47 @@
 import { Check } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import * as stylex from '@stylexjs/stylex';
+import { dimensions, fonts, spacing, timings } from '@/shared/design/constants.stylex';
+import { colors } from '@/shared/design/tokens.stylex';
+
+const styles = stylex.create({
+  fieldset: { minWidth: 0 },
+  legend: { marginBottom: spacing.sm, fontSize: '0.875rem', lineHeight: '1.25rem', fontWeight: 600 },
+  choices: { display: 'flex', flexWrap: 'wrap', gap: spacing.xs },
+  scroll: {
+    flexWrap: { default: 'nowrap', '@media (min-width: 640px)': 'wrap' },
+    marginInline: { default: '-20px', '@media (min-width: 640px)': 0 },
+    paddingInline: { default: spacing.pageGutter, '@media (min-width: 640px)': 0 },
+    paddingBlock: spacing.xxs,
+    overflowX: { default: 'auto', '@media (min-width: 640px)': 'visible' },
+    scrollPaddingInline: spacing.pageGutter,
+    scrollbarWidth: 'thin',
+  },
+  choice: {
+    display: 'inline-flex',
+    minHeight: dimensions.touch,
+    flexShrink: 0,
+    alignItems: 'center',
+    gap: spacing.xs,
+    whiteSpace: 'nowrap',
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: { default: colors.input, ':hover': colors.foreground },
+    backgroundColor: colors.background,
+    paddingInline: spacing.sm,
+    fontSize: '0.875rem',
+    lineHeight: '1.25rem',
+    transitionProperty: 'background-color, border-color, color',
+    transitionDuration: { default: timings.fast, '@media (prefers-reduced-motion: reduce)': '0s' },
+    outlineStyle: { ':focus-visible': 'solid' },
+    outlineColor: colors.ring,
+    outlineWidth: '2px',
+    outlineOffset: '2px',
+  },
+  selected: { borderColor: colors.foreground, backgroundColor: colors.primary, color: colors.primaryForeground },
+  icon: { width: '0.875rem', height: '0.875rem' },
+  count: { fontFamily: fonts.mono, fontSize: '0.75rem', lineHeight: '1rem', fontVariantNumeric: 'tabular-nums', color: colors.mutedForeground },
+  selectedCount: { color: colors.primaryForeground },
+});
 
 export interface Facet { value: string; label: string; count: number }
 
@@ -13,19 +55,16 @@ export function FacetGroup({ title, options, value, onChange, allLabel, allCount
 }) {
   const choices = allLabel ? [{ value: '', label: allLabel, count: allCount ?? options.reduce((sum, option) => sum + option.count, 0) }, ...options] : options;
   if (!choices.length) return null;
-  return <fieldset className="min-w-0">
-    <legend className="mb-3 text-sm font-semibold">{title}</legend>
-    <div className={cn('flex gap-2', scroll
-      ? '-mx-5 snap-x scroll-px-5 overflow-x-auto px-5 py-1 [scrollbar-width:thin] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0'
-      : 'flex-wrap')}>
+  return <fieldset {...stylex.props(styles.fieldset)}>
+    <legend {...stylex.props(styles.legend)}>{title}</legend>
+    <div {...stylex.props(styles.choices, scroll && styles.scroll)}>
       {choices.map(option => {
         const active = option.value === value;
         return <button key={option.value} type="button" aria-pressed={active} onClick={() => onChange(active ? '' : option.value)}
-          className={cn('inline-flex min-h-9 shrink-0 snap-start items-center gap-2 whitespace-nowrap border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-            active ? 'border-foreground bg-primary text-primary-foreground' : 'border-input bg-background hover:border-foreground')}>
-          {active && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+          {...stylex.props(styles.choice, active && styles.selected)}>
+          {active && <Check {...stylex.props(styles.icon)} aria-hidden="true" />}
           <span>{option.label}</span>
-          <span className={cn('font-mono text-xs tabular-nums', active ? 'text-primary-foreground' : 'text-muted-foreground')}>{option.count}</span>
+          <span {...stylex.props(styles.count, active && styles.selectedCount)}>{option.count}</span>
         </button>;
       })}
     </div>

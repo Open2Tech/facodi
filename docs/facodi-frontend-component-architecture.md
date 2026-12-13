@@ -9,8 +9,9 @@ creating a second component package or changing the application identity.
 StyleX has a production build path and a token facade. It styles the count
 and sequence progress tracks, `Input`, `Checkbox`, `Skeleton`, the native
 label in `FormField`, `MobileTabBar`, the shell frame, offline notice and
-footer, header layout and search, and the `Button` variants, sizes and
-contextual layouts.
+footer, header layout and search, the personal navigation and dashboard frame,
+the shared catalogue header, toolbar and filters, and the `Button` variants,
+sizes and contextual layouts.
 Tailwind remains active during the transition. Global CSS owns document
 defaults and theme values;
 Radix primitives provide accessible behavior and are not a competing styling
@@ -66,7 +67,7 @@ The reproducible audit is `bun run audit:ui`. Current findings:
 - Remaining Tailwind use is tracked by `bun run audit:ui`.
   Treat `className` counts as a proxy, not a count of Tailwind-dependent
   components: CSS and third-party classes may remain after the migration.
-- `strict` mode currently reports 157 diagnostics in 33 files. Enabling it
+- `strict` mode currently reports 158 diagnostics in 33 files. Enabling it
   globally before resolving those is a false safety signal; strict migration
   therefore proceeds by bounded type contracts and a later dedicated pass.
 
@@ -127,6 +128,80 @@ The contextual action batch was measured against `2d27435d`, using
 
 All budgets passed. These small increases do not demonstrate a performance
 gain; the benefit here is one typed action contract and fewer legacy callers.
+
+### Catalogue interaction grammar
+
+The next baseline is `e6eeda77`, after the dashboard migration in #790.
+The initial public-browser sample covers nine routes at five viewport/theme
+pairs: 320/light, 390/dark, 768/light, 1024/dark and 1440/light. It is not
+every theme at every width or an exhaustive application audit. Nineteen
+existing browser scenarios also passed for visitors, learner profiles,
+editor/admin interfaces, permissions and locales using controlled fixtures,
+not privileged production accounts.
+
+The public course search was 2,341 px below the top at 320 px, and sequence
+search was 1,298 px below the top. Their introductory material remains:
+`CatalogHeader.action` now offers a direct `SectionLink` to the toolbar's
+`searchId`. With the same public content at 320 px, these actions start at
+353 px and 399 px. Activating them puts the input around 105 px from the
+viewport top, with its caption visible below the sticky header. This is a
+shorter interaction path, not a claim that the page became shorter.
+
+Shared contracts:
+
+- `CatalogHeader` retains the domain's accent and optional count/action;
+  `CatalogToolbar` retains the native language select and debounced
+  `SearchInput`, including unknown regional language values.
+- When introductory sections precede search, reuse the header action and
+  `SectionLink`; do not create another search field or custom scrolling
+  handler. The link preserves query parameters and router state, scrolls a
+  wrapping label with its caption, and focuses the input rather than the label.
+- `ActiveFilters` and `FacetGroup` use `dimensions.touch` (44 px), named
+  controls, visible keyboard focus and reduced-motion rules. A long filter
+  value remains in its accessible name but truncates inside its container.
+  Clearing filters never submits an enclosing form.
+- Facets retain native horizontal overflow on phones and wrap from 640 px.
+  There is no custom gesture handler or forced snapping.
+- A populated monthly challenge exposed a pre-existing 6 px document
+  overflow at 320 px that empty fixtures missed. Its action now uses the
+  existing `Button layout="wrap"`; the same public comparison has no
+  horizontal document overflow after the fix.
+
+Measured against the baseline with the same CI-only build environment:
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Frontend files | 667 | 667 |
+| Frontend lines, including tests | 49,574 | 49,805 |
+| `className` occurrences | 4,412 | 4,386 |
+| Arbitrary Tailwind value matches (heuristic) | 345 | 342 |
+| StyleX imports | 40 | 43 |
+| Direct production / development dependencies | 31 / 29 | 31 / 29 |
+| Initial JavaScript, gzip | 332,783 B | 332,810 B |
+| Initial CSS, gzip | 20,511 B | 20,985 B |
+| All JavaScript, gzip | 940,541 B | 941,464 B |
+| Vite-reported compile time, one local observation | 3.19 s | 5.09 s |
+
+The larger, explicit local recipes increase source lines and compiled bytes.
+No dependency or performance saving is claimed. Compile timing is not a
+controlled benchmark or end-to-end build timing. All bundle budgets passed.
+
+Validation includes lint, the configured type check, nine focused unit tests
+and 26 compiled-browser scenarios. The new catalogue matrix covers 320, 390,
+768, 1024 and 1440 px in both themes, keyboard navigation, label/input
+visibility, long chips, populated challenges, URL filters and intact fast
+typing. Existing tests cover errors, pagination and return continuity.
+Two cold-development checks also exercised StyleX collection.
+The focused axe scans reported no violations for the rules exercised,
+including WCAG 2.2 AA tags on the 320/dark and 1440/light resource views;
+this is not a WCAG conformance declaration. Captures were inspected alongside
+16 public-data before/after route renderings.
+
+Remaining evidence gaps include physical installed-PWA behavior, virtual
+keyboards, unstable connectivity, full role/locale/zoom combinations and
+LCP/INP/CLS measurements. No field analytics or tracking were introduced.
+Strict-mode debt and the four remaining component-owned query sites are
+unchanged; Tailwind and its merge helper still have live consumers.
 
 ## Coexistence rules
 
@@ -260,7 +335,7 @@ tests, and validating production desktop, mobile, dark-mode and PWA workflows.
 
 Future type-strictness work is tracked as a dedicated migration: remove
 nullable values from UI contracts at domain boundaries, then enable strict
-mode after the current 157 diagnostics reach zero.
+mode after the current 158 diagnostics reach zero.
 
 ## Representative validation tasks
 

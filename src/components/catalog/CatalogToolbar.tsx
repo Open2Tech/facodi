@@ -1,31 +1,119 @@
 import type { ReactNode } from 'react';
+import * as stylex from '@stylexjs/stylex';
 import { useTranslation } from 'react-i18next';
-import { formSelectClass } from '@/components/auth/formSelectClass';
 import { SearchInput } from '@/components/catalog/SearchInput';
-import { cn } from '@/lib/utils';
+import { dimensions, fonts, spacing } from '@/shared/design/constants.stylex';
+import { colors } from '@/shared/design/tokens.stylex';
+
+const styles = stylex.create({
+  toolbar: {
+    display: 'flex',
+    flexDirection: { default: 'column', '@media (min-width: 640px)': 'row' },
+    gap: spacing.pageGutter,
+    marginBottom: spacing.xl,
+    marginTop: '2.25rem',
+    borderTopWidth: dimensions.borderThin,
+    borderTopStyle: 'solid',
+    borderTopColor: colors.input,
+    paddingTop: spacing.pageGutter,
+  },
+  field: { display: 'flex', minWidth: 0, flexDirection: 'column', gap: spacing.xs, fontSize: '0.875rem', lineHeight: '1.25rem', fontWeight: 500 },
+  search: { flexGrow: 1, flexShrink: 1, flexBasis: '0%' },
+  select: {
+    height: dimensions.touch,
+    width: { default: '100%', '@media (min-width: 640px)': '12rem' },
+    minWidth: 0,
+    maxWidth: '100%',
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: colors.input,
+    backgroundColor: colors.background,
+    paddingInline: spacing.sm,
+    fontSize: '0.875rem',
+    lineHeight: '1.25rem',
+    cursor: { ':disabled': 'not-allowed' },
+    opacity: { ':disabled': 0.5 },
+    outlineStyle: { ':focus-visible': 'solid' },
+    outlineColor: colors.ring,
+    outlineWidth: '2px',
+    outlineOffset: '2px',
+  },
+  header: {
+    display: 'grid',
+    gap: spacing.lg,
+    borderTopWidth: '4px',
+    borderTopStyle: 'solid',
+    paddingTop: spacing.lg,
+    gridTemplateColumns: { default: 'minmax(0, 1fr)', '@media (min-width: 1024px)': 'minmax(0, 1fr) auto' },
+    alignItems: { '@media (min-width: 1024px)': 'end' },
+  },
+  text: { minWidth: 0 },
+  title: {
+    maxWidth: '48rem',
+    overflowWrap: 'break-word',
+    fontSize: { default: '2.25rem', '@media (min-width: 640px)': '3rem' },
+    fontWeight: 600,
+    lineHeight: { default: '2.5rem', '@media (min-width: 640px)': 1 },
+    letterSpacing: '-0.03em',
+  },
+  description: { marginTop: spacing.md, maxWidth: '65ch', fontSize: '1.125rem', lineHeight: '1.75rem', color: colors.mutedForeground },
+  actions: {
+    display: 'flex',
+    minWidth: 0,
+    maxWidth: { default: '100%', '@media (min-width: 1024px)': '24rem' },
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+    justifyContent: { '@media (min-width: 1024px)': 'flex-end' },
+  },
+  count: {
+    width: 'fit-content',
+    maxWidth: '100%',
+    overflowWrap: 'break-word',
+    borderWidth: dimensions.borderThin,
+    borderStyle: 'solid',
+    borderColor: colors.foreground,
+    paddingInline: '0.875rem',
+    paddingBlock: '0.375rem',
+    fontFamily: fonts.mono,
+    fontSize: '0.875rem',
+    lineHeight: '1.25rem',
+    fontWeight: 600,
+    fontVariantNumeric: 'tabular-nums',
+    color: colors.brandInk,
+  },
+  courseRule: { borderTopColor: colors.primary },
+  unitRule: { borderTopColor: colors.brandOrange },
+  sequenceRule: { borderTopColor: colors.brandPink },
+  resourceRule: { borderTopColor: colors.brandMint },
+  courseCount: { backgroundColor: colors.primary },
+  unitCount: { backgroundColor: colors.brandOrange },
+  sequenceCount: { backgroundColor: colors.brandPink },
+  resourceCount: { backgroundColor: colors.brandMint },
+});
 
 export const LANGUAGES = [['pt', 'Português'], ['en', 'English'], ['es', 'Español'], ['fr', 'Français']] as const;
 
-export type CatalogAccent = 'courses' | 'units' | 'sequences' | 'resources';
-
-const ACCENT_STYLES: Record<CatalogAccent, { rule: string; badge: string }> = {
-  courses: { rule: 'border-t-primary', badge: 'bg-primary text-brand-ink' },
-  units: { rule: 'border-t-brand-orange', badge: 'bg-brand-orange text-brand-ink' },
-  sequences: { rule: 'border-t-brand-pink', badge: 'bg-brand-pink text-brand-ink' },
-  resources: { rule: 'border-t-brand-mint', badge: 'bg-brand-mint text-brand-ink' },
+const accents = {
+  courses: { rule: styles.courseRule, count: styles.courseCount },
+  units: { rule: styles.unitRule, count: styles.unitCount },
+  sequences: { rule: styles.sequenceRule, count: styles.sequenceCount },
+  resources: { rule: styles.resourceRule, count: styles.resourceCount },
 };
 
-export function CatalogToolbar({ search, language, onFilter, withLanguage = true, searchLabel, searchPlaceholder }: {
+export type CatalogAccent = keyof typeof accents;
+
+export function CatalogToolbar({ search, language, onFilter, withLanguage = true, searchLabel, searchPlaceholder, searchId }: {
   search: string; language: string; onFilter: (key: 'search' | 'language', value: string) => void; withLanguage?: boolean;
-  searchLabel?: string; searchPlaceholder?: string;
+  searchLabel?: string; searchPlaceholder?: string; searchId?: string;
 }) {
   const { t } = useTranslation();
-  return <div className="mb-8 mt-9 flex flex-col gap-5 border-t border-input pt-5 sm:flex-row">
-    <label className="min-w-0 flex-1 space-y-2 text-sm font-medium"><span className="block">{searchLabel ?? t('catalog.search')}</span>
-      <SearchInput value={search} onSearch={value => onFilter('search', value)} placeholder={searchPlaceholder ?? t('catalog.searchPlaceholder')} />
+  return <div {...stylex.props(styles.toolbar)}>
+    <label {...stylex.props(styles.field, styles.search)}><span>{searchLabel ?? t('catalog.search')}</span>
+      <SearchInput id={searchId} value={search} onSearch={value => onFilter('search', value)} placeholder={searchPlaceholder ?? t('catalog.searchPlaceholder')} />
     </label>
-    {withLanguage && <label className="space-y-2 text-sm font-medium"><span className="block">{t('common.language')}</span>
-      <select className={cn(formSelectClass, 'sm:w-48')} value={language} onChange={e => onFilter('language', e.target.value)}>
+    {withLanguage && <label {...stylex.props(styles.field)}><span>{t('common.language')}</span>
+      <select {...stylex.props(styles.select)} value={language} onChange={e => onFilter('language', e.target.value)}>
         <option value="">{t('catalog.allLanguages')}</option>
         {!['', ...LANGUAGES.map(([code]) => code)].includes(language) && <option value={language}>{language}</option>}
         {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
@@ -38,12 +126,12 @@ export function CatalogHeader({ title, description, total, accent = 'courses', a
   title: string; description: string; total?: number; accent?: CatalogAccent; action?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const style = ACCENT_STYLES[accent];
-  return <header className={cn('grid gap-6 border-t-4 pt-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end', style.rule)}>
-    <div className="min-w-0"><h1 className="max-w-3xl break-words text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">{title}</h1>
-      <p className="mt-4 max-w-prose text-lg text-muted-foreground">{description}</p></div>
-    {(total != null || action) && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3 lg:max-w-sm lg:justify-end">
-      {total != null && <p className={cn('w-fit max-w-full break-words border border-foreground px-3.5 py-1.5 font-mono text-sm font-semibold tabular-nums', style.badge)}>{t('catalog.count', { count: total })}</p>}
+  const accentStyle = accents[accent];
+  return <header {...stylex.props(styles.header, accentStyle.rule)}>
+    <div {...stylex.props(styles.text)}><h1 {...stylex.props(styles.title)}>{title}</h1>
+      <p {...stylex.props(styles.description)}>{description}</p></div>
+    {(total != null || action) && <div {...stylex.props(styles.actions)}>
+      {total != null && <p {...stylex.props(styles.count, accentStyle.count)}>{t('catalog.count', { count: total })}</p>}
       {action}
     </div>}
   </header>;

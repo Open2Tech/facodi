@@ -43,7 +43,7 @@ export function MonthlyChallengeView({ className, month, slug, title, lessons, g
           </p>
         </div>
       </div>
-      <Button size="lg" asChild>
+      <Button size="lg" layout="wrap" asChild>
         <Link to={`/sequences/${encodeURIComponent(slug)}`}>{t('monthlyChallenge.cta')}<ArrowRight /></Link>
       </Button>
     </div>
