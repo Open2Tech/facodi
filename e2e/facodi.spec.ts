@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createRequire } from 'node:module';
+import { loadEnv } from 'vite';
 import { renderSnapshotBody } from '../src/shared/seo/snapshots';
 
 const require = createRequire(import.meta.url);
@@ -357,6 +358,15 @@ function authFixture(role?: string) {
   return { access_token: token, refresh_token: 'test-refresh-token', token_type: 'bearer', expires_in: 3600, expires_at: now + 3600, user };
 }
 
+async function seedAuth(page: Page, role?: string) {
+  const { VITE_SUPABASE_URL } = loadEnv('development', process.cwd(), 'VITE_SUPABASE_');
+  const project = new URL(VITE_SUPABASE_URL).hostname.split('.')[0];
+  await page.addInitScript(({ key, session }) => localStorage.setItem(key, JSON.stringify(session)), {
+    key: `sb-${project}-auth-token`,
+    session: authFixture(role),
+  });
+}
+
 async function mockAuth(page: Page, role?: string) {
   const session = authFixture(role);
   await page.route('**/auth/v1/**', async route => {
@@ -406,7 +416,7 @@ for (const role of [undefined, 'user', 'editor', 'admin']) {
     await page.setViewportSize({ width: 1280, height: 900 });
     if (role) {
       await mockAuth(page, role);
-      await page.addInitScript(session => localStorage.setItem('sb-wvkjainfwsyiyfcmbtid-auth-token', JSON.stringify(session)), authFixture(role));
+      await seedAuth(page, role);
     }
     await page.goto('/about');
     const header = page.getByRole('banner');
@@ -430,13 +440,15 @@ for (const role of [undefined, 'user', 'editor', 'admin']) {
 for (const [width, height] of [[320, 568], [375, 667], [768, 500]]) {
   test(`mobile menu scrolls, traps focus and closes after navigation at ${width}px`, async ({ page }) => {
     await mockAuth(page, 'admin');
-    await page.addInitScript(session => localStorage.setItem('sb-wvkjainfwsyiyfcmbtid-auth-token', JSON.stringify(session)), authFixture('admin'));
+    await seedAuth(page, 'admin');
     await page.setViewportSize({ width, height });
     await page.goto('/about');
     const trigger = page.getByRole('button', { name: 'Open menu' });
+    await page.emulateMedia({ reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
     await trigger.click();
     const sheet = page.getByRole('dialog', { name: 'Main navigation' });
     await expect(sheet).toBeVisible();
+    await expect(sheet).toHaveCSS('animation-name', width === 320 ? 'none' : 'facodi-surface-enter');
     const language = sheet.getByRole('combobox', { name: 'Language' });
     await language.scrollIntoViewIfNeeded();
     await expect(language).toBeInViewport();
@@ -462,6 +474,7 @@ for (const [width, height] of [[320, 568], [375, 667], [768, 500]]) {
     await expect(trigger).toBeFocused();
     await trigger.click();
     await sheet.getByRole('link', { name: 'Units', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Curricular units', level: 1 })).toBeVisible();
     await expect(sheet).toBeHidden();
     await trigger.click();
     await sheet.getByRole('searchbox').fill('partial derivatives');
