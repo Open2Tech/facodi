@@ -63,6 +63,21 @@ for (const width of [375, 768, 1280, 1440]) {
   });
 }
 
+test('phone tabs keep accessible names in short viewports and hide for print', async ({ page }) => {
+  await page.setViewportSize({ width: 799, height: 500 });
+  await page.goto('/');
+  const tabs = page.getByRole('navigation', { name: 'Main areas' });
+  const explore = tabs.getByRole('link', { name: 'Explore' });
+  await expect(explore).toBeVisible();
+  await expect(explore).toHaveCSS('height', '48px');
+  await expect(explore.getByText('Explore')).toHaveCSS('clip-path', 'inset(50%)');
+  await page.emulateMedia({ media: 'print' });
+  await expect(tabs).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+  await page.setViewportSize({ width: 800, height: 500 });
+  await expect(tabs).toBeHidden();
+});
+
 for (const width of [375, 1280]) {
   test(`contribution guidance opens at its section at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
