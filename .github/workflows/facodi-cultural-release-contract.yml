@@ -78,6 +78,8 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-tests.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-native-candidate.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-native-tests.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-draft-edit-candidate.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/culture/reviewed-release/path-draft-edit-tests.sql
 
   auth-integration:
     name: Local Supabase Auth and PostgREST
