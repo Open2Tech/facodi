@@ -225,7 +225,7 @@ export default function EditorSequenceOrder() {
         <div className="mb-8 grid max-w-3xl gap-3">
           <label className="block space-y-2 text-sm font-medium">
             <span>{t('editorSequenceOrder.search')}</span>
-            <Input className="min-h-11" value={search} onChange={event => setSearch(event.target.value)}
+            <Input value={search} onChange={event => setSearch(event.target.value)}
               placeholder={t('editorSequenceOrder.searchPlaceholder')} />
           </label>
           <label className="block space-y-2 text-sm font-medium">

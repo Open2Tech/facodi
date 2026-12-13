@@ -5,7 +5,9 @@
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 
-@tailwind base;
+@layer reset {
+  @tailwind base;
+}
 @tailwind components;
 @tailwind utilities;
 
@@ -32,6 +34,7 @@
     --border: 216 22% 86%;
     --input: 219 15% 49%;
     --ring: 216 56% 18%;
+    --control-outline: rgb(0 0 0 / 20%);
     --radius: 0.375rem;
     /* Deep ink surface (footer, player chrome) and its text. */
     --ink: 216 56% 18%;
@@ -64,6 +67,7 @@
     --destructive: 0 100% 80%;
     --destructive-foreground: 216 56% 18%;
     --ring: 64 100% 50%;
+    --control-outline: rgb(255 255 255 / 10%);
     --ink: 222 60% 6%;
   }
   * { @apply border-border; }

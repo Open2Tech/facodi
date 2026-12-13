@@ -152,7 +152,7 @@ export function CourseLearningMaterials({
         <label htmlFor="course-material-search" className="mb-2 block text-sm font-semibold">{t('courseMaterials.searchLabel')}</label>
         <SearchInput key={searchReset} id="course-material-search" value={searchTerm} onSearch={value => updateMaterialFilters(selectedUnit?.slug ?? null, value)}
           placeholder={t('courseMaterials.searchPlaceholder')}
-          className="min-h-11 w-full min-w-0 border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
+          variant="quiet" />
       </div>
       <div className="min-w-0">
         <label htmlFor="course-material-unit" className="mb-2 block text-sm font-semibold">{t('courseMaterials.unitFilterLabel')}</label>

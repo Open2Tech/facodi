@@ -6,10 +6,10 @@ This is the operational contract for adding and migrating frontend components.
 It turns the existing FACODI visual system into predictable, typed APIs without
 creating a second component package or changing the application identity.
 
-The current migration is deliberately bounded: StyleX has a production build
-path, a token facade and two real components in the progress flow. Tailwind,
-global CSS and Radix remain active. They are removed only after each
-replacement is proven.
+StyleX has a production build path, a token facade, the progress components
+and the shared `Input`. Tailwind remains active during the transition. Global
+CSS still owns document defaults and theme values; Radix primitives still
+provide accessible behavior and are not a competing styling system.
 
 ## Baseline and measured findings
 
@@ -37,15 +37,14 @@ The reproducible audit is `bun run audit:ui`. Current findings:
   `useChallengeCommunityCompletions` and `useCourseCurriculumArchives` in
   `features`, with cache identities defined in their entity key modules. Move
   the remaining queries behind feature hooks as each area is migrated.
-- 50,654 source lines span 690 files in the current audit. Seven TSX files
-  exceed 300 lines; `sidebar.tsx` is generated and externally unreferenced.
-- 4,869 `className` occurrences and 395 arbitrary-value occurrences show that
-  styling is the largest competing-pattern cost.
-- Eleven files use CVA. This is acceptable for legacy contracts but should not
-  be used to create a parallel StyleX variant system.
-- The UI directory contains generated shadcn modules with no external
-  importer. Remove them only with the package and test importers after a
-  dedicated dependency pass.
+- The cleanup removed 24 unused UI primitives and their orphaned helpers.
+  Tests for live content/status badges remain. The unused typography plugin
+  was installed but not configured, so its inert selectors were removed.
+- This batch reduced direct dependencies from 53 to 35 (production) and 30
+  to 29 (development), and eliminated all CVA call sites.
+- Remaining Tailwind use is tracked by `bun run audit:ui`.
+  Treat `className` counts as a proxy, not a count of Tailwind-dependent
+  components: CSS and third-party classes may remain after the migration.
 - `strict` mode currently reports 157 diagnostics in 33 files. Enabling it
   globally before resolving those is a false safety signal; strict migration
   therefore proceeds by bounded type contracts and a later dedicated pass.
@@ -111,6 +110,13 @@ selectors and breaks Vite's development CSS collection.
   StyleX component. Prefer a narrowly typed `StyleXStyles<...>` prop when
   extension is a deliberate contract.
 - Do not add a PostCSS custom pipeline. The official unplugin owns StyleX.
+- While Tailwind is installed, keep Preflight in the named `reset` layer:
+  an unlayered reset beats layered StyleX padding and typography even on
+  a more specific component. Keep the ordering aligned in Vite and Vitest.
+- For a fully migrated control use [`Input`](../src/components/ui/input.tsx)
+  as the reference: keep native props and refs, replace real caller overrides
+  with semantic variants or a narrow `xstyle`, and verify computed styles
+  at mobile and desktop sizes rather than checking generated class strings.
 
 ## Source-of-truth map
 
@@ -183,6 +189,14 @@ Rules:
 
 No phase starts by rewriting unrelated pages. Each migration keeps a focused
 test and visual checkpoint.
+
+The next shared-control priority is `Button`: migrate its `asChild` calls,
+the `learningActionClass` consumers (including links), and alert-dialog actions
+together before removing the legacy variant export. CVA has been removed;
+the remaining legacy variants use typed class maps. Remove the Tailwind tooling
+and `tailwind-merge` only after migrating the live utility callers, replacing
+the document reset, checking selector-based tests, and validating production
+builds and rendered desktop, mobile, dark-mode and PWA workflows.
 
 ## Automated checks
 

@@ -241,8 +241,11 @@ for (const theme of ['light', 'dark']) {
   test(`text fields retain a visible keyboard focus ring in ${theme} theme`, async ({ page }) => {
     await page.addInitScript(theme => sessionStorage.setItem('facodi-theme', theme), theme);
     await page.goto('/login');
+    await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
     await page.keyboard.press('Tab');
     const email = page.getByLabel('Email', { exact: true });
+    await expect(email).toHaveCSS('height', '44px');
+    await expect(email).toHaveCSS('padding-inline-start', '12px');
     await email.focus();
     await expect(email).toBeFocused();
     expect(await email.evaluate(element => element.matches(':focus-visible'))).toBe(true);
@@ -674,6 +677,12 @@ test('home search, entry paths and new public catalogues render without overflow
     for (const [path, heading] of [['/units', 'Curricular units'], ['/resources', 'What would you like to learn today?'], ['/about', 'One open tab became a bigger idea.']]) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      if (path === '/resources') {
+        const search = page.locator('#resource-search');
+        await expect(search).toHaveCSS('height', '56px');
+        await expect(search).toHaveCSS('padding-inline-start', '48px');
+        await expect(search).toHaveCSS('font-size', '16px');
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await page.screenshot({ path: `test-results/facodi${path.replace('/', '-')}-${width}.png`, fullPage: true });
     }
