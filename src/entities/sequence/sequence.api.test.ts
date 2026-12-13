@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
-import { listCultureSequences, completeSequenceDirectory, listSequenceDirectoryPage, listSequenceSummaries, getSequence, listMySequences, listMyCompletions, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
+import { listCultureSequences, completeSequenceDirectory, listSequenceDirectoryPage, listSequenceSummaries, listPublishedSequenceSummaries, getSequence, listMySequences, listMyCompletions, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
 import { completionPercent, filterSequences, nextItem, sequenceStudyDuration, validLessonDuration, type SequenceItem, type SequenceSummary, type VideoProgress } from '@/entities/sequence/sequence';
 
 const base = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
@@ -238,6 +238,24 @@ describe('bounded sequence catalogue', () => {
   it('fails closed when a sequence disappears from the requested summaries', async () => {
     server.use(http.post(`${base}/rpc/get_public_editorial_sequence_summaries_v1`,()=>HttpResponse.json([])));
     await expect(listSequenceSummaries(['p1'])).rejects.toThrow('Sequence directory changed');
+  });
+  it('loads published completion summaries in bounded batches and skips unavailable sequences', async () => {
+    const requests: string[][] = [];
+    server.use(http.post(`${base}/rpc/get_public_editorial_sequence_summaries_v1`, async ({ request }) => {
+      const { p_ids } = await request.json() as { p_ids: string[] };
+      requests.push(p_ids);
+      return HttpResponse.json(p_ids.filter(id => id !== 'unavailable').map(id => ({
+        playlist_id: id, playlist_slug: id, playlist_title: id, playlist_description: null,
+        language: 'pt', item_count: 2, unit_codes: [], cover_youtube_id: null,
+      })));
+    }));
+    const ids = [...Array.from({ length: 26 }, (_, index) => `p${index + 1}`), 'p1', 'unavailable'];
+    const result = await listPublishedSequenceSummaries(ids);
+    expect(requests).toEqual([
+      Array.from({ length: 25 }, (_, index) => `p${index + 1}`),
+      ['p26', 'unavailable'],
+    ]);
+    expect(result.map(row => row.id)).toEqual(Array.from({ length: 26 }, (_, index) => `p${index + 1}`));
   });
 });
 

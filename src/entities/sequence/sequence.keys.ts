@@ -15,4 +15,5 @@ export const sequenceKeys = {
   progress: (userId: string, playlistId: string) => ['facodi', 'private', userId, 'sequence-progress', playlistId] as const,
   overview: (userId: string) => ['facodi', 'private', userId, 'sequence-progress', 'overview'] as const,
   milestones: (userId: string) => ['facodi', 'private', userId, 'sequence-progress', 'milestones'] as const,
+  completedSummaries: (userId: string, ids: readonly string[]) => ['facodi', 'private', userId, 'sequence-progress', 'completed-summaries', ids] as const,
 };
