@@ -4901,5 +4901,77 @@
   },
   "connectivity": {
     "offline": "Sin conexión. Lo que ya se cargó sigue disponible; el resto vuelve con la red."
+  },
+  "ifesQuality": {
+    "accessTitle": "Acceso restringido",
+    "accessDescription": "Esta área requiere el perfil editorial de FACODI.",
+    "back": "Volver al equipo editorial",
+    "eyebrow": "FACODI · Revisión académica",
+    "title": "Calidad editorial — Ifes Cariacica",
+    "intro": "Verifica los contenidos complementarios del plan de estudios 2026 y registra decisiones justificadas. Una decisión editorial no es una aprobación docente, no cambia automáticamente los contenidos públicos ni resuelve discrepancias institucionales.",
+    "refresh": "Actualizar",
+    "indicators": "Indicadores editoriales",
+    "stats": {
+      "queue": "Elementos en la cola",
+      "pending": "Pendientes de decisión",
+      "sources": "Fuentes por confirmar"
+    },
+    "queueTitle": "Pendientes y decisiones",
+    "filters": {
+      "kind": "Tipo de contenido",
+      "allKinds": "Todos",
+      "status": "Estado de la revisión",
+      "pending": "Por revisar",
+      "allStatuses": "Todos los estados",
+      "year": "Año curricular",
+      "allYears": "Todos los años"
+    },
+    "year": "{{value}}.º año",
+    "kinds": {
+      "study_module": "Guía práctica",
+      "editorial_playlist": "Lista de reproducción",
+      "creator_video": "Vídeo externo",
+      "study_guide": "Guía orientadora",
+      "external_reading": "Lectura externa",
+      "curriculum_discrepancy": "Discrepancia curricular"
+    },
+    "decisions": {
+      "editorial_verified": {
+        "label": "Verificado por FACODI",
+        "description": "Revisión editorial concluida; no equivale a una homologación docente ni cambia la publicación."
+      },
+      "revision_required": {
+        "label": "Requiere corrección",
+        "description": "Registrar lo que debe revisarse antes de la próxima validación."
+      },
+      "not_suitable": {
+        "label": "No adecuado",
+        "description": "Señalar material inapropiado o insuficiente para el recorrido."
+      }
+    },
+    "loading": "Cargando las verificaciones…",
+    "error": "No se pudo consultar la cola. Actualiza la página o inténtalo de nuevo.",
+    "count_one": "{{count}} elemento encontrado · {{page}} / {{pages}}",
+    "count_other": "{{count}} elementos encontrados · {{page}} / {{pages}}",
+    "reviewed": "Revisión registrada",
+    "pending": "Pendiente",
+    "previousReview": "Revisión anterior: {{note}}",
+    "openResource": "Abrir recurso",
+    "originalSource": "Fuente original",
+    "review": "Revisar",
+    "reviewAgain": "Nueva revisión",
+    "empty": "Ningún elemento coincide con los filtros elegidos.",
+    "pagination": "Paginación de la cola",
+    "dialog": {
+      "title": "Registrar revisión editorial",
+      "description": "{{title}}. Esta decisión es auditable, no cambia la publicación y no acredita una validación docente.",
+      "decision": "Decisión",
+      "note": "Justificación (8–2000 caracteres)",
+      "notePlaceholder": "Describe lo que verificaste y qué fuentes consultaste.",
+      "stale": "La cola se actualizó. Cierra la confirmación y revisa los datos.",
+      "error": "No se pudo registrar la revisión. Actualiza la cola y confirma los datos.",
+      "saving": "Guardando…",
+      "confirm": "Confirmar y guardar"
+    }
   }
 }

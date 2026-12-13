@@ -4901,5 +4901,77 @@
   },
   "connectivity": {
     "offline": "Sem ligação. O que já carregou continua disponível; o resto volta com a rede."
+  },
+  "ifesQuality": {
+    "accessTitle": "Acesso reservado",
+    "accessDescription": "Esta área exige o perfil editorial da FACODI.",
+    "back": "Voltar à equipa editorial",
+    "eyebrow": "FACODI · Revisão académica",
+    "title": "Qualidade editorial — Ifes Cariacica",
+    "intro": "Verifica conteúdos complementares do PPC 2026 e regista decisões justificadas. Uma decisão editorial não representa aprovação docente, não altera automaticamente conteúdos públicos e não resolve divergências institucionais.",
+    "refresh": "Atualizar",
+    "indicators": "Indicadores editoriais",
+    "stats": {
+      "queue": "Itens na fila",
+      "pending": "Aguardam decisão",
+      "sources": "Fontes a confirmar"
+    },
+    "queueTitle": "Pendências e decisões",
+    "filters": {
+      "kind": "Tipo de conteúdo",
+      "allKinds": "Todos",
+      "status": "Estado da revisão",
+      "pending": "Por rever",
+      "allStatuses": "Todos os estados",
+      "year": "Ano curricular",
+      "allYears": "Todos os anos"
+    },
+    "year": "{{value}}.º ano",
+    "kinds": {
+      "study_module": "Guia prático",
+      "editorial_playlist": "Playlist",
+      "creator_video": "Vídeo externo",
+      "study_guide": "Guia orientador",
+      "external_reading": "Leitura externa",
+      "curriculum_discrepancy": "Divergência curricular"
+    },
+    "decisions": {
+      "editorial_verified": {
+        "label": "Verificado pela FACODI",
+        "description": "Revisão editorial concluída; não equivale a homologação docente nem altera a publicação."
+      },
+      "revision_required": {
+        "label": "Requer correção",
+        "description": "Registar o que precisa ser revisto antes da próxima validação."
+      },
+      "not_suitable": {
+        "label": "Não adequado",
+        "description": "Sinalizar material impróprio ou insuficiente para o percurso."
+      }
+    },
+    "loading": "A carregar as verificações…",
+    "error": "Não foi possível consultar a fila. Atualiza a página ou tenta novamente.",
+    "count_one": "{{count}} item encontrado · {{page}} / {{pages}}",
+    "count_other": "{{count}} itens encontrados · {{page}} / {{pages}}",
+    "reviewed": "Revisão registada",
+    "pending": "Pendente",
+    "previousReview": "Revisão anterior: {{note}}",
+    "openResource": "Abrir recurso",
+    "originalSource": "Fonte original",
+    "review": "Rever",
+    "reviewAgain": "Nova revisão",
+    "empty": "Nenhum item corresponde aos filtros escolhidos.",
+    "pagination": "Paginação da fila",
+    "dialog": {
+      "title": "Registar revisão editorial",
+      "description": "{{title}}. Esta decisão é auditável, não altera a publicação e não comprova validação docente.",
+      "decision": "Decisão",
+      "note": "Justificação (8–2000 caracteres)",
+      "notePlaceholder": "Descreve o que verificaste e quais fontes consultaste.",
+      "stale": "A fila foi atualizada. Fecha a confirmação e revê os dados.",
+      "error": "Não foi possível registar a revisão. Atualiza a fila e confirma os dados.",
+      "saving": "A guardar…",
+      "confirm": "Confirmar e guardar"
+    }
   }
 }

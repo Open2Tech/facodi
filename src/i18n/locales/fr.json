@@ -4901,5 +4901,77 @@
   },
   "connectivity": {
     "offline": "Hors ligne. Ce qui est déjà chargé reste disponible ; le reste revient avec le réseau."
+  },
+  "ifesQuality": {
+    "accessTitle": "Accès réservé",
+    "accessDescription": "Cet espace exige le profil éditorial de FACODI.",
+    "back": "Retour à l'équipe éditoriale",
+    "eyebrow": "FACODI · Révision académique",
+    "title": "Qualité éditoriale — Ifes Cariacica",
+    "intro": "Vérifie les contenus complémentaires du programme 2026 et enregistre des décisions justifiées. Une décision éditoriale n'est pas une approbation enseignante, ne modifie pas automatiquement les contenus publics et ne règle pas les divergences institutionnelles.",
+    "refresh": "Actualiser",
+    "indicators": "Indicateurs éditoriaux",
+    "stats": {
+      "queue": "Éléments dans la file",
+      "pending": "En attente de décision",
+      "sources": "Sources à confirmer"
+    },
+    "queueTitle": "Points ouverts et décisions",
+    "filters": {
+      "kind": "Type de contenu",
+      "allKinds": "Tous",
+      "status": "État de la révision",
+      "pending": "À réviser",
+      "allStatuses": "Tous les états",
+      "year": "Année du cursus",
+      "allYears": "Toutes les années"
+    },
+    "year": "Année {{value}}",
+    "kinds": {
+      "study_module": "Guide pratique",
+      "editorial_playlist": "Playlist",
+      "creator_video": "Vidéo externe",
+      "study_guide": "Guide d'étude",
+      "external_reading": "Lecture externe",
+      "curriculum_discrepancy": "Divergence curriculaire"
+    },
+    "decisions": {
+      "editorial_verified": {
+        "label": "Vérifié par FACODI",
+        "description": "Révision éditoriale terminée ; elle n'équivaut pas à une homologation enseignante et ne modifie pas la publication."
+      },
+      "revision_required": {
+        "label": "Correction requise",
+        "description": "Noter ce qui doit être revu avant la prochaine validation."
+      },
+      "not_suitable": {
+        "label": "Non adapté",
+        "description": "Signaler un matériel inapproprié ou insuffisant pour le parcours."
+      }
+    },
+    "loading": "Chargement des vérifications…",
+    "error": "Impossible de consulter la file. Actualise la page ou réessaie.",
+    "count_one": "{{count}} élément trouvé · {{page}} / {{pages}}",
+    "count_other": "{{count}} éléments trouvés · {{page}} / {{pages}}",
+    "reviewed": "Révision enregistrée",
+    "pending": "En attente",
+    "previousReview": "Révision précédente : {{note}}",
+    "openResource": "Ouvrir la ressource",
+    "originalSource": "Source originale",
+    "review": "Réviser",
+    "reviewAgain": "Nouvelle révision",
+    "empty": "Aucun élément ne correspond aux filtres choisis.",
+    "pagination": "Pagination de la file",
+    "dialog": {
+      "title": "Enregistrer la révision éditoriale",
+      "description": "{{title}}. Cette décision est auditable, ne modifie pas la publication et ne prouve pas une validation enseignante.",
+      "decision": "Décision",
+      "note": "Justification (8–2000 caractères)",
+      "notePlaceholder": "Décris ce que tu as vérifié et les sources consultées.",
+      "stale": "La file a été mise à jour. Ferme la confirmation et revois les données.",
+      "error": "Impossible d'enregistrer la révision. Actualise la file et confirme les données.",
+      "saving": "Enregistrement…",
+      "confirm": "Confirmer et enregistrer"
+    }
   }
 }
