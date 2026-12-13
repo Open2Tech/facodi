@@ -24,7 +24,7 @@ export function CulturePathReview({ reviewerId }: { reviewerId: string }) {
     onError: () => client.invalidateQueries({ queryKey: key }),
   });
   const edit = useMutation({
-    mutationFn: editCulturalPathDraft, retry: false,
+    mutationFn: (payload: CulturalPathDraftEdit) => editCulturalPathDraft(payload), retry: false,
     onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
   });
   return <section aria-labelledby="culture-path-review" className="space-y-5">
