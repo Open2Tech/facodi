@@ -1,5 +1,11 @@
 # School outcome self-review persistence (review only)
 
+Current contract: #694 installed `20261204004838_facodi_school_outcome_review_checks.sql`; #697 added the typed client. The proposal and release log below describe the historical preparation.
+
+The Escola unit page starts private reads only after an authenticated, non-anonymous learner opens a self-review. Every opening checks the current context before reading that account and fingerprint's selections. All editable text, including the practice source and worked example, comes from the atomic context response. Visitors keep the session-local checklist.
+
+Changes are shown only after readback. A failed or unconfirmed write keeps the last confirmed selection; reloading fetches the current context and does not replay the action. An unavailable or withdrawn context cannot be edited. This increment does not change migrations, policies, publication, course progress, or grades. Validate the frontend with disposable fixtures and the real Auth/PostgREST contract in CI; do not write to learner accounts in hosted smoke checks.
+
 Depends on #642. Separate from module/video/lab progress and community quiz results: checked criteria are voluntary self-reports, not marks, credit, course completion or mastery. No Odoo sync. No free text, answers, or attempts stored.
 
 Candidate SQL uses one row per owner/outcome/content fingerprint/criterion index. The fingerprint includes the exact current criteria, original guidance, worked check and reference identity/title/URL. Clients fetch `school_outcome_review_context_v1` and render the returned criteria, guidance, reference and worked check with its atomic fingerprint before enabling saving; never bind a fresh hash to cached checkboxes or carry selections across versions. Read only matching current-version rows; old rows remain owner-readable/deletable, never credited toward the current version. Insert with conflict-ignore; uncheck via exact-key delete. RLS uses auth.uid(), excludes anonymous-auth, validates the published school outcome and its public linked reference; clients cannot supply another owner or timestamp. No UPDATE grant. No privileged function. Existing tables/policies untouched.

@@ -5,6 +5,9 @@ on:
     paths:
       - 'supabase/ops/escola/outcome-review/**'
       - 'supabase/migrations/*_facodi_school_outcome_review_checks.sql'
+      - 'src/components/course/OutcomeFormativeReview.tsx'
+      - 'src/entities/course/schoolOutcomeReview.api.ts'
+      - 'src/features/courses/queries/useSchoolOutcomeReview.ts'
       - 'scripts/fixtures/school_outcome_review_fixture.sql'
       - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - 'scripts/fixtures/curricular_module_progress_fixture.sql'
