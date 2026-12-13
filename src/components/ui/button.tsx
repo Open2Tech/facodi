@@ -151,6 +151,7 @@ export type ButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'c
     alignItems?: string;
     backgroundColor?: string;
     color?: string;
+    display?: 'none' | 'inline-flex';
     filter?: string;
     flexDirection?: string;
     flexShrink?: number;
@@ -161,6 +162,7 @@ export type ButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'c
     marginInlineStart?: string;
     marginTop?: string;
     minWidth?: string | number;
+    paddingInline?: string;
     textAlign?: string;
     width?: string;
   }>;

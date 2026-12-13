@@ -1069,3 +1069,20 @@ worktree or production data was removed.
 - Next: migrate remaining non-contextual `Button` overrides and the shell,
   then `/my` and the remaining domains. Keep Tailwind until the live utility
   and reset dependencies are removed and production regressions checked.
+
+### Shell, footer and header in StyleX — 2026-12-13
+
+- Shell geometry (#779, `591d12ed`) and footer (#780, `51e64bf5`) are live
+  after PR gates and the Workers production smoke. Both merged branches
+  were removed; the unrelated Tube O2 worktree was preserved.
+- Header layout, navigation tones, search and their Button call sites now
+  use StyleX. Radix still owns dialog/menu semantics, focus and dismissal.
+  The portal wrappers and install prompt are outside this migration.
+- Local build and gzip budgets, lint, typecheck, the search form unit test,
+  and 24 Chromium regressions passed. Chromium and WebKit matched the
+  expected layout at 390, 640, 800, 1280 and 1536 px. CI now tests the exact
+  breakpoint edges against production CSS to catch minifier rounding.
+- After the header gates: migrate remaining Button overrides and Radix
+  wrappers, then `/my`. The architecture audit still counts 4,451
+  `className` occurrences (not a count of Tailwind utilities); this is
+  not yet a safe point to remove Tailwind or its dependencies.
