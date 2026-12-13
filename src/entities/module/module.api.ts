@@ -2,9 +2,14 @@ import { readReadingPriority } from '@/entities/course/readingPriority';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import { readAllPages } from '@/shared/api/supabase/pagination';
+import type { Json, Tables } from '@/integrations/supabase/types';
 
 const PUBLIC_MODULE_FIELDS = 'id,slug,title,description,source_url,language,tags,metadata,objectives';
-const PUBLIC_CHILD_FIELDS = 'id,slug,title,description,object_type,source_url,language';
+// The nested JSON projections exceed the generated Supabase select parser's depth.
+const PUBLIC_CHILD_FIELDS: string = 'id,slug,title,description,object_type,source_url,language,source_first:metadata->source_first,resource_kind:metadata->resource_kind,publisher:metadata->publisher,author:metadata->author,publication_year:metadata->publication_year,publication_scope:metadata->publication_scope';
+type PublicModuleChild = Pick<Tables<{ schema: 'facodi' }, 'learning_objects'>, 'id' | 'slug' | 'title' | 'description' | 'object_type' | 'source_url' | 'language'>
+  & Record<'source_first' | 'resource_kind' | 'publisher' | 'author' | 'publication_year' | 'publication_scope', Json>;
+type PublicModuleRelation = { child: PublicModuleChild | null; metadata: Tables<{ schema: 'facodi' }, 'learning_object_relations'>['metadata'] };
 // Match the public resource catalogue: a published object may be active or published.
 const PUBLIC_RESOURCE_STATUSES = ['active', 'published'];
 
@@ -30,7 +35,8 @@ export async function getModuleItems(moduleId: string, signal?: AbortSignal) {
       .eq('parent_object_id', moduleId).eq('relation_type','contains')
       .eq('child.published', true).in('child.status', PUBLIC_RESOURCE_STATUSES)
       .order('position', { nullsFirst: false }).order('child_object_id')
-      .range(from, to).abortSignal(signal));
+      .range(from, to).abortSignal(signal)
+      .overrideTypes<PublicModuleRelation[], { merge: false }>());
   const seen = new Set<string>();
   return contained.flatMap(relation => {
     if (!relation.child || seen.has(relation.child.id)) return [];

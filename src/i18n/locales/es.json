@@ -2812,6 +2812,13 @@
     "assessmentVideo": "Videolección de referencia",
     "outcomeReview": {
       "notice": "Autoevaluación opcional, sin nota. Las selecciones permanecen en esta página y no se guardan.",
+      "privateNotice": "Autoevaluación opcional. Solo tú ves tus selecciones, que no cuentan para las notas ni para el progreso del curso.",
+      "loading": "Cargando la autoevaluación…",
+      "unavailable": "Esta autoevaluación ya no está disponible en esta versión.",
+      "readError": "No se pudo cargar la autoevaluación.",
+      "saving": "Confirmando el cambio…",
+      "saveError": "No se pudo confirmar el cambio. Recarga la autoevaluación antes de volver a marcar criterios.",
+      "reload": "Recargar autoevaluación",
       "checked": "{{count}} de {{total}} criterios marcados",
       "workedCheck": "Ver ejemplo de comprobación"
     }

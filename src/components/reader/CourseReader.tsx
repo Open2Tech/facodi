@@ -11,6 +11,7 @@ import { useSaveCommunityReview } from '@/features/courses/queries/useCommunityR
 import { useCommunityProgress } from '@/features/courses/queries/useCommunityProgress';
 import { PageState } from '@/components/layout/PageState';
 import { Button } from '@/components/ui/button';
+import { AcademicSource } from '@/components/course/AcademicSource';
 import { PageSeo } from '@/components/layout/PageSeo';
 import { YouTubePlayer } from '@/components/resource/YouTubePlayer';
 import { CourseReview } from './CourseReview';
@@ -51,12 +52,15 @@ function Lesson({ detail }: { detail: Pick<StudyModuleDetail, 'module' | 'items'
   const visualCheckpoint = readVisualCheckpoint(module.metadata);
   const screen = readOdooScreen(module.metadata);
   const documentationScreens = readDocumentationScreens(module.metadata);
-  const references = new Map<string, string>(readerReferences(module.metadata, module.source_url).map(url => [url, new URL(url).hostname + new URL(url).pathname]));
-  // The canonical module relations can contain source-first readings and case studies.
+  const references = new Map<string, { label: string; source?: StudyModuleDetail['items'][number] }>(
+    readerReferences(module.metadata, module.source_url).map(url => [url, { label: new URL(url).hostname + new URL(url).pathname }]),
+  );
   for (const item of items) {
     if (item.object_type !== 'external_resource') continue;
     const url = safeExternalUrl(item.source_url);
-    if (url) references.set(url, item.title);
+    if (url && (item.source_first === true || references.get(url)?.source?.source_first !== true)) {
+      references.set(url, { label: item.title, source: item });
+    }
   }
   const exoScreens = readExoDocumentationScreens(module.metadata, module.language);
   return <div className="space-y-7">
@@ -88,9 +92,12 @@ function Lesson({ detail }: { detail: Pick<StudyModuleDetail, 'module' | 'items'
     {references.size > 0 && <section className="border-t border-input pt-4">
       <h3 className="mb-2 text-sm font-semibold">{t('reader.source')}</h3>
       <ul className="space-y-2">
-        {Array.from(references, ([url, label]) => <li key={url}><a href={url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-start gap-2 text-sm underline underline-offset-4">
-          <span className="min-w-0 break-all">{label}</span><ExternalLink size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-        </a></li>)}
+        {Array.from(references, ([url, { label, source }]) => <li key={url} className="space-y-1">
+          <a href={url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-start gap-2 text-sm underline underline-offset-4">
+            <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span><ExternalLink size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+          </a>
+          <AcademicSource metadata={source} language={module.language} compact />
+        </li>)}
       </ul>
     </section>}
   </div>;

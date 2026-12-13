@@ -8,9 +8,6 @@ const { sequences, refetch } = vi.hoisted(() => ({
   refetch: vi.fn(),
 }));
 vi.mock('@/features/sequences/useSequences', () => ({ useSequences: sequences }));
-vi.mock('@/features/courses/queries/useCourseLearningAssets', () => ({
-  useCourseLearningAssets: () => ({ data: { videos: [], playlists: [], references: [], guides: [] }, isPending: false, error: null }),
-}));
 
 const unit = { learningObjectId: 'u', title: 'Unit', code: '100', slug: 'unit' };
 let emit: IntersectionObserverCallback | undefined;
@@ -22,7 +19,8 @@ function setup(path: string, units = [unit]) {
     disconnect() {}
   }
   vi.stubGlobal('IntersectionObserver', Observer);
-  return render(<MemoryRouter initialEntries={[path]}><CourseLearningMaterials courseSlug="course" courseObjectId="c" units={units} /></MemoryRouter>);
+  return render(<MemoryRouter initialEntries={[path]}><CourseLearningMaterials courseSlug="course" units={units}
+    assets={{ data: undefined, isPending: false, error: null, retry: refetch }} /></MemoryRouter>);
 }
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); sequences.mockReset(); sequences.mockImplementation(() => ({ data: [], isPending: false, error: null })); refetch.mockClear(); emit = undefined; });

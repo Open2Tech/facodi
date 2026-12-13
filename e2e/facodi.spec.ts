@@ -979,9 +979,13 @@ test('sequence loading errors remain visible when no native guide exists', async
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
 
-test('module details remain available when related materials are slow or fail', async ({ page }) => {
+test('module details remain available when related materials are slow or fail', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 375, height: 780 });
   const module = { id: 'm1', slug: 'study-algebra', title: 'Algebra study module', description: 'Study notes.', object_type: 'module', language: 'en', tags: [], metadata: {}, objectives: [], source_url: null };
-  const child = { id: 'c1', slug: 'algebra-reading', title: 'Algebra reading', object_type: 'document', language: 'en', source_url: null };
+  const child = {
+    id: 'c1', slug: 'algebra-reading', title: 'Algebra reading', object_type: 'document', language: 'en', source_url: null,
+    source_first: true, resource_kind: 'published_exercises', author: 'Original Author', publisher: 'University Archive', publication_year: 2024,
+  };
   let releaseRelations!: () => void;
   const released = new Promise<void>(resolve => { releaseRelations = resolve; });
   let fail = true;
@@ -1004,11 +1008,15 @@ test('module details remain available when related materials are slow or fail', 
   } finally {
     releaseRelations();
   }
-  await expect(page.getByText('statement timeout')).toBeVisible();
+  await expect(page.getByText('statement timeout')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { level: 1, name: module.title })).toBeVisible();
   fail = false;
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByRole('link', { name: /Algebra reading/ })).toBeVisible();
+  const reference = page.getByRole('link', { name: /Algebra reading/ });
+  await expect(reference).toHaveAttribute('href', '/resources/algebra-reading');
+  await expect(reference.getByText('Original Author · University Archive · 2024')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await reference.screenshot({ path: testInfo.outputPath('module-source.png') });
   await expect(page.getByText('statement timeout')).toHaveCount(0);
 });
 
@@ -2378,26 +2386,43 @@ test('a legacy Odoo link opens the public YouTube playlist player', async ({ pag
 
 for (const fail of [false, true]) {
   test(`course heading remains available while its independent unit outline ${fail ? 'fails' : 'loads'}`, async ({ page }) => {
-    const course = { id: 'course-a', slug: 'logic', title: 'Logic course', summary: 'A public course.', published: true, status: 'active', metadata: {} };
-    const unit = { id: 'unit-a', slug: 'intro', title: 'Introduction to logic', code: 'L1', year: 1, semester: 1, position: 1, metadata: {} };
+    const course = { id: 'course-a', slug: 'logic', title: 'Logic course', summary: 'A public course.', published: true, status: 'active', metadata: {}, learning_object_id: 'course-object' };
+    const unit = { id: 'unit-a', slug: 'intro', title: 'Introduction to logic', code: 'L1', year: 1, semester: 1, position: 1, metadata: {}, learning_object_id: 'unit-object' };
+    const child = { id: 'video-a', slug: 'logic-lesson', title: 'Logic lesson', object_type: 'video', youtube_video_id: 'dQw4w9WgXcQ' };
+    const assetsRequests: (string | null)[] = [];
     let releaseUnits!: () => void;
     const unitsReady = new Promise<void>(resolve => { releaseUnits = resolve; });
     await page.route('**/rest/v1/courses*', route => route.fulfill({ json: course }));
+    await page.route('**/rest/v1/course_unit_content_coverage*', route => route.fulfill({ json: [] }));
     await page.route('**/rest/v1/curricular_units*', async route => {
       await unitsReady;
       return fail ? route.fulfill({ status: 403, json: { message: 'Unit outline unavailable' } })
         : route.fulfill({ json: [unit] });
     });
+    await page.route('**/rest/v1/learning_object_relations*', route => {
+      const params = new URL(route.request().url()).searchParams;
+      if (params.get('child.object_type') !== 'in.(video,playlist,external_resource,document)') return route.fulfill({ json: [] });
+      assetsRequests.push(params.get('parent_object_id'));
+      return route.fulfill({ json: [{
+        parent_object_id: fail ? course.learning_object_id : unit.learning_object_id,
+        child_object_id: child.id, position: 1, review_status: 'approved', child,
+      }] });
+    });
+    const materials = page.locator('#course-materials');
     try {
-      await page.goto('/courses/logic');
+      await page.goto('/courses/logic#course-materials');
       await expect(page.getByRole('heading', { name: course.title, level: 1 })).toBeVisible();
       await expect(page.getByText(unit.title, { exact: true })).toHaveCount(0);
       await expect(page.getByText('No curricular units found.')).toHaveCount(0);
+      await expect(materials.getByRole('status')).toBeVisible();
     } finally {
       releaseUnits();
     }
     if (fail) await expect(page.getByText('Unit outline unavailable')).toBeVisible();
     else await expect(page.getByRole('link', { name: `${unit.title} ${unit.code}`, exact: true })).toBeVisible();
+    await expect(materials.getByRole('link', { name: /Logic lesson/ })).toBeVisible();
+    if (!fail) await expect(page.locator('section[aria-labelledby="course-videos"]').getByRole('link', { name: /Logic lesson/ })).toBeVisible();
+    expect(assetsRequests).toEqual([fail ? 'in.(course-object)' : 'in.(course-object,unit-object)']);
     await expect(page.getByRole('heading', { name: course.title, level: 1 })).toBeVisible();
   });
 }
@@ -2431,3 +2456,81 @@ test('a curricular unit exposes its sequence while supplementary materials are p
     releaseMaterials();
   }
 });
+
+for (const [width, theme] of [[320, 'dark'], [1280, 'light']] as const) {
+  test(`a curricular unit exposes its school self-review at ${width}px / ${theme}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+    await seedAuth(page);
+    await mockAuth(page);
+    const owner = authFixture().user.id;
+    const outcome = '79f34f55-04f9-422d-ac8b-cceeb6cba6df';
+    const fingerprint = 'a'.repeat(64);
+    const course = { id: 'course-a', slug: 'school', code: 'FACODI-ESCOLA-PT', title: 'Escola', published: true, status: 'active' };
+    const unit = { id: 'unit-a', slug: 'functions', title: 'Functions', code: 'S1', learning_object_id: 'object-a', metadata: {} };
+    const criteria = ['Compare the two functions and confirm the zeros on the graph.', 'Read the slope.', 'Locate the vertex.'];
+    let contextReads = 0;
+    let saved = false;
+    await page.route('**/rest/v1/courses*', route => route.fulfill({ json: { ...course, outline: [unit], selected: [unit] } }));
+    await page.route('**/rest/v1/learning_outcomes*', route => route.fulfill({ json: [{
+      id: outcome, statement: 'Study linear and quadratic functions.', position: 1,
+      metadata: {
+        assessment_is_optional: true, official_learning_outcome: false, assessment_reference_title: 'Practice',
+        assessment_reference_url: 'https://example.org/practice', assessment_activity_guidance_original: 'Draw two graphs.',
+        facodi_formative_review_v1: {
+          scope: 'original_editorial_self_review', teacher_validated: false, official_item_solution: false,
+          automated_grade: false, criteria: ['Cached A', 'Cached B', 'Cached C'], worked_check: 'Cached example.',
+        },
+      },
+    }] }));
+    await page.route('**/rest/v1/rpc/school_outcome_review_context_v1', route => {
+      contextReads++;
+      return route.fulfill({ json: {
+        outcome_id: outcome, content_fingerprint: fingerprint, criteria, guidance: 'Draw two graphs.', worked_check: 'Compare the intercepts.',
+        reference_title: 'Source exercise', reference_url: 'https://example.org/current', reference_object_id: outcome, reference_relation_id: owner,
+      } });
+    });
+    await page.route('**/rest/v1/school_outcome_review_checks*', async route => {
+      if (route.request().method() === 'POST') {
+        expect(route.request().postDataJSON()).toEqual({ outcome_id: outcome, content_fingerprint: fingerprint, criterion_index: 0 });
+        saved = true;
+        return route.fulfill({ status: 201 });
+      }
+      expect(route.request().method()).toBe('GET');
+      return route.fulfill({ json: saved ? [{ user_id: owner, outcome_id: outcome, content_fingerprint: fingerprint, criterion_index: 0 }] : [] });
+    });
+
+    await page.goto('/courses/school/units/functions');
+    const summary = page.getByText('How to review your work', { exact: true });
+    await expect(summary).toBeVisible();
+    expect(contextReads).toBe(0);
+    await summary.focus();
+    await expect(summary).toHaveCSS('outline-style', 'solid');
+    await summary.press('Enter');
+    const criterion = page.getByRole('checkbox', { name: criteria[0] });
+    await expect(criterion).not.toBeChecked();
+    await criterion.focus();
+    await criterion.press('Space');
+    await expect(criterion).toBeChecked();
+    await expect(criterion).toBeFocused();
+    expect(contextReads).toBe(1);
+    const review = summary.locator('..');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+    const violations = await review.evaluate(async element => {
+      const engine = (window as typeof window & { axe: typeof import('axe-core') }).axe;
+      const report = await engine.run(element, { runOnly: { type: 'rule', values: ['color-contrast', 'label', 'link-name', 'aria-valid-attr-value'] } });
+      return report.violations.map(issue => ({ id: issue.id, targets: issue.nodes.map(node => node.target) }));
+    });
+    expect(violations).toEqual([]);
+    const screenshot = testInfo.outputPath('school-self-review.png');
+    await review.screenshot({ path: screenshot });
+    await testInfo.attach('school-self-review', { path: screenshot, contentType: 'image/png' });
+    await page.reload();
+    await expect(summary).toBeVisible();
+    expect(contextReads).toBe(1);
+    await summary.press('Enter');
+    await expect(criterion).toBeChecked();
+    expect(contextReads).toBe(2);
+  });
+}

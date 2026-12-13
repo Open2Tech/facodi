@@ -99,6 +99,7 @@ export default function UnitDetails() {
   if (query.error) return <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />;
   if (!query.data) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
   const { course, unit, outline } = query.data;
+  const school = course.code === 'FACODI-ESCOLA-PT' || course.code === 'FACODI-ESCOLA-BR';
   const hasLearningObject = Boolean(unit.learning_object_id);
   const hasDescription = Boolean(unit.description_html?.trim());
   const presentation = readCoursePresentation(course.metadata);
@@ -352,7 +353,10 @@ export default function UnitDetails() {
               ? <PageState compact description={outcomesQuery.error.message} retry={() => void outcomesQuery.refetch()} />
               : outcomesQuery.data?.length
                 ? <ol className="mt-5 space-y-3">
-                  {outcomesQuery.data.map((outcome, i) => <UnitOutcomeItem key={outcome.id} outcome={outcome} index={i} context={{ courseSlug: course.slug, unitSlug: unit.slug, knownSequences }} />)}
+                  {outcomesQuery.data.map((outcome, i) => (
+                    <UnitOutcomeItem key={outcome.id} outcome={outcome} index={i} school={school}
+                      context={{ courseSlug: course.slug, unitSlug: unit.slug, knownSequences }} />
+                  ))}
                 </ol>
                 : <p className="mt-5 text-sm text-muted-foreground">{t('unitOutcomes.empty')}</p>}
         </UnitSection>

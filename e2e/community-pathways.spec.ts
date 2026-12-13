@@ -46,7 +46,7 @@ for (const width of [375, 768, 1440]) {
   });
 }
 
-test('signed-in community learner starts, completes, reloads and resumes a lesson', async ({ page }) => {
+test('signed-in community learner starts, completes, reloads and resumes a lesson', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const duplicateKeyErrors: string[] = [];
   page.on('console', message => {
@@ -63,9 +63,14 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
   });
   const course = { ...editions[0], object_type: 'collection', published: true, status: 'active', source_type: 'manual', source_url: null, objectives: [], keywords: [] };
   const portuguese = { ...course, ...editions[1] };
+  const source = {
+    id: 'academic-source', title: 'Original public exercise', source_url: 'https://example.org/exercise', object_type: 'external_resource',
+    source_first: true, resource_kind: 'published_exercises', author: 'Original Author', publisher: 'University Archive',
+    publication_year: 2024, publication_scope: 'original_link_only',
+  };
   const modules = ['Introduction', 'Practice'].map((title, i) => ({
     id: `module-${i}`, slug: `pathway-module-${i}`, title, description: `Lesson content ${i + 1}`,
-    object_type: 'module', language: 'en', status: 'active', published: true, tags: [], objectives: [], metadata: { course_reader: { slug: course.slug, lesson: i + 1 }, translation_group: 'test-lesson-' + i }, source_url: null,
+    object_type: 'module', language: 'en', status: 'active', published: true, tags: [], objectives: [], metadata: { course_reader: { slug: course.slug, lesson: i + 1 }, translation_group: 'test-lesson-' + i, references: i === 0 ? [source.source_url] : [] }, source_url: null,
   }));
   const translated = modules.map((module, index) => ({ ...module, id: 'pt-' + module.id, slug: 'pt-' + module.slug,
     title: ['Introdução', 'Prática'][index], description: 'Conteúdo da aula ' + (index + 1), language: 'pt',
@@ -94,7 +99,10 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
     if (params.get('relation_type') !== 'eq.contains') return route.fulfill({ json: [] });
     const parent = params.get('parent_object_id') ?? '';
     const child = params.get('child_object_id') ?? '';
-    if (parent === 'eq.' + modules[0].id) await lessonMaterialsReady;
+    if (parent === 'eq.' + modules[0].id) {
+      await lessonMaterialsReady;
+      return route.fulfill({ json: [{ child_object_id: source.id, position: 1, child: source }] });
+    }
     const selected = relations.filter(row => parent ? parent.includes(row.parent_object_id) : child ? child === 'eq.' + row.child_object_id : false);
     return route.fulfill({ json: params.get('select')?.includes('child:learning_objects')
       ? selected.map(row => ({ ...row, child: allModules.find(module => module.id === row.child_object_id) ?? null })) : selected });
@@ -122,6 +130,11 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
   } finally {
     releaseLessonMaterials();
   }
+  await expect(page.getByRole('link', { name: source.title })).toHaveAttribute('href', source.source_url);
+  await expect(page.getByText('Original Author · University Archive · 2024')).toBeVisible();
+  await expect(page.locator(`a[href="${source.source_url}"]`)).toHaveCount(1);
+  await page.getByRole('listitem').filter({ hasText: 'Original Author · University Archive · 2024' })
+    .screenshot({ path: testInfo.outputPath('reader-source.png') });
   await expect(page.getByRole('link', { name: 'Sign in to save progress' })).toBeVisible();
   expect(progress.size).toBe(0);
   await page.getByRole('link', { name: 'Sign in to save progress' }).click();
