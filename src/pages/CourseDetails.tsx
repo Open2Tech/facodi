@@ -75,11 +75,17 @@ export default function CourseDetails() {
   const location = useLocation();
   const query = useCourse(slug);
   const coverage = useCourseCoverage(query.data?.course.id);
+  const courseObjectId = query.data?.course.learning_object_id;
+  const materialUnits = (query.data?.units ?? []).map(unit => ({
+    learningObjectId: unit.learning_object_id, title: unit.title, code: unit.code, slug: unit.slug,
+  }));
   const courseAssets = useCourseLearningAssets(
-    query.data?.course.learning_object_id,
-    (query.data?.units ?? []).map(unit => ({ learningObjectId: unit.learning_object_id, title: unit.title })),
-    query.units.isSuccess,
+    courseObjectId,
+    materialUnits,
+    !query.units.isPending,
   );
+  const assetsPending = query.units.isPending ||
+    (Boolean(courseObjectId || materialUnits.some(unit => unit.learningObjectId)) && courseAssets.isPending);
   const collections = useLinkedCatalogAssets(query.data?.course.learning_object_id, 'collection');
   const videos = (courseAssets.data?.featured ?? []).map(video => ({
     id: video.id, slug: video.slug, title: video.title, metadata: video.metadata ?? null, source_url: video.sourceUrl,
@@ -123,8 +129,8 @@ export default function CourseDetails() {
     })),
   ];
   const coverageById = new Map(enrichedCoverage.map(row => [row.curricular_unit_id, row]));
-  const coverageLoading = coverage.isPending || courseAssets.isPending;
-  const coverageError = Boolean(coverage.error || courseAssets.error);
+  const coverageLoading = coverage.isPending || assetsPending;
+  const coverageError = Boolean(query.units.error || coverage.error || courseAssets.error);
   return <article>
     <PageSeo {...courseMeta(course, { courses: t('nav.courses') })} />
     <Link className="mb-8 inline-flex items-center gap-2 text-sm underline underline-offset-4" to={catalogReturnPath(location.state, '/courses')} state={catalogReturnLinkState(location.state, '/courses')}><ArrowLeft className="h-4 w-4" />{t('nav.courses')}</Link>
@@ -231,8 +237,8 @@ export default function CourseDetails() {
         </li>)}
       </ul>
     </section>}
-    <CourseLearningMaterials key={course.slug} courseSlug={course.slug} courseObjectId={course.learning_object_id}
-      units={units.map(unit => ({ learningObjectId: unit.learning_object_id, title: unit.title, code: unit.code, slug: unit.slug }))} />
+    <CourseLearningMaterials key={course.slug} courseSlug={course.slug} units={materialUnits}
+      assets={{ data: courseAssets.data, isPending: assetsPending, error: courseAssets.error, retry: () => void courseAssets.refetch() }} />
     {presentation.sections.includes('curriculum_archive') && <CurriculumArchive courseId={course.id} />}
   </article>;
 }

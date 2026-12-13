@@ -1237,3 +1237,42 @@ worktree or production data was removed.
   `typescript-eslint` can remove its own vulnerable `minimatch` path but
   does not fix the separate Workbox path; do not force an incompatible
   override. No editorial publication, policy or data mutation performed.
+
+### Product maturity follow-through — 2026-12-13
+
+- #735 closed: #805 deployed as `4cc02b7f` with a green canonical
+  [Workers smoke](https://github.com/Open2Tech/facodi/actions/runs/49149112445)
+  and disposable real Auth/PostgREST and SQL isolation checks. On the
+  published first-year BR Mathematics unit, keyboard users at 390 and
+  1366 px could select a local criterion without any private request or
+  hosted write. No grades, mastery or progress are derived.
+- #572 remains open: #806 deployed as `2a348742` with a green
+  [Workers smoke](https://github.com/Open2Tech/facodi/actions/runs/49149475439).
+  `bun audit --production` found no advisories; four moderate development
+  advisories remain under Workbox, not the patched TypeScript ESLint
+  branch. Wait for a compatible upstream range, without overrides.
+- #520: #807 merged as `eeb06a7d`; it adds attribution to existing public
+  module and reader references without another request. Its head CI and
+  preview passed; verify the canonical revision and visible attribution
+  before recording production. The editorial source-first work stays open.
+- #618: all 35 PT units with no direct public video also have a nonempty
+  linked public sequence (11 in year 10, 12 in year 11, 12 in year 12).
+  That is indirect coverage, not curricular or playback validation. The
+  next editorial action is independent review of the nine existing BR
+  Philosophy links, then the shortest PT sequences and recurring gaps.
+  #485 waits for genuine decisions on the six Mathematics pilots; #801
+  and #804 are still engineering drafts despite green checks. #764 still
+  needs independent review of the Lusofonia candidate. Do not publish
+  content or alter author, source or RLS to work around these gates.
+- LESTI: three further cold mobile reads on `4cc02b7f` issued nine API
+  requests each. In two, the provisional course-only learning-material
+  read was cancelled when the outline arrived. The coverage view and
+  full relation batches still varied up to 3.4 and 3.6 s respectively.
+  This branch removes the provisional relation read, not the separate
+  collection or approved-count contracts. A compiled Chromium test
+  checks one combined read shared with the mosaic, and one course-only
+  read when the outline fails, without gating the heading. Focused tests,
+  typecheck, lint, UI audit and fixture build/PWA guard passed. After
+  integration, repeat the per-endpoint browser sample on the served
+  revision. Do not infer that this fixes the intermittent timeout or
+  improves field LCP; physical PWA checks also remain pending.

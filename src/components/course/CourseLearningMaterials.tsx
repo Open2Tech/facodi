@@ -3,7 +3,6 @@ import { ArrowRight, ArrowUpRight, BookOpen, Layers3, ListVideo, PlayCircle } fr
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SearchInput } from '@/components/catalog/SearchInput';
-import { useCourseLearningAssets } from '@/features/courses/queries/useCourseLearningAssets';
 import { useSequences } from '@/features/sequences/useSequences';
 import { useNearViewport } from '@/shared/hooks/useNearViewport';
 import { SequenceList } from '@/components/sequence/SequenceList';
@@ -14,7 +13,7 @@ import { videoInfo } from '@/entities/course/video';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 import { unitPath } from '@/entities/course/course.paths';
 import { plainText } from '@/shared/lib/text';
-import { COURSE_MATERIAL_PAGE, COURSE_MATERIAL_PREVIEW, nextCourseMaterialVisibleCount, filterCourseLearningAssets, normalizeCourseMaterialTerm, emptyCourseLearningAssets, type CourseLearningAsset } from '@/entities/course/courseLearningAssets';
+import { COURSE_MATERIAL_PAGE, COURSE_MATERIAL_PREVIEW, nextCourseMaterialVisibleCount, filterCourseLearningAssets, normalizeCourseMaterialTerm, emptyCourseLearningAssets, type CourseLearningAsset, type CourseLearningAssets } from '@/entities/course/courseLearningAssets';
 import { NativeSelect } from '@/components/ui/native-select';
 
 export interface CourseLearningUnit {
@@ -27,16 +26,20 @@ export interface CourseLearningUnit {
 /** All learning material already linked to the course or its public units.
  * External YouTube playlists are intentionally distinct from FACODI editorial sequences. */
 export function CourseLearningMaterials({
-  courseSlug, courseObjectId, units,
+  courseSlug, units, assets,
 }: {
   courseSlug: string;
-  courseObjectId: string | null;
   units: readonly CourseLearningUnit[];
+  assets: {
+    data: CourseLearningAssets | undefined;
+    isPending: boolean;
+    error: Error | null;
+    retry: () => void;
+  };
 }) {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const assets = useCourseLearningAssets(courseObjectId, units);
   const [visibleCounts, setVisibleCounts] = useState<Record<string, number>>({});
   const [searchReset, setSearchReset] = useState(0);
   const query = new URLSearchParams(location.search);
@@ -47,7 +50,7 @@ export function CourseLearningMaterials({
   const hasUnitCodes = units.some(unit => !!unit.code);
   const sequences = useSequences(null, hasUnitCodes && section.enabled);
   const sequencesPending = hasUnitCodes && sequences.isPending;
-  const assetsPending = Boolean(courseObjectId || units.some(unit => unit.learningObjectId)) && assets.isPending;
+  const assetsPending = assets.isPending;
   const selectedUnit = units.find(unit => unit.slug === requestedSlug && !!unit.learningObjectId);
   const selectedUnitId = selectedUnit?.learningObjectId ?? '';
   /** Keep the UC and search in the same shareable URL without touching unrelated params. */
@@ -178,7 +181,7 @@ export function CourseLearningMaterials({
         {t('courseMaterials.browseLibrary')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>} />}
     {(assetsPending || sequencesPending) && <PageState compact loading />}
-    {assets.error && <PageState compact description={t('courseMaterials.loadFailed')} retry={() => void assets.refetch()} />}
+    {assets.error && <PageState compact description={t('courseMaterials.loadFailed')} retry={assets.retry} />}
     {hasContent && hasFilters && !hasMatches && !assetsPending && !sequencesPending && !assets.error && !sequences.error && <PageState compact description={t('courseMaterials.noMatches')} />}
     {!!editorial.length && <section aria-labelledby="course-editorial-sequences" className="mt-8">
       <h3 id="course-editorial-sequences" className="flex items-center gap-2 text-xl font-semibold"><ListVideo className="h-5 w-5" aria-hidden="true" />{t('courseMaterials.editorialSequences')} <span className="font-mono text-sm text-muted-foreground">({editorial.length})</span></h3>
