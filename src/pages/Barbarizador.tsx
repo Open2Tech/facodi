@@ -36,9 +36,9 @@ function BarbarizadorWorkspace({ course, unit }: { course: string; unit: string 
       <aside className="min-w-0 border border-foreground bg-card p-5">
         <h2 className="text-xl font-semibold">{t('barbarizador.myPlans')}</h2>
         <Button className="mt-4 w-full" type="button" disabled={busy} variant={showForm ? 'default' : 'outline'} onClick={() => { setCreating(true); create.reset(); update.reset(); }}><Plus aria-hidden="true" />{t('barbarizador.create')}</Button>
-        {query.isPending && <PageState compact loading />}
+        {(query.isPending || query.isFetching) && <PageState compact loading />}
         {query.isError && <PageState compact level="h3" title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />}
-        {query.isSuccess && plans.length === 0 && <p className="mt-4 text-sm text-muted-foreground">{t('barbarizador.empty')}</p>}
+        {query.isSuccess && !query.isFetching && plans.length === 0 && <p className="mt-4 text-sm text-muted-foreground">{t('barbarizador.empty')}</p>}
         <ul className="mt-4 divide-y divide-border">
           {plans.map(plan => <li key={plan.id}><button className="block w-full break-words px-2 py-3 text-left hover:bg-muted aria-[pressed=true]:bg-brand-pink/20" type="button" disabled={busy} aria-pressed={!showForm && selected?.id === plan.id} onClick={() => { setActive(plan.id); setCreating(false); create.reset(); update.reset(); }}>
             <span className="block font-semibold">{plan.goal}</span>
@@ -49,7 +49,7 @@ function BarbarizadorWorkspace({ course, unit }: { course: string; unit: string 
       <div className="min-w-0 space-y-4">
         {create.error && <p role="alert" className="border border-destructive p-3 text-sm text-destructive">{create.error.message}</p>}
         {update.error && <p role="alert" className="border border-destructive p-3 text-sm text-destructive">{update.error.message}</p>}
-        {showForm ? <BarbarizadorForm initialCourse={course} initialUnit={unit} pending={create.isPending} onCreate={input => create.mutate(input, { onSuccess: id => { setActive(id); setCreating(false); } })} /> : selected && <BarbarizadorRoadmap key={selected.id} plan={selected} pending={update.isPending} onChange={changes => update.mutate({ plan: selected, changes })} />}
+        {showForm ? <BarbarizadorForm initialCourse={course} initialUnit={unit} pending={create.isPending} onCreate={input => create.mutate(input, { onSuccess: plan => { setActive(plan.id); setCreating(false); } })} /> : selected && <BarbarizadorRoadmap key={selected.id} plan={selected} pending={update.isPending} onChange={changes => update.mutate({ plan: selected, changes })} />}
       </div>
     </div>}
   </article>;
