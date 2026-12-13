@@ -1,40 +1,145 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
-import { clsx } from "clsx";
+import * as stylex from '@stylexjs/stylex';
 
 import { cn } from "@/lib/utils";
+import { dimensions, shadows, spacing, timings } from '@/shared/design/constants.stylex';
+import { colors } from '@/shared/design/tokens.stylex';
 
-const variants = {
-  default: "bg-primary text-primary-foreground border-foreground hover:bg-primary-hover active:brightness-95 shadow-sm hover:shadow-md focus-visible:shadow-md",
-  destructive: "bg-transparent border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground shadow-sm hover:shadow-md",
-  outline: "border-foreground bg-transparent text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground shadow-sm hover:shadow-md",
-  secondary: "border-foreground bg-secondary text-foreground hover:bg-muted shadow-sm hover:shadow-md",
-  ghost: "bg-transparent hover:bg-muted text-muted-foreground hover:text-foreground border-transparent hover:shadow-sm",
-  link: "text-foreground underline-offset-4 hover:underline bg-transparent border-none outline-none normal-case tracking-normal",
-  hero: "bg-primary text-primary-foreground border-foreground font-black hover:bg-primary-hover active:brightness-95 text-xs shadow-md hover:shadow-lg focus-visible:shadow-lg",
-  accent: "bg-primary text-primary-foreground border-foreground font-black hover:bg-primary-hover active:brightness-95 shadow-md hover:shadow-lg",
-} as const;
+const styles = stylex.create({
+  base: {
+    alignItems: 'center',
+    borderStyle: 'solid',
+    borderWidth: '1.5px',
+    cursor: { default: 'pointer', ':disabled': 'not-allowed' },
+    display: 'inline-flex',
+    fontSize: '0.75rem',
+    fontWeight: 900,
+    gap: spacing.xs,
+    justifyContent: 'center',
+    letterSpacing: '0.1em',
+    outlineColor: colors.controlOutline,
+    outlineStyle: { default: 'solid', ':focus-visible': 'none' },
+    outlineWidth: dimensions.borderThin,
+    outlineOffset: 0,
+    opacity: { default: 1, ':disabled': 0.5 },
+    textTransform: 'uppercase',
+    transitionDuration: { default: timings.fast, '@media (prefers-reduced-motion: reduce)': '0s' },
+    transitionProperty: 'background-color, border-color, color, box-shadow, filter, transform',
+    whiteSpace: 'nowrap',
+    boxShadow: { ':focus-visible': `0 0 0 2px ${colors.background}, 0 0 0 4px ${colors.ring}` },
+    pointerEvents: { ':disabled': 'none' },
+  },
+  default: {
+    backgroundColor: { default: colors.primary, ':hover': colors.primaryHover },
+    borderColor: colors.foreground,
+    boxShadow: {
+      default: shadows.control,
+      ':hover': shadows.panel,
+      ':focus-visible': `0 0 0 2px ${colors.background}, 0 0 0 4px ${colors.ring}, ${shadows.panel}`,
+    },
+    color: colors.primaryForeground,
+    filter: { ':active': 'brightness(0.95)' },
+  },
+  destructive: {
+    backgroundColor: { default: 'transparent', ':hover': colors.destructive },
+    borderColor: colors.destructive,
+    boxShadow: { default: shadows.control, ':hover': shadows.panel },
+    color: { default: colors.destructive, ':hover': colors.destructiveForeground },
+  },
+  outline: {
+    backgroundColor: { default: 'transparent', ':hover': colors.primary },
+    borderColor: { default: colors.foreground, ':hover': colors.primary },
+    boxShadow: { default: shadows.control, ':hover': shadows.panel },
+    color: { default: colors.foreground, ':hover': colors.primaryForeground },
+  },
+  secondary: {
+    backgroundColor: { default: colors.secondary, ':hover': colors.muted },
+    borderColor: colors.foreground,
+    boxShadow: { default: shadows.control, ':hover': shadows.panel },
+    color: colors.foreground,
+  },
+  ghost: {
+    backgroundColor: { default: 'transparent', ':hover': colors.muted },
+    borderColor: 'transparent',
+    boxShadow: { ':hover': shadows.control },
+    color: { default: colors.mutedForeground, ':hover': colors.foreground },
+  },
+  link: {
+    backgroundColor: 'transparent',
+    borderStyle: 'none',
+    borderWidth: 0,
+    color: colors.foreground,
+    letterSpacing: 'normal',
+    outlineStyle: { ':focus-visible': 'none' },
+    textDecorationLine: { default: 'none', ':hover': 'underline' },
+    textUnderlineOffset: '4px',
+    textTransform: 'none',
+  },
+  hero: {
+    backgroundColor: { default: colors.primary, ':hover': colors.primaryHover },
+    borderColor: colors.foreground,
+    boxShadow: {
+      default: shadows.panel,
+      ':hover': shadows.dialog,
+      ':focus-visible': `0 0 0 2px ${colors.background}, 0 0 0 4px ${colors.ring}, ${shadows.dialog}`,
+    },
+    color: colors.primaryForeground,
+    filter: { ':active': 'brightness(0.95)' },
+    fontSize: '0.75rem',
+  },
+  accent: {
+    backgroundColor: { default: colors.primary, ':hover': colors.primaryHover },
+    borderColor: colors.foreground,
+    boxShadow: { default: shadows.panel, ':hover': shadows.dialog },
+    color: colors.primaryForeground,
+    filter: { ':active': 'brightness(0.95)' },
+  },
+  sizeDefault: { height: '44px', paddingBlock: spacing.xs, paddingInline: '20px' },
+  sizeSm: { height: '36px', paddingInline: spacing.md, fontSize: '0.75rem' },
+  sizeLg: { height: '48px', paddingInline: spacing.xl, fontSize: '1rem' },
+  sizeXl: { height: '56px', paddingInline: '40px', fontSize: '1.125rem' },
+  sizeIcon: { width: '44px', height: '44px' },
+});
 
-const sizes = {
-  default: "h-11 px-5 py-2",
-  sm: "h-9 px-4 text-xs",
-  lg: "h-12 px-8 text-base",
-  xl: "h-14 px-10 text-lg",
-  icon: "h-11 w-11",
-} as const;
+type ButtonVariant = 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link' | 'hero' | 'accent';
+type ButtonSize = 'default' | 'sm' | 'lg' | 'xl' | 'icon';
 
-type ButtonAppearance = {
-  variant?: keyof typeof variants | null;
-  size?: keyof typeof sizes | null;
+const variantClasses = {
+  default: stylex.props(styles.default).className,
+  destructive: stylex.props(styles.destructive).className,
+  outline: stylex.props(styles.outline).className,
+  secondary: stylex.props(styles.secondary).className,
+  ghost: stylex.props(styles.ghost).className,
+  link: stylex.props(styles.link).className,
+  hero: stylex.props(styles.hero).className,
+  accent: stylex.props(styles.accent).className,
 };
 
-function buttonVariants({ variant = 'default', size = 'default', className }: ButtonAppearance & { className?: string } = {}) {
-  return clsx(
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap text-xs font-black ring-offset-background transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 uppercase tracking-[0.1em] border-[1.5px] outline outline-1 outline-offset-0 outline-black/20 dark:outline-white/10",
-    variant && variants[variant],
-    size && sizes[size],
-    className,
+const sizeClasses = {
+  default: stylex.props(styles.sizeDefault).className,
+  sm: stylex.props(styles.sizeSm).className,
+  lg: stylex.props(styles.sizeLg).className,
+  xl: stylex.props(styles.sizeXl).className,
+  icon: stylex.props(styles.sizeIcon).className,
+};
+
+type ButtonAppearance = {
+  variant?: ButtonVariant | null;
+  size?: ButtonSize | null;
+};
+
+function buttonStyleClass({ variant = 'default', size = 'default' }: ButtonAppearance = {}) {
+  return cn(
+    stylex.props(styles.base).className,
+    '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+    variant && variantClasses[variant],
+    size && sizeClasses[size],
   );
+}
+
+function buttonVariants({ variant = 'default', size = 'default', className }: ButtonAppearance & { className?: string } = {}) {
+  return cn(buttonStyleClass({ variant, size }), className);
 }
 
 export interface ButtonProps
@@ -46,7 +151,7 @@ export interface ButtonProps
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
-    return <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />;
+    return <Comp className={buttonVariants({ variant, size, className })} ref={ref} {...props} />;
   }
 );
 Button.displayName = "Button";

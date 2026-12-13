@@ -1044,6 +1044,11 @@ worktree or production data was removed.
   for Radix portals and removed global `@apply` rules. Frozen install,
   typecheck, lint, production-mode Vite build, four focused unit tests,
   and ten compiled Chromium scenarios passed, including reduced motion.
-- Next executable action: migrate `Button` together with `asChild`,
-  learning-action links, and alert-dialog actions. Tailwind and its tooling
-  remain required by live UI; do not remove them before parity checks.
+- Next batch: `Button` variants and sizes now use StyleX tokens; Slot,
+  alert-dialog actions, and the 42 learning-action call-site files preserve
+  their current class overrides during coexistence. Typecheck, lint, focused
+  tests, production build, and the compiled Chromium contrast/focus/size
+  scenario passed locally.
+- Next executable action: replace legacy Button class overrides with
+  semantic variants or typed StyleX recipes, then migrate the remaining
+  application surfaces. Tailwind and `tailwind-merge` remain required.

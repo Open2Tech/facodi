@@ -9,6 +9,8 @@ export const colors = stylex.defineVars({
   brandMint: 'hsl(var(--brand-mint))',
   brandPink: 'hsl(var(--brand-pink))',
   card: 'hsl(var(--card))',
+  destructive: 'hsl(var(--destructive))',
+  destructiveForeground: 'hsl(var(--destructive-foreground))',
   controlOutline: 'var(--control-outline)',
   foreground: 'hsl(var(--foreground))',
   foregroundSubtleBorder: 'hsl(var(--foreground) / 25%)',
@@ -17,6 +19,8 @@ export const colors = stylex.defineVars({
   muted: 'hsl(var(--muted))',
   mutedForeground: 'hsl(var(--muted-foreground))',
   primary: 'hsl(var(--primary))',
+  primaryHover: 'hsl(var(--primary-hover))',
   primaryForeground: 'hsl(var(--primary-foreground))',
   ring: 'hsl(var(--ring))',
+  secondary: 'hsl(var(--secondary))',
 });

@@ -500,6 +500,42 @@ test('header search restores focus and mobile navigation releases the page after
   await expect(page.locator('body')).not.toHaveAttribute('data-scroll-locked');
 });
 
+test('StyleX button variants preserve touch size, semantic colors and keyboard focus', async ({ page }) => {
+  await page.goto('/login');
+  const primary = page.getByRole('button', { name: 'Sign in', exact: true });
+  const secondary = page.getByRole('button', { name: 'Continue with Google', exact: true });
+  const link = page.getByRole('button', { name: 'Create an account', exact: true });
+
+  await expect(primary).toHaveCSS('min-height', '44px');
+  await expect(primary).toHaveCSS('white-space', 'normal');
+  await expect(secondary).toHaveCSS('background-color', /rgb/);
+  expect(await secondary.evaluate(element => getComputedStyle(element).backgroundColor))
+    .not.toBe(await primary.evaluate(element => getComputedStyle(element).backgroundColor));
+  await expect(link).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  let primaryFocused = false;
+  for (let tab = 0; tab < 20 && !primaryFocused; tab++) {
+    await page.keyboard.press('Tab');
+    primaryFocused = await primary.evaluate(element => element.matches(':focus-visible'));
+  }
+  expect(primaryFocused).toBe(true);
+  await expect(primary).toHaveCSS('box-shadow', /0px 0px 0px 4px/);
+
+  await page.goto('/about');
+  const brandedLink = page.locator('a.bg-brand-ink[href="/suggest"]');
+  await expect(brandedLink).toBeVisible();
+  const actualColor = await brandedLink.evaluate(element => getComputedStyle(element).backgroundColor);
+  const tokenColor = await brandedLink.evaluate(element => {
+    const probe = document.createElement('span');
+    probe.style.backgroundColor = 'hsl(var(--brand-ink))';
+    document.body.append(probe);
+    const value = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return value;
+  });
+  expect(actualColor).toBe(tokenColor);
+});
+
 test('signup confirmation, safe return path, profile and logout', async ({ page }) => {
   await mockAuth(page);
   await page.goto('/login?next=//evil.test');
