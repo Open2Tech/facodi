@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { PageState } from '@/components/layout/PageState';
 import type { CatalogParamKey } from '@/shared/hooks/useCatalogParams';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export function ResourceAdvancedFilters({ search, language, type, tag, area, options, onFilter }: {
   search: string; language: string; type: string; tag: string; area: string; options: Facet[];
@@ -24,18 +25,18 @@ export function ResourceAdvancedFilters({ search, language, type, tag, area, opt
     <div className="grid gap-5 sm:grid-cols-2">
       <label className="space-y-2 text-sm font-medium">
         <span className="block">{t('common.language')}</span>
-        <select className="h-11 w-full border border-input bg-background px-3" value={language} onChange={event => onFilter('language', event.target.value)}>
+        <NativeSelect value={language} onChange={event => onFilter('language', event.target.value)}>
           <option value="">{t('catalog.allLanguages')}</option>
           {!['', ...LANGUAGES.map(([code]) => code)].includes(language) && <option value={language}>{language}</option>}
           {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-        </select>
+        </NativeSelect>
       </label>
       <label className="space-y-2 text-sm font-medium">
         <span className="block">{t('resources.filterType')}</span>
-        <select className="h-11 w-full border border-input bg-background px-3" value={type} onChange={event => onFilter('type', event.target.value)}>
+        <NativeSelect value={type} onChange={event => onFilter('type', event.target.value)}>
           <option value="">{t('resources.allTypes')}</option>
           {options.map(option => <option key={option.value} value={option.value}>{option.label} ({option.count})</option>)}
-        </select>
+        </NativeSelect>
       </label>
     </div>
     <StudyAreaFilters value={area} onChange={value => onFilter('area', value)} />

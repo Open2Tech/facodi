@@ -2,6 +2,7 @@ import { LabPanel } from './LabPanel';
 import {useId,useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {bubbleSortFrames,searchFrames,insertionSortFrames,parseComputingSimulator} from '@/entities/sequence/computingSimulator';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const datasets={mixed:[6,3,8,2,5,1],sorted:[1,2,3,4,5,6],reversed:[6,5,4,3,2,1],duplicates:[4,2,4,1,2,1]} as const;
 type Dataset=keyof typeof datasets;
@@ -18,10 +19,9 @@ function BubbleSort() {
   return <LabPanel title={t('computingSimulator.bubbleSort')} titleId={id+'-title'}>
     <p id={id+'-help'} className="text-sm text-muted-foreground">{t('computingSimulator.bubbleSortHelp')}</p>
     <label htmlFor={id+'-dataset'} className="block text-sm font-medium">{t('computingSimulator.dataset')}</label>
-    <select id={id+'-dataset'} value={dataset} onChange={e=>{const next=datasetKeys.find(k=>k===e.target.value);if(next){setDataset(next);setStep(0);}}}
-      className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <NativeSelect id={id+'-dataset'} value={dataset} onChange={e=>{const next=datasetKeys.find(k=>k===e.target.value);if(next){setDataset(next);setStep(0);}}}>
       {datasetKeys.map(key=><option key={key} value={key}>{t('computingSimulator.'+key)}</option>)}
-    </select>
+    </NativeSelect>
     <svg role="img" aria-labelledby={id+'-title'} aria-describedby={id+'-help'} viewBox="0 0 320 180" className="mx-auto w-full max-w-xl rounded-md bg-background">
       <line x1="12" x2="308" y1="150" y2="150" className="stroke-muted-foreground"/>
       {frame.values.map((value,index)=>{
@@ -95,10 +95,9 @@ function SortComparison() {
   return <LabPanel title={t('computingSimulator.sortComparison')}>
     <p className="text-sm text-muted-foreground">{t('computingSimulator.sortComparisonHelp')}</p>
     <label htmlFor={id+'-dataset'} className="block text-sm font-medium">{t('computingSimulator.dataset')}</label>
-    <select id={id+'-dataset'} value={dataset} onChange={e=>{const next=comparisonDatasetKeys.find(k=>k===e.target.value);if(next){setDataset(next);setStep(0);}}}
-      className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <NativeSelect id={id+'-dataset'} value={dataset} onChange={e=>{const next=comparisonDatasetKeys.find(k=>k===e.target.value);if(next){setDataset(next);setStep(0);}}}>
       {comparisonDatasetKeys.map(key=><option key={key} value={key}>{t('computingSimulator.'+key)}</option>)}
-    </select>
+    </NativeSelect>
     {methods.map((method,index)=>{
       const trace=traces[index],frame=trace[Math.min(step,trace.length-1)];
       return <section key={method} aria-label={t('computingSimulator.'+method)} className="space-y-2 border border-input p-3">

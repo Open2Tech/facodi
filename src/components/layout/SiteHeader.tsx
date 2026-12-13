@@ -18,6 +18,7 @@ import { canAccessFacodiRoute } from '@/entities/facodi/access';
 import { INTERFACE_LANGUAGES, setInterfaceLanguage } from '@/i18n/config';
 import { useTheme } from '@/shared/theme/theme';
 import { MY_ROUTES, mobileTabs } from '@/shared/lib/navigation';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const DESKTOP_QUERY = '(min-width: 800px)';
 
@@ -25,10 +26,10 @@ function LanguageSelect({ compact = false }: { compact?: boolean }) {
   const { t, i18n } = useTranslation();
   return <label {...stylex.props(styles.languageLabel)}>
     {!compact && <span>{t('common.language')}</span>}
-    <select aria-label={compact ? t('common.language') : undefined} {...stylex.props(styles.languageSelect, compact && styles.compactLanguageSelect)}
+    <NativeSelect aria-label={compact ? t('common.language') : undefined} xstyle={[styles.languageSelect, compact && styles.compactLanguageSelect]}
       value={i18n.language.split('-')[0]} onChange={event => setInterfaceLanguage(event.target.value)}>
       {INTERFACE_LANGUAGES.map(({ code, label }) => <option key={code} value={code}>{compact ? code.toUpperCase() : label}</option>)}
-    </select>
+    </NativeSelect>
   </label>;
 }
 

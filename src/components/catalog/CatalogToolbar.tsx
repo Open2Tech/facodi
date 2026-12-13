@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { SearchInput } from '@/components/catalog/SearchInput';
 import { dimensions, fonts, spacing } from '@/shared/design/constants.stylex';
 import { colors } from '@/shared/design/tokens.stylex';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const styles = stylex.create({
   toolbar: {
@@ -20,23 +21,7 @@ const styles = stylex.create({
   field: { display: 'flex', minWidth: 0, flexDirection: 'column', gap: spacing.xs, fontSize: '0.875rem', lineHeight: '1.25rem', fontWeight: 500 },
   search: { flexGrow: 1, flexShrink: 1, flexBasis: '0%' },
   select: {
-    height: dimensions.touch,
     width: { default: '100%', '@media (min-width: 640px)': '12rem' },
-    minWidth: 0,
-    maxWidth: '100%',
-    borderWidth: dimensions.borderThin,
-    borderStyle: 'solid',
-    borderColor: colors.input,
-    backgroundColor: colors.background,
-    paddingInline: spacing.sm,
-    fontSize: '0.875rem',
-    lineHeight: '1.25rem',
-    cursor: { ':disabled': 'not-allowed' },
-    opacity: { ':disabled': 0.5 },
-    outlineStyle: { ':focus-visible': 'solid' },
-    outlineColor: colors.ring,
-    outlineWidth: '2px',
-    outlineOffset: '2px',
   },
   header: {
     display: 'grid',
@@ -113,11 +98,11 @@ export function CatalogToolbar({ search, language, onFilter, withLanguage = true
       <SearchInput id={searchId} value={search} onSearch={value => onFilter('search', value)} placeholder={searchPlaceholder ?? t('catalog.searchPlaceholder')} />
     </label>
     {withLanguage && <label {...stylex.props(styles.field)}><span>{t('common.language')}</span>
-      <select {...stylex.props(styles.select)} value={language} onChange={e => onFilter('language', e.target.value)}>
+      <NativeSelect xstyle={styles.select} value={language} onChange={e => onFilter('language', e.target.value)}>
         <option value="">{t('catalog.allLanguages')}</option>
         {!['', ...LANGUAGES.map(([code]) => code)].includes(language) && <option value={language}>{language}</option>}
         {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-      </select>
+      </NativeSelect>
     </label>}
   </div>;
 }

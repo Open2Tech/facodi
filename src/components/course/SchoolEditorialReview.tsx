@@ -1,11 +1,11 @@
 import { StudyReferenceText } from '@/components/course/StudyReferenceText';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formSelectClass } from '@/components/auth/formSelectClass';
 import { Button } from '@/components/ui/button';
 import { type SchoolReviewDecision, type SchoolReviewItem } from '@/entities/course/schoolEditorialReview.api';
 import { useRecordSchoolReview, useSchoolReviewCourses, useSchoolReviewQueue } from '@/features/courses/queries/useSchoolEditorialReview';
 import { parseFormativeQuiz } from '@/entities/module/formativeQuiz';
+import { NativeSelect } from '@/components/ui/native-select';
 
 // Exact initial beta scope; a priority label is not an approval or publication.
 const pilotModules = new Set([
@@ -117,11 +117,11 @@ export function SchoolEditorialReview({ userId }: { userId: string }) {
     {courses.isSuccess && !course && <p className="mt-5">{t('schoolReview.empty')}</p>}
     {course && courses.isSuccess && <>
       <div className="mt-5 flex flex-wrap items-end gap-3">
-        <label className="min-w-0 text-sm font-medium">{t('schoolReview.course')}
-          <select className={formSelectClass+' mt-1'} disabled={reviewBusy} value={course.id}
+        <label className="grid min-w-0 gap-1 text-sm font-medium">{t('schoolReview.course')}
+          <NativeSelect disabled={reviewBusy} value={course.id}
             onChange={event=>{setSelectedCourse(event.target.value);setSelectedModule('');}}>
             {courses.data?.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}
-          </select>
+          </NativeSelect>
         </label>
         <Button type="button" layout="contextual" variant="outline" disabled={queue.isFetching || reviewBusy} onClick={()=>void queue.refetch()}>{t('schoolReview.refresh')}</Button>
       </div>
@@ -130,14 +130,14 @@ export function SchoolEditorialReview({ userId }: { userId: string }) {
       {queue.isSuccess && <>
         <p className="mt-4 text-sm" role="status">{t('schoolReview.count',{ total:queue.data.length,pending:queue.data.filter(item=>!item.latest_editorial_decision).length })}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label className="min-w-0 text-sm font-medium">{t('schoolReview.filter')}
-            <select className={formSelectClass+' mt-1'} disabled={reviewBusy} value={filter}
+          <label className="grid min-w-0 gap-1 text-sm font-medium">{t('schoolReview.filter')}
+            <NativeSelect disabled={reviewBusy} value={filter}
               onChange={event=>{setFilter(event.target.value);setSelectedModule('');}}>
               <option value="pending">{t('schoolReview.pending')}</option><option value="all">{t('schoolReview.all')}</option>
-            </select>
+            </NativeSelect>
           </label>
-          <label className="min-w-0 text-sm font-medium">{t('schoolReview.module')}
-            <select className={formSelectClass+' mt-1'} disabled={reviewBusy} value={selected?.module_id ?? ''}
+          <label className="grid min-w-0 gap-1 text-sm font-medium">{t('schoolReview.module')}
+            <NativeSelect disabled={reviewBusy} value={selected?.module_id ?? ''}
               onChange={event=>setSelectedModule(event.target.value)}>
               <option value="">{t('schoolReview.chooseModule')}</option>
               {pilotItems.length > 0 && <optgroup label={t('schoolReview.pilotGroup')}>
@@ -146,7 +146,7 @@ export function SchoolEditorialReview({ userId }: { userId: string }) {
               {otherItems.length > 0 && <optgroup label={t('schoolReview.otherGroup')}>
                 {otherItems.map(item=><option key={item.module_id} value={item.module_id}>{item.school_years.join('/')} — {item.item_title}</option>)}
               </optgroup>}
-            </select>
+            </NativeSelect>
           </label>
         </div>
         {!items.length && <p className="mt-5">{t('schoolReview.empty')}</p>}

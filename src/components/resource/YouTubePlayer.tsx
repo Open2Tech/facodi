@@ -7,9 +7,11 @@ import { readPreferredRate, savePreferredRate } from './playbackPreference';
 import { commandMessage, embedUrl, isYouTubeOrigin, listeningMessage, readCurrentTime, readPlaybackError, readPlaybackSnapshot, readPlaylistUpdate, playbackShortcut, readPlaybackRates, adjacentPlaybackRate, type PlaybackRates, watchUrl, YOUTUBE_EMBED_ORIGIN, type PlaybackSnapshot } from './youtubeBridge';
 import * as stylex from '@stylexjs/stylex';
 import { colors } from '@/shared/design/tokens.stylex';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const actionStyles = stylex.create({
   reload: { color: colors.mutedForeground },
+  rate: { width: 'auto' },
 });
 
 export type YouTubePlayerHandle = {
@@ -245,9 +247,9 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
       <div className="flex flex-wrap items-center justify-between gap-x-4">
         {playing && loaded && !playbackError && rates.rate !== undefined && rates.available?.includes(rates.rate) && rates.available.length > 1 && <label className="inline-flex min-h-11 min-w-0 max-w-full flex-wrap items-center gap-2 text-sm [overflow-wrap:anywhere]">
           {t('video.playbackSpeed')}
-          <select value={rates.rate} onChange={event => changeRate(Number(event.target.value))} className="min-h-11 rounded-sm border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <NativeSelect xstyle={actionStyles.rate} value={rates.rate} onChange={event => changeRate(Number(event.target.value))}>
             {rates.available.map(rate => <option key={rate} value={rate}>{rate}×</option>)}
-          </select>
+          </NativeSelect>
         </label>}
         <Button asChild layout="contextual" variant="link"><a href={watchUrl(playlistId ?? videoId, !!playlistId, startAt)} target="_blank" rel="noopener noreferrer">
           {t('video.watchOnYoutube')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />

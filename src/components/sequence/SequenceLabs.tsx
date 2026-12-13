@@ -2,6 +2,7 @@ import {useId,useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {LAB_MODELS,sequenceLabKinds,type LabKind} from '@/entities/sequence/labCatalog';
 import {LabSimulator} from './LabSimulator';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export function SequenceLabs({metadata,userId}:{metadata:unknown;userId?:string}) {
   const {t}=useTranslation();
@@ -13,11 +14,10 @@ export function SequenceLabs({metadata,userId}:{metadata:unknown;userId?:string}
   return <section className="my-6 min-w-0 border-t border-input pt-5" aria-labelledby={id+'-title'}>
     <h2 id={id+'-title'} className="text-xl font-semibold tracking-tight">{t('labs.sequenceTitle')}</h2>
     <p className="mt-2 text-sm text-muted-foreground">{t('labs.sequenceDescription')}</p>
-    {kinds.length > 1 && <><label className="mt-4 block text-sm font-medium" htmlFor={id+'-model'}>{t('labs.choose')}</label>
-    <select id={id+'-model'} value={selected} onChange={event=>{const next=kinds.find(kind=>kind===event.target.value);if(next)setRequested(next);}}
-      className="mt-1 min-h-12 w-full border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    {kinds.length > 1 && <><label className="mb-1 mt-4 block text-sm font-medium" htmlFor={id+'-model'}>{t('labs.choose')}</label>
+    <NativeSelect id={id+'-model'} value={selected} onChange={event=>{const next=kinds.find(kind=>kind===event.target.value);if(next)setRequested(next);}}>
       {kinds.map(kind=><option key={kind} value={kind}>{t(LAB_MODELS[kind].title)}</option>)}
-    </select></>}
+    </NativeSelect></>}
     <LabSimulator key={selected} kind={selected} userId={userId}/>
   </section>;
 }

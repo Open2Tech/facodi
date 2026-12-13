@@ -9,10 +9,10 @@ import { Button } from '@/components/ui/button';
 import { BackLink } from '@/components/layout/BackLink';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { formSelectClass } from '@/components/auth/formSelectClass';
 import { PageState } from '@/components/layout/PageState';
 import { PlaylistHistory } from '@/components/contribution/PlaylistHistory';
 import { LegalRichText } from '@/components/legal/LegalRichText';
+import { NativeSelect } from '@/components/ui/native-select';
 
 
 
@@ -70,19 +70,19 @@ export default function PlaylistSubmit() {
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="min-w-0 space-y-2 text-sm font-medium">
           <span className="block">{t('playlistSubmit.course')} *</span>
-          <select className={formSelectClass} required value={courseId} disabled={busy || courses.isPending}
+          <NativeSelect required value={courseId} disabled={busy || courses.isPending}
             onChange={e => { setCourseId(e.target.value); setUnitId(''); }}>
             <option value="">{t('playlistSubmit.selectCourse')}</option>
             {courses.data?.map(row => <option key={row.id} value={row.id}>{row.code} · {row.title}</option>)}
-          </select>
+          </NativeSelect>
         </label>
         <label className="min-w-0 space-y-2 text-sm font-medium">
           <span className="block">{t('playlistSubmit.unit')} *</span>
-          <select className={formSelectClass} required value={unitId} disabled={!courseId || busy || units.isPending}
+          <NativeSelect required value={unitId} disabled={!courseId || busy || units.isPending}
             onChange={e => setUnitId(e.target.value)}>
             <option value="">{t('playlistSubmit.selectUnit')}</option>
             {units.data?.map(row => <option key={row.id} value={row.id}>{row.code} · {row.title}</option>)}
-          </select>
+          </NativeSelect>
         </label>
       </div>
       {(courses.error || units.error) && <PageState level="h2" title={t('common.error')}
@@ -104,15 +104,15 @@ export default function PlaylistSubmit() {
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="min-w-0 space-y-2 text-sm font-medium">
               <span className="block">{t('playlistSubmit.language')}</span>
-              <select className={formSelectClass} value={language} disabled={busy} onChange={e => setLanguage(e.target.value)}>
+              <NativeSelect value={language} disabled={busy} onChange={e => setLanguage(e.target.value)}>
                 {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-              </select>
+              </NativeSelect>
             </label>
             <label className="min-w-0 space-y-2 text-sm font-medium">
               <span className="block">{t('playlistSubmit.maxVideos')}</span>
-              <select className={formSelectClass} value={maxVideos} disabled={busy} onChange={e => setMaxVideos(Number(e.target.value))}>
+              <NativeSelect value={maxVideos} disabled={busy} onChange={e => setMaxVideos(Number(e.target.value))}>
                 {[10, 25, 50, 100].map(n => <option key={n} value={n}>{n}</option>)}
-              </select>
+              </NativeSelect>
             </label>
           </div>
           <div className="space-y-2 text-sm">

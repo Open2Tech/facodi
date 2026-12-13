@@ -14,7 +14,6 @@ import { editorialKeys } from '@/entities/editorial/editorial.keys';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
 import { safeExternalUrl } from '@/shared/lib/navigation';
-import { formSelectClass } from '@/components/auth/formSelectClass';
 import { Button } from '@/components/ui/button';
 import { BackLink } from '@/components/layout/BackLink';
 import { PageState } from '@/components/layout/PageState';
@@ -24,6 +23,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import * as stylex from '@stylexjs/stylex';
 import { spacing } from '@/shared/design/constants.stylex';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const actionStyles = stylex.create({
   afterSummary: { marginTop: spacing.sm },
@@ -173,26 +173,23 @@ function IfesCourseQuality() {
       <h2 id="ifes-queue-heading" className="text-2xl font-semibold">Pendências e decisões</h2>
       <div className="mt-5 grid gap-4 sm:grid-cols-3">
         <label className="min-w-0 space-y-1 text-sm font-medium">Tipo de conteúdo
-          <select value={kind} onChange={e => changeFilters(setKind, e.target.value)}
-            className={formSelectClass}>
+          <NativeSelect value={kind} onChange={e => changeFilters(setKind, e.target.value)}>
             <option value="all">Todos</option>
             {kinds.map(value => <option key={value} value={value}>{labels[value] ?? value}</option>)}
-          </select>
+          </NativeSelect>
         </label>
         <label className="min-w-0 space-y-1 text-sm font-medium">Estado da revisão
-          <select value={status} onChange={e => changeFilters(setStatus, e.target.value)}
-            className={formSelectClass}>
+          <NativeSelect value={status} onChange={e => changeFilters(setStatus, e.target.value)}>
             <option value="pending">Por rever</option>
             <option value="all">Todos os estados</option>
             {decisions.map(value => <option key={value.value} value={value.value}>{value.label}</option>)}
-          </select>
+          </NativeSelect>
         </label>
         <label className="min-w-0 space-y-1 text-sm font-medium">Ano curricular
-          <select value={year} onChange={e => changeFilters(setYear, e.target.value)}
-            className={formSelectClass}>
+          <NativeSelect value={year} onChange={e => changeFilters(setYear, e.target.value)}>
             <option value="all">Todos os anos</option>
             {[1, 2, 3].map(value => <option key={value} value={value}>{value}º ano</option>)}
-          </select>
+          </NativeSelect>
         </label>
       </div>
 

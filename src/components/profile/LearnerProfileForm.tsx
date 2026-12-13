@@ -9,6 +9,7 @@ import { LEARNER_IMPACT_COLLECTION_ENABLED, LEARNER_PROFILE_COLLECTION_ENABLED, 
 import { toLearnerProfileValues } from '@/entities/learner/learnerProfile.api';
 import { FormField } from '@/components/auth/FormField';
 import { Button } from '@/components/ui/button';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const coreFields = ['learning_context', 'primary_goal', 'institution_type'] as const;
 const impactFields = ['age_band', 'region_group', 'education_level', 'employment_status', 'digital_confidence'] as const;
@@ -41,10 +42,10 @@ function LearnerProfileFields({ userId }: { userId: string }) {
   </div>;
 
   const choice = (field: keyof typeof learnerChoices) => <FormField key={field} label={t('learnerProfile.fields.' + field)} error={form.formState.errors[field]?.message}>{props =>
-    <select {...props} {...form.register(field)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground">
+    <NativeSelect {...props} {...form.register(field)}>
       <option value="">{t('learnerProfile.noAnswer')}</option>
       {learnerChoices[field].map(value => <option key={value} value={value}>{t('learnerProfile.options.' + field + '.' + value)}</option>)}
-    </select>
+    </NativeSelect>
   }</FormField>;
 
   return <form className="space-y-6" onSubmit={form.handleSubmit(async values => {

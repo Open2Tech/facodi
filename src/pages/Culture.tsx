@@ -14,6 +14,7 @@ import { videoInfo } from '@/entities/course/video';
 import { useCultureFacets, useCultureResources } from '@/features/courses/queries/useCourses';
 import { cn } from '@/lib/utils';
 import { plainText } from '@/shared/lib/text';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export default function Culture() {
   const { t, i18n } = useTranslation();
@@ -63,17 +64,17 @@ export default function Culture() {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="min-w-0 space-y-1 text-sm font-medium">
           <span>{t('culture.discovery.country')}</span>
-          <select className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={filters.country ?? ''} onChange={event => filter('country', event.target.value)}>
+          <NativeSelect value={filters.country ?? ''} onChange={event => filter('country', event.target.value)}>
             <option value="">{t('culture.discovery.allCountries')}</option>
             {countries.map(code => <option key={code} value={code}>{cultureCountryLabel(code, i18n.language)}</option>)}
-          </select>
+          </NativeSelect>
         </label>
         <label className="min-w-0 space-y-1 text-sm font-medium">
           <span>{t('culture.discovery.collection')}</span>
-          <select className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={filters.collection ?? ''} onChange={event => filter('collection', event.target.value)}>
+          <NativeSelect value={filters.collection ?? ''} onChange={event => filter('collection', event.target.value)}>
             <option value="">{t('culture.discovery.allCollections')}</option>
             {collections.map(collection => <option key={collection} value={collection}>{collection}</option>)}
-          </select>
+          </NativeSelect>
         </label>
         {facets.isError && <p role="status" className="text-sm text-muted-foreground">{t('common.error')} <Button type="button" variant="outline" onClick={() => void facets.refetch()}>{t('culture.discovery.retry')}</Button></p>}
       </div>

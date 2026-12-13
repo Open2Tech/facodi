@@ -150,7 +150,7 @@ shorter interaction path, not a claim that the page became shorter.
 Shared contracts:
 
 - `CatalogHeader` retains the domain's accent and optional count/action;
-  `CatalogToolbar` retains the native language select and debounced
+  `CatalogToolbar` retains the native language `NativeSelect` and debounced
   `SearchInput`, including unknown regional language values.
 - When introductory sections precede search, reuse the header action and
   `SectionLink`; do not create another search field or custom scrolling
@@ -353,7 +353,9 @@ Rules:
 - Derive variants from domain types or `satisfies` objects.
 - Preserve native disabled, loading, focus and event semantics.
 - Icon-only controls require an accessible name.
-- Use Radix for dialogs, sheets, menus, selects and other complex interaction.
+- Use Radix for dialogs, sheets, menus and other complex interaction. Native
+  choices use [`NativeSelect`](../src/components/ui/native-select.tsx); ESLint
+  rejects a raw `<select>` anywhere else.
 - Use [`Separator`](../src/components/ui/separator.tsx) for decorative rules.
   It uses a native `hr` hidden from assistive technology; `layout="fill"`
   shares the available width around a label without utility classes.
@@ -446,6 +448,26 @@ inspected. No install interruption, duplicate player or new dependency was added
 339 arbitrary utility matches and 31/29 dependencies remain. The production
 build passes budgets at 150,377B entry, 332,954B initial JS, 21,133B initial CSS
 and 942,258B total JS (gzip). These are bundle measurements, not field metrics.
+
+## Native select primitive
+
+Before this increment, 38 native selects carried about ten local class
+strings: rounded corners against the square geometry, 40px heights in Units
+and the learner profile, and several without a visible focus ring.
+`NativeSelect` mirrors the quiet `Input`: 44px, square, theme border, the
+shared focus ring, reduced-motion transition and native semantics, including
+React Hook Form refs. `xstyle` accepts only width, top margin, inline padding
+and flex sizing. All consumers migrated, including the header language picker
+and catalogue toolbar; `formSelectClass` and its test were deleted. A
+`no-restricted-syntax` rule makes the primitive the only possible path.
+
+Rendered checks at 390 and 1440px in both themes measured every visible select
+at 44px with a 0px radius and theme border; the Units sort control now aligns
+with its search field. The full Vitest suite (1,211 tests), 165 production-build
+browser cases and 16 header/personal cases in development passed. `audit:ui`
+moves from 4,360 to 4,315 `className` occurrences, 48 to 50 StyleX imports and
+20 to 21 primitives; dependencies stay 31/29. Gzip build: entry 150,458B,
+initial JS 332,940B, initial CSS 21,164B, total JS 941,409B, all within budget.
 
 ## Release evidence and remaining scope
 

@@ -14,8 +14,7 @@ import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { cn } from '@/lib/utils';
 import { PageState } from '@/components/layout/PageState';
 import { LearningCardTitle, learningRowFocus } from '@/components/layout/LearningCard';
-
-const SELECT = 'h-11 w-full min-w-0 border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export interface MyCourseOption { slug: string; title: string; code: string | null; duration_semesters: number | null }
 export interface MyCourseUnit { id: string; slug: string; title: string; semester: number | null; ects: number | null }
@@ -97,18 +96,18 @@ export function MyCourseView({ className, courses, choice, editing, units, units
     {coursesError ? <PageState compact description={t('common.error')} retry={onRetryCourses} /> : coursesLoading ? <PageState compact loading /> : <form onSubmit={submit} className="mt-6 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,10rem)_auto] md:items-end">
       <label className="block min-w-0 space-y-2 text-sm">
         <span className="block font-medium">{t('myCourse.course')}</span>
-        <select className={SELECT} value={draftCourse} required disabled={saving}
+        <NativeSelect value={draftCourse} required disabled={saving}
           onChange={event => { setDraftCourse(event.target.value); setDraftYear(''); }}>
           <option value="">{t('myCourse.coursePlaceholder')}</option>
           {courses.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
-        </select>
+        </NativeSelect>
       </label>
       <label className="block min-w-0 space-y-2 text-sm">
         <span className="block font-medium">{t('myCourse.year')}</span>
-        <select className={SELECT} value={draftYear} disabled={saving || !draftCourse} onChange={event => setDraftYear(event.target.value)}>
+        <NativeSelect value={draftYear} disabled={saving || !draftCourse} onChange={event => setDraftYear(event.target.value)}>
           <option value="">{t('myCourse.allYears')}</option>
           {courseYears(draft?.duration_semesters).map(year => <option key={year} value={year}>{t('catalog.year', { value: year })}</option>)}
-        </select>
+        </NativeSelect>
       </label>
       <Button type="submit" layout="contextual" disabled={saving || !draftCourse}>{t('myCourse.save')}</Button>
     </form>}

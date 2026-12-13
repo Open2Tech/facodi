@@ -86,6 +86,7 @@ Never expose service-role or other secrets through `VITE_*`.
 - ESLint forbids TanStack query/mutation hook imports in non-test components; cache prefetch via `useQueryClient` remains allowed.
 - Supabase access only in `src/entities/*/*.api.ts`, through [src/shared/api/supabase/supabaseClient.ts](src/shared/api/supabase/supabaseClient.ts); use `getSupabaseErrorMessage()` for errors.
 - Reuse FACODI primitives in `src/components/ui`. Use StyleX for new shared primitives and migrated components; reserve Tailwind and `cn()` for unmigrated surfaces.
+- Native choices use `NativeSelect` (`@/components/ui/native-select`); lint rejects raw `<select>`.
 - Compose styles with one `stylex.props()` call per element. Pass a typed `xstyle` to migrated primitives instead of concatenating generated classes.
 - Read [the frontend architecture contract](docs/facodi-frontend-component-architecture.md) before adding shared UI. Put shared StyleX tokens in [src/shared/design](src/shared/design), keep component styles in the component file, and expose typed `StyleXStyles` only when extension is intentional.
 - No hard-coded user-facing strings; update all four locale files together.
