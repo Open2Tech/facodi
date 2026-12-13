@@ -22,7 +22,7 @@
 | Concern / Feature | Allowed Library / Approach | Reason / Note |
 |-------------------|----------------------------|---------------|
 | **Routing** | React Router routing declared in `src/App.tsx` | Centralized routing; do not create custom history solutions |
-| **Styling** | Tailwind CSS utility classes; optionally extend via `tailwind.config.ts` | Avoid writing custom CSS or CSS-in-JS unless absolutely necessary; keep styling in JSX via className |
+| **Styling** | StyleX for new shared/migrated primitives; Tailwind for the existing transition | Keep `stylex.props()` separate from `className`/`style`; see the frontend architecture contract |
 | **UI Components** | shadcn/ui primitives (buttons, inputs, dialogs, etc.) | Use these as the base; if a component needs modification, create a wrapper component in `src/components/` rather than editing the shadcn files directly |
 | **Icons** | lucide-react only | Import icons as named exports; do not use other icon libraries |
 | **State Management** | React built‑in (`useState`, `useReducer`, `useContext`) for local/UI state; React Query for server state | Avoid external state libraries (Redux, MobX, etc.) unless explicitly approved |
@@ -37,7 +37,7 @@
 | **File Organization** | - Entities: `src/entities/` (types/api/query keys) <br> - Features: `src/features/` (query/mutation orchestration) <br> - Components: `src/components/` (UI by domain) <br> - Pages: `src/pages/` (routes) <br> - Shared: `src/shared/` (cross-domain code, validation, API clients) <br> - `src/lib/utils.ts`: shadcn `cn()` utility only | Follow Feature-Sliced conventions used by the current codebase |
 
 ## General Principles
-- **Prefer composition over configuration**: Build UI by composing shadcn/ui primitives and Tailwind classes.
+- **Prefer composition over configuration**: Build UI by composing the smallest existing primitive; use Radix for complex interactions and typed StyleX styles for extension.
 - **Keep components small and focused**: A component should have a single responsibility.
 - **Avoid magic strings/numbers**: Extract to constants or config files.
 - **No direct DOM manipulation**: Use React refs only when absolutely necessary (e.g., focus management) and wrap in a custom hook.

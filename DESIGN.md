@@ -174,6 +174,8 @@ plus five marker tabs. Every fill that carries text carries navy text.
 - Dark mode: **Night Desk** background, **Night Sheet** cards, **Night Ink**
   bands. The marker and tab fills stay the same; the focus ring turns sun.
 - The runtime source of truth is `src/index.css`, consumed through Tailwind semantic tokens. The values above describe the identity, not a second runtime theme.
+StyleX `defineVars` currently reference these existing CSS variables. This is a
+typed facade for migrated components, not a duplicate palette.
 
 ### Named Rules
 **The One Marker Rule.** Sun yellow means "look here" or "act here". Never use
@@ -313,6 +315,8 @@ all have sharp corners. The only curves come from icons and the F favicon.
 ### Shared implementation map
 | Concern | Existing source |
 | --- | --- |
+| Typed StyleX tokens and shared constants | `shared/design/tokens.stylex.ts`, `shared/design/constants.stylex.ts` |
+| Migrated progress primitive and composition | `components/ui/CountProgressTrack.tsx`, `components/sequence/SequenceProgress.tsx` |
 | Typography and sheets | `components/layout/surfaceClass.ts` |
 | Actions and form controls | `components/layout/learningActionClass.ts`, `components/ui/formControlClass.ts`, `components/auth/formSelectClass.ts` |
 | Content and status labels | `components/catalog/contentTone.ts`, `components/editorial/statusTone.ts`, `components/ui/badgeLayoutClass.ts` |

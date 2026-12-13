@@ -1,5 +1,6 @@
 import js from "@eslint/js";
 import globals from "globals";
+import stylexPlugin from "@stylexjs/eslint-plugin";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
@@ -14,6 +15,7 @@ export default tseslint.config(
       globals: globals.browser,
     },
     plugins: {
+      "@stylexjs": stylexPlugin,
       "react-hooks": reactHooks,
       "react-refresh": reactRefresh,
     },
@@ -21,6 +23,21 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      "@stylexjs/valid-styles": ["error", {
+        propLimits: {
+          borderRadius: { limit: [0], reason: "FACODI surfaces are square; use radii.none." },
+          borderTopLeftRadius: { limit: [0], reason: "FACODI surfaces are square; use radii.none." },
+          borderTopRightRadius: { limit: [0], reason: "FACODI surfaces are square; use radii.none." },
+          borderBottomLeftRadius: { limit: [0], reason: "FACODI surfaces are square; use radii.none." },
+          borderBottomRightRadius: { limit: [0], reason: "FACODI surfaces are square; use radii.none." },
+          padding: { limit: [0, 4, 8, 12, 16, 24, 32, 48], reason: "Use the FACODI spacing scale." },
+          gap: { limit: [0, 4, 8, 12, 16, 24, 32, 48], reason: "Use the FACODI spacing scale." },
+        },
+      }],
+      "@stylexjs/no-unused": "error",
+      "@stylexjs/no-conflicting-props": "error",
+      "@stylexjs/no-legacy-contextual-styles": "error",
+      "@stylexjs/valid-shorthands": "warn",
     },
   },
   {

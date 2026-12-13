@@ -1,5 +1,39 @@
-import { cn } from '@/lib/utils';
-import { progressTrackClass, progressFillClass } from './progressStyle';
+import * as stylex from '@stylexjs/stylex';
+import { dimensions, timings } from '@/shared/design/constants.stylex';
+import { colors } from '@/shared/design/tokens.stylex';
+
+const styles = stylex.create({
+  complete: {
+    backgroundColor: colors.brandMint,
+  },
+  fill: (width: number) => ({
+    backgroundColor: colors.primary,
+    height: '100%',
+    transitionDuration: {
+      default: timings.normal,
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionProperty: 'width',
+    transitionTimingFunction: 'ease-out',
+    width: `${width}%`,
+  }),
+  fillEdge: {
+    borderColor: colors.brandInk,
+    borderRightStyle: 'solid',
+    borderRightWidth: dimensions.borderThin,
+  },
+  track: {
+    backgroundColor: colors.background,
+    borderColor: colors.foreground,
+    borderStyle: 'solid',
+    borderWidth: dimensions.borderThin,
+    height: dimensions.progress,
+    minWidth: 0,
+    overflow: 'hidden',
+    position: 'relative',
+    width: '100%',
+  },
+});
 
 export function normalizeCounts(completed: number, total: number) {
   const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
@@ -12,15 +46,20 @@ export function CountProgressTrack({ completed, total, label, valueText, classNa
   completed: number; total: number; label: string; valueText?: string; className?: string;
 }) {
   const range = normalizeCounts(completed, total);
-  return <div role={range.total > 0 ? 'progressbar' : undefined}
-    aria-label={range.total > 0 ? label : undefined}
-    aria-hidden={range.total === 0 || undefined}
-    aria-valuemin={range.total > 0 ? 0 : undefined}
-    aria-valuemax={range.total > 0 ? range.total : undefined}
-    aria-valuenow={range.total > 0 ? range.completed : undefined}
-    aria-valuetext={range.total > 0 ? valueText : undefined}
-    className={cn(progressTrackClass, className)}>
-    <div className={cn(progressFillClass, range.completed === range.total && range.total > 0 ? 'bg-brand-mint' : 'bg-primary', range.completed > 0 && 'border-r border-brand-ink')}
-      style={{ width: range.percent + '%' }} />
+  return <div className={className}>
+    <div role={range.total > 0 ? 'progressbar' : undefined}
+      aria-label={range.total > 0 ? label : undefined}
+      aria-hidden={range.total === 0 || undefined}
+      aria-valuemin={range.total > 0 ? 0 : undefined}
+      aria-valuemax={range.total > 0 ? range.total : undefined}
+      aria-valuenow={range.total > 0 ? range.completed : undefined}
+      aria-valuetext={range.total > 0 ? valueText : undefined}
+      {...stylex.props(styles.track)}>
+      <div {...stylex.props(
+        styles.fill(range.percent),
+        range.completed === range.total && range.total > 0 && styles.complete,
+        range.completed > 0 && styles.fillEdge,
+      )} />
+    </div>
   </div>;
 }

@@ -1,5 +1,35 @@
+import * as stylex from '@stylexjs/stylex';
 import { useTranslation } from 'react-i18next';
 import { CountProgressTrack, normalizeCounts } from '@/components/ui/CountProgressTrack';
+import { fonts, spacing } from '@/shared/design/constants.stylex';
+import { colors } from '@/shared/design/tokens.stylex';
+
+const styles = stylex.create({
+  count: {
+    fontWeight: 500,
+  },
+  percent: {
+    color: colors.mutedForeground,
+    fontFamily: fonts.mono,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  summary: {
+    alignItems: 'baseline',
+    columnGap: {
+      default: spacing.xs,
+      '@media (min-width: 800px)': spacing.sm,
+    },
+    display: 'flex',
+    flexWrap: 'wrap',
+    fontSize: 14,
+    justifyContent: 'space-between',
+    minWidth: 0,
+    rowGap: spacing.xxs,
+  },
+  track: {
+    marginTop: spacing.xs,
+  },
+});
 
 /** Square progress track; the visible text carries the numbers, the bar only illustrates them. */
 export function SequenceProgress({ completed, total, label, className }: { completed: number; total: number; label: string; className?: string }) {
@@ -7,10 +37,12 @@ export function SequenceProgress({ completed, total, label, className }: { compl
   const { total: safeTotal, completed: safeCompleted, percent } = normalizeCounts(completed, total);
   const count = t('sequences.progressCount', { completed: safeCompleted, total: safeTotal });
   return <div className={className}>
-    <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
-      <span className="font-medium">{count}</span>
-      <span className="font-mono tabular-nums text-muted-foreground">{percent}%</span>
+    <div {...stylex.props(styles.summary)}>
+      <span {...stylex.props(styles.count)}>{count}</span>
+      <span {...stylex.props(styles.percent)}>{percent}%</span>
     </div>
-    <CountProgressTrack className="mt-2" completed={safeCompleted} total={safeTotal} label={label} valueText={count} />
+    <div {...stylex.props(styles.track)}>
+      <CountProgressTrack completed={safeCompleted} total={safeTotal} label={label} valueText={count} />
+    </div>
   </div>;
 }

@@ -1,9 +1,26 @@
 import { defineConfig, configDefaults } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import stylex from '@stylexjs/unplugin';
 import path from 'path';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    stylex.vite({
+      aliases: {
+        '@/*': [path.resolve(import.meta.dirname, 'src/*')],
+      },
+      unstable_moduleResolution: {
+        rootDir: import.meta.dirname,
+        type: 'commonJS',
+      },
+      useCSSLayers: {
+        before: ['base', 'components'],
+        after: ['utilities'],
+        prefix: 'facodi',
+      },
+    }),
+    react(),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),

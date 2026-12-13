@@ -85,9 +85,20 @@ Never expose service-role or other secrets through `VITE_*`.
 - Server state via TanStack Query hooks in `src/features/*/queries`, keys from `src/entities/*/*.keys.ts` (covered by [src/entities/queryKeys.test.ts](src/entities/queryKeys.test.ts)).
 - Supabase access only in `src/entities/*/*.api.ts`, through [src/shared/api/supabase/supabaseClient.ts](src/shared/api/supabase/supabaseClient.ts); use `getSupabaseErrorMessage()` for errors.
 - Prefer shadcn/ui primitives and Tailwind; compose classes with `cn()` from [src/lib/utils.ts](src/lib/utils.ts). `src/lib/` holds only `cn()`.
+- StyleX is the preferred path for new shared primitives and migrated style-heavy components. Keep Tailwind for existing surfaces during migration; never combine `stylex.props()` with `className` or `style` on the same element.
+- Read [the frontend architecture contract](docs/facodi-frontend-component-architecture.md) before adding shared UI. Put shared StyleX tokens in [src/shared/design](src/shared/design), keep component styles in the component file, and expose typed `StyleXStyles` only when extension is intentional.
 - No hard-coded user-facing strings; update all four locale files together.
 - Use `@/` alias imports.
 - Global providers live in [src/app/providers/AppProviders.tsx](src/app/providers/AppProviders.tsx).
+
+## Component Contract
+
+- Reuse the smallest existing primitive or composed component before creating an abstraction.
+- Use semantic props such as `variant`, `size`, `tone` and `state`; avoid visual names or multiple conflicting booleans.
+- Preserve native HTML props, refs, keyboard behavior and accessible names. Use Radix for complex focus, dismissal and modal behavior.
+- Keep data access in entities/features. A presentational component consumes typed data and never owns Supabase calls.
+- Loading, empty and recoverable error states use distinct components and explicit actions.
+- Run `bun run audit:ui`, targeted Vitest, `bun run typecheck` and `bun run lint`; use the production build for bundle evidence.
 
 ## Adding Pages
 
