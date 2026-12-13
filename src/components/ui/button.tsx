@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import * as stylex from '@stylexjs/stylex';
+import type { StyleXStyles } from '@stylexjs/stylex';
 
 import { cn } from "@/lib/utils";
 import { dimensions, shadows, spacing, timings } from '@/shared/design/constants.stylex';
@@ -18,16 +19,15 @@ const styles = stylex.create({
     gap: spacing.xs,
     justifyContent: 'center',
     letterSpacing: '0.1em',
-    outlineColor: colors.controlOutline,
-    outlineStyle: { default: 'solid', ':focus-visible': 'none' },
-    outlineWidth: dimensions.borderThin,
-    outlineOffset: 0,
+    outlineColor: { default: colors.controlOutline, ':focus-visible': colors.ring },
+    outlineStyle: 'solid',
+    outlineWidth: { default: dimensions.borderThin, ':focus-visible': '2px' },
+    outlineOffset: { default: 0, ':focus-visible': '2px' },
     opacity: { default: 1, ':disabled': 0.5 },
     textTransform: 'uppercase',
     transitionDuration: { default: timings.fast, '@media (prefers-reduced-motion: reduce)': '0s' },
     transitionProperty: 'background-color, border-color, color, box-shadow, filter, transform',
     whiteSpace: 'nowrap',
-    boxShadow: { ':focus-visible': `0 0 0 2px ${colors.background}, 0 0 0 4px ${colors.ring}` },
     pointerEvents: { ':disabled': 'none' },
   },
   default: {
@@ -71,7 +71,7 @@ const styles = stylex.create({
     borderWidth: 0,
     color: colors.foreground,
     letterSpacing: 'normal',
-    outlineStyle: 'none',
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
     textDecorationLine: { default: 'none', ':hover': 'underline' },
     textUnderlineOffset: '4px',
     textTransform: 'none',
@@ -95,65 +95,96 @@ const styles = stylex.create({
     color: colors.primaryForeground,
     filter: { ':active': 'brightness(0.95)' },
   },
-  sizeDefault: { height: '44px', paddingBlock: spacing.xs, paddingInline: '20px' },
+  sizeDefault: { height: dimensions.touch, paddingBlock: spacing.xs, paddingInline: '20px' },
   sizeSm: { height: '36px', paddingInline: spacing.md, fontSize: '0.75rem' },
   sizeLg: { height: '48px', paddingInline: spacing.xl, fontSize: '1rem' },
   sizeXl: { height: '56px', paddingInline: '40px', fontSize: '1.125rem' },
-  sizeIcon: { width: '44px', height: '44px' },
+  sizeIcon: { width: dimensions.touch, height: dimensions.touch },
+  wrap: {
+    height: 'auto',
+    minHeight: dimensions.touch,
+    maxWidth: '100%',
+    overflowWrap: 'anywhere',
+    whiteSpace: 'normal',
+  },
+  contextual: {
+    fontSize: '0.875rem',
+    lineHeight: '1.25rem',
+    fontWeight: 600,
+    letterSpacing: 'normal',
+    paddingBlock: spacing.xs,
+    paddingInline: spacing.md,
+    textAlign: 'left',
+    textTransform: 'none',
+  },
+  contextualLink: {
+    justifyContent: 'flex-start',
+    paddingInline: 0,
+    textDecorationLine: { default: 'underline', ':hover': 'underline' },
+  },
 });
 
-type ButtonVariant = 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link' | 'hero' | 'accent';
-type ButtonSize = 'default' | 'sm' | 'lg' | 'xl' | 'icon';
-
-const variantClasses = {
-  default: stylex.props(styles.default).className,
-  destructive: stylex.props(styles.destructive).className,
-  outline: stylex.props(styles.outline).className,
-  secondary: stylex.props(styles.secondary).className,
-  ghost: stylex.props(styles.ghost).className,
-  link: stylex.props(styles.link).className,
-  hero: stylex.props(styles.hero).className,
-  accent: stylex.props(styles.accent).className,
+const variants = {
+  default: styles.default,
+  destructive: styles.destructive,
+  outline: styles.outline,
+  secondary: styles.secondary,
+  ghost: styles.ghost,
+  link: styles.link,
+  hero: styles.hero,
+  accent: styles.accent,
 };
 
-const sizeClasses = {
-  default: stylex.props(styles.sizeDefault).className,
-  sm: stylex.props(styles.sizeSm).className,
-  lg: stylex.props(styles.sizeLg).className,
-  xl: stylex.props(styles.sizeXl).className,
-  icon: stylex.props(styles.sizeIcon).className,
+const sizes = {
+  default: styles.sizeDefault,
+  sm: styles.sizeSm,
+  lg: styles.sizeLg,
+  xl: styles.sizeXl,
+  icon: styles.sizeIcon,
 };
 
-type ButtonAppearance = {
-  variant?: ButtonVariant | null;
-  size?: ButtonSize | null;
-};
-
-function buttonStyleClass({ variant = 'default', size = 'default' }: ButtonAppearance = {}) {
-  return cn(
-    stylex.props(styles.base).className,
-    '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
-    variant && variantClasses[variant],
-    size && sizeClasses[size],
-  );
-}
-
-function buttonVariants({ variant = 'default', size = 'default', className }: ButtonAppearance & { className?: string } = {}) {
-  return cn(buttonStyleClass({ variant, size }), className);
-}
-
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    ButtonAppearance {
+export type ButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'style'> & {
   asChild?: boolean;
-}
+  variant?: keyof typeof variants;
+  size?: keyof typeof sizes;
+  xstyle?: StyleXStyles<{
+    alignItems?: string;
+    backgroundColor?: string;
+    color?: string;
+    filter?: string;
+    flexDirection?: string;
+    flexShrink?: number;
+    fontVariantNumeric?: string;
+    gap?: string | number;
+    justifyContent?: string;
+    marginBottom?: string;
+    marginInlineStart?: string;
+    marginTop?: string;
+    minWidth?: string | number;
+    textAlign?: string;
+    width?: string;
+  }>;
+} & (
+  | { layout: 'contextual'; className?: never }
+  | { layout?: 'wrap'; className?: string }
+);
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant = 'default', size = 'default', layout, xstyle, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
-    return <Comp className={buttonVariants({ variant, size, className })} ref={ref} {...props} />;
+    const appearance = stylex.props(
+      styles.base,
+      variants[variant],
+      sizes[size],
+      layout && styles.wrap,
+      layout === 'contextual' && styles.contextual,
+      layout === 'contextual' && variant === 'link' && styles.contextualLink,
+      xstyle,
+    );
+    return <Comp {...props} ref={ref} style={appearance.style}
+      className={cn('facodi-button', appearance.className, className)} />;
   }
 );
 Button.displayName = "Button";
 
-export { Button, buttonVariants };
+export { Button };

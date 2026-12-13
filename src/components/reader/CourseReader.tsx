@@ -10,7 +10,7 @@ import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { useSaveCommunityReview } from '@/features/courses/queries/useCommunityReviewResults';
 import { useCommunityProgress } from '@/features/courses/queries/useCommunityProgress';
 import { PageState } from '@/components/layout/PageState';
-import { learningActionClass } from '@/components/layout/learningActionClass';
+import { Button } from '@/components/ui/button';
 import { PageSeo } from '@/components/layout/PageSeo';
 import { YouTubePlayer } from '@/components/resource/YouTubePlayer';
 import { CourseReview } from './CourseReview';
@@ -29,6 +29,11 @@ import type { StudyModuleDetail } from '@/entities/module/module.api';
 import { stringList } from '@/shared/lib/text';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 import { resourceMeta } from '@/shared/seo/seo';
+import * as stylex from '@stylexjs/stylex';
+
+const actionStyles = stylex.create({
+  pushEnd: { marginInlineStart: 'auto' },
+});
 
 function shortTitle(title: string) { return title.replace(/^\d+\s*·\s*/, ''); }
 
@@ -180,15 +185,15 @@ export default function CourseReader({ course, editions }: { course: LearningObj
               {lessonContents.isPending && <PageState compact loading />}
             </>}
           {progress.signedIn && progress.isSuccess && lessonContents.isSuccess && lesson.data?.id === active.id && <div className="mt-6 flex items-center gap-3">
-            <button type="button" aria-pressed={completed} disabled={progress.toggle.isPending}
-              className={learningActionClass('secondary')}
+            <Button type="button" aria-pressed={completed} disabled={progress.toggle.isPending}
+              layout="contextual" variant="outline"
               onClick={() => progress.toggle.mutate({ moduleId: active.id, completed: !completed }, { onError: () => toast.error(t('sequences.saveFailed')) })}>
               <Check size={16} aria-hidden="true" />{completed ? t('sequences.completed') : t('sequences.markComplete')}
-            </button>
+            </Button>
           </div>}
           <nav aria-label={t('reader.contents')} className="mt-8 flex flex-wrap justify-between gap-3 border-t border-input pt-5">
-            {number>1 && <Link className={learningActionClass('secondary')} to={readerPath(course.slug,number-1)}><ArrowLeft size={16} aria-hidden="true" />{t('reader.previous')}</Link>}
-            {number<modules.length && <Link className={learningActionClass('primary', 'ml-auto')} to={readerPath(course.slug,number+1)}>{t('reader.next')}<ArrowRight size={16} aria-hidden="true" /></Link>}
+            {number>1 && <Button asChild layout="contextual" variant="outline"><Link to={readerPath(course.slug,number-1)}><ArrowLeft size={16} aria-hidden="true" />{t('reader.previous')}</Link></Button>}
+            {number<modules.length && <Button asChild layout="contextual" xstyle={actionStyles.pushEnd}><Link to={readerPath(course.slug,number+1)}>{t('reader.next')}<ArrowRight size={16} aria-hidden="true" /></Link></Button>}
           </nav>
         </div>
       </div>}

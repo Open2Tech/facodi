@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CheckCircle2, ListVideo, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, ListVideo, ShieldCheck } from 'lucide-react';
 import { isYoutubePlaylistUrl } from '@/entities/facodi-playlists/playlistUtils';
 import type { PlaylistSubmission } from '@/entities/contribution/contribution.types';
 import { useCourseOptions, useSubmitPlaylist, useUnitOptions } from '@/features/contributions/queries/useContributions';
 import { LANGUAGES } from '@/components/catalog/CatalogToolbar';
 import { Button } from '@/components/ui/button';
+import { BackLink } from '@/components/layout/BackLink';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { formSelectClass } from '@/components/auth/formSelectClass';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { PageState } from '@/components/layout/PageState';
 import { PlaylistHistory } from '@/components/contribution/PlaylistHistory';
 import { LegalRichText } from '@/components/legal/LegalRichText';
@@ -50,9 +49,7 @@ export default function PlaylistSubmit() {
   };
 
   return <div className="mx-auto max-w-3xl">
-    <Link to="/about#contribute" className={learningActionClass('link', 'mb-6')}>
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('playlistSubmit.back')}
-    </Link>
+    <BackLink to="/about#contribute">{t('playlistSubmit.back')}</BackLink>
     <header className="mb-10 border-b border-foreground border-t-4 border-t-brand-pink pb-8 pt-6">
       <div className="mb-3 flex items-center gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center border border-foreground bg-brand-pink text-brand-ink"><ListVideo className="h-6 w-6" aria-hidden="true" /></span>
@@ -133,7 +130,7 @@ export default function PlaylistSubmit() {
       {submit.error && <p role="alert" className="border border-destructive p-3 text-sm text-destructive">
         {t(`playlistSubmit.errors.${errorCode}`, { defaultValue: errorCode || t('common.error') })}
       </p>}
-      <Button type="submit" className={learningActionClass()} disabled={busy || !courseId || !unitId || !urlValid || !units.data?.some(row => row.id === unitId)}>
+      <Button type="submit" layout="contextual" disabled={busy || !courseId || !unitId || !urlValid || !units.data?.some(row => row.id === unitId)}>
         {busy ? t('playlistSubmit.sending') : t('playlistSubmit.send')}
       </Button>
     </form>

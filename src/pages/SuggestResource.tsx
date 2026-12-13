@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import * as stylex from '@stylexjs/stylex';
-import { ArrowLeft, BookOpenCheck, FileSearch, Globe, Lightbulb, Link2, RotateCcw, Scale, ShieldCheck } from 'lucide-react';
+import { BookOpenCheck, FileSearch, Globe, Lightbulb, Link2, RotateCcw, Scale, ShieldCheck } from 'lucide-react';
 import { unitPath } from '@/entities/course/course.paths';
 import { classifyLicense, parseSuggestionTags, rankUnits, recognizeUrl, type Recognition } from '@/entities/suggestion/recognition';
 import { baseMetadata } from '@/entities/suggestion/metadata';
@@ -17,7 +17,6 @@ import { LANGUAGES } from '@/components/catalog/CatalogToolbar';
 import { TypeBadge } from '@/components/catalog/TypeBadge';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
 import { formSelectClass } from '@/components/auth/formSelectClass';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { FormField } from '@/components/auth/FormField';
 import { PageState } from '@/components/layout/PageState';
 import { RecognitionPipeline } from '@/components/suggestion/RecognitionPipeline';
@@ -27,11 +26,16 @@ import { ScreeningSignals } from '@/components/suggestion/ScreeningSignals';
 import { SuggestionHistory } from '@/components/suggestion/SuggestionHistory';
 import { UnitMatchPicker } from '@/components/suggestion/UnitMatchPicker';
 import { Button } from '@/components/ui/button';
+import { BackLink } from '@/components/layout/BackLink';
 import { Input } from '@/components/ui/input';
 import { LegalRichText } from '@/components/legal/LegalRichText';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { fonts } from '@/shared/design/constants.stylex';
+
+const actionStyles = stylex.create({
+  lookupAction: { flexShrink: 0 },
+});
 
 const styles = stylex.create({
   url: { fontFamily: fonts.mono },
@@ -148,10 +152,7 @@ export default function SuggestResource() {
   const screening = verdict ? parseScreening(verdict.screening) : null;
 
   return <div>
-    <Link to={contextUnit?.slug ? unitPath(contextUnit.course.slug, contextUnit.slug) : '/about#contribute'}
-      className={learningActionClass('link', 'mb-6')}>
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t(contextUnit?.slug ? 'suggest.backToUnit' : 'suggest.back')}
-    </Link>
+    <BackLink to={contextUnit?.slug ? unitPath(contextUnit.course.slug, contextUnit.slug) : '/about#contribute'}>{t(contextUnit?.slug ? 'suggest.backToUnit' : 'suggest.back')}</BackLink>
     <header className="mb-10 max-w-3xl border-t-4 border-t-brand-cyan pt-6">
       <div className="mb-3 flex items-center gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center border border-foreground bg-brand-cyan text-brand-ink"><Lightbulb className="h-6 w-6" aria-hidden="true" /></span>
@@ -170,7 +171,7 @@ export default function SuggestResource() {
             <Input id="suggest-url" type="url" inputMode="url" maxLength={2048} value={urlDraft} placeholder="https://" disabled={busy}
               aria-invalid={urlError} aria-describedby="suggest-url-hint" xstyle={styles.url}
               onChange={event => { setUrlDraft(event.target.value); setUrlError(false); }} />
-            <Button type="submit" className={learningActionClass('primary', 'shrink-0')} disabled={!urlDraft.trim() || busy}>
+            <Button type="submit" layout="contextual" xstyle={actionStyles.lookupAction} disabled={!urlDraft.trim() || busy}>
               <FileSearch aria-hidden="true" />{t('suggest.analyse')}
             </Button>
           </div>
@@ -270,10 +271,10 @@ export default function SuggestResource() {
             {t(`suggest.errors.${errorCode}`, { defaultValue: errorCode || t('common.error') })}
           </p>}
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" className={learningActionClass()} disabled={busy || alreadyMine}>
+            <Button type="submit" layout="contextual" disabled={busy || alreadyMine}>
               <ShieldCheck aria-hidden="true" />{busy ? t('suggest.sending') : t('suggest.send')}
             </Button>
-            <Button type="button" variant="outline" className={learningActionClass('secondary')} onClick={restart} disabled={busy}>{t('suggest.restart')}</Button>
+            <Button type="button" layout="contextual" variant="outline" onClick={restart} disabled={busy}>{t('suggest.restart')}</Button>
           </div>
         </form>}
 
@@ -288,7 +289,7 @@ export default function SuggestResource() {
           {verdict.status === 'pending' && <p className="mt-2 max-w-prose text-muted-foreground">{t('suggest.verdict.analysis')}</p>}
           <ScreeningSignals className="mt-5" screening={screening} provider={verdict.provider} />
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Button type="button" variant="outline" className={learningActionClass('secondary')} onClick={restart}>
+            <Button type="button" layout="contextual" variant="outline" onClick={restart}>
               <RotateCcw aria-hidden="true" />{t('suggest.another')}
             </Button>
             <a href="#suggest-history" className="inline-flex min-h-11 items-center px-2 text-sm font-semibold underline underline-offset-4">

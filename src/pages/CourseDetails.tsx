@@ -1,4 +1,4 @@
-import { learningActionClass } from '@/components/layout/learningActionClass';
+import { Button } from '@/components/ui/button';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { SchoolPilotNotice } from '@/components/course/SchoolPilotNotice';
@@ -132,16 +132,14 @@ export default function CourseDetails() {
       <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
         <ShareButton title={course.title} />
         {course.learning_object_id && <StudyNotesAction scope="course" resource={{ id: course.learning_object_id, slug: course.slug, title: course.title, type: 'course', href: `/courses/${encodeURIComponent(course.slug)}` }} />}
-        <SectionLink hash="#units"
-          className={learningActionClass()}>
+        <Button asChild layout="contextual"><SectionLink hash="#units">
           <BookOpen className="h-4 w-4" aria-hidden="true" />
           {studyPlanLabel}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </SectionLink>
-        {(units.length > 0 || course.learning_object_id) && <SectionLink hash="#course-materials"
-          className={learningActionClass('link')}>
+        </SectionLink></Button>
+        {(units.length > 0 || course.learning_object_id) && <Button asChild layout="contextual" variant="link"><SectionLink hash="#course-materials">
           {t('courseMaterials.browseMaterials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </SectionLink>}
+        </SectionLink></Button>}
       </div>
       <SchoolPilotNotice course={course} />
     </LearningDetailHeader>

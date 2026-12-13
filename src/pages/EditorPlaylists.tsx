@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, ExternalLink, RefreshCw, X } from 'lucide-react';
+import { Check, ExternalLink, RefreshCw, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { isYoutubePlaylistUrl, isYoutubeVideoId } from '@/entities/facodi-playlists/playlistUtils';
 import type { PlaylistDecision } from '@/entities/contribution/contribution.types';
 import { usePendingPlaylists, usePlaylistItems, useReviewPlaylist } from '@/features/contributions/queries/useContributions';
 import { LANGUAGES } from '@/components/catalog/CatalogToolbar';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { Button } from '@/components/ui/button';
+import { BackLink } from '@/components/layout/BackLink';
 import { Textarea } from '@/components/ui/textarea';
 import { PageState } from '@/components/layout/PageState';
 import { cn } from '@/lib/utils';
@@ -56,9 +56,7 @@ export default function EditorPlaylists() {
   };
 
   return <div>
-    <Link to="/editor" className={learningActionClass('link', 'mb-6')}>
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('playlistReview.back')}
-    </Link>
+    <BackLink to="/editor">{t('playlistReview.back')}</BackLink>
     <header className="mb-8 max-w-3xl">
       <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('playlistReview.title')}</h1>
       <p className="mt-4 text-muted-foreground">{t('playlistReview.description')}</p>
@@ -67,7 +65,7 @@ export default function EditorPlaylists() {
       <aside aria-labelledby="playlist-queue">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 id="playlist-queue" className="font-semibold">{t('playlistReview.queue', { count: pending.data?.length ?? 0 })}</h2>
-          <Button type="button" variant="outline" className={learningActionClass('secondary')} onClick={() => void pending.refetch()} disabled={pending.isFetching}>
+          <Button type="button" layout="contextual" variant="outline" onClick={() => void pending.refetch()} disabled={pending.isFetching}>
             <RefreshCw className={cn('h-4 w-4', pending.isFetching && 'motion-safe:animate-spin')} aria-hidden="true" />{t('playlistReview.refresh')}
           </Button>
         </div>
@@ -132,10 +130,10 @@ export default function EditorPlaylists() {
               </ol>
             </div>}
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button variant="outline" className={learningActionClass('secondary')} disabled={review.isPending || items.isPending} onClick={() => open('rejected')}>
+            <Button layout="contextual" variant="outline" disabled={review.isPending || items.isPending} onClick={() => open('rejected')}>
               <X className="h-4 w-4" aria-hidden="true" />{t('playlistReview.reject')}
             </Button>
-            <Button className={learningActionClass()} disabled={!canApprove || review.isPending} onClick={() => open('approved')}>
+            <Button layout="contextual" disabled={!canApprove || review.isPending} onClick={() => open('approved')}>
               <Check className="h-4 w-4" aria-hidden="true" />{t('playlistReview.approve')}
             </Button>
           </div>

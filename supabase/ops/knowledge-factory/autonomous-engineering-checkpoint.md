@@ -1052,3 +1052,20 @@ worktree or production data was removed.
 - Next executable action: replace legacy Button class overrides with
   semantic variants or typed StyleX recipes, then migrate the remaining
   application surfaces. Tailwind and `tailwind-merge` remain required.
+
+### Contextual actions in StyleX — 2026-12-13
+
+- Migrated the 128 contextual action call sites and removed the shared utility
+  recipe and `buttonVariants` export. `Button` composes styles in one call,
+  preserves native links and Radix focus behavior, and rejects legacy
+  `className` for the contextual layout. `BackLink` replaces repeated markup.
+- Removed unused `@vercel/analytics`, obsolete Tailwind content globs, and
+  the unrelated Tube O2 visual note. No Supabase configuration, migration,
+  or data changed.
+- Frozen install, lint, typecheck, production build, and gzip budgets passed.
+  Chromium verified short/narrow layouts, both themes, native links,
+  keyboard focus, study notebooks, labs, and editorial routes against
+  compiled CSS. The local simulator timeout did not reproduce in isolation.
+- Next: migrate remaining non-contextual `Button` overrides and the shell,
+  then `/my` and the remaining domains. Keep Tailwind until the live utility
+  and reset dependencies are removed and production regressions checked.

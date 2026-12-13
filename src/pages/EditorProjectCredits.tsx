@@ -1,16 +1,15 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ShieldCheck, UsersRound } from 'lucide-react';
+import { ShieldCheck, UsersRound } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   listApprovedProjectCredits, listProjectCreditCandidates, reviewProjectCredit, revokeProjectCredit,
 } from '@/entities/project/project.api';
 import { projectKeys } from '@/entities/project/project.keys';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { formSelectClass } from '@/components/auth/formSelectClass';
 import { Button } from '@/components/ui/button';
+import { BackLink } from '@/components/layout/BackLink';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { PageState } from '@/components/layout/PageState';
@@ -109,7 +108,7 @@ function CreditForm({ candidate, onReviewed, onBusyChange }: { candidate: Candid
     </label>
     </fieldset>
     {mutation.error && <p className="text-sm text-destructive" role="alert">{mutation.error.message}</p>}
-    <Button type="submit" className={learningActionClass()} disabled={mutation.isPending || !ack}>
+    <Button type="submit" layout="contextual" disabled={mutation.isPending || !ack}>
       <ShieldCheck className="h-4 w-4" />
       {mutation.isPending ? t('projectCredits.saving') : t('projectCredits.publish')}
     </Button>
@@ -163,7 +162,7 @@ function PublishedCredits() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 [overflow-wrap:anywhere]"><p className="font-semibold">{profile.display_name}</p>
             <p className="mt-1 text-sm text-muted-foreground">{profile.role_label}</p></div>
-          <Button type="button" variant="outline" className={learningActionClass('secondary')} disabled={revoke.isPending}
+          <Button type="button" layout="contextual" variant="outline" disabled={revoke.isPending}
             onClick={() => { setWithdrawId(profile.id === withdrawId ? null : profile.id);
               setReason(''); setAcknowledged(false); revoke.reset(); }}>
             {t('projectCredits.withdrawAction')}
@@ -185,10 +184,10 @@ function PublishedCredits() {
           </label>
           {revoke.error && <p role="alert" className="text-sm text-destructive">{revoke.error.message}</p>}
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" className={learningActionClass()} disabled={revoke.isPending || !acknowledged || reason.trim().length < 25}>
+            <Button type="submit" layout="contextual" disabled={revoke.isPending || !acknowledged || reason.trim().length < 25}>
               {revoke.isPending ? t('projectCredits.saving') : t('projectCredits.withdrawConfirmButton')}
             </Button>
-            <Button type="button" variant="outline" className={learningActionClass('secondary')} disabled={revoke.isPending}
+            <Button type="button" layout="contextual" variant="outline" disabled={revoke.isPending}
               onClick={() => { setWithdrawId(null); setReason(''); setAcknowledged(false); }}>
               {t('common.cancel')}
             </Button>
@@ -208,9 +207,7 @@ export default function EditorProjectCredits() {
   const selected = queue.data?.find(c => c.id === selectedId) ?? queue.data?.[0];
 
   return <article>
-    <Link to="/editor" className={learningActionClass('link', 'mb-6')}>
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('projectCredits.back')}
-    </Link>
+    <BackLink to="/editor">{t('projectCredits.back')}</BackLink>
     <header className="mb-10 grid gap-5 border-b border-foreground pb-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
       <div>
         <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">FACODI / CREDITS</p>

@@ -1,6 +1,6 @@
 import { curricularProgressEnabled } from '@/entities/course/curricularProgress';
 import { UnitCurricularProgress } from '@/components/course/UnitCurricularProgress';
-import { learningActionClass } from '@/components/layout/learningActionClass';
+import { Button } from '@/components/ui/button';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { UnitProgressOverview } from '@/components/course/UnitProgressOverview';
@@ -52,6 +52,12 @@ import { brazilianCredits, ufesElectiveGroup, unitHours } from '@/entities/cours
 import { ectsVerificationPending } from '@/entities/course/ualgCurriculum';
 import { catalogReturnLinkState, catalogReturnPath } from '@/shared/lib/navigation';
 import { useContextSearchParams } from '@/shared/hooks/useContextSearchParams';
+import * as stylex from '@stylexjs/stylex';
+import { spacing } from '@/shared/design/constants.stylex';
+
+const actionStyles = stylex.create({
+  afterSummary: { marginTop: spacing.sm },
+});
 
 const StudyVideo = lazy(() => import('@/components/resource/StudyVideo').then(module => ({ default: module.StudyVideo })));
 
@@ -180,12 +186,11 @@ export default function UnitDetails() {
           {t('barbarizador.unitAction')}<ArrowUpRight className="size-4" aria-hidden="true" />
         </Link>}
         {unit.learning_object_id && <StudyNotesAction scope="unit" resource={{ id: unit.learning_object_id, slug: unit.slug, title: unit.title, type: 'curricular_unit', href: unitPath(course.slug, unit.slug) }} />}
-        <SectionLink hash={hasPath ? '#unit-study-path' : '#unit-resources'}
-          className={learningActionClass()}>
+        <Button asChild layout="contextual"><SectionLink hash={hasPath ? '#unit-study-path' : '#unit-resources'}>
           <BookOpen className="h-4 w-4" aria-hidden="true" />
           {t(hasPath ? 'sequences.forUnit' : 'unit.resources')}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </SectionLink>
+        </SectionLink></Button>
       </div>
     </LearningDetailHeader>
     <UnitStudyNavigation
@@ -270,26 +275,25 @@ export default function UnitDetails() {
               {firstSequence
                 ? <>
                   <p className="font-semibold">{t('sequences.forUnit')}</p>
-                  <SequenceLink sequenceSlug={firstSequence.slug} to={sequenceInUnitPath(firstSequence.slug, course.slug, unit.slug)}
-                    className={learningActionClass('link', 'mt-3')}>
+                  <Button asChild layout="contextual" variant="link" xstyle={actionStyles.afterSummary}><SequenceLink sequenceSlug={firstSequence.slug} to={sequenceInUnitPath(firstSequence.slug, course.slug, unit.slug)}>
                     {firstSequence.title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </SequenceLink>
+                  </SequenceLink></Button>
                 </>
                 : externalPlaylists.length
                   ? <>
                     <p className="font-semibold">{t('unitPlaylists.title')}</p>
-                    <Link to={`/resources/${encodeURIComponent(externalPlaylists[0].slug)}`} className={learningActionClass('link', 'mt-3')}>
+                    <Button asChild layout="contextual" variant="link" xstyle={actionStyles.afterSummary}><Link to={`/resources/${encodeURIComponent(externalPlaylists[0].slug)}`}>
                       {externalPlaylists[0].title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    </Link>
+                    </Link></Button>
                   </>
                   : readingsQuery.data?.length
-                    ? <SectionLink hash="#unit-readings" className={learningActionClass('link')}>
+                    ? <Button asChild layout="contextual" variant="link"><SectionLink hash="#unit-readings">
                       {t('unitReadings.title')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </SectionLink>
+                    </SectionLink></Button>
                     : modulesQuery.data?.length
-                      ? <SectionLink hash="#unit-modules" className={learningActionClass('link')}>
+                      ? <Button asChild layout="contextual" variant="link"><SectionLink hash="#unit-modules">
                         {t('studyModules.forUnit')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </SectionLink>
+                      </SectionLink></Button>
                       : linkedAssetsPending || sequencesPending || readingsQuery.isLoading
                         ? <p role="status" className="text-sm text-muted-foreground">{t('common.loading')}</p>
                         : <>

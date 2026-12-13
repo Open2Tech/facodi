@@ -9,8 +9,13 @@ import { useResendEmailChange, useUpdateAccount } from '@/features/auth/queries/
 import { profileSchema } from '@/shared/lib/validation';
 import { FormField } from '@/components/auth/FormField';
 import { Input } from '@/components/ui/input';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { Button } from '@/components/ui/button';
+import * as stylex from '@stylexjs/stylex';
+import { spacing } from '@/shared/design/constants.stylex';
+
+const actionStyles = stylex.create({
+  afterMessage: { marginTop: spacing.xxs },
+});
 
 type Values = { name: string; email: string };
 
@@ -37,7 +42,7 @@ export function AccountDetailsForm() {
       <MailWarning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <div className="min-w-0">
         <p className="[overflow-wrap:anywhere]">{t('profile.emailChangePending', { email: pendingEmail, current: user?.email })}</p>
-        <Button type="button" variant="link" className={learningActionClass('link', 'mt-1')} disabled={resend.isPending} onClick={async () => {
+        <Button type="button" layout="contextual" variant="link" xstyle={actionStyles.afterMessage} disabled={resend.isPending} onClick={async () => {
           setError(''); setResent(false);
           try { await resend.mutateAsync(pendingEmail); setResent(true); }
           catch (cause) { setError(authErrorKey(cause)); }
@@ -59,8 +64,8 @@ export function AccountDetailsForm() {
       {error && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
       {saved && <p role="status" className="text-sm">{t(saved === 'email' ? 'profile.emailChangeSent' : 'profile.saved')}</p>}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" className={learningActionClass()} disabled={!isDirty || isSubmitting} aria-busy={isSubmitting}>{t(isSubmitting ? 'common.working' : 'common.save')}</Button>
-        {isDirty && !isSubmitting && <Button type="button" variant="outline" className={learningActionClass('secondary')} onClick={() => { form.reset(); setError(''); setSaved(''); }}>{t('common.cancel')}</Button>}
+        <Button type="submit" layout="contextual" disabled={!isDirty || isSubmitting} aria-busy={isSubmitting}>{t(isSubmitting ? 'common.working' : 'common.save')}</Button>
+        {isDirty && !isSubmitting && <Button type="button" layout="contextual" variant="outline" onClick={() => { form.reset(); setError(''); setSaved(''); }}>{t('common.cancel')}</Button>}
       </div>
     </form>
   </div>;

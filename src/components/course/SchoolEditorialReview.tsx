@@ -2,7 +2,6 @@ import { StudyReferenceText } from '@/components/course/StudyReferenceText';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { formSelectClass } from '@/components/auth/formSelectClass';
 import { Button } from '@/components/ui/button';
 import { courseKeys } from '@/entities/course/course.keys';
@@ -96,7 +95,7 @@ function ReviewForm({ item, userId, onBusyChange }: { item: SchoolReviewItem; us
       </fieldset>
       {mutation.error && <p role="alert" className="text-sm text-destructive">{t('schoolReview.saveError')}</p>}
       {mutation.isSuccess && <p role="status" className="text-sm">{t('schoolReview.saved')}</p>}
-      <Button type="submit" className={learningActionClass()} disabled={!eligible || mutation.isPending}>{t(mutation.isPending?'schoolReview.saving':'schoolReview.save')}</Button>
+      <Button type="submit" layout="contextual" disabled={!eligible || mutation.isPending}>{t(mutation.isPending?'schoolReview.saving':'schoolReview.save')}</Button>
     </form>
   </section>;
 }
@@ -130,7 +129,7 @@ export function SchoolEditorialReview({ userId }: { userId: string }) {
             {courses.data?.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}
           </select>
         </label>
-        <Button type="button" variant="outline" className={learningActionClass('secondary')} disabled={queue.isFetching || reviewBusy} onClick={()=>void queue.refetch()}>{t('schoolReview.refresh')}</Button>
+        <Button type="button" layout="contextual" variant="outline" disabled={queue.isFetching || reviewBusy} onClick={()=>void queue.refetch()}>{t('schoolReview.refresh')}</Button>
       </div>
       {queue.isPending && <p role="status" className="mt-5">{t('schoolReview.loading')}</p>}
       {queue.isError && <p role="alert" className="mt-5 border border-input p-4 text-sm">{t('schoolReview.unavailable')}</p>}

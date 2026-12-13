@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NotebookPen, PanelRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { learningActionClass } from '@/components/layout/learningActionClass';
+import { Button } from '@/components/ui/button';
 import { YouTubePlayer, type YouTubePlayerHandle } from '@/components/resource/YouTubePlayer';
 import { StudyNotebook } from '@/components/notes/StudyNotebook';
 import { NoteTimeline } from '@/components/notes/NoteTimeline';
@@ -58,19 +58,19 @@ export function StudyVideo({ resource, videoId, info, start, autoPlay, onPlay, o
         onPreviousLesson={onPreviousLesson} onNextLesson={onNextLesson} focusOnMount={focusOnMount}
         onTime={seconds => { setTime(Math.floor(seconds)); onTime?.(seconds); }} />
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-input bg-muted px-4 py-3">
-        <button type="button" onClick={() => setOpen(true, inline ? 'side' : 'open')} aria-haspopup={inline ? undefined : 'dialog'} aria-expanded={open}
-          className={learningActionClass('link')}>
+        <Button type="button" onClick={() => setOpen(true, inline ? 'side' : 'open')} aria-haspopup={inline ? undefined : 'dialog'} aria-expanded={open}
+          layout="contextual" variant="link">
           <NotebookPen className="h-4 w-4 shrink-0" aria-hidden="true" />{t('notes.open')}
           {notes.length > 0 && <span className="border border-input px-1.5 font-mono text-xs tabular-nums">{notes.length}</span>}
-        </button>
-        <button type="button" onClick={() => setOpen(!inline, 'side')} aria-pressed={inline}
-          className={learningActionClass('link')}>
+        </Button>
+        <Button type="button" onClick={() => setOpen(!inline, 'side')} aria-pressed={inline}
+          layout="contextual" variant="link">
           <PanelRight className="h-4 w-4 shrink-0" aria-hidden="true" />{t('notes.inlinePanel')}
-        </button>
-        <button type="button" onClick={() => setOpen(true, inline ? 'side' : 'open')}
-          className={learningActionClass('link')}>
+        </Button>
+        <Button type="button" onClick={() => setOpen(true, inline ? 'side' : 'open')}
+          layout="contextual" variant="link">
           {time === null ? t('notes.quickAdd') : t('notes.quickAddAt', { time: formatTimestamp(time) })}
-        </button>
+        </Button>
       </div>
       {info.durationSeconds && <NoteTimeline notes={notes} duration={info.durationSeconds} playerTime={time} onSeek={seek} />}
     </div>

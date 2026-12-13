@@ -10,13 +10,18 @@ import { kindTone } from '@/components/catalog/contentTone';
 import { TypeBadge } from '@/components/catalog/TypeBadge';
 import { Pagination } from '@/components/course/Pagination';
 import { SearchInput } from '@/components/catalog/SearchInput';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { PageState } from '@/components/layout/PageState';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import * as stylex from '@stylexjs/stylex';
+import { spacing } from '@/shared/design/constants.stylex';
+
+const actionStyles = stylex.create({
+  previewLink: { marginTop: spacing.sm, gap: spacing.xxs },
+});
 
 const kinds: ContentKind[] = ['courses', 'curricular_units', 'learning_objects'];
 type EditorParam = 'kind' | 'status' | 'type' | 'search' | 'page';
@@ -65,7 +70,7 @@ export default function Editor() {
   return <>
     <div className="mb-8 flex flex-wrap items-start justify-between gap-5">
       <div className="min-w-0"><h1 className="text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('editor.heading')}</h1><p className="mt-3 max-w-prose text-muted-foreground">{t('editor.descriptionText')}</p></div>
-      {!editing && <div className="flex flex-wrap gap-2"><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/editor/culture"><ClipboardCheck className="h-4 w-4" aria-hidden="true" />{t('culture.review.open')}</Link></Button><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/editor/study-paths"><BookOpenCheck className="h-4 w-4" />{t('studyReview.open')}</Link></Button><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/editor/sequence-order"><ListOrdered className="h-4 w-4" />{t('editorSequenceOrder.open')}</Link></Button><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/editor/course-quality"><ClipboardCheck className="h-4 w-4" />Revisão Ifes</Link></Button><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/editor/playlists"><ListVideo className="h-4 w-4" />{t('playlistReview.open')}</Link></Button><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/editor/suggestions"><Lightbulb className="h-4 w-4" />{t('suggestReview.open')}</Link></Button><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/editor/project-credits"><UsersRound className="h-4 w-4" />{t('projectCredits.open')}</Link></Button><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/editor/email-templates"><MailCheck className="h-4 w-4" />{t('editorEmails.open')}</Link></Button><Button variant="outline" className={learningActionClass('secondary')} asChild><Link to="/editor/community"><HeartHandshake className="h-4 w-4" />{t('communityJoin.openEditor')}</Link></Button><Button className={learningActionClass()} disabled={publish.isPending} onClick={() => { save.reset(); setEditing('new'); }}><Plus />{t('editor.create')}</Button></div>}
+      {!editing && <div className="flex flex-wrap gap-2"><Button layout="contextual" variant="outline" asChild><Link to="/editor/culture"><ClipboardCheck className="h-4 w-4" aria-hidden="true" />{t('culture.review.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/study-paths"><BookOpenCheck className="h-4 w-4" />{t('studyReview.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/sequence-order"><ListOrdered className="h-4 w-4" />{t('editorSequenceOrder.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/course-quality"><ClipboardCheck className="h-4 w-4" />Revisão Ifes</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/playlists"><ListVideo className="h-4 w-4" />{t('playlistReview.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/suggestions"><Lightbulb className="h-4 w-4" />{t('suggestReview.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/project-credits"><UsersRound className="h-4 w-4" />{t('projectCredits.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/email-templates"><MailCheck className="h-4 w-4" />{t('editorEmails.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/community"><HeartHandshake className="h-4 w-4" />{t('communityJoin.openEditor')}</Link></Button><Button layout="contextual" disabled={publish.isPending} onClick={() => { save.reset(); setEditing('new'); }}><Plus />{t('editor.create')}</Button></div>}
     </div>
     <Tabs value={kind} onValueChange={value => {
       const selectedKind = kinds.find(kind => kind === value);
@@ -122,15 +127,15 @@ export default function Editor() {
               <p className="mt-2 text-sm text-muted-foreground">{t(item.published ? 'editor.flagPublished' : 'editor.flagUnpublished')} · {item.language}{'source_type' in item && <> · {t('editor.origin', { source: item.source_type })}</>}</p>
               {(() => {
                 const path = publicPath(kind, item);
-                return path && <Link to={path} aria-label={`${t('editor.viewPublic')}: ${item.title}`} className={learningActionClass('link', 'mt-3 gap-1')}>{t('editor.viewPublic')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>;
+                return path && <Button asChild layout="contextual" variant="link" xstyle={actionStyles.previewLink}><Link to={path} aria-label={`${t('editor.viewPublic')}: ${item.title}`}>{t('editor.viewPublic')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link></Button>;
               })()}
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
-              <Button variant="outline" className={learningActionClass('secondary')} disabled={publish.isPending} onClick={() => { save.reset(); setEditing(item); }}>{t('common.edit')}</Button>
-              {isCulturalPilot(item) ? <Button asChild variant="outline" className={learningActionClass('secondary')}><Link to="/editor/culture">{t('culture.review.open')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link></Button> : <>
-              <Button variant="outline" className={learningActionClass('secondary')} disabled={publish.isPending || (item.status === 'active' && item.published)} onClick={() => setConfirmation({ item, action: 'publish' })}>{t('editor.publish')}</Button>
-              <Button variant="outline" className={learningActionClass('secondary')} disabled={publish.isPending || (item.status === 'draft' && !item.published)} onClick={() => setConfirmation({ item, action: 'draft' })}>{t('editor.unpublish')}</Button>
-              <Button variant="outline" className={learningActionClass('secondary')} disabled={publish.isPending || item.status === 'archived'} onClick={() => setConfirmation({ item, action: 'archive' })}>{t('editor.archive')}</Button>
+              <Button layout="contextual" variant="outline" disabled={publish.isPending} onClick={() => { save.reset(); setEditing(item); }}>{t('common.edit')}</Button>
+              {isCulturalPilot(item) ? <Button asChild layout="contextual" variant="outline"><Link to="/editor/culture">{t('culture.review.open')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link></Button> : <>
+              <Button layout="contextual" variant="outline" disabled={publish.isPending || (item.status === 'active' && item.published)} onClick={() => setConfirmation({ item, action: 'publish' })}>{t('editor.publish')}</Button>
+              <Button layout="contextual" variant="outline" disabled={publish.isPending || (item.status === 'draft' && !item.published)} onClick={() => setConfirmation({ item, action: 'draft' })}>{t('editor.unpublish')}</Button>
+              <Button layout="contextual" variant="outline" disabled={publish.isPending || item.status === 'archived'} onClick={() => setConfirmation({ item, action: 'archive' })}>{t('editor.archive')}</Button>
               </>}
             </div>
           </li>)}

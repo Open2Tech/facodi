@@ -2,9 +2,14 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { learningActionClass } from './learningActionClass';
 import { sheetSurfaceClass, sectionTitleClass } from './surfaceClass';
 import { cn } from '@/lib/utils';
+import * as stylex from '@stylexjs/stylex';
+import { spacing } from '@/shared/design/constants.stylex';
+
+const actionStyles = stylex.create({
+  afterContent: { marginTop: spacing.md },
+});
 
 export function PageState({ loading, title, description, retry, level = 'h1', compact = false, action, className }: {
   loading?: boolean; title?: string; description?: string; retry?: () => void;
@@ -33,7 +38,7 @@ export function PageState({ loading, title, description, retry, level = 'h1', co
       {title && <Heading className={cn(sectionTitleClass, compact ? 'text-lg' : 'text-2xl')}>{title}</Heading>}
       {description && <p className={cn('max-w-prose [overflow-wrap:anywhere] text-muted-foreground', title && 'mt-3')}>{description}</p>}
     </div>
-    {retry && <Button type="button" className={learningActionClass('secondary', 'mt-4')} variant="outline" onClick={retry}>{t('common.retry')}</Button>}
+    {retry && <Button type="button" layout="contextual" variant="outline" xstyle={actionStyles.afterContent} onClick={retry}>{t('common.retry')}</Button>}
     {action && <div className="mt-3">{action}</div>}
   </Container>;
 }

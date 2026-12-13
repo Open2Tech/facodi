@@ -13,8 +13,14 @@ import { PasswordForm } from '@/components/auth/PasswordForm';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { PageState } from '@/components/layout/PageState';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { AuthShell } from '@/components/auth/AuthShell';
+import * as stylex from '@stylexjs/stylex';
+import { spacing } from '@/shared/design/constants.stylex';
+
+const actionStyles = stylex.create({
+  fullWidth: { width: '100%' },
+  afterForm: { marginTop: spacing.lg },
+});
 
 export default function ResetPassword() {
   const { t } = useTranslation();
@@ -39,9 +45,9 @@ export default function ResetPassword() {
         <FormField label={t('auth.email')} error={form.formState.errors.email?.message}>{props => <Input {...props} {...form.register('email')} type="email" autoComplete="email" disabled={form.formState.isSubmitting} />}</FormField>
         {error && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
         {sent && <p role="status" className="text-sm">{t('auth.resetSent')}</p>}
-        <Button type="submit" className={learningActionClass('primary', 'w-full')} disabled={form.formState.isSubmitting} aria-busy={form.formState.isSubmitting}>{t(form.formState.isSubmitting ? 'common.working' : 'auth.sendReset')}</Button>
+        <Button type="submit" layout="contextual" xstyle={actionStyles.fullWidth} disabled={form.formState.isSubmitting} aria-busy={form.formState.isSubmitting}>{t(form.formState.isSubmitting ? 'common.working' : 'auth.sendReset')}</Button>
       </form>
     </>}
-    <Link className={learningActionClass('link', 'mt-6')} to="/login">{t('auth.login')}</Link>
+    <Button asChild layout="contextual" variant="link" xstyle={actionStyles.afterForm}><Link to="/login">{t('auth.login')}</Link></Button>
   </AuthShell>;
 }

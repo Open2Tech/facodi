@@ -128,7 +128,7 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   TanStack Query com escrita otimista e rollback para contas,
   `useSyncExternalStore` entre separadores para visitantes; `useNoteActions`
   partilha o feedback de gravação e a eliminação com desfazer.
-- [src/components](../src/components): apresentação, formulários e primitivas shadcn.
+- [src/components](../src/components): apresentação, formulários e primitivas FACODI.
   [src/components/profile](../src/components/profile) compõe `/profile`: dados da
   conta, segurança e sessões, preferências do navegador e contribuições.
   [src/components/notes](../src/components/notes) compõe o caderno lateral
@@ -208,13 +208,14 @@ uma primitiva presente em `components/ui` está necessariamente em uso.
 - **Primitivas** em [components/ui](../src/components/ui) fornecem elementos
   visuais e comportamentos Radix. `Button` aceita as variantes `default`,
   `destructive`, `outline`, `secondary`, `ghost`, `link`, `hero` e `accent`,
-  os tamanhos `default`, `sm`, `lg`, `xl` e `icon`, e `asChild` para compor
-  links sem criar um botão dentro de outro elemento interativo.
+  os tamanhos `default`, `sm`, `lg`, `xl` e `icon`. Usa `layout="contextual"`
+  para ações com texto que pode quebrar e `asChild` para preservar a
+  semântica dos links. `BackLink` é o padrão de retorno com seta.
 - O POC StyleX migrou `CountProgressTrack` e `SequenceProgress`. Novas
   primitivas partilhadas e migrações locais devem seguir o
   [contrato de arquitetura frontend](facodi-frontend-component-architecture.md).
-  Tailwind continua a coexistir durante a migração; uma declaração de
-  `stylex.props()` nunca partilha o mesmo elemento com `className` ou `style`.
+  Tailwind continua nos componentes ainda não migrados; não acrescentes
+  classes utilitárias aos componentes StyleX.
 - **Partilhados** em `components/layout`, `components/catalog` e
   `components/auth` compõem navegação, estados e campos. `PageState` cobre
   loading, vazio e erro com retry; `SearchInput` mantém um draft local e
@@ -226,15 +227,15 @@ uma primitiva presente em `components/ui` está necessariamente em uso.
 Exemplo de navegação com estilo de botão, sem perder a semântica de link:
 
 ```tsx
-<Button asChild variant="outline">
+<Button asChild layout="contextual" variant="outline">
   <Link to="/courses">{t('nav.courses')}</Link>
 </Button>
 ```
 
-Compõe classes com `cn()` e tokens semânticos (`bg-card`, `text-foreground`,
-`border-input`, `ring-ring`). Em fundos `brand-*` claros, usa `text-brand-ink`;
-as cores de tipo e estado devem ter também texto ou ícone. Mantém a geometria
-quadrada e verifica claro e escuro, sem copiar estilos genéricos de shadcn/ui.
+Usa os [tokens StyleX](../src/shared/design) em componentes novos ou migrados.
+Reserva `cn()` para o legado. Em fundos de marca claros, usa o primeiro plano
+`brandInk`; acompanha as cores de tipo e estado com texto ou ícone. Mantém a
+geometria quadrada e verifica os temas claro e escuro.
 
 Para formulários, reutiliza validações partilhadas, React Hook Form quando
 adequado e o `FormField` de autenticação quando aplicável. Associa labels,

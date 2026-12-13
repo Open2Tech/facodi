@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { Bold, Braces, Check, Code, Italic, Timer, X, type LucideIcon } from 'lucide-react';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { FormField } from '@/components/auth/FormField';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -167,8 +166,8 @@ export function NoteComposer({ note, playerTime, timed, onSubmit, onCancel, draf
       <p role="status" className="mr-auto text-xs text-muted-foreground">
         {justSaved ? <span className="inline-flex items-center gap-1.5 font-medium text-foreground"><Check className="h-3.5 w-3.5" aria-hidden="true" />{t('notes.saved')}</span> : t('notes.shortcut')}
       </p>
-      {onCancel && <Button type="button" variant="ghost" className={learningActionClass('link')} disabled={busy} onClick={onCancel}>{t('common.cancel')}</Button>}
-      <Button type="submit" className={learningActionClass()} disabled={busy} aria-busy={busy}>{t(busy ? 'common.working' : note ? 'common.save' : 'notes.save')}</Button>
+      {onCancel && <Button type="button" layout="contextual" variant="link" disabled={busy} onClick={onCancel}>{t('common.cancel')}</Button>}
+      <Button type="submit" layout="contextual" disabled={busy} aria-busy={busy}>{t(busy ? 'common.working' : note ? 'common.save' : 'notes.save')}</Button>
     </div>
   </form>;
 }

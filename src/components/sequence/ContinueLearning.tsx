@@ -6,7 +6,6 @@ import { useAuth } from '@/features/auth/useAuth';
 import { useMySequences, useSequence, useSequenceProgress } from '@/features/sequences/useSequences';
 import { nextItem } from '@/entities/sequence/sequence';
 import { cn } from '@/lib/utils';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { SequenceProgress } from './SequenceProgress';
 
 /**
@@ -34,7 +33,7 @@ export function ContinueLearning({ className }: { className?: string }) {
       {next && <p className="mt-2 text-muted-foreground">{t('continueLearning.next', { title: next.title })}</p>}
       <SequenceProgress className="mt-5 max-w-md" completed={current.completed} total={current.total} label={t('sequences.progressLabel', { title: current.title })} />
     </div>
-    <Button className={learningActionClass()} asChild>
+    <Button layout="contextual" asChild>
       <Link to={`/sequences/${encodeURIComponent(current.slug)}`}>{t('continueLearning.cta')}<ArrowRight aria-hidden="true" /></Link>
     </Button>
   </section>;

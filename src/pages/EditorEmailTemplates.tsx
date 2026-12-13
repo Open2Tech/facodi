@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, FileCheck2, MailCheck, ShieldAlert } from 'lucide-react';
 import { listFacodiEmailTemplates } from '@/entities/editorial/emailTemplates.api';
 import { editorialKeys } from '@/entities/editorial/editorial.keys';
-import { learningActionClass } from '@/components/layout/learningActionClass';
+import { Button } from '@/components/ui/button';
 import { PageState } from '@/components/layout/PageState';
 
 export default function EditorEmailTemplates() {
@@ -19,9 +19,9 @@ export default function EditorEmailTemplates() {
   const selected = query.data?.find(x=>x.template_key===selectedKey) ?? query.data?.[0];
   const count=query.data?.length ?? 0;
   return <article className="space-y-8">
-    <Link to="/editor" className={learningActionClass('link')}>
+    <Button asChild layout="contextual" variant="link"><Link to="/editor">
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('editorEmails.back')}
-    </Link>
+    </Link></Button>
     <header className="border-b border-input pb-8">
       <span className="mb-4 grid h-12 w-12 place-items-center border border-foreground bg-brand-cyan text-ink">
         <MailCheck className="h-6 w-6" aria-hidden="true" />

@@ -2,9 +2,15 @@ import { useEffect, useId, useImperativeHandle, useRef, useState, type KeyboardE
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Maximize, Play, RotateCcw } from 'lucide-react';
 import { PlaybackNavigation } from './PlaybackNavigation';
-import { learningActionClass } from '@/components/layout/learningActionClass';
+import { Button } from '@/components/ui/button';
 import { readPreferredRate, savePreferredRate } from './playbackPreference';
 import { commandMessage, embedUrl, isYouTubeOrigin, listeningMessage, readCurrentTime, readPlaybackError, readPlaybackSnapshot, readPlaylistUpdate, playbackShortcut, readPlaybackRates, adjacentPlaybackRate, type PlaybackRates, watchUrl, YOUTUBE_EMBED_ORIGIN, type PlaybackSnapshot } from './youtubeBridge';
+import * as stylex from '@stylexjs/stylex';
+import { colors } from '@/shared/design/tokens.stylex';
+
+const actionStyles = stylex.create({
+  reload: { color: colors.mutedForeground },
+});
 
 export type YouTubePlayerHandle = {
   /** Jump to a position, loading the embed first when the learner has not pressed play yet. */
@@ -233,7 +239,7 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
       <details className="mb-1 text-xs text-muted-foreground">
         <summary className="min-h-11 cursor-pointer py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('video.keyboardShortcuts')}</summary>
         <p id={shortcutHint} className="pb-2 leading-relaxed">{t('video.keyboardHint')}{playlistId && <> {t('video.keyboardPlaylistHint')}</>}{!playlistId && (onPreviousLesson || onNextLesson) && <> {t('video.keyboardLessonHint')}</>} {t('video.keyboardSpeedHint')}</p>
-        <button type="button" onClick={() => keyboardSurface.current?.focus()} className={learningActionClass('link')}>{t('video.keyboardFocus')}</button>
+        <Button type="button" onClick={() => keyboardSurface.current?.focus()} layout="contextual" variant="link">{t('video.keyboardFocus')}</Button>
       </details>
       {playbackError && <p role="alert" className="mb-1 text-sm text-muted-foreground">{t('video.playbackUnavailable')}</p>}
       <div className="flex flex-wrap items-center justify-between gap-x-4">
@@ -243,17 +249,16 @@ export function YouTubePlayer({ videoId, playlistId, title, thumbnail, autoPlay 
             {rates.available.map(rate => <option key={rate} value={rate}>{rate}×</option>)}
           </select>
         </label>}
-        <a href={watchUrl(playlistId ?? videoId, !!playlistId, startAt)} target="_blank" rel="noopener noreferrer"
-          className={learningActionClass('link')}>
+        <Button asChild layout="contextual" variant="link"><a href={watchUrl(playlistId ?? videoId, !!playlistId, startAt)} target="_blank" rel="noopener noreferrer">
           {t('video.watchOnYoutube')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-        </a>
-        {document.fullscreenEnabled && <button type="button" onClick={toggleFullscreen} className={learningActionClass('link')}>
+        </a></Button>
+        {document.fullscreenEnabled && <Button type="button" onClick={toggleFullscreen} layout="contextual" variant="link">
           <Maximize className="h-4 w-4" aria-hidden="true" />{t('video.fullscreen')}
-        </button>}
-        {playing && <button type="button" onClick={reload}
-          className={learningActionClass('link', 'text-muted-foreground')}>
+        </Button>}
+        {playing && <Button type="button" onClick={reload}
+          layout="contextual" variant="link" xstyle={actionStyles.reload}>
           <RotateCcw className="h-4 w-4" aria-hidden="true" />{t('video.reloadPlayer')}
-        </button>}
+        </Button>}
       </div>
     </div>
     {playlistId && <div className="space-y-2 border-t border-input bg-card px-3 py-3 sm:px-4">

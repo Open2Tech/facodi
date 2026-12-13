@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, ExternalLink, RefreshCw, X } from 'lucide-react';
+import { Check, ExternalLink, RefreshCw, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { parseAnalysis, parseScreening } from '@/entities/suggestion/suggestion.api';
 import type { SuggestionDecision } from '@/entities/suggestion/suggestion.types';
@@ -17,8 +17,8 @@ import { ScreeningSignals } from '@/components/suggestion/ScreeningSignals';
 import { SuggestionAnalysis } from '@/components/suggestion/SuggestionAnalysis';
 import { SuggestionTarget } from '@/components/suggestion/SuggestionTarget';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { Button } from '@/components/ui/button';
+import { BackLink } from '@/components/layout/BackLink';
 import { Textarea } from '@/components/ui/textarea';
 import { PageState } from '@/components/layout/PageState';
 import { cn } from '@/lib/utils';
@@ -86,9 +86,7 @@ export default function EditorSuggestions() {
   };
 
   return <div>
-    <Link to="/editor" className={learningActionClass('link', 'mb-6')}>
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('suggestReview.back')}
-    </Link>
+    <BackLink to="/editor">{t('suggestReview.back')}</BackLink>
     <header className="mb-8 max-w-3xl">
       <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('suggestReview.title')}</h1>
       <p className="mt-4 text-muted-foreground">{t('suggestReview.description')}</p>
@@ -97,7 +95,7 @@ export default function EditorSuggestions() {
       <aside aria-labelledby="suggestion-queue">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 id="suggestion-queue" className="font-semibold">{t('suggestReview.queue', { count: queue.data?.length ?? 0 })}</h2>
-          <Button type="button" variant="outline" className={learningActionClass('secondary')} onClick={() => void queue.refetch()} disabled={queue.isFetching}>
+          <Button type="button" layout="contextual" variant="outline" onClick={() => void queue.refetch()} disabled={queue.isFetching}>
             <RefreshCw className={cn('h-4 w-4', queue.isFetching && 'motion-safe:animate-spin')} aria-hidden="true" />{t('playlistReview.refresh')}
           </Button>
         </div>
@@ -152,7 +150,7 @@ export default function EditorSuggestions() {
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-semibold">{t('suggest.analysis.title')}</h3>
             {(!analysis || analysis.state === 'done' || analysis.state === 'failed') &&
-              <Button type="button" variant="outline" className={learningActionClass('secondary')} disabled={retry.isPending} onClick={reanalyse}>
+              <Button type="button" layout="contextual" variant="outline" disabled={retry.isPending} onClick={reanalyse}>
                 <RefreshCw className={cn('h-4 w-4', retry.isPending && 'motion-safe:animate-spin')} aria-hidden="true" />
                 {t(analysis ? 'suggestReview.reanalyse' : 'suggestReview.analyse')}
               </Button>}
@@ -163,10 +161,10 @@ export default function EditorSuggestions() {
           </p>}
           <p className="mt-5 max-w-prose text-sm text-muted-foreground">{t('suggestReview.scope')}</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button variant="outline" className={learningActionClass('secondary')} disabled={review.isPending} onClick={() => open('rejected')}>
+            <Button layout="contextual" variant="outline" disabled={review.isPending} onClick={() => open('rejected')}>
               <X className="h-4 w-4" aria-hidden="true" />{t('suggestReview.reject')}
             </Button>
-            <Button className={learningActionClass()} disabled={review.isPending} onClick={() => open('approved')}>
+            <Button layout="contextual" disabled={review.isPending} onClick={() => open('approved')}>
               <Check className="h-4 w-4" aria-hidden="true" />{t('suggestReview.approve')}
             </Button>
           </div>

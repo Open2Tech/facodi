@@ -13,7 +13,6 @@ import { useCurricularProgress } from '@/features/courses/queries/useCurricularP
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { cn } from '@/lib/utils';
 import { PageState } from '@/components/layout/PageState';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningCardTitle, learningRowFocus } from '@/components/layout/LearningCard';
 
 const SELECT = 'h-11 w-full min-w-0 border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50';
@@ -111,7 +110,7 @@ export function MyCourseView({ className, courses, choice, editing, units, units
           {courseYears(draft?.duration_semesters).map(year => <option key={year} value={year}>{t('catalog.year', { value: year })}</option>)}
         </select>
       </label>
-      <Button type="submit" className={learningActionClass()} disabled={saving || !draftCourse}>{t('myCourse.save')}</Button>
+      <Button type="submit" layout="contextual" disabled={saving || !draftCourse}>{t('myCourse.save')}</Button>
     </form>}
     {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
     <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -135,7 +134,7 @@ export function MyCourseView({ className, courses, choice, editing, units, units
         </h2>
         {choice?.year && <p className="mt-1 text-muted-foreground">{t('catalog.year', { value: choice.year })}</p>}
       </div>
-      <button type="button" onClick={() => { setDraftCourse(choice?.course ?? ''); setDraftYear(choice?.year ? String(choice.year) : ''); onEdit(); }} className={learningActionClass('link')}>{t('myCourse.change')}</button>
+      <Button type="button" onClick={() => { setDraftCourse(choice?.course ?? ''); setDraftYear(choice?.year ? String(choice.year) : ''); onEdit(); }} layout="contextual" variant="link">{t('myCourse.change')}</Button>
     </div>
     {suggested && <div className="mt-6 border border-input border-l-4 border-l-brand-mint bg-card p-4">
       <h3 className="text-sm font-semibold">{t('curricularProgress.suggestion')}</h3>

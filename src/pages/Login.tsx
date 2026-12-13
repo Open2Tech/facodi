@@ -15,9 +15,13 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { FormField } from '@/components/auth/FormField';
 import { PageState } from '@/components/layout/PageState';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { LegalRichText } from '@/components/legal/LegalRichText';
+import * as stylex from '@stylexjs/stylex';
+
+const actionStyles = stylex.create({
+  fullWidth: { width: '100%' },
+});
 
 export default function Login() {
   const { t } = useTranslation();
@@ -53,15 +57,15 @@ function LoginForm({ signup, next, onToggleMode }: { signup: boolean; next: stri
   });
   const busy = googlePending || form.formState.isSubmitting;
   const footer = <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
-    <button type="button" className={learningActionClass('link')} disabled={busy || resending} onClick={onToggleMode}>{t(signup ? 'auth.haveAccount' : 'auth.createAccount')}</button>
-    <Link to="/auth/reset-password" className={learningActionClass('link')}>{t('auth.forgot')}</Link>
+    <Button type="button" layout="contextual" variant="link" disabled={busy || resending} onClick={onToggleMode}>{t(signup ? 'auth.haveAccount' : 'auth.createAccount')}</Button>
+    <Button asChild layout="contextual" variant="link"><Link to="/auth/reset-password">{t('auth.forgot')}</Link></Button>
   </div>;
   if (sent) return <div className="space-y-5">
     <PageState level="h2" title={t('auth.checkEmail')} description={t('auth.confirmDescription')} />
     <p className="break-all text-center text-sm text-muted-foreground">{form.getValues('email')}</p>
     {resent && <p role="status" className="text-sm">{t('auth.resendSent')}</p>}
     {error && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
-    <Button type="button" variant="outline" className={learningActionClass('secondary', 'w-full')} disabled={resending} aria-busy={resending}
+    <Button type="button" layout="contextual" variant="outline" xstyle={actionStyles.fullWidth} disabled={resending} aria-busy={resending}
       onClick={async () => {
         setError('');
         setResent(false);
@@ -80,7 +84,7 @@ function LoginForm({ signup, next, onToggleMode }: { signup: boolean; next: stri
     {footer}
   </div>;
   return <div className="flex flex-col gap-5">
-    <Button type="button" variant="outline" className={learningActionClass('secondary', 'w-full')} disabled={busy}
+    <Button type="button" layout="contextual" variant="outline" xstyle={actionStyles.fullWidth} disabled={busy}
       aria-busy={googlePending} onClick={async () => {
         setError('');
         setGooglePending(true);
@@ -115,7 +119,7 @@ function LoginForm({ signup, next, onToggleMode }: { signup: boolean; next: stri
         {signup && <FormField label={t('auth.name')} error={form.formState.errors.name?.message}>{props => <Input {...props} {...form.register('name')} autoComplete="name" />}</FormField>}
         <FormField label={t('auth.email')} error={form.formState.errors.email?.message}>{props => <Input {...props} {...form.register('email')} type="email" autoComplete="email" />}</FormField>
         <FormField label={t('auth.password')} error={form.formState.errors.password?.message}>{props => <Input {...props} {...form.register('password')} type="password" autoComplete={signup ? 'new-password' : 'current-password'} />}</FormField>
-        <Button type="submit" className={learningActionClass('primary', 'w-full')} disabled={busy} aria-busy={form.formState.isSubmitting}>{t(form.formState.isSubmitting ? 'common.working' : signup ? 'auth.signup' : 'auth.login')}</Button>
+        <Button type="submit" layout="contextual" xstyle={actionStyles.fullWidth} disabled={busy} aria-busy={form.formState.isSubmitting}>{t(form.formState.isSubmitting ? 'common.working' : signup ? 'auth.signup' : 'auth.login')}</Button>
       </fieldset>
     </form>
     <p className="text-sm text-muted-foreground"><LegalRichText text={t('auth.legalNotice')} /></p>

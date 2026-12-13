@@ -2,7 +2,6 @@ import { citationFiles } from '@/entities/course/citation';
 import { nativeStudyModulePath } from '@/entities/course/course.paths';
 import { AcademicSource } from '@/components/course/AcademicSource';
 import { CULTURE_SOURCE_TYPES, cultureInfo, culturePublicCredit } from '@/entities/course/culture';
-import { learningActionClass } from '@/components/layout/learningActionClass';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { ResourceRelatedList } from '@/components/resource/ResourceRelatedList';
@@ -41,6 +40,12 @@ import { cn } from '@/lib/utils';
 import { ResourceFeedback } from '@/components/resource/ResourceFeedback';
 import { studyTopics } from '@/shared/lib/topicTags';
 import { useContextSearchParams } from '@/shared/hooks/useContextSearchParams';
+import * as stylex from '@stylexjs/stylex';
+import { spacing } from '@/shared/design/constants.stylex';
+
+const actionStyles = stylex.create({
+  afterContent: { marginTop: spacing.md },
+});
 
 const SEQUENCE_WINDOW = 5;
 const MIRRORS = ['course', 'curricular_unit'];
@@ -152,14 +157,14 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
 
   // On small screens a video page shows the player right after the title; the actions follow the player.
   const renderActions = (className?: string) => <div className={cn('flex flex-col gap-3', className)}>
-    {!hasPlayer && (source ? <Button asChild className={learningActionClass()}><a href={source} target="_blank" rel="noopener noreferrer">{t(isVideo ? 'video.watchOnYoutube' : 'catalog.source')}<ArrowUpRight /></a></Button>
+    {!hasPlayer && (source ? <Button asChild layout="contextual"><a href={source} target="_blank" rel="noopener noreferrer">{t(isVideo ? 'video.watchOnYoutube' : 'catalog.source')}<ArrowUpRight /></a></Button>
       : resource.source_url && <p role="alert" className="text-destructive">{t('validation.url')}</p>)}
-    {!player && <Button variant="outline" className={learningActionClass('secondary')} onClick={() => setNotesOpen(true)} aria-haspopup="dialog" aria-expanded={notesOpen}>
+    {!player && <Button layout="contextual" variant="outline" onClick={() => setNotesOpen(true)} aria-haspopup="dialog" aria-expanded={notesOpen}>
       <NotebookPen />{t('notes.open')}
       {notes.length > 0 && <span className="ml-auto border border-foreground bg-primary px-1.5 font-mono text-xs tabular-nums text-primary-foreground">{notes.length}</span>}
     </Button>}
     <ShareButton title={resource.title} />
-    <Link to={contribute} className={learningActionClass('link')}><MessageSquarePlus className="h-4 w-4" aria-hidden="true" />{t('video.suggest')}</Link>
+    <Button asChild layout="contextual" variant="link"><Link to={contribute}><MessageSquarePlus className="h-4 w-4" aria-hidden="true" />{t('video.suggest')}</Link></Button>
   </div>;
 
   return <article>
@@ -364,7 +369,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
             <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{t('video.licenseVerified')}</dt><dd className="text-right">{t(info.licenseVerified ? 'common.yes' : 'common.no')}</dd></div>
           </dl>
           <p className="mt-4 max-w-prose text-sm leading-relaxed">{t('video.rights')}</p>
-          <Link to={contribute} className={learningActionClass('link', 'mt-4')}>{t('video.suggest')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+          <Button asChild layout="contextual" variant="link" xstyle={actionStyles.afterContent}><Link to={contribute}>{t('video.suggest')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
         </section>}
 
         {!!channelVideos.data?.length && <section aria-labelledby="video-channel">
