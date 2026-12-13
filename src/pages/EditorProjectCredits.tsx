@@ -1,12 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheck, UsersRound } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  listApprovedProjectCredits, listProjectCreditCandidates, reviewProjectCredit, revokeProjectCredit,
-} from '@/entities/project/project.api';
-import { projectKeys } from '@/entities/project/project.keys';
+  useApprovedProjectCredits, useProjectCreditCandidates, useReviewProjectCredit, useRevokeProjectCredit,
+} from '@/features/project/useProjectCredits';
 import { Button } from '@/components/ui/button';
 import { BackLink } from '@/components/layout/BackLink';
 import { Input } from '@/components/ui/input';
@@ -14,17 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { PageState } from '@/components/layout/PageState';
 import { NativeSelect } from '@/components/ui/native-select';
 
-type Candidate = {
-  id: string;
-  slug: string;
-  display_name: string;
-  role_label: string;
-  headline: string;
-  description: string;
-};
-
-const queueKey = projectKeys.creditCandidates();
-const listCandidates = (): Promise<Candidate[]> => listProjectCreditCandidates();
+type Candidate = NonNullable<ReturnType<typeof useProjectCreditCandidates>['data']>[number];
 
 function CreditForm({ candidate, onReviewed, onBusyChange }: { candidate: Candidate; onReviewed: () => void; onBusyChange: (busy: boolean) => void }) {
   const { t } = useTranslation();
@@ -35,10 +23,15 @@ function CreditForm({ candidate, onReviewed, onBusyChange }: { candidate: Candid
   const [consentBasis,setConsentBasis] = useState('direct_written_confirmation');
   const [note,setNote] = useState('');
   const [ack,setAck] = useState(false);
-  const mutation = useMutation({
-    mutationFn: async () => {
-      if (!ack) throw new Error(t('projectCredits.ackRequired'));
-      await reviewProjectCredit({
+  const mutation = useReviewProjectCredit();
+
+  const submitting = useRef(false);
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!ack || mutation.isPending || submitting.current) return;
+    submitting.current = true; onBusyChange(true);
+    try {
+      await mutation.mutateAsync({ acknowledged: ack, review: {
         p_profile_id: candidate.id,
         p_role_label: roleLabel.trim(),
         p_headline: headline.trim(),
@@ -46,17 +39,10 @@ function CreditForm({ candidate, onReviewed, onBusyChange }: { candidate: Candid
         p_public_source_url: publicSource.trim(),
         p_consent_basis: consentBasis,
         p_review_note: note.trim(),
-      });
-    },
-    onSuccess: () => { toast.success(t('projectCredits.saved')); onReviewed(); },
-  });
-
-  const submitting = useRef(false);
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!ack || mutation.isPending || submitting.current) return;
-    submitting.current = true; onBusyChange(true);
-    try { await mutation.mutateAsync(); }
+      } });
+      toast.success(t('projectCredits.saved'));
+      onReviewed();
+    }
     catch { /* Mutation error remains visible in the form. */ }
     finally { submitting.current = false; onBusyChange(false); }
   };
@@ -115,38 +101,14 @@ function CreditForm({ candidate, onReviewed, onBusyChange }: { candidate: Candid
   </form>;
 }
 
-
-type ApprovedContributor = { id: string; display_name: string; role_label: string };
-
 function PublishedCredits() {
   const { t } = useTranslation();
-  const client = useQueryClient();
   const [withdrawId, setWithdrawId] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [acknowledged, setAcknowledged] = useState(false);
-  const query = useQuery({
-    queryKey: projectKeys.approvedCredits(),
-    queryFn: (): Promise<ApprovedContributor[]> => listApprovedProjectCredits(),
-  });
+  const query = useApprovedProjectCredits();
   const withdrawing = useRef(false);
-  const revoke = useMutation({
-    mutationFn: async (profileId: string) => {
-      if (!acknowledged || reason.trim().length < 25) {
-        throw new Error(t('projectCredits.withdrawValidation'));
-      }
-      await revokeProjectCredit(profileId, reason.trim());
-    },
-    onSuccess: async () => {
-      setWithdrawId(null);
-      setReason('');
-      setAcknowledged(false);
-      await Promise.all([
-        client.invalidateQueries({ queryKey: projectKeys.approvedCredits() }),
-        client.invalidateQueries({ queryKey: projectKeys.publicDirectory() }),
-      ]);
-      toast.success(t('projectCredits.withdrawSuccess'));
-    },
-  });
+  const revoke = useRevokeProjectCredit();
   return <section className="mt-12 border-t border-input pt-9" aria-labelledby="approved-credits-title">
     <h2 id="approved-credits-title" className="text-2xl font-semibold">{t('projectCredits.approvedTitle')}</h2>
     <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
@@ -169,7 +131,7 @@ function PublishedCredits() {
           </Button>
         </div>
         {withdrawId === profile.id && <form className="mt-5 min-w-0 max-w-2xl space-y-4 border border-input p-4 sm:p-5" aria-busy={revoke.isPending}
-          onSubmit={async event => { event.preventDefault(); if (withdrawing.current || revoke.isPending || !query.isSuccess || !query.data.some(row => row.id === profile.id) || !acknowledged || reason.trim().length < 25) return; withdrawing.current = true; try { await revoke.mutateAsync(profile.id); } catch { /* Display mutation error. */ } finally { withdrawing.current = false; } }}>
+          onSubmit={async event => { event.preventDefault(); if (withdrawing.current || revoke.isPending || !query.isSuccess || !query.data.some(row => row.id === profile.id) || !acknowledged || reason.trim().length < 25) return; withdrawing.current = true; try { await revoke.mutateAsync({ profileId: profile.id, reason, acknowledged }); setWithdrawId(null); setReason(''); setAcknowledged(false); toast.success(t('projectCredits.withdrawSuccess')); } catch { /* Display mutation error. */ } finally { withdrawing.current = false; } }}>
           <p className="text-sm font-semibold">{t('projectCredits.withdrawConfirm')}</p>
           <label className="block space-y-2 text-sm font-medium">
             <span>{t('projectCredits.withdrawReason')}</span>
@@ -202,8 +164,7 @@ export default function EditorProjectCredits() {
   const { t } = useTranslation();
   const [selectedId,setSelectedId] = useState('');
   const [creditBusy,setCreditBusy] = useState(false);
-  const client = useQueryClient();
-  const queue = useQuery({ queryKey: queueKey, queryFn: listCandidates });
+  const queue = useProjectCreditCandidates();
   const selected = queue.data?.find(c => c.id === selectedId) ?? queue.data?.[0];
 
   return <article>
@@ -236,8 +197,7 @@ export default function EditorProjectCredits() {
             </ul>
           </nav>
           {selected && <CreditForm key={selected.id} candidate={selected} onBusyChange={setCreditBusy}
-            onReviewed={() => { setSelectedId(''); void client.invalidateQueries({queryKey:queueKey});
-              void client.invalidateQueries({queryKey:projectKeys.publicDirectory()}); }} />}
+            onReviewed={() => setSelectedId('')} />}
         </div>}
     <PublishedCredits />
     <p className="mt-8 border-t border-input pt-5 text-sm text-muted-foreground">{t('projectCredits.footer')}</p>

@@ -2,7 +2,7 @@ import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import type { Database } from '@/integrations/supabase/types';
 
-type ParticipationInsert = Database['facodi']['Tables']['community_participation_requests']['Insert'];
+export type ParticipationInsert = Database['facodi']['Tables']['community_participation_requests']['Insert'];
 export type ParticipationDecision = 'accepted' | 'rejected';
 
 export async function listPendingParticipationRequests() {

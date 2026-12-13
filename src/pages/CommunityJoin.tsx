@@ -1,12 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, HeartHandshake, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/features/auth/useAuth';
 import {
-  listMyParticipationRequests, submitParticipationRequest, withdrawParticipationRequest,
-} from '@/entities/community/community.api';
-import { communityKeys } from '@/entities/community/community.keys';
+  useMyParticipationRequests, useSubmitParticipation, useWithdrawParticipation,
+} from '@/features/community/useParticipation';
 import { Button } from '@/components/ui/button';
 import { BackLink } from '@/components/layout/BackLink';
 import { Input } from '@/components/ui/input';
@@ -21,54 +19,28 @@ type Interest = typeof interests[number];
 export default function CommunityJoin() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const client = useQueryClient();
   const [interest, setInterest] = useState<Interest>('developer');
   const [motivation, setMotivation] = useState('');
   const [portfolioUrl, setPortfolioUrl] = useState('');
   const [consent, setConsent] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const history = useQuery({
-    queryKey: communityKeys.mine(user?.id),
-    enabled: !!user,
-    queryFn: () => listMyParticipationRequests(user!.id),
-  });
+  const history = useMyParticipationRequests(user?.id);
   const [withdrawId, setWithdrawId] = useState<string | null>(null);
-  const withdrawal = useMutation({
-    mutationFn: async (id: string) => {
-      if (!user) throw new Error(t('communityJoin.consentRequired'));
-      const data = await withdrawParticipationRequest(id, user.id);
-      if (!data || data.length !== 1) throw new Error(t('communityJoin.withdrawUnavailable'));
-    },
-    onSuccess: async () => {
-      setWithdrawId(null);
-      await client.invalidateQueries({ queryKey: communityKeys.participation() });
-    },
-  });
-  const submit = useMutation({
-    mutationFn: async () => {
-      if (!user || !consent) throw new Error(t('communityJoin.consentRequired'));
-      await submitParticipationRequest({
-        submitted_by: user.id,
-        interest,
-        motivation: motivation.trim(),
-        portfolio_url: portfolioUrl.trim() || null,
-        consent_to_contact: true,
-      });
-    },
-    onSuccess: async () => {
-      setSuccess(true);
-      setMotivation('');
-      setPortfolioUrl('');
-      setConsent(false);
-      await client.invalidateQueries({ queryKey: communityKeys.participation() });
-    },
-  });
+  const withdrawal = useWithdrawParticipation(user?.id);
+  const submit = useSubmitParticipation(user?.id);
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submit.isPending || !user || !consent || motivation.trim().length < 30) return;
     setSuccess(false);
-    submit.mutate();
+    submit.mutate({ interest, motivation, portfolioUrl, consent }, {
+      onSuccess: () => {
+        setSuccess(true);
+        setMotivation('');
+        setPortfolioUrl('');
+        setConsent(false);
+      },
+    });
   };
 
   return <article className="mx-auto max-w-3xl">
@@ -142,7 +114,7 @@ export default function CommunityJoin() {
                 {withdrawal.error && <p role="alert" className="text-sm text-destructive">{withdrawal.error.message}</p>}
                 <div className="flex flex-wrap gap-2">
                   <Button layout="contextual" type="button" disabled={withdrawal.isPending}
-                    onClick={() => withdrawal.mutate(item.id)}>{t('communityJoin.withdrawConfirmButton')}</Button>
+                    onClick={() => withdrawal.mutate(item.id, { onSuccess: () => setWithdrawId(null) })}>{t('communityJoin.withdrawConfirmButton')}</Button>
                   <Button layout="contextual" variant="outline" type="button" disabled={withdrawal.isPending}
                     onClick={() => setWithdrawId(null)}>{t('common.cancel')}</Button>
                 </div>

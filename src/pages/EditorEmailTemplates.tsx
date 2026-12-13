@@ -1,21 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, FileCheck2, MailCheck, ShieldAlert } from 'lucide-react';
-import { listFacodiEmailTemplates } from '@/entities/editorial/emailTemplates.api';
-import { editorialKeys } from '@/entities/editorial/editorial.keys';
+import { useEmailTemplates } from '@/features/editorial/useEmailTemplates';
 import { Button } from '@/components/ui/button';
 import { PageState } from '@/components/layout/PageState';
 
 export default function EditorEmailTemplates() {
   const { t } = useTranslation();
   const [selectedKey,setSelectedKey] = useState('');
-  const query = useQuery({
-    queryKey:editorialKeys.emailTemplates('pt-PT'),
-    queryFn:listFacodiEmailTemplates,
-    staleTime:5 * 60_000,
-  });
+  const query = useEmailTemplates();
   const selected = query.data?.find(x=>x.template_key===selectedKey) ?? query.data?.[0];
   const count=query.data?.length ?? 0;
   return <article className="space-y-8">
