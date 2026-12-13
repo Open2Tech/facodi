@@ -21,3 +21,7 @@ This bounded operational SQL is not a schema migration. Run only on the shared p
 ## Publication preflight
 
 `release-preflight.sql` reports object/video identity, publication state, provider metadata, recorded project licence and native sequence eligibility without changing data. The generic editor's publish action updates the learning object only, so it must not be used as evidence that the underlying YouTube record or sequence relations have been released. The cultural review page surfaces these discrepancies and separately displays documented producer licensing conditions. An actual independent editorial decision and a consistent release operation are still required; no review is inferred from these indicators.
+
+## Geography maintenance
+
+After a cultural batch is published, run `normalize-geography.sql` as a manual, scoped maintenance operation. Review the exact mapping and use a transaction with the final COMMIT replaced by ROLLBACK for a dry run. Existing country codes and studio locations are never overwritten, original labels are retained, and unknown labels are reported for editorial investigation. This only normalizes existing metadata; it neither verifies a film's nationality nor approves publication. A replay with unchanged data should report zero updated rows. No cron, schema change or automatic approval is introduced.
