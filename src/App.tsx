@@ -1,10 +1,10 @@
-import { useTranslation } from 'react-i18next';
 import { MY_ROUTES, LEGACY_MY_ROUTES } from '@/shared/lib/navigation';
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, Outlet, NavLink, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import FacodiLayout from '@/components/layout/FacodiLayout';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { PageState } from '@/components/layout/PageState';
+import { PersonalLayout } from '@/components/layout/PersonalLayout';
 import { useAuth } from '@/features/auth/useAuth';
 import { LEGAL_DOCUMENTS, legalPath } from '@/components/legal/legalDocuments';
 
@@ -59,24 +59,6 @@ function LegacyModulesRedirect() {
 function PersonalRedirect({ to }: { to: string }) {
   const { search, hash, state } = useLocation();
   return <Navigate to={{ pathname: to, search, hash }} state={state} replace />;
-}
-
-function PersonalLayout() {
-  const { t } = useTranslation();
-  const links = [
-    [MY_ROUTES.overview, 'nav.personalOverview'],
-    [MY_ROUTES.barbarizers, 'barbarizador.title'],
-    [MY_ROUTES.notes, 'nav.notes'],
-    [MY_ROUTES.profile, 'nav.profile'],
-  ] as const;
-  return <>
-    <nav aria-label={t('nav.dashboard')} className="mb-6 flex flex-wrap gap-1 border-b border-border pb-2">
-      {links.map(([to, label]) => <NavLink key={to} to={to} end className={({ isActive }) =>
-        `inline-flex min-h-11 items-center px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`
-      }>{t(label)}</NavLink>)}
-    </nav>
-    <Suspense fallback={<PageState loading />}><Outlet /></Suspense>
-  </>;
 }
 
 export function AppRoutes() {
