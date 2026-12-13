@@ -70,13 +70,18 @@
     --control-outline: rgb(255 255 255 / 10%);
     --ink: 222 60% 6%;
   }
-  * { @apply border-border; }
+  * { border-color: hsl(var(--border)); }
   html {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--foreground) / 0.32) transparent;
   }
   body {
-    @apply min-h-screen bg-background font-sans text-foreground antialiased;
+    min-height: 100vh;
+    background-color: hsl(var(--background));
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    color: hsl(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     caret-color: hsl(var(--foreground));
   }
   .dark body {
@@ -85,9 +90,51 @@
   h1, h2, h3 { text-wrap: balance; overflow-wrap: anywhere; }
   p { text-wrap: pretty; }
   a { text-underline-offset: 4px; }
-  a, button, input, select, textarea { @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground; }
+  :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid hsl(var(--foreground));
+    outline-offset: 4px;
+  }
   input::placeholder, textarea::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
   ::selection { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+}
+
+/* Distinct exit names let Radix Presence keep overlays mounted until animationend. */
+@keyframes facodi-surface-enter {
+  from { opacity: var(--facodi-enter-opacity, 0); translate: var(--facodi-enter-offset, 0 0); scale: var(--facodi-enter-scale, 1); }
+}
+@keyframes facodi-surface-exit {
+  to { opacity: 0; scale: var(--facodi-exit-scale, 1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .facodi-overlay-fade { --facodi-surface-duration: 150ms; }
+  .facodi-overlay-panel { --facodi-surface-duration: 200ms; }
+  .facodi-popover-motion {
+    --facodi-surface-duration: 150ms;
+    --facodi-enter-scale: 0.95;
+    --facodi-exit-scale: 0.95;
+  }
+  .facodi-popover-motion[data-side="bottom"] { --facodi-enter-offset: 0 -0.5rem; }
+  .facodi-popover-motion[data-side="top"] { --facodi-enter-offset: 0 0.5rem; }
+  .facodi-popover-motion[data-side="left"] { --facodi-enter-offset: 0.5rem 0; }
+  .facodi-popover-motion[data-side="right"] { --facodi-enter-offset: -0.5rem 0; }
+  [data-facodi-sheet-side] { --facodi-enter-opacity: 1; }
+  [data-facodi-sheet-side="top"] { --facodi-enter-offset: 0 -100%; }
+  [data-facodi-sheet-side="bottom"] { --facodi-enter-offset: 0 100%; }
+  [data-facodi-sheet-side="left"] { --facodi-enter-offset: -100% 0; }
+  [data-facodi-sheet-side="right"] { --facodi-enter-offset: 100% 0; }
+
+  .facodi-overlay-fade[data-state="open"],
+  .facodi-popover-motion:is([data-state="open"], [data-state="instant-open"], [data-state="delayed-open"]) {
+    animation: facodi-surface-enter var(--facodi-surface-duration) ease;
+  }
+  .facodi-overlay-fade[data-state="closed"],
+  .facodi-popover-motion[data-state="closed"] {
+    animation: facodi-surface-exit var(--facodi-surface-duration) ease;
+  }
+  [data-facodi-sheet-side][data-state="open"] {
+    animation: facodi-surface-enter 500ms ease-in-out;
+  }
 }
 
 /* Minimum readable size for IBM Plex Mono labels while preserving 12px sans-serif

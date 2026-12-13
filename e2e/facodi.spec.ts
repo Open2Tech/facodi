@@ -434,9 +434,11 @@ for (const [width, height] of [[320, 568], [375, 667], [768, 500]]) {
     await page.setViewportSize({ width, height });
     await page.goto('/about');
     const trigger = page.getByRole('button', { name: 'Open menu' });
+    await page.emulateMedia({ reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
     await trigger.click();
     const sheet = page.getByRole('dialog', { name: 'Main navigation' });
     await expect(sheet).toBeVisible();
+    await expect(sheet).toHaveCSS('animation-name', width === 320 ? 'none' : 'facodi-surface-enter');
     const language = sheet.getByRole('combobox', { name: 'Language' });
     await language.scrollIntoViewIfNeeded();
     await expect(language).toBeInViewport();
@@ -462,6 +464,7 @@ for (const [width, height] of [[320, 568], [375, 667], [768, 500]]) {
     await expect(trigger).toBeFocused();
     await trigger.click();
     await sheet.getByRole('link', { name: 'Units', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Curricular units', level: 1 })).toBeVisible();
     await expect(sheet).toBeHidden();
     await trigger.click();
     await sheet.getByRole('searchbox').fill('partial derivatives');

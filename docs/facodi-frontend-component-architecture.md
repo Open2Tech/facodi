@@ -48,6 +48,10 @@ The reproducible audit is `bun run audit:ui`. Current findings:
   and package (35 to 34 production dependencies). The native label retains
   its `htmlFor` association. `Checkbox` keeps Radix behavior but owns its
   visual variants; decorative `Skeleton` placeholders have typed shapes.
+- Radix overlays now use shared browser-native motion rules in `src/index.css`.
+  These consume Radix state and placement attributes, preserve exit lifetimes,
+  and omit motion under reduced-motion settings. `tailwindcss-animate` and
+  the global `@apply` rules are gone; Tailwind utility generation remains.
 - Remaining Tailwind use is tracked by `bun run audit:ui`.
   Treat `className` counts as a proxy, not a count of Tailwind-dependent
   components: CSS and third-party classes may remain after the migration.

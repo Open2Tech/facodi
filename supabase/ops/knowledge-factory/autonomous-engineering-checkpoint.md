@@ -1040,6 +1040,10 @@ worktree or production data was removed.
   the unused Radix Label dependency is gone. Local lint, typecheck,
   production-mode Vite build, eleven focused unit tests, and Chromium
   keyboard and preference-persistence checks against compiled CSS passed.
+- Follow-up: replaced `tailwindcss-animate` with shared native motion rules
+  for Radix portals and removed global `@apply` rules. Frozen install,
+  typecheck, lint, production-mode Vite build, four focused unit tests,
+  and ten compiled Chromium scenarios passed, including reduced motion.
 - Next executable action: migrate `Button` together with `asChild`,
   learning-action links, and alert-dialog actions. Tailwind and its tooling
   remain required by live UI; do not remove them before parity checks.
