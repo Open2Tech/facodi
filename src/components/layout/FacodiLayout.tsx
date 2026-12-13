@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, CloudOff } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import * as stylex from '@stylexjs/stylex';
 import { useSeoClaims } from '@/components/layout/seoClaims';
 import { LEGAL_DOCUMENTS, legalPath } from '@/components/legal/legalDocuments';
 import { useAuth } from '@/features/auth/useAuth';
@@ -14,11 +15,67 @@ import { LEARNER_PROFILE_COLLECTION_ENABLED } from '@/entities/learner/learnerPr
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { MobileTabBar } from '@/components/layout/MobileTabBar';
 import { hasPendingUpdate, useOnline } from '@/shared/lib/pwa';
+import { dimensions, layers, spacing } from '@/shared/design/constants.stylex';
+import { colors } from '@/shared/design/tokens.stylex';
 
 // Do not pull profile collection code into the public shell while the release gate is closed.
 const LearnerProfileInvitation = lazy(() => import('@/components/profile/LearnerProfileInvitation').then(module => ({ default: module.LearnerProfileInvitation })));
 
 const footerLink = 'inline-flex min-h-11 max-w-full items-center [overflow-wrap:anywhere] font-medium underline-offset-4 transition-colors motion-reduce:transition-none hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+
+const styles = stylex.create({
+  frame: {
+    display: 'flex',
+    flexDirection: 'column',
+    minHeight: '100vh',
+    paddingLeft: 'env(safe-area-inset-left)',
+    paddingRight: 'env(safe-area-inset-right)',
+    paddingBottom: {
+      default: `calc(${dimensions.phoneTabsHeight} + env(safe-area-inset-bottom))`,
+      '@media (max-width: 799px) and (max-height: 500px)': `calc(${dimensions.compactPhoneTabsHeight} + env(safe-area-inset-bottom))`,
+      '@media (min-width: 800px)': 0,
+    },
+  },
+  main: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '0%',
+    marginInline: 'auto',
+    width: '100%',
+    maxWidth: dimensions.pageMaxWidth,
+    minHeight: `calc(100svh - ${dimensions.desktopHeaderHeight})`,
+    paddingBlock: { default: spacing.xl, '@media (min-width: 640px)': spacing.xxl },
+    paddingInline: { default: spacing.pageGutter, '@media (min-width: 1024px)': spacing.xl },
+    outlineStyle: 'none',
+  },
+  connectivity: {
+    display: { default: 'block', '@media print': 'none' },
+    pointerEvents: 'none',
+    position: 'fixed',
+    left: 0,
+    right: 0,
+    bottom: {
+      default: `calc(${dimensions.phoneTabsHeight} + env(safe-area-inset-bottom))`,
+      '@media (max-width: 799px) and (max-height: 500px)': `calc(${dimensions.compactPhoneTabsHeight} + env(safe-area-inset-bottom))`,
+      '@media (min-width: 800px)': 0,
+    },
+    zIndex: layers.bottomNavigation,
+  },
+  offlineNotice: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingInline: spacing.pageGutter,
+    paddingBlock: spacing.xs,
+    backgroundColor: colors.ink,
+    color: colors.inkForeground,
+    textAlign: 'center',
+    fontSize: '0.75rem',
+    lineHeight: '1rem',
+  },
+  offlineIcon: { flexShrink: 0 },
+});
 
 export default function FacodiLayout() {
   const { t, i18n } = useTranslation();
@@ -42,7 +99,7 @@ export default function FacodiLayout() {
       : [{ to: '/login', title: t('nav.login') }, { to: '/notes', title: t('nav.notes') }] },
   ];
   const legalLinks = LEGAL_DOCUMENTS.map(document => ({ to: legalPath(document), title: t(`legal.nav.${document}`) }));
-  return <div className="flex min-h-screen flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] max-[799px]:pb-[calc(4rem+env(safe-area-inset-bottom))] max-[799px]:[@media(max-height:500px)]:pb-[calc(3rem+env(safe-area-inset-bottom))]">
+  return <div {...stylex.props(styles.frame)}>
     <Helmet>
       {!seoClaims.page && <title>{`FACODI — ${t('brand.tagline')}`}</title>}
       {!seoClaims.page && <meta name="description" content={t('brand.description')} />}
@@ -50,12 +107,12 @@ export default function FacodiLayout() {
     </Helmet>
     <SectionLink hash="#main" className="sr-only z-50 bg-primary p-4 text-primary-foreground focus:not-sr-only focus:absolute">{t('nav.skip')}</SectionLink>
     <SiteHeader />
-    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 max-[799px]:[@media(max-height:500px)]:bottom-[calc(3rem+env(safe-area-inset-bottom))] min-[800px]:bottom-0 print:hidden">
-      {!online && <p className="flex items-center justify-center gap-2 bg-ink px-5 py-2 text-center text-xs text-ink-foreground"><CloudOff className="size-4 shrink-0" aria-hidden="true" />{t('connectivity.offline')}</p>}
+    <div role="status" {...stylex.props(styles.connectivity)}>
+      {!online && <p {...stylex.props(styles.offlineNotice)}><CloudOff size={16} {...stylex.props(styles.offlineIcon)} aria-hidden="true" />{t('connectivity.offline')}</p>}
     </div>
     {/* At least one screen tall (minus the 5rem header), so the footer starts below the fold while a page loads
         its data and never jumps into view (cumulative layout shift). */}
-    <main id="main" tabIndex={-1} className="mx-auto min-h-[calc(100svh-5rem)] w-full max-w-7xl flex-1 px-5 py-8 outline-none sm:py-12 lg:px-8">
+    <main id="main" tabIndex={-1} {...stylex.props(styles.main)}>
       {LEARNER_PROFILE_COLLECTION_ENABLED && user && !user.is_anonymous && role === 'user' && <Suspense fallback={null}><LearnerProfileInvitation key={user.id} userId={user.id} /></Suspense>}
       <Outlet />
     </main>

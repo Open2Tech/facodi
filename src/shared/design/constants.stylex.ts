@@ -6,6 +6,10 @@ export const breakpoints = stylex.defineConsts({
 
 export const dimensions = stylex.defineConsts({
   borderThin: '1px',
+  compactPhoneTabsHeight: '3rem',
+  desktopHeaderHeight: '5rem',
+  pageMaxWidth: '80rem',
+  phoneTabsHeight: '4rem',
   progress: '10px',
   touch: '44px',
 });
@@ -41,6 +45,7 @@ export const shadows = stylex.defineConsts({
 export const spacing = stylex.defineConsts({
   lg: '24px',
   md: '16px',
+  pageGutter: '20px',
   sm: '12px',
   xl: '32px',
   xs: '8px',

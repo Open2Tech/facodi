@@ -64,7 +64,7 @@ for (const width of [375, 768, 1280, 1440]) {
   });
 }
 
-test('phone tabs keep accessible names in short viewports and hide for print', async ({ page }) => {
+test('phone tabs keep accessible names and clear the offline status in short viewports', async ({ page, context }) => {
   await page.setViewportSize({ width: 799, height: 500 });
   await page.goto('/');
   const tabs = page.getByRole('navigation', { name: 'Main areas' });
@@ -72,11 +72,21 @@ test('phone tabs keep accessible names in short viewports and hide for print', a
   await expect(explore).toBeVisible();
   await expect(explore).toHaveCSS('height', '48px');
   await expect(explore.getByText('Explore')).toHaveCSS('clip-path', 'inset(50%)');
+  await context.setOffline(true);
+  const offline = page.getByRole('status').filter({ hasText: 'You are offline.' });
+  await expect(offline).toBeVisible();
+  const gap = await offline.evaluate((notice, tabBar) =>
+    tabBar.getBoundingClientRect().top - notice.getBoundingClientRect().bottom, await tabs.elementHandle());
+  expect(Math.abs(gap)).toBeLessThanOrEqual(1);
   await page.emulateMedia({ media: 'print' });
   await expect(tabs).toBeHidden();
+  await expect(offline).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
   await page.setViewportSize({ width: 800, height: 500 });
   await expect(tabs).toBeHidden();
+  await expect(offline).toHaveCSS('bottom', '0px');
+  await context.setOffline(false);
+  await expect(offline).toBeHidden();
 });
 
 for (const width of [375, 1280]) {
