@@ -88,6 +88,10 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   No leitor, a aula aparece antes dos materiais complementares; só a
   conclusão espera pela leitura dos materiais. O contexto curricular, não
   utilizado nesse leitor, é consultado apenas na página nativa do módulo.
+  Ambos apresentam autoria, instituição, ano e tipo quando declarados na
+  fonte ligada. A consulta existente projeta apenas os campos públicos de
+  proveniência. No leitor, a referência curada prevalece sobre o mesmo URL
+  nos metadados da aula, sem duplicar o link original nem inferir licença.
   [readAllPages](../src/shared/api/supabase/pagination.ts) centraliza a
   paginação completa de coleções sem devolver sucesso parcial em erro.
   As RPCs JSON de estudo passam por
