@@ -9,6 +9,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/com
 import { Separator } from '@/components/ui/separator';
 import { HeaderSearch } from '@/components/layout/HeaderSearch';
 import { InstallAppPrompt } from '@/components/layout/InstallAppPrompt';
+import { BrandRule } from '@/components/layout/BrandRule';
 import { useStandalone } from '@/shared/lib/pwa';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
@@ -102,14 +103,7 @@ export function SiteHeader() {
     );
 
   return <header data-site-header className="sticky top-0 z-30 border-b border-foreground/25 bg-background pt-[env(safe-area-inset-top)] [@media(max-height:500px)]:static">
-    <div aria-hidden="true" className="grid h-1 grid-cols-6">
-      <span className="bg-primary" />
-      <span className="bg-brand-orange" />
-      <span className="bg-brand-pink" />
-      <span className="bg-brand-cyan" />
-      <span className="bg-brand-mint" />
-      <span className="bg-brand-coral" />
-    </div>
+    <BrandRule variant="header" />
     <div className="mx-auto flex h-14 max-w-screen-2xl items-center justify-between gap-3 px-4 min-[800px]:h-20 min-[800px]:px-5 min-[800px]:max-xl:grid min-[800px]:max-xl:h-auto min-[800px]:max-xl:grid-cols-[auto_1fr_auto] min-[800px]:max-xl:gap-x-4 min-[800px]:max-xl:gap-y-0 min-[800px]:max-xl:px-5 xl:gap-2 xl:px-4 2xl:gap-3 2xl:px-8">
       {showBack && <Button type="button" variant="ghost" size="icon" className="-ml-2 size-11 shrink-0 min-[800px]:hidden" aria-label={t('nav.back')} onClick={() => navigate(-1)}><ArrowLeft /></Button>}
       <Link to="/" aria-label={t('brand.home')} aria-describedby={betaDescriptionId} className="mr-auto flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight min-[800px]:mr-0 min-[800px]:text-2xl min-[800px]:max-xl:col-start-1 min-[800px]:max-xl:row-start-1 min-[800px]:max-xl:h-16 xl:max-2xl:text-xl">
