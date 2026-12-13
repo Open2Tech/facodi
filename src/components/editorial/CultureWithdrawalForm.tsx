@@ -39,7 +39,7 @@ function WithdrawalForm({ snapshot, title, onWithdraw, onCancel }: Props) {
           onChange={event => setReason(event.target.value)} />}
       </FormField>
       <label htmlFor={checkId} className="flex min-h-11 cursor-pointer items-start gap-3 border border-input p-3 text-sm">
-        <Checkbox id={checkId} checked={confirm} disabled={state !== 'idle'} className="mt-1 h-5 w-5"
+        <Checkbox id={checkId} checked={confirm} disabled={state !== 'idle'} variant="aligned"
           onCheckedChange={value => setConfirm(value === true)} />
         <span className="min-w-0 break-words">{t('culture.withdrawal.confirm')}</span>
       </label>

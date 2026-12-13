@@ -18,9 +18,9 @@ export function PageState({ loading, title, description, retry, level = 'h1', co
   )}>
     <span className={compact ? undefined : 'sr-only'}>{t('common.loading')}</span>
     {!compact && <div aria-hidden="true" className="space-y-5">
-      <Skeleton className="h-10 w-2/3 motion-reduce:animate-none" />
-      <Skeleton className="h-6 w-full motion-reduce:animate-none" />
-      <Skeleton className="h-48 w-full motion-reduce:animate-none" />
+      <Skeleton shape="heading" />
+      <Skeleton shape="line" />
+      <Skeleton shape="panel" />
     </div>}
   </div>;
   const Container = compact ? 'div' : 'section';

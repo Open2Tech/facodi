@@ -6,8 +6,9 @@ This is the operational contract for adding and migrating frontend components.
 It turns the existing FACODI visual system into predictable, typed APIs without
 creating a second component package or changing the application identity.
 
-StyleX has a production build path and a token facade. It styles the progress
-components, the shared `Input`, and `MobileTabBar`. Tailwind remains active
+StyleX has a production build path and a token facade. It styles the count
+and sequence progress tracks, `Input`, `Checkbox`, `Skeleton`, the native
+label in `FormField`, and `MobileTabBar`. Tailwind remains active
 during the transition. Global CSS owns document defaults and theme values;
 Radix primitives provide accessible behavior and are not a competing styling
 system.
@@ -43,6 +44,10 @@ The reproducible audit is `bun run audit:ui`. Current findings:
   was installed but not configured, so its inert selectors were removed.
 - This batch reduced direct dependencies from 53 to 35 (production) and 30
   to 29 (development), and eliminated all CVA call sites.
+- The form and loading pass removed the one-consumer Radix `Label` wrapper
+  and package (35 to 34 production dependencies). The native label retains
+  its `htmlFor` association. `Checkbox` keeps Radix behavior but owns its
+  visual variants; decorative `Skeleton` placeholders have typed shapes.
 - Remaining Tailwind use is tracked by `bun run audit:ui`.
   Treat `className` counts as a proxy, not a count of Tailwind-dependent
   components: CSS and third-party classes may remain after the migration.

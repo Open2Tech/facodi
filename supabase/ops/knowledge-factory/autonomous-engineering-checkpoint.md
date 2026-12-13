@@ -1029,11 +1029,17 @@ worktree or production data was removed.
 - Local gates passed: typecheck, lint, frozen install, production build,
   1,196 Vitest tests, 102 Node tests, and seven Chromium checks against the
   compiled build, including focus in both themes and mobile/desktop spacing.
-- Pending: CI, review, and production verification for this batch. Next:
-  migrate Button variants including `asChild`, learning-action links and
-  alert-dialog actions, then the shell and route surfaces. Tailwind and its
-  tooling remain required by live UI; do not remove them before parity checks.
+- Input and dependency cleanup merged via #773 (`dc8b6412`); mobile
+  navigation merged via #774 (`8b7ddf8a`). Obsolete branches were removed
+  only after verifying ancestry or the exact head of an integrated squash.
 
 - Follow-up: `MobileTabBar` no longer uses Tailwind classes. Five Chromium
   checks cover navigation, the 799/800 px boundary, short viewports and
   print. The document-level keyboard visibility rule remains in global CSS.
+- Next batch: `Checkbox`, `Skeleton`, and native form labels now use StyleX;
+  the unused Radix Label dependency is gone. Local lint, typecheck,
+  production-mode Vite build, eleven focused unit tests, and Chromium
+  keyboard and preference-persistence checks against compiled CSS passed.
+- Next executable action: migrate `Button` together with `asChild`,
+  learning-action links, and alert-dialog actions. Tailwind and its tooling
+  remain required by live UI; do not remove them before parity checks.

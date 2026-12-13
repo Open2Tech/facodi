@@ -317,7 +317,13 @@ test('language and theme persist across visits only after opting in, and withdra
   expect(await page.evaluate(() => sessionStorage.getItem('facodi-theme'))).toBe('dark');
 
   const remember = page.getByRole('checkbox', { name: 'Remember language and theme in this browser' });
-  await remember.check();
+  await expect(remember).toHaveCSS('width', '20px');
+  await expect(remember).toHaveCSS('height', '20px');
+  await remember.focus();
+  await page.keyboard.press('Space');
+  await expect(remember).toBeChecked();
+  await expect(remember).toHaveCSS('outline-style', 'solid');
+  await expect(remember).toHaveCSS('outline-offset', '2px');
   expect(await persisted()).toEqual({ 'facodi-remember-preferences': 'true', 'facodi-theme': 'dark', i18nextLng: 'en' });
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
