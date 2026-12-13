@@ -9,6 +9,12 @@ import { feedbackKeys } from '@/entities/feedback/feedback.keys';
 
 describe('FACODI query isolation', () => {
   it('separates public filters and pagination', () => {
+    expect(courseKeys.studyYears('a')).not.toEqual(courseKeys.studyYears('b'));
+    expect(courseKeys.studyYears('a')).not.toEqual(courseKeys.creatorPlaylists('a'));
+    expect(courseKeys.playlistCompanion('a')).not.toEqual(courseKeys.playlistCompanion('b'));
+    expect(courseKeys.creatorVideoReflection('a')).not.toEqual(courseKeys.creatorVideoReflection('b'));
+    expect(courseKeys.courseGuideProgress('alice', 'a')).not.toEqual(courseKeys.courseGuideProgress('bob', 'a'));
+    expect(courseKeys.courseGuideProgress('alice', 'a')).not.toEqual(courseKeys.courseGuideProgress('alice', 'b'));
     const base = { page: 1, search: '', language: '' };
     expect(courseKeys.resources(base)).not.toEqual(courseKeys.resources({ ...base, page: 2 }));
     expect(courseKeys.resources(base)).not.toEqual(courseKeys.resources({ ...base, search: 'math' }));

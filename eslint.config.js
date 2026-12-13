@@ -41,6 +41,19 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/components/**/*.{ts,tsx}"],
+    ignores: ["src/components/**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        paths: [{
+          name: "@tanstack/react-query",
+          importNames: ["useQuery", "useQueries", "useInfiniteQuery", "useSuspenseQuery", "useSuspenseQueries", "useSuspenseInfiniteQuery", "useMutation"],
+          message: "Keep server-state orchestration in src/features; components consume feature hooks.",
+        }],
+      }],
+    },
+  },
+  {
     // Disable react-refresh warnings for shadcn/ui components
     // These components follow shadcn/ui patterns with hooks exported alongside components
     files: ["src/components/ui/**/*.{ts,tsx}"],

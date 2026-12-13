@@ -1,54 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { z } from 'zod';
 import { ArrowRight, BookOpen, ExternalLink } from 'lucide-react';
-import { publicLearningRows } from '@/entities/course/publicLearning.api';
-
-const playlistSchema = z.object({
-  playlist_id: z.string(),
-  playlist_title: z.string(),
-  item_count: z.number(),
-  guide_title: z.string(),
-  guide_slug: z.string(),
-  learning_goal: z.string().nullable().optional(),
-  guiding_questions: z.array(z.string()),
-  practical_activity: z.string().nullable().optional(),
-  suggested_deliverable: z.string().nullable().optional(),
-  self_review_criteria: z.string().nullable().optional(),
-  teacher_approved: z.boolean(),
-});
-const videoSchema = z.object({
-  video_id: z.string(),
-  video_title: z.string(),
-  study_topic_slug: z.string(),
-  guiding_question: z.string(),
-  practice_activity: z.string(),
-  self_review_criteria: z.string().nullable().optional(),
-  syllabus_links: z.array(z.object({ year: z.number(), unit_title: z.string(), unit_slug: z.string() })),
-  editorial_playlists: z.array(z.object({ playlist_slug: z.string(), playlist_title: z.string() })),
-  teacher_approved: z.boolean(),
-});
+import { useCreatorLearning } from '@/features/courses/queries/usePublicLearning';
 
 export function CreatorLearningPanel({
   kind, slug, youtubeId, inlineSequence = false,
 }: { kind: string; slug: string; youtubeId: string | null; inlineSequence?: boolean }) {
-  const isIfesPlaylist = kind === 'playlist' && slug.startsWith('facodi-playlist-ifes-');
-  const isVideo = kind === 'video' && !!youtubeId;
-
-  const playlist = useQuery({
-    queryKey: ['facodi', 'playlist-companion', slug],
-    queryFn: ({ signal }) => publicLearningRows('get_public_editorial_playlist_study_guide_v1',
-      { p_playlist_slug: slug }, playlistSchema, signal),
-    enabled: isIfesPlaylist,
-    staleTime: 5 * 60_000,
-  });
-  const video = useQuery({
-    queryKey: ['facodi', 'creator-video-reflection', youtubeId],
-    queryFn: ({ signal }) => publicLearningRows('get_public_course_creator_video_study_v1',
-      { p_youtube_id: youtubeId }, videoSchema, signal),
-    enabled: isVideo,
-    staleTime: 5 * 60_000,
-  });
+  const { isIfesPlaylist, isVideo, playlist, video } = useCreatorLearning(kind, slug, youtubeId);
 
   if (!isIfesPlaylist && !isVideo) return null;
   const guide = playlist.data?.[0];

@@ -1,62 +1,15 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageState } from '@/components/layout/PageState';
-import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { z } from 'zod';
 import { ArrowRight, ListVideo } from 'lucide-react';
 import { IfesStudyProgressPanel } from '@/components/course/IfesStudyProgressPanel';
-import { publicLearningRows } from '@/entities/course/publicLearning.api';
-import { unitPath } from '@/entities/course/course.paths';
-
-
-const unitSchema = z.object({
-  unit_code: z.string().nullable().optional(),
-  unit_title: z.string(),
-  unit_slug: z.string(),
-  study_module_slug: z.string().nullable().optional(),
-  study_topic_count: z.number(),
-  reading_count: z.number(),
-  video_count: z.number(),
-  playlist_count: z.number(),
-});
-const yearSchema = z.object({
-  school_year: z.number(),
-  year_title: z.string(),
-  year_description: z.string().nullable().optional(),
-  unit_count: z.number(),
-  units: z.array(unitSchema),
-  interdisciplinary_projects: z.array(z.object({
-    title: z.string(),
-    slug: z.string(),
-    challenge: z.string().nullable().optional(),
-  })),
-});
-const playlistSchema = z.object({
-  playlist_slug: z.string(),
-  playlist_title: z.string(),
-  item_count: z.number(),
-  guide_slug: z.string().nullable().optional(),
-  connected_curricular_units: z.array(z.object({ year: z.number() })),
-});
+import { useCourseLearningJourney } from '@/features/courses/queries/usePublicLearning';
 
 export function IfesLearningJourney({ courseSlug, courseCode }: { courseSlug: string; courseCode: string }) {
   const { t } = useTranslation();
   const [preferredYear, setPreferredYear] = useState<number | null>(null);
-  const years = useQuery({
-    queryKey: ['facodi', courseCode, 'study-years'],
-    queryFn: ({ signal }) => publicLearningRows('get_public_course_year_journey_v1', {
-      p_course_code: courseCode, p_school_year: null,
-    }, yearSchema, signal),
-    staleTime: 5 * 60_000,
-  });
-  const playlists = useQuery({
-    queryKey: ['facodi', courseCode, 'creator-playlists'],
-    queryFn: ({ signal }) => publicLearningRows('list_public_course_creator_playlists_v1', {
-      p_course_code: courseCode, p_year: null, p_creator_handle: null,
-    }, playlistSchema, signal),
-    staleTime: 5 * 60_000,
-  });
+  const { years, playlists } = useCourseLearningJourney(courseCode);
 
   const availableYears = [...new Set((years.data ?? []).map(year => year.school_year)
     .filter(year => Number.isInteger(year) && year > 0))].sort((a, b) => a - b);
