@@ -4770,6 +4770,22 @@
       "rightsSource": "Licence indiquée par le producteur",
       "rightsPending": "Justificatif spécifique de licence en attente."
     },
+    "draftEdit": {
+      "heading": "Modifier le brouillon",
+      "scope": "Choisissez des vidéos publiées, réorganisez-les et écrivez une activité pour chaque référence. L’enregistrement ne publie pas le parcours ; une révision indépendante reste obligatoire.",
+      "activity": "Activité de réflexion",
+      "up": "Monter",
+      "down": "Descendre",
+      "remove": "Retirer",
+      "search": "Rechercher des vidéos culturelles publiées",
+      "loading": "Chargement du catalogue…",
+      "empty": "Aucune vidéo trouvée.",
+      "add": "Ajouter",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "save": "Enregistrer le brouillon",
+      "completed": "Brouillon enregistré. Une révision indépendante est requise."
+    },
     "workFacts": {
       "title": "Fiche culturelle",
       "director": "Réalisation",

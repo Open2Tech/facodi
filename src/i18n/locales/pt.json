@@ -4770,6 +4770,22 @@
       "rightsSource": "Licença indicada pelo produtor",
       "rightsPending": "Evidência específica de licença pendente."
     },
+    "draftEdit": {
+      "heading": "Editar rascunho",
+      "scope": "Escolhe vídeos publicados, reorganiza a ordem e escreve uma atividade para cada referência. Guardar não publica o percurso; a revisão independente continua obrigatória.",
+      "activity": "Atividade de reflexão",
+      "up": "Subir",
+      "down": "Descer",
+      "remove": "Remover",
+      "search": "Pesquisar vídeos culturais publicados",
+      "loading": "A carregar catálogo…",
+      "empty": "Nenhum vídeo encontrado.",
+      "add": "Adicionar",
+      "previous": "Anterior",
+      "next": "Seguinte",
+      "save": "Guardar rascunho",
+      "completed": "Rascunho guardado. Requer revisão independente."
+    },
     "workFacts": {
       "title": "Ficha cultural",
       "director": "Realização",

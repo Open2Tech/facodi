@@ -4,16 +4,19 @@ import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import i18n from '@/i18n/config';
 import { CulturePathReview } from './CulturePathReview';
 
-const mocks = vi.hoisted(() => ({ list: vi.fn(), decide: vi.fn() }));
+const mocks = vi.hoisted(() => ({ list: vi.fn(), decide: vi.fn(), edit: vi.fn(), catalogue: vi.fn() }));
 vi.mock('@/entities/course/culturePath.api', async importOriginal => ({
   ...await importOriginal<typeof import('@/entities/course/culturePath.api')>(),
-  listCulturalPathReview: mocks.list, decideCulturalPath: mocks.decide,
+  listCulturalPathReview: mocks.list, decideCulturalPath: mocks.decide, editCulturalPathDraft: mocks.edit,
+}));
+vi.mock('@/entities/course/course.api', async importOriginal => ({
+  ...await importOriginal<typeof import('@/entities/course/course.api')>(), listCultureResources: mocks.catalogue,
 }));
 const path = {
   id: 'path-a', slug: 'cultura-percurso-test', title: 'Synthetic path',
   description: 'Synthetic description', objectives: ['Observe the composition.'], design: null,
   status: 'draft', published: false, eligible: true, updated_at: '2026-01-01T00:00:00.123456Z',
-  members: [{ relation_id: 'rel-a', position: 1, title: 'Synthetic film', source_url: null, activity: 'Observe.', ready: true }],
+  members: [{ video_id: '10000000-0000-4000-8000-000000000001', relation_id: 'rel-a', position: 1, title: 'Synthetic film', source_url: null, activity: 'Observe.', ready: true }],
   snapshot: { id: 'path-a', updated_at: '2026-01-01T00:00:00.123456Z', member_revisions: ['exact'] },
 };
 const label = (key: string) => i18n.t(key);
@@ -25,6 +28,30 @@ describe('cultural path review', () => {
     await screen.findByText(label('culture.pathReview.blocked'));
     expect(screen.queryByRole('button', { name: label('culture.pathReview.publish') })).not.toBeInTheDocument();
     expect(mocks.decide).not.toHaveBeenCalled();
+  });
+  it('edits only a draft, preserves the snapshot, and sends ordered members without approving', async () => {
+    mocks.list.mockResolvedValue([path]);
+    mocks.catalogue.mockResolvedValue({ items: [{ id: '10000000-0000-4000-8000-000000000002', title: 'Second film' }], total: 1 });
+    mocks.edit.mockResolvedValue(path);
+    renderWithProviders(<CulturePathReview reviewerId="editor-a" />);
+    fireEvent.click(await screen.findByRole('button', { name: label('culture.draftEdit.heading') }));
+    const form = screen.getByRole('form');
+    fireEvent.click(await within(form).findByRole('button', { name: label('culture.draftEdit.add') + ': Second film' }));
+    expect(within(form).getByRole('button', { name: label('culture.draftEdit.save') })).toBeDisabled();
+    fireEvent.change(within(form).getAllByLabelText(label('culture.draftEdit.activity'))[1], { target: { value: 'Compare the two works.' } });
+    fireEvent.click(within(form).getAllByRole('button', { name: label('culture.draftEdit.up') })[1]);
+    fireEvent.submit(form);
+    await waitFor(() => expect(mocks.edit).toHaveBeenCalledWith({ pathId: path.id, snapshot: path.snapshot, members: [
+      { video_id: '10000000-0000-4000-8000-000000000002', activity: 'Compare the two works.' },
+      { video_id: path.members[0].video_id, activity: 'Observe.' },
+    ] }));
+    expect(mocks.decide).not.toHaveBeenCalled();
+  });
+  it('does not expose draft editing on a published path', async () => {
+    mocks.list.mockResolvedValue([{ ...path, published: true, status: 'active', eligible: false }]);
+    renderWithProviders(<CulturePathReview reviewerId="editor-a" />);
+    await screen.findByRole('button', { name: label('culture.pathReview.withdraw') });
+    expect(screen.queryByRole('button', { name: label('culture.draftEdit.heading') })).not.toBeInTheDocument();
   });
   it('requires explicit checks and submits the exact unmodified snapshot', async () => {
     mocks.list.mockResolvedValueOnce([path]).mockResolvedValue([{ ...path, eligible:false, published:true, status:'active' }]);

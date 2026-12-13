@@ -4770,6 +4770,22 @@
       "rightsSource": "Publisher's stated licence",
       "rightsPending": "Specific licence evidence pending."
     },
+    "draftEdit": {
+      "heading": "Edit draft",
+      "scope": "Choose published videos, reorder them and write an activity for each reference. Saving does not publish the path; independent review is still required.",
+      "activity": "Reflection activity",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Remove",
+      "search": "Search published cultural videos",
+      "loading": "Loading catalogue…",
+      "empty": "No videos found.",
+      "add": "Add",
+      "previous": "Previous",
+      "next": "Next",
+      "save": "Save draft",
+      "completed": "Draft saved. Independent review is required."
+    },
     "workFacts": {
       "title": "Cultural details",
       "director": "Director",
