@@ -423,6 +423,30 @@ initial JS 332,800B, initial CSS 21,088B and total JS 942,145B. These small
 increases are not a performance improvement; no field LCP, INP or CLS was
 measured. Tailwind still has thousands of consumers and cannot be removed yet.
 
+## PWA installation composition
+
+`InstallAppPrompt` uses local StyleX for both its quiet navigation row and
+dismissible personal note, with a typed margin extension for Dashboard.
+The existing `promptInstall`, iOS guidance and consent-aware preference storage
+remain unchanged. On phones the decorative app icon yields space to the text;
+the install action uses the existing wrapping contextual Button. This fixes a
+measured action overflow outside its content column at 320px, not a document
+overflow. The dismiss target stays 44px and remains inside the note.
+
+Four browser cases cover 320/1440px in both themes, action bounds, dismissal
+across reload and session-only preference storage. A native prompt fixture
+verifies dispatch; an iOS user-agent fixture verifies expandable guidance and
+continued availability in the menu after dismissal. These are Chromium
+simulations, not physical iOS or installed-PWA certification.
+The combined personal suite passes 19 cases, and ten focused PWA, preference
+and Dashboard unit tests pass. Before/after phone and desktop captures were
+inspected. No install interruption, duplicate player or new dependency was added.
+
+`audit:ui` now reports 4,360 `className` occurrences and 48 StyleX imports;
+339 arbitrary utility matches and 31/29 dependencies remain. The production
+build passes budgets at 150,377B entry, 332,954B initial JS, 21,133B initial CSS
+and 942,258B total JS (gzip). These are bundle measurements, not field metrics.
+
 ## Representative validation tasks
 
 Use these tasks to judge AI-agent ergonomics without self-reported claims:

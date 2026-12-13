@@ -11,6 +11,8 @@ const readOnlyRpcs = new Set([
   'get_my_community_progress_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1',
   'list_public_editorial_sequences_v2', 'list_public_resource_topics_v1',
   'list_public_course_catalog_v1', 'get_public_editorial_sequence_summaries_v1',
+  'list_my_editorial_sequences_v1', 'get_public_editorial_playlist_v2',
+  'get_public_sequence_community_completions_v1',
 ]);
 
 test.beforeEach(async ({ page }) => {
@@ -85,6 +87,84 @@ for (const width of [375, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
+
+// All account and profile responses are intercepted fixtures, never real users.
+for (const width of [320, 1440]) {
+  for (const theme of ['light', 'dark']) {
+    test(`personal install note stays within the viewport at ${width}px / ${theme}`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.addInitScript(value => sessionStorage.setItem('facodi-theme', value), theme);
+      await mockAuth(page);
+      await page.goto('/login');
+      await page.getByLabel('Email', { exact: true }).fill('learner@example.test');
+      await page.getByLabel('Password', { exact: true }).fill('test-password-123');
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+      await expect(page).toHaveURL('/my');
+      const offerInstall = () => page.evaluate(() => {
+        window.dispatchEvent(Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+          prompt: async () => { document.documentElement.dataset.installPromptCalled = 'true'; },
+          userChoice: Promise.resolve({ outcome: 'accepted' }),
+        }));
+      });
+      await offerInstall();
+      const note = page.locator('section[aria-labelledby="install-app-title"]');
+      await expect(note).toBeVisible();
+      await note.scrollIntoViewIfNeeded();
+      await note.screenshot({ path: testInfo.outputPath('install-note.png') });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      const install = note.getByRole('button', { name: 'Install FACODI' });
+      const size = await install.boundingBox();
+      expect(size?.height).toBeGreaterThanOrEqual(44);
+      const content = await note.locator('h2').locator('..').boundingBox();
+      expect(size && content && size.x + size.width <= content.x + content.width + 1).toBe(true);
+      if (width === 1440 && theme === 'dark') {
+        await install.click();
+        await expect(note).toBeHidden();
+        expect(await page.evaluate(() => document.documentElement.dataset.installPromptCalled)).toBe('true');
+        await offerInstall();
+        await expect(note).toBeVisible();
+      }
+      const dismiss = note.getByRole('button', { name: 'Dismiss the install suggestion' });
+      await dismiss.click();
+      await expect(note).toBeHidden();
+      expect(await page.evaluate(() => sessionStorage.getItem('facodi-install-hint'))).toBe('dismissed');
+      expect(await page.evaluate(() => localStorage.getItem('facodi-install-hint'))).toBeNull();
+      await page.reload();
+      await expect(page.locator('main h1')).toBeVisible();
+      await offerInstall();
+      await expect(note).toBeHidden();
+    });
+  }
+}
+
+test('iOS install guidance remains available in the menu after dismissing the personal note', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgent', { get: () => 'iPhone' });
+    sessionStorage.setItem('facodi-theme', 'dark');
+  });
+  await mockAuth(page);
+  await page.goto('/login');
+  await page.getByLabel('Email', { exact: true }).fill('learner@example.test');
+  await page.getByLabel('Password', { exact: true }).fill('test-password-123');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL('/my');
+  const note = page.locator('section[aria-labelledby="install-app-title"]');
+  const action = note.getByRole('button', { name: 'Install FACODI' });
+  await expect(action).toHaveAttribute('aria-expanded', 'false');
+  await action.click();
+  await expect(action).toHaveAttribute('aria-expanded', 'true');
+  await expect(note.getByRole('listitem')).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await note.getByRole('button', { name: 'Dismiss the install suggestion' }).click();
+  await expect(note).toBeHidden();
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  const menu = page.getByRole('dialog');
+  const menuAction = menu.getByRole('button', { name: 'Install FACODI' });
+  await menuAction.click();
+  await expect(menuAction).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu.getByRole('list')).toBeVisible();
+});
 
 // All account and profile responses are intercepted fixtures, never real users.
 for (const width of [320, 390, 768, 1024, 1440]) {
