@@ -8,22 +8,25 @@ import { Button } from '@/components/ui/button';
 import { VideoThumbnail } from '@/components/resource/VideoCard';
 import { LearningCardTitle, learningCardPrimaryLink } from '@/components/layout/LearningCard';
 import { Pagination } from '@/components/course/Pagination';
-import { CULTURE_THEMES, cultureInfo, readCultureParams, readCultureView } from '@/entities/course/culture';
+import { CULTURE_THEMES, cultureCountryLabel, cultureInfo, readCultureParams, readCultureView } from '@/entities/course/culture';
 import { CulturePaths } from '@/features/sequences/CulturePaths';
 import { videoInfo } from '@/entities/course/video';
-import { useCultureResources } from '@/features/courses/queries/useCourses';
+import { useCultureFacets, useCultureResources } from '@/features/courses/queries/useCourses';
 import { cn } from '@/lib/utils';
 import { plainText } from '@/shared/lib/text';
 
 export default function Culture() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const filters = readCultureParams(params);
   const view = readCultureView(params);
   const query = useCultureResources(filters, view === 'videos');
-  const filtered = Boolean(filters.search.trim() || filters.theme);
-  function filter(key: 'q' | 'theme' | 'page' | 'view', value: string) {
+  const facets = useCultureFacets(view === 'videos');
+  const countries = [...new Set([...(facets.data?.countries ?? []), ...(filters.country ? [filters.country] : [])])];
+  const collections = [...new Set([...(facets.data?.collections ?? []), ...(filters.collection ? [filters.collection] : [])])];
+  const filtered = Boolean(filters.search.trim() || filters.theme || filters.country || filters.collection);
+  function filter(key: 'q' | 'theme' | 'page' | 'view' | 'country' | 'collection', value: string) {
     setParams(previous => {
       const next = new URLSearchParams(previous);
       if (value) next.set(key, value);
@@ -56,6 +59,23 @@ export default function Culture() {
       <div className="relative max-w-2xl">
         <Search className="pointer-events-none absolute left-4 top-4 size-5 text-muted-foreground" aria-hidden="true" />
         <SearchInput id="culture-search" value={filters.search} onSearch={value => filter('q', value.slice(0, 120))} placeholder={t('culture.search')} variant="prominent" />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="min-w-0 space-y-1 text-sm font-medium">
+          <span>{t('culture.discovery.country')}</span>
+          <select className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={filters.country ?? ''} onChange={event => filter('country', event.target.value)}>
+            <option value="">{t('culture.discovery.allCountries')}</option>
+            {countries.map(code => <option key={code} value={code}>{cultureCountryLabel(code, i18n.language)}</option>)}
+          </select>
+        </label>
+        <label className="min-w-0 space-y-1 text-sm font-medium">
+          <span>{t('culture.discovery.collection')}</span>
+          <select className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={filters.collection ?? ''} onChange={event => filter('collection', event.target.value)}>
+            <option value="">{t('culture.discovery.allCollections')}</option>
+            {collections.map(collection => <option key={collection} value={collection}>{collection}</option>)}
+          </select>
+        </label>
+        {facets.isError && <p role="status" className="text-sm text-muted-foreground">{t('common.error')} <Button type="button" variant="outline" onClick={() => void facets.refetch()}>{t('culture.discovery.retry')}</Button></p>}
       </div>
       <div role="group" aria-label={t('culture.themes')} className="flex flex-wrap gap-2">
         {(['', ...CULTURE_THEMES] as const).map(theme => <Button key={theme} type="button" variant={filters.theme === theme ? 'default' : 'outline'} aria-pressed={filters.theme === theme} className="min-h-11 whitespace-normal" onClick={() => filter('theme', theme)}>{theme ? t('culture.theme.' + theme) : t('culture.all')}</Button>)}

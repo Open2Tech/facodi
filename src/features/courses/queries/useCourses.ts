@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unitQueryOptions } from './unitQuery';
 import { courseKeys } from '@/entities/course/course.keys';
-import { listCultureResources, listCultureReview, releaseReviewedCulturalVideo, withdrawReviewedCulturalVideo } from '@/entities/course/course.api';
+import { listCultureFacets, listCultureResources, listCultureReview, releaseReviewedCulturalVideo, withdrawReviewedCulturalVideo } from '@/entities/course/course.api';
 import { listCourseCurriculumArchives } from '@/entities/course/curriculumArchive.api';
 import type { CultureWithdrawalPayload } from '@/entities/course/cultureWithdrawal';
 import type { CultureReleasePayload } from '@/entities/course/cultureRelease';
@@ -56,6 +56,9 @@ export function useCultureWithdrawal() {
     onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
     onError: () => client.invalidateQueries({ queryKey: ['facodi', 'private', user?.id ?? '', 'culture-review'] }),
   });
+}
+export function useCultureFacets(enabled = true) {
+  return useQuery({ queryKey: courseKeys.cultureFacets(), queryFn: ({ signal }) => listCultureFacets(signal), enabled });
 }
 export function useCultureResources(params: CultureParams, enabled = true) {
   return useQuery({ queryKey: courseKeys.culture(params), queryFn: ({ signal }) => listCultureResources(params, signal), enabled });

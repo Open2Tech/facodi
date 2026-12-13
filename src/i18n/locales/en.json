@@ -4709,6 +4709,13 @@
     }
   },
   "culture": {
+    "discovery": {
+      "country": "Country or cultural region",
+      "allCountries": "All countries",
+      "collection": "Collection",
+      "allCollections": "All collections",
+      "retry": "Retry"
+    },
     "withdrawal": {
       "title": "Editorial withdrawal",
       "scope": "Remove the reference from the public catalogue while preserving its history. No deletion or automatic republication.",
