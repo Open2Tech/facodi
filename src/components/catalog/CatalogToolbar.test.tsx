@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
+import { ActiveFilters } from '@/components/catalog/ActiveFilters';
 import { CatalogHeader } from './CatalogToolbar';
 
 describe('CatalogHeader', () => {
@@ -17,5 +19,19 @@ describe('CatalogHeader', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Library' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Skip to library' })).toHaveAttribute('href', '#resource-library');
     expect(screen.queryByText(/0/)).not.toBeInTheDocument();
+  });
+
+  describe('ActiveFilters', () => {
+    it('clears filters without submitting a containing form', async () => {
+      const reset = vi.fn();
+      const submit = vi.fn();
+      renderWithProviders(<form onSubmit={event => { event.preventDefault(); submit(); }}>
+        <ActiveFilters count={0} filters={[{ key: 'search', label: 'Search', value: 'Algebra' }]}
+          onRemove={vi.fn()} onReset={reset} />
+      </form>);
+      await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+      expect(reset).toHaveBeenCalledOnce();
+      expect(submit).not.toHaveBeenCalled();
+    });
   });
 });

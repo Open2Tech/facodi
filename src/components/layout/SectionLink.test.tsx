@@ -31,4 +31,22 @@ describe('SectionLink', () => {
     expect(heading.style.scrollMarginTop).toBe('24px');
     expect(screen.getByText(JSON.stringify({ hash: '#library', search: '?type=video', state: { catalogReturn: '/courses' } }))).toBeInTheDocument();
   });
+
+  it('scrolls the wrapping label while focusing its native field', () => {
+    render(<MemoryRouter>
+      <SectionLink hash="#search">Jump to search</SectionLink>
+      <label>Search courses<input id="search" type="search" /></label>
+    </MemoryRouter>);
+    const input = screen.getByRole('searchbox', { name: 'Search courses' });
+    const label = input.closest('label')!;
+    const scroll = vi.fn();
+    label.scrollIntoView = scroll;
+
+    fireEvent.click(screen.getByRole('link', { name: 'Jump to search' }));
+
+    expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
+    expect(input).toHaveFocus();
+    expect(input).not.toHaveAttribute('tabindex');
+    expect(label).not.toHaveAttribute('tabindex');
+  });
 });

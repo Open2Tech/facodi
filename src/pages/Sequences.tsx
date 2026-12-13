@@ -3,6 +3,9 @@ import { CampusDiscovery } from '@/components/discoveries/CampusDiscovery';
 import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowDown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { SectionLink } from '@/components/layout/SectionLink';
 import { useTranslation } from 'react-i18next';
 import { ActiveFilters } from '@/components/catalog/ActiveFilters';
 import { StudyAreaFilters } from '@/components/catalog/StudyAreaFilters';
@@ -50,12 +53,16 @@ export default function Sequences() {
   if (area) videoFilters.set('area', area);
   return <>
     <StaticPageSeo path="/sequences" />
-    <CatalogHeader accent="sequences" title={t('sequences.title')} description={t('sequences.description')} total={complete.data?.length} />
+    <CatalogHeader accent="sequences" title={t('sequences.title')} description={t('sequences.description')} total={complete.data?.length}
+      action={<Button asChild layout="contextual" variant="outline">
+        <SectionLink hash="#sequence-search">{t('sequences.search')}<ArrowDown aria-hidden="true" /></SectionLink>
+      </Button>} />
     <LearningContext focus="sequence" />
     <div className="mb-6"><CampusDiscovery discovery="chain" /></div>
     <MonthlyChallenge className="mb-8" />
     <p className="mt-4 max-w-prose text-sm text-muted-foreground">{t('sequences.notice')}</p>
     <CatalogToolbar
+      searchId="sequence-search"
       search={search}
       language={language}
       onFilter={filter}

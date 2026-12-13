@@ -41,6 +41,91 @@ async function catalogue(page: Page) {
   return calls;
 }
 
+for (const width of [320, 390, 768, 1024, 1440]) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`shared catalogue controls at ${width}px / ${theme}`, async ({ page }, testInfo) => {
+      await catalogue(page);
+      await page.clock.setFixedTime(new Date('2026-12-15T12:00:00Z'));
+      await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({ json: [{
+        playlist_id: 'challenge', playlist_slug: 'facodi-gestao-sequencia-estatistica-i',
+        playlist_title: 'Statistics for management — data and probability', playlist_description: '',
+        language: 'en', verified_metadata_count: 0, items: [], curricular_units: [],
+      }] }));
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.addInitScript(theme => sessionStorage.setItem('facodi-theme', theme), theme);
+      for (const [route, label, id] of [
+        ['/courses', 'Search courses', 'course-search'],
+        ['/sequences', 'Search sequences', 'sequence-search'],
+      ]) {
+        await page.goto(`${route}?language=pt`);
+        const jump = page.getByRole('main').getByRole('link', { name: label, exact: true });
+        await expect(jump).toBeInViewport();
+        await jump.focus();
+        await jump.press('Enter');
+        const search = page.getByRole('searchbox', { name: label, exact: true });
+        await expect(search).toBeFocused();
+        await expect(search).toBeInViewport();
+        await expect(page).toHaveURL(`${route}?language=pt#${id}`);
+        const header = await page.locator('[data-site-header]').boundingBox();
+        expect((await search.locator('..').boundingBox())!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+        if (route === '/sequences') {
+          const challenge = page.getByRole('region', { name: 'Statistics for management — data and probability' });
+          await expect(challenge).toBeVisible();
+          const challengeBounds = (await challenge.boundingBox())!;
+          const actionBounds = (await challenge.getByRole('link', { name: 'Join the challenge' }).boundingBox())!;
+          expect(actionBounds.x + actionBounds.width).toBeLessThanOrEqual(challengeBounds.x + challengeBounds.width);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        await search.pressSequentially('algebra', { delay: 10 });
+        await expect(search).toHaveValue('algebra');
+        await expect(page).toHaveURL(/language=pt&search=algebra/);
+      }
+
+      await page.goto('/resources?type=video&language=pt&search=algebra');
+      await expect(page.getByRole('heading', { name: 'Algebra lesson 01' })).toBeVisible();
+      await expect(page.locator('html')).toHaveClass(new RegExp(theme));
+      const filters = page.getByRole('list', { name: 'Active filters' });
+      const bounds = (await filters.boundingBox())!;
+      for (const button of await filters.getByRole('button').all()) {
+        const target = (await button.boundingBox())!;
+        expect(target.height).toBeGreaterThanOrEqual(44);
+        expect(target.x + target.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
+      }
+      for (const button of await page.locator('main fieldset button').all()) {
+        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
+      const removeLanguage = page.getByRole('button', { name: /^Remove filter Language:/ });
+      await removeLanguage.focus();
+      expect(await removeLanguage.evaluate(el => el.matches(':focus-visible'))).toBe(true);
+      await removeLanguage.press('Space');
+      await expect(page).not.toHaveURL(/language=/);
+      await expect(page).toHaveURL(/type=video/);
+      await expect(page).toHaveURL(/search=algebra/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const screenshot = testInfo.outputPath('catalogue-controls.png');
+      await page.screenshot({ path: screenshot, fullPage: true });
+      await testInfo.attach('catalogue-controls', { path: screenshot, contentType: 'image/png' });
+      if ((width === 320 && theme === 'dark') || (width === 1440 && theme === 'light')) {
+        await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+        const violations = await page.evaluate(async () => {
+          const axe = (window as typeof window & { axe: typeof import('axe-core') }).axe;
+          return (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations;
+        });
+        expect(violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) }))).toEqual([]);
+      }
+      const longSearch = 'Algebra, geometry and mathematical foundations for independent study';
+      await page.goto(`/resources?search=${encodeURIComponent(longSearch)}`);
+      const longFilter = page.getByRole('button', { name: `Remove filter Search: ${longSearch}` });
+      await expect(longFilter).toBeVisible();
+      const longBounds = (await longFilter.boundingBox())!;
+      expect(longBounds.x).toBeGreaterThanOrEqual(0);
+      expect(longBounds.x + longBounds.width).toBeLessThanOrEqual(width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+}
+
 for (const width of [375, 1280]) {
   test(`resource explorer offers distinct study entry points and accessible themes at ${width}px`, async ({ page }) => {
     test.slow();
