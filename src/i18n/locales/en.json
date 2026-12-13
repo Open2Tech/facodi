@@ -4901,5 +4901,77 @@
   },
   "connectivity": {
     "offline": "You are offline. What has already loaded stays available; the rest returns with the network."
+  },
+  "ifesQuality": {
+    "accessTitle": "Restricted access",
+    "accessDescription": "This area requires the FACODI editorial role.",
+    "back": "Back to the editorial team",
+    "eyebrow": "FACODI · Academic review",
+    "title": "Editorial quality — Ifes Cariacica",
+    "intro": "Check supplementary content for the 2026 course plan and record justified decisions. An editorial decision is not teacher approval, does not change public content automatically and does not settle institutional discrepancies.",
+    "refresh": "Refresh",
+    "indicators": "Editorial indicators",
+    "stats": {
+      "queue": "Items in queue",
+      "pending": "Awaiting decision",
+      "sources": "Sources to confirm"
+    },
+    "queueTitle": "Open items and decisions",
+    "filters": {
+      "kind": "Content type",
+      "allKinds": "All",
+      "status": "Review status",
+      "pending": "To review",
+      "allStatuses": "All statuses",
+      "year": "Curricular year",
+      "allYears": "All years"
+    },
+    "year": "Year {{value}}",
+    "kinds": {
+      "study_module": "Practical guide",
+      "editorial_playlist": "Playlist",
+      "creator_video": "External video",
+      "study_guide": "Study guide",
+      "external_reading": "External reading",
+      "curriculum_discrepancy": "Curricular discrepancy"
+    },
+    "decisions": {
+      "editorial_verified": {
+        "label": "Verified by FACODI",
+        "description": "Editorial review complete; this is not teacher approval and does not change publication."
+      },
+      "revision_required": {
+        "label": "Needs correction",
+        "description": "Record what must be revised before the next check."
+      },
+      "not_suitable": {
+        "label": "Not suitable",
+        "description": "Flag material that is inappropriate or insufficient for the path."
+      }
+    },
+    "loading": "Loading checks…",
+    "error": "Could not load the queue. Refresh the page or try again.",
+    "count_one": "{{count}} item found · {{page}} / {{pages}}",
+    "count_other": "{{count}} items found · {{page}} / {{pages}}",
+    "reviewed": "Review recorded",
+    "pending": "Pending",
+    "previousReview": "Previous review: {{note}}",
+    "openResource": "Open resource",
+    "originalSource": "Original source",
+    "review": "Review",
+    "reviewAgain": "Review again",
+    "empty": "No items match the selected filters.",
+    "pagination": "Queue pagination",
+    "dialog": {
+      "title": "Record editorial review",
+      "description": "{{title}}. This decision is audited, does not change publication and does not prove teacher validation.",
+      "decision": "Decision",
+      "note": "Justification (8–2000 characters)",
+      "notePlaceholder": "Describe what you checked and which sources you consulted.",
+      "stale": "The queue was updated. Close this confirmation and review the data.",
+      "error": "Could not record the review. Refresh the queue and confirm the data.",
+      "saving": "Saving…",
+      "confirm": "Confirm and save"
+    }
   }
 }
