@@ -110,11 +110,13 @@ function orIlike(columns: string[], search: string) {
 }
 
 /** The public cultural catalogue uses the same publication and RLS boundary as other resources. */
+// Dynamic JSON projection avoids recursive Supabase type expansion, as with UNIT_OUTLINE_FIELDS.
+const CULTURE_FACET_FIELDS: string = 'country_codes:metadata->culture->country_codes,collection:metadata->culture->>collection_title';
 export async function listCultureFacets(signal?: AbortSignal) {
   // Narrow projection; no full video records or private provenance are transferred.
   const rows = await readAllPages<{ country_codes: unknown; collection: unknown }>((from, to) =>
     supabase.from('learning_objects')
-      .select('country_codes:metadata->culture->country_codes,collection:metadata->culture->>collection_title')
+      .select(CULTURE_FACET_FIELDS)
       .in('source_type', [...CULTURE_SOURCE_TYPES]).eq('object_type', 'video')
       .eq('published', true).in('status', PUBLIC_RESOURCE_STATES)
       .contains('metadata', { culture: { version: 1 } })
