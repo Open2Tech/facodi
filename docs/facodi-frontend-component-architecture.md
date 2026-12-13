@@ -31,14 +31,14 @@ The reproducible audit is `bun run audit:ui`. Current findings:
 
 - The architecture has a strong data boundary: no presentational component
   imports the Supabase client.
-- Five presentation components still own TanStack Query orchestration:
-  `CurriculumArchive`, `IfesLearningJourney`, `IfesStudyProgressPanel`,
-  `SchoolEditorialReview` and `CreatorLearningPanel`. `MonthlyChallenge` now
-  uses `useChallengeCommunityCompletions` in `features/sequences`, with its
-  cache identity defined in `sequenceKeys`. Move the remaining queries behind
-  feature hooks as each area is migrated.
-- 50,650 source lines span 690 files in the current audit. Seven TSX files exceed 300
-  lines; `sidebar.tsx` is generated and externally unreferenced.
+- Four presentation components still own TanStack Query orchestration:
+  `IfesLearningJourney`, `IfesStudyProgressPanel`, `SchoolEditorialReview` and
+  `CreatorLearningPanel`. `MonthlyChallenge` and `CurriculumArchive` now use
+  `useChallengeCommunityCompletions` and `useCourseCurriculumArchives` in
+  `features`, with cache identities defined in their entity key modules. Move
+  the remaining queries behind feature hooks as each area is migrated.
+- 50,654 source lines span 690 files in the current audit. Seven TSX files
+  exceed 300 lines; `sidebar.tsx` is generated and externally unreferenced.
 - 4,869 `className` occurrences and 395 arbitrary-value occurrences show that
   styling is the largest competing-pattern cost.
 - Eleven files use CVA. This is acceptable for legacy contracts but should not

@@ -27,6 +27,7 @@ describe('FACODI query isolation', () => {
     expect(courseKeys.outcomes('unit-a')).not.toEqual(courseKeys.outcomes('unit-b'));
     expect(courseKeys.coverage('course-a')).not.toEqual(courseKeys.coverage('course-b'));
     expect(courseKeys.courseUnits('a')).not.toEqual(courseKeys.detail('a'));
+    expect(courseKeys.curriculumArchives('course-a')).not.toEqual(courseKeys.curriculumArchives('course-b'));
     expect(courseKeys.linkedAssets('a', ['video', 'playlist'])).toEqual(courseKeys.linkedAssets('a', ['playlist', 'video']));
     expect(courseKeys.linkedAssets('a', ['video'])).not.toEqual(courseKeys.linkedAssets('a', ['playlist']));
   });
