@@ -89,6 +89,23 @@ test('phone tabs keep accessible names and clear the offline status in short vie
   await expect(offline).toBeHidden();
 });
 
+test('header, phone tabs and navigation sheet follow the shared layer order', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 844 });
+  await page.goto('/');
+
+  const header = page.locator('[data-site-header]');
+  const tabs = page.getByRole('navigation', { name: 'Main areas' });
+  const headerLayer = Number(await header.evaluate(element => getComputedStyle(element).zIndex));
+  const tabsLayer = Number(await tabs.evaluate(element => getComputedStyle(element).zIndex));
+  expect(headerLayer).toBeGreaterThan(tabsLayer);
+
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Main navigation' });
+  await expect(sheet).toBeVisible();
+  const sheetLayer = Number(await sheet.evaluate(element => getComputedStyle(element).zIndex));
+  expect(sheetLayer).toBeGreaterThan(headerLayer);
+});
+
 for (const width of [375, 1280]) {
   test(`contribution guidance opens at its section at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

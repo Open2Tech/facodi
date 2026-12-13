@@ -1,12 +1,12 @@
 import * as stylex from '@stylexjs/stylex';
-import { dimensions, fonts, spacing, timings } from '@/shared/design/constants.stylex';
+import { dimensions, fonts, layers, spacing, timings } from '@/shared/design/constants.stylex';
 import { colors } from '@/shared/design/tokens.stylex';
 
 export const styles = stylex.create({
   header: {
     position: { default: 'sticky', '@media (max-height: 500px)': 'static' },
     top: 0,
-    zIndex: 30,
+    zIndex: layers.header,
     borderBottomWidth: dimensions.borderThin,
     borderBottomStyle: 'solid',
     borderBottomColor: colors.foregroundSubtleBorder,
