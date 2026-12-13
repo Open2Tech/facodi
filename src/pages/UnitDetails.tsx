@@ -1,3 +1,4 @@
+import { BarbarizadorLink } from '@/components/barbarizador/BarbarizadorLink';
 import { curricularProgressEnabled } from '@/entities/course/curricularProgress';
 import { UnitCurricularProgress } from '@/components/course/UnitCurricularProgress';
 import { Button } from '@/components/ui/button';
@@ -182,9 +183,7 @@ export default function UnitDetails() {
       </p>}
       <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
         <ShareButton title={unit.title} />
-        {unit.slug && <Link className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-4" to={'/my/barbarizadores?' + new URLSearchParams({ course: course.slug, unit: unit.slug }).toString()}>
-          {t('barbarizador.unitAction')}<ArrowUpRight className="size-4" aria-hidden="true" />
-        </Link>}
+        {unit.slug && <BarbarizadorLink course={course.slug} unit={unit.slug} />}
         {unit.learning_object_id && <StudyNotesAction scope="unit" resource={{ id: unit.learning_object_id, slug: unit.slug, title: unit.title, type: 'curricular_unit', href: unitPath(course.slug, unit.slug) }} />}
         <Button asChild layout="contextual"><SectionLink hash={hasPath ? '#unit-study-path' : '#unit-resources'}>
           <BookOpen className="h-4 w-4" aria-hidden="true" />
