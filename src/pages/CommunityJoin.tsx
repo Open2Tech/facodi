@@ -11,9 +11,9 @@ import { Button } from '@/components/ui/button';
 import { BackLink } from '@/components/layout/BackLink';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { formSelectClass } from '@/components/auth/formSelectClass';
 import { PageState } from '@/components/layout/PageState';
 import { LegalRichText } from '@/components/legal/LegalRichText';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const interests = ['learner','educator','curator','developer','designer','translator','organization'] as const;
 type Interest = typeof interests[number];
@@ -85,11 +85,11 @@ export default function CommunityJoin() {
     <form onSubmit={send} aria-busy={submit.isPending} className="my-9 min-w-0 space-y-6 border border-foreground border-t-4 border-t-brand-mint bg-card p-4 sm:p-8">
       <label className="block space-y-2 text-sm font-semibold">
         <span>{t('communityJoin.interest')}</span>
-        <select required className={formSelectClass}
+        <NativeSelect required
           value={interest} disabled={submit.isPending}
           onChange={event => setInterest(event.target.value as Interest)}>
           {interests.map(item => <option key={item} value={item}>{t(`communityJoin.interests.${item}`)}</option>)}
-        </select>
+        </NativeSelect>
       </label>
       <label className="block space-y-2 text-sm font-semibold">
         <span>{t('communityJoin.motivation')}</span>

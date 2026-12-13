@@ -2,6 +2,7 @@ import { LabPanel } from './LabPanel';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { binomialDistribution, mendelianCross, parseScienceSimulator, constantAcceleration, harmonicMotion, type Genotype } from '@/entities/sequence/scienceSimulator';
+import { NativeSelect } from '@/components/ui/native-select';
 
 function Binomial() {
   const { t, i18n } = useTranslation();
@@ -53,12 +54,11 @@ function Mendelian() {
   const [second, setSecond] = useState<Genotype>('Aa');
   const {cells, counts} = mendelianCross(first,second);
   const pct = new Intl.NumberFormat(i18n.resolvedLanguage,{style:'percent'});
-  const control = "min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return <LabPanel title={t('scienceSimulator.mendelian')}>
     <p className="text-sm text-muted-foreground">{t('scienceSimulator.mendelianHelp')}</p>
     <div className="grid grid-cols-2 gap-4">
-      <div className="space-y-1"><label htmlFor={id+'-first'} className="block text-sm font-medium">{t('scienceSimulator.parent1')}</label><select id={id+'-first'} value={first} onChange={e=>setFirst(e.target.value as Genotype)} className={control}>{genotypes.map(g=><option key={g}>{g}</option>)}</select></div>
-      <div className="space-y-1"><label htmlFor={id+'-second'} className="block text-sm font-medium">{t('scienceSimulator.parent2')}</label><select id={id+'-second'} value={second} onChange={e=>setSecond(e.target.value as Genotype)} className={control}>{genotypes.map(g=><option key={g}>{g}</option>)}</select></div>
+      <div className="space-y-1"><label htmlFor={id+'-first'} className="block text-sm font-medium">{t('scienceSimulator.parent1')}</label><NativeSelect id={id+'-first'} value={first} onChange={e=>setFirst(e.target.value as Genotype)}>{genotypes.map(g=><option key={g}>{g}</option>)}</NativeSelect></div>
+      <div className="space-y-1"><label htmlFor={id+'-second'} className="block text-sm font-medium">{t('scienceSimulator.parent2')}</label><NativeSelect id={id+'-second'} value={second} onChange={e=>setSecond(e.target.value as Genotype)}>{genotypes.map(g=><option key={g}>{g}</option>)}</NativeSelect></div>
     </div>
     <table className="mx-auto w-full max-w-sm table-fixed text-center text-sm">
       <caption className="mb-2 text-sm font-medium">{t('scienceSimulator.punnett')}</caption>

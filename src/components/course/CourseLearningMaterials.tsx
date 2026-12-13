@@ -15,6 +15,7 @@ import { safeExternalUrl } from '@/shared/lib/navigation';
 import { unitPath } from '@/entities/course/course.paths';
 import { plainText } from '@/shared/lib/text';
 import { COURSE_MATERIAL_PAGE, COURSE_MATERIAL_PREVIEW, nextCourseMaterialVisibleCount, filterCourseLearningAssets, normalizeCourseMaterialTerm, emptyCourseLearningAssets, type CourseLearningAsset } from '@/entities/course/courseLearningAssets';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export interface CourseLearningUnit {
   learningObjectId: string | null;
@@ -156,12 +157,11 @@ export function CourseLearningMaterials({
       </div>
       <div className="min-w-0">
         <label htmlFor="course-material-unit" className="mb-2 block text-sm font-semibold">{t('courseMaterials.unitFilterLabel')}</label>
-        <select id="course-material-unit" value={selectedUnitId} onChange={event => selectUnit(event.target.value)}
-          className="min-h-11 w-full min-w-0 border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <NativeSelect id="course-material-unit" value={selectedUnitId} onChange={event => selectUnit(event.target.value)}>
           <option value="">{t('courseMaterials.allUnits')}</option>
           {units.filter(unit => unit.learningObjectId).map(unit =>
             <option key={unit.learningObjectId} value={unit.learningObjectId!}>{unit.code ? `${unit.code} · ` : ''}{unit.title}</option>)}
-        </select>
+        </NativeSelect>
       </div>
       {hasFilters && <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm sm:col-span-2">
         <button type="button" className="min-h-11 font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

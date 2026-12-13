@@ -17,6 +17,7 @@ import { useCatalogParams } from '@/shared/hooks/useCatalogParams';
 import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
 import type { UnitSort } from '@/entities/course/course.types';
 import { ectsVerificationPending } from '@/entities/course/ualgCurriculum';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const DESKTOP = '(min-width: 1024px)';
 const SORTS: UnitSort[] = ['curriculum', 'title', 'ects'];
@@ -90,10 +91,10 @@ export default function Units() {
           <label className="flex-1 space-y-2 text-sm font-medium"><span className="block">{t('units.search')}</span>
             <SearchInput value={search} onSearch={value => filter('search', value)} placeholder={t('units.searchPlaceholder')} />
           </label>
-          <label className="space-y-2 text-sm font-medium"><span className="block">{t('units.sort')}</span>
-            <select className="h-10 w-full border border-input bg-background px-3 sm:w-52" value={sort} onChange={event => filter('sort', event.target.value === 'curriculum' ? '' : event.target.value)}>
+          <label className="space-y-2 text-sm font-medium sm:w-52"><span className="block">{t('units.sort')}</span>
+            <NativeSelect value={sort} onChange={event => filter('sort', event.target.value === 'curriculum' ? '' : event.target.value)}>
               {SORTS.map(option => <option key={option} value={option}>{t(`units.sorts.${option}`)}</option>)}
-            </select>
+            </NativeSelect>
           </label>
         </div>
         {faceted && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">

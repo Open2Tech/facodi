@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageState } from '@/components/layout/PageState';
 import { ArrowRight, Target } from 'lucide-react';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export function BarbarizadorForm({ initialCourse = '', initialUnit = '', onCreate, pending }: {
   initialCourse?: string; initialUnit?: string; onCreate: (input: BarbarizadorInput) => void; pending: boolean;
@@ -29,7 +30,6 @@ export function BarbarizadorForm({ initialCourse = '', initialUnit = '', onCreat
   const ready = !!unit && sequences.isSuccess && courseUnits.isSuccess && courses.isSuccess && courseExists;
   const today = localDate();
   const valid = barbarizadorInput.safeParse({ goal, unit_id: unit?.id, start_date: today, target_date: targetDate, sequence_ids: selected });
-  const control = 'h-11 w-full min-w-0 border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
   return <form className="space-y-5 border border-foreground bg-card p-5 sm:p-7" onSubmit={event => {
     event.preventDefault();
     if (!valid.success || !ready) { setInvalid(true); return; }
@@ -45,16 +45,16 @@ export function BarbarizadorForm({ initialCourse = '', initialUnit = '', onCreat
     </label>
     <div className="grid gap-4 sm:grid-cols-2">
       <label className="block min-w-0 space-y-2 text-sm font-medium"><span>{t('barbarizador.course')}</span>
-        <select className={control} value={courseSlug} onChange={event => { setCourse(event.target.value); setUnit(''); setSelection(null); }} required disabled={courses.isPending || pending}>
+        <NativeSelect value={courseSlug} onChange={event => { setCourse(event.target.value); setUnit(''); setSelection(null); }} required disabled={courses.isPending || pending}>
           <option value="">{t('barbarizador.chooseCourse')}</option>
           {(courses.data ?? []).map(item => <option key={item.id} value={item.slug}>{item.title}{item.institution ? ' — ' + item.institution : ''}</option>)}
-        </select>
+        </NativeSelect>
       </label>
       <label className="block min-w-0 space-y-2 text-sm font-medium"><span>{t('barbarizador.unit')}</span>
-        <select className={control} value={unitSlug} onChange={event => { setUnit(event.target.value); setSelection(null); }} required disabled={!courseSlug || courseUnits.isPending || pending}>
+        <NativeSelect value={unitSlug} onChange={event => { setUnit(event.target.value); setSelection(null); }} required disabled={!courseSlug || courseUnits.isPending || pending}>
           <option value="">{t('barbarizador.chooseUnit')}</option>
           {units.map(item => <option key={item.id} value={item.slug!}>{item.title}</option>)}
-        </select>
+        </NativeSelect>
       </label>
     </div>
     {courses.isError && <PageState compact level="h3" title={t('common.error')} description={courses.error.message} retry={() => void courses.refetch()} />}

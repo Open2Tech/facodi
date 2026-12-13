@@ -30,6 +30,7 @@ import { stringList } from '@/shared/lib/text';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 import { resourceMeta } from '@/shared/seo/seo';
 import * as stylex from '@stylexjs/stylex';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const actionStyles = stylex.create({
   pushEnd: { marginInlineStart: 'auto' },
@@ -73,9 +74,9 @@ function Lesson({ detail }: { detail: Pick<StudyModuleDetail, 'module' | 'items'
     </section>}
     {video && videoId && <section className="space-y-3">
       <h3 className="text-xl font-bold">{t('reader.watch')}</h3>
-      {videos.length > 1 && <select aria-label={t('reader.watch')} value={videoIndex} onChange={e => setVideoIndex(Number(e.target.value))} className="min-h-11 w-full rounded border border-input bg-background px-3">
+      {videos.length > 1 && <NativeSelect aria-label={t('reader.watch')} value={videoIndex} onChange={e => setVideoIndex(Number(e.target.value))}>
         {videos.map((v, i) => <option key={v.id} value={i}>{v.title} · {v.language.toUpperCase()}</option>)}
-      </select>}
+      </NativeSelect>}
       <YouTubePlayer key={videoId} videoId={videoId} title={video.title} thumbnail={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} />
       <p className="text-sm text-muted-foreground"><a href={video.source_url!} target="_blank" rel="noreferrer" className="underline">{video.title}</a> · {video.language.toUpperCase()}{video.description && <> · {video.description}</>}</p>
     </section>}
@@ -169,10 +170,10 @@ export default function CourseReader({ course, editions }: { course: LearningObj
               <span className="shrink-0 font-mono text-xs">{String(i+1).padStart(2,'0')}</span>{shortTitle(m.title)}{progress.byId.get(m.id)?.status === 'completed' ? <Check className="ml-auto h-4 w-4 shrink-0" aria-label={t('sequences.completed')} /> : progress.byId.has(m.id) ? <CircleDot className="ml-auto h-3.5 w-3.5 shrink-0" aria-label={t('sequences.started')} /> : null}</Link></li>)}</ol>
         </aside>
         <div className="min-w-0">
-          <label className="mb-4 block text-sm font-semibold lg:hidden">{t('reader.contents')}
-            <select className="mt-2 min-h-11 w-full rounded border border-input bg-background px-3" value={number} onChange={e=>navigateTo(Number(e.target.value))}>
+          <label className="mb-4 grid gap-2 text-sm font-semibold lg:hidden">{t('reader.contents')}
+            <NativeSelect value={number} onChange={e=>navigateTo(Number(e.target.value))}>
               {modules.map((m,i)=><option value={i+1} key={m.id}>{progress.byId.get(m.id)?.status === 'completed' ? '✓ ' : progress.byId.has(m.id) ? '• ' : ''}{m.title}</option>)}
-            </select></label>
+            </NativeSelect></label>
           <p className="mb-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">{t('reader.position',{number,total:modules.length})}</p>
           <h2 ref={titleRef} tabIndex={-1} className="mb-4 scroll-mt-36 text-2xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-3xl md:text-4xl">{shortTitle(active.title)}</h2>
           {lessonContents.isSuccess && lesson.data?.id === active.id && <div className="mb-5"><StudyNotesAction key={active.id} scope="module" resource={{ id: active.id, slug: active.slug, title: active.title, type: 'module', href: readerPath(course.slug, number) }} /></div>}

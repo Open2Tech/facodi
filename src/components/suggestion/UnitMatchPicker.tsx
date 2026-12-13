@@ -2,8 +2,8 @@ import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { UnitMatch } from '@/entities/suggestion/recognition';
 import type { UnitOption } from '@/entities/suggestion/suggestion.types';
-import { formSelectClass } from '@/components/auth/formSelectClass';
 import { cn } from '@/lib/utils';
+import { NativeSelect } from '@/components/ui/native-select';
 
 
 
@@ -37,19 +37,19 @@ export function UnitMatchPicker({ units, matches, courseId, unitId, onChange, di
     <div className="grid gap-4 sm:grid-cols-2">
       <label className="block min-w-0 space-y-2 text-sm">
         <span className="block font-medium">{t('suggest.course')}</span>
-        <select className={formSelectClass} value={courseId} aria-describedby={hintId}
+        <NativeSelect value={courseId} aria-describedby={hintId}
           onChange={event => onChange({ courseId: event.target.value, unitId: '' })}>
           <option value="">{t('suggest.courseNone')}</option>
           {courses.map(course => <option key={course.id} value={course.id}>{[course.code, course.title].filter(Boolean).join(' · ')}</option>)}
-        </select>
+        </NativeSelect>
       </label>
       <label className="block min-w-0 space-y-2 text-sm">
         <span className="block font-medium">{t('suggest.unit')}</span>
-        <select className={formSelectClass} value={unitId} disabled={disabled || !courseId}
+        <NativeSelect value={unitId} disabled={disabled || !courseId}
           onChange={event => onChange({ courseId, unitId: event.target.value })}>
           <option value="">{t('suggest.noUnit')}</option>
           {courseUnits.map(unit => <option key={unit.id} value={unit.id}>{[unit.code, unit.title].filter(Boolean).join(' · ')}</option>)}
-        </select>
+        </NativeSelect>
       </label>
     </div>
     <p id={hintId} className="max-w-prose text-sm text-muted-foreground">{t('suggest.courseHint')}</p>

@@ -7,6 +7,7 @@ import { LAB_AREAS, LAB_KINDS, LAB_MODELS, isLabKind, filterLabKinds, type LabAr
 import { LabSimulator } from '@/components/sequence/LabSimulator';
 import { useAuth } from '@/features/auth/useAuth';
 import { cn } from '@/lib/utils';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export default function Labs() {
   const {t}=useTranslation();
@@ -48,10 +49,10 @@ export default function Labs() {
             <input id="lab-search" type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder={t('labs.searchPlaceholder')} maxLength={120} className="min-h-11 w-full border border-input bg-background py-2 pl-9 pr-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"/>
           </div>
           <label htmlFor="lab-area" className="block text-sm font-semibold">{t('labs.areaFilter')}</label>
-          <select id="lab-area" value={area} onChange={event=>{const next=LAB_AREAS.find(item=>item===event.target.value);setArea(next??'all');}} className="min-h-11 w-full rounded-sm border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <NativeSelect id="lab-area" value={area} onChange={event=>{const next=LAB_AREAS.find(item=>item===event.target.value);setArea(next??'all');}}>
             <option value="all">{t('labs.allAreas')}</option>
             {LAB_AREAS.map(item=><option key={item} value={item}>{t('labs.areas.'+item)}</option>)}
-          </select>
+          </NativeSelect>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground" aria-live="polite">{t('labs.searchCount',{count:visible.length,total:LAB_KINDS.length})}</p>
             {(query||area!=='all')&&<button type="button" onClick={clearFilters} className="min-h-11 text-sm font-semibold underline underline-offset-4">{t('labs.clearFilters')}</button>}

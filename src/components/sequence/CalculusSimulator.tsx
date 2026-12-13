@@ -2,6 +2,7 @@ import { LabPanel } from './LabPanel';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { eulerDecay, parseCalculusSimulator, riemannSquare, squareDerivative, type RiemannMethod } from '@/entities/sequence/calculusSimulator';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const x = (v:number)=>42+250*v/2;
 const rangeClass = 'h-9 w-full cursor-pointer accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -66,9 +67,9 @@ function Riemann() {
     <Subdivisions id={id+'-n'} n={n} min={1} onChange={setN} label={t('calculusSimulator.subdivisions')}/>
     <div className="space-y-1">
       <label htmlFor={id+'-method'} className="block text-sm font-medium">{t('calculusSimulator.method')}</label>
-      <select id={id+'-method'} value={method} onChange={e=>setMethod(e.target.value as RiemannMethod)} className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <NativeSelect id={id+'-method'} value={method} onChange={e=>setMethod(e.target.value as RiemannMethod)}>
         {methods.map(m=><option key={m} value={m}>{t('calculusSimulator.'+m)}</option>)}
-      </select>
+      </NativeSelect>
     </div>
     <svg role="img" aria-labelledby={id+'-title'} aria-describedby={id+'-help'} viewBox="0 0 320 220" className="mx-auto w-full max-w-xl rounded-md bg-background">
       <Grid max={4}/>

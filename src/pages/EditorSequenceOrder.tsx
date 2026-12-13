@@ -10,11 +10,11 @@ import { useSequences } from '@/features/sequences/useSequences';
 import { sequenceKeys } from '@/entities/sequence/sequence.keys';
 import { changedPositions, moveVideo, matchesOrderConfirmation, type OrderConfirmation } from '@/entities/sequence/sequence-order';
 import { youtubeThumbnail } from '@/entities/sequence/sequence';
-import { formSelectClass } from '@/components/auth/formSelectClass';
 import { PageState } from '@/components/layout/PageState';
 import { Button } from '@/components/ui/button';
 import { BackLink } from '@/components/layout/BackLink';
 import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -227,17 +227,17 @@ export default function EditorSequenceOrder() {
           </label>
           <label className="block space-y-2 text-sm font-medium">
             <span>{t('editorSequenceOrder.chooseSequence')}</span>
-            <select value={chosen} onChange={event => {
+            <NativeSelect value={chosen} onChange={event => {
               setParams({ slug: event.target.value }, { replace: true });
               setSearch('');
-            }} className={formSelectClass}>
+            }}>
               {!filtered.some(item => item.slug === chosen) && <option value={chosen}>
                 {all.find(item => item.slug === chosen)?.title ?? chosen}
               </option>}
               {filtered.map(item => <option key={item.id} value={item.slug}>
                 {item.title} ({item.itemCount})
               </option>)}
-            </select>
+            </NativeSelect>
           </label>
         </div>
         <OrderEditor key={chosen} slug={chosen} />

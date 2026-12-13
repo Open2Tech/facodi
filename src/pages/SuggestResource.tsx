@@ -16,7 +16,6 @@ import { resourceSuggestionSchema, type ResourceSuggestionFormValues } from '@/s
 import { LANGUAGES } from '@/components/catalog/CatalogToolbar';
 import { TypeBadge } from '@/components/catalog/TypeBadge';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
-import { formSelectClass } from '@/components/auth/formSelectClass';
 import { FormField } from '@/components/auth/FormField';
 import { PageState } from '@/components/layout/PageState';
 import { RecognitionPipeline } from '@/components/suggestion/RecognitionPipeline';
@@ -32,6 +31,7 @@ import { LegalRichText } from '@/components/legal/LegalRichText';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { fonts } from '@/shared/design/constants.stylex';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const actionStyles = stylex.create({
   lookupAction: { flexShrink: 0 },
@@ -233,17 +233,17 @@ export default function SuggestResource() {
             </FormField>
             <FormField label={t('suggest.fields.type')}>
               {props => <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <select {...props} className={formSelectClass} {...form.register('objectType')}>
+                <NativeSelect {...props} {...form.register('objectType')}>
                   {(recognition?.youtubeId ? ['video' as const] : SUGGESTION_TYPES).map(type => <option key={type} value={type}>{t(`objectTypes.${type}`)}</option>)}
-                </select>
+                </NativeSelect>
                 <TypeBadge type={form.watch('objectType')} label={t(`objectTypes.${form.watch('objectType')}`)} className="hidden shrink-0 sm:inline-flex" />
               </div>}
             </FormField>
             <FormField label={t('suggest.fields.language')}>
-              {props => <select {...props} className={formSelectClass} {...form.register('language')}>
+              {props => <NativeSelect {...props} {...form.register('language')}>
                 <option value="">{t('suggest.languageUnknown')}</option>
                 {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-              </select>}
+              </NativeSelect>}
             </FormField>
             <FormField label={t('suggest.fields.tags')} hint={t('suggest.tagsHint')} error={errors.tags?.message}>
               {props => <Input {...props} maxLength={400} {...form.register('tags')} />}

@@ -6,13 +6,13 @@ import type { Content, ContentKind } from '@/entities/course/course.types';
 import type { SaveContent } from '@/entities/course/course.api';
 import { useContentOptions } from '@/features/courses/queries/useCourses';
 import { contentSchema, type ContentFormValues } from '@/shared/lib/validation';
-import { formSelectClass } from '@/components/auth/formSelectClass';
 import { FormField } from '@/components/auth/FormField';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/useAuth';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { NativeSelect } from '@/components/ui/native-select';
 
 function RelationPicker({ kind, value, onChange, label, error, disabled }: {
   kind: ContentKind; value: string; onChange: (value: string) => void; label: string; error?: string; disabled: boolean;
@@ -22,11 +22,11 @@ function RelationPicker({ kind, value, onChange, label, error, disabled }: {
   const query = useContentOptions(kind, useDebouncedValue(search), true);
   return <div className="space-y-3">
     <FormField label={t('editor.findRelation', { name: label })}>{props => <Input {...props} type="search" disabled={disabled} value={search} onChange={event => setSearch(event.target.value)} />}</FormField>
-    <FormField label={label} error={error}>{props => <select {...props} className={formSelectClass} disabled={disabled} value={value} onChange={event => onChange(event.target.value)}>
+    <FormField label={label} error={error}>{props => <NativeSelect {...props} disabled={disabled} value={value} onChange={event => onChange(event.target.value)}>
       <option value="">{t('editor.noRelation')}</option>
       {value && !query.data?.some(item => item.id === value) && <option value={value}>{value}</option>}
       {query.data?.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}
-    </select>}</FormField>
+    </NativeSelect>}</FormField>
     <p className="text-xs text-muted-foreground">{t('editor.relationLimit')}</p>
     {query.isPending && <p role="status" className="text-sm">{t('common.loading')}</p>}
     {query.error && <div role="alert" className="text-sm text-destructive">{query.error.message}<Button type="button" variant="outline" className="ml-3" onClick={() => void query.refetch()}>{t('common.retry')}</Button></div>}

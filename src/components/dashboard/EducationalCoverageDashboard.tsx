@@ -8,17 +8,16 @@ import { downloadCoverageCsv } from '@/entities/course/educationalCoverageExport
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { managementHeading, managementTableRegion } from '@/components/layout/managementLayout';
-import { formSelectClass } from '@/components/auth/formSelectClass';
 import { PageState } from '@/components/layout/PageState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import * as stylex from '@stylexjs/stylex';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const actionStyles = stylex.create({
   countLink: { flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center', gap: 0, textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
 });
 
 const pageSize = 40;
-const selectClass = formSelectClass;
 const numberKeys = ['materials', 'av', 'editorial', 'structured', 'outcomes'] as const;
 
 export default function EducationalCoverageDashboard() {
@@ -77,12 +76,12 @@ export default function EducationalCoverageDashboard() {
       <section className="space-y-4" aria-labelledby="coverage-scope">
         <h2 id="coverage-scope" className={managementHeading}>{t('coverage.scope')}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.institution')}</span><select className={selectClass} value={institution} onChange={e => {setInstitution(e.target.value); setCourse(''); setPage(0);}}>
+          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.institution')}</span><NativeSelect value={institution} onChange={e => {setInstitution(e.target.value); setCourse(''); setPage(0);}}>
             <option value="">{t('coverage.all')}</option>{[...new Set(data.courses.map(c=>c.institution).filter(Boolean))].sort().map(v=><option key={v}>{v}</option>)}
-          </select></label>
-          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.course')}</span><select className={selectClass} value={course} onChange={e => {setCourse(e.target.value);setPage(0);}}>
+          </NativeSelect></label>
+          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.course')}</span><NativeSelect value={course} onChange={e => {setCourse(e.target.value);setPage(0);}}>
             <option value="">{t('coverage.all')}</option>{courses.map(c=><option key={c.course_slug} value={c.course_slug}>{c.course_title}</option>)}
-          </select></label>
+          </NativeSelect></label>
         </div>
         <p className="text-sm text-muted-foreground">{t('coverage.scopeSummary',{total:fmt(totals.total),measured:fmt(totals.measured),unmeasured:fmt(totals.unmeasured)})}</p>
         <div className="grid gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3">
@@ -231,7 +230,7 @@ export default function EducationalCoverageDashboard() {
         <h2 id="coverage-units" className={managementHeading}>{t('coverage.units')}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.search')}</span><Input value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}} placeholder={t('coverage.search')}/></label>
-          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.gaps')}</span><select className={selectClass} value={gap} onChange={e=>filter(e.target.value as GapFilter)}>{gapFilters.map(g=><option key={g} value={g}>{t('coverage.filter.'+g)}</option>)}</select></label>
+          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.gaps')}</span><NativeSelect value={gap} onChange={e=>filter(e.target.value as GapFilter)}>{gapFilters.map(g=><option key={g} value={g}>{t('coverage.filter.'+g)}</option>)}</NativeSelect></label>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3"><p aria-live="polite" className="text-sm text-muted-foreground">{t('coverage.results',{count:filtered.length})}</p><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" disabled={!filtered.length||query.isFetching} onClick={()=>downloadCoverageCsv(filtered,data.generated_at,gap)}>{t('coverageCsv.download')}</Button><Button variant="ghost" size="sm" onClick={reset}>{t('coverage.reset')}</Button></div></div>
         <p className="text-xs text-muted-foreground">{t('coverageCsv.description',{count:filtered.length})}</p>
@@ -298,8 +297,8 @@ function ResourceMaintenanceQueue({institution,course,units}:{institution:string
       <summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('coverage.maintenance.open')}</summary>
       {open&&<div className="mt-4 space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.status')}</span><select className={selectClass} value={status} onChange={event=>{setStatus(event.target.value as MaintenanceStatus);setPage(0);}}>{maintenanceStatuses.map(s=><option key={s} value={s}>{t('coverage.maintenance.filter.'+s)}</option>)}</select></label>
-          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.health.type')}</span><select className={selectClass} value={type} onChange={event=>{setType(event.target.value as MaintenanceType);setPage(0);}}>{maintenanceTypes.map(s=><option key={s} value={s}>{s==='all'?t('coverage.all'):t('coverage.types.'+s)}</option>)}</select></label>
+          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.status')}</span><NativeSelect value={status} onChange={event=>{setStatus(event.target.value as MaintenanceStatus);setPage(0);}}>{maintenanceStatuses.map(s=><option key={s} value={s}>{t('coverage.maintenance.filter.'+s)}</option>)}</NativeSelect></label>
+          <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.health.type')}</span><NativeSelect value={type} onChange={event=>{setType(event.target.value as MaintenanceType);setPage(0);}}>{maintenanceTypes.map(s=><option key={s} value={s}>{s==='all'?t('coverage.all'):t('coverage.types.'+s)}</option>)}</NativeSelect></label>
         </div>
         {query.isPending?<PageState loading/>:query.error||!query.data?<PageState level="h2" title={t('common.error')} description={query.error?.message} retry={()=>void query.refetch()}/>:<>
           <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted-foreground">{t('coverage.maintenance.total',{total:fmt(query.data.total)})}</p><Button variant="outline" size="sm" onClick={()=>void query.refetch()} disabled={query.isFetching}>{t('coverage.refresh')}</Button></div>

@@ -7,12 +7,12 @@ import {
   listApprovedProjectCredits, listProjectCreditCandidates, reviewProjectCredit, revokeProjectCredit,
 } from '@/entities/project/project.api';
 import { projectKeys } from '@/entities/project/project.keys';
-import { formSelectClass } from '@/components/auth/formSelectClass';
 import { Button } from '@/components/ui/button';
 import { BackLink } from '@/components/layout/BackLink';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { PageState } from '@/components/layout/PageState';
+import { NativeSelect } from '@/components/ui/native-select';
 
 type Candidate = {
   id: string;
@@ -88,11 +88,11 @@ function CreditForm({ candidate, onReviewed, onBusyChange }: { candidate: Candid
     </label>
     <label className="block space-y-2 text-sm font-medium">
       <span>{t('projectCredits.consent')}</span>
-      <select className={formSelectClass}
+      <NativeSelect
         value={consentBasis} onChange={e => setConsentBasis(e.target.value)} required>
         <option value="direct_written_confirmation">{t('projectCredits.written')}</option>
         <option value="public_self_identification">{t('projectCredits.publicIdentification')}</option>
-      </select>
+      </NativeSelect>
     </label>
     <label className="block space-y-2 text-sm font-medium">
       <span>{t('projectCredits.reviewNote')}</span>

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseScientificPlot, plotBounds } from '@/entities/sequence/scientificPlot';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const strokes = ['stroke-primary', 'stroke-foreground', 'stroke-primary', 'stroke-foreground'];
 const dashes = [undefined, '7 4', '2 3', '9 3 2 3'];
@@ -54,11 +55,10 @@ export function ScientificPlot({ value }: { value: unknown }) {
       <p id={id + '-sample-help'} className="text-xs text-muted-foreground">{t('sequences.plotSampleHelp')}</p>
       {plot.series.length > 1 && <div className="space-y-1">
         <label htmlFor={id + '-series'} className="block text-sm font-medium">{t('sequences.plotSeries')}</label>
-        <select id={id + '-series'} value={selectedSeries}
-          onChange={event => { setSeriesIndex(Number(event.target.value)); setPointIndex(0); }}
-          className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <NativeSelect id={id + '-series'} value={selectedSeries}
+          onChange={event => { setSeriesIndex(Number(event.target.value)); setPointIndex(0); }}>
           {plot.series.map((series, i) => <option key={i} value={i}>{series.label}</option>)}
-        </select>
+        </NativeSelect>
       </div>}
       <label htmlFor={id + '-point'} className="block text-sm font-medium">{t('sequences.plotPoint')}</label>
       <input id={id + '-point'} type="range" min={0} max={points.length - 1} step={1} value={selectedPoint}

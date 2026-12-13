@@ -54,6 +54,16 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/components/ui/native-select.tsx", "src/**/*.test.tsx"],
+    rules: {
+      "no-restricted-syntax": ["error", {
+        selector: "JSXOpeningElement[name.name='select']",
+        message: "Use NativeSelect from @/components/ui/native-select; it owns the 44px target, square geometry and focus ring.",
+      }],
+    },
+  },
+  {
     // Disable react-refresh warnings for shadcn/ui components
     // These components follow shadcn/ui patterns with hooks exported alongside components
     files: ["src/components/ui/**/*.{ts,tsx}"],

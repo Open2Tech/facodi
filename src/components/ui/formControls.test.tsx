@@ -1,9 +1,11 @@
+import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { SectionLink } from '@/components/layout/SectionLink';
 import { Button } from './button';
 import { Input } from './input';
+import { NativeSelect } from './native-select';
 import { Textarea } from './textarea';
 import { Select, SelectTrigger, SelectValue } from './select';
 
@@ -18,6 +20,16 @@ describe('shared form controls', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Move' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Compact' })).toHaveClass('h-9');
+  });
+  it('keeps native select semantics, refs and disabled state', () => {
+    const ref = createRef<HTMLSelectElement>();
+    render(<NativeSelect ref={ref} aria-label="Language" defaultValue="en" disabled>
+      <option value="pt">Português</option><option value="en">English</option>
+    </NativeSelect>);
+    const select = screen.getByRole('combobox', { name: 'Language' });
+    expect(ref.current).toBe(select);
+    expect(select).toHaveValue('en');
+    expect(select).toBeDisabled();
   });
   it('keeps native link semantics and caller classes through Radix Slot', () => {
     render(<Button asChild variant="outline" className="h-auto"><a href="/about">About</a></Button>);
