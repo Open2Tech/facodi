@@ -1,7 +1,7 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import type { CultureWithdrawalPayload } from '@/entities/course/cultureWithdrawal';
 import type { CultureReleasePayload } from '@/entities/course/cultureRelease';
-import { CULTURE_SOURCE_TYPES, type CultureParams } from '@/entities/course/culture';
+import { CULTURE_SOURCE_TYPES, cultureFacetOptions, type CultureParams } from '@/entities/course/culture';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import { readAllPages } from '@/shared/api/supabase/pagination';
 import { videoInfo } from '@/entities/course/video';
@@ -110,10 +110,23 @@ function orIlike(columns: string[], search: string) {
 }
 
 /** The public cultural catalogue uses the same publication and RLS boundary as other resources. */
-export async function listCultureResources({ page, search, theme }: CultureParams, signal?: AbortSignal) {
+export async function listCultureFacets(signal?: AbortSignal) {
+  // Narrow projection; no full video records or private provenance are transferred.
+  const rows = await readAllPages<{ country_codes: unknown; collection: unknown }>((from, to) =>
+    supabase.from('learning_objects')
+      .select('country_codes:metadata->culture->country_codes,collection:metadata->culture->>collection_title')
+      .in('source_type', [...CULTURE_SOURCE_TYPES]).eq('object_type', 'video')
+      .eq('published', true).in('status', PUBLIC_RESOURCE_STATES)
+      .contains('metadata', { culture: { version: 1 } })
+      .order('id').range(from, to).abortSignal(signal)
+      .overrideTypes<{ country_codes: unknown; collection: unknown }[], { merge: false }>());
+  return cultureFacetOptions(rows);
+}
+
+export async function listCultureResources({ page, search, theme, country, collection }: CultureParams, signal?: AbortSignal) {
   let query = supabase.from('learning_objects').select('id,slug,title,language,description,metadata,source_url', { count: 'exact' })
     .in('source_type', [...CULTURE_SOURCE_TYPES]).eq('object_type', 'video').eq('published', true).in('status', PUBLIC_RESOURCE_STATES)
-    .contains('metadata', { culture: { version: 1, ...(theme ? { theme } : {}) } });
+    .contains('metadata', { culture: { version: 1, ...(theme ? { theme } : {}), ...(country ? { country_codes: [country] } : {}), ...(collection ? { collection_title: collection } : {}) } });
   if (search.trim()) query = query.or(orIlike(['title', 'description'], search));
   const { data, error, count } = await query.order('title').order('id').range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));

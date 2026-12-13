@@ -1,3 +1,4 @@
+/// <reference lib="es2021.intl" />
 import type { Json } from '@/integrations/supabase/types';
 
 export const CULTURE_SOURCE_TYPES = ['tube', 'youtube'] as const;
@@ -14,7 +15,28 @@ export function cultureSequences<T extends { slug: string; itemCount: number }>(
   return items.filter(item => /^cultura-percurso-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)
     && Number.isSafeInteger(item.itemCount) && item.itemCount > 0);
 }
-export type CultureParams = { page: number; search: string; theme: CultureTheme | '' };
+export type CultureParams = { page: number; search: string; theme: CultureTheme | ''; country?: string; collection?: string };
+
+export function cultureCountryCodes(value: unknown): string[] {
+  return Array.isArray(value) ? [...new Set(value.filter((code): code is string =>
+    typeof code === 'string' && /^[A-Z]{2}$/.test(code)))].sort() : [];
+}
+
+export function cultureCountryLabel(code: string, language: string) {
+  try { return new Intl.DisplayNames([language], { type: 'region' }).of(code) ?? code; }
+  catch { return code; }
+}
+
+export function cultureFacetOptions(rows: readonly { country_codes: unknown; collection: unknown }[]) {
+  const countries = new Set<string>();
+  const collections = new Set<string>();
+  for (const row of rows) {
+    for (const code of cultureCountryCodes(row.country_codes)) countries.add(code);
+    if (typeof row.collection === 'string' && row.collection.trim() && row.collection.length <= 240)
+      collections.add(row.collection);
+  }
+  return { countries: [...countries].sort(), collections: [...collections].sort((a,b) => a.localeCompare(b)) };
+}
 
 function record(value: Json | undefined | null): Record<string, Json | undefined> {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -26,10 +48,14 @@ export function readCultureTheme(value: string | null | undefined): CultureTheme
 
 export function readCultureParams(params: URLSearchParams): CultureParams {
   const page = Number(params.get('page') ?? '1');
+  const country = params.get('country') ?? '';
+  const collection = params.get('collection') ?? '';
   return {
     page: Number.isSafeInteger(page) && page > 0 && page <= 10000 ? page : 1,
     search: (params.get('q') ?? '').slice(0, 120),
     theme: readCultureTheme(params.get('theme')),
+    ...(/^[A-Z]{2}$/.test(country) ? { country } : {}),
+    ...(collection.trim() && collection.length <= 240 ? { collection } : {}),
   };
 }
 

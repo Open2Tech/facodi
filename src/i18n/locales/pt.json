@@ -4709,6 +4709,13 @@
     }
   },
   "culture": {
+    "discovery": {
+      "country": "País ou região cultural",
+      "allCountries": "Todos os países",
+      "collection": "Coleção",
+      "allCollections": "Todas as coleções",
+      "retry": "Tentar novamente"
+    },
     "withdrawal": {
       "title": "Retirada editorial",
       "scope": "Retira a referência do catálogo público, preservando o histórico. Não elimina o conteúdo nem permite republicação automática.",

@@ -4709,6 +4709,13 @@
     }
   },
   "culture": {
+    "discovery": {
+      "country": "Pays ou région culturelle",
+      "allCountries": "Tous les pays",
+      "collection": "Collection",
+      "allCollections": "Toutes les collections",
+      "retry": "Réessayer"
+    },
     "withdrawal": {
       "title": "Retrait éditorial",
       "scope": "Retire la référence du catalogue public tout en conservant son historique. Aucune suppression ni republication automatique.",
