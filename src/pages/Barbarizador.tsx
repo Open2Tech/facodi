@@ -14,7 +14,7 @@ export default function Barbarizador() {
   const [params] = useSearchParams();
   const { query, create, update, enabled } = useBarbarizadores();
   const [active, setActive] = useState<string | null>(null);
-  const [creating, setCreating] = useState(params.has('unit'));
+  const [creating, setCreating] = useState(Boolean(params.get('course') || params.get('unit')));
   const plans = query.data ?? [];
   const selected = plans.find(plan => plan.id === active) ?? plans.find(plan => !plan.archived_at);
   const showForm = creating || (query.isSuccess && !selected);

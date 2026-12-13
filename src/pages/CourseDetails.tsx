@@ -1,3 +1,4 @@
+import { BarbarizadorLink } from '@/components/barbarizador/BarbarizadorLink';
 import { Button } from '@/components/ui/button';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
@@ -131,6 +132,7 @@ export default function CourseDetails() {
       {course.summary && course.summary.trim() !== course.title.trim() && <p className="mt-6 max-w-prose text-lg leading-relaxed text-muted-foreground">{course.summary}</p>}
       <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
         <ShareButton title={course.title} />
+        {units.some(unit => unit.slug) && <BarbarizadorLink course={course.slug} />}
         {course.learning_object_id && <StudyNotesAction scope="course" resource={{ id: course.learning_object_id, slug: course.slug, title: course.title, type: 'course', href: `/courses/${encodeURIComponent(course.slug)}` }} />}
         <Button asChild layout="contextual"><SectionLink hash="#units">
           <BookOpen className="h-4 w-4" aria-hidden="true" />
