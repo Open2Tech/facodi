@@ -20,7 +20,8 @@ const row = { user_id: owner, outcome_id: id, content_fingerprint: version, crit
 function session() {
   const value: Session = { access_token: 'fixture-token', refresh_token: 'fixture-refresh', token_type: 'bearer', expires_in: 3600,
     user: { id: owner, aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01', is_anonymous: false } };
-  vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({ data: { session: value }, error: null });
+  const result = { data: { session: value }, error: null };
+  return { result, getSession: vi.spyOn(supabase.auth, 'getSession').mockResolvedValue(result) };
 }
 afterEach(() => vi.restoreAllMocks());
 describe('school outcome review data API', () => {
@@ -74,5 +75,24 @@ describe('school outcome review data API', () => {
     server.use(http.post(`${endpoint}/school_outcome_review_checks`, () => new HttpResponse(null, { status: 201 })),
       http.get(`${endpoint}/school_outcome_review_checks`, () => HttpResponse.json([])));
     await expect(setSchoolOutcomeReviewCheck(owner, context, 1, true)).rejects.toThrow('readback did not match');
+  });
+
+  it('binds the write and readback to the verified session even when the SDK switches accounts before fetch', async () => {
+    const { result, getSession } = session();
+    getSession.mockResolvedValueOnce(result).mockResolvedValue({
+      data: { session: { ...result.data.session, access_token: 'other-token', user: { ...result.data.session.user, id } } },
+      error: null,
+    });
+    server.use(
+      http.post(`${endpoint}/school_outcome_review_checks`, ({ request }) => {
+        expect(request.headers.get('Authorization')).toBe('Bearer fixture-token');
+        return new HttpResponse(null, { status: 201 });
+      }),
+      http.get(`${endpoint}/school_outcome_review_checks`, ({ request }) => {
+        expect(request.headers.get('Authorization')).toBe('Bearer fixture-token');
+        return HttpResponse.json([row]);
+      }),
+    );
+    await expect(setSchoolOutcomeReviewCheck(owner, context, 1, true)).resolves.toEqual([1]);
   });
 });

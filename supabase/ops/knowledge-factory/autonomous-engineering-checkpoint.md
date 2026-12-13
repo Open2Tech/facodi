@@ -1189,3 +1189,51 @@ worktree or production data was removed.
 - No schema, Auth, roles, educational publication, user data or operational
   jobs were changed. Knowledge Factory/Odoo history remains reference only;
   none of its retired integrations or periodic jobs were reactivated.
+
+### Product maturity baseline and Escola private self-review — 2026-12-13
+
+- Started on `f0351751` (#803), confirmed by the canonical build revision
+  and the successful Workers smoke. #797–#800 and #802–#803 already cover
+  personal StyleX, editor query boundaries, Barbarizador availability and
+  Culture geography; do not redo them. Culture draft composition (#801)
+  and work facts (#804) have green checks but were not on the production
+  revision inspected. Draft composition does not replace independent review.
+- Read-only #618: 33/36 BR and 67/102 PT units have direct public video
+  links (69 and 121 links). The editorial view has 112 and 313 links across
+  all units; the 235-link difference is not public coverage. Anon can
+  already study one sequence for each of the three BR Philosophy units
+  (2, 3 and 3 items), despite no direct links. Review the nine existing
+  associations first, then the 35 PT units, starting with recurring gaps
+  such as Portuguese and German. Never relabel provenance or replay the
+  retired Knowledge Factory release workflow to expose existing rows.
+- #485: the six exact Mathematics pilots are still drafts; zero
+  `escola-v1:module:` decisions. Independent review and playback/source
+  verification are pending. #520: live inventory has 2,518 public modules
+  with a nonblank activity prompt and seven with a source-first metadata
+  record. Inventory is not a judgment of instructional quality; scope the
+  next batch to real sources already in the catalogue before adding any.
+- #735: the frontend uses the existing versioned private contract. Closed
+  reviews make no private requests. Save confirmation, account switch,
+  content revision, withdrawal and retry are covered by local fixtures.
+  Tests use no hosted learner accounts. The remaining integration gate is
+  CI, including disposable real Supabase Auth/PostgREST, then the exact
+  production revision and an anonymous regression smoke.
+- Baseline passed: architecture audit, typecheck, lint, 1,217 Vitest and
+  102 Node tests, CI-fixture build and PWA locale guard. The self-review
+  build passes gzip budgets (335,568 B initial JS, 21,590 B initial CSS).
+  `className` occurrences 4,218 → 4,206, StyleX imports 60 → 61. Fifteen
+  compiled Chromium cases passed, including selected axe rules and
+  keyboard/reflow at 320px dark and 1280px light for the self-review.
+  This is not full WCAG or physical-device/installed-PWA evidence.
+- Performance: 20 successful cold Chromium navigations against the same
+  production revision, four routes, desktop/mobile and throttled mobile.
+  LCP ranged 1.37–9.18 s (lab only). `/courses/lesti` produced 8–12 Data API
+  requests, including 5–8 relation reads, and had HTTP failures in one
+  sample. Measure per endpoint and reproduce before changing the query
+  plan or loading strategy. No field INP, LCP or CLS claim.
+- #572: zero production dependency advisories; four moderate development
+  advisories remain through Workbox's `glob` range and `minimatch`.
+  The previous selector-parser finding no longer appears. A newer
+  `typescript-eslint` can remove its own vulnerable `minimatch` path but
+  does not fix the separate Workbox path; do not force an incompatible
+  override. No editorial publication, policy or data mutation performed.

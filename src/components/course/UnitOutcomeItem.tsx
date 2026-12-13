@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { UnitOutcome } from '@/entities/course/course.types';
 import { readOutcomePractice, readOutcomeVideo } from '@/entities/course/outcomePractice';
 
-export function UnitOutcomeItem({ outcome, index, context }: { outcome: UnitOutcome; index: number; context?: { courseSlug: string; unitSlug: string; knownSequences: ReadonlySet<string> } }) {
+export function UnitOutcomeItem({ outcome, index, context, school = false }: { outcome: UnitOutcome; index: number; school?: boolean; context?: { courseSlug: string; unitSlug: string; knownSequences: ReadonlySet<string> } }) {
   const { t } = useTranslation();
   const practice = readOutcomePractice(outcome.metadata);
   const review = readOutcomeFormativeReview(outcome.metadata);
@@ -31,7 +31,7 @@ export function UnitOutcomeItem({ outcome, index, context }: { outcome: UnitOutc
             </Link>
           </div>}
           {guidance && <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">{guidance}</p>}
-          {review && <OutcomeFormativeReview key={JSON.stringify([outcome.id, review.criteria])} review={review} />}
+          {review && <OutcomeFormativeReview key={JSON.stringify([outcome.id, review])} review={review} outcomeId={outcome.id} school={school} />}
         </div>}
       </div>
     </li>

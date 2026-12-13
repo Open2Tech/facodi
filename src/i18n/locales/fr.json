@@ -2812,6 +2812,13 @@
     "assessmentVideo": "Vidéo de référence",
     "outcomeReview": {
       "notice": "Autoévaluation facultative, sans note. Les sélections restent sur cette page et ne sont pas enregistrées.",
+      "privateNotice": "Autoévaluation facultative. Toi seul vois tes sélections, qui ne comptent ni pour les notes ni pour la progression du cours.",
+      "loading": "Chargement de l’autoévaluation…",
+      "unavailable": "Cette autoévaluation n’est plus disponible dans cette version.",
+      "readError": "Impossible de charger l’autoévaluation.",
+      "saving": "Confirmation de la modification…",
+      "saveError": "Impossible de confirmer la modification. Recharge l’autoévaluation avant de cocher à nouveau des critères.",
+      "reload": "Recharger l’autoévaluation",
       "checked": "{{count}} critères cochés sur {{total}}",
       "workedCheck": "Voir un exemple de vérification"
     }

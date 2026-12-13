@@ -9,10 +9,16 @@ export async function getSchoolOutcomeReviewContext(outcomeId: string, signal?: 
 }
 
 export async function getSchoolOutcomeReviewChecks(ownerId: string, context: SchoolOutcomeReviewContext, signal?: AbortSignal) {
-  const { data, error } = await supabase.from('school_outcome_review_checks')
+  return readChecks(ownerId, context, signal);
+}
+
+async function readChecks(ownerId: string, context: SchoolOutcomeReviewContext, signal?: AbortSignal, authorization?: string) {
+  const request = supabase.from('school_outcome_review_checks')
     .select('user_id,outcome_id,content_fingerprint,criterion_index')
     .eq('user_id', ownerId).eq('outcome_id', context.outcomeId)
     .eq('content_fingerprint', context.fingerprint).order('criterion_index').abortSignal(signal);
+  if (authorization) request.setHeader('Authorization', authorization);
+  const { data, error } = await request;
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return readConfirmedOutcomeChecks(data, ownerId, context);
 }
@@ -24,16 +30,18 @@ export async function setSchoolOutcomeReviewCheck(ownerId: string, context: Scho
   if (sessionError || !session.session || session.session.user.is_anonymous || session.session.user.id !== ownerId) {
     throw new Error('School outcome review session changed');
   }
-  const response = checked
-    ? await supabase.from('school_outcome_review_checks').upsert(identity, {
+  // Bind the request to the verified owner even if the SDK session changes before fetch.
+  const authorization = `Bearer ${session.session.access_token}`;
+  const request = checked
+    ? supabase.from('school_outcome_review_checks').upsert(identity, {
         onConflict: 'user_id,outcome_id,content_fingerprint,criterion_index', ignoreDuplicates: true,
       })
-    : await supabase.from('school_outcome_review_checks').delete()
+    : supabase.from('school_outcome_review_checks').delete()
         .eq('user_id', ownerId).eq('outcome_id', identity.outcome_id)
         .eq('content_fingerprint', identity.content_fingerprint).eq('criterion_index', identity.criterion_index);
+  const response = await request.setHeader('Authorization', authorization);
   if (response.error) throw new Error(getSupabaseErrorMessage(response.error));
-  // Do not assume a write applied. Require authoritative readback and reject stale session results.
-  const confirmed = await getSchoolOutcomeReviewChecks(ownerId, context);
+  const confirmed = await readChecks(ownerId, context, undefined, authorization);
   if (confirmed.includes(index) !== checked) throw new Error('School outcome review readback did not match');
   return confirmed;
 }
