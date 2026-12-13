@@ -4859,6 +4859,10 @@ export type Database = {
           youtube_id: string
         }[]
       }
+      edit_cultural_path_draft_v1: {
+        Args: { p_expected_snapshot: Json; p_members: Json; p_path: string }
+        Returns: Json
+      }
       list_cultural_path_review_v1: {
         Args: Record<PropertyKey, never>
         Returns: Json

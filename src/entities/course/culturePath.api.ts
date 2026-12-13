@@ -6,6 +6,7 @@ import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 export const PATH_REVIEW_CHECKS = ['order_checked', 'activities_checked', 'scope_checked', 'independent_review_attested'] as const;
 type PathReview = Record<typeof PATH_REVIEW_CHECKS[number], boolean>;
 const memberSchema = z.object({
+  video_id: z.string().uuid().optional(),
   relation_id: z.string(), position: z.number().int().nullable(), title: z.string(),
   source_url: z.string().nullable(), activity: z.string().nullable(), ready: z.boolean(),
 });
@@ -37,4 +38,18 @@ export async function decideCulturalPath(decision: CulturalPathDecision): Promis
   if (error) throw new Error(getSupabaseErrorMessage(error));
   if (!data) throw new Error('culture_path_receipt_missing');
   return data;
+}
+
+export type CulturalPathDraftEdit = {
+  pathId: string; snapshot: Json; members: { video_id: string; activity: string }[];
+};
+
+/** Draft edit only. Server checks the exact snapshot and every member's release eligibility. */
+export async function editCulturalPathDraft(edit: CulturalPathDraftEdit): Promise<CulturalPathReview> {
+  const { data, error } = await supabase.rpc('edit_cultural_path_draft_v1', {
+    p_path: edit.pathId, p_expected_snapshot: edit.snapshot,
+    p_members: edit.members.map(member => ({ video_id: member.video_id, activity: member.activity.trim() })),
+  });
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return { ...pathSchema.parse(data), snapshot: data };
 }

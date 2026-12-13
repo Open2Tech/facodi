@@ -8,9 +8,10 @@ import { FormField } from '@/components/auth/FormField';
 import { PageState } from '@/components/layout/PageState';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
 import { courseKeys } from '@/entities/course/course.keys';
-import { decideCulturalPath, listCulturalPathReview, PATH_REVIEW_CHECKS, type CulturalPathDecision, type CulturalPathReview } from '@/entities/course/culturePath.api';
+import { decideCulturalPath, editCulturalPathDraft, listCulturalPathReview, PATH_REVIEW_CHECKS, type CulturalPathDecision, type CulturalPathDraftEdit, type CulturalPathReview } from '@/entities/course/culturePath.api';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 import { plainText } from '@/shared/lib/text';
+import { CulturePathDraftEditor } from './CulturePathDraftEditor';
 
 export function CulturePathReview({ reviewerId }: { reviewerId: string }) {
   const { t } = useTranslation();
@@ -22,26 +23,34 @@ export function CulturePathReview({ reviewerId }: { reviewerId: string }) {
     onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
     onError: () => client.invalidateQueries({ queryKey: key }),
   });
+  const edit = useMutation({
+    mutationFn: editCulturalPathDraft, retry: false,
+    onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
+  });
   return <section aria-labelledby="culture-path-review" className="space-y-5">
     <h2 id="culture-path-review" className="text-xl font-semibold">{t('culture.pathReview.heading')}</h2>
     <p className="text-sm text-muted-foreground">{t('culture.pathReview.scope')}</p>
+    {edit.isSuccess && <p role="status" className="border border-input p-3 text-sm font-medium">{t('culture.draftEdit.completed')}</p>}
     {decision.isSuccess && <p role="status" className="border border-input p-3 text-sm font-medium">{t('culture.pathReview.completed')}</p>}
     {query.isPending ? <PageState loading /> : query.error ? <PageState level="h3" title={t('common.error')} retry={() => void query.refetch()} /> :
       !query.data.length ? <PageState level="h3" title={t('editor.empty')} description={t('editor.emptyDescription')} /> :
       <ul className="space-y-4">{query.data.map(path => <PathCard key={JSON.stringify([reviewerId,path.snapshot])}
-        path={path} disabled={query.isFetching || decision.isPending}
+        path={path} disabled={query.isFetching || decision.isPending || edit.isPending}
+        edit={async payload => { await edit.mutateAsync(payload); }}
         decide={async payload => { await decision.mutateAsync(payload); }}
-        reload={() => { decision.reset(); void query.refetch(); }} />)}</ul>}
+        reload={() => { decision.reset(); edit.reset(); void query.refetch(); }} />)}</ul>}
   </section>;
 }
 
-function PathCard({ path, disabled, decide, reload }: {
+function PathCard({ path, disabled, decide, edit, reload }: {
+  edit: (payload: CulturalPathDraftEdit) => Promise<void>;
   path: CulturalPathReview; disabled: boolean; decide: (payload: CulturalPathDecision) => Promise<void>; reload: () => void;
 }) {
   const { t } = useTranslation();
   const heading = useId();
   const prefix = useId();
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [note, setNote] = useState('');
   const [checks, setChecks] = useState<Partial<Record<typeof PATH_REVIEW_CHECKS[number], boolean>>>({});
   const [confirm, setConfirm] = useState(false);
@@ -86,7 +95,11 @@ function PathCard({ path, disabled, decide, reload }: {
       </li>;
     })}</ol>
     {!canDecide && path.status === 'draft' && <p className="border border-input p-3 text-sm">{t('culture.pathReview.blocked')}</p>}
-    {canDecide && !completed && (open ? <form aria-labelledby={heading} onSubmit={submit} className="space-y-4 border border-input p-4">
+    {path.status === 'draft' && !path.published && !open && !completed && path.members.every(m => !!m.video_id) &&
+      (editing ? <CulturePathDraftEditor path={path} disabled={disabled} save={async payload => { await edit(payload); setEditing(false); }}
+        cancel={() => { setEditing(false); reload(); }} /> :
+        <Button type="button" variant="outline" disabled={disabled} onClick={() => setEditing(true)}>{t('culture.draftEdit.heading')}</Button>)}
+    {canDecide && !completed && !editing && (open ? <form aria-labelledby={heading} onSubmit={submit} className="space-y-4 border border-input p-4">
       <h4 id={heading} className="font-semibold">{actionLabel}: {path.title}</h4>
       <fieldset disabled={disabled || failed} className="space-y-3">
         {withdrawing ? <label htmlFor={prefix + 'withdraw'} className="flex items-start gap-3 text-sm">

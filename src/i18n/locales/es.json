@@ -4763,6 +4763,22 @@
       "rightsSource": "Licencia indicada por el productor",
       "rightsPending": "Evidencia específica de licencia pendiente."
     },
+    "draftEdit": {
+      "heading": "Editar borrador",
+      "scope": "Elige vídeos publicados, reordénalos y escribe una actividad para cada referencia. Guardar no publica el itinerario; la revisión independiente sigue siendo obligatoria.",
+      "activity": "Actividad de reflexión",
+      "up": "Subir",
+      "down": "Bajar",
+      "remove": "Quitar",
+      "search": "Buscar vídeos culturales publicados",
+      "loading": "Cargando catálogo…",
+      "empty": "No se encontraron vídeos.",
+      "add": "Añadir",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "save": "Guardar borrador",
+      "completed": "Borrador guardado. Requiere revisión independiente."
+    },
     "pathReview": {
       "videos": "Revisión de vídeos",
       "heading": "Revisión de itinerarios culturales",
