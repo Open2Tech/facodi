@@ -2,6 +2,8 @@ import { useCatalogContinuity } from '@/shared/hooks/useCatalogContinuity';
 import { CampusDiscovery } from '@/components/discoveries/CampusDiscovery';
 import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { useRef } from 'react';
+import * as stylex from '@stylexjs/stylex';
+import { spacing } from '@/shared/design/constants.stylex';
 import { Link } from 'react-router-dom';
 import { ArrowDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -22,6 +24,8 @@ import { PAGE_SIZE } from '@/entities/course/course.types';
 import { filterSequences } from '@/entities/sequence/sequence';
 import { countStudyAreas } from '@/shared/catalog/studyAreas';
 import { useCatalogParams, type CatalogParamKey } from '@/shared/hooks/useCatalogParams';
+
+const styles = stylex.create({ challenge: { marginBottom: spacing.xl } });
 
 export default function Sequences() {
   const { t } = useTranslation();
@@ -59,7 +63,7 @@ export default function Sequences() {
       </Button>} />
     <LearningContext focus="sequence" />
     <div className="mb-6"><CampusDiscovery discovery="chain" /></div>
-    <MonthlyChallenge className="mb-8" />
+    <MonthlyChallenge xstyle={styles.challenge} />
     <p className="mt-4 max-w-prose text-sm text-muted-foreground">{t('sequences.notice')}</p>
     <CatalogToolbar
       searchId="sequence-search"

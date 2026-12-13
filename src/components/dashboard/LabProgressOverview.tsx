@@ -1,4 +1,6 @@
 import { CountProgressTrack } from '@/components/ui/CountProgressTrack';
+import * as stylex from '@stylexjs/stylex';
+import { spacing } from '@/shared/design/constants.stylex';
 import { PageState } from '@/components/layout/PageState';
 import { DashboardSectionHeading } from './DashboardSectionHeading';
 import {Link} from 'react-router-dom';
@@ -8,6 +10,8 @@ import {useAuth} from '@/features/auth/useAuth';
 import {useLabChallengeProgress} from '@/features/sequences/useLabChallengeProgress';
 import {recommendLabs} from '@/entities/sequence/labRecommendations';
 import {LAB_MODELS} from '@/entities/sequence/labCatalog';
+
+const trackStyles = stylex.create({ track: { marginTop: spacing.xs } });
 
 export function LabProgressOverview(){
   const {t}=useTranslation();
@@ -23,7 +27,7 @@ export function LabProgressOverview(){
     <p className="mt-2 text-sm text-muted-foreground">{t('labChallenges.overviewDescription')}</p>
     {query.isError?<PageState compact description={t('labChallenges.savedLoadFailed')} retry={()=>void query.refetch()}/>:query.isPending?<PageState compact loading/>:<>
       <p className="mt-4 font-semibold">{t('labChallenges.overviewCount',{completed:summary.completed,total:summary.total})}</p>
-      <CountProgressTrack label={t('labChallenges.overviewTitle')} className="mt-2" total={summary.total} completed={summary.completed} valueText={t('labChallenges.overviewCount',{completed:summary.completed,total:summary.total})}/>
+      <CountProgressTrack label={t('labChallenges.overviewTitle')} xstyle={trackStyles.track} total={summary.total} completed={summary.completed} valueText={t('labChallenges.overviewCount',{completed:summary.completed,total:summary.total})}/>
       <p className="mt-2 text-sm text-muted-foreground">{t('labChallenges.overviewModels',{finished:summary.finished,total:summary.models.length})}</p>
       {recommendations.length>0&&<div className="mt-5 border-t border-input pt-4">
         <h3 className="font-semibold">{t('labChallenges.recommendTitle')}</h3>

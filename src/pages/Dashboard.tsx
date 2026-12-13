@@ -27,7 +27,7 @@ import { colors } from '@/shared/design/tokens.stylex';
 const EducationalCoverageDashboard = lazy(() => import('@/components/dashboard/EducationalCoverageDashboard'));
 
 const styles = stylex.create({
-  continueLearning: { marginTop: spacing.xl },
+  section: { marginTop: spacing.xl },
   installPrompt: { marginTop: spacing.lg },
   hero: {
     borderWidth: dimensions.borderThin,
@@ -262,7 +262,7 @@ function LearnerDashboard() {
       <span {...stylex.props(styles.coverageText)}><span {...stylex.props(styles.coverageTitle)}>{t('coverage.title')}</span><span {...stylex.props(styles.coverageDescription)}>{t('coverage.description')}</span></span>
       <ArrowUpRight {...stylex.props(styles.coverageArrow)} aria-hidden="true"/>
     </Link>}
-    <ContinueLearning xstyle={styles.continueLearning} />
+    <ContinueLearning xstyle={styles.section} />
     <InstallAppPrompt variant="card" xstyle={styles.installPrompt} />
     <Link to="/my/barbarizadores" {...stylex.props(styles.barbarizadorLink)}>
       <span aria-hidden="true" {...stylex.props(styles.barbarizadorIcon)}><Target {...stylex.props(styles.icon)} /></span>
@@ -277,7 +277,7 @@ function LearnerDashboard() {
         { hash: '#dashboard-notebook', label: t('notes.overviewTitle'), icon: NotebookPen },
         { hash: '#dashboard-milestones', label: t('milestones.title'), icon: Flag },
       ]} />
-      <MyCourse className="mt-8" />
+      <MyCourse xstyle={styles.section} />
       <LearnerDiscoveryOverview />
       <SequenceOverview />
       <CommunityProgressOverview />
@@ -286,8 +286,8 @@ function LearnerDashboard() {
       <NotebookOverview />
       <CommunityReviewOverview />
       <StudyMilestones />
-      <MonthlyChallenge className="mt-8" />
-      <DiscoveryAlbum className="mt-8" />
+      <MonthlyChallenge xstyle={styles.section} />
+      <DiscoveryAlbum xstyle={styles.section} />
     </> : <PageState compact loading />}
     <section aria-labelledby="dashboard-shortcuts">
       <h2 id="dashboard-shortcuts" {...stylex.props(styles.shortcutsHeading)}>{t('dashboard.shortcuts')}</h2>

@@ -469,6 +469,27 @@ moves from 4,360 to 4,315 `className` occurrences, 48 to 50 StyleX imports and
 20 to 21 primitives; dependencies stay 31/29. Gzip build: entry 150,458B,
 initial JS 332,940B, initial CSS 21,164B, total JS 941,409B, all within budget.
 
+## Personal-area surfaces
+
+`MyCourse`, `MonthlyChallenge` and `DiscoveryAlbum` are now StyleX components
+with a typed `xstyle` limited to outer spacing and flex sizing, so the
+Dashboard places every `/my` section with one `section` style instead of
+repeated `mt-8` classes. MyCourse keeps its cyan course marker, square grid of
+units with a 1px rule, inset focus ring and mint suggestion edge; its secondary
+actions are the contextual link `Button`. The album now reuses
+`CountProgressTrack` (which accepts `xstyle` instead of `className`) rather
+than restyling a native `<progress>` with vendor pseudo-elements; its summary
+hides the disclosure marker with `display: flex` and `list-style: none`.
+`colors.inkForegroundMuted` names the 80% ink-foreground used on the challenge.
+
+Rendered checks: MonthlyChallenge at 320 and 1440px in both themes matches
+production within 2px; MyCourse pick and summary states at 320 and 1440px in
+both themes keep 44px controls and no horizontal overflow; the open album
+shows no overflow at 390 and 1440px. The full Vitest suite (1,211 tests) and
+40 personal, laboratory and pathway browser cases passed. `audit:ui` moves
+from 4,315 to 4,218 `className` occurrences and 50 to 60 StyleX imports, with
+328 arbitrary Tailwind values left; dependencies stay 31/29.
+
 ## Release evidence and remaining scope
 
 The learning-query, resumption and PWA increments landed through #792, #793

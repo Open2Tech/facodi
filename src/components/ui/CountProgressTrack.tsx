@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
+import type { StyleXStyles } from '@stylexjs/stylex';
 import { dimensions, timings } from '@/shared/design/constants.stylex';
 import { colors } from '@/shared/design/tokens.stylex';
 
@@ -42,11 +43,11 @@ export function normalizeCounts(completed: number, total: number) {
 }
 
 /** A count-based track; callers keep their localized visible summary. No invented ARIA range for an empty set. */
-export function CountProgressTrack({ completed, total, label, valueText, className }: {
-  completed: number; total: number; label: string; valueText?: string; className?: string;
+export function CountProgressTrack({ completed, total, label, valueText, xstyle }: {
+  completed: number; total: number; label: string; valueText?: string; xstyle?: StyleXStyles<{ marginTop?: string }>;
 }) {
   const range = normalizeCounts(completed, total);
-  return <div className={className}>
+  return <div {...stylex.props(xstyle)}>
     <div role={range.total > 0 ? 'progressbar' : undefined}
       aria-label={range.total > 0 ? label : undefined}
       aria-hidden={range.total === 0 || undefined}
