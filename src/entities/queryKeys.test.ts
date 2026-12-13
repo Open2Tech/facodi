@@ -68,6 +68,9 @@ describe('FACODI query isolation', () => {
     expect(sequenceKeys.overview('alice').slice(0, 4)).toEqual(sequenceKeys.progressAll('alice'));
     expect(sequenceKeys.milestones('alice')).not.toEqual(sequenceKeys.milestones('bob'));
     expect(sequenceKeys.milestones('alice').slice(0, 4)).toEqual(sequenceKeys.progressAll('alice'));
+    expect(sequenceKeys.completedSummaries('alice', ['p1'])).not.toEqual(sequenceKeys.completedSummaries('bob', ['p1']));
+    expect(sequenceKeys.completedSummaries('alice', ['p1'])).not.toEqual(sequenceKeys.completedSummaries('alice', ['p2']));
+    expect(sequenceKeys.completedSummaries('alice', ['p1']).slice(0, 4)).toEqual(sequenceKeys.progressAll('alice'));
     expect(feedbackKeys.mine('alice', 'lo1')).not.toEqual(feedbackKeys.mine('bob', 'lo1'));
     expect(feedbackKeys.mine('alice', 'lo1').slice(0, 3)).toEqual(['facodi', 'private', 'alice']);
     expect(sequenceKeys.list(null).slice(0, 3)).toEqual(['facodi', 'sequences', 'public']);

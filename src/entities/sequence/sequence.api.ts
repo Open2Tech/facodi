@@ -6,6 +6,7 @@ import type { Completion } from './milestones';
 import { parseSequenceItems, parseSequenceUnits, youtubeThumbnail, type Sequence, type SequenceProgressSummary, type SequenceDirectoryEntry, type SequenceSummary, type VideoProgress, type VideoSequence } from './sequence';
 
 const PROGRESS_FIELDS = 'video_id, completed_at, last_position_seconds, updated_at';
+const SEQUENCE_SUMMARY_BATCH_SIZE = 25;
 const MAX_POSITION = 10_000_000;
 
 const sequenceOverviewSchema = z.array(z.object({
@@ -56,7 +57,7 @@ export async function completeSequenceDirectory(first: SequenceDirectoryEntry[],
 
 export async function listSequenceSummaries(ids: string[], signal?: AbortSignal): Promise<SequenceSummary[]> {
   if (!ids.length) return [];
-  if (ids.length > 25) throw new Error('Maximum 25 sequence IDs');
+  if (ids.length > SEQUENCE_SUMMARY_BATCH_SIZE) throw new Error(`Maximum ${SEQUENCE_SUMMARY_BATCH_SIZE} sequence IDs`);
   const { data, error } = await supabase.rpc('get_public_editorial_sequence_summaries_v1', { p_ids: ids }).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   const rows = mapSequenceSummaries(data ?? []);
@@ -67,16 +68,30 @@ export async function listSequenceSummaries(ids: string[], signal?: AbortSignal)
   return ids.map(id => byId.get(id)!);
 }
 
+/** Returns the public summaries that still exist for a learner's completed sequence IDs. */
+export async function listPublishedSequenceSummaries(ids: readonly string[], signal?: AbortSignal): Promise<SequenceSummary[]> {
+  const uniqueIds = [...new Set(ids)];
+  const result: SequenceSummary[] = [];
+  for (let from = 0; from < uniqueIds.length; from += SEQUENCE_SUMMARY_BATCH_SIZE) {
+    const { data, error } = await supabase.rpc('get_public_editorial_sequence_summaries_v1', {
+      p_ids: uniqueIds.slice(from, from + SEQUENCE_SUMMARY_BATCH_SIZE),
+    }).abortSignal(signal);
+    if (error) throw new Error(getSupabaseErrorMessage(error));
+    result.push(...mapSequenceSummaries(data ?? []));
+  }
+  return result;
+}
+
 /** Culture only: never download the campus-wide sequence catalogue for this tab. */
 export async function listCultureSequences(signal?: AbortSignal): Promise<SequenceSummary[]> {
   const paths = await readAllPages((from, to) => supabase.from('learning_objects').select('id')
     .eq('object_type', 'playlist').eq('published', true).eq('status', 'active')
     .like('slug', 'cultura-percurso-%').order('title').order('id').range(from, to).abortSignal(signal));
   const result: SequenceSummary[] = [];
-  for (let from = 0; from < paths.length; from += 25) {
+  for (let from = 0; from < paths.length; from += SEQUENCE_SUMMARY_BATCH_SIZE) {
     // The existing public summary RPC enforces RLS, publication and native sequence eligibility.
     const { data, error } = await supabase.rpc('get_public_editorial_sequence_summaries_v1', {
-      p_ids: paths.slice(from, from + 25).map(path => path.id),
+      p_ids: paths.slice(from, from + SEQUENCE_SUMMARY_BATCH_SIZE).map(path => path.id),
     }).abortSignal(signal);
     if (error) throw new Error(getSupabaseErrorMessage(error));
     result.push(...mapSequenceSummaries(data ?? []));
