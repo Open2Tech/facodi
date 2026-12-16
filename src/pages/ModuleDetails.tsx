@@ -9,6 +9,7 @@ import { ModuleSelfReview } from '@/components/course/ModuleSelfReview';
 import { ModuleStudyEstimate } from '@/components/course/ModuleStudyEstimate';
 import { ModuleCurricularProgress } from '@/components/course/ModuleCurricularProgress';
 import { Button } from '@/components/ui/button';
+import { NativeSelect } from '@/components/ui/native-select';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { useEffect, useState } from 'react';
 import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
@@ -59,7 +60,7 @@ function FormulaReference({ metadata }: { metadata: StudyModuleDetail['module'][
     <LearningSectionHeading id="module-formulas">Fórmulas úteis</LearningSectionHeading>
     <div className="mt-4 grid gap-3 sm:grid-cols-2">
       <label className="text-sm font-semibold">Pesquisar fórmulas<input type="search" value={search} onChange={event => setSearch(event.target.value)} className="mt-1 block min-h-11 w-full border border-input bg-background px-3" /></label>
-      <label className="text-sm font-semibold">Categoria<select value={category} onChange={event => setCategory(event.target.value)} className="mt-1 block min-h-11 w-full border border-input bg-background px-3"><option value="">Todas</option>{categories.map(value => <option key={value}>{value}</option>)}</select></label>
+      <label className="text-sm font-semibold">Categoria<NativeSelect value={category} onChange={event => setCategory(event.target.value)} className="mt-1 block min-h-11 w-full border border-input bg-background px-3"><option value="">Todas</option>{categories.map(value => <option key={value}>{value}</option>)}</NativeSelect></label>
     </div>
     <p className="mt-3 text-sm text-muted-foreground" aria-live="polite">{visible.length} / {formulas.length} fórmulas</p>
     <ul className="mt-4 grid gap-3 sm:grid-cols-2">{visible.map(item => <li key={item.id} className="min-w-0 border border-input bg-card p-4">
