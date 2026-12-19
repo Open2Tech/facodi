@@ -74,6 +74,12 @@ jobs:
           VITE_SUPABASE_URL: https://ci-build-only.invalid
           VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
         run: bunx playwright test e2e/facodi.spec.ts --project=chromium --grep "header search" --output=test-results/header --reporter=list
+      - name: Coverage drill-down and resource suggestion browser tests
+        env:
+          PLAYWRIGHT_PREVIEW: '1'
+          VITE_SUPABASE_URL: https://ci-build-only.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
+        run: bunx playwright test e2e/facodi.spec.ts --project=chromium --grep "editor drills from a coverage|a curricular unit stays selected|learner submits the analysed link" --output=test-results/coverage-triage --reporter=list
       - name: Upload community pathways browser evidence
         if: always()
         uses: actions/upload-artifact@v6
@@ -88,6 +94,7 @@ jobs:
             test-results/catalogue-continuity/
             test-results/study-player/
             test-results/header/
+            test-results/coverage-triage/
             playwright-report/
           if-no-files-found: ignore
           retention-days: 7

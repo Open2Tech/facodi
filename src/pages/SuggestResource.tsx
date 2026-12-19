@@ -54,7 +54,7 @@ export default function SuggestResource() {
   const { t } = useTranslation();
   const { hash } = useLocation();
   const [params] = useSearchParams();
-  const contextUnitId = z.uuid().safeParse(params.get('unit')).data?.toLowerCase();
+  const contextUnitId = z.guid().safeParse(params.get('unit')).data?.toLowerCase();
   const initialUrl = params.get('url')?.trim() ?? '';
   const [urlDraft, setUrlDraft] = useState(initialUrl);
   const [urlError, setUrlError] = useState(false);
