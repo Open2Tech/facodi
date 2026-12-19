@@ -1202,7 +1202,7 @@ test('video page renders the server window of a long unit trail', async ({ page 
   const trail = page.getByRole('region', { name: 'Unit trail' });
   await expect(trail).toContainText('Video 8 of 12');
   await expect(trail.getByRole('listitem')).toHaveText([/^06Lesson 6/, /^07Lesson 7/, /^08Lesson 8/, /^09Lesson 9/, /^10Lesson 10/]);
-  await expect(trail.getByRole('link', { name: 'View all 12 videos in this unit' })).toHaveAttribute('href', '/courses/test-course/units/calculus-1#unit-resources');
+  await expect(trail.getByRole('link', { name: 'View all 12 videos in this unit' })).toHaveAttribute('href', '/courses/test-course/units/calculus-1#unit-study-path');
   await expect(page.getByRole('link', { name: /Previous video\s*Lesson 7/ })).toHaveAttribute('href', '/resources/lesson-7');
   await expect(page.getByRole('link', { name: /Next video\s*Lesson 9/ })).toHaveAttribute('href', '/resources/lesson-9');
 });
@@ -2227,7 +2227,7 @@ for (const surface of ['sequence', 'unit'] as const) {
         return route.fulfill({ json: [], headers: { 'content-range': '*/0', 'access-control-expose-headers': 'content-range' } });
       });
       const path = surface === 'sequence' ? '/sequences/python-basics' : '/courses/test-course/units/programming';
-      const hash = surface === 'sequence' ? '#sequence-progress' : '#unit-resources';
+      const hash = surface === 'sequence' ? '#sequence-progress' : '#unit-study-path';
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${path}?v=v1&t=12${hash}`);
       await page.getByRole('button', { name: 'Study notebook', exact: true }).click();
@@ -2599,13 +2599,11 @@ test('a curricular unit exposes its sequence while supplementary materials are p
     }
     await route.fulfill({ json: [] });
   });
-  const sequenceLink = page.locator('section[aria-labelledby="unit-resources"] a[href^="/sequences/logic-series?"]');
   try {
-    await page.goto('/courses/logic/units/intro#unit-resources');
+    await page.goto('/courses/logic/units/intro#unit-study-path');
     await expect.poll(() => materialsRequested).toBe(true);
     await expect(page.getByRole('heading', { name: unit.title, level: 1 })).toBeVisible();
     await expect(page.locator('#unit-study-path a[href^="/sequences/logic-series?"]').first()).toBeVisible();
-    await expect(sequenceLink).toBeVisible();
   } finally {
     releaseMaterials();
   }

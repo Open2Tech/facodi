@@ -3,7 +3,7 @@ import { curricularProgressEnabled } from '@/entities/course/curricularProgress'
 import { UnitCurricularProgress } from '@/components/course/UnitCurricularProgress';
 import { Button } from '@/components/ui/button';
 import { LearningFacts } from '@/components/layout/LearningFacts';
-import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
+import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { UnitProgressOverview } from '@/components/course/UnitProgressOverview';
 import { readOfficialFuc } from '@/entities/course/officialFuc';
 import { UnitMaterialCard, UnitSection } from '@/components/course/UnitSection';
@@ -15,7 +15,7 @@ import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { CurricularUnitLink } from '@/components/course/CurricularUnitLink';
 import { readUnitProgression, resolveUnitNeighbors } from '@/entities/course/unitProgression';
 import { readCoursePresentation } from '@/entities/course/coursePresentation';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Building2, Calendar, CalendarRange, ChevronRight, Clock, Hash, Languages, PlayCircle, type LucideIcon } from 'lucide-react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +25,6 @@ import { useUnit, useUnitVideos } from '@/features/courses/queries/useCourses';
 import { parseStudyPath } from '@/entities/course/studyPath';
 import { parseComposedStudyPath, resolveClassroomPath } from '@/entities/course/composedStudyPath';
 import { UnitComposedStudyPath } from '@/components/course/UnitComposedStudyPath';
-import { UnitVideoLibraryFrame } from '@/components/course/UnitVideoLibraryFrame';
 import { UnitStudyPath } from '@/components/course/UnitStudyPath';
 import { StudyNotesAction } from '@/components/notes/StudyNotesAction';
 import { StudyNotesReview } from '@/components/notes/StudyNotesReview';
@@ -41,26 +40,14 @@ import { SafeHtml } from '@/components/course/SafeHtml';
 import { PageState } from '@/components/layout/PageState';
 import { SectionLink } from '@/components/layout/SectionLink';
 import { ShareButton } from '@/components/share/ShareButton';
-import { VideoThumbnail } from '@/components/resource/VideoCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { moduleInUnitPath, sequenceInUnitPath, unitPath } from '@/entities/course/course.paths';
-import { formatDuration, videoInfo } from '@/entities/course/video';
 import { ExamRevision } from '@/components/course/ExamRevision';
 import { OfficialFucStudyGuide } from '@/components/course/OfficialFucStudyGuide';
-import { cn } from '@/lib/utils';
 import { TypeBadge } from '@/components/catalog/TypeBadge';
 import { brazilianCredits, ufesElectiveGroup, unitHours } from '@/entities/course/brazilianCurriculum';
 import { ectsVerificationPending } from '@/entities/course/ualgCurriculum';
 import { catalogReturnLinkState, catalogReturnPath } from '@/shared/lib/navigation';
-import { useContextSearchParams } from '@/shared/hooks/useContextSearchParams';
-import * as stylex from '@stylexjs/stylex';
-import { spacing } from '@/shared/design/constants.stylex';
-
-const actionStyles = stylex.create({
-  afterSummary: { marginTop: spacing.sm },
-});
-
-const StudyVideo = lazy(() => import('@/components/resource/StudyVideo').then(module => ({ default: module.StudyVideo })));
 
 const FACT_ICONS: Record<string, LucideIcon> = {
   code: Hash, ects: Award, hours: Clock, brazilianCredits: Award, electiveGroup: CalendarRange, yearLabel: Calendar, semesterLabel: CalendarRange, language: Languages, institution: Building2,
@@ -84,17 +71,18 @@ export default function UnitDetails() {
   // playlists and guides enrich it when their independent request settles.
   const hasVisibleSequences = unitSequences.some(item => item.itemCount > 0);
   const composedPending = !studyPath && (sequencesPending || (!hasVisibleSequences && linkedAssetsPending));
-  const [params, setParams] = useContextSearchParams();
-  const [engaged, setEngaged] = useState(false);
   const location = useLocation();
   const { hash } = location;
   const ready = Boolean(query.data);
   useEffect(() => {
     if (!hash || !ready) return;
-    // Runs after the layout's scroll reset so links to #unit-resources land on the section.
-    const frame = requestAnimationFrame(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView());
+    const targetHash = hash === '#unit-resources'
+      ? (studyPath || hasVisibleSequences ? '#unit-study-path' : '#unit-description')
+      : hash;
+    if (targetHash !== hash) window.history.replaceState(window.history.state, '', `${location.pathname}${location.search}${targetHash}`);
+    const frame = requestAnimationFrame(() => document.getElementById(decodeURIComponent(targetHash.slice(1)))?.scrollIntoView());
     return () => cancelAnimationFrame(frame);
-  }, [hash, ready, composedPending]);
+  }, [hash, ready, studyPath, hasVisibleSequences, location.pathname, location.search]);
   if (query.isPending) return <PageState loading />;
   if (query.error) return <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />;
   if (!query.data) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
@@ -111,8 +99,6 @@ export default function UnitDetails() {
   const hasPath = Boolean(studyPath || composedPath || composedPending);
   const labs = unitLabGroups(unitSequences, playlistsQuery.data ?? []);
   const knownSequences = new Set(unitSequences.filter(item => item.itemCount > 0).map(item => item.slug));
-  const firstSequence = unitSequences.find(item => item.itemCount > 0);
-  const openVideoLibrary = hash === '#unit-resources' || Boolean(params.get('v'));
   const externalPlaylists = (playlistsQuery.data ?? []).filter(item => !knownSequences.has(item.slug));
   const extraModules = (modulesQuery.data ?? []).filter(item => !composedPath?.guideModuleSlugs.includes(item.slug) && item.slug !== studyPath?.guideModuleSlug);
   const progression = readUnitProgression(unit.learning_objects);
@@ -124,8 +110,6 @@ export default function UnitDetails() {
   // Unscheduled electives are alternatives, not all peers in one academic term.
   const siblings = unit.year == null || unit.semester == null ? [] : outline.filter(item => item.id !== unit.id && item.year === unit.year && item.semester === unit.semester);
   const videoList = videos.data ?? [];
-  const selected = videoList.find(video => video.id === params.get('v')) ?? videoList[0];
-  const selectedInfo = selected ? videoInfo(selected.metadata, selected.source_url) : null;
   const noteResources: StudyNoteContextResource[] = [
     ...(unit.learning_object_id ? [{ id: unit.learning_object_id, title: unit.title,
       path: unitPath(course.slug, unit.slug), scope: 'unit' as const }] : []),
@@ -170,8 +154,8 @@ export default function UnitDetails() {
     </nav>
     <LearningDetailHeader kind="unit" title={unit.title} beforeTitle={<><p className="mb-5 flex flex-wrap items-center gap-2">
         <TypeBadge type="curricular_unit" label={presentation.unitLabels === 'editorial_steps' ? t('unit.editorialStudyStep') : t('objectTypes.curricular_unit')} className="border border-foreground" />
-        {(hasPath || !!videoList.length) && <SectionLink hash={hasPath ? "#unit-study-path" : "#unit-resources"} className="inline-flex items-center gap-1.5 border border-foreground bg-card px-2.5 py-1 font-mono text-xs uppercase transition-colors hover:bg-brand-pink hover:text-brand-ink">
-          <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />{hasPath ? t('sequences.forUnit') : t('unit.videoChip', { count: videoList.length })}
+        {hasPath && <SectionLink hash="#unit-study-path" className="inline-flex items-center gap-1.5 border border-foreground bg-card px-2.5 py-1 font-mono text-xs uppercase transition-colors hover:bg-brand-pink hover:text-brand-ink">
+          <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />{t('sequences.forUnit')}
         </SectionLink>}
       </p></>}>
       <p className="mt-5 text-lg">
@@ -186,9 +170,9 @@ export default function UnitDetails() {
         <ShareButton title={unit.title} />
         {unit.slug && <BarbarizadorLink course={course.slug} unit={unit.slug} />}
         {unit.learning_object_id && <StudyNotesAction scope="unit" resource={{ id: unit.learning_object_id, slug: unit.slug, title: unit.title, type: 'curricular_unit', href: unitPath(course.slug, unit.slug) }} />}
-        <Button asChild layout="contextual"><SectionLink hash={hasPath ? '#unit-study-path' : '#unit-resources'}>
+        <Button asChild layout="contextual"><SectionLink hash={hasPath ? '#unit-study-path' : '#unit-description'}>
           <BookOpen className="h-4 w-4" aria-hidden="true" />
-          {t(hasPath ? 'sequences.forUnit' : 'unit.resources')}
+          {t(hasPath ? 'sequences.forUnit' : 'unitNavigation.description')}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink></Button>
       </div>
@@ -197,7 +181,6 @@ export default function UnitDetails() {
       hasPath={Boolean(studyPath || composedPath)}
       sequenceCount={studyPath || sequencesPending ? undefined : knownSequences.size}
       labCount={labs.length}
-      videoCount={videoList.length}
       moduleCount={extraModules.length}
       readingCount={readingsQuery.data?.length ?? 0}
       playlistCount={externalPlaylists.length}
@@ -221,90 +204,8 @@ export default function UnitDetails() {
         {studyPath && <UnitStudyPath config={studyPath}
           sequences={unitSequences} videos={videoList} courseSlug={course.slug} unitSlug={unit.slug} />}
         <UnitLabs groups={labs} courseSlug={course.slug} unitSlug={unit.slug} />
-        {(openVideoLibrary || !!videoList.length || !!videos.error || (!composedPending && (!hasPath || videos.isLoading))) && <UnitVideoLibraryFrame collapsed={hasPath} count={videoList.length} forceOpen={openVideoLibrary}><section aria-labelledby="unit-resources">
-          <LearningSectionHeading id="unit-resources">{t('unit.resources')}</LearningSectionHeading>
-          {videos.isLoading ? <ul aria-hidden="true" className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map(key => <li key={key}><Skeleton shape="video" /></li>)}</ul>
-            : videos.error ? <PageState compact description={videos.error.message} retry={() => void videos.refetch()} />
-            : selected && selectedInfo ? <>
-              <p className="mt-2 text-sm text-muted-foreground">{t('unit.videoCount', { count: videoList.length })}</p>
-              <p className="mt-1 max-w-prose text-sm text-muted-foreground">{t('unitVideos.note')}</p>
-              <div className="mt-6 grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-                <div className="min-w-0">
-                  <div>
-                    {selectedInfo.youtubeId
-                      ? <Suspense fallback={<Skeleton shape="video" />}>
-                        <StudyVideo key={selected.id} resource={{ id: selected.id, slug: selected.slug, title: selected.title, type: 'video' }}
-                          videoId={selectedInfo.youtubeId} info={selectedInfo} autoPlay={engaged} onPlay={() => setEngaged(true)} />
-                      </Suspense>
-                      : <div className="border border-foreground"><VideoThumbnail info={selectedInfo} /></div>}
-                  </div>
-                  <h3 className="mt-4 text-lg font-semibold leading-snug"><Link to={`/resources/${selected.slug}`} className="decoration-2 underline-offset-4 hover:underline">{selected.title}</Link></h3>
-                  <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-                    {selectedInfo.channel && <span>{selectedInfo.channel}</span>}
-                    {selectedInfo.durationSeconds && <span className="font-mono tabular-nums">{formatDuration(selectedInfo.durationSeconds)}</span>}
-                  </p>
-                  <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-                    <Link to={`/resources/${selected.slug}`} className="inline-flex items-center gap-2 underline underline-offset-4">{t('unit.openVideoPage')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                    {selected.source_url && <a href={selected.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 underline underline-offset-4">{t('unitVideos.openSource')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>}
-                  </p>
-                </div>
-                <ol aria-label={t('unitVideos.playlist')} className="max-h-[32rem] divide-y divide-input overflow-y-auto border-y border-input">
-                  {videoList.map((video, position) => {
-                    const info = videoInfo(video.metadata, video.source_url);
-                    const active = video.id === selected.id;
-                    return <li key={video.id}>
-                      <button type="button" aria-pressed={active} onClick={() => setParams(next => {
-                        if (next.get('v') !== video.id) next.delete('t');
-                        next.set('v', video.id);
-                        return next;
-                      })}
-                        className={cn('flex w-full gap-3 px-3 py-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-                        <span className="w-6 shrink-0 pt-0.5 font-mono text-xs tabular-nums">{String(position + 1).padStart(2, '0')}</span>
-                        <span className="w-24 shrink-0"><VideoThumbnail info={info} sizes="96px" /></span>
-                        <span className="min-w-0 flex-1">
-                          <span className="line-clamp-2 font-medium leading-snug">{video.title}</span>
-                          {info.channel && <span className={cn('mt-1 block truncate text-xs', active ? 'text-primary-foreground' : 'text-muted-foreground')}>{info.channel}</span>}
-                        </span>
-                      </button>
-                    </li>;
-                  })}
-                </ol>
-              </div>
-            </>
-            : <div className="mt-4 border border-input bg-muted/40 p-6">
-              {firstSequence
-                ? <>
-                  <p className="font-semibold">{t('sequences.forUnit')}</p>
-                  <Button asChild layout="contextual" variant="link" xstyle={actionStyles.afterSummary}><SequenceLink sequenceSlug={firstSequence.slug} to={sequenceInUnitPath(firstSequence.slug, course.slug, unit.slug)}>
-                    {firstSequence.title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </SequenceLink></Button>
-                </>
-                : externalPlaylists.length
-                  ? <>
-                    <p className="font-semibold">{t('unitPlaylists.title')}</p>
-                    <Button asChild layout="contextual" variant="link" xstyle={actionStyles.afterSummary}><Link to={`/resources/${encodeURIComponent(externalPlaylists[0].slug)}`}>
-                      {externalPlaylists[0].title}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    </Link></Button>
-                  </>
-                  : readingsQuery.data?.length
-                    ? <Button asChild layout="contextual" variant="link"><SectionLink hash="#unit-readings">
-                      {t('unitReadings.title')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </SectionLink></Button>
-                    : modulesQuery.data?.length
-                      ? <Button asChild layout="contextual" variant="link"><SectionLink hash="#unit-modules">
-                        {t('studyModules.forUnit')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </SectionLink></Button>
-                      : linkedAssetsPending || sequencesPending || readingsQuery.isLoading
-                        ? <p role="status" className="text-sm text-muted-foreground">{t('common.loading')}</p>
-                        : <>
-                          <p className="font-semibold">{t('unitVideos.empty')}</p>
-                          <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('unit.noResourcesText')}</p>
-                        </>
-              }
-            </div>}
-        </section></UnitVideoLibraryFrame>}
         <ExamRevision institution={course.institution} semester={unit.semester} lessons={videoList.length}
-          href={hasPath ? '#unit-study-path' : '#unit-resources'} />
+          href={hasPath ? '#unit-study-path' : '#unit-description'} />
         {officialFuc && <OfficialFucStudyGuide metadata={unit.metadata} courseSlug={course.slug} unitSlug={unit.slug} unitCode={unit.code} />}
         {hasDescription && <UnitSection id="unit-description" title={t('unitNavigation.description')}>
           <div className="mt-4"><SafeHtml html={unit.description_html} /></div>

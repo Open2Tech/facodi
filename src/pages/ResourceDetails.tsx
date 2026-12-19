@@ -397,7 +397,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
                 {primary.semester != null && <div><dt className="text-xs">{t('course.semesterLabel')}</dt><dd className="font-mono tabular-nums">{primary.semester}</dd></div>}
                 <div className="col-span-3"><dt className="text-xs">{t('video.course')}</dt><dd><Link to={`/courses/${primary.courses.slug}`} className="font-medium underline underline-offset-4">{primary.courses.title}</Link></dd></div>
               </dl>
-              <Link to={`${unitHref}#unit-resources`} className="mt-5 flex items-center justify-between gap-3 bg-brand-ink px-4 py-3 text-sm font-semibold text-ink-foreground transition-opacity hover:opacity-90">{t('video.openUnit')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <Link to={`${unitHref}#unit-study-path`} className="mt-5 flex items-center justify-between gap-3 bg-brand-ink px-4 py-3 text-sm font-semibold text-ink-foreground transition-opacity hover:opacity-90">{t('video.openUnit')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             </section>
 
             {total > 0 && <section aria-labelledby="video-sequence" className="border border-foreground border-t-4 border-t-brand-pink bg-card">
@@ -426,7 +426,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
                   </li>;
                 })}
               </ol>
-              {total > visibleSequence.length && <Link to={`${unitHref}#unit-resources`} className="flex items-center justify-between gap-2 border-t border-input px-5 py-3 text-sm font-semibold transition-colors hover:bg-primary hover:text-primary-foreground">{t('video.allInUnit', { count: total })}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
+              {total > visibleSequence.length && <Link to={`${unitHref}#unit-study-path`} className="flex items-center justify-between gap-2 border-t border-input px-5 py-3 text-sm font-semibold transition-colors hover:bg-primary hover:text-primary-foreground">{t('video.allInUnit', { count: total })}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
             </section>}
 
             {units.length > 1 && <section aria-labelledby="video-also" className="border border-input p-5">
