@@ -11,6 +11,13 @@
     "originalLinkNotice": "Supplementary material: consult the original source. This reference is not an official assessment or teacher approval."
   },
   "schoolReview": {
+    "sourceEvidence": "Source and terms of use",
+    "sourceEvidenceNotice": "Check the original source and terms of use. Review does not authorize reproduction or publication.",
+    "licenseVerified": "License identified",
+    "licenseUnverified": "License not confirmed",
+    "curriculumContext": "Proposed curricular context",
+    "weightedRubric": "Weighted criteria",
+    "moduleReferenceReview": "Module editorial record",
     "openActivity": "Open-ended activity",
     "openActivityNotice": "This module uses an evidence-based deliverable and self-review criteria, with no required quiz. Review the activity, worked solution and criteria before deciding.",
     "pilotGroup": "Launch pilot — Mathematics",

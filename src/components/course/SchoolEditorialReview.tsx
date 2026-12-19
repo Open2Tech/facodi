@@ -27,6 +27,13 @@ const openActivityYears = new Map<string, number>([
   ['facodi-escola-pratica-pt-12-emr-ciencia-etica-ia',12],
 ]);
 const isOpenActivity = (item: SchoolReviewItem) => {
+  const source = item.review_content.source_first_case;
+  if (source && item.module_slug.startsWith('facodi-escola-caso-atividade-')) {
+    return item.review_content.formative_quiz === null &&
+      contentFields.every(field => item.review_content[field].trim().length > 0) &&
+      source.rubric.length === 4 && source.rubric.every(row => Number.isInteger(row[1]) && row[1] > 0 && row[0].trim() && row[2].trim()) &&
+      source.rubric.reduce((sum,row) => sum + row[1],0) === 100;
+  }
   const year = openActivityYears.get(item.module_slug);
   return year !== undefined && item.school_years.length === 1 && item.school_years[0] === year &&
     item.review_content.formative_quiz === null &&
@@ -40,7 +47,8 @@ function ReviewForm({ item, userId, onBusyChange }: { item: SchoolReviewItem; us
   const [confirmed,setConfirmed] = useState(false);
   const quiz = parseFormativeQuiz(item.review_content);
   const openActivity = isOpenActivity(item);
-  const assessmentValid = !!quiz || openActivity;
+  const source = item.review_content.source_first_case;
+  const assessmentValid = source ? openActivity : !!quiz || openActivity;
   const mutation = useRecordSchoolReview(userId, item);
   const submitting = useRef(false);
   const eligible = confirmed && note.trim().length >= 8 && note.trim().length <= 2000 &&
@@ -55,6 +63,32 @@ function ReviewForm({ item, userId, onBusyChange }: { item: SchoolReviewItem; us
       <h4 className="font-semibold">{t('schoolReview.fields.'+field)}</h4>
       <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]"><StudyReferenceText text={item.review_content[field]} /></p>
     </div>)}
+    {source && <section aria-labelledby="school-source-evidence" className="mt-5 space-y-3 border-t border-input pt-4 text-sm">
+      <h4 id="school-source-evidence" className="font-semibold">{t('schoolReview.sourceEvidence')}</h4>
+      <p className="text-muted-foreground">{t('schoolReview.sourceEvidenceNotice')}</p>
+      <p className="font-medium [overflow-wrap:anywhere]">{source.source_title}</p>
+      <p className="[overflow-wrap:anywhere]"><StudyReferenceText text={source.source_url} /></p>
+      <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><StudyReferenceText text={source.citation} /></p>
+      <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><StudyReferenceText text={source.locator} /></p>
+      <p className="font-medium">{t(source.license_verified ? 'schoolReview.licenseVerified' : 'schoolReview.licenseUnverified')}{source.license ? ': ' + source.license : ''}</p>
+      <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><StudyReferenceText text={source.rights_note} /></p>
+      {source.module_reference_review && (source.module_reference_review.citation && source.module_reference_review.citation !== source.citation ||
+        source.module_reference_review.license_scope_note && source.module_reference_review.license_scope_note !== source.rights_note ||
+        source.module_reference_review.license && source.module_reference_review.license !== source.license ||
+        typeof source.module_reference_review.license_verified === 'boolean' && source.module_reference_review.license_verified !== source.license_verified) &&
+        <div className="space-y-1 border-l-2 border-input pl-3">
+          <h5 className="font-medium">{t('schoolReview.moduleReferenceReview')}</h5>
+          {source.module_reference_review.citation && <p><StudyReferenceText text={source.module_reference_review.citation} /></p>}
+          {source.module_reference_review.license && <p>{source.module_reference_review.license}</p>}
+          {typeof source.module_reference_review.license_verified === 'boolean' && <p>{t(source.module_reference_review.license_verified ? 'schoolReview.licenseVerified' : 'schoolReview.licenseUnverified')}</p>}
+          {source.module_reference_review.license_scope_note && <p><StudyReferenceText text={source.module_reference_review.license_scope_note} /></p>}
+        </div>}
+      <h5 className="font-medium">{t('schoolReview.curriculumContext')}</h5>
+      {source.curriculum_summary.map((summary,i)=><p key={i}>{summary}</p>)}
+      <ul className="list-disc space-y-1 pl-5">{source.units.map(unit=><li key={unit.slug}>{unit.slug} · {unit.year}</li>)}</ul>
+      <h5 className="font-medium">{t('schoolReview.weightedRubric')}</h5>
+      <ul className="space-y-2">{source.rubric.map(([criterion,weight,descriptor],i)=><li key={i}><strong>{criterion} — {weight}%</strong><p>{descriptor}</p></li>)}</ul>
+    </section>}
     <h4 className="mt-5 border-t border-input pt-4 font-semibold">{t(openActivity ? 'schoolReview.openActivity' : 'schoolReview.quiz')}</h4>
     {openActivity ? <p className="mt-2 text-sm text-muted-foreground">{t('schoolReview.openActivityNotice')}</p> : !quiz ? <p role="alert" className="mt-2 text-sm text-destructive">{t('schoolReview.invalidQuiz')}</p> : <ol className="mt-3 space-y-4">{quiz.questions.map(q=><li key={q.id}>
       <p className="font-medium">{q.prompt}</p>

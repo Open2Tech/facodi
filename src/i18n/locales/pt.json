@@ -11,6 +11,13 @@
     "originalLinkNotice": "Material complementar: consulta a fonte original. A referência não constitui avaliação oficial nem validação docente."
   },
   "schoolReview": {
+    "sourceEvidence": "Fonte e condições de utilização",
+    "sourceEvidenceNotice": "Consulta a fonte original e as condições de uso. A revisão não autoriza reprodução nem publicação.",
+    "licenseVerified": "Licença identificada",
+    "licenseUnverified": "Licença não confirmada",
+    "curriculumContext": "Enquadramento curricular proposto",
+    "weightedRubric": "Critérios ponderados",
+    "moduleReferenceReview": "Registo editorial do módulo",
     "openActivity": "Atividade aberta",
     "openActivityNotice": "Este módulo utiliza uma entrega fundamentada e critérios de autocorreção, sem questionário obrigatório. Revê a atividade, a resolução e os critérios antes de decidir.",
     "pilotGroup": "Piloto de lançamento — Matemática",

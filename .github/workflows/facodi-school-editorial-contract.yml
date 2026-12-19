@@ -9,11 +9,13 @@ on:
       - 'supabase/tests/school_math_pilot_release_transaction.sql'
       - 'supabase/tests/school_math_pilot_roundtrip.sql'
       - 'scripts/fixtures/school_editorial_review_fixture.sql'
+      - 'scripts/fixtures/school_source_first_case_seed.sql'
       - 'scripts/fixtures/school_editorial_schema_snapshot.sql'
       - 'scripts/fixtures/school_editorial_schema_seed.sql'
       - 'scripts/fixtures/curricular_module_progress_fixture.sql'
       - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - 'supabase/tests/school_editorial_review_contract.sql'
+      - 'supabase/tests/school_source_first_case_review_contract.sql'
       - 'supabase/tests/public_catalog_counts_visibility.sql'
       - 'supabase/migrations/20261219010000_facodi_catalog_counts_published_units.sql'
       - 'scripts/test-school-editorial-concurrency.py'
@@ -31,11 +33,13 @@ on:
       - 'supabase/tests/school_math_pilot_release_transaction.sql'
       - 'supabase/tests/school_math_pilot_roundtrip.sql'
       - 'scripts/fixtures/school_editorial_review_fixture.sql'
+      - 'scripts/fixtures/school_source_first_case_seed.sql'
       - 'scripts/fixtures/school_editorial_schema_snapshot.sql'
       - 'scripts/fixtures/school_editorial_schema_seed.sql'
       - 'scripts/fixtures/curricular_module_progress_fixture.sql'
       - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
       - 'supabase/tests/school_editorial_review_contract.sql'
+      - 'supabase/tests/school_source_first_case_review_contract.sql'
       - 'supabase/tests/public_catalog_counts_visibility.sql'
       - 'supabase/migrations/20261219010000_facodi_catalog_counts_published_units.sql'
       - 'scripts/test-school-editorial-concurrency.py'
@@ -83,6 +87,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/school_editorial_review_fixture.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/editorial-review/proposal.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_editorial_review_contract.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_source_first_case_review_contract.sql
 
       - name: Validate against captured schema and policies
         env:
@@ -98,6 +103,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/public_catalog_counts_visibility.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/editorial-review/proposal.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_editorial_review_contract.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_source_first_case_review_contract.sql
           python3 scripts/test-school-editorial-concurrency.py
           psql -X -v ON_ERROR_STOP=1 -f supabase/ops/escola/release/public-link-policy.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/school_math_pilot_public_link_contract.sql

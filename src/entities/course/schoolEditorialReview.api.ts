@@ -10,11 +10,26 @@ const courseSchema = z.object({
 });
 const decisionSchema = z.enum(['editorial_verified','revision_required','not_suitable']);
 export type SchoolReviewDecision = z.infer<typeof decisionSchema>;
+const nonblank = z.string().trim().min(1);
+const referenceReview = z.object({
+  citation: z.string().nullable().optional(), license: z.string().nullable().optional(),
+  license_verified: z.boolean().nullable().optional(), license_scope_note: z.string().nullable().optional(),
+}).nullable().optional();
+const sourceFirstCase = z.object({
+  source_id: postgresUuidSchema, source_title: nonblank,
+  source_url: z.string().url().refine(value => value.startsWith('https://')),
+  citation: nonblank, rights_note: nonblank, license: z.string().nullable(), license_verified: z.boolean(),
+  locator: nonblank, curriculum_summary: z.array(nonblank).min(1),
+  units: z.array(z.object({ slug: nonblank, year: z.number().int() })).min(1),
+  rubric: z.array(z.tuple([nonblank, z.number().int().min(1).max(100), nonblank])).length(4)
+    .refine(rows => rows.reduce((total,row) => total + row[1],0) === 100),
+  module_reference_review: referenceReview,
+});
 const reviewContent = z.object({
   title: z.string(), description: z.string().nullable(), language: z.string().nullable(),
   objectives: z.array(z.string()), concept_note: z.string(), activity_prompt: z.string(),
   suggested_deliverable: z.string(), self_review_criteria: z.string(), worked_solution: z.string(),
-  formative_quiz: z.unknown(),
+  formative_quiz: z.unknown(), source_first_case: sourceFirstCase.optional(),
 });
 const queueSchema = z.object({
   course_id: postgresUuidSchema, module_id: postgresUuidSchema, module_slug: z.string(),
