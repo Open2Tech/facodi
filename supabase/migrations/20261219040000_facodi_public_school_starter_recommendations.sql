@@ -178,7 +178,7 @@ USING (
     FROM facodi.learning_objects parent
     WHERE parent.id = learning_object_relations.parent_object_id
       AND parent.object_type = 'course'
-      AND parent.slug = CASE metadata->>'country'
+      AND parent.slug = CASE learning_object_relations.metadata->>'country'
         WHEN 'PT' THEN 'ensino-secundario-portugal'
         WHEN 'BR' THEN 'ensino-medio-brasil'
       END

@@ -66,6 +66,13 @@ VALUES (
   1,
   'other_mechanism',
   '{"recommendation_set":"not_public"}'
+), (
+  md5('ensino-medio-brasil')::uuid,
+  'f0000000-0000-0000-0000-000000000001',
+  'recommended_for',
+  1,
+  'facodi_school_starter_curation_v1',
+  '{"recommendation_set":"facodi_school_starter_v1","country":"PT","group_key":"math","school_year":10,"editorial_scope":"supplementary_study_not_curriculum_mapping"}'
 );
 
 UPDATE facodi.learning_objects
