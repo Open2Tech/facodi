@@ -8,39 +8,34 @@ const endpoint = getEnv().VITE_SUPABASE_URL + '/rest/v1';
 const child = { id: 'v1', slug: 'video', title: 'Video', description: null, source_url: null, object_type: 'video', youtube_video_id: 'abcdefghijk', duration_seconds: 60 };
 
 describe('getCourseLearningAssets', () => {
-  it('embeds public children per parent batch and preserves deduplication, order and UC associations', async () => {
-    let requests = 0;
+  it('reads every parent in one RPC and preserves deduplication, order and UC associations', async () => {
+    const bodies: unknown[] = [];
     server.use(
-      http.get(endpoint + '/learning_object_relations', ({ request }) => {
-        requests++;
-        const params = new URL(request.url).searchParams;
-        expect(params.get('select')).toContain('child:learning_objects!learning_object_relations_child_object_id_fkey!inner(');
-        expect(params.get('child.published')).toBe('eq.true');
-        expect(params.get('child.status')).toBe('in.(active,published)');
-        expect(params.get('child.object_type')).toBe('in.(video,playlist,external_resource,document)');
-        expect(params.get('relation_type')).toBe('eq.contains');
-        expect(params.get('limit')).toBe('500');
-        expect(params.get('order')).toBe('position.asc.nullslast,parent_object_id.asc,child_object_id.asc');
-        if (params.get('parent_object_id')?.includes('unit-0,')) return HttpResponse.json([
-          { parent_object_id: 'unit-0', child_object_id: 'hidden', position: 0, child: null },
+      http.post(endpoint + '/rpc/list_course_learning_assets_v1', async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json([
+          { parent_object_id: 'unit-20', child_object_id: 'v1', position: 1, child },
           { parent_object_id: 'unit-0', child_object_id: 'v1', position: 2, child },
         ]);
-        return HttpResponse.json([{ parent_object_id: 'unit-20', child_object_id: 'v1', position: 1, child }]);
       }),
-      http.get(endpoint + '/learning_objects', () => { throw new Error('Separate object request is unnecessary'); }),
+      http.get(endpoint + '/learning_object_relations', () => { throw new Error('Per-batch relation reads are unnecessary'); }),
     );
     const units = Array.from({ length: 21 }, (_, i) => ({ learningObjectId: 'unit-' + i, title: 'UC ' + i }));
     const result = await getCourseLearningAssets(null, units);
-    expect(requests).toBe(2);
+    expect(bodies).toEqual([{ p_parent_ids: units.map(unit => unit.learningObjectId) }]);
     expect(result.videos).toHaveLength(1);
     expect(result.videos[0]).toMatchObject({ id: 'v1', unitIds: ['unit-0', 'unit-20'], unitTitles: ['UC 0', 'UC 20'], metadata: { youtube_video_id: 'abcdefghijk', duration_seconds: 60 } });
     expect(result.guides).toEqual([]);
   });
 
+  it('surfaces RPC failures instead of rendering a partial course', async () => {
+    server.use(http.post(endpoint + '/rpc/list_course_learning_assets_v1', () => HttpResponse.json({ message: 'canceling statement due to statement timeout' }, { status: 500 })));
+    await expect(getCourseLearningAssets('course', [])).rejects.toThrow();
+  });
+
   it('features approved unit-trail videos by curated position without repeats', async () => {
     const video = (id: string) => ({ ...child, id, slug: id, channel_name: 'Canal ' + id });
-    server.use(http.get(endpoint + '/learning_object_relations', ({ request }) => {
-      expect(new URL(request.url).searchParams.get('select')).toContain('review_status:metadata->>review_status');
+    server.use(http.post(endpoint + '/rpc/list_course_learning_assets_v1', () => {
       return HttpResponse.json([
         { parent_object_id: 'course', child_object_id: 'c', position: 0, review_status: 'approved', child: video('c') },
         { parent_object_id: 'unit-a', child_object_id: 'p', position: 0, review_status: 'pending', child: video('p') },

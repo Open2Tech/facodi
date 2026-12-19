@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/rpc/list_public_course_catalog_v1', route =>
     route.fulfill({ json: { code: 'PGRST202' }, status: 404 }));
   // Read-only side panels call these on every visit; tests that need rows route them themselves.
-  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_course_creator_video_study_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequences_v2', 'list_public_editorial_sequences_for_unit_path_v1', 'get_public_unit_facet_groups_v1', 'list_public_resource_topics_v1']) {
+  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_course_creator_video_study_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequences_v2', 'list_public_editorial_sequences_for_unit_path_v1', 'get_public_unit_facet_groups_v1', 'list_public_resource_topics_v1', 'list_course_learning_assets_v1']) {
     await page.route(`**/rest/v1/rpc/${rpc}`, async route => {
       expect(route.request().headers()['content-profile']).toBe('facodi');
       await route.fulfill({ json: [] });
@@ -2446,7 +2446,7 @@ for (const fail of [false, true]) {
     const course = { id: 'course-a', slug: 'logic', title: 'Logic course', summary: 'A public course.', published: true, status: 'active', metadata: {}, learning_object_id: 'course-object' };
     const unit = { id: 'unit-a', slug: 'intro', title: 'Introduction to logic', code: 'L1', year: 1, semester: 1, position: 1, metadata: {}, learning_object_id: 'unit-object' };
     const child = { id: 'video-a', slug: 'logic-lesson', title: 'Logic lesson', object_type: 'video', youtube_video_id: 'dQw4w9WgXcQ' };
-    const assetsRequests: (string | null)[] = [];
+    const assetsRequests: string[][] = [];
     let releaseUnits!: () => void;
     const unitsReady = new Promise<void>(resolve => { releaseUnits = resolve; });
     await page.route('**/rest/v1/courses*', route => route.fulfill({ json: course }));
@@ -2456,10 +2456,9 @@ for (const fail of [false, true]) {
       return fail ? route.fulfill({ status: 403, json: { message: 'Unit outline unavailable' } })
         : route.fulfill({ json: [unit] });
     });
-    await page.route('**/rest/v1/learning_object_relations*', route => {
-      const params = new URL(route.request().url()).searchParams;
-      if (params.get('child.object_type') !== 'in.(video,playlist,external_resource,document)') return route.fulfill({ json: [] });
-      assetsRequests.push(params.get('parent_object_id'));
+    await page.route('**/rest/v1/learning_object_relations*', route => route.fulfill({ json: [] }));
+    await page.route('**/rest/v1/rpc/list_course_learning_assets_v1', route => {
+      assetsRequests.push(route.request().postDataJSON().p_parent_ids);
       return route.fulfill({ json: [{
         parent_object_id: fail ? course.learning_object_id : unit.learning_object_id,
         child_object_id: child.id, position: 1, review_status: 'approved', child,
@@ -2479,7 +2478,7 @@ for (const fail of [false, true]) {
     else await expect(page.getByRole('link', { name: `${unit.title} ${unit.code}`, exact: true })).toBeVisible();
     await expect(materials.getByRole('link', { name: /Logic lesson/ })).toBeVisible();
     if (!fail) await expect(page.locator('section[aria-labelledby="course-videos"]').getByRole('link', { name: /Logic lesson/ })).toBeVisible();
-    expect(assetsRequests).toEqual([fail ? 'in.(course-object)' : 'in.(course-object,unit-object)']);
+    expect(assetsRequests).toEqual([fail ? ['course-object'] : ['course-object', 'unit-object']]);
     await expect(page.getByRole('heading', { name: course.title, level: 1 })).toBeVisible();
   });
 }
