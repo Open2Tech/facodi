@@ -4,6 +4,8 @@ import { nativeStudyModulePath } from '@/entities/course/course.paths';
 import { AcademicSource } from '@/components/course/AcademicSource';
 import { CULTURE_SOURCE_TYPES, cultureInfo, culturePublicCredit } from '@/entities/culture/culture';
 import { CultureWorkFacts } from '@/components/resource/CultureWorkFacts';
+import { CultureByline, CultureCredits, CultureSourceNotice } from '@/components/resource/CultureCredits';
+import { useCultureWorkCredits } from '@/features/culture/useCulture';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
 import { ResourceRelatedList } from '@/components/resource/ResourceRelatedList';
@@ -97,6 +99,8 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
   const isVideo = resource?.object_type === 'video';
   const info = resource ? videoInfo(resource.metadata, resource.source_url) : null;
   const channelVideos = useChannelVideos(isVideo ? info?.channel ?? null : null, resource?.id ?? '');
+  const culturalWork = isVideo && CULTURE_SOURCE_TYPES.some(type => type === resource.source_type) && !!cultureInfo(resource.metadata);
+  const credits = useCultureWorkCredits(culturalWork ? resource.id : undefined);
   const contribute = useContributePath();
   const [searchParams, setSearchParams] = useContextSearchParams();
   const [engaged, setEngaged] = useState(false);
@@ -119,7 +123,8 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
   // Course and unit mirror objects have their own pages; avoid flashing this layout while resolving them.
   if (MIRRORS.includes(resource.object_type) && context.isPending) return <PageState loading />;
 
-  const cultural = isVideo && CULTURE_SOURCE_TYPES.some(type => type === resource.source_type) ? cultureInfo(resource.metadata) : null;
+  const cultural = culturalWork ? cultureInfo(resource.metadata) : null;
+  const creditRows = credits.data ?? [];
   const culturalCredit = cultural && isPublicLearningObject(resource) ? culturePublicCredit(resource.metadata) : null;
   const source = safeExternalUrl(resource.source_url);
   const citations = source && resource.object_type === 'external_resource'
@@ -177,23 +182,13 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
       className="mb-5 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('sequences.backToSequence')}
     </Link>}
-    {cultural && <aside className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-foreground border-l-4 border-l-brand-cyan p-4">
-      <Link to={catalogReturnPath(location.state, '/cultura')} className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"><ArrowLeft className="size-4" aria-hidden="true" />{t('culture.back')}</Link>
-      {cultural.playlist && <a href={cultural.playlist} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('culture.originalCollection')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
-      <p className="w-full text-sm text-muted-foreground">{t('culture.about')}</p>
-      {culturalCredit && <CultureWorkFacts metadata={resource.metadata} />}
-      {culturalCredit && <section aria-label={t('culture.credit.title')} className="w-full space-y-2 border-t border-input pt-3 text-sm">
-        <h2 className="font-semibold">{t('culture.credit.title')}</h2>
-        <p className="break-words">{culturalCredit.attribution}</p>
-        <a href={culturalCredit.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 break-words underline underline-offset-4">{culturalCredit.licence ? `${t('culture.credit.licence')}: ${culturalCredit.licence}` : t('catalog.source')}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /></a>
-        <p className="text-muted-foreground">{t('culture.credit.scope')}</p>
-      </section>}
-    </aside>}
     <nav aria-label={t('unit.breadcrumb')} className="mb-8 text-sm">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground [&>li]:min-w-0 [&>li]:max-w-full [&>li]:[overflow-wrap:anywhere]">
-        <li><Link className={CRUMB} to={catalogReturnPath(location.state, '/resources')} state={catalogReturnLinkState(location.state, '/resources')}>{t('nav.resources')}</Link></li>
-        <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
-        <li><Link className={CRUMB} to={`/resources?type=${encodeURIComponent(resource.object_type)}`}>{typeLabel}</Link></li>
+        {cultural ? <li><Link className={CRUMB} to={catalogReturnPath(location.state, '/cultura')}>{t('culture.nav')}</Link></li> : <>
+          <li><Link className={CRUMB} to={catalogReturnPath(location.state, '/resources')} state={catalogReturnLinkState(location.state, '/resources')}>{t('nav.resources')}</Link></li>
+          <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
+          <li><Link className={CRUMB} to={`/resources?type=${encodeURIComponent(resource.object_type)}`}>{typeLabel}</Link></li>
+        </>}
         {primary && unitHref && <>
           <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
           <li><Link className={CRUMB} to={unitHref}>{primary.title || primary.code}</Link></li>
@@ -207,7 +202,8 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
           {resource.language && <li lang={resource.language} className="border border-input px-2 py-1">{resource.language}</li>}
         </ul></>}
       aside={renderActions(hasPlayer ? 'max-lg:hidden' : undefined)}>
-      {info.channel && <p className="mt-4 text-lg text-muted-foreground">{t('video.byChannel', { channel: info.channel })}</p>}
+      {cultural && <CultureByline rows={creditRows} director={cultural.director} />}
+      {info.channel && <p className={cn('mt-4 text-muted-foreground', cultural ? 'text-sm' : 'text-lg')}>{t(cultural ? 'culture.credit.publisher' : 'video.byChannel', { channel: info.channel, publisher: info.channel })}</p>}
     </LearningDetailHeader>
     <LearningContext focus="resource" />
 
@@ -273,6 +269,8 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
           {!!resource.keywords.length && <p className="mt-4 text-sm leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">{t('resource.keywords')}:</span> {[...new Set(resource.keywords)].map((word, i) =>
             <span key={word}>{i > 0 && ' · '}<Link className="underline underline-offset-4 hover:text-foreground" to={`/resources?search=${encodeURIComponent(word)}`}>{word}</Link></span>)}</p>}
         </section>
+        {cultural && <CultureCredits rows={creditRows} />}
+        {cultural && <CultureWorkFacts metadata={resource.metadata} />}
 
         {resource.object_type === 'module' && <section aria-labelledby="module-study-sequences">
           <LearningSectionHeading id="module-study-sequences">{t('moduleResources.sequences')}</LearningSectionHeading>
@@ -373,7 +371,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
             <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{t('video.fullReviewed')}</dt><dd className="text-right">{t(info.fullReviewed ? 'common.yes' : 'common.no')}</dd></div>
             <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{t('video.licenseVerified')}</dt><dd className="text-right">{t(info.licenseVerified ? 'common.yes' : 'common.no')}</dd></div>
           </dl>
-          <p className="mt-4 max-w-prose text-sm leading-relaxed">{t('video.rights')}</p>
+          {!cultural && <p className="mt-4 max-w-prose text-sm leading-relaxed">{t('video.rights')}</p>}
           <Button asChild layout="contextual" variant="link" xstyle={actionStyles.afterContent}><Link to={contribute}>{t('video.suggest')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
         </section>}
 
@@ -381,6 +379,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
           <LearningSectionHeading id="video-channel">{t('video.moreFromChannel', { channel: info.channel })}</LearningSectionHeading>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2">{channelVideos.data.map(video => <li key={video.id}><VideoCard video={video} /></li>)}</ul>
         </section>}
+        {cultural && <CultureSourceNotice credit={culturalCredit} collection={cultural.playlist} />}
       </div>
       <aside aria-label={t('video.context')} className="space-y-6 self-start lg:col-start-2 lg:row-span-2 lg:row-start-1">
         {context.isPending ? <div className="space-y-3"><Skeleton shape="details" /><Skeleton shape="related" /></div>

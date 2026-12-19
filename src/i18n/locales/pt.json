@@ -2010,7 +2010,6 @@
     "refresh": "Atualizar",
     "empty": "Não há playlists pendentes.",
     "emptyDescription": "A fila de revisão editorial está vazia.",
-    "import": "Importação",
     "source": "Abrir playlist original",
     "scope": "Verifique os vídeos e a sua pertinência para a UC antes de aprovar. A presença de um ID não garante uma aula adequada ou disponível.",
     "videos": "Vídeos ({{count}})",
@@ -2377,8 +2376,6 @@
     "unitCount": "{{count}} UCs/ofertas",
     "credits": "Percurso do curso: {{count}} ECTS, escolhendo as alternativas previstas",
     "codeOverlap": "{{count}} códigos comuns ao plano atual",
-    "equivalenceNotice": "As UCs indicadas são históricas. Consulte a UAlg para regras de transição de plano, equivalências e creditações. As opções do mesmo grupo são alternativas, não créditos acumuláveis.",
-    "officialSource": "Conferir no plano oficial UAlg",
     "unit": "Unidade curricular",
     "term": "Período",
     "elective": "Opção {{group}}",
@@ -2426,12 +2423,10 @@
   },
   "projectCommunity": {
     "nav": "Comunidade",
-    "eyebrow": "FACODI / GENTE QUE CONECTA",
     "title": "Ninguém aprende sozinho. E ainda bem.",
     "lead": "A FACODI é um convite para aprender em público, partilhar o que funciona e deixar um percurso mais claro para outra pessoa. Sem gatekeeping, sem pose e com curadoria responsável.",
     "noteLabel": "NOTA DE CAMPUS",
     "note": "Uma boa ligação vale mais quando chega a alguém.",
-    "actionsEyebrow": "ENTRA COMO QUISERES",
     "actionsTitle": "Há mais de uma forma de fazer parte.",
     "actions": {
       "explore": {
@@ -2455,7 +2450,6 @@
         "cta": "Ver código"
       }
     },
-    "rolesEyebrow": "PARTICIPAÇÃO ABERTA",
     "rolesTitle": "Aprender, rever, construir.",
     "rolesDescription": "Estas são portas de entrada para a comunidade, não uma lista de membros inscritos. Os créditos pessoais exigem confirmação e consentimento.",
     "transparencyTitle": "Crédito sim. Confusão não.",
@@ -2464,8 +2458,7 @@
     "degreeText": "A FACODI não concede diplomas, créditos ECTS, equivalências nem validações académicas formais.",
     "ecosystemCta": "Ver o ecossistema",
     "ctaTitle": "Faz parte do próximo capítulo.",
-    "ctaDescription": "Começa por uma ideia pequena. Uma referência com contexto pode transformar o estudo de alguém.",
-    "ctaButton": "Partilhar uma ideia"
+    "ctaDescription": "Começa por uma ideia pequena. Uma referência com contexto pode transformar o estudo de alguém."
   },
   "projectCredits": {
     "open": "Créditos e colaboradores",
@@ -2745,7 +2738,6 @@
   },
   "learningGuide": {
     "nav": "Como funciona",
-    "eyebrow": "FACODI / MAPA DE APRENDIZAGEM",
     "title": "Cada peça tem um papel. Tu escolhes o caminho.",
     "lead": "Um curso organiza o plano curricular. Uma UC situa a disciplina. Um módulo aprofunda um tema. Uma sequência ordena materiais para estudar. Não precisas de seguir sempre todos os passos.",
     "more": "Entender a organização",
@@ -2805,7 +2797,6 @@
     "description": "Guias temáticos da FACODI com recursos relacionados e, em alguns casos, atividades sugeridas para praticar.",
     "open": "Explorar módulo",
     "empty": "Ainda não existem módulos publicados.",
-    "emptyDescription": "Os módulos surgem depois de serem preparados e disponibilizados no catálogo.",
     "disclaimer": "Os módulos são recursos editoriais para estudo autónomo. Não são unidades curriculares oficiais, não conferem ECTS e as atividades propostas não equivalem a avaliações académicas.",
     "resourceCount": "{{count}} materiais associados",
     "linkedUnits": "Unidades curriculares relacionadas",
@@ -3818,7 +3809,6 @@
     "specialization": "Especialização",
     "cognitiveNeuroscience": "Neurociências Cognitivas",
     "neuropsychology": "Neuropsicologia",
-    "track": "Percurso no 2.º ano",
     "researchTrack": "Investigação · dissertação",
     "professionalTrack": "Profissional · estágio e dissertação",
     "licenceNotice": "Plano 2026/27: cada grupo de opção representa uma escolha entre as UCs apresentadas. As alternativas não acrescentam ECTS cumulativos aos 180 ECTS do curso.",
@@ -3848,7 +3838,6 @@
     "moreUnits": "mais {{count}}",
     "openSource": "Consultar fonte",
     "open": "Abrir recurso",
-    "showAll": "Ver todos ({{count}})",
     "loadMore": "Mostrar mais {{count}} ({{visible}} de {{total}})",
     "showLess": "Mostrar menos",
     "loadFailed": "Não foi possível carregar os materiais ligados a este curso.",
@@ -3862,7 +3851,6 @@
     "clearFilters": "Limpar filtros",
     "openUnit": "Abrir a página da UC",
     "noMatches": "Não foram encontrados materiais para estes filtros. Experimente outra UC ou palavra-chave.",
-    "viewUnitMaterials": "Ver materiais desta UC",
     "browseMaterials": "Explorar materiais do curso",
     "videoLessons": "Aulas em vídeo por UC",
     "videoNotice": "Vídeos publicados e associados às unidades curriculares. Não são automaticamente sequências editoriais nem significam que a aula tenha sido revista integralmente."
@@ -3883,7 +3871,6 @@
     "materials": "Ver materiais",
     "plan": "Plano curricular",
     "coverage": "Cobertura disponível",
-    "availableSummary": "{{videos}} UCs com vídeos · {{readings}} UCs com leituras",
     "unitLabel": "Unidade curricular",
     "videoCount": "Vídeos: {{count}}",
     "readingCount": "Leituras: {{count}}",
@@ -3906,8 +3893,6 @@
     "onlyWithMaterials": "Só UCs com materiais",
     "matches": "{{count}} UCs encontradas",
     "noMatches": "Nenhuma UC encontrada. Experimenta outro termo ou desativa o filtro.",
-    "materialCount": "{{videos}} vídeos · {{readings}} leituras",
-    "viewMaterials": "Ver materiais",
     "limited": "A mostrar {{shown}} de {{total}}. Refina a pesquisa para encontrar a UC."
   },
   "unitHighlights": {
@@ -4818,9 +4803,11 @@
       }
     },
     "credit": {
-      "title": "Créditos da obra",
+      "title": "Fonte, direitos e reutilização",
       "licence": "Licença indicada pelo produtor",
-      "scope": "Consulta as condições e exclusões na fonte original. A FACODI apresenta uma referência cultural, não uma certificação dos direitos de reutilização."
+      "scope": "Consulta as condições e exclusões na fonte original. A FACODI apresenta uma referência cultural, não uma certificação dos direitos de reutilização.",
+      "publisher": "Publicado por {{publisher}}",
+      "attribution": "Atribuição de direitos documentada: {{attribution}}"
     },
     "release": {
       "title": "Estado de publicação",
@@ -4862,7 +4849,8 @@
       "institution": "Instituição",
       "studio": "Localização do estúdio",
       "runtime": "Duração da obra (referência)",
-      "runtimeScope": "Não corresponde necessariamente à duração do vídeo."
+      "runtimeScope": "Não corresponde necessariamente à duração do vídeo.",
+      "exhibition": "Exibição"
     },
     "pathReview": {
       "videos": "Revisão de vídeos",
@@ -4939,7 +4927,32 @@
     "aboutTitle": "Cultura, curiosidade e aprendizagem",
     "about": "Referências culturais complementares, sem equivalência curricular automática. Os vídeos permanecem nas fontes originais; a curadoria não certifica a revisão integral nem concede créditos académicos.",
     "back": "Voltar à Cultura",
-    "originalCollection": "Coleção original no Tube O2"
+    "originalCollection": "Coleção original no Tube O2",
+    "credits": {
+      "title": "Quem fez esta obra",
+      "profile": "Ver obras de {{name}}",
+      "crew": "Equipa artística e técnica",
+      "context": "Contexto académico e institucional",
+      "sources": "Créditos confirmados em"
+    },
+    "roles": {
+      "creator": "Criação",
+      "director": "Realização",
+      "screenwriter": "Argumento",
+      "producer": "Produção",
+      "performer": "Interpretação",
+      "crew": "Equipa",
+      "advisor": "Orientação académica",
+      "institution": "Instituição de ensino",
+      "promoter": "Entidade promotora",
+      "distributor": "Distribuição",
+      "rights_holder": "Titular de direitos"
+    },
+    "creator": {
+      "note": "Créditos reunidos a partir das fontes originais das obras. Esta pessoa não é colaboradora da FACODI nem tem afiliação com o projeto.",
+      "source": "Ver fonte dos créditos",
+      "works": "Obras na FACODI"
+    }
   },
   "coverageCsv": {
     "download": "Exportar CSV",

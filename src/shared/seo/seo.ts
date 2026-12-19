@@ -427,10 +427,12 @@ export function publicationMeta(publication: PublicationSeoInput, labels: { news
 export interface PersonSeoInput {
   slug: string; name: string; role: string; description: string; language?: string | null;
   affiliation?: string | null; photo?: string | null; links?: string[];
+  /** Credited in a cultural work only: no FACODI membership is implied. */
+  creator?: boolean;
 }
 
 /** Only credited, publicly verified profiles reach this builder; drafts never get a page. */
-export function personMeta(person: PersonSeoInput, labels: { about: string }): PageMeta {
+export function personMeta(person: PersonSeoInput, labels: { about: string; culture: string }): PageMeta {
   const path = personPath(person.slug);
   const description = metaDescription(person.description, `${person.name} — ${person.role}`);
   const image = person.photo ? `${person.photo.startsWith('/') ? SITE_ORIGIN : ''}${person.photo}` : undefined;
@@ -444,11 +446,11 @@ export function personMeta(person: PersonSeoInput, labels: { about: string }): P
           '@type': 'Person', '@id': `${canonicalUrl(path)}#person`, name: person.name, jobTitle: person.role,
           description, image, url: canonicalUrl(path),
           affiliation: person.affiliation ? { '@type': 'Organization', name: person.affiliation } : undefined,
-          memberOf: { '@id': `${SITE_ORIGIN}/#organization` },
+          memberOf: person.creator ? undefined : { '@id': `${SITE_ORIGIN}/#organization` },
           sameAs: person.links?.length ? person.links : undefined,
         }),
       },
-      breadcrumbJsonLd([{ name: labels.about, path: '/about' }, { name: person.name, path }]),
+      breadcrumbJsonLd([person.creator ? { name: labels.culture, path: '/cultura' } : { name: labels.about, path: '/about' }, { name: person.name, path }]),
     ],
   };
 }
