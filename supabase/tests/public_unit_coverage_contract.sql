@@ -57,7 +57,7 @@ BEGIN
         course_id, course_code, curricular_unit_id, curricular_unit_object_id,
         curricular_unit_code, curricular_unit_title, year, semester,
         curricular_category, elective_group, official_hours,
-        video_count, reading_count, collection_count, coverage_status
+        video_count, reading_count, collection_count, coverage_status, sequence_count
       FROM facodi.course_unit_content_coverage
     )
     UNION ALL
@@ -66,7 +66,7 @@ BEGIN
         course_id, course_code, curricular_unit_id, curricular_unit_object_id,
         curricular_unit_code, curricular_unit_title, year, semester,
         curricular_category, elective_group, official_hours,
-        video_count, reading_count, collection_count, coverage_status
+        video_count, reading_count, collection_count, coverage_status, sequence_count
       FROM facodi.course_unit_content_coverage
       EXCEPT ALL
       SELECT * FROM facodi.public_unit_coverage_v1

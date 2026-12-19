@@ -1623,3 +1623,38 @@ worktree or production data was removed.
 - Prod data: EN/ES/FR `date_label` added to milestones `being-sea-eu-gdansk` and `open-catalog-2026`.
 - Not gaps: ES/FR articles fall back to the full PT text (figures consistent); the other three articles have no sourced figures, so none were added.
 - Open: no licensed event photography (SEA-EU photos are copyrighted; articles link to the official gallery); editor form not visually verified (test account is not an editor); migration drift `20261219204756`, `20261219205456`, `20261219233000`, `20261219224500` belongs to other sessions.
+### Engineering Production gap closure — 2026-12-19 21:29 UTC
+
+- Starting state after the structural reuse pass: 66 public UCs, 46 with visible sequences and 20 with no sequence count.
+- Migration `20261220094000` created 48 idempotent approved reuse associations for all 20 remaining UCs: 29 distinct existing public sequences, 20 target UCs. No new learning objects or videos were created.
+- Mappings cover production strategy, metallurgy, mechanics, Physics III, professional practice, physics laboratories, engineering methods, facilities, simulation, knowledge and innovation, and the 12 editorial elective topics.
+- Migration `20261220094600` added a bounded public definer sequence-count helper and aligned `course_unit_content_coverage` without exposing relation rows or bypassing the public course/unit predicates.
+- Public REST before/after:
+  - Before: 66 UCs, 46 with sequences, 20 without, 57 sequence assignments.
+  - After: 66 UCs, 66 with at least one visible sequence, 0 without, 105 sequence assignments.
+- Operations Strategy public RPC now returns 3 sequences: supply chain, quality and production planning.
+- The 48-association batch remains editorial: `teacher_reviewed=false`, source preservation enabled and explicit complementary-scope metadata.
+- Verified: public contract SQL test passed, 42 targeted Vitest assertions passed, typecheck passed, lint passed and live production build passed.
+### Evidence-driven engineering audit — 2026-12-19 21:38 UTC
+
+- CI artifact: the latest successful build used 378,293 bytes for the main index chunk, 224,550–255,710 bytes for locale chunks, 202,628 bytes for Supabase, and 112,750 bytes for `supabaseErrors`. A 998 KB bundle visualizer is available for dependency-graph review.
+- PWA bundle artifact: 237 precache entries, with locale and route exclusions already implemented in the Workbox configuration.
+- Internationalization: English remains the eager fallback and Portuguese, Spanish and French are loaded on demand; secondary locales are not precached except English/Portuguese. This already avoids extra runtime downloads for a single selected locale, but full namespace-level splitting remains a later optimization if route profiling justifies it.
+- Coverage: full Vitest run passed 239/239 files and 1257/1257 tests after adding an explicit 10-second timeout to the instrumented HomeHero interaction test. Results: statements 81.50%, branches 76.25%, functions 74.86%, lines 84.68%.
+- The prior full coverage run had one 5-second timeout in `HomeHero.test.tsx`; isolated execution passed 4/4 in 1.51 seconds. The failure was reproducible only under whole-suite coverage instrumentation, so the test now gets a bounded 10-second contract instead of an implementation change.
+- E2E: 30 representative Chromium route tests passed, covering home, catalogue, course, UC, sequence, video, notebook, editor and mobile/desktop navigation.
+- Supabase advisors: 125 warnings fell to 123 after migration `20261220095000`; the two mutable `facodi_search_internal` search-path findings disappeared. The migration keeps immutable search indexes and grants unchanged, and a public search RPC returned 4 results in validation.
+- Remaining FACODI-scoped warnings: no bulk RLS rewrite was made because many reported policies are already optimized or the linter result is stale; protected data and retired `public` schema findings remain separate governance work.
+### Curricular sequence reuse audit — 2026-12-19 21:18 UTC
+
+- Remote audit used Supabase CLI against production project `wvkjainfwsyiyfcmbtid`.
+- Root cause: 88 approved editorial playlist objects existed for the Ifes Cariacica Engineering Production course, but public sequence consumption restricted relation scopes and presentation indicators were not aligned. The public unit coverage view counted resources but did not expose sequence counts reliably.
+- Before: the target course had 66 public UCs, only 1 UC with a nonzero collection indicator and 65 UCs with no visible editorial sequence count. Of 88 target-linked playlist objects, 52 used `editorial_topic_and_existing_catalog_availability`, 12 used existing playlist mappings, 7 used title/channel scope and 3 remained thematic candidates.
+- Migration `20261220093000` generalizes public sequence eligibility for approved editorial topic and existing catalogue mappings while retaining playlist publication, canonical ownership and approved lesson-item checks.
+- Migration `20261220093500` aligns `course_unit_content_coverage` and `public_unit_coverage_v1` with the same public sequence RPC used by the frontend, avoiding anon/RLS and database-superuser metric divergence.
+- Verified by public REST:
+  - Cálculo I: 2 public sequences (`facodi-math-limites-continuidade`, `facodi-playlist-calculo-limites-derivadas`);
+  - Ifes Engineering Production: 66 public UCs, 46 UCs with sequences, 20 UCs without sequences, 57 sequence assignments.
+- Verified frontend/model tests: 42 targeted Vitest assertions passed; 711 app TypeScript files and 1 Node TypeScript file passed typecheck; lint passed 799 files; full production build passed with live public Supabase configuration.
+- Both migrations have exact production ledger entries and no data rows were deleted or repurposed. No new sequence content was fabricated and no learner progress was changed.
+- Remaining real gaps require editorial/academic work: 20 of 66 public UCs still have no eligible sequence. Priority examples include Estrategia de Produção e Operações, Produção Metalúrgica, Física Geral III, Aspectos Profissionais de Engenharia, Laboratório de Física, Engenharia de Métodos, Planejamento de Instalações, Simulação II, Gestão do Conhecimento, Tecnologia e Inovação, and several optative topics. Official ementas/detailed objectives remain incomplete for 51 regular units.
