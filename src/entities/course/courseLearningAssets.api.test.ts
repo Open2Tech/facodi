@@ -11,12 +11,12 @@ describe('getCourseLearningAssets', () => {
   it('reads every parent in one RPC and preserves deduplication, order and UC associations', async () => {
     const bodies: unknown[] = [];
     server.use(
-      http.post(endpoint + '/rpc/list_course_learning_assets_v1', async ({ request }) => {
+      http.post(endpoint + '/rpc/list_course_learning_assets_v2', async ({ request }) => {
         bodies.push(await request.json());
-        return HttpResponse.json([
-          { parent_object_id: 'unit-20', child_object_id: 'v1', position: 1, child },
-          { parent_object_id: 'unit-0', child_object_id: 'v1', position: 2, child },
-        ]);
+        return HttpResponse.json([{ ...child, links: [
+          { parent_object_id: 'unit-20', position: 1 },
+          { parent_object_id: 'unit-0', position: 2 },
+        ] }]);
       }),
       http.get(endpoint + '/learning_object_relations', () => { throw new Error('Per-batch relation reads are unnecessary'); }),
     );
@@ -29,19 +29,21 @@ describe('getCourseLearningAssets', () => {
   });
 
   it('surfaces RPC failures instead of rendering a partial course', async () => {
-    server.use(http.post(endpoint + '/rpc/list_course_learning_assets_v1', () => HttpResponse.json({ message: 'canceling statement due to statement timeout' }, { status: 500 })));
+    server.use(http.post(endpoint + '/rpc/list_course_learning_assets_v2', () => HttpResponse.json({ message: 'canceling statement due to statement timeout' }, { status: 500 })));
     await expect(getCourseLearningAssets('course', [])).rejects.toThrow();
   });
 
   it('features approved unit-trail videos by curated position without repeats', async () => {
     const video = (id: string) => ({ ...child, id, slug: id, channel_name: 'Canal ' + id });
-    server.use(http.post(endpoint + '/rpc/list_course_learning_assets_v1', () => {
+    server.use(http.post(endpoint + '/rpc/list_course_learning_assets_v2', () => {
       return HttpResponse.json([
-        { parent_object_id: 'course', child_object_id: 'c', position: 0, review_status: 'approved', child: video('c') },
-        { parent_object_id: 'unit-a', child_object_id: 'p', position: 0, review_status: 'pending', child: video('p') },
-        { parent_object_id: 'unit-b', child_object_id: 'b', position: 2, review_status: 'approved', child: video('b') },
-        { parent_object_id: 'unit-a', child_object_id: 'a', position: 1, review_status: 'approved', child: video('a') },
-        { parent_object_id: 'unit-b', child_object_id: 'a', position: 3, review_status: 'approved', child: video('a') },
+        { ...video('c'), links: [{ parent_object_id: 'course', position: 0, review_status: 'approved' }] },
+        { ...video('p'), links: [{ parent_object_id: 'unit-a', position: 0, review_status: 'pending' }] },
+        { ...video('b'), links: [{ parent_object_id: 'unit-b', position: 2, review_status: 'approved' }] },
+        { ...video('a'), links: [
+          { parent_object_id: 'unit-b', position: 3, review_status: 'approved' },
+          { parent_object_id: 'unit-a', position: 1, review_status: 'approved' },
+        ] },
       ]);
     }));
     const result = await getCourseLearningAssets('course', [{ learningObjectId: 'unit-a', title: 'A' }, { learningObjectId: 'unit-b', title: 'B' }]);

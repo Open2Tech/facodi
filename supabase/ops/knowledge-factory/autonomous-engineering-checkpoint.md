@@ -1419,3 +1419,10 @@ worktree or production data was removed.
   (14 earlier in the 24 h window, the last at 14:47). The only later 500 was
   a manual curl on `kf_refresh_curricular_depth_snapshot_v1`; its retry
   55 s later returned 200.
+
+### Course assets payload v2 — 2026-12-19
+
+- `facodi.list_course_learning_assets_v2` (SECURITY INVOKER, same RLS as v1) returns each learning object once with its ordered `links`; the client flattens them back to relations with the v1 ordering. v1 stays until old bundles expire.
+- Rolled-back prod checks: v1 reconstructed from v2 is byte-identical for 6 courses as anon and as editor; warm DB time 13–28% lower.
+- Live anon Data API (gzip, warm): lesti 181.7 → 144.1 KB (0.70 → 0.66 s), biologia 128.2 → 74.0 KB (0.63 → 0.47 s), ensino-secundário-portugal 235.5 → 142.1 KB (0.69 → 0.59 s).
+- Ledger `20261219200000` statements equal the committed file (md5 a548d31a…).
