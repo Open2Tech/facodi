@@ -2010,7 +2010,6 @@
     "refresh": "Actualiser",
     "empty": "Aucune playlist à vérifier.",
     "emptyDescription": "La file éditoriale est vide.",
-    "import": "Importation",
     "source": "Ouvrir la playlist",
     "scope": "Vérifiez chaque vidéo et sa pertinence avant approbation.",
     "videos": "Vidéos ({{count}})",
@@ -2377,8 +2376,6 @@
     "unitCount": "{{count}} unités/options",
     "credits": "Parcours du diplôme : {{count}} ECTS, avec choix des options requises",
     "codeOverlap": "{{count}} codes communs au plan actuel",
-    "equivalenceNotice": "Ces unités sont historiques. Consultez l’UAlg pour les équivalences et validations d’acquis. Les options d’un même groupe sont alternatives, et non cumulatives.",
-    "officialSource": "Consulter le plan officiel de l’UAlg",
     "unit": "Unité d’enseignement",
     "term": "Semestre",
     "elective": "Option {{group}}",
@@ -2426,12 +2423,10 @@
   },
   "projectCommunity": {
     "nav": "Communauté",
-    "eyebrow": "FACODI / LES IDÉES SE RELIENT",
     "title": "On n'apprend pas seul. Et tant mieux.",
     "lead": "FACODI invite chacun à apprendre ouvertement, partager ce qui fonctionne et aider les autres à trouver leur chemin. Sans barrières inutiles, avec une vraie curation.",
     "noteLabel": "NOTE DU CAMPUS",
     "note": "Une bonne découverte mérite d'être partagée.",
-    "actionsEyebrow": "PARTICIPE À TA FAÇON",
     "actionsTitle": "Il y a mille façons de contribuer.",
     "actions": {
       "explore": {
@@ -2455,7 +2450,6 @@
         "cta": "Voir le code"
       }
     },
-    "rolesEyebrow": "PARTICIPATION OUVERTE",
     "rolesTitle": "Apprendre. Réviser. Construire.",
     "rolesDescription": "Ce sont des invitations, pas une liste de membres. Les crédits personnels exigent vérification et consentement.",
     "transparencyTitle": "Du crédit, oui. Des confusions, non.",
@@ -2464,8 +2458,7 @@
     "degreeText": "FACODI ne délivre ni diplôme ni crédits ni équivalences académiques.",
     "ecosystemCta": "Voir l'écosystème",
     "ctaTitle": "Écris le prochain chapitre avec nous.",
-    "ctaDescription": "Une petite contribution peut changer beaucoup pour quelqu'un.",
-    "ctaButton": "Partager une idée"
+    "ctaDescription": "Une petite contribution peut changer beaucoup pour quelqu'un."
   },
   "projectCredits": {
     "open": "Crédits des contributeurs",
@@ -2745,7 +2738,6 @@
   },
   "learningGuide": {
     "nav": "Comment ça marche",
-    "eyebrow": "FACODI / CARTE D'APPRENTISSAGE",
     "title": "Chaque élément a son rôle. À toi de choisir.",
     "lead": "Un cursus suit un plan d'études. Une unité donne un contexte. Un module approfondit un thème. Une séquence ordonne des ressources. Tu n'as pas à suivre toutes les étapes.",
     "more": "Comprendre l'organisation",
@@ -2805,7 +2797,6 @@
     "description": "Guides thématiques FACODI avec ressources liées et parfois des activités proposées.",
     "open": "Explorer un module",
     "empty": "Aucun module publié pour le moment.",
-    "emptyDescription": "Les modules apparaissent après préparation éditoriale.",
     "disclaimer": "Ces modules sont des ressources éditoriales d'étude autonome. Ce ne sont pas des matières officielles; ils n'octroient ni ECTS ni évaluation certifiée.",
     "resourceCount": "{{count}} ressources associées",
     "linkedUnits": "Unités associées",
@@ -3818,7 +3809,6 @@
     "specialization": "Spécialisation",
     "cognitiveNeuroscience": "Neurosciences cognitives",
     "neuropsychology": "Neuropsychologie",
-    "track": "Parcours de deuxième année",
     "researchTrack": "Recherche · mémoire",
     "professionalTrack": "Professionnel · stage et mémoire",
     "licenceNotice": "Programme 2026/27 : chaque groupe optionnel présente des unités alternatives. Il ne faut pas additionner toutes les options aux 180 ECTS du diplôme.",
@@ -3848,7 +3838,6 @@
     "moreUnits": "{{count}} de plus",
     "openSource": "Consulter la source",
     "open": "Ouvrir la ressource",
-    "showAll": "Tout voir ({{count}})",
     "loadMore": "Afficher {{count}} de plus ({{visible}} sur {{total}})",
     "showLess": "Afficher moins",
     "loadFailed": "Impossible de charger les ressources associées à ce cursus.",
@@ -3862,7 +3851,6 @@
     "clearFilters": "Effacer les filtres",
     "openUnit": "Ouvrir l'unité",
     "noMatches": "Aucune ressource ne correspond aux filtres. Essayez une autre unité ou un autre mot-clé.",
-    "viewUnitMaterials": "Voir les ressources de cette unité",
     "browseMaterials": "Explorer les ressources du cursus",
     "videoLessons": "Cours vidéo par unité d’enseignement",
     "videoNotice": "Vidéos publiés et associés aux unités d’enseignement. Ce ne sont pas automatiquement des séquences éditoriales, ni des cours intégralement révisés."
@@ -3883,7 +3871,6 @@
     "materials": "Voir les ressources",
     "plan": "Programme",
     "coverage": "Ressources disponibles",
-    "availableSummary": "{{videos}} unités avec vidéos · {{readings}} avec lectures",
     "unitLabel": "Unité d'enseignement",
     "videoCount": "Vidéos : {{count}}",
     "readingCount": "Lectures : {{count}}",
@@ -3906,8 +3893,6 @@
     "onlyWithMaterials": "Uniquement les unités avec ressources",
     "matches": "{{count}} unités trouvées",
     "noMatches": "Aucune unité trouvée. Essayez un autre terme ou retirez le filtre.",
-    "materialCount": "{{videos}} vidéos · {{readings}} lectures",
-    "viewMaterials": "Voir les ressources",
     "limited": "Affichage de {{shown}} sur {{total}}. Affinez votre recherche."
   },
   "unitHighlights": {
@@ -4818,9 +4803,11 @@
       }
     },
     "credit": {
-      "title": "Crédits de l’œuvre",
+      "title": "Source, droits et réutilisation",
       "licence": "Licence indiquée par le producteur",
-      "scope": "Consultez les conditions et exclusions à la source originale. FACODI propose une référence culturelle, sans certification des droits de réutilisation."
+      "scope": "Consultez les conditions et exclusions à la source originale. FACODI propose une référence culturelle, sans certification des droits de réutilisation.",
+      "publisher": "Publié par {{publisher}}",
+      "attribution": "Attribution des droits documentée : {{attribution}}"
     },
     "release": {
       "title": "État de publication",
@@ -4862,7 +4849,8 @@
       "institution": "Institution",
       "studio": "Localisation du studio",
       "runtime": "Durée de l’œuvre (référence)",
-      "runtimeScope": "Peut différer de la durée de lecture."
+      "runtimeScope": "Peut différer de la durée de lecture.",
+      "exhibition": "Diffusion"
     },
     "pathReview": {
       "videos": "Révision des vidéos",
@@ -4939,7 +4927,32 @@
     "aboutTitle": "Culture, curiosité et apprentissage",
     "about": "Références culturelles complémentaires, sans équivalence curriculaire automatique. Les vidéos restent sur leurs sources originales ; la sélection ne certifie pas une révision intégrale et n'accorde aucun crédit académique.",
     "back": "Retour à Culture",
-    "originalCollection": "Collection originale sur Tube O2"
+    "originalCollection": "Collection originale sur Tube O2",
+    "credits": {
+      "title": "Qui a fait cette œuvre",
+      "profile": "Voir les œuvres de {{name}}",
+      "crew": "Équipe artistique et technique",
+      "context": "Contexte académique et institutionnel",
+      "sources": "Crédits confirmés sur"
+    },
+    "roles": {
+      "creator": "Création",
+      "director": "Réalisation",
+      "screenwriter": "Scénario",
+      "producer": "Production",
+      "performer": "Interprétation",
+      "crew": "Équipe",
+      "advisor": "Encadrement académique",
+      "institution": "Établissement d'enseignement",
+      "promoter": "Structure porteuse",
+      "distributor": "Distribution",
+      "rights_holder": "Titulaire des droits"
+    },
+    "creator": {
+      "note": "Crédits réunis à partir des sources originales des œuvres. Cette personne n'est pas collaboratrice de FACODI et n'a aucune affiliation avec le projet.",
+      "source": "Voir la source des crédits",
+      "works": "Œuvres sur FACODI"
+    }
   },
   "coverageCsv": {
     "download": "Exporter CSV",

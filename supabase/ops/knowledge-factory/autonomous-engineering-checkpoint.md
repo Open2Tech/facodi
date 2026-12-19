@@ -1640,7 +1640,12 @@ worktree or production data was removed.
 ### Evidence audit fixes — 2026-12-19 22:27 UTC
 
 - `/courses` now waits for `usePublicCourses()` to succeed before enabling community and school-starter queries. Community and school discovery move below the primary catalog result, avoiding an above-catalog insertion shift. A focused Vitest checks that both secondary hooks start disabled and enable only after the primary success.
-- SEO snapshots now use the real production host `https://wvkjainfwsyiyfcmbtid.supabase.co`. Direct large scans of `learning_objects` and `curricular_units` were found to hit SQLSTATE 57014; resource snapshots use the existing public `search_public_resources_v4` RPC in bounded 50-row pages with exact totals and drift verification. The generic course/unit/video scans reduce page size instead of repeating timed-out reads.
-- Final real-host build passed and generated 52 courses, 1775 units, 13672 learning objects, 5 publications and 18 people across 13712 HTML snapshots and 13713 sitemap URLs. SEO read summary: 283 requests, 3 exact counts, 0 statement timeouts, 0 gateway retries.
+- SEO snapshots now use the real production host `https://wvkjainfwsyiyfcmbtid.supabase.co`. Direct large scans of `learning_objects` and `curricular_units` were found to hit SQLSTATE 57014. Resource snapshots are split by the nine live public object types instead of one global RPC/search scan. Course/unit/video rows and exact counts retain the existing bounded-keyset scan.
+- Final real-host build passed and generated 52 courses, 1775 units, 13673 learning objects and 546 sequences, 5 publications and 18 people across 13713 HTML snapshots and 13714 sitemap URLs. SEO read summary: 147 requests, 22 exact counts, 4 statement timeouts recovered by smaller pages, 0 gateway retries.
 - Final bundle budgets remain passing: entry gzip 118697 bytes, initial gzip 341161 bytes, initial CSS gzip 23240 bytes, all JavaScript gzip 999411 bytes. PWA remains 236 precache entries / 2904.05 KiB.
 - Pending: production deployment and a post-change Chromium rerun on `/courses` are required before claiming an LCP/TBT/CLS improvement.
+
+### Related videos by channel — 2026-12-19 22:26 UTC
+
+- Migration `20261220121500` adds an indexed, stored projection of the video channel name. RLS prevented pushing the original JSON expression into an index scan. The public query retains its visibility filters, current-video exclusion and title/ID ordering; no timeout or access policy changed.
+- Production checks for `Mestra Ligeira`: exact same three ordered IDs as the previous query under `anon`; SQL execution went from 2.50 s and 3,890 buffer hits to 0.20 ms and six buffer hits. Before the change, three anonymous requests across two channels reproduced `57014`; the new filter returned HTTP 200 for both channels and an empty result for an unknown channel. Older bundles still use the JSON filter.

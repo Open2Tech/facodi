@@ -56,6 +56,10 @@ test('cultural collection and credits remain visible without a supported filter 
       culture_credit: { attribution: 'Example archive', source_url: 'https://example.invalid/film' },
     },
   };
+  const creatorProfile = { id: 'creator', slug: 'example-creator', entity_kind: 'person', display_name: 'Example creator', role_label: null, headline: null, translations: {} };
+  await page.route('**/rest/v1/learning_object_people?**', route => route.fulfill({ json: [
+    { role: 'director', credit_label: null, source_url: 'https://example.invalid/film', sort_order: 1, profile: creatorProfile },
+  ] }));
   await page.route('**/rest/v1/learning_objects?**', route => {
     const params = new URL(route.request().url()).searchParams;
     if (params.has('slug')) return route.fulfill({ json: [resource] });
@@ -75,8 +79,10 @@ test('cultural collection and credits remain visible without a supported filter 
   const facts = page.getByRole('region', { name: 'Cultural details' });
   await expect(facts.getByText(director, { exact: true })).toBeVisible();
   await expect(facts.getByRole('link', { name: collection })).toHaveAttribute('href', listing);
-  const credits = page.getByRole('region', { name: 'Work credits' });
-  await expect(credits.getByText('Example archive')).toBeVisible();
+  const people = page.getByRole('region', { name: 'Who made this work' });
+  await expect(people.getByRole('link', { name: /Example creator/ })).toHaveAttribute('href', '/people/example-creator');
+  const credits = page.getByRole('region', { name: 'Source, rights and reuse' });
+  await expect(credits.getByText(/Example archive/)).toBeVisible();
   await expect(credits.getByText(/Publisher's stated licence/)).toHaveCount(0);
   await facts.getByRole('link', { name: collection }).click();
   await expect(page).toHaveURL(listing);
