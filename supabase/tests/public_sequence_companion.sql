@@ -103,4 +103,78 @@ BEGIN
   END IF;
 END
 $test$;
+
+RESET ROLE;
+
+CREATE TABLE facodi.youtube_videos (learning_object_id uuid, youtube_video_id text);
+INSERT INTO facodi.youtube_videos VALUES (md5('first')::uuid, 'legacy-video');
+CREATE FUNCTION facodi.get_public_course_creator_video_study_v1(p_youtube_id text)
+RETURNS TABLE (video_id text) LANGUAGE sql STABLE AS $$
+  SELECT p_youtube_id WHERE p_youtube_id = 'legacy-video';
+$$;
+
+INSERT INTO facodi.learning_objects (id, slug, title, object_type, published, status, metadata)
+SELECT md5(slug)::uuid, slug, slug, 'playlist', true, 'active', '{"playlist_type":"facodi_owned_editorial_sequence"}'
+FROM (VALUES ('facodi-playlist-ifes-fixture'), ('reuses-video'), ('contextual-placement')) AS sequences(slug);
+
+INSERT INTO facodi.learning_object_relations (parent_object_id, child_object_id, position, created_by_mechanism, metadata)
+SELECT md5(parent)::uuid, md5(child)::uuid, position, 'editor',
+       '{"review_status":"approved","review_scope":"title_and_channel_only"}'::jsonb || details::jsonb
+FROM (VALUES
+  ('facodi-playlist-ifes-fixture', 'first', 1, '{"curation_batch":"facodi_ifes_2026_three_edu_channels_playlist_curation_20261115"}'),
+  ('reuses-video', 'first', 1, '{}'),
+  ('contextual-placement', 'first', 1, '{"show_study_reflection":true}'),
+  ('contextual-placement', 'second', 2, '{"show_study_reflection":true,"hidden":true}'),
+  ('contextual-placement', 'third', 3, '{"show_study_reflection":true,"review_status":"pending"}')
+) links(parent, child, position, details);
+
+CREATE OR REPLACE FUNCTION facodi.get_public_editorial_playlist_v2(p_slug text)
+RETURNS TABLE (
+  playlist_id uuid, playlist_slug text, playlist_title text, playlist_description text, language text,
+  item_count integer, verified_metadata_count integer, items jsonb, curricular_units jsonb
+)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $$
+  SELECT id, slug, title, 'Description', 'pt', 3, 3,
+    (SELECT jsonb_agg(jsonb_build_object('title', v.title, 'video_id', md5(v.title)::uuid) ORDER BY v.position)
+     FROM (VALUES ('first', 1), ('second', 2), ('third', 3)) AS v(title, position)),
+    '[]'::jsonb
+  FROM facodi.learning_objects
+  WHERE slug = CASE p_slug WHEN 'alias' THEN 'contextual-placement' ELSE p_slug END
+    AND object_type = 'playlist' AND published AND status = 'active';
+$$;
+
+\ir ../migrations/20261219213000_facodi_public_sequence_reflection_placement.sql
+
+SET LOCAL ROLE anon;
+DO $test$
+DECLARE
+  lessons jsonb := (SELECT items FROM facodi.get_public_editorial_playlist_v3('alias'));
+BEGIN
+  IF lessons->0->'show_study_reflection' IS DISTINCT FROM 'true'::jsonb
+    OR (lessons->1) ? 'show_study_reflection' OR (lessons->2) ? 'show_study_reflection'
+    OR ((lessons->0) - 'show_study_reflection') IS DISTINCT FROM
+       (SELECT items->0 FROM facodi.get_public_editorial_playlist_v2('alias'))
+    OR (SELECT items->0->'show_study_reflection' FROM facodi.get_public_editorial_playlist_v3('facodi-playlist-ifes-fixture'))
+       IS DISTINCT FROM 'true'::jsonb
+    OR (SELECT items FROM facodi.get_public_editorial_playlist_v3('reuses-video')) IS DISTINCT FROM
+       (SELECT items FROM facodi.get_public_editorial_playlist_v2('reuses-video')) THEN
+    RAISE EXCEPTION 'Reflection placement must be visible, approved and specific to the sequence: %', lessons;
+  END IF;
+END
+$test$;
+
+RESET ROLE;
+UPDATE facodi.learning_object_relations
+SET metadata = metadata || '{"show_study_reflection":false}'::jsonb
+WHERE parent_object_id = md5('facodi-playlist-ifes-fixture')::uuid;
+\ir ../migrations/20261219213000_facodi_public_sequence_reflection_placement.sql
+SET LOCAL ROLE anon;
+DO $test$
+BEGIN
+  IF (SELECT items->0->'show_study_reflection' FROM facodi.get_public_editorial_playlist_v3('facodi-playlist-ifes-fixture')) IS NOT NULL THEN
+    RAISE EXCEPTION 'The historical backfill must not overwrite an explicit editorial opt-out';
+  END IF;
+END
+$test$;
 ROLLBACK;

@@ -131,6 +131,10 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   e importações históricas já públicas são elegíveis; o estado de revisão
   não é inferido nem reescrito. Sem guia, não há painel; um guia malformado
   não impede a reprodução da sequência.
+  A mesma leitura assinala `show_study_reflection` apenas nas lições
+  cuja relação aprovada e visível pede esse painel. Reutilizar o vídeo
+  noutra sequência não copia o painel. O conteúdo da reflexão continua
+  a ser consultado só quando a lição é selecionada fora do modo de foco.
   As sequências da UC reutilizam `unitQueryOptions` (incluindo o prefetch),
   sem repetir a identificação da unidade, e chamam diretamente
   `list_public_editorial_sequences_v2`. O wrapper SQL por caminho executa
