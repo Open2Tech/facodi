@@ -65,3 +65,11 @@ export type StudyModuleDetail = {
   items: Awaited<ReturnType<typeof getModuleItems>>;
   units: Awaited<ReturnType<typeof getModuleUnits>>;
 };
+
+export async function getFormulaReferences(signal?: AbortSignal) {
+  return readAllPages((from, to) => supabase.from('learning_objects')
+    .select('id,slug,title,description,language,metadata')
+    .eq('object_type', 'module').eq('published', true).in('status', PUBLIC_RESOURCE_STATUSES)
+    .eq('metadata->>resource_kind', 'formula_reference')
+    .order('title').order('id').range(from, to).abortSignal(signal));
+}

@@ -9,9 +9,10 @@ import { ModuleSelfReview } from '@/components/course/ModuleSelfReview';
 import { ModuleStudyEstimate } from '@/components/course/ModuleStudyEstimate';
 import { ModuleCurricularProgress } from '@/components/course/ModuleCurricularProgress';
 import { Button } from '@/components/ui/button';
-import { NativeSelect } from '@/components/ui/native-select';
+import { FormulaReference } from '@/components/course/FormulaReference';
+import { readFormulas } from '@/entities/module/formulas';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { StudySectionIndex } from '@/components/layout/StudySectionIndex';
 import { SectionLink } from '@/components/layout/SectionLink';
 import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, ChevronRight, ClipboardList, GraduationCap, Link2 } from 'lucide-react';
@@ -41,39 +42,6 @@ function metaText(metadata: StudyModuleDetail['module']['metadata'], key: string
 }
 
 
-function FormulaReference({ metadata }: { metadata: StudyModuleDetail['module']['metadata'] }) {
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('');
-  const [copied, setCopied] = useState('');
-  const raw = metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? metadata.formulas : null;
-  const formulas = (Array.isArray(raw) ? raw : []).flatMap(item => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) return [];
-    const { id, title, category, latex, notes } = item;
-    return typeof id === 'string' && typeof title === 'string' && typeof category === 'string' && typeof latex === 'string'
-      ? [{ id, title, category, latex, notes: typeof notes === 'string' ? notes : '' }] : [];
-  });
-  if (!formulas.length) return null;
-  const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const categories = [...new Set(formulas.map(item => item.category))];
-  const visible = formulas.filter(item => (!category || item.category === category) && normalize(item.title + ' ' + item.category + ' ' + item.notes).includes(normalize(search)));
-  return <section aria-labelledby="module-formulas" className="mt-10 border-t border-input pt-9">
-    <LearningSectionHeading id="module-formulas">Fórmulas úteis</LearningSectionHeading>
-    <div className="mt-4 grid gap-3 sm:grid-cols-2">
-      <label className="text-sm font-semibold">Pesquisar fórmulas<input type="search" value={search} onChange={event => setSearch(event.target.value)} className="mt-1 block min-h-11 w-full border border-input bg-background px-3" /></label>
-      <label className="text-sm font-semibold">Categoria<NativeSelect value={category} onChange={event => setCategory(event.target.value)}><option value="">Todas</option>{categories.map(value => <option key={value}>{value}</option>)}</NativeSelect></label>
-    </div>
-    <p className="mt-3 text-sm text-muted-foreground" aria-live="polite">{visible.length} / {formulas.length} fórmulas</p>
-    <ul className="mt-4 grid gap-3 sm:grid-cols-2">{visible.map(item => <li key={item.id} className="min-w-0 border border-input bg-card p-4">
-      <p className="text-xs text-muted-foreground">{item.category}</p><h3 className="mt-1 font-semibold">{item.title}</h3>
-      <code className="mt-3 block whitespace-pre-wrap break-words text-sm">{item.latex}</code>
-      {item.notes && <p className="mt-3 text-sm text-muted-foreground">{item.notes}</p>}
-      <button type="button" className="mt-3 min-h-11 text-sm font-semibold underline" onClick={async () => { try { await navigator.clipboard.writeText(item.latex); setCopied(item.id); } catch { setCopied('error'); } }}>{copied === item.id ? 'Copiado' : 'Copiar LaTeX'}</button>
-    </li>)}</ul>
-    {!visible.length && <p className="mt-4 text-sm">Nenhuma fórmula encontrada.</p>}
-    {copied === 'error' && <p role="status">Não foi possível copiar. Selecione a expressão manualmente.</p>}
-  </section>;
-}
-
 export default function ModuleDetails() {
   const { slug = '' } = useParams();
   const { t } = useTranslation();
@@ -93,6 +61,7 @@ export default function ModuleDetails() {
   if (!query.data) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
 
   const module = query.data;
+  const formulas = readFormulas(module.metadata);
   const items = contents.data ?? [];
   const units = context.data ?? [];
   const objectives = [...new Set(stringList(module.objectives).map(objective => objective.trim()))];
@@ -149,6 +118,7 @@ export default function ModuleDetails() {
     {contents.isSuccess && <ModuleCurricularProgress module={module} units={units} />}
     <StudySectionIndex label={t('studyModules.title')} sections={[
       { hash: '#module-objectives', label: t('resource.objectives'), icon: BookOpenCheck, visible: objectives.length > 0 },
+      { hash: '#module-formulas', label: t('labs.formulas.title', { defaultValue: 'Fórmulas úteis' }), icon: BookOpen, count: formulas.length, visible: formulas.length > 0 },
       { hash: '#module-concept', label: t('studyModules.conceptNote'), icon: BookOpen, visible: Boolean(conceptNote) },
       { hash: '#module-practice', label: t('studyModules.practice'), icon: ClipboardList, visible: Boolean(activity || deliverable || selfReview || workedSolution || guidedAssessment) },
       { hash: '#module-quiz', label: t('studyModules.quiz.title'), icon: ClipboardList, visible: Boolean(formativeQuiz) },
@@ -164,7 +134,7 @@ export default function ModuleDetails() {
         </li>)}
       </ol>
     </section>}
-    <FormulaReference key={module.id} metadata={module.metadata} />
+    <FormulaReference key={module.id} formulas={formulas} />
     <ModuleConceptNote note={conceptNote} />
     {(activity || deliverable || selfReview || workedSolution || guidedAssessment) && <section aria-labelledby="module-practice" className="mt-10 border border-foreground border-t-4 border-t-primary bg-card p-6 sm:p-8">
       <div className="flex items-center gap-3">
