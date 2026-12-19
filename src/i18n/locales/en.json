@@ -2010,7 +2010,6 @@
     "refresh": "Refresh",
     "empty": "No pending playlists.",
     "emptyDescription": "The editorial queue is empty.",
-    "import": "Import",
     "source": "Open original playlist",
     "scope": "Check each video and its curricular relevance before approving. An ID alone does not confirm quality or availability.",
     "videos": "Videos ({{count}})",
@@ -2377,8 +2376,6 @@
     "unitCount": "{{count}} units/options",
     "credits": "Degree pathway: {{count}} ECTS, including the required elective choices",
     "codeOverlap": "{{count}} unit codes also in the current plan",
-    "equivalenceNotice": "These are historical units. Refer to UAlg for transfer, equivalence and credit rules. Units in the same elective group are alternatives, not cumulative credits.",
-    "officialSource": "Check the official UAlg plan",
     "unit": "Curricular unit",
     "term": "Term",
     "elective": "Elective {{group}}",
@@ -2426,12 +2423,10 @@
   },
   "projectCommunity": {
     "nav": "Community",
-    "eyebrow": "FACODI / PEOPLE CONNECT IDEAS",
     "title": "Nobody learns alone. Good thing, too.",
     "lead": "FACODI is an invitation to learn in public, share what works and leave a clearer learning route for someone else. No gatekeeping, no unnecessary fuss, with careful curation.",
     "noteLabel": "CAMPUS NOTE",
     "note": "A good connection matters most when it reaches someone.",
-    "actionsEyebrow": "MAKE IT YOURS",
     "actionsTitle": "There is more than one way in.",
     "actions": {
       "explore": {
@@ -2455,7 +2450,6 @@
         "cta": "Explore the code"
       }
     },
-    "rolesEyebrow": "OPEN PARTICIPATION",
     "rolesTitle": "Learn. Review. Build.",
     "rolesDescription": "These are ways to participate, not a list of enrolled members. Personal credits require verification and consent.",
     "transparencyTitle": "Credits matter. So does accuracy.",
@@ -2464,8 +2458,7 @@
     "degreeText": "FACODI does not award degrees, credits or formal academic equivalence.",
     "ecosystemCta": "Explore our ecosystem",
     "ctaTitle": "Help write the next chapter.",
-    "ctaDescription": "Start small. One well-contextualized resource may make learning easier for someone.",
-    "ctaButton": "Share an idea"
+    "ctaDescription": "Start small. One well-contextualized resource may make learning easier for someone."
   },
   "projectCredits": {
     "open": "Contributor credits",
@@ -2745,7 +2738,6 @@
   },
   "learningGuide": {
     "nav": "How it works",
-    "eyebrow": "FACODI / LEARNING MAP",
     "title": "Each piece has a purpose. You choose the route.",
     "lead": "A course follows a curriculum. A unit gives each subject context. A module focuses on a topic. A sequence orders learning material. You don't have to follow every step.",
     "more": "Understand the structure",
@@ -2805,7 +2797,6 @@
     "description": "Topic-focused FACODI guides linking resources and, in some cases, suggested practice activities.",
     "open": "Explore module",
     "empty": "No published modules yet.",
-    "emptyDescription": "Modules appear after editorial preparation and publication.",
     "disclaimer": "Modules are editorial resources for independent study. They are not official subjects, grant no ECTS credits and their activities are not formal assessments.",
     "resourceCount": "{{count}} linked materials",
     "linkedUnits": "Related curricular units",
@@ -3818,7 +3809,6 @@
     "specialization": "Specialization",
     "cognitiveNeuroscience": "Cognitive Neuroscience",
     "neuropsychology": "Neuropsychology",
-    "track": "Second-year pathway",
     "researchTrack": "Research · dissertation",
     "professionalTrack": "Professional · internship and dissertation",
     "licenceNotice": "2026/27 curriculum: each elective group offers alternative units. These options must not be added together when calculating the programme's 180 ECTS.",
@@ -3848,7 +3838,6 @@
     "moreUnits": "{{count}} more",
     "openSource": "View source",
     "open": "Open resource",
-    "showAll": "Show all ({{count}})",
     "loadMore": "Show {{count}} more ({{visible}} of {{total}})",
     "showLess": "Show less",
     "loadFailed": "The materials linked to this course could not be loaded.",
@@ -3862,7 +3851,6 @@
     "clearFilters": "Clear filters",
     "openUnit": "Open unit page",
     "noMatches": "No materials match these filters. Try another unit or keyword.",
-    "viewUnitMaterials": "View this unit's materials",
     "browseMaterials": "Explore course materials",
     "videoLessons": "Video lessons by curricular unit",
     "videoNotice": "Published videos linked to curricular units. They are not automatically editorial sequences or proof that each lesson has been fully reviewed."
@@ -3883,7 +3871,6 @@
     "materials": "View materials",
     "plan": "Study plan",
     "coverage": "Available coverage",
-    "availableSummary": "{{videos}} units with videos · {{readings}} units with readings",
     "unitLabel": "Curricular unit",
     "videoCount": "Videos: {{count}}",
     "readingCount": "Readings: {{count}}",
@@ -3906,8 +3893,6 @@
     "onlyWithMaterials": "Only units with materials",
     "matches": "{{count}} matching units",
     "noMatches": "No units found. Try another term or remove the filter.",
-    "materialCount": "{{videos}} videos · {{readings}} readings",
-    "viewMaterials": "View materials",
     "limited": "Showing {{shown}} of {{total}}. Refine your search to find a unit."
   },
   "unitHighlights": {

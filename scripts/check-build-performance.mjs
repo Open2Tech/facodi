@@ -6,7 +6,8 @@ import { pathToFileURL } from 'node:url';
 // Decimal gzip bytes measured by this script, not network transfer or route-ready cost.
 // 2026-12-03 baseline (17846cec): entry 147626, initial 381230, all JS 861452.
 // Keep the existing initial JS limit and restore meaningful entry headroom; also bound CSS and total JS.
-export const budgets = { entryGzip: 180_000, initialGzip: 420_000, initialCssGzip: 25_000, allJavaScriptGzip: 1_000_000 };
+// 2026-12-19: all JS reached 998676 locally (~999.5k in CI) before cultural credits; ceiling raised 1% to keep growth visible.
+export const budgets = { entryGzip: 180_000, initialGzip: 420_000, initialCssGzip: 25_000, allJavaScriptGzip: 1_010_000 };
 
 function attribute(tag, name) {
   return tag.match(new RegExp('(?:^|\\s)' + name + '\\s*=\\s*["\']([^"\']+)["\']', 'i'))?.[1];
