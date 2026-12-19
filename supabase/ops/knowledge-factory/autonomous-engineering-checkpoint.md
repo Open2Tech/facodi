@@ -1623,3 +1623,16 @@ worktree or production data was removed.
 - Prod data: EN/ES/FR `date_label` added to milestones `being-sea-eu-gdansk` and `open-catalog-2026`.
 - Not gaps: ES/FR articles fall back to the full PT text (figures consistent); the other three articles have no sourced figures, so none were added.
 - Open: no licensed event photography (SEA-EU photos are copyrighted; articles link to the official gallery); editor form not visually verified (test account is not an editor); migration drift `20261219204756`, `20261219205456`, `20261219233000`, `20261219224500` belongs to other sessions.
+
+## Evidence-based frontend and toolchain audit — 2026-12-19
+
+- PR #860 opens the cross-route evidence cycle. It expands production Playwright coverage to 12 public route families, records TBT, long tasks and JS heap observations, rejects unhandled Supabase MSW requests, and excludes generated reports from lint.
+- 240 Vitest files / 1259 tests pass; lint and typecheck pass; PWA locale precache guard passes.
+- Fresh build within existing budgets: entry gzip 118709 bytes, initial gzip 341134 bytes, initial CSS gzip 23240 bytes, all JavaScript gzip 999376 bytes. The Vite/PWA output remains 236 precache entries / 2903.98 KiB.
+- Production revision was stable during the expanded Chromium run. Desktop `/courses` measured LCP 3052 ms, CLS 0.1171 and TBT 1757 ms. Limited mobile `/courses` measured LCP 4652-5048 ms; `/sequences` 4072-4356 ms; `/cultura` 3820-3968 ms. All limited-mobile routes in the sample remained above the 2500 ms LCP target.
+- Observed route script transfer is 448-575 KiB. `/courses/lesti` transfers 575 KB of scripts and uses 5 API requests; `/courses/engenharia-civil/units/14491074` transfers 568 KB and uses 5 API requests.
+- The route script must now be treated as a trend baseline, not as completion. Next priorities:
+  - profile `/courses` React and network costs to identify why TBT is 1757 ms and CLS 0.1171;
+  - compare `/courses/lesti`, `/resources` and `/sequences` against the same route families before changing abstractions;
+  - add explicit route budgets only after the baseline and a comparable post-change rerun;
+  - verify the full build with real public Supabase/SEO credentials before deploying.
