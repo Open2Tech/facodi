@@ -347,7 +347,8 @@ contratos Data API, validação, navegação e HTML. MSW simula respostas HTTP,
 sem necessidade de utilizadores remotos. Playwright cobre navegação e
 responsividade. Estes testes não substituem a matriz RLS com sessões reais.
 
-O workflow `CI` concentra lint, tipos, cobertura Vitest, testes Node, emails e
+O workflow `CI` concentra `bun lint`, `bun check`, cobertura Vitest, testes
+Node-compatíveis em `bun test`, emails e
 orçamentos do bundle. Corre em todos os PRs e nos pushes para `facodi`, evitando
 repetir a mesma suite no push da branch de um PR. `test` e `test:coverage`
 partilham `test:node`; a cobertura substitui, em vez de duplicar, a execução
@@ -355,6 +356,15 @@ unitária no CI. Para um teste isolado usa `bunx vitest run <caminho>`.
 O workflow Cloudflare mantém o build e toda a matriz Playwright, sem repetir
 lint, tipos e testes unitários. O antigo workflow `FACODI validation` foi
 retirado porque todos os seus checks já estão cobertos por estes dois.
+
+Bun 1.5 é a versão definida em `package.json`, no Docker e em todos os
+workflows. `bun test` executa os testes de scripts que usam APIs compatíveis
+com Node. A suite React/StyleX permanece em Vitest: a sonda de migração
+demonstrou que `bun test` sem o plugin StyleX falha em `stylex.defineVars`.
+Vite, StyleX, Vitest e Playwright continuam no frontend especializado; Cloudflare
+Workers e Supabase Edge Functions mantêm os respetivos runtimes. A matriz,
+as decisões e as métricas estão em
+[facodi-bun-first.md](facodi-bun-first.md).
 
 Após cada push em `facodi`, o workflow de smoke espera pelo check bem-sucedido
 da Cloudflare para o mesmo commit e confirma que `/build-revision.txt` serve
