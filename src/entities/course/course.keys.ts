@@ -11,6 +11,7 @@ export const courseKeys = {
   outcomeReviewChecks: (userId: string, outcomeId: string, fingerprint: string) => ['facodi', 'private', userId, 'outcome-review', outcomeId, 'checks', fingerprint] as const,
   schoolReviewCourses: (userId: string) => ['facodi','private',userId,'school-review-courses'] as const,
   schoolReviewQueue: (userId: string, courseId: string) => ['facodi','private',userId,'school-review-queue',courseId] as const,
+  curricularReviewQueue: (userId: string, courseId: string) => ['facodi','private',userId,'curricular-review-queue',courseId] as const,
   curricularProgressAll: (userId: string) => ['facodi', 'private', userId, 'curricular-progress'] as const,
   curricularProgress: (userId: string, courseSlug: string) => ['facodi', 'private', userId, 'curricular-progress', courseSlug] as const,
   communityCourses: () => ['facodi', 'courses', 'community'] as const,

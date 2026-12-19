@@ -10,6 +10,28 @@
     },
     "originalLinkNotice": "Material complementar: consulta a fonte original. A referência não constitui avaliação oficial nem validação docente."
   },
+  "curricularReview": {
+    "tab": "Curricular",
+    "nav": "Áreas de revisão editorial",
+    "title": "Revisão editorial curricular",
+    "notice": "Revê a correspondência com a UC, as fontes, as atividades e a versão exata do módulo. A decisão não constitui homologação docente nem publicação.",
+    "course": "Curso",
+    "chooseCourse": "Escolher curso publicado",
+    "association": "Associação curricular",
+    "chooseAssociation": "Escolher associação",
+    "count": "{{pending}} sem revisão atual · {{total}} associações",
+    "empty": "Nenhuma associação elegível neste estado.",
+    "mapping": "Fundamentação curricular",
+    "sources": "Fontes e materiais associados",
+    "starterCode": "Código inicial",
+    "attribution": "Autoria e atribuição",
+    "license": "Licença e condições",
+    "fullSnapshot": "Consultar versão integral dos dados de revisão",
+    "current": "Revisão atual",
+    "stale": "Revisão de versão anterior",
+    "ineligible": "Esta associação requer outro editor independente.",
+    "confirm": "Confirmo que revi esta versão, a adequação curricular, as atividades e as fontes. Esta decisão não publica o conteúdo."
+  },
   "schoolReview": {
     "sourceEvidence": "Fonte e condições de utilização",
     "sourceEvidenceNotice": "Consulta a fonte original e as condições de uso. A revisão não autoriza reprodução nem publicação.",
