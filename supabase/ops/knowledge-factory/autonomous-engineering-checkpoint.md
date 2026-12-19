@@ -1363,6 +1363,9 @@ worktree or production data was removed.
   and skips the inactive worker's cron history scan. Same payload hash; 9.3 s
   → 1.1 s warm in a rolled-back production run. Timings vary widely with
   instance load (concurrent sessions observed).
+- #829 released (81cf4980). Editor Data API: summary 200 in 2.3–3.5 s, but the
+  refresh RPC hit 8.6 s/500 once (1.3 s in SQL), so the dashboard now runs the
+  refresh alongside the summary and refetches only on a newer measurement.
 
 
 ## Supabase integration audit — 2026-12-19

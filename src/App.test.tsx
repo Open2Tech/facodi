@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { Outlet, useSearchParams } from 'react-router-dom';
 import { AppRoutes } from '@/App';
@@ -46,6 +46,25 @@ describe('retired editorial route', () => {
     renderWithProviders(<AppRoutes />, { route: '/dashboard?view=coverage' });
     expect(await screen.findByRole('heading', { name: i18n.t('coverage.scope') }, { timeout: 10_000 })).toBeVisible();
     expect(screen.queryByRole('link', { name: /control tower/i })).not.toBeInTheDocument();
+  }, 15_000);
+
+  it.each([
+    ['refetches once when the background refresh measured newer depth', '2026-12-04T00:10:00Z', 2],
+    ['keeps the summary when the snapshot was already fresh', '2026-12-04T00:00:00+00:00', 1],
+  ])('%s', async (_name, refreshedAt, summaryCalls) => {
+    let calls = 0;
+    server.use(http.post(`${getEnv().VITE_SUPABASE_URL}/rest/v1/rpc/kf_refresh_curricular_depth_snapshot_v1`, () =>
+      HttpResponse.json(refreshedAt)));
+    server.use(http.post(`${getEnv().VITE_SUPABASE_URL}/rest/v1/rpc/kf_educational_coverage_summary_v1`, () => {
+      calls += 1;
+      return HttpResponse.json({ contract: 'kf_educational_coverage.v1', generated_at: '2026-12-04T00:20:00Z',
+        depth_measured_at: calls === 1 ? '2026-12-04T00:00:00Z' : refreshedAt, courses: [], units: [], inventory: [] });
+    }));
+    renderWithProviders(<AppRoutes />, { route: '/dashboard?view=coverage' });
+    expect(await screen.findByRole('heading', { name: i18n.t('coverage.scope') }, { timeout: 10_000 })).toBeVisible();
+    await waitFor(() => expect(calls).toBe(summaryCalls));
+    await new Promise(resolve => setTimeout(resolve, 100));
+    expect(calls).toBe(summaryCalls);
   }, 15_000);
 });
 
