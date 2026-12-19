@@ -27,7 +27,11 @@ async function main() {
   const output = execFileSync('supabase', ['db', 'query', `--remote=${PROJECT_REF}`, '--read-only', '--output-format', 'json',
     // The project is shared with Tube/Open2; only FACODI-touching migrations are versioned here.
     `select version from supabase_migrations.schema_migrations where version > '${DRIFT_BASELINE}'
-       and (name ilike '%facodi%' or name ilike 'kf\\_%' or array_to_string(statements, ' ') ilike '%facodi.%')`], { encoding: 'utf8' });
+       and (name ilike '%facodi%' or name ilike 'kf\\_%' or array_to_string(statements, ' ') ilike '%facodi.%')`], {
+    encoding: 'utf8',
+    // The pinned v2 devDependency lacks --remote/--read-only; use the installed v3 CLI instead.
+    env: { ...process.env, PATH: process.env.PATH.split(':').filter(dir => !dir.endsWith('node_modules/.bin')).join(':') },
+  });
   const rows = JSON.parse(output.slice(output.indexOf('{'))).rows;
   const drift = compareMigrationLedger(rows.map(row => row.version), migrations, archived);
   console.log('FACODI_MIGRATION_DRIFT ' + JSON.stringify({ remote: rows.length, ...drift }));
