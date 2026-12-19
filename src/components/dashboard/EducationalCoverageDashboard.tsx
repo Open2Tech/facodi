@@ -77,7 +77,7 @@ export default function EducationalCoverageDashboard() {
       <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('coverage.title')}</h1>
       <p className="mt-3 max-w-prose text-muted-foreground">{t('coverage.description')}</p>
       {data && <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-        <time dateTime={data.generated_at}>{t('coverage.observed')}: {new Date(data.generated_at).toLocaleString(i18n.language)}</time>
+        <time dateTime={data.depth_measured_at ?? data.generated_at}>{t('coverage.observed')}: {new Date(data.depth_measured_at ?? data.generated_at).toLocaleString(i18n.language)}</time>
         <Button size="sm" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCcw aria-hidden="true"/>{t('coverage.refresh')}</Button>
       </div>}
     </header>
@@ -242,7 +242,7 @@ export default function EducationalCoverageDashboard() {
           <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.search')}</span><Input value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}} placeholder={t('coverage.search')}/></label>
           <label className="min-w-0 space-y-1 text-sm font-medium"><span>{t('coverage.gaps')}</span><NativeSelect value={gap} onChange={e=>filter(e.target.value as GapFilter)}>{gapFilters.map(g=><option key={g} value={g}>{t('coverage.filter.'+g)}</option>)}</NativeSelect></label>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3"><p aria-live="polite" className="text-sm text-muted-foreground">{t('coverage.results',{count:filtered.length})}</p><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" disabled={!filtered.length||query.isFetching} onClick={()=>downloadCoverageCsv(filtered,data.generated_at,gap)}>{t('coverageCsv.download')}</Button><Button variant="ghost" size="sm" onClick={reset}>{t('coverage.reset')}</Button></div></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><p aria-live="polite" className="text-sm text-muted-foreground">{t('coverage.results',{count:filtered.length})}</p><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" disabled={!filtered.length||query.isFetching} onClick={()=>downloadCoverageCsv(filtered,data.depth_measured_at ?? data.generated_at,gap)}>{t('coverageCsv.download')}</Button><Button variant="ghost" size="sm" onClick={reset}>{t('coverage.reset')}</Button></div></div>
         <p className="text-xs text-muted-foreground">{t('coverageCsv.description',{count:filtered.length})}</p>
         {!filtered.length ? <p className="border border-border p-4 text-sm text-muted-foreground">{t('coverage.noResults')}</p> : <Table containerProps={managementTableRegion('coverage-units')}>
           <TableHeader><TableRow><TableHead>{t('coverage.unit')}</TableHead>{numberKeys.map(k=><TableHead key={k} className="text-right">{t('coverage.metric.'+k)}</TableHead>)}<TableHead>{t('coverage.status')}</TableHead></TableRow></TableHeader>

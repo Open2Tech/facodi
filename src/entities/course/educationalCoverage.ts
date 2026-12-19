@@ -24,7 +24,7 @@ const unit = course.extend({
   video_count: count.nullish(), playlist_count: count.nullish(), module_count: count.nullish(), document_count: count.nullish(), external_resource_count: count.nullish(),
 });
 export const coverageSchema = z.object({
-  contract: z.literal('kf_educational_coverage.v1'), generated_at: z.string(),
+  contract: z.literal('kf_educational_coverage.v1'), generated_at: z.string(), depth_measured_at: z.string().optional(),
   courses: z.array(course), units: z.array(unit), history: z.array(historyRow).optional(), resource_health:resourceHealth.optional(), youtube_oembed:oembedSummarySchema.optional(), youtube_scope_readiness:youtubeReadinessSchema.optional(), youtube_audit_worker:youtubeAuditWorkerSchema.nullish(), youtube_audit_backlog:youtubeAuditBacklogSchema.optional(),
   inventory: z.array(z.object({ object_type: z.string(), total: count, published: count, draft: count, no_public_parent: count })),
 });

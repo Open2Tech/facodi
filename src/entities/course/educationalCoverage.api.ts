@@ -3,6 +3,8 @@ import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import { coverageSchema, alignmentDetailSchema, maintenanceSchema, maintenancePageSize, type MaintenanceFilters } from './educationalCoverage';
 
 export async function fetchEducationalCoverage() {
+  // Best effort: on failure the summary still serves the last snapshot and exposes depth_measured_at.
+  await supabase.rpc('kf_refresh_curricular_depth_snapshot_v1');
   const { data, error } = await supabase.rpc('kf_educational_coverage_summary_v1');
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return coverageSchema.parse(data);

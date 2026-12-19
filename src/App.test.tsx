@@ -39,6 +39,8 @@ describe('retired editorial route', () => {
   });
 
   it('keeps curricular coverage available without the retired factory link', async () => {
+    server.use(http.post(`${getEnv().VITE_SUPABASE_URL}/rest/v1/rpc/kf_refresh_curricular_depth_snapshot_v1`, () =>
+      HttpResponse.json('2026-12-04T00:00:00Z')));
     server.use(http.post(`${getEnv().VITE_SUPABASE_URL}/rest/v1/rpc/kf_educational_coverage_summary_v1`, () =>
       HttpResponse.json({ contract: 'kf_educational_coverage.v1', generated_at: '2026-12-04T00:00:00Z', courses: [], units: [], inventory: [] })));
     renderWithProviders(<AppRoutes />, { route: '/dashboard?view=coverage' });

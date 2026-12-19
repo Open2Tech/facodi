@@ -1356,6 +1356,13 @@ worktree or production data was removed.
   `promote_hidden_relation_v1` (metadata cites the suggestion and this
   migration). Anonymous Data API now returns the relation; Ibatiba Banco de
   Dados has 1 material and zero-material published units fell 83 → 82.
+- The coverage summary RPC timed out (57014) on most dashboard loads before
+  and after the relation fix (edge logs 2026-12-18 23h: 5 of 6 failed).
+  Migration `20261219180000_facodi_coverage_depth_snapshot` adds an
+  editor-refreshed private depth snapshot (TTL 10 min, advisory lock, no cron)
+  and skips the inactive worker's cron history scan. Same payload hash; 9.3 s
+  → 1.1 s warm in a rolled-back production run. Timings vary widely with
+  instance load (concurrent sessions observed).
 
 
 ## Supabase integration audit — 2026-12-19
