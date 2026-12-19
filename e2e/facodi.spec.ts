@@ -1778,6 +1778,10 @@ async function mockSequenceJourney(page: Page) {
     if (url.pathname.endsWith('/rpc/list_public_sequences_for_video_v1')) return route.fulfill({ json: [{
       playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', lesson_position: 2, item_count: 2,
     }] });
+    if (url.pathname.endsWith('/rpc/get_public_resource_context_v1')) {
+      expect(request.postDataJSON()).toEqual({ p_resource_id: 'v2' });
+      return route.fulfill({ json: { units: [], sequence: [] } });
+    }
     if (url.pathname.endsWith('/rpc/get_public_catalog_counts_v1')) return route.fulfill({ json: [{ courses: 1, units: 2, resources: 2, videos: 2 }] });
     if (url.pathname.endsWith('/rpc/list_my_editorial_sequences_v1')) return route.fulfill({ json: [{ total: 0, items: [] }] });
     expect(url.pathname).not.toContain('/rpc/');
