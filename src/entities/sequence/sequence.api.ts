@@ -3,7 +3,7 @@ import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import { readAllPages } from '@/shared/api/supabase/pagination';
 import type { Completion } from './milestones';
-import { parseSequenceItems, parseSequenceUnits, youtubeThumbnail, type Sequence, type SequenceProgressSummary, type SequenceDirectoryEntry, type SequenceSummary, type VideoProgress, type VideoSequence } from './sequence';
+import { parseSequenceItems, parseSequenceUnits, SCHOOL_STARTER_GROUPS, youtubeThumbnail, type SchoolStarterRecommendation, type Sequence, type SequenceProgressSummary, type SequenceDirectoryEntry, type SequenceSummary, type VideoProgress, type VideoSequence } from './sequence';
 
 const PROGRESS_FIELDS = 'video_id, completed_at, last_position_seconds, updated_at';
 const SEQUENCE_SUMMARY_BATCH_SIZE = 25;
@@ -13,6 +13,14 @@ const sequenceOverviewSchema = z.array(z.object({
   slug: z.string(), title: z.string(), total: z.number(), started: z.number(),
   completed: z.number(), updatedAt: z.string(),
 }));
+
+const schoolStarterMetadataSchema = z.object({
+  recommendation_set: z.literal('facodi_school_starter_v1'),
+  country: z.enum(['PT', 'BR']),
+  group_key: z.enum(SCHOOL_STARTER_GROUPS),
+  school_year: z.number().int().positive().nullable(),
+  editorial_scope: z.literal('supplementary_study_not_curriculum_mapping'),
+});
 
 type ProgressRow = { video_id: string; completed_at: string | null; last_position_seconds: number; updated_at: string };
 const toProgress = (row: ProgressRow): VideoProgress => ({
@@ -110,6 +118,40 @@ export async function listSequenceSummariesBySlug(slugs: readonly string[], sign
   }).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return mapSequenceSummaries(data ?? []);
+}
+
+export async function listSchoolStarterRecommendations(signal?: AbortSignal): Promise<SchoolStarterRecommendation[]> {
+  const { data: relations, error } = await supabase.from('learning_object_relations')
+    .select('child_object_id, position, metadata')
+    .eq('relation_type', 'recommended_for')
+    .eq('created_by_mechanism', 'facodi_school_starter_curation_v1')
+    .contains('metadata', { recommendation_set: 'facodi_school_starter_v1' })
+    .order('position')
+    .abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  if (!relations?.length) return [];
+
+  const parsed = relations.map(relation => ({
+    childId: relation.child_object_id,
+    position: z.number().int().positive().parse(relation.position),
+    metadata: schoolStarterMetadataSchema.parse(relation.metadata),
+  }));
+  const summaries = await listPublishedSequenceSummaries(
+    [...new Set(parsed.map(row => row.childId))],
+    signal,
+  );
+  const byId = new Map(summaries.map(summary => [summary.id, summary]));
+
+  return parsed.flatMap(row => {
+    const sequence = byId.get(row.childId);
+    return sequence ? [{
+      ...sequence,
+      country: row.metadata.country,
+      groupKey: row.metadata.group_key,
+      schoolYear: row.metadata.school_year,
+      position: row.position,
+    }] : [];
+  });
 }
 
 export async function listSequencesForUnit(unitId: string, signal?: AbortSignal): Promise<SequenceSummary[]> {

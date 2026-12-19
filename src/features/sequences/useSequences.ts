@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { sequenceQueryOptions } from './sequenceQuery';
 import { sequenceKeys } from '@/entities/sequence/sequence.keys';
-import { listCultureSequences, listMyCompletedSequencesForVideo, listMyProgress, listMySequences, listSequenceSummariesBySlug, listSequences, listSequencesForVideo, markStarted, resetProgress, saveProgress } from '@/entities/sequence/sequence.api';
+import { listCultureSequences, listMyCompletedSequencesForVideo, listMyProgress, listMySequences, listSchoolStarterRecommendations, listSequenceSummariesBySlug, listSequences, listSequencesForVideo, markStarted, resetProgress, saveProgress } from '@/entities/sequence/sequence.api';
 import type { VideoProgress } from '@/entities/sequence/sequence';
 import { useAuth } from '@/features/auth/useAuth';
 import { unitSequenceQueryOptions } from './unitSequenceQuery';
@@ -19,6 +19,15 @@ export function useSequenceSummariesBySlug(slugs: readonly string[], enabled: bo
   return useQuery({
     queryKey: sequenceKeys.bySlugs(slugs),
     queryFn: ({ signal }) => listSequenceSummariesBySlug(slugs, signal),
+    enabled,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSchoolStarterRecommendations(enabled: boolean) {
+  return useQuery({
+    queryKey: sequenceKeys.schoolStarterRecommendations,
+    queryFn: ({ signal }) => listSchoolStarterRecommendations(signal),
     enabled,
     staleTime: 5 * 60_000,
   });
