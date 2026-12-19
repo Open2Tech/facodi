@@ -170,10 +170,10 @@ export function renderCommunicationCover({ kind, title }) {
 /** Generic, title-driven FACODI card, without institution or degree claims. */
 export function renderSocialCover({ kind, title, theme }) {
   if (!theme) return renderCommunicationCover({ kind, title });
-  if (theme !== 'campus' || !['course', 'sequence'].includes(kind)) throw new Error('Unsupported social cover theme');
+  if (theme !== 'campus' || !['course', 'sequence', 'news'].includes(kind)) throw new Error('Unsupported social cover theme');
   const art = makeCanvas();
   const { rect, circle, text } = art;
-  const accent = kind === 'course' ? 5 : 4;
+  const accent = { course: 5, sequence: 4, news: 2 }[kind];
   rect(0,0,1200,630,1);
   rect(850,0,350,630,0);
   rect(0,0,1200,12,accent);
@@ -186,7 +186,8 @@ export function renderSocialCover({ kind, title, theme }) {
   circle(1030,390,48,0);
   circle(1030,390,23,accent);
   rect(0,585,1200,45,0);
-  rect(74,600,350,8,accent);
+  if (kind === 'news') text('FACODI / NOTICIAS',74,594,4,accent);
+  else rect(74,600,350,8,accent);
   const titleText = normalized(title);
   const words = titleText.split(' ').flatMap(word => word.match(/.{1,24}/g) ?? []);
   const lines = lineWrap(words.join(' '),24,4);
