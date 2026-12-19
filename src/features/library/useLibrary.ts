@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
-import { listPublicResourceTopics, listResources, type ResourceFacet, type ResourceSearchParams, type ResourceTopicParams } from '@/entities/library/library.api';
+import { getResource, getResourceContext, listChannelVideos, listFeaturedVideos, listPublicResourceTopics, listResources, type ResourceFacet, type ResourceSearchParams, type ResourceTopicParams } from '@/entities/library/library.api';
 import { libraryKeys } from '@/entities/library/library.keys';
 
 const allTopics: ResourceTopicParams = { search: '', language: '', objectType: '', area: '' };
@@ -29,5 +29,33 @@ export function useResources(params: ResourceSearchParams) {
     queryKey: libraryKeys.search(params),
     queryFn: ({ signal }) => listResources(params, signal),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useResource(slug: string, enabled = true) {
+  return useQuery({ queryKey: libraryKeys.resource(slug), queryFn: ({ signal }) => getResource(slug, signal), enabled });
+}
+
+export function useResourceContext(resource: { id: string; object_type: string }) {
+  return useQuery({
+    queryKey: libraryKeys.resourceContext(resource.id),
+    queryFn: ({ signal }) => getResourceContext(resource, signal),
+  });
+}
+
+export function useChannelVideos(channel: string | null, excludeId: string) {
+  return useQuery({
+    queryKey: libraryKeys.channelVideos(channel ?? '', excludeId),
+    queryFn: ({ signal }) => listChannelVideos(channel!, excludeId, signal),
+    enabled: !!channel && !!excludeId,
+  });
+}
+
+export function useFeaturedVideos(limit = 8, enabled = true) {
+  return useQuery({
+    queryKey: libraryKeys.featuredVideos(limit),
+    queryFn: ({ signal }) => listFeaturedVideos(limit, signal),
+    enabled,
+    staleTime: 10 * 60_000,
   });
 }

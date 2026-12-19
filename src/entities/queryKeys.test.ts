@@ -38,6 +38,13 @@ describe('FACODI query isolation', () => {
     expect(courseKeys.linkedAssets('a', ['video', 'playlist'])).toEqual(courseKeys.linkedAssets('a', ['playlist', 'video']));
     expect(courseKeys.linkedAssets('a', ['video'])).not.toEqual(courseKeys.linkedAssets('a', ['playlist']));
   });
+  it('keeps resource details, curricular context and channel recommendations separate', () => {
+    expect(libraryKeys.resource('a')).not.toEqual(libraryKeys.resource('b'));
+    expect(libraryKeys.resource('a')).not.toEqual(libraryKeys.resourceContext('a'));
+    expect(libraryKeys.resourceContext('a')).not.toEqual(courseKeys.unitVideos('a'));
+    expect(libraryKeys.channelVideos('channel', 'a')).not.toEqual(libraryKeys.channelVideos('channel', 'b'));
+    expect(libraryKeys.featuredVideos(4)).not.toEqual(libraryKeys.featuredVideos(6));
+  });
   it('separates identities and editorial domains from public results', () => {
     const params = { page: 1, search: '', language: '' };
     expect(courseKeys.educationalCoverage('alice')).not.toEqual(courseKeys.educationalCoverage('bob'));

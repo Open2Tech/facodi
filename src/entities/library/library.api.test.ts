@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
-import { listPublicResourceTopics, listResources } from '@/entities/library/library.api';
+import { getResource, getResourceContext, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicResourceTopics, listResources } from '@/entities/library/library.api';
 import { getEnv } from '@/shared/config/env';
 import { server } from '@/shared/test/mswServer';
 
-const endpoint = `${getEnv().VITE_SUPABASE_URL}/rest/v1/rpc`;
+const endpoint = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
 
 describe('Public Library API', () => {
   it('filters topics through the FACODI profile without changing server order', async () => {
-    server.use(http.post(`${endpoint}/list_public_resource_topics_v1`, async ({ request }) => {
+    server.use(http.post(`${endpoint}/rpc/list_public_resource_topics_v1`, async ({ request }) => {
       expect(request.headers.get('Content-Profile')).toBe('facodi');
       expect(await request.json()).toEqual({ p_search: 'algebra', p_language: null, p_object_type: 'video', p_area: null });
       return HttpResponse.json([{ tag: 'mathematics', item_count: 4 }, { tag: 'algebra', item_count: 6 }]);
@@ -20,7 +20,7 @@ describe('Public Library API', () => {
 
   it('searches public resources through the v4 RPC with area, search, type and tag', async () => {
     let body: unknown;
-    server.use(http.post(`${endpoint}/search_public_resources_v4`, async ({ request }) => {
+    server.use(http.post(`${endpoint}/rpc/search_public_resources_v4`, async ({ request }) => {
       body = await request.json();
       return HttpResponse.json({ total: 1, items: [{ id: 'r1', slug: 'r1' }], types: [{ value: 'video', count: 849 }] });
     }));
@@ -31,11 +31,124 @@ describe('Public Library API', () => {
 
   it('omits empty resource filters and rejects malformed search payloads', async () => {
     let body: unknown;
-    server.use(http.post(`${endpoint}/search_public_resources_v4`, async ({ request }) => {
+    server.use(http.post(`${endpoint}/rpc/search_public_resources_v4`, async ({ request }) => {
       body = await request.json();
       return HttpResponse.json({ total: 0, items: [] });
     }));
     await expect(listResources({ search: '', language: '', page: 1 })).rejects.toThrow('inválido');
     expect(body).toEqual({ p_search: '', p_page: 1, p_page_size: 12 });
+  });
+});
+
+describe('public resource details and video trails', () => {
+  it('looks up the exact slug among public objects and distinguishes missing results from errors', async () => {
+    server.use(http.get(`${endpoint}/learning_objects`, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      expect(request.headers.get('Accept-Profile')).toBe('facodi');
+      expect(params.get('slug')).toBe('eq.missing');
+      expect(params.get('published')).toBe('eq.true');
+      expect(params.get('status')).toBe('in.(active,published)');
+      return HttpResponse.json([]);
+    }));
+    expect(await getResource('missing')).toBeNull();
+    server.use(http.get(`${endpoint}/learning_objects`, () =>
+      HttpResponse.json({ code: '42501', message: 'Permission denied' }, { status: 403 })));
+    await expect(getResource('missing')).rejects.toThrow('Permission denied');
+  });
+
+  it('uses the same approved, published trail filters for one unit and for homepage videos', async () => {
+    const video = (id: string, channel: string) => ({ position: 1, child: { id, metadata: { channel_name: channel }, source_url: null } });
+    const scopes: [string | null, string | null][] = [];
+    server.use(http.get(`${endpoint}/learning_object_relations`, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      scopes.push([params.get('parent_object_id'), params.get('limit')]);
+      expect(request.headers.get('Accept-Profile')).toBe('facodi');
+      expect(params.get('relation_type')).toBe('eq.contains');
+      expect(params.get('metadata->>review_status')).toBe('eq.approved');
+      expect(params.get('child.object_type')).toBe('eq.video');
+      expect(params.get('child.published')).toBe('eq.true');
+      expect(params.get('child.status')).toBe('in.(active,published)');
+      expect(params.get('order')).toBe('position.asc.nullslast,child_object_id.asc');
+      return HttpResponse.json([video('a', 'One'), video('b', 'One'), video('c', 'Two')]);
+    }));
+    expect((await listContainedVideos('unit-lo')).map(item => item.id)).toEqual(['a', 'b', 'c']);
+    expect((await listFeaturedVideos(5)).map(item => item.id)).toEqual(['a', 'c']);
+    expect(scopes).toEqual([['eq.unit-lo', null], [null, '120']]);
+  });
+
+  it('resolves a video to its public units and the first unit sequence', async () => {
+    server.use(
+      http.get(`${endpoint}/learning_object_relations`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        if (params.has('child_object_id')) {
+          expect(params.get('child_object_id')).toBe('eq.video');
+          expect(params.get('metadata->>review_status')).toBe('eq.approved');
+          return HttpResponse.json([{ parent_object_id: 'unit-lo' }, { parent_object_id: 'unit-lo' }]);
+        }
+        expect(params.get('parent_object_id')).toBe('eq.unit-lo');
+        return HttpResponse.json([{ position: 1, child: { id: 'video' } }, { position: 2, child: { id: 'next' } }]);
+      }),
+      http.get(`${endpoint}/curricular_units`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        expect(params.get('learning_object_id')).toBe('in.(unit-lo)');
+        expect(params.get('published')).toBe('eq.true');
+        expect(params.get('status')).toBe('eq.active');
+        expect(params.get('courses.published')).toBe('eq.true');
+        expect(params.get('courses.status')).toBe('eq.active');
+        return HttpResponse.json([{ id: 'u', slug: 'calc', learning_object_id: 'unit-lo', courses: { slug: 'lei' } }]);
+      }),
+    );
+    const context = await getResourceContext({ id: 'video', object_type: 'video' });
+    expect(context.redirect).toBeNull();
+    expect(context.units).toHaveLength(1);
+    expect(context.sequence.map(item => item.id)).toEqual(['video', 'next']);
+  });
+
+  it('redirects public course and unit mirrors to their own pages', async () => {
+    server.use(
+      http.get(`${endpoint}/courses`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        expect(params.get('learning_object_id')).toBe('eq.c');
+        expect(params.get('published')).toBe('eq.true');
+        expect(params.get('status')).toBe('eq.active');
+        return HttpResponse.json([{ slug: 'lei' }]);
+      }),
+      http.get(`${endpoint}/curricular_units`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        expect(params.get('learning_object_id')).toBe('eq.u');
+        expect(params.get('published')).toBe('eq.true');
+        expect(params.get('status')).toBe('eq.active');
+        expect(params.get('courses.published')).toBe('eq.true');
+        expect(params.get('courses.status')).toBe('eq.active');
+        return HttpResponse.json([{ slug: 'calc', courses: { slug: 'lei' } }]);
+      }),
+    );
+    expect((await getResourceContext({ id: 'c', object_type: 'course' })).redirect).toBe('/courses/lei');
+    expect((await getResourceContext({ id: 'u', object_type: 'curricular_unit' })).redirect).toBe('/courses/lei/units/calc');
+  });
+
+  it('does not request units or a trail for unlinked videos', async () => {
+    const requests: string[] = [];
+    server.use(http.get(`${endpoint}/:table`, ({ params }) => {
+      requests.push(String(params.table));
+      return HttpResponse.json([]);
+    }));
+    expect(await getResourceContext({ id: 'v', object_type: 'video' })).toEqual({ redirect: null, units: [], sequence: [] });
+    expect(requests).toEqual(['learning_object_relations']);
+  });
+
+  it('finds other public videos by the same channel in stable order', async () => {
+    server.use(http.get(`${endpoint}/learning_objects`, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      expect(params.get('metadata->>channel_name')).toBe('eq.Khan Academy');
+      expect(params.get('id')).toBe('neq.current');
+      expect(params.get('object_type')).toBe('eq.video');
+      expect(params.get('published')).toBe('eq.true');
+      expect(params.get('status')).toBe('in.(active,published)');
+      expect(params.get('order')).toBe('title.asc,id.asc');
+      expect(params.get('limit')).toBe('4');
+      return HttpResponse.json([{ id: 'other' }]);
+    }));
+    expect(await listChannelVideos('Khan Academy', 'current')).toEqual([{ id: 'other' }]);
   });
 });

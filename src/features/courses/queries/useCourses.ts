@@ -2,8 +2,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { unitQueryOptions } from './unitQuery';
 import { courseKeys } from '@/entities/course/course.keys';
 import { listCourseCurriculumArchives } from '@/entities/course/curriculumArchive.api';
-import { listCommunityCourses, getResourceContext, listChannelVideos, listFeaturedVideos, listContainedVideos, changePublication, findContentOptions, getCatalogCounts, getCourse, listCourseUnits, getObjectTypeFacets, getOverview, getUnitFacets, getResource, listPublicCourses, listEditorial, listUnits, saveContent } from '@/entities/course/course.api';
+import { listCommunityCourses, changePublication, findContentOptions, getCatalogCounts, getCourse, listCourseUnits, getObjectTypeFacets, getOverview, getUnitFacets, listPublicCourses, listEditorial, listUnits, saveContent } from '@/entities/course/course.api';
 import type { CatalogParams, ContentKind } from '@/entities/course/course.types';
+import { listContainedVideos } from '@/entities/library/library.api';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
 
@@ -23,33 +24,11 @@ export function useUnitFacets() {
 export function useUnit(courseSlug: string, unitSlug: string) {
   return useQuery(unitQueryOptions(courseSlug, unitSlug));
 }
-export function useResourceContext(resource: { id: string; object_type: string } | null | undefined) {
-  return useQuery({
-    queryKey: courseKeys.resourceContext(resource?.id ?? ''),
-    queryFn: ({ signal }) => getResourceContext(resource!, signal),
-    enabled: !!resource,
-  });
-}
 export function useUnitVideos(learningObjectId: string | null | undefined) {
   return useQuery({
     queryKey: courseKeys.unitVideos(learningObjectId ?? ''),
     queryFn: ({ signal }) => listContainedVideos(learningObjectId!, signal),
     enabled: !!learningObjectId,
-  });
-}
-export function useChannelVideos(channel: string | null, excludeId: string) {
-  return useQuery({
-    queryKey: courseKeys.channelVideos(channel ?? '', excludeId),
-    queryFn: ({ signal }) => listChannelVideos(channel!, excludeId, signal),
-    enabled: !!channel && !!excludeId,
-  });
-}
-export function useFeaturedVideos(limit = 8, enabled = true) {
-  return useQuery({
-    queryKey: courseKeys.featuredVideos(limit),
-    queryFn: ({ signal }) => listFeaturedVideos(limit, signal),
-    enabled,
-    staleTime: 10 * 60_000,
   });
 }
 export function useCatalogCounts() {
@@ -71,9 +50,6 @@ export function useCourse(slug: string) {
   const course = useQuery({ queryKey: courseKeys.detail(slug), queryFn: ({ signal }) => getCourse(slug, signal), enabled: !!slug, staleTime: 5 * 60_000 });
   const units = useCourseUnits(slug);
   return { ...course, data: course.data ? { ...course.data, units: units.data ?? [] } : null, units };
-}
-export function useResource(slug: string, enabled = true) {
-  return useQuery({ queryKey: courseKeys.resource(slug), queryFn: ({ signal }) => getResource(slug, signal), enabled });
 }
 export function useEditorial(kind: ContentKind, params: CatalogParams) {
   const { user, role } = useAuth();
