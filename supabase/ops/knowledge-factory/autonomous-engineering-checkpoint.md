@@ -1643,3 +1643,21 @@ worktree or production data was removed.
   RPC here. Direct-source snapshot is not exhaustive recursive content or
   live external link availability verification. No authenticated browser
   progress test or new public coverage claimed.
+
+
+### Curricular editor migration — 2026-12-19 (cycle 4)
+
+- #846 proposal CI and Cloudflare frontend quality passed at 52b20535;
+  merged concurrent main checkpoint edits without overwriting them
+  (4d295e2e; comparison to main showed only the 3 intended files).
+- Re-ran full rollback regression on current live schema before deployment.
+  Applied named Supabase migration `facodi_curricular_review_ledger_v1`;
+  generated ledger version `20261219204756`, byte-exact SQL
+  (MD5 dd17b331dc3a2a4841ff4f3cdde7e1aa). Supabase CLI unavailable in
+  executor; remote migration connector assigned the exact ledger version.
+- Readback: three new SECURITY INVOKER functions, authenticated EXECUTE,
+  anon/service_role no EXECUTE; actual role-bound regression after
+  deployment passed in rollback. No publication or fake decision persisted.
+  Regenerated types directly using the Supabase generator for facodi.
+- Next: connect the existing editor course-quality view, test the
+  version-bound review submission and preserve independent human review.
