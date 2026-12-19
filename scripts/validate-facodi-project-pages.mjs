@@ -127,6 +127,7 @@ assert.ok(!JSON.stringify(wrangler).match(/service.role|secret|SUPABASE_SERVICE/
 const moduleApi = read('src/entities/module/module.api.ts');
 const moduleCatalog = read('src/pages/Resources.tsx');
 const moduleDetails = read('src/pages/ModuleDetails.tsx');
+const publication = read('src/entities/facodi/publication.ts');
 const learningGuide = read('src/components/learning/LearningPathGuide.tsx');
 const unitDetails = read('src/pages/UnitDetails.tsx');
 const home = read('src/pages/Home.tsx');
@@ -140,10 +141,12 @@ assert.ok(read('src/entities/course/course.api.ts').includes("rpc('search_public
   'Resource catalog (including modules) must use the published-only v4 area search RPC');
 assert.ok(moduleApi.includes(".eq('object_type', 'module').eq('slug', slug)"),
   'Module details must query module objects only');
-const moduleVisibility = ".eq('published', true).in('status', PUBLIC_RESOURCE_STATUSES)";
-assert.ok(moduleApi.includes("const PUBLIC_RESOURCE_STATUSES = ['active', 'published']") &&
+const moduleVisibility = ".eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES)";
+const moduleChildVisibility = ".eq('child.published', true).in('child.status', PUBLIC_LEARNING_OBJECT_STATUSES)";
+assert.ok(publication.includes("export const PUBLIC_LEARNING_OBJECT_STATUSES = ['active', 'published'] as const") &&
+  moduleApi.includes("import { PUBLIC_LEARNING_OBJECT_STATUSES } from '@/entities/facodi/publication'") &&
   moduleApi.includes(moduleVisibility) &&
-  moduleApi.includes(".eq('child.published', true).in('child.status', PUBLIC_RESOURCE_STATUSES)"),
+  moduleApi.includes(moduleChildVisibility),
   'Module details and children must follow published active/published catalog visibility under RLS');
 assert.ok(moduleCatalog.includes('moduleOnly') && moduleCatalog.includes('moduleResourcePath(') &&
   moduleCatalog.includes('<ResourceDiscovery') &&

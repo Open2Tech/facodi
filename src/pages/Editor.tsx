@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, BookOpenCheck, ClipboardCheck, Lightbulb, ListVideo, UsersRound, HeartHandshake, MailCheck, Plus, ListOrdered } from 'lucide-react';
 import { EDITORIAL_STATUSES, type Content, type ContentKind, type EditorialStatus } from '@/entities/course/course.types';
+import { isPublicLearningObject } from '@/entities/facodi/publication';
 import { useContentMutations, useEditorial, useObjectTypeFacets } from '@/features/courses/queries/useCourses';
 import { ContentForm } from '@/components/editorial/ContentForm';
 import { StateSwatch, StatusBadge } from '@/components/editorial/StatusBadge';
@@ -30,7 +31,7 @@ type EditorParam = 'kind' | 'status' | 'type' | 'search' | 'page';
 function publicPath(kind: ContentKind, item: Content) {
   if (!item.published) return null;
   if (kind === 'courses' && item.status === 'active') return `/courses/${item.slug}`;
-  if (kind === 'learning_objects' && (item.status === 'active' || item.status === 'published')) return `/resources/${item.slug}`;
+  if (kind === 'learning_objects' && isPublicLearningObject(item)) return `/resources/${item.slug}`;
   return null;
 }
 

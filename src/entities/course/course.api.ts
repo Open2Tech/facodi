@@ -5,6 +5,7 @@ import { CULTURE_SOURCE_TYPES, cultureFacetOptions, type CultureParams } from '@
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import { readAllPages } from '@/shared/api/supabase/pagination';
 import { videoInfo } from '@/entities/course/video';
+import { PUBLIC_LEARNING_OBJECT_STATUSES } from '@/entities/facodi/publication';
 import { unitPath } from '@/entities/course/course.paths';
 import { EDITORIAL_STATUSES, PAGE_SIZE, type CatalogParams, type ContentKind, type EditorialStatus, type Course, type CurricularUnit, type CourseInsert, type UnitInsert, type ResourceInsert, type LearningObject, type PublicCourse } from '@/entities/course/course.types';
 import type { CommunityReviewResult, ResourceTopicFacet, ResourceTopicParams, ReviewSummary, UnitOutcome } from '@/entities/course/course.types';
@@ -90,11 +91,9 @@ export async function listPublicCourses(signal?: AbortSignal): Promise<PublicCou
     ({ ...course, unit_count: Array.isArray(units) ? Number(units[0]?.count ?? 0) : 0 }));
 }
 
-const PUBLIC_RESOURCE_STATES = ['active', 'published'];
-
 export async function listCommunityCourses(signal?: AbortSignal) {
   const { data, error } = await supabase.from('learning_objects').select('id,slug,title,language,description,metadata,tags')
-    .eq('published', true).in('status', PUBLIC_RESOURCE_STATES).eq('object_type', 'collection')
+    .eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES).eq('object_type', 'collection')
     .contains('metadata', { presentation: { kind: 'community_course', layout: 'lesson_reader' } })
     .order('title').abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
@@ -118,7 +117,7 @@ export async function listCultureFacets(signal?: AbortSignal) {
     supabase.from('learning_objects')
       .select(CULTURE_FACET_FIELDS)
       .in('source_type', [...CULTURE_SOURCE_TYPES]).eq('object_type', 'video')
-      .eq('published', true).in('status', PUBLIC_RESOURCE_STATES)
+      .eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES)
       .contains('metadata', { culture: { version: 1 } })
       .order('id').range(from, to).abortSignal(signal)
       .overrideTypes<{ country_codes: unknown; collection: unknown }[], { merge: false }>());
@@ -127,7 +126,7 @@ export async function listCultureFacets(signal?: AbortSignal) {
 
 export async function listCultureResources({ page, search, theme, country, collection }: CultureParams, signal?: AbortSignal) {
   let query = supabase.from('learning_objects').select('id,slug,title,language,description,metadata,source_url', { count: 'exact' })
-    .in('source_type', [...CULTURE_SOURCE_TYPES]).eq('object_type', 'video').eq('published', true).in('status', PUBLIC_RESOURCE_STATES)
+    .in('source_type', [...CULTURE_SOURCE_TYPES]).eq('object_type', 'video').eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES)
     .contains('metadata', { culture: { version: 1, ...(theme ? { theme } : {}), ...(country ? { country_codes: [country] } : {}), ...(collection ? { collection_title: collection } : {}) } });
   if (search.trim()) query = query.or(orIlike(['title', 'description'], search));
   const { data, error, count } = await query.order('title').order('id').range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1).abortSignal(signal);
@@ -270,9 +269,9 @@ async function getCatalogCountsLegacy(signal?: AbortSignal) {
     supabase.from('curricular_units').select('id, courses!inner(id)', { count: 'exact', head: true })
       .eq('published', true).eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active').abortSignal(signal),
     supabase.from('learning_objects').select('id', { count: 'exact', head: true })
-      .eq('published', true).in('status', PUBLIC_RESOURCE_STATES).abortSignal(signal),
+      .eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES).abortSignal(signal),
     supabase.from('learning_objects').select('id', { count: 'exact', head: true })
-      .eq('object_type', 'video').eq('published', true).in('status', PUBLIC_RESOURCE_STATES).abortSignal(signal),
+      .eq('object_type', 'video').eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES).abortSignal(signal),
   ]);
   for (const result of [courses, units, resources, videos]) if (result.error) throw new Error(getSupabaseErrorMessage(result.error));
   return { courses: courses.count ?? 0, units: units.count ?? 0, resources: resources.count ?? 0, videos: videos.count ?? 0 };
@@ -293,7 +292,7 @@ export async function getCourse(slug: string, signal?: AbortSignal) {
   const { data, error } = await supabase.from('courses')
     .select('*, resource:learning_objects!courses_learning_object_id_fkey(*)')
     .eq('slug', slug).eq('published', true).eq('status', 'active')
-    .eq('resource.published', true).in('resource.status', PUBLIC_RESOURCE_STATES)
+    .eq('resource.published', true).in('resource.status', PUBLIC_LEARNING_OBJECT_STATUSES)
     .abortSignal(signal).maybeSingle();
   if (error) throw new Error(getSupabaseErrorMessage(error));
   if (!data) return null;
@@ -347,7 +346,7 @@ export async function getUnit(courseSlug: string, unitSlug: string, signal?: Abo
 
 export async function getResource(slug: string, signal?: AbortSignal) {
   const { data, error } = await supabase.from('learning_objects').select('*')
-    .eq('slug', slug).eq('published', true).in('status', PUBLIC_RESOURCE_STATES).abortSignal(signal).maybeSingle();
+    .eq('slug', slug).eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES).abortSignal(signal).maybeSingle();
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return data;
 }
@@ -409,7 +408,7 @@ export async function listContainedVideos(parentObjectId: string, signal?: Abort
   const { data, error } = await supabase.from('learning_object_relations')
     .select(`position, child:learning_objects!learning_object_relations_child_object_id_fkey!inner(${VIDEO_FIELDS})`)
     .eq('parent_object_id', parentObjectId).eq('relation_type', 'contains').filter(...APPROVED)
-    .eq('child.object_type', 'video').eq('child.published', true).in('child.status', PUBLIC_RESOURCE_STATES)
+    .eq('child.object_type', 'video').eq('child.published', true).in('child.status', PUBLIC_LEARNING_OBJECT_STATUSES)
     .order('position', { nullsFirst: false }).order('child_object_id').abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return data.map(row => row.child);
@@ -456,7 +455,7 @@ export async function listFeaturedVideos(limit = 8, signal?: AbortSignal) {
   const { data, error } = await supabase.from('learning_object_relations')
     .select(`position, child:learning_objects!learning_object_relations_child_object_id_fkey!inner(${VIDEO_FIELDS})`)
     .eq('relation_type', 'contains').filter(...APPROVED)
-    .eq('child.object_type', 'video').eq('child.published', true).in('child.status', PUBLIC_RESOURCE_STATES)
+    .eq('child.object_type', 'video').eq('child.published', true).in('child.status', PUBLIC_LEARNING_OBJECT_STATUSES)
     .order('position', { nullsFirst: false }).order('child_object_id').limit(120).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   const seen = new Set<string>();
@@ -474,7 +473,7 @@ export async function listFeaturedVideos(limit = 8, signal?: AbortSignal) {
 /** Other published videos from the same channel, for "more from this channel". */
 export async function listChannelVideos(channel: string, excludeId: string, signal?: AbortSignal) {
   const { data, error } = await supabase.from('learning_objects').select(VIDEO_FIELDS)
-    .eq('object_type', 'video').eq('published', true).in('status', PUBLIC_RESOURCE_STATES)
+    .eq('object_type', 'video').eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES)
     .filter('metadata->>channel_name', 'eq', channel).neq('id', excludeId)
     .order('title').order('id').limit(4).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));

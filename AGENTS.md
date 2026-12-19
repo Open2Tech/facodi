@@ -57,7 +57,7 @@ Never expose service-role or other secrets through `VITE_*`.
 
 ## Architecture Boundaries
 
-- `src/entities/*`: domain types, query keys, and Supabase API functions (`course`, `auth`, `facodi` access rules)
+- `src/entities/*`: domain types, query keys, and Supabase API functions; shared FACODI access and publication rules live in `src/entities/facodi`
 - `src/features/*`: TanStack Query hooks and orchestration (`auth`, `courses`)
 - `src/components/*`: UI by domain (`ui`, `layout`, `auth`, `course`, `editorial`)
 - `src/shared/*`: config, validation, navigation helpers, shared Supabase client, test utilities
