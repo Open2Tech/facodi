@@ -1,6 +1,3 @@
--- Expose published study modules alongside videos, playlists, references and documents
--- in the course-wide material explorer. Modules were already linked to curricular units
--- and visible on unit pages, but list_course_learning_assets_v2 filtered them out.
 CREATE OR REPLACE FUNCTION facodi.list_course_learning_assets_v2(p_parent_ids uuid[])
 RETURNS jsonb
 LANGUAGE sql
@@ -40,6 +37,5 @@ AS $$
     GROUP BY c.id
   ) o;
 $$;
-
 REVOKE ALL ON FUNCTION facodi.list_course_learning_assets_v2(uuid[]) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION facodi.list_course_learning_assets_v2(uuid[]) TO anon, authenticated, service_role;
