@@ -7,6 +7,7 @@ import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { PageState } from '@/components/layout/PageState';
 import { FacetGroup } from '@/components/catalog/FacetFilters';
 import { PublicationList } from '@/components/publication/PublicationList';
+import { PublicationCover } from '@/components/publication/PublicationCover';
 import { Button } from '@/components/ui/button';
 import { usePublishedPublications } from '@/features/publications/usePublications';
 import { formatPublicationDate, localizedPublication, publicationLocale, PUBLICATION_CATEGORIES } from '@/entities/publication/publication';
@@ -36,9 +37,11 @@ const styles = stylex.create({
   filters: { paddingBlock: spacing.lg },
   story: {
     display: 'grid', gap: spacing.lg, paddingBlock: { default: spacing.xl, '@media (min-width: 640px)': spacing.xxl },
-    gridTemplateColumns: { default: '1fr', '@media (min-width: 1024px)': '11rem minmax(0, 1fr)' },
+    gridTemplateColumns: { default: '1fr', '@media (min-width: 1024px)': '11rem minmax(0, 1fr) minmax(18rem, 26rem)' },
+    alignItems: 'start',
     borderBottomWidth: dimensions.borderThin, borderBottomStyle: 'solid', borderBottomColor: colors.foreground,
   },
+  storyCover: { order: { default: -1, '@media (min-width: 1024px)': 0 }, maxWidth: { default: '30rem', '@media (min-width: 1024px)': 'none' }, aspectRatio: { default: '16 / 9', '@media (min-width: 1024px)': '4 / 3' } },
   storyMeta: {
     display: 'flex', flexDirection: { default: 'row', '@media (min-width: 1024px)': 'column' }, flexWrap: 'wrap',
     columnGap: spacing.sm, rowGap: spacing.xxs, fontFamily: fonts.mono, fontSize: '0.75rem', letterSpacing: '0.06em',
@@ -120,6 +123,8 @@ export default function News() {
               <Link to={newsPath(lead.slug)} aria-label={`${t('news.read')}: ${leadText.title}`}>{t('news.read')}<ArrowRight aria-hidden="true" /></Link>
             </Button>
           </div>
+          <PublicationCover slug={lead.slug} category={lead.category} xstyle={styles.storyCover} eager
+            image={{ url: lead.cover_image_url, alt: lead.cover_image_alt }} />
         </section>}
 
         {!!rest.length && <section aria-labelledby="news-archive" {...stylex.props(styles.archive)}>

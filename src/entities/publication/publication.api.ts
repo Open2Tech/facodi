@@ -44,7 +44,7 @@ const PROFILE_COLUMNS = 'id,slug,entity_kind,relationship_kind,display_name,role
 export async function getPublication(slug: string) {
   const { data, error } = await supabase.from('publications')
     .select(`id,slug,category,tags,original_language,title,summary,body_html,cover_image_url,cover_image_alt,published_on,date_precision,
-      publication_state,origin,provenance_note,sources,historical_urls,translations,seo_title,seo_description,updated_at,
+      publication_state,origin,provenance_note,sources,key_facts,historical_urls,translations,seo_title,seo_description,updated_at,
       people:publication_people(role,sort_order,profile:project_profiles(${PROFILE_COLUMNS})),
       milestones:project_milestones(slug,title,date_label,translations)`)
     .eq('slug', slug)

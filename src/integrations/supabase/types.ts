@@ -2682,6 +2682,7 @@ export type Database = {
           date_precision: string
           historical_urls: string[]
           id: string
+          key_facts: NonNullable<Json>
           origin: string
           original_language: string
           provenance_note: string | null
@@ -2710,6 +2711,7 @@ export type Database = {
           date_precision?: string
           historical_urls?: string[]
           id?: string
+          key_facts?: NonNullable<Json>
           origin?: string
           original_language?: string
           provenance_note?: string | null
@@ -2737,6 +2739,7 @@ export type Database = {
           date_precision?: string
           historical_urls?: string[]
           id?: string
+          key_facts?: NonNullable<Json>
           origin?: string
           original_language?: string
           provenance_note?: string | null

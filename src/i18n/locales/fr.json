@@ -2402,19 +2402,15 @@
     }
   },
   "projectStory": {
-    "eyebrow": "FACODI / L'ORIGINE",
     "title": "Une question. Mille onglets. Un campus ouvert.",
     "origin": "Tu connais ça ? Une question, une vidéo, de la documentation, une autre explication… et soudain des dizaines d'onglets sans carte pour se repérer.",
     "mission": "FACODI relie ces découvertes aux thèmes, cours et unités. La communauté peut améliorer les parcours; la révision éditoriale garantit le contexte.",
     "line": "Le savoir prend encore plus de valeur quand on rend la route plus claire pour les autres.",
-    "founderEyebrow": "À l'origine du projet",
     "authorSource": "Lire l'histoire",
-    "timelineEyebrow": "CHAPITRES / 2026",
     "timelineTitle": "Petits pas, grands horizons.",
     "timelineUpdated": "Étapes documentées",
     "allNews": "Toutes les actualités de FACODI",
     "source": "Voir la source",
-    "ecosystemEyebrow": "DES LIENS AVEC DU CONTEXTE",
     "ecosystemTitle": "Un réseau. Plusieurs rôles. Sans confusion.",
     "ecosystemDescription": "Une référence universitaire n'est pas une accréditation. Une collaboration technique n'est pas une propriété. Une inspiration créative n'est pas un partenariat officiel.",
     "groups": {
@@ -2424,11 +2420,9 @@
       "contributors": "Contributeurs nommés et vérifiés"
     },
     "boundary": "Les crédits publics reposent sur des sources vérifiées. Les propositions non confirmées ne sont pas affichées comme partenariats.",
-    "communityEyebrow": "FACODI t'appartient aussi",
     "communityTitle": "Curieux et curieuses, bienvenue !",
     "communityDescription": "Nul besoin d'un titre pour aider : une bonne référence ou une correction réfléchie suffit pour commencer.",
-    "communityCta": "Découvrir la communauté",
-    "readNews": "Lire l’article"
+    "communityCta": "Découvrir la communauté"
   },
   "projectCommunity": {
     "nav": "Communauté",
@@ -5110,7 +5104,6 @@
     "details": "Détails de la publication",
     "people": "Personnes",
     "institutions": "Institutions",
-    "milestones": "Étape du projet",
     "sources": "Sources",
     "tags": "Mots-clés",
     "provenance": "Provenance",
@@ -5138,7 +5131,12 @@
       "maintainer": "Maintenance",
       "subject": "À la une",
       "institution": "Institution"
-    }
+    },
+    "keyFacts": "En chiffres",
+    "source": "Source",
+    "sourceNumber": "Source {{number}}",
+    "chronology": "Dans la chronologie du projet",
+    "youAreHere": "Vous lisez ce chapitre"
   },
   "people": {
     "links": "Liens",

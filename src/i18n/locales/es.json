@@ -2402,19 +2402,15 @@
     }
   },
   "projectStory": {
-    "eyebrow": "FACODI / EL ORIGEN",
     "title": "Una pregunta. Mil pestañas. Un campus abierto.",
     "origin": "¿Te suena? Quieres entender un tema, abres un vídeo, otra explicación, la documentación… y terminas con decenas de pestañas sin un mapa.",
     "mission": "FACODI conecta esos descubrimientos con asignaturas, cursos y temas. La comunidad puede mejorar las rutas y la revisión editorial mantiene el contexto.",
     "line": "El conocimiento mejora cuando dejamos un camino más claro para la siguiente persona.",
-    "founderEyebrow": "Quien empezó el proyecto",
     "authorSource": "Conocer la historia",
-    "timelineEyebrow": "CAPÍTULOS / 2026",
     "timelineTitle": "Pequeños pasos, grandes horizontes.",
     "timelineUpdated": "Hitos documentados",
     "allNews": "Todas las noticias de FACODI",
     "source": "Ver fuente",
-    "ecosystemEyebrow": "CONEXIONES CON CONTEXTO",
     "ecosystemTitle": "Una red, distintos roles. Sin confundir.",
     "ecosystemDescription": "Referencias académicas no son acreditación. Colaborar en tecnología no significa ser propietario. Inspirarse no es una alianza formal.",
     "groups": {
@@ -2424,11 +2420,9 @@
       "contributors": "Colaboradores personales verificados"
     },
     "boundary": "Los créditos públicos tienen fuentes verificables. Las propuestas y colaboraciones pendientes no aparecen como socios confirmados.",
-    "communityEyebrow": "FACODI también es tuya",
     "communityTitle": "¿Te gusta descubrir cosas? Participa.",
     "communityDescription": "Una buena referencia, una corrección o una idea útil puede marcar la diferencia.",
-    "communityCta": "Conocer la comunidad",
-    "readNews": "Leer la noticia"
+    "communityCta": "Conocer la comunidad"
   },
   "projectCommunity": {
     "nav": "Comunidad",
@@ -5110,7 +5104,6 @@
     "details": "Detalles de la publicación",
     "people": "Personas",
     "institutions": "Instituciones",
-    "milestones": "Hito del proyecto",
     "sources": "Fuentes",
     "tags": "Etiquetas",
     "provenance": "Procedencia",
@@ -5138,7 +5131,12 @@
       "maintainer": "Mantenimiento",
       "subject": "Protagonista",
       "institution": "Institución"
-    }
+    },
+    "keyFacts": "En cifras",
+    "source": "Fuente",
+    "sourceNumber": "Fuente {{number}}",
+    "chronology": "En la cronología del proyecto",
+    "youAreHere": "Estás leyendo este capítulo"
   },
   "people": {
     "links": "Enlaces",
