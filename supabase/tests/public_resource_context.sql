@@ -152,6 +152,7 @@ FROM (VALUES ('activities','{"show_study_reflection":true}'), ('other-activities
   ('draft-sequence','{"show_study_reflection":true}')) AS placements(parent, details);
 
 \ir ../migrations/20261219220000_facodi_public_video_study_reflection.sql
+\ir ../migrations/20261219220500_facodi_public_video_study_reflection_plan.sql
 
 SET LOCAL ROLE anon;
 DO $test$

@@ -139,6 +139,8 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   com vínculo aprovado a uma UC e a um curso públicos, sem depender de IDs
   de cursos ou lotes de curadoria. Só as relações de lição que pedem o painel
   entram na lista de sequências; um vídeo pode ter reflexão sem essa lista.
+  A RPC devolve só a pergunta, a atividade e os links apresentados. Reutiliza
+  uma leitura das relações do vídeo, mantendo as políticas de publicação.
   As sequências da UC reutilizam `unitQueryOptions` (incluindo o prefetch),
   sem repetir a identificação da unidade, e chamam diretamente
   `list_public_editorial_sequences_v2`. O wrapper SQL por caminho executa
