@@ -143,7 +143,7 @@ export function SiteFooter({ hasAccount }: { hasAccount: boolean }) {
   const { t } = useTranslation();
   const columns = {
     learn: [{ to: '/courses', title: t('content.courses') }, { to: '/units', title: t('content.curricular_units') }, { to: '/resources', title: t('nav.resources') }, { to: '/cultura', title: t('culture.nav') }, { to: '/sequences', title: t('nav.sequences') }],
-    project: [{ to: '/about', title: t('nav.about') }, { to: '/how-it-works', title: t('learningGuide.nav') }, { to: '/community', title: t('projectCommunity.nav') }, { to: '/about#contribute', title: t('footer.contribute') }],
+    project: [{ to: '/about', title: t('nav.about') }, { to: '/news', title: t('nav.news') }, { to: '/how-it-works', title: t('learningGuide.nav') }, { to: '/community', title: t('projectCommunity.nav') }, { to: '/about#contribute', title: t('footer.contribute') }],
     account: hasAccount ? [{ to: MY_ROUTES.overview, title: t('nav.dashboard') }] : [{ to: '/login', title: t('nav.login') }, { to: '/notes', title: t('nav.notes') }],
   };
 

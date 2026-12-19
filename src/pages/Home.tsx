@@ -16,6 +16,8 @@ import { HomeHero } from '@/components/home/HomeHero';
 import { LearningPathGuide } from '@/components/learning/LearningPathGuide';
 import { PageState } from '@/components/layout/PageState';
 import { ContinueLearning } from '@/components/sequence/ContinueLearning';
+import { PublicationList } from '@/components/publication/PublicationList';
+import { usePublishedPublications } from '@/features/publications/usePublications';
 import * as stylex from '@stylexjs/stylex';
 
 const styles = stylex.create({
@@ -55,6 +57,8 @@ export default function Home() {
   const communityCourses = useCommunityCourses(communitySection.enabled);
   const topics = useTopics(topicSection.enabled);
   const videos = useFeaturedVideos(6, videoSection.enabled);
+  const newsSection = useNearViewport(hash === '#latest-news');
+  const news = usePublishedPublications({ limit: 3, enabled: newsSection.enabled });
   const paths = [
     { to: '/courses', key: 'courses', count: counts.data?.courses, icon: BookOpen, tone: 'bg-primary' },
     { to: '/units', key: 'units', count: counts.data?.units, icon: Layers, tone: 'bg-brand-orange' },
@@ -177,6 +181,19 @@ export default function Home() {
         </div>)}
       </dl>
     </section>
+
+    <div ref={newsSection.ref}>
+      {!!news.data?.length && <section aria-labelledby="latest-news" className="mb-14 grid gap-6 border-t border-foreground pt-10 sm:mb-20 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-12">
+        <div>
+          <h2 id="latest-news" className="text-3xl font-semibold tracking-[-0.02em]">{t('home.newsTitle')}</h2>
+          <p className="mt-3 max-w-sm leading-relaxed text-muted-foreground">{t('home.newsText')}</p>
+          <Link to="/news" className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
+            {t('home.newsLink')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <PublicationList items={news.data} compact />
+      </section>}
+    </div>
 
     <section aria-labelledby="contribute" className="flex flex-col gap-8 border border-foreground bg-primary px-6 py-10 text-brand-ink sm:px-10 md:flex-row md:items-end md:justify-between">
       <div><h2 id="contribute" className="max-w-xl text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{t('home.ctaTitle')}</h2>

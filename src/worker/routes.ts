@@ -25,15 +25,15 @@ const LEGACY_PUBLIC_REDIRECTS: Readonly<Record<string, string>> = {
   '/explore': '/resources',
   '/infrastructure': '/about',
   '/academic-model': '/how-it-works',
-  // Recovered public editorial archive; exact historical paths only.
-  '/blog': 'https://edu-facodi.odoo.com/en/noticias',
-  '/pt/blog': 'https://edu-facodi.odoo.com/pt_PT/noticias',
-  '/blog/our-blog-1': 'https://edu-facodi.odoo.com/en/noticias',
-  '/blog/viagem-1': 'https://edu-facodi.odoo.com/en/noticias',
-  '/blog/our-blog-1/do-youtube-ao-facodi-3': 'https://edu-facodi.odoo.com/pt_PT/noticias/do-youtube-ao-facodi',
-  '/blog/our-blog-1/from-studying-on-youtube-to-an-open-education-platform-facodi-presented-in-gdansk-4': 'https://edu-facodi.odoo.com/en/noticias/facodi-apresentada-em-gdansk',
-  '/blog/viagem-1/from-studying-on-youtube-to-an-open-learning-platform-facodi-presented-in-gdansk-1': 'https://edu-facodi.odoo.com/en/noticias/facodi-apresentada-em-gdansk',
-  '/pt/blog/viagem-1/monynha-softwares-e-facodi-o-que-as-liga-e-o-que-continua-separado-2': 'https://edu-facodi.odoo.com/pt_PT/noticias/monynha-softwares-e-facodi',
+  // The former editorial archive now lives in facodi.publications; exact historical paths only.
+  '/blog': '/news',
+  '/pt/blog': '/news',
+  '/blog/our-blog-1': '/news',
+  '/blog/viagem-1': '/news',
+  '/blog/our-blog-1/do-youtube-ao-facodi-3': '/news/do-youtube-ao-facodi',
+  '/blog/our-blog-1/from-studying-on-youtube-to-an-open-education-platform-facodi-presented-in-gdansk-4': '/news/facodi-apresentada-em-gdansk',
+  '/blog/viagem-1/from-studying-on-youtube-to-an-open-learning-platform-facodi-presented-in-gdansk-1': '/news/facodi-apresentada-em-gdansk',
+  '/pt/blog/viagem-1/monynha-softwares-e-facodi-o-que-as-liga-e-o-que-continua-separado-2': '/news/monynha-softwares-e-facodi',
 };
 
 export function legacyPublicRedirect(pathname: string): string | null {
@@ -44,8 +44,8 @@ const STATIC_ROUTES = new Set([
   '/', '/about', '/admin', '/auth', '/auth/callback', '/auth/reset-password', '/community', '/community/join',
   ...Object.values(MY_ROUTES), ...Object.keys(LEGACY_MY_ROUTES),
   '/courses', '/cultura', '/editor', '/editor/community', '/editor/culture', '/editor/course-quality', '/editor/email-templates', '/editor/knowledge-factory',
-  '/editor/playlists', '/editor/project-credits', '/editor/sequence-order', '/editor/study-paths', '/editor/suggestions',
-  '/facodi', '/how-it-works', '/labs', '/login', '/modules', '/notes', '/playlists/submit', '/resources',
+  '/editor/playlists', '/editor/project-credits', '/editor/publications', '/editor/sequence-order', '/editor/study-paths', '/editor/suggestions',
+  '/facodi', '/how-it-works', '/labs', '/login', '/modules', '/news', '/notes', '/playlists/submit', '/resources',
   '/sequences', '/suggest', '/units',
   ...LEGAL_DOCUMENTS.map(document => `/${document}`),
 ]);
@@ -59,6 +59,8 @@ const DYNAMIC_ROUTES = [
   /^\/courses\/[^/]+$/,
   /^\/courses\/[^/]+\/units\/[^/]+$/,
   /^\/modules\/[^/]+$/,
+  /^\/news\/[^/]+$/,
+  /^\/people\/[^/]+$/,
   /^\/resources\/[^/]+$/,
   /^\/sequences\/[^/]+$/,
 ];

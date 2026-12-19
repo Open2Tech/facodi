@@ -3,7 +3,8 @@ import path from 'node:path';
 import pt from '../src/i18n/locales/pt.json';
 import { videoInfo } from '../src/entities/course/video.ts';
 import {
-  coursePath, courseMeta, metaDescription, resourceMeta, sequenceMeta, sequencePath, unitMeta,
+  coursePath, courseMeta, metaDescription, NEWS_FEED_PATH, newsPath, personMeta, publicationMeta,
+  resourceMeta, sequenceMeta, sequencePath, unitMeta,
 } from '../src/shared/seo/seo.ts';
 import { STATIC_SEO_PATHS, staticRouteMeta } from '../src/shared/seo/staticPages.ts';
 import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
@@ -11,14 +12,14 @@ import { snapshotSequenceObjects } from './seo-catalog-pagination.mjs';
 import { createPublicCatalogueReader } from './seo-public-catalogue-reader.mjs';
 import { writeSocialCover } from './generate-facodi-social-covers.mjs';
 import {
-  catalogPreviewLinks, renderLlmsTxt, renderSitemap, renderSnapshotHtml, snapshotFilePath,
+  catalogPreviewLinks, renderLlmsTxt, renderRssFeed, renderSitemap, renderSnapshotHtml, snapshotFilePath,
 } from '../src/shared/seo/snapshots.ts';
 
 const outputDirectory = path.resolve('dist');
 const copy = key => key.split('.').reduce((value, part) => value?.[part], pt);
 const staticPages = STATIC_SEO_PATHS.map(route => staticRouteMeta(route, copy));
 
-const { isBuildPlaceholder, readPublicPages, summary } = createPublicCatalogueReader();
+const { isBuildPlaceholder, readPublicPages, readPublications, summary } = createPublicCatalogueReader();
 process.on('exit', () => {
   if (!isBuildPlaceholder) console.log('FACODI SEO read summary: ' + JSON.stringify(summary()));
 });
@@ -68,10 +69,12 @@ const addPage = page => {
 };
 
 let catalogue;
+let editorial;
 if (isBuildPlaceholder) {
   console.warn('FACODI SEO snapshots: Supabase environment is a CI placeholder; generating static pages only.');
 } else {
   catalogue = await readPublicPages();
+  editorial = await readPublications();
 }
 if (catalogue) {
   const { courses, units, resources } = catalogue;
@@ -153,6 +156,59 @@ if (catalogue) {
   console.log(`FACODI SEO snapshots: ${courses.length} courses, ${units.length} units, ${resources.length} learning objects, ${sequences.length} sequences.`);
 }
 
+const llmsNews = [];
+const llmsPeople = [];
+const feedItems = [];
+if (editorial) {
+  const personLinks = new Map();
+  for (const person of editorial.people) {
+    const page = personMeta({
+      slug: person.slug, name: person.display_name, role: person.role_label,
+      description: person.description || person.headline, affiliation: person.affiliation, photo: person.photo_url,
+      links: (Array.isArray(person.links) ? person.links : []).map(link => link?.url).filter(url => typeof url === 'string' && url.startsWith('https://')),
+    }, { about: pt.nav.about });
+    addPage(page);
+    personLinks.set(person.slug, { name: person.display_name, path: page.path });
+    llmsPeople.push({ name: person.display_name, path: page.path, note: person.role_label });
+  }
+  const credited = new Map();
+  for (const publication of editorial.publications) {
+    const people = (publication.people ?? []).filter(credit => credit.profile)
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map(credit => ({
+        name: credit.profile.display_name, role: credit.role, kind: credit.profile.entity_kind,
+        path: personLinks.get(credit.profile.slug)?.path ?? null, url: credit.profile.website_url,
+      }));
+    const page = publicationMeta({
+      ...publication, language: publication.original_language,
+      cover: publication.cover_image_url ? { url: publication.cover_image_url, alt: publication.cover_image_alt } : null,
+      people,
+    }, { news: pt.news.title });
+    addPage(page);
+    const link = { name: publication.title, path: page.path };
+    addSection('/news', { links: [link] });
+    addSection(page.path, { title: pt.news.people, links: people.flatMap(person => person.path ? [{ name: person.name, path: person.path }] : []) });
+    for (const person of people) {
+      if (person.path) credited.set(person.path, [...(credited.get(person.path) ?? []), link]);
+    }
+    llmsNews.push({ ...link, note: metaDescription(publication.summary, '', 200) });
+    feedItems.push({
+      title: publication.title, path: newsPath(publication.slug), description: publication.summary,
+      date: publication.published_on, category: pt.news.categories[publication.category] ?? publication.category,
+      language: publication.original_language,
+    });
+  }
+  for (const [personPage, links] of credited) addSection(personPage, { title: pt.people.publications, links });
+  addSection('/about', { title: pt.news.people, links: [...personLinks.values()] });
+  console.log(`FACODI SEO snapshots: ${editorial.publications.length} publications, ${editorial.people.length} public people.`);
+}
+// The feed always exists so the advertised alternate link never 404s.
+await mkdir(path.join(outputDirectory, path.dirname(NEWS_FEED_PATH)), { recursive: true });
+await writeFile(path.join(outputDirectory, NEWS_FEED_PATH), renderRssFeed(
+  { title: `${pt.news.title} · FACODI`, description: pt.news.description, path: '/news', feedPath: NEWS_FEED_PATH, language: 'pt' },
+  feedItems,
+), 'utf8');
+
 // The same navigation is offered by the public resource explorer.
 addSection('/resources', {
   title: pt.resourceExplorer.guidedTitle,
@@ -200,7 +256,9 @@ const llmsTxt = renderLlmsTxt(
     { title: pt.footer.learn, links: staticPages.filter(page => ['/courses', '/units', '/resources', '/labs', '/sequences', '/how-it-works'].includes(page.path)).map(staticLink) },
     { title: pt.nav.courses, links: llmsCourses },
     { title: pt.sequences.title, links: llmsSequences },
-    { title: pt.footer.project, links: staticPages.filter(page => ['/about', '/community'].includes(page.path)).map(staticLink) },
+    { title: pt.footer.project, links: staticPages.filter(page => ['/about', '/news', '/community'].includes(page.path)).map(staticLink) },
+    { title: pt.news.title, links: llmsNews },
+    { title: pt.news.people, links: llmsPeople },
   ],
 );
 const llmsFull = renderLlmsTxt(

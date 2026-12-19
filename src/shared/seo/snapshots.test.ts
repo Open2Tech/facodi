@@ -2,8 +2,8 @@ import { createElement } from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
-import { aboutMeta, courseMeta } from './seo';
-import { assertCompleteSequenceSnapshot, catalogPreviewLinks, renderLlmsTxt, renderSitemap, renderSnapshotBody, renderSnapshotHtml, snapshotFilePath } from './snapshots';
+import { aboutMeta, courseMeta, personMeta, publicationMeta } from './seo';
+import { assertCompleteSequenceSnapshot, catalogPreviewLinks, renderLlmsTxt, renderRssFeed, renderSitemap, renderSnapshotBody, renderSnapshotHtml, snapshotFilePath } from './snapshots';
 
 describe('build-time SEO snapshots', () => {
   it('writes extensionless Worker routes as sibling .html files', () => {
@@ -135,5 +135,50 @@ describe('build-time SEO snapshots', () => {
       '# FACODI', '', '> Um campus aberto.', '', 'Sem conta.', '', 'Com curadoria.', '',
       '## Cursos', '', '- [Gestão UAlg](https://facodi.com/courses/gestao): Universidade do Algarve', '',
     ].join('\n'));
+  });
+});
+
+describe('editorial SEO', () => {
+  const article = {
+    slug: 'facodi-apresentada-em-gdansk', title: 'FACODI em Gdańsk', summary: 'Apresentação & debate.', category: 'event', language: 'pt',
+    published_on: '2026-05-14', date_precision: 'month',
+    people: [
+      { name: 'Marcelo Santos', role: 'author', kind: 'person', path: '/people/marcelo-santos' },
+      { name: 'SEA-EU', role: 'institution', kind: 'organization', url: 'https://sea-eu.org' },
+    ],
+  };
+
+  it('describes news as NewsArticle with precision-truncated dates and credited entities', () => {
+    const meta = publicationMeta(article, { news: 'Notícias' });
+    const [schema] = meta.jsonLd ?? [];
+    expect(meta.path).toBe('/news/facodi-apresentada-em-gdansk');
+    expect(schema).toMatchObject({
+      '@type': 'NewsArticle', datePublished: '2026-05',
+      author: [{ '@type': 'Person', name: 'Marcelo Santos', url: 'https://facodi.com/people/marcelo-santos' }],
+      mentions: [{ '@type': 'Organization', name: 'SEA-EU', url: 'https://sea-eu.org' }],
+    });
+    expect(publicationMeta({ ...article, category: 'story' }, { news: 'Notícias' }).jsonLd?.[0]['@type']).toBe('Article');
+    expect(publicationMeta({ ...article, noindex: true }, { news: 'Notícias' }).noindex).toBe(true);
+  });
+
+  it('gives people a ProfilePage with only the links they authorised', () => {
+    const meta = personMeta({ slug: 'marcelo-santos', name: 'Marcelo Santos', role: 'Fundador', description: 'Bio.', photo: '/team/m.jpeg', links: ['https://github.com/m'] }, { about: 'Sobre' });
+    expect(meta.image?.url).toBe('https://facodi.com/team/m.jpeg');
+    expect(meta.jsonLd?.[0]).toMatchObject({ '@type': 'ProfilePage', mainEntity: { '@type': 'Person', sameAs: ['https://github.com/m'] } });
+  });
+
+  it('renders an escaped RSS feed, newest first', () => {
+    const xml = renderRssFeed(
+      { title: 'Notícias · FACODI', description: 'D', path: '/news', feedPath: '/news/feed.xml', language: 'pt' },
+      [
+        { title: 'Antiga', path: '/news/a', description: 'x', date: '2025-01-02' },
+        { title: 'A & B', path: '/news/b', description: '<b>', date: '2026-05-14', category: 'Evento' },
+      ],
+    );
+    expect(xml.indexOf('A &amp; B')).toBeLessThan(xml.indexOf('Antiga'));
+    expect(xml).toContain('<guid isPermaLink="true">https://facodi.com/news/b</guid>');
+    expect(xml).toContain('<description>&lt;b&gt;</description>');
+    expect(xml).toContain('<pubDate>Thu, 14 May 2026 00:00:00 GMT</pubDate>');
+    expect(xml).toContain('<atom:link href="https://facodi.com/news/feed.xml" rel="self"');
   });
 });

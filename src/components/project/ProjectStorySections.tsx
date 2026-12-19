@@ -1,9 +1,10 @@
-import { profilePhoto } from '@/entities/project/profilePhotos';
-import { ArrowUpRight, Compass, Globe2, HeartHandshake, Linkedin, Sparkles, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Compass, Globe2, HeartHandshake, Linkedin, Sparkles, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useProjectDirectory, projectText, type ProjectProfilePublic } from '@/entities/project/project.api';
-import { projectSourceUrl } from '@/shared/lib/navigation';
+import { parseProfileLinks } from '@/entities/publication/publication.api';
+import { projectSourceUrl, safeExternalUrl } from '@/shared/lib/navigation';
+import { newsPath, personPath } from '@/shared/seo/seo';
 
 const relationship: Record<string, { icon: LucideIcon; tone: string }> = {
   academic_reference: { icon: Compass, tone: 'bg-brand-cyan' },
@@ -33,7 +34,8 @@ function IdentityCard({ profile, language }: { profile: ProjectProfilePublic; la
   const { t } = useTranslation();
   const config = relationship[profile.relationship_kind] ?? { icon: Compass, tone: 'bg-muted' };
   const Icon = config.icon;
-  const photo = profilePhoto(profile.slug);
+  const photo = profile.photo_url;
+  const isPerson = profile.entity_kind === 'person';
   return <li className="flex min-w-0 flex-col border border-input bg-background p-6">
     <div className="mb-6 flex items-start justify-between gap-3">
       {photo
@@ -46,7 +48,9 @@ function IdentityCard({ profile, language }: { profile: ProjectProfilePublic; la
         {projectText(profile, language, 'role_label', profile.role_label)}
       </span>
     </div>
-    <h4 className="text-xl font-semibold">{profile.display_name}</h4>
+    <h4 className="text-xl font-semibold">
+      {isPerson ? <Link to={personPath(profile.slug)} className="underline decoration-input underline-offset-4 hover:decoration-foreground">{profile.display_name}</Link> : profile.display_name}
+    </h4>
     <p className="mt-3 text-base font-medium">{projectText(profile, language, 'headline', profile.headline)}</p>
     <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
       {projectText(profile, language, 'description', profile.description)}
@@ -62,7 +66,8 @@ export default function ProjectStorySections() {
   const query = useProjectDirectory();
   const profiles = query.data?.profiles ?? [];
   const founder = profiles.find(p => p.relationship_kind === 'founder');
-  const founderPhoto = founder ? profilePhoto(founder.slug) : null;
+  const founderPhoto = founder?.photo_url ?? null;
+  const founderLinkedIn = founder && safeExternalUrl(parseProfileLinks(founder.links).find(link => link.kind === 'linkedin')?.url);
   return <div id="project-story" className="scroll-mt-28 space-y-14 py-12 sm:space-y-20 sm:py-20">
     <section aria-labelledby="story-title" className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
       <div>
@@ -71,7 +76,9 @@ export default function ProjectStorySections() {
           {t('projectStory.title')}
         </h2>
         <div className="mt-5">
-          <ExternalSource url="https://edu-facodi.odoo.com/pt_PT/noticias" label={t('projectStory.allNews')} />
+          <Link to="/news" className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 transition-colors hover:text-foreground">
+            {t('projectStory.allNews')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </div>
       <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-muted-foreground">
@@ -103,16 +110,18 @@ export default function ProjectStorySections() {
       </div>
       <div className="p-7 sm:p-10">
         <p className="font-mono text-xs uppercase tracking-widest">{t('projectStory.founderEyebrow')}</p>
-        <h3 id="founder-title" className="mt-3 text-3xl font-semibold sm:text-4xl">{founder.display_name}</h3>
+        <h3 id="founder-title" className="mt-3 text-3xl font-semibold sm:text-4xl">
+          <Link to={personPath(founder.slug)} className="underline decoration-ink/30 underline-offset-[6px] hover:decoration-ink">{founder.display_name}</Link>
+        </h3>
         <p className="mt-2 font-semibold">{projectText(founder, i18n.language, 'role_label', founder.role_label)}</p>
         <p className="mt-5 max-w-2xl leading-relaxed">{projectText(founder, i18n.language, 'description', founder.description)}</p>
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-4">
-          <a href="https://www.linkedin.com/in/marcelo-m7/" target="_blank" rel="noopener noreferrer"
+          {founderLinkedIn && <a href={founderLinkedIn} target="_blank" rel="noopener noreferrer"
             aria-label={`LinkedIn — ${founder.display_name}`}
             className="inline-flex items-center gap-2 border-2 border-ink bg-ink px-4 py-2.5 text-sm font-semibold text-ink-foreground transition-transform hover:-translate-y-0.5">
             <Linkedin className="h-4 w-4" aria-hidden="true" />
             LinkedIn <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </a>
+          </a>}
           <ExternalSource url={founder.public_source_url} label={t('projectStory.authorSource')} />
         </div>
       </div>
@@ -135,7 +144,11 @@ export default function ProjectStorySections() {
           </div>
           <h4 className="text-xl font-semibold">{projectText(event, i18n.language, 'title', event.title)}</h4>
           <p className="mt-4 flex-1 leading-relaxed text-muted-foreground">{projectText(event, i18n.language, 'summary', event.summary)}</p>
-          <div className="mt-6 border-t border-input pt-4">
+          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-input pt-4">
+            {event.publication && <Link to={newsPath(event.publication.slug)}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
+              {t('projectStory.readNews')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>}
             <ExternalSource url={event.public_source_url} label={t('projectStory.source')} />
           </div>
         </li>)}
