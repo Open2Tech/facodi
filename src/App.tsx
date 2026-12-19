@@ -21,6 +21,7 @@ const LabFormulas = lazy(() => import('@/pages/LabFormulas'));
 const Resources = lazy(() => import('@/pages/Resources'));
 const Culture = lazy(() => import('@/pages/Culture'));
 const Sequences = lazy(() => import('@/pages/Sequences'));
+const Prepara = lazy(() => import('@/pages/Prepara'));
 const SequenceDetails = lazy(() => import('@/pages/SequenceDetails'));
 const About = lazy(() => import('@/pages/About'));
 const Community = lazy(() => import('@/pages/Community'));
@@ -86,6 +87,7 @@ export function AppRoutes() {
       <Route path="/cultura" element={<Culture key={sessionKey} />} />
       <Route path="/resources/:slug" element={<ResourceDetails key={sessionKey} />} />
       <Route path="/sequences" element={<Sequences key={sessionKey} />} />
+      <Route path="/prepara" element={<Prepara key={sessionKey} />} />
       <Route path="/sequences/:slug" element={<SequenceDetails key={sessionKey} />} />
       <Route path="/notes" element={loading ? <PageState loading /> : hasAccount ? <PersonalRedirect to={MY_ROUTES.notes} /> : <Notebook key={sessionKey} />} />
       {Object.entries(LEGACY_MY_ROUTES).map(([from, to]) => <Route key={from} path={from} element={<PersonalRedirect to={to} />} />)}

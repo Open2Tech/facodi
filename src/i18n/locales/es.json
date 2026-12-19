@@ -1030,6 +1030,7 @@
     "footer": "Conocimiento abierto. Conexiones con contexto."
   },
   "nav": {
+    "prepara": "Prepara",
     "courses": "Explorar cursos",
     "dashboard": "Mi FACODI",
     "personalOverview": "Vista general",
@@ -1056,6 +1057,83 @@
     "back": "Volver",
     "paths": "Caminos",
     "news": "Noticias"
+  },
+  "preparationGoal": {
+    "title": "Definir mi objetivo",
+    "description": "Elige una meta concreta. El plan reutiliza cursos y secuencias disponibles en el campus.",
+    "signIn": "Entrar para guardar",
+    "target": "Objetivo",
+    "targetDate": "Fecha prevista",
+    "weeklyTime": "Disponibilidad semanal",
+    "knowledgeLevel": "Conocimientos previos",
+    "priorityAreas": "Materias prioritarias",
+    "save": "Guardar objetivo",
+    "saving": "Guardando…",
+    "saved": "Objetivo guardado.",
+    "edit": "Editar objetivo de preparación",
+    "dashboardTitle": "Mi objetivo de preparación",
+    "dashboardEmpty": "Elige un objetivo en FACODI Prepara.",
+    "minutesPerWeek": "minutos por semana",
+    "levels": {
+      "starting": "Estoy empezando",
+      "developing": "Tengo cierta base",
+      "advanced": "Tengo una base sólida"
+    }
+  },
+  "prepara": {
+    "identity": "FACODI Prepara",
+    "title": "Preparación para entrar, cambiar de rumbo y servir",
+    "description": "Objetivos concretos, contenidos reutilizables y seguimiento en el mismo campus FACODI.",
+    "homeTitle": "FACODI Prepara",
+    "homeDescription": "Estudia para el ENEM, pruebas de acceso, exámenes nacionales o concursos públicos con recorridos de la biblioteca abierta.",
+    "homeCta": "Elegir objetivo",
+    "searchPlaceholder": "Buscar una secuencia",
+    "searchButton": "Buscar secuencias",
+    "modeLabel": "Modalidades de preparación",
+    "modes": { "enem": "ENEM", "vestibulares": "Pruebas de acceso", "portugal": "Exámenes en Portugal", "concursos": "Concursos públicos" },
+    "areas": { "languages": "Lenguas", "humanities": "Ciencias humanas", "naturalSciences": "Ciencias naturales", "math": "Matemáticas", "writing": "Redacción" },
+    "enem": {
+      "title": "ENEM",
+      "description": "Una entrada organizada por la educación secundaria brasileña y las áreas que la biblioteca FACODI cubre actualmente.",
+      "sourceNotice": "El examen oficial y las pruebas anteriores los publica INEP. FACODI organiza referencias complementarias; no simula resultados oficiales ni TRI."
+    },
+    "officialSources": "Fuentes oficiales",
+    "officialExamPage": "Página oficial del examen",
+    "previousPapers": "Pruebas y respuestas",
+    "officialPage": "Consultar fuente oficial",
+    "openBrCourse": "Abrir educación secundaria brasileña",
+    "openPtCourse": "Abrir educación secundaria portuguesa",
+    "availableSequences": "Secuencias disponibles",
+    "sequenceNotice": "Secuencias ya publicadas en la biblioteca FACODI, reutilizadas como apoyo complementario.",
+    "browseSequences": "Ver todas las secuencias",
+    "lessonCount": "{{count}} clases",
+    "noSequences": "Aún no hay secuencias públicas asignadas a esta modalidad.",
+    "vestibulares": {
+      "title": "Pruebas de acceso brasileñas",
+      "description": "Comienza por el programa oficial de cada proceso; esta área distingue la prueba de acceso de mecanismos como SiSU.",
+      "fuvest": "FUVEST — USP",
+      "unicamp": "Comvest — Unicamp",
+      "unesp": "Vunesp — Unesp",
+      "uerj": "Prueba de acceso — UERJ",
+      "ita": "Prueba de acceso — ITA",
+      "ime": "Prueba de acceso — IME"
+    },
+    "sourceNotice": "Edición, fecha y documentos deben confirmarse en la fuente oficial antes de usarlos para la candidatura.",
+    "portugal": {
+      "title": "Exámenes nacionales y acceso en Portugal",
+      "description": "Exámenes finales nacionales, pruebas de ingreso y mayores de 23 años se mantienen separados de los mecanismos de candidatura."
+    },
+    "concursos": {
+      "title": "Concursos públicos",
+      "description": "Preparación permanente por área profesional, sin suponer que exista un proceso abierto.",
+      "official": "Consultar oportunidades oficiales",
+      "notice": "Convocatorias, rectificaciones y fechas deben verificarse con la institución responsable.",
+      "areas": { "administrative": "Administración", "technology": "Tecnologías de la información", "education": "Educación", "management": "Contabilidad y gestión" }
+    },
+    "progressTitle": "Seguimiento del estudio",
+    "progressDescription": "Reutiliza el cuaderno, las secuencias iniciadas y el progreso disponible en tu área personal.",
+    "progressCta": "Abrir Mi FACODI",
+    "browseResources": "Explorar recursos"
   },
   "common": {
     "close": "Cerrar",

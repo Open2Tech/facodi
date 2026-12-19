@@ -35,7 +35,7 @@ const privateDestinations = [
   '/admin',
 ];
 /** Public pages that invite signing in to save something (notes, sequence progress) and expect the learner back. */
-const contentDestination = /^\/(?:modules|resources|sequences)\/[\w.-]+$|^\/courses\/[\w.-]+(?:\/units\/[\w.-]+)?$/;
+const contentDestination = /^\/(?:modules|resources|sequences)\/[\w.-]+$|^\/courses\/[\w.-]+(?:\/units\/[\w.-]+)?$|^\/prepara\/?$/;
 const internalOrigin = 'https://internal.invalid';
 
 function internalUrl(value: unknown): URL | null {
@@ -95,7 +95,7 @@ export function projectSourceUrl(value: string | null | undefined, language: str
 
 export type MobileTabKey = 'home' | 'explore' | 'paths' | 'culture' | 'notes';
 const under = (path: string, root: string) => path === root || path.startsWith(`${root}/`);
-const EXPLORE_ROOTS = ['/courses', '/units', '/resources', '/modules', '/labs'];
+const EXPLORE_ROOTS = ['/courses', '/units', '/resources', '/modules', '/labs', '/prepara'];
 
 /** Primary mobile areas; the header menu omits whatever these destinations already reach. */
 export function mobileTabs(hasAccount: boolean): { key: MobileTabKey; to: string; active: (path: string) => boolean }[] {

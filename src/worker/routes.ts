@@ -47,6 +47,7 @@ const STATIC_ROUTES = new Set([
   '/editor/playlists', '/editor/project-credits', '/editor/publications', '/editor/sequence-order', '/editor/study-paths', '/editor/suggestions',
   '/facodi', '/how-it-works', '/labs', '/labs/formulas', '/login', '/modules', '/news', '/notes', '/playlists/submit', '/resources',
   '/sequences', '/suggest', '/units',
+  '/prepara',
   ...LEGAL_DOCUMENTS.map(document => `/${document}`),
 ]);
 
