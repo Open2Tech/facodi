@@ -7,6 +7,7 @@ const privateRoutes = ['/my', '/my/profile', '/my/notes', '/my/barbarizadores',
   '/dashboard', '/profile', '/notes', '/barbarizador', '/community/join',
   '/editor/email-templates', '/editor/course-quality', '/auth/callback', '/auth/reset-password'];
 const routes = ['/', '/about', '/community', '/courses', '/modules', '/how-it-works',
+  '/labs/formulas',
   ...privateRoutes,
   // The Workers build must support the real FACODI SPA deep links, not just its home page.
   '/courses/ifes-cariacica-administracao-integrado-2026',

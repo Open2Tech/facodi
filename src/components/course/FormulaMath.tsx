@@ -8,14 +8,17 @@ export function FormulaMath({ latex }: { latex: string }) {
     if (!target) return;
     let active = true;
     target.textContent = latex;
+    target.dataset.formulaRendering = 'pending';
+    const fallback = () => { target.textContent = latex; target.dataset.formulaRendering = 'fallback'; };
     void import('katex').then(({ default: katex }) => {
       if (!active) return;
       try {
         katex.render(latex, target, { output: 'mathml', displayMode: true, trust: false, throwOnError: true, maxExpand: 200, maxSize: 10 });
+        target.dataset.formulaRendering = 'rendered';
       } catch {
-        target.textContent = latex;
+        fallback();
       }
-    }).catch(() => { if (active) target.textContent = latex; });
+    }).catch(() => { if (active) fallback(); });
     return () => { active = false; };
   }, [latex]);
   return <div ref={ref} className="mt-3 overflow-x-auto py-2 text-lg" />;
