@@ -61,6 +61,9 @@ https://:version.:subdomain.workers.dev/*
 /llms-full.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
+/news/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
 
 # Vite fingerprints JS/CSS assets. They can be cached until their names change.
 /assets/*

@@ -304,6 +304,13 @@ export type Database = {
             referencedRelation: "kf_curricular_triage_v1"
             referencedColumns: ["unit_id"]
           },
+          {
+            foreignKeyName: "barbarizadores_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "public_unit_coverage_v1"
+            referencedColumns: ["unit_id"]
+          },
         ]
       }
       community_participation_requests: {
@@ -520,6 +527,13 @@ export type Database = {
             referencedRelation: "courses"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "course_curriculum_archives_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "public_unit_coverage_v1"
+            referencedColumns: ["course_id"]
+          },
         ]
       }
       course_editorial_review_decisions: {
@@ -574,6 +588,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "courses"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_editorial_review_decisions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "public_unit_coverage_v1"
+            referencedColumns: ["course_id"]
           },
           {
             foreignKeyName: "course_editorial_review_decisions_target_object_id_fkey"
@@ -796,6 +817,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "courses"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "curricular_units_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "public_unit_coverage_v1"
+            referencedColumns: ["course_id"]
           },
           {
             foreignKeyName: "curricular_units_learning_object_id_fkey"
@@ -1180,6 +1208,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "courses"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enrollments_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "public_unit_coverage_v1"
+            referencedColumns: ["course_id"]
           },
         ]
       }
@@ -2309,6 +2344,13 @@ export type Database = {
             referencedRelation: "courses"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "playlists_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "public_unit_coverage_v1"
+            referencedColumns: ["course_id"]
+          },
         ]
       }
       project_credit_approvals: {
@@ -2387,6 +2429,7 @@ export type Database = {
           event_date: string | null
           id: string
           public_source_url: string
+          publication_id: string | null
           publication_state: string
           slug: string
           sort_order: number
@@ -2403,6 +2446,7 @@ export type Database = {
           event_date?: string | null
           id?: string
           public_source_url: string
+          publication_id?: string | null
           publication_state?: string
           slug: string
           sort_order?: number
@@ -2418,6 +2462,7 @@ export type Database = {
           event_date?: string | null
           id?: string
           public_source_url?: string
+          publication_id?: string | null
           publication_state?: string
           slug?: string
           sort_order?: number
@@ -2427,10 +2472,19 @@ export type Database = {
           updated_at?: string
           verification_state?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "project_milestones_publication_id_fkey"
+            columns: ["publication_id"]
+            isOneToOne: false
+            referencedRelation: "publications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       project_profiles: {
         Row: {
+          affiliation: string | null
           consent_for_public_credit: boolean
           created_at: string
           description: string
@@ -2439,6 +2493,8 @@ export type Database = {
           entity_kind: string
           headline: string
           id: string
+          links: NonNullable<Json>
+          photo_url: string | null
           public_source_url: string | null
           publication_state: string
           relationship_kind: string
@@ -2454,6 +2510,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          affiliation?: string | null
           consent_for_public_credit?: boolean
           created_at?: string
           description: string
@@ -2462,6 +2519,8 @@ export type Database = {
           entity_kind: string
           headline: string
           id?: string
+          links?: NonNullable<Json>
+          photo_url?: string | null
           public_source_url?: string | null
           publication_state?: string
           relationship_kind: string
@@ -2476,6 +2535,7 @@ export type Database = {
           website_url?: string | null
         }
         Update: {
+          affiliation?: string | null
           consent_for_public_credit?: boolean
           created_at?: string
           description?: string
@@ -2484,6 +2544,8 @@ export type Database = {
           entity_kind?: string
           headline?: string
           id?: string
+          links?: NonNullable<Json>
+          photo_url?: string | null
           public_source_url?: string | null
           publication_state?: string
           relationship_kind?: string
@@ -2496,6 +2558,131 @@ export type Database = {
           updated_at?: string
           verification_state?: string
           website_url?: string | null
+        }
+        Relationships: []
+      }
+      publication_people: {
+        Row: {
+          created_at: string
+          profile_id: string
+          publication_id: string
+          role: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          profile_id: string
+          publication_id: string
+          role: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          profile_id?: string
+          publication_id?: string
+          role?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "publication_people_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "project_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publication_people_publication_id_fkey"
+            columns: ["publication_id"]
+            isOneToOne: false
+            referencedRelation: "publications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      publications: {
+        Row: {
+          body_html: string
+          category: string
+          cover_image_alt: string | null
+          cover_image_url: string | null
+          created_at: string
+          created_by: string | null
+          date_precision: string
+          historical_urls: string[]
+          id: string
+          origin: string
+          original_language: string
+          provenance_note: string | null
+          publication_state: string
+          published_at: string | null
+          published_on: string
+          seo_description: string | null
+          seo_title: string | null
+          slug: string
+          sources: NonNullable<Json>
+          summary: string
+          tags: string[]
+          title: string
+          translations: NonNullable<Json>
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body_html?: string
+          category?: string
+          cover_image_alt?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_precision?: string
+          historical_urls?: string[]
+          id?: string
+          origin?: string
+          original_language?: string
+          provenance_note?: string | null
+          publication_state?: string
+          published_at?: string | null
+          published_on?: string
+          seo_description?: string | null
+          seo_title?: string | null
+          slug: string
+          sources?: NonNullable<Json>
+          summary?: string
+          tags?: string[]
+          title: string
+          translations?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body_html?: string
+          category?: string
+          cover_image_alt?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_precision?: string
+          historical_urls?: string[]
+          id?: string
+          origin?: string
+          original_language?: string
+          provenance_note?: string | null
+          publication_state?: string
+          published_at?: string | null
+          published_on?: string
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string
+          sources?: NonNullable<Json>
+          summary?: string
+          tags?: string[]
+          title?: string
+          translations?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -2725,6 +2912,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "resource_suggestions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "public_unit_coverage_v1"
+            referencedColumns: ["course_id"]
+          },
+          {
             foreignKeyName: "resource_suggestions_curricular_unit_id_fkey"
             columns: ["curricular_unit_id"]
             isOneToOne: false
@@ -2750,6 +2944,13 @@ export type Database = {
             columns: ["curricular_unit_id"]
             isOneToOne: false
             referencedRelation: "kf_curricular_triage_v1"
+            referencedColumns: ["unit_id"]
+          },
+          {
+            foreignKeyName: "resource_suggestions_curricular_unit_id_fkey"
+            columns: ["curricular_unit_id"]
+            isOneToOne: false
+            referencedRelation: "public_unit_coverage_v1"
             referencedColumns: ["unit_id"]
           },
           {
@@ -3141,6 +3342,13 @@ export type Database = {
             referencedRelation: "kf_curricular_triage_v1"
             referencedColumns: ["unit_id"]
           },
+          {
+            foreignKeyName: "unit_videos_curricular_unit_id_fkey"
+            columns: ["curricular_unit_id"]
+            isOneToOne: false
+            referencedRelation: "public_unit_coverage_v1"
+            referencedColumns: ["unit_id"]
+          },
         ]
       }
       video_classifications: {
@@ -3215,6 +3423,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "video_classifications_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "public_unit_coverage_v1"
+            referencedColumns: ["course_id"]
+          },
+          {
             foreignKeyName: "video_classifications_curricular_unit_id_fkey"
             columns: ["curricular_unit_id"]
             isOneToOne: false
@@ -3240,6 +3455,13 @@ export type Database = {
             columns: ["curricular_unit_id"]
             isOneToOne: false
             referencedRelation: "kf_curricular_triage_v1"
+            referencedColumns: ["unit_id"]
+          },
+          {
+            foreignKeyName: "video_classifications_curricular_unit_id_fkey"
+            columns: ["curricular_unit_id"]
+            isOneToOne: false
+            referencedRelation: "public_unit_coverage_v1"
             referencedColumns: ["unit_id"]
           },
           {
@@ -3758,6 +3980,49 @@ export type Database = {
         }
         Relationships: []
       }
+      public_unit_coverage_v1: {
+        Row: {
+          collection_count: number | null
+          course_code: string | null
+          course_id: string | null
+          coverage_status: string | null
+          curricular_category: string | null
+          elective_group: string | null
+          official_hours: number | null
+          reading_count: number | null
+          semester: number | null
+          unit_code: string | null
+          unit_id: string | null
+          unit_object_id: string | null
+          unit_title: string | null
+          video_count: number | null
+          year: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["unit_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["unit_object_id"]
+            isOneToOne: true
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "curricular_units_learning_object_id_fkey"
+            columns: ["unit_object_id"]
+            isOneToOne: true
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       public_youtube_creator_catalog_v1: {
         Row: {
           catalogued_public_videos: number | null
@@ -3989,6 +4254,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      edit_cultural_path_draft_v1: {
+        Args: { p_expected_snapshot: Json; p_members: Json; p_path: string }
+        Returns: Json
+      }
       enqueue_kf_curation_access_alert: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -4029,6 +4298,7 @@ export type Database = {
           video_id: string
         }[]
       }
+      get_cultural_path_review_v1: { Args: { p_path: string }; Returns: Json }
       get_editor_ifes_course_quality_v1: {
         Args: { p_course_code?: string }
         Returns: {
@@ -4053,10 +4323,6 @@ export type Database = {
           item_count: number
           value: string
         }[]
-      }
-      get_cultural_path_review_v1: {
-        Args: { p_path: string }
-        Returns: Json
       }
       get_editorial_sequence_order_v1: {
         Args: { p_slug: string }
@@ -4308,6 +4574,16 @@ export type Database = {
           teacher_reviewed: boolean
           topics: Json
           videos: Json
+        }[]
+      }
+      get_public_unit_coverage_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          course_id: string
+          resources: number
+          title: string
+          types: Json
+          unit_id: string
         }[]
       }
       get_public_unit_facet_groups_v1: {
@@ -4760,6 +5036,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      list_cultural_path_review_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       list_editor_course_review_queue_v1: {
         Args: { p_course_code?: string; p_limit?: number; p_offset?: number }
         Returns: {
@@ -4858,14 +5138,6 @@ export type Database = {
           video_title: string
           youtube_id: string
         }[]
-      }
-      edit_cultural_path_draft_v1: {
-        Args: { p_expected_snapshot: Json; p_members: Json; p_path: string }
-        Returns: Json
-      }
-      list_cultural_path_review_v1: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
       }
       list_my_editorial_sequences_v1: {
         Args: { p_limit?: number; p_user_id: string }
@@ -5376,6 +5648,18 @@ export type Database = {
           summary: string
           title: string
         }[]
+      }
+      search_public_resources_bibliographic_candidate: {
+        Args: {
+          p_area?: string
+          p_language?: string
+          p_object_type?: string
+          p_page?: number
+          p_page_size?: number
+          p_search?: string
+          p_tag?: string
+        }
+        Returns: Json
       }
       search_public_resources_v2: {
         Args: {

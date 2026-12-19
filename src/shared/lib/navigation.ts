@@ -23,6 +23,7 @@ const privateDestinations = [
   '/editor/culture',
   '/editor/knowledge-factory',
   '/editor/project-credits',
+  '/editor/publications',
   '/editor/email-templates',
   '/editor/community',
   '/editor/playlists',

@@ -6,6 +6,7 @@ import { suggestionKeys } from '@/entities/suggestion/suggestion.keys';
 import { sequenceKeys } from '@/entities/sequence/sequence.keys';
 import { barbarizadorKeys } from '@/entities/barbarizador/barbarizador.keys';
 import { feedbackKeys } from '@/entities/feedback/feedback.keys';
+import { publicationKeys } from '@/entities/publication/publication.keys';
 
 describe('FACODI query isolation', () => {
   it('separates public filters and pagination', () => {
@@ -88,5 +89,14 @@ describe('FACODI query isolation', () => {
     expect(sequenceKeys.challengeCompletions('challenge-a', '2026-12')).not.toEqual(sequenceKeys.challengeCompletions('challenge-a', '2027-01'));
     expect(sequenceKeys.forVideo('v1').slice(0, 3)).toEqual(['facodi', 'sequences', 'public']);
     expect(sequenceKeys.videoCompletion('alice', 'v1').slice(0, 4)).toEqual(sequenceKeys.progressAll('alice'));
+  });
+
+  it('separates public news filters from editor-scoped publication caches', () => {
+    expect(publicationKeys.published('pt')).not.toEqual(publicationKeys.published('en'));
+    expect(publicationKeys.published('pt', { category: 'event' })).not.toEqual(publicationKeys.published('pt'));
+    expect(publicationKeys.published('pt', { profileId: 'a' })).not.toEqual(publicationKeys.published('pt', { profileId: 'b' }));
+    expect(publicationKeys.editorList('alice')).not.toEqual(publicationKeys.editorList('bob'));
+    expect(publicationKeys.editorDetail('alice', 'x').slice(0, 3)).toEqual(publicationKeys.editorAll('alice'));
+    expect(publicationKeys.editorAll('alice').slice(0, 2)).not.toEqual(publicationKeys.all());
   });
 });

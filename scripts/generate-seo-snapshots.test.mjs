@@ -33,7 +33,7 @@ function run(url, overrides = {}, target = script) {
 async function serve(catalogue = {}, { failure, cap = 1, failSequences = false } = {}) {
   const requests = [];
   const tables = { courses: [], curricular_units: [], learning_objects: [sequence],
-    learning_object_relations: [], youtube_videos: [], ...catalogue };
+    learning_object_relations: [], youtube_videos: [], publications: [], project_profiles: [], ...catalogue };
   server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1');
     const table = url.pathname.replace('/rest/v1/', '');
@@ -96,7 +96,7 @@ describe('static SEO build', () => {
         status: 'active', metadata: { youtube_video_id: 'aaaaaaaaaaa' } }],
     }, { failSequences: true });
     await run(url);
-    expect(requests.every(({ table }) => ['courses', 'curricular_units', 'learning_objects'].includes(table))).toBe(true);
+    expect(requests.every(({ table }) => ['courses', 'curricular_units', 'learning_objects', 'publications', 'project_profiles'].includes(table))).toBe(true);
     for (const { query } of requests.filter(({ table }) => table === 'curricular_units')) {
       expect(query).toMatchObject({ published: 'eq.true', status: 'eq.active', 'courses.published': 'eq.true', 'courses.status': 'eq.active' });
     }
@@ -117,6 +117,35 @@ describe('static SEO build', () => {
     expect(await read('resources/calculo.html')).toContain('<html lang="en">');
   });
 
+  it('publishes news, credited public people and an RSS feed from published rows only', async () => {
+    await prepare();
+    const person = { id: id(301), slug: 'ana', display_name: 'Ana Lopes', role_label: 'Curadora', headline: 'Curadoria aberta',
+      description: 'Bio pública.', affiliation: null, photo_url: null, links: [{ kind: 'github', url: 'https://github.com/ana' }, { url: 'javascript:x' }] };
+    const article = { id: id(302), slug: 'lancamento', category: 'event', tags: ['sea-eu'], original_language: 'pt', title: 'FACODI & Gdańsk',
+      summary: 'Apresentação pública.', published_on: '2026-05-14', date_precision: 'day', seo_title: null, seo_description: null,
+      cover_image_url: null, cover_image_alt: null, updated_at: null,
+      people: [
+        { role: 'author', sort_order: 0, profile: { slug: 'ana', entity_kind: 'person', display_name: 'Ana Lopes', website_url: null } },
+        { role: 'reviewer', sort_order: 1, profile: null },
+      ] };
+    const { url, requests } = await serve({ learning_objects: [sequence], publications: [article], project_profiles: [person] }, { cap: 10 });
+    await run(url);
+    expect(requests.find(({ table }) => table === 'publications')?.query).toMatchObject({ publication_state: 'eq.published' });
+    expect(requests.find(({ table }) => table === 'project_profiles')?.query)
+      .toMatchObject({ entity_kind: 'eq.person', publication_state: 'eq.published', verification_state: 'eq.verified_public' });
+    const xml = await read('sitemap.xml');
+    for (const route of ['/news', '/news/lancamento', '/people/ana']) expect(xml).toContain(`<loc>https://facodi.com${route}</loc>`);
+    const news = await read('news/lancamento.html');
+    expect(news).toContain('"@type":"NewsArticle"');
+    expect(news).toContain('href="/people/ana"');
+    expect(await read('people/ana.html')).toContain('href="/news/lancamento"');
+    expect(await read('people/ana.html')).not.toContain('javascript:');
+    const feed = await read('news/feed.xml');
+    expect(feed).toContain('<title>FACODI &amp; Gdańsk</title>');
+    expect(feed).toContain('<link>https://facodi.com/news/lancamento</link>');
+    expect(await read('llms.txt')).toContain('https://facodi.com/people/ana');
+  });
+
   it('has no 500-sequence RPC ceiling and follows truncated API pages to completion', async () => {
     await prepare();
     const resources = Array.from({ length: 501 }, (_, n) => ({ ...sequence, id: id(n + 1), slug: 'sequence-' + n }));
@@ -124,7 +153,7 @@ describe('static SEO build', () => {
     await run(url);
     const xml = await read('sitemap.xml');
     expect(xml.match(/<loc>https:\/\/facodi.com\/sequences\//g)).toHaveLength(501);
-    expect(requests.every(({ table }) => table === 'courses' || table === 'curricular_units' || table === 'learning_objects')).toBe(true);
+    expect(requests.every(({ table }) => ['courses', 'curricular_units', 'learning_objects', 'publications', 'project_profiles'].includes(table))).toBe(true);
   });
 
   it('does not give external, inactive or alias playlists an editorial sequence route', async () => {
