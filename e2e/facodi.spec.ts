@@ -385,11 +385,16 @@ function authFixture(role?: string) {
   return { access_token: token, refresh_token: 'test-refresh-token', token_type: 'bearer', expires_in: 3600, expires_at: now + 3600, user };
 }
 
+function authStorageKey() {
+  const env = loadEnv('development', process.cwd(), 'VITE_SUPABASE_');
+  const url = process.env.VITE_SUPABASE_URL || env.VITE_SUPABASE_URL;
+  if (!url) throw new Error('VITE_SUPABASE_URL is required for authenticated browser tests');
+  return `sb-${new URL(url).hostname.split('.')[0]}-auth-token`;
+}
+
 async function seedAuth(page: Page, role?: string) {
-  const { VITE_SUPABASE_URL } = loadEnv('development', process.cwd(), 'VITE_SUPABASE_');
-  const project = new URL(VITE_SUPABASE_URL).hostname.split('.')[0];
   await page.addInitScript(({ key, session }) => localStorage.setItem(key, JSON.stringify(session)), {
-    key: `sb-${project}-auth-token`,
+    key: authStorageKey(),
     session: authFixture(role),
   });
 }
@@ -413,10 +418,10 @@ for (const language of ['pt', 'en', 'es', 'fr']) {
     test(`header stays on one row for an admin in ${language} at ${width}px`, async ({ page }) => {
       const session = authFixture('admin');
       await mockAuth(page, 'admin');
-      await page.addInitScript(({ session, language }) => {
-        localStorage.setItem('sb-wvkjainfwsyiyfcmbtid-auth-token', JSON.stringify(session));
+      await page.addInitScript(({ session, language, storageKey }) => {
+        localStorage.setItem(storageKey, JSON.stringify(session));
         sessionStorage.setItem('i18nextLng', language);
-      }, { session, language });
+      }, { session, language, storageKey: authStorageKey() });
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/about');
       const header = page.getByRole('banner');
@@ -1605,7 +1610,7 @@ test('learner submits the analysed link and can follow its screening verdict in 
 
 test('the personal area opens the suggestions history directly', async ({ page }) => {
   await mockAuth(page);
-  await page.addInitScript(session => localStorage.setItem('sb-wvkjainfwsyiyfcmbtid-auth-token', JSON.stringify(session)), authFixture());
+  await seedAuth(page);
   await page.goto('/dashboard');
   await page.getByRole('link', { name: /My suggestions/ }).click();
   await expect(page).toHaveURL('/suggest#suggest-history');

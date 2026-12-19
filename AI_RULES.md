@@ -8,10 +8,11 @@
 - **lucide-react** for consistent, lightweight icon set
 - **React Query (tanstack/react-query)** for data fetching, caching, and background updates
 - **React Hook Form** with **Zod** for form state management and validation
-- **ESLint** + TypeScript for code quality and static checks
+- **Bun lint/check** for static checks, using the existing ESLint-compatible configuration
 - **Vite 8** as the build tool and dev server (already configured)
 - **Bun** as the only package manager and script runner
-- **Vitest** + React Testing Library for unit and component tests
+- **Vitest** + React Testing Library for UI/StyleX tests; **bun test** for
+  Node-compatible script tests
 
 ## Current Compatibility Notes (July 2026)
 - `tailwindcss` stays pinned to `3.4.19` until the remaining consumers are migrated.
@@ -30,9 +31,9 @@
 | **Forms** | React Hook Form + Zod schema validation | Centralizes validation logic; avoid uncontrolled form inputs or manual state for form fields |
 | **Icons & Images** | lucide-react for icons; public static assets in `public/`; imported code assets may live under `src/assets/` if introduced | Keep the generic social preview at `public/placeholder.png` |
 | **Utilities / Helpers** | Keep `src/lib/utils.ts` for `cn()` only; place business/shared utilities in `src/shared/lib/` | Matches project architecture conventions |
-| **Testing** | Vitest + React Testing Library + user-event | Follow React Testing Library guidelines; avoid testing implementation details |
-| **Package Manager** | Bun only (`bun install`, `bun run`, `bunx`) | Keep `bun.lock` as the only lockfile; do not add pnpm, npm, or Yarn lockfiles |
-| **Code Quality** | ESLint plus `bun run typecheck` | Run `bun run lint` and `bun run typecheck` when relevant; do not disable rules without justification |
+| **Testing** | Vitest for browser/StyleX; `bun test` for scripts + React Testing Library + user-event | Keep specialized Vite transforms; follow React Testing Library guidelines |
+| **Package Manager** | Bun 1.5 only (`bun install`, `bun run`, `bunx`) | Keep `bun.lock` as the only lockfile; do not add pnpm, npm, or Yarn lockfiles |
+| **Code Quality** | `bun lint` plus `bun check` through package scripts | Run `bun run lint` and `bun run typecheck` when relevant; do not disable rules without justification |
 | **Absolute Imports** | Configured via `tsconfig.json` (`@/*`) | Use `@/` alias for imports from `src/`; avoid relative paths like `../../../components` |
 | **File Organization** | - Entities: `src/entities/` (types/api/query keys) <br> - Features: `src/features/` (query/mutation orchestration) <br> - Components: `src/components/` (UI by domain) <br> - Pages: `src/pages/` (routes) <br> - Shared: `src/shared/` (cross-domain code, validation, API clients) | Follow Feature-Sliced conventions used by the current codebase |
 
