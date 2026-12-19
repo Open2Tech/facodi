@@ -5244,6 +5244,44 @@ export type Database = {
           verification_scope: string
         }[]
       }
+      list_editor_curricular_review_queue_v1: {
+        Args: { p_course_id: string }
+        Returns: {
+          content_fingerprint: string
+          course_id: string
+          issue_key: string
+          item_title: string
+          last_reviewed_at: string
+          latest_editorial_decision: string
+          latest_editorial_note: string
+          module_id: string
+          module_position: number
+          module_slug: string
+          relation_id: string
+          review_content: Json
+          review_is_current: boolean
+          reviewer_eligible: boolean
+          unit_id: string
+          unit_title: string
+        }[]
+      }
+      list_editor_curricular_review_targets_v1: {
+        Args: { p_course_id: string; p_relation_id?: string }
+        Returns: {
+          content_fingerprint: string
+          course_id: string
+          issue_key: string
+          item_title: string
+          module_id: string
+          module_position: number
+          module_slug: string
+          relation_id: string
+          review_content: Json
+          reviewer_eligible: boolean
+          unit_id: string
+          unit_title: string
+        }[]
+      }
       list_editor_ifes_source_quality_issues_v1: {
         Args: { p_limit?: number }
         Returns: {
@@ -5693,6 +5731,16 @@ export type Database = {
       }
       record_editor_course_review_v1: {
         Args: { p_decision: string; p_issue_key: string; p_review_note: string }
+        Returns: string
+      }
+      record_editor_curricular_review_v1: {
+        Args: {
+          p_course_id: string
+          p_decision: string
+          p_expected_fingerprint: string
+          p_relation_id: string
+          p_review_note: string
+        }
         Returns: string
       }
       record_editor_school_review_v1: {

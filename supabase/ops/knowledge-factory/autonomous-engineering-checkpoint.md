@@ -1616,3 +1616,76 @@ worktree or production data was removed.
   - `project_milestones.date_label` is PT-only.
   - The About ecosystem cards are still legacy Tailwind.
 - Next: `key_facts` fields in the editor form, localized milestone dates, and migrating the ecosystem grid to a ruled StyleX directory.
+
+### Curricular review ledger — 2026-12-19 (cycle 3)
+
+- #844 merged at `1d40fc4769d41578fea6f97de4b1eca425e63462` after both
+  CI and Cloudflare frontend quality passed; documents and tests only,
+  not a release of educational content.
+- Live ledger `course_editorial_review_decisions` currently has zero
+  decisions. Its issue-key constraint and INSERT policies originally
+  support Cariacica Administração and school-module workflow only.
+  Current candidates: 21 UC→module links (16 Ibatiba, 5 Cachoeiro);
+  9 additional module→source links are covered by the review payload,
+  not separate misleading UC review tasks. Source content stays separate.
+- Implementation proposal in [SQL](./proposals/curricular-review-ledger-v1.sql)
+  and [transactional regression](./proposals/curricular-review-ledger-v1.test.sql):
+  reuses existing append-only decision ledger, existing roles and
+  candidate relation metadata; per-course queue, per-association (not
+  just per-module) version-bound review receipt, no hardcoded course list
+  in executable logic. Candidate status, explicit review scopes,
+  published active course/UC and module state are required.
+  SHA-256 binds curriculum context, relation, module and direct contains
+  links/source objects. Review decisions remain editorial only, distinct
+  from teacher approval or release. SECURITY INVOKER, authenticated-only
+  RPC EXECUTE, role/uid and anonymous-sign-in checks; direct INSERT policy
+  rechecks exact current scope, target, actor, timestamp and hash.
+  Recorded authors cannot review their own associations; system-authored
+  objects have no recorded author, so genuine independent editorial
+  review is still required by policy. No privileged roles assigned.
+- Two bounded rollback rehearsals and the exact committed SQL/test
+  pair executed successfully against the live schema:
+  16 + 5 queue rows; old course queue remains available; unknown course
+  isolated; current receipt recorded and displayed in transaction;
+  stale hash, cross-course, forged direct insert, modified relation,
+  modified direct source and recorded-author self-review rejected;
+  student read/write, anonymous-auth read and anon execute rejected.
+  The simulated decision was revision_required solely inside rollback,
+  not editorial_verified. Fresh readback after rehearsal: zero
+  persisted decisions, no installed proposal, zero test mutations.
+  No public RLS change, deployment, or migration ledger addition.
+- Strengthened live source evidence for 5 pending Cachoeiro links
+  (Programação I/II and Banco de Dados): official [course profile](https://cachoeiro.ifes.edu.br/cursos/tecnicos/tecnico-em-informatica-para-internet),
+  [concomitante matrix](https://cachoeiro.ifes.edu.br/images/stories/direcao_ensino/matriz_curricular_dos_cursos/Matriz_curricular_curso_T%C3%A9cnico_em_Inform%C3%A1tica_para_Internet_Concomitante.pdf)
+  and [CONSUP/IFES 225/2024](https://ifes.edu.br/images/stories/Resolu%C3%A7%C3%A3o_CS_225_2024_-__Autoriza_a_oferta_do_Curso_T%C3%A9cnico_em_Inform%C3%A1tica_para_Internet_Concomitante_ao_Ensino_M%C3%A9dio_do_Campus_Cachoeiro.pdf);
+  three 60h subjects confirmed, profile supports coding/testing/Web DB.
+  Full ementário still unverified; integrated 3,000h PPC is not equivalent.
+  Idempotent exact replay returned zero updates, fresh read confirmed 5.
+  Anon still sees zero links from both batches. No new objects or links.
+- Next: security/code review of proposal before converting into an
+  exact versioned migration, regenerate server types from deployed schema,
+  integrate the existing protected editorial UI and validate authenticated
+  flow. The release step must compare the latest genuine independent
+  review's fingerprint to the current content/association and verify
+  the correct public visibility path; there is deliberately no auto-release
+  RPC here. Direct-source snapshot is not exhaustive recursive content or
+  live external link availability verification. No authenticated browser
+  progress test or new public coverage claimed.
+
+
+### Curricular editor migration — 2026-12-19 (cycle 4)
+
+- #846 proposal CI and Cloudflare frontend quality passed at 52b20535;
+  merged concurrent main checkpoint edits without overwriting them
+  (4d295e2e; comparison to main showed only the 3 intended files).
+- Re-ran full rollback regression on current live schema before deployment.
+  Applied named Supabase migration `facodi_curricular_review_ledger_v1`;
+  generated ledger version `20261219204756`, byte-exact SQL
+  (MD5 dd17b331dc3a2a4841ff4f3cdde7e1aa). Supabase CLI unavailable in
+  executor; remote migration connector assigned the exact ledger version.
+- Readback: three new SECURITY INVOKER functions, authenticated EXECUTE,
+  anon/service_role no EXECUTE; actual role-bound regression after
+  deployment passed in rollback. No publication or fake decision persisted.
+  Regenerated types directly using the Supabase generator for facodi.
+- Next: connect the existing editor course-quality view, test the
+  version-bound review submission and preserve independent human review.
