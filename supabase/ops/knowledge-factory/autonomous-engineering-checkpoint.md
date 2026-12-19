@@ -1409,3 +1409,13 @@ worktree or production data was removed.
   hashes identical to the direct query. DB time is 60–140 ms warm, against
   6 × ~150 ms before. Test SQL functions per role in separate sessions,
   because a cached plan keeps the first role's RLS.
+- Post-merge verification (2026-12-19 15:20 UTC, after #829 and #831):
+  `bun run db:drift` reports 101 remote FACODI migrations, 0 unversioned and
+  0 unapplied, including `20261219180000` from #829. Live anonymous
+  Data API check: `list_course_learning_assets_v1` with the 40 densest parents
+  returns 200 and 869 relations (~0.9 s warm, 2.0 s cold, 791 KB).
+  `kf_educational_coverage_summary_v1` returns 401 to anonymous callers. Edge
+  logs show no 5xx on `learning_object_relations` after the 15:10 deploy
+  (14 earlier in the 24 h window, the last at 14:47). The only later 500 was
+  a manual curl on `kf_refresh_curricular_depth_snapshot_v1`; its retry
+  55 s later returned 200.
