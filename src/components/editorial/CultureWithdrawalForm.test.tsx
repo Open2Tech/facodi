@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { CultureWithdrawalForm } from './CultureWithdrawalForm';
-import { cultureWithdrawalPayload, cultureWithdrawalSnapshot } from '@/entities/course/cultureWithdrawal';
+import { cultureWithdrawalPayload, cultureWithdrawalSnapshot } from '@/entities/culture/cultureWithdrawal';
 
 const stamp = '2026-01-01T00:00:00.123456Z';
 const snapshot = { objectId: 'obj', objectUpdatedAt: stamp, videoUpdatedAt: stamp, sourceUpdatedAt: stamp };

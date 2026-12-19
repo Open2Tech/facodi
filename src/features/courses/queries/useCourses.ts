@@ -1,11 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unitQueryOptions } from './unitQuery';
 import { courseKeys } from '@/entities/course/course.keys';
-import { listCultureFacets, listCultureResources, listCultureReview, releaseReviewedCulturalVideo, withdrawReviewedCulturalVideo } from '@/entities/course/course.api';
 import { listCourseCurriculumArchives } from '@/entities/course/curriculumArchive.api';
-import type { CultureWithdrawalPayload } from '@/entities/course/cultureWithdrawal';
-import type { CultureReleasePayload } from '@/entities/course/cultureRelease';
-import type { CultureParams } from '@/entities/course/culture';
 import { listCommunityCourses, getResourceContext, listChannelVideos, listFeaturedVideos, listContainedVideos, changePublication, findContentOptions, getCatalogCounts, getCourse, listCourseUnits, getObjectTypeFacets, getOverview, getUnitFacets, getResource, listPublicCourses, listEditorial, listUnits, saveContent } from '@/entities/course/course.api';
 import type { CatalogParams, ContentKind } from '@/entities/course/course.types';
 import { useAuth } from '@/features/auth/useAuth';
@@ -26,42 +22,6 @@ export function useUnitFacets() {
 }
 export function useUnit(courseSlug: string, unitSlug: string) {
   return useQuery(unitQueryOptions(courseSlug, unitSlug));
-}
-export function useCultureReview(page: number, enabled = true) {
-  const { user, role } = useAuth();
-  return useQuery({ queryKey: courseKeys.cultureReview(user?.id ?? '', page), queryFn: ({ signal }) => listCultureReview(page, signal), enabled: enabled && !!user && !user.is_anonymous && canAccessFacodiRoute(role, 'editor') });
-}
-export function useCultureRelease() {
-  const client = useQueryClient();
-  const { user, role } = useAuth();
-  return useMutation({
-    mutationFn: (payload: CultureReleasePayload) => {
-      if (!user || user.is_anonymous || !canAccessFacodiRoute(role, 'editor')) throw new Error('culture_editor_required');
-      return releaseReviewedCulturalVideo(payload);
-    },
-    retry: false,
-    onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
-    onError: () => client.invalidateQueries({ queryKey: ['facodi', 'private', user?.id ?? '', 'culture-review'] }),
-  });
-}
-export function useCultureWithdrawal() {
-  const client = useQueryClient();
-  const { user, role } = useAuth();
-  return useMutation({
-    mutationFn: (payload: CultureWithdrawalPayload) => {
-      if (!user || user.is_anonymous || !canAccessFacodiRoute(role, 'editor')) throw new Error('culture_editor_required');
-      return withdrawReviewedCulturalVideo(payload);
-    },
-    retry: false,
-    onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
-    onError: () => client.invalidateQueries({ queryKey: ['facodi', 'private', user?.id ?? '', 'culture-review'] }),
-  });
-}
-export function useCultureFacets(enabled = true) {
-  return useQuery({ queryKey: courseKeys.cultureFacets(), queryFn: ({ signal }) => listCultureFacets(signal), enabled });
-}
-export function useCultureResources(params: CultureParams, enabled = true) {
-  return useQuery({ queryKey: courseKeys.culture(params), queryFn: ({ signal }) => listCultureResources(params, signal), enabled });
 }
 export function useResourceContext(resource: { id: string; object_type: string } | null | undefined) {
   return useQuery({

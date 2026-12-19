@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   list: vi.fn(), release: vi.fn(), withdraw: vi.fn(), auth: { user: { id: 'editor-a', is_anonymous: false }, role: 'editor' },
 }));
 vi.mock('@/features/auth/useAuth', () => ({ useAuth: () => mocks.auth }));
-vi.mock('@/entities/course/course.api', () => ({
+vi.mock('@/entities/culture/culture.api', () => ({
   listCultureReview: mocks.list, releaseReviewedCulturalVideo: mocks.release, withdrawReviewedCulturalVideo: mocks.withdraw,
 }));
 

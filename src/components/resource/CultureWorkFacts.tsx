@@ -1,7 +1,7 @@
 import type { Json } from '@/integrations/supabase/types';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { cultureCountryLabel, cultureWorkFacts } from '@/entities/course/culture';
+import { cultureCountryLabel, cultureWorkFacts } from '@/entities/culture/culture';
 import { formatDuration } from '@/entities/course/video';
 
 export function CultureWorkFacts({ metadata }: { metadata: Json | null }) {

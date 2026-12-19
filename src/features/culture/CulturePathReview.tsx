@@ -1,32 +1,20 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/components/auth/FormField';
 import { PageState } from '@/components/layout/PageState';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
-import { courseKeys } from '@/entities/course/course.keys';
-import { decideCulturalPath, editCulturalPathDraft, listCulturalPathReview, PATH_REVIEW_CHECKS, type CulturalPathDecision, type CulturalPathDraftEdit, type CulturalPathReview } from '@/entities/course/culturePath.api';
+import { PATH_REVIEW_CHECKS, type CulturalPathDecision, type CulturalPathDraftEdit, type CulturalPathReview } from '@/entities/culture/culturePath.api';
+import { useCulturePathReview } from '@/features/culture/useCultureReview';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 import { plainText } from '@/shared/lib/text';
 import { CulturePathDraftEditor } from './CulturePathDraftEditor';
 
 export function CulturePathReview({ reviewerId }: { reviewerId: string }) {
   const { t } = useTranslation();
-  const client = useQueryClient();
-  const key = courseKeys.culturePathsReview(reviewerId);
-  const query = useQuery({ queryKey: key, queryFn: ({ signal }) => listCulturalPathReview(signal) });
-  const decision = useMutation({
-    mutationFn: (payload: CulturalPathDecision) => decideCulturalPath(payload), retry: false,
-    onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
-    onError: () => client.invalidateQueries({ queryKey: key }),
-  });
-  const edit = useMutation({
-    mutationFn: (payload: CulturalPathDraftEdit) => editCulturalPathDraft(payload), retry: false,
-    onSuccess: () => client.invalidateQueries({ queryKey: courseKeys.all }),
-  });
+  const { query, decision, edit } = useCulturePathReview(reviewerId);
   return <section aria-labelledby="culture-path-review" className="space-y-5">
     <h2 id="culture-path-review" className="text-xl font-semibold">{t('culture.pathReview.heading')}</h2>
     <p className="text-sm text-muted-foreground">{t('culture.pathReview.scope')}</p>

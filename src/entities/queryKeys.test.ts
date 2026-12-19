@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { courseKeys } from '@/entities/course/course.keys';
+import { cultureKeys } from '@/entities/culture/culture.keys';
 import { libraryKeys } from '@/entities/library/library.keys';
 import { contributionKeys } from '@/entities/contribution/contribution.keys';
 import { notesKeys } from '@/entities/notes/notes.keys';
@@ -22,13 +23,11 @@ describe('FACODI query isolation', () => {
     expect(libraryKeys.search(base)).not.toEqual(libraryKeys.search({ ...base, search: 'math' }));
     expect(libraryKeys.search(base)).not.toEqual(libraryKeys.search({ ...base, tag: 'logic' }));
     expect(courseKeys.units(base)).not.toEqual(libraryKeys.search(base));
-    const culture = { page: 1, search: '', theme: '' };
-    expect(courseKeys.culture(culture)).not.toEqual(courseKeys.culture({ ...culture, theme: 'history' }));
-    expect(courseKeys.culture(culture)).not.toEqual(courseKeys.culture({ ...culture, page: 2 }));
-    expect(courseKeys.culture(culture)).not.toEqual(libraryKeys.search(base));
-    expect(courseKeys.cultureReview('alice', 1)).not.toEqual(courseKeys.cultureReview('bob', 1));
-    expect(courseKeys.cultureReview('alice', 1)).not.toEqual(courseKeys.cultureReview('alice', 2));
-    expect(courseKeys.cultureReview('alice', 1)).not.toEqual(courseKeys.culture(culture));
+    const culture = { page: 1, search: '', theme: '' } as const;
+    expect(cultureKeys.resources(culture)).not.toEqual(cultureKeys.resources({ ...culture, theme: 'history' }));
+    expect(cultureKeys.resources(culture)).not.toEqual(cultureKeys.resources({ ...culture, page: 2 }));
+    expect(cultureKeys.resources(culture)).not.toEqual(libraryKeys.search(base));
+    expect(cultureKeys.videoReview('alice', 1)).not.toEqual(cultureKeys.resources(culture));
     expect(courseKeys.units(base)).not.toEqual(courseKeys.publicCourses());
     const topics = { search: '', language: '', objectType: '', area: '' };
     expect(libraryKeys.topics(topics)).not.toEqual(libraryKeys.topics({ ...topics, area: 'science' }));
@@ -55,6 +54,11 @@ describe('FACODI query isolation', () => {
     expect(courseKeys.editor('alice', 'courses', params)).not.toEqual(courseKeys.publicCourses());
   });
   it('scopes contribution and review queues to the signed-in account', () => {
+    expect(cultureKeys.videoReview('alice', 1)).not.toEqual(cultureKeys.videoReview('bob', 1));
+    expect(cultureKeys.videoReview('alice', 1)).not.toEqual(cultureKeys.videoReview('alice', 2));
+    expect(cultureKeys.videoReview('alice', 2).slice(0, -1)).toEqual(cultureKeys.videoReviewQueue('alice'));
+    expect(cultureKeys.pathReview('alice')).not.toEqual(cultureKeys.pathReview('bob'));
+    expect(cultureKeys.pathReview('alice')).not.toEqual(cultureKeys.videoReviewQueue('alice'));
     expect(courseKeys.communityReviewResults('alice')).not.toEqual(courseKeys.communityReviewResults('bob'));
     expect(courseKeys.communityProgress('alice', 'course', ['module']).slice(0, 3)).toEqual(courseKeys.communityProgressAll('alice'));
     expect(courseKeys.communityProgressOverview('alice', ['course']).slice(0, 3)).toEqual(courseKeys.communityProgressAll('alice'));

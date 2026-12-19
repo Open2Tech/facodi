@@ -8,13 +8,13 @@ import { Pagination } from '@/components/course/Pagination';
 import { CultureWithdrawalForm } from '@/components/editorial/CultureWithdrawalForm';
 import { CultureReleaseForm } from '@/components/editorial/CultureReleaseForm';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
-import { cultureInfo, culturePublicationState, cultureSourceEvidence, readCultureParams } from '@/entities/course/culture';
-import { cultureWithdrawalSnapshot } from '@/entities/course/cultureWithdrawal';
-import { cultureReviewSnapshot } from '@/entities/course/cultureRelease';
+import { cultureInfo, culturePublicationState, cultureSourceEvidence, readCultureParams } from '@/entities/culture/culture';
+import { cultureWithdrawalSnapshot } from '@/entities/culture/cultureWithdrawal';
+import { cultureReviewSnapshot } from '@/entities/culture/cultureRelease';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
-import { useCultureReview, useCultureRelease, useCultureWithdrawal } from '@/features/courses/queries/useCourses';
-import { CulturePathReview } from '@/features/sequences/CulturePathReview';
+import { useCultureReview, useCultureRelease, useCultureWithdrawal } from '@/features/culture/useCultureReview';
+import { CulturePathReview } from '@/features/culture/CulturePathReview';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 
 export default function EditorCulture() {

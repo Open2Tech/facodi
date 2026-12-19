@@ -90,8 +90,12 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   com erros e estados vazios independentes da biblioteca. Esta descoberta
   deixa de ocupar espaço ao pesquisar, filtrar ou paginar.
   Ver [proposta e limites do explorador](resources-learning-explorer.md).
-  Em `/cultura`, `metadata.culture.version = 1` identifica os metadados
-  culturais. Um tema fora do vocabulário dos filtros não recebe rótulo
+  Em `/cultura`, [`entities/culture`](../src/entities/culture) mantém os
+  contratos do catálogo e da revisão editorial. A página pública e o
+  seletor de vídeos dos percursos usam a mesma consulta em
+  [`features/culture`](../src/features/culture); as filas de revisão têm
+  chaves privadas por utilizador. `metadata.culture.version = 1` identifica
+  os metadados culturais. Um tema fora do vocabulário dos filtros não recebe rótulo
   traduzido nem impede a leitura de coleção e realização. No detalhe,
   os créditos continuam reservados a referências públicas com o contrato,
   o âmbito e a fonte válidos.

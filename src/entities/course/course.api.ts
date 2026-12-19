@@ -1,9 +1,7 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
-import type { CultureWithdrawalPayload } from '@/entities/course/cultureWithdrawal';
-import type { CultureReleasePayload } from '@/entities/course/cultureRelease';
-import { CULTURE_SOURCE_TYPES, cultureFacetOptions, type CultureParams } from '@/entities/course/culture';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import { readAllPages } from '@/shared/api/supabase/pagination';
+import { orIlike, searchPattern } from '@/shared/api/supabase/search';
 import { videoInfo } from '@/entities/course/video';
 import { PUBLIC_LEARNING_OBJECT_STATUSES } from '@/entities/facodi/publication';
 import { unitPath } from '@/entities/course/course.paths';
@@ -62,10 +60,6 @@ export async function listUnitOutcomes(learningObjectId: string, signal?: AbortS
   return data ?? [];
 }
 
-export function searchPattern(search: string) {
-  return `%${search.trim().replace(/[\\%_]/g, '\\$&')}%`;
-}
-
 /** Every published, active course with its count of publicly visible (active) curricular units. */
 export async function listPublicCourses(signal?: AbortSignal): Promise<PublicCourse[]> {
   const catalog = await supabase.rpc('list_public_course_catalog_v1').abortSignal(signal);
@@ -90,62 +84,6 @@ export async function listCommunityCourses(signal?: AbortSignal) {
 }
 
 const UNIT_LIST_FIELDS = 'id, slug, title, code, ects, metadata, year, semester, position, language, courses!inner(slug, code, title, published, status)';
-
-/** PostgREST `or()` value: quoted so commas, dots or parentheses in user search stay literal. */
-function orIlike(columns: string[], search: string) {
-  const value = searchPattern(search).replace(/["\\]/g, '\\$&');
-  return columns.map(column => `${column}.ilike."${value}"`).join(',');
-}
-
-/** The public cultural catalogue uses the same publication and RLS boundary as other resources. */
-// Dynamic JSON projection avoids recursive Supabase type expansion, as with UNIT_OUTLINE_FIELDS.
-const CULTURE_FACET_FIELDS: string = 'country_codes:metadata->culture->country_codes,collection:metadata->culture->>collection_title';
-export async function listCultureFacets(signal?: AbortSignal) {
-  // Narrow projection; no full video records or private provenance are transferred.
-  const rows = await readAllPages<{ country_codes: unknown; collection: unknown }>((from, to) =>
-    supabase.from('learning_objects')
-      .select(CULTURE_FACET_FIELDS)
-      .in('source_type', [...CULTURE_SOURCE_TYPES]).eq('object_type', 'video')
-      .eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES)
-      .contains('metadata', { culture: { version: 1 } })
-      .order('id').range(from, to).abortSignal(signal)
-      .overrideTypes<{ country_codes: unknown; collection: unknown }[], { merge: false }>());
-  return cultureFacetOptions(rows);
-}
-
-export async function listCultureResources({ page, search, theme, country, collection }: CultureParams, signal?: AbortSignal) {
-  let query = supabase.from('learning_objects').select('id,slug,title,language,description,metadata,source_url', { count: 'exact' })
-    .in('source_type', [...CULTURE_SOURCE_TYPES]).eq('object_type', 'video').eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES)
-    .contains('metadata', { culture: { version: 1, ...(theme ? { theme } : {}), ...(country ? { country_codes: [country] } : {}), ...(collection ? { collection_title: collection } : {}) } });
-  if (search.trim()) query = query.or(orIlike(['title', 'description'], search));
-  const { data, error, count } = await query.order('title').order('id').range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  return { items: data ?? [], total: count ?? 0 };
-}
-
-/** The editorial queue reads private provenance only through the existing editor RLS. */
-export async function releaseReviewedCulturalVideo(payload: CultureReleasePayload) {
-  const { data, error } = await supabase.rpc('release_reviewed_cultural_video_v1', payload);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  if (!data) throw new Error('culture_release_receipt_missing');
-  return data;
-}
-
-export async function withdrawReviewedCulturalVideo(payload: CultureWithdrawalPayload) {
-  const { data, error } = await supabase.rpc('withdraw_reviewed_cultural_video_v1', payload);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  if (!data) throw new Error('culture_withdrawal_receipt_missing');
-  return data;
-}
-
-export async function listCultureReview(page: number, signal?: AbortSignal) {
-  const { data, error, count } = await supabase.from('learning_objects')
-    .select('id,slug,title,source_id,source_url,status,published,metadata,created_by,updated_at,external_sources(id,source_url,title,metadata,updated_at),youtube_videos(id,youtube_video_id,canonical_url,status,updated_at,channel_title,metadata)', { count: 'exact' })
-    .eq('source_type', 'tube').eq('object_type', 'video').contains('metadata', { culture: { version: 1 } })
-    .order('published').order('title').order('id').range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  return { items: data ?? [], total: count ?? 0 };
-}
 
 export async function listUnits({ search, page, course, year, semester, sort = 'curriculum' }: CatalogParams, signal?: AbortSignal) {
   // Mirrors the public RLS rule: active unit inside a published, active course.

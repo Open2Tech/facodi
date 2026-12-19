@@ -1,14 +1,12 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/components/auth/FormField';
 import { Pagination } from '@/components/course/Pagination';
-import { courseKeys } from '@/entities/course/course.keys';
-import { listCultureResources } from '@/entities/course/course.api';
-import type { CulturalPathDraftEdit, CulturalPathReview } from '@/entities/course/culturePath.api';
+import type { CulturalPathDraftEdit, CulturalPathReview } from '@/entities/culture/culturePath.api';
+import { useCultureResources } from '@/features/culture/useCulture';
 
 type Member = { video_id: string; title: string; activity: string; ready: boolean };
 
@@ -25,8 +23,7 @@ export function CulturePathDraftEditor({ path, disabled, save, cancel }: {
   const [page, setPage] = useState(1);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const params = { search: search.slice(0, 120), page, theme: '' as const };
-  const catalogue = useQuery({ queryKey: courseKeys.culture(params), queryFn: ({ signal }) => listCultureResources(params, signal) });
+  const catalogue = useCultureResources({ search: search.slice(0, 120), page, theme: '' });
   const blocked = disabled || saving || failed;
   const valid = members.length > 0 && members.length <= 200 && new Set(members.map(m => m.video_id)).size === members.length &&
     members.every(m => m.ready && m.activity.trim().length > 0 && m.activity.trim().length <= 2000);
