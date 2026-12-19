@@ -23,6 +23,7 @@ CREATE TABLE facodi.curricular_units (
 CREATE TABLE facodi.learning_object_relations (
   parent_object_id uuid NOT NULL, child_object_id uuid NOT NULL,
   relation_type text NOT NULL DEFAULT 'contains', position integer, metadata jsonb NOT NULL,
+  created_by_mechanism text NOT NULL DEFAULT 'editor',
   UNIQUE (parent_object_id, child_object_id, relation_type)
 );
 
@@ -112,6 +113,70 @@ BEGIN
   IF facodi.get_public_resource_context_v1(md5('draft')::uuid)
       IS DISTINCT FROM '{"units":[],"sequence":[]}'::jsonb THEN
     RAISE EXCEPTION 'A visible draft must not be accepted as a public resource';
+  END IF;
+END
+$test$;
+
+RESET ROLE;
+CREATE TABLE facodi.youtube_videos (
+  youtube_video_id text PRIMARY KEY, learning_object_id uuid NOT NULL, status text NOT NULL DEFAULT 'published'
+);
+GRANT SELECT ON facodi.youtube_videos TO anon, authenticated;
+INSERT INTO facodi.youtube_videos (youtube_video_id, learning_object_id)
+SELECT name, md5(name)::uuid FROM unnest(ARRAY['current','last','pending','draft']) AS name;
+INSERT INTO facodi.learning_objects (id, slug, title, object_type, published, metadata)
+SELECT md5(slug)::uuid, slug, title, kind, published, details::jsonb
+FROM (VALUES
+  ('activity', 'Original reflection', 'topic', true, '{"guiding_question":"What changes?","suggested_practice":"Try it."}'),
+  ('draft-activity', 'Draft reflection', 'topic', false, '{}'),
+  ('activities', 'Study sequence', 'playlist', true, '{"playlist_type":"facodi_owned_editorial_sequence"}'),
+  ('other-activities', 'Reused video', 'playlist', true, '{"playlist_type":"facodi_owned_editorial_sequence"}'),
+  ('draft-sequence', 'Draft sequence', 'playlist', false, '{"playlist_type":"facodi_owned_editorial_sequence"}')
+) AS objects(slug, title, kind, published, details);
+INSERT INTO facodi.learning_object_relations (parent_object_id, child_object_id, position, metadata, created_by_mechanism)
+SELECT md5(parent)::uuid, md5(child)::uuid, position,
+  '{"relationship":"original_study_checkpoint_for_youtube_video"}'::jsonb || details::jsonb, mechanism
+FROM (VALUES
+  ('current', 'activity', 3, '{}', 'structured_catalog_import'),
+  ('current', 'draft-activity', 1, '{"review_status":"approved"}', 'editor'),
+  ('last', 'activity', 1, '{"review_status":"approved"}', 'editor'),
+  ('pending', 'activity', 1, '{"review_status":"approved"}', 'editor'),
+  ('draft', 'activity', 1, '{"review_status":"approved"}', 'editor'),
+  ('hidden-link', 'activity', 1, '{"review_status":"approved","hidden":true}', 'editor')
+) AS refs(parent, child, position, details, mechanism);
+INSERT INTO facodi.youtube_videos (youtube_video_id, learning_object_id) VALUES ('hidden-link', md5('hidden-link')::uuid);
+INSERT INTO facodi.learning_object_relations (parent_object_id, child_object_id, position, metadata)
+SELECT md5(parent)::uuid, md5('current')::uuid, 1,
+  '{"review_status":"approved","review_scope":"title_and_channel_only"}'::jsonb || details::jsonb
+FROM (VALUES ('activities','{"show_study_reflection":true}'), ('other-activities','{}'),
+  ('draft-sequence','{"show_study_reflection":true}')) AS placements(parent, details);
+
+\ir ../migrations/20261219220000_facodi_public_video_study_reflection.sql
+
+SET LOCAL ROLE anon;
+DO $test$
+BEGIN
+  IF (SELECT to_jsonb(result) FROM facodi.get_public_video_study_reflection_v1('current') result)
+      IS DISTINCT FROM '{"guiding_question":"What changes?","practice_activity":"Try it.","editorial_playlists":[{"playlist_slug":"activities","playlist_title":"Study sequence"}]}'::jsonb
+    OR (SELECT editorial_playlists FROM facodi.get_public_video_study_reflection_v1('last')) IS DISTINCT FROM '[]'::jsonb
+    OR EXISTS (SELECT FROM unnest(ARRAY['not-a-video','pending','draft','hidden-link']) id
+      CROSS JOIN LATERAL facodi.get_public_video_study_reflection_v1(id)) THEN
+    RAISE EXCEPTION 'Expected only published, curricular reflections with their opted-in sequence links';
+  END IF;
+  IF has_function_privilege('service_role', 'facodi.get_public_video_study_reflection_v1(text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Unexpected service_role or PUBLIC execute grant';
+  END IF;
+END
+$test$;
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+DO $test$
+BEGIN
+  IF NOT EXISTS (SELECT FROM facodi.get_public_video_study_reflection_v1('hidden-link'))
+    OR EXISTS (SELECT FROM unnest(ARRAY['pending','draft']) id
+      CROSS JOIN LATERAL facodi.get_public_video_study_reflection_v1(id)) THEN
+    RAISE EXCEPTION 'Expected invoker-specific visibility without pending or draft content';
   END IF;
 END
 $test$;

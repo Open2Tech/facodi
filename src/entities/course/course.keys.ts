@@ -5,7 +5,6 @@ export const courseKeys = {
   all: facodiQueryKey,
   studyYears: (courseCode: string) => ['facodi', courseCode, 'study-years'] as const,
   creatorPlaylists: (courseCode: string) => ['facodi', courseCode, 'creator-playlists'] as const,
-  creatorVideoReflection: (youtubeId: string | null) => ['facodi', 'creator-video-reflection', youtubeId] as const,
   courseGuideProgress: (userId: string | undefined, courseCode: string) => ['facodi', 'ifes-study-modules', userId, courseCode] as const,
   outcomeReviewAll: (userId: string) => ['facodi', 'private', userId, 'outcome-review'] as const,
   outcomeReviewContext: (userId: string, outcomeId: string) => ['facodi', 'private', userId, 'outcome-review', outcomeId, 'context'] as const,

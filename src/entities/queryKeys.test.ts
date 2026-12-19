@@ -14,7 +14,6 @@ describe('FACODI query isolation', () => {
   it('separates public filters and pagination', () => {
     expect(courseKeys.studyYears('a')).not.toEqual(courseKeys.studyYears('b'));
     expect(courseKeys.studyYears('a')).not.toEqual(courseKeys.creatorPlaylists('a'));
-    expect(courseKeys.creatorVideoReflection('a')).not.toEqual(courseKeys.creatorVideoReflection('b'));
     expect(courseKeys.courseGuideProgress('alice', 'a')).not.toEqual(courseKeys.courseGuideProgress('bob', 'a'));
     expect(courseKeys.courseGuideProgress('alice', 'a')).not.toEqual(courseKeys.courseGuideProgress('alice', 'b'));
     const base = { page: 1, search: '', language: '' };
@@ -38,6 +37,7 @@ describe('FACODI query isolation', () => {
     expect(courseKeys.linkedAssets('a', ['video'])).not.toEqual(courseKeys.linkedAssets('a', ['playlist']));
   });
   it('keeps resource details, curricular context and channel recommendations separate', () => {
+    expect(libraryKeys.videoStudyReflection('a')).not.toEqual(libraryKeys.videoStudyReflection('b'));
     expect(libraryKeys.resource('a')).not.toEqual(libraryKeys.resource('b'));
     expect(libraryKeys.resource('a')).not.toEqual(libraryKeys.resourceContext('a'));
     expect(libraryKeys.resourceContext('a')).not.toEqual(courseKeys.unitVideos('a'));

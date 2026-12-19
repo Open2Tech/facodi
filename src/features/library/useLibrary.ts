@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
-import { getResource, getResourceContext, listChannelVideos, listFeaturedVideos, listPublicResourceTopics, listResources, type ResourceFacet, type ResourceSearchParams, type ResourceTopicParams } from '@/entities/library/library.api';
+import { getResource, getResourceContext, getVideoStudyReflection, listChannelVideos, listFeaturedVideos, listPublicResourceTopics, listResources, type ResourceFacet, type ResourceSearchParams, type ResourceTopicParams } from '@/entities/library/library.api';
 import { libraryKeys } from '@/entities/library/library.keys';
 
 const allTopics: ResourceTopicParams = { search: '', language: '', objectType: '', area: '' };
@@ -40,6 +40,14 @@ export function useResourceContext(resource: { id: string; object_type: string }
   return useQuery({
     queryKey: libraryKeys.resourceContext(resource.id),
     queryFn: ({ signal }) => getResourceContext(resource, signal),
+  });
+}
+
+export function useVideoStudyReflection(youtubeId: string) {
+  return useQuery({
+    queryKey: libraryKeys.videoStudyReflection(youtubeId),
+    queryFn: ({ signal }) => getVideoStudyReflection(youtubeId, signal),
+    staleTime: 5 * 60_000,
   });
 }
 
