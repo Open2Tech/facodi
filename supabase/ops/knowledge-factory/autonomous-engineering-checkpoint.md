@@ -1461,3 +1461,128 @@ worktree or production data was removed.
 - 18:58–18:59: four 500s on unrelated endpoints coincided with ad-hoc maintenance SQL (45 s timeout) and a full Bun catalogue scan. Run heavy manual audits outside peak use and keep them bounded.
 - Postgres logs repeat `database "postgres" has a collation version mismatch` (recorded 153.120, actual 153.121). The fix is a database-wide reindex of collation-dependent indexes followed by `ALTER DATABASE postgres REFRESH COLLATION VERSION`; it locks tables shared with Tube O2, so it needs an explicit owner decision and a quiet window.
 - Build-time SEO export (`scripts/seo-public-catalogue-reader.mjs`) is the main source of full `courses`/`curricular_units` scans (one per build, ~0.25 s per page); bounded and intentional.
+
+
+### Source-first IFES Ibatiba curriculum enrichment — 2026-12-19 (initial batch)
+
+- Live `facodi.kf_curricular_depth_rows_v1`: 1,775 rows; 79 with zero
+  recognised public materials, 357 with zero counted playlists,
+  184 with 1–2 materials, 276 with zero structured objects. These counts
+  measure coverage signals, not curriculum mastery. Of the 79 empty rows,
+  74 are IFES (Cariacica Production Engineering 46/66, Ibatiba Informatics
+  11/20, Cachoeiro Internet Informatics 10/20, Cariacica Logistics 7/20).
+  The remaining five are UAlg open elective placeholders, not taught
+  subjects; do not generate sequences for them.
+- Ibatiba's Lógica de Programação (IFES-IBA-INF-SUB-2025-02) and
+  Programação Orientada a Objetos (IFES-IBA-INF-SUB-2025-06) are published
+  mandatory units with 0 recognised public materials/playlists/modules.
+  Their existing published guide objects and historical relation candidates
+  are present, but not visible through current public relation policies.
+  Retain their history; do not change provenance or RLS to release them.
+- Foundation: [official PPC p. 30](https://ibatiba.ifes.edu.br/images/stories/PPC_-_T%C3%A9cnico_em_Inform%C3%A1tica_-_Final.pdf#page=30)
+  (90h; C-compatible logic/algorithms, data/flow, arrays/matrices, functions,
+  pointers and files) and [p. 37](https://ibatiba.ifes.edu.br/images/stories/PPC_-_T%C3%A9cnico_em_Inform%C3%A1tica_-_Final.pdf#page=37)
+  (60h; classes, inheritance, abstraction, exceptions and persistence).
+  Source checks via publicly available primary publisher pages; not
+  independent teacher review or official assessment alignment.
+- Persisted production batch `facodi_ifes_ibatiba_enrichment_20261219_v1`:
+  eight new draft modules (four per UC) in existing learning_objects, 16
+  ordered contains relations (eight UC-module and eight module-source),
+  six distinct existing source objects reused, no new source objects.
+  Each module has learning objective, source locator/attribution, separate
+  original exercise or published assignment pointer, self-review criteria,
+  deliverable and suggested time. C progresses from decisions to arrays,
+  functions/pointers and file integration; Python OOP progresses from
+  invariants to contracts, persistence and an integrative project.
+  No course, original guide or existing relation was modified. CS50x
+  content is CC BY-NC-SA 4.0; only original-source links were referenced,
+  no content copied. Python docs use PSF License v2. Restricted source
+  eligibility and CS50P licence still require editorial checks.
+- Verified fresh DB reads: positions 11001–11004 per UC, four draft modules
+  and four source edges each. Exact repeat of insertion produced 0 new
+  objects and 0 new relations. `SET LOCAL ROLE anon` yielded zero new
+  visible batch modules; the two public coverage rows remain 0/0/0.
+  This is actual draft enrichment, not a publication or public improvement.
+  No frontend E2E/progress validation or execution of reference solutions
+  claimed. No DDL, RLS, auth, scheduled jobs or retired KF changed.
+- Next executable action: independent editorial review of the eight modules
+  and historical IFES links (original source/license, full curricular
+  mapping and practical test execution). Use the existing authorized
+  release workflow only; remeasure public coverage and inspect both
+  student-facing units after a real release. Then prioritize mandatory
+  foundations of Cachoeiro and the remaining Ibatiba UC gaps; treat
+  Cariacica electives and non-teaching placeholders separately.
+
+
+### Source-first IFES practical validation and cross-course reuse — 2026-12-19 (cycle 2)
+
+- Previous batch: tested original C17 and Python OOP reference exercises,
+  not the external courses in full. GCC 14.2.0 with `-Wall -Wextra -Werror
+  -pedantic -fsanitize=undefined`: four groups passed (input/discount
+  boundaries, matrices, functions/pointers, file statistics including
+  invalid/empty input and missing stream). Python 3.12.16: four unittest
+  groups passed (invariants, contracts, JSON persistence invalid/missing,
+  shared repository contract). Evidence: [C](./ifes-ibatiba-practice-logic.c),
+  [Python](./ifes-ibatiba-practice-poo.py). Readback confirmed all eight
+  draft module evidence records; overall execution_verified remains false
+  because external assignments, interactive menu and theoretical diagram
+  were not executed. Confirmed Cookie Jar original licence CC BY-NC-SA 4.0.
+- Reuse batch `facodi_ifes_reuse_20261219_v2` persisted in production
+  using existing learning_objects and learning_object_relations:
+  one new draft case module, 14 ordered pending relations (13 UC→module,
+  one case→existing scientific-paper object), 11 distinct existing objects
+  reused including the paper, no duplicate source objects.
+  | Campus / UC | Pending UC→module links |
+  | --- | ---: |
+  | Ibatiba / Inteligência Artificial | 5 |
+  | Ibatiba / Banco de Dados | 2 |
+  | Ibatiba / Computação Aplicada | 1 |
+  | Cachoeiro / Programação I | 2 |
+  | Cachoeiro / Programação II | 1 |
+  | Cachoeiro / Banco de Dados | 2 |
+- Ibatiba official 2025 PPC pp. 41, 56, 58 anchors DB, applied computing and AI.
+  Cachoeiro exact concomitante curricular matrix confirms subjects, but
+  full official ementário was not located: pedagogical mapping remains
+  provisional, not verified equivalence or complete coverage. AI follows
+  foundations, supervised learning, neural networks, generative evaluation
+  and a real empirical case. Case source: Brynjolfsson, Li and Raymond,
+  [Generative AI at Work](https://doi.org/10.1093/qje/qjae044), QJE 2025;
+  original-link only (CC BY-NC 4.0), 5,172 customer-support agents, average
+  15% increase in issues resolved/hour and heterogeneous effects.
+  Includes critical interpretation, privacy, limits, original calculation,
+  deliverable and rubric. No claim to reproduce the empirical study.
+- [Reuse executable checks](./ifes-ibatiba-practice-reuse.py): SQLite
+  3.55.0 / scikit-learn 1.8.0 / NumPy 2.3.5, four groups passed:
+  foreign key/duplicate constraints, SQLite and NumPy Iris aggregation
+  (150 observations, four features, 50 per class), fixed train/test split
+  120/30 with five-fold CV 0.95833, holdout accuracy 0.93333 versus
+  majority baseline 0.33333 (no test-set tuning), hypothetical case
+  arithmetic. Uses packaged Iris dataset; no external source installation.
+  Four edge metadata evidence updates and one case metadata update
+  confirmed. No claim to have executed FashionMNIST or full external
+  assignments. Published objects unchanged.
+- Replay of the same insertion returned zero new objects/edges;
+  fresh readback confirmed 14 pending relations in ordered positions
+  11001+. Transaction-local anon role saw zero batch relations and
+  zero new modules. Six public coverage rows remain unchanged: one
+  existing material for Ibatiba DB, zero for the other five; all six
+  currently zero counted modules and playlists. Live browser confirmed
+  Ibatiba public course 1/20 UCs with video, zero with complementary
+  readings; AI detail says resources and objectives are in preparation.
+  No student authenticated progress or post-publication UI test claimed.
+- Cumulative actual draft pipeline: 8 UCs, 9 new draft modules and
+  30 relations; no public coverage increase yet. No DDL, RLS or auth
+  changes; no retired infrastructure used.
+- Concrete release bottleneck: production
+  `list_editor_course_review_queue_v1` and
+  `record_editor_course_review_v1` are scoped to
+  `IFES-CAR-ADM-INT-2026`, not these two courses.
+  `review_study_blueprint` is scoped to deterministic
+  `generated_structures`, not these learning_object drafts.
+  Other authorized editorial workflows may exist; no claim that
+  all paths are absent. Next: reuse/extend the existing editor
+  queue with explicit course scope, independent reviewer and
+  exact candidate version checks; negative permission and stale
+  version tests, then genuine independent review and public student
+  verification. Do not accumulate unreviewable batches or directly
+  toggle publication flags to bypass the workflow.
