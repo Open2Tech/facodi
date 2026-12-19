@@ -1047,7 +1047,8 @@
     "explore": "Explorar",
     "tabs": "Áreas principales",
     "back": "Volver",
-    "paths": "Caminos"
+    "paths": "Caminos",
+    "news": "Noticias"
   },
   "common": {
     "close": "Cerrar",
@@ -1068,7 +1069,8 @@
     "shareFailed": "No se pudo compartir el enlace.",
     "yes": "Sí",
     "no": "No",
-    "notFoundPaths": "Otros puntos de partida"
+    "notFoundPaths": "Otros puntos de partida",
+    "opensInNewTab": "(se abre en una pestaña nueva)"
   },
   "home": {
     "campus": "Un campus digital abierto",
@@ -1185,7 +1187,10 @@
     "ctaText": "¿Esa clase que hizo que todo encajara a última hora o la guía abierta que lo explicaba clarísimo? Deja el mapa más claro para quien venga detrás.",
     "videosTitle": "Clases para empezar ya",
     "videosText": "Primeras clases de las rutas curadas, listas para reproducir con el contexto de la asignatura justo al lado.",
-    "videosCta": "Ver todos los vídeos"
+    "videosCta": "Ver todos los vídeos",
+    "newsTitle": "Noticias del proyecto",
+    "newsText": "Qué ha cambiado en FACODI, dónde se ha presentado y quién la está construyendo.",
+    "newsLink": "Todas las noticias"
   },
   "reader": {
     "communityKicker": "Aprendizaje más allá del aula",
@@ -2415,7 +2420,8 @@
     "communityEyebrow": "FACODI también es tuya",
     "communityTitle": "¿Te gusta descubrir cosas? Participa.",
     "communityDescription": "Una buena referencia, una corrección o una idea útil puede marcar la diferencia.",
-    "communityCta": "Conocer la comunidad"
+    "communityCta": "Conocer la comunidad",
+    "readNews": "Leer la noticia"
   },
   "projectCommunity": {
     "nav": "Comunidad",
@@ -5066,5 +5072,144 @@
     "videoTitle": "Después de verlo",
     "partOf": "Este vídeo forma parte de",
     "videoNotice": "Esta actividad se creó a partir del tema y de fuentes externas; no es una transcripción ni una evaluación oficial del Ifes."
+  },
+  "news": {
+    "title": "Noticias",
+    "description": "Lanzamientos, eventos e historias de FACODI, contados a partir de hechos documentados y con sus fuentes.",
+    "feed": "Suscribirse por RSS",
+    "filter": "Categoría",
+    "allCategories": "Todas",
+    "archive": "Archivo",
+    "read": "Leer la noticia",
+    "more": "Más noticias",
+    "details": "Detalles de la publicación",
+    "people": "Personas",
+    "institutions": "Instituciones",
+    "milestones": "Hito del proyecto",
+    "sources": "Fuentes",
+    "tags": "Etiquetas",
+    "provenance": "Procedencia",
+    "recovered": "Recuperada del archivo editorial anterior de FACODI, con el texto y la fecha originales.",
+    "fallback": "Esta publicación aún no tiene versión en tu idioma. Estás leyendo la edición original en {{language}}.",
+    "preview": "Vista previa editorial: esta publicación está en estado «{{state}}» y no es pública.",
+    "empty": "Todavía no hay noticias publicadas.",
+    "emptyDescription": "Cuando el equipo publique una noticia verificada, aparecerá aquí.",
+    "error": "No se pudieron cargar las noticias.",
+    "categories": {
+      "update": "Actualización",
+      "milestone": "Hito",
+      "event": "Evento",
+      "partnership": "Colaboración",
+      "initiative": "Iniciativa",
+      "story": "Historia",
+      "announcement": "Comunicado"
+    },
+    "roles": {
+      "author": "Autoría",
+      "contributor": "Colaboración",
+      "reviewer": "Revisión",
+      "translator": "Traducción",
+      "curator": "Curaduría",
+      "maintainer": "Mantenimiento",
+      "subject": "Protagonista",
+      "institution": "Institución"
+    }
+  },
+  "people": {
+    "links": "Enlaces",
+    "publications": "En FACODI",
+    "linkKinds": {
+      "linkedin": "LinkedIn",
+      "github": "GitHub",
+      "website": "Sitio web",
+      "orcid": "ORCID"
+    }
+  },
+  "editorPublications": {
+    "open": "Noticias y publicaciones",
+    "title": "Noticias y publicaciones",
+    "description": "Escribe, traduce y publica noticias de FACODI. Cada publicación empieza como borrador; solo los hechos con fuente deben llegar al público.",
+    "create": "Nueva publicación",
+    "new": "Nueva publicación",
+    "newDraft": "Se guardará como borrador manual. Puedes previsualizarla antes de publicarla.",
+    "empty": "Todavía no hay publicaciones.",
+    "summary_one": "{{count}} publicación · {{incomplete}} con carencias",
+    "summary_other": "{{count}} publicaciones · {{incomplete}} con carencias",
+    "complete": "Sin carencias editoriales.",
+    "gapsLabel": "Carencias editoriales",
+    "recovered": "recuperada",
+    "view": "Ver",
+    "preview": "Previsualizar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "translated": "traducida",
+    "confirmArchive": "¿Archivar «{{title}}»? Deja de ser pública, pero no se elimina.",
+    "addCredit": "Añadir persona o institución",
+    "removeCredit": "Quitar crédito",
+    "chooseProfile": "Elige un perfil",
+    "states": {
+      "draft": "Borrador",
+      "published": "Publicada",
+      "archived": "Archivada"
+    },
+    "actions": {
+      "published": "Publicar",
+      "draft": "Despublicar",
+      "archived": "Archivar"
+    },
+    "gaps": {
+      "translation": "Sin traducción",
+      "cover": "Sin imagen de portada",
+      "sources": "Sin fuentes",
+      "seo": "Sin metadatos SEO",
+      "people": "Sin personas asociadas"
+    },
+    "precision": {
+      "day": "Día exacto",
+      "month": "Solo mes",
+      "year": "Solo año"
+    },
+    "sections": {
+      "edition": "Edición original",
+      "people": "Personas e instituciones",
+      "sources": "Fuentes, etiquetas y portada",
+      "translation": "Traducciones",
+      "seo": "Búsqueda y difusión"
+    },
+    "fields": {
+      "title": "Título",
+      "summary": "Resumen",
+      "body": "Texto (HTML sencillo)",
+      "slug": "Slug",
+      "category": "Categoría",
+      "language": "Idioma original",
+      "date": "Fecha",
+      "precision": "Precisión de la fecha",
+      "profile": "Perfil",
+      "role": "Papel",
+      "sources": "Fuentes",
+      "tags": "Etiquetas",
+      "cover": "Imagen de portada",
+      "coverAlt": "Texto alternativo de la portada",
+      "translationLanguage": "Idioma de la traducción",
+      "seoTitle": "Título SEO",
+      "seoDescription": "Descripción SEO"
+    },
+    "hints": {
+      "summary": "Una o dos frases; aparecen en los listados y al compartir.",
+      "body": "Párrafos, listas, h2/h3, citas y enlaces. Todo lo demás se elimina al publicar.",
+      "slug": "Dirección estable en /news/…; evita cambiarla después de publicar.",
+      "precision": "Usa mes o año cuando la fuente no indica el día.",
+      "people": "Solo aparecen perfiles públicos y verificados. Una persona puede tener varios papeles.",
+      "sources": "Una por línea: «Descripción | https://…» o una ruta del sitio.",
+      "tags": "Separadas por comas.",
+      "cover": "URL https:// o ruta del sitio (/…). Usa solo imágenes autorizadas.",
+      "translation": "La traducción solo se muestra cuando tiene título. Los nombres propios y las denominaciones oficiales no se traducen."
+    },
+    "errors": {
+      "sources": "Cada línea necesita una descripción, «|» y una URL válida.",
+      "duplicateCredit": "La misma persona no puede tener el mismo papel dos veces.",
+      "coverAlt": "Describe la imagen de portada."
+    }
   }
 }

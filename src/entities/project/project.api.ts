@@ -7,11 +7,11 @@ import { projectKeys } from './project.keys';
 export async function listProjectDirectory() {
   const [profiles, milestones] = await Promise.all([
     supabase.from('project_profiles')
-      .select('id,slug,entity_kind,relationship_kind,display_name,role_label,headline,description,website_url,public_source_url,translations,sort_order')
+      .select('id,slug,entity_kind,relationship_kind,display_name,role_label,headline,description,website_url,public_source_url,photo_url,links,translations,sort_order')
       .eq('publication_state', 'published').eq('verification_state', 'verified_public')
       .order('sort_order').order('slug'),
     supabase.from('project_milestones')
-      .select('id,slug,event_date,date_label,title,summary,public_source_url,translations,sort_order')
+      .select('id,slug,event_date,date_label,title,summary,public_source_url,translations,sort_order,publication:publications(slug)')
       .eq('publication_state', 'published').eq('verification_state', 'verified_public')
       .order('sort_order').order('slug'),
   ]);
