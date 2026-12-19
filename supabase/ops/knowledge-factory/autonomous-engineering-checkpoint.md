@@ -1624,6 +1624,27 @@ worktree or production data was removed.
 - Not gaps: ES/FR articles fall back to the full PT text (figures consistent); the other three articles have no sourced figures, so none were added.
 - Open: no licensed event photography (SEA-EU photos are copyrighted; articles link to the official gallery); editor form not visually verified (test account is not an editor); migration drift `20261219204756`, `20261219205456`, `20261219233000`, `20261219224500` belongs to other sessions.
 
+## Evidence-based frontend and toolchain audit — 2026-12-19
+
+- PR #860 opens the cross-route evidence cycle. It expands production Playwright coverage to 12 public route families, records TBT, long tasks and JS heap observations, rejects unhandled Supabase MSW requests, and excludes generated reports from lint.
+- 240 Vitest files / 1259 tests pass; lint and typecheck pass; PWA locale precache guard passes.
+- Fresh build within existing budgets: entry gzip 118709 bytes, initial gzip 341134 bytes, initial CSS gzip 23240 bytes, all JavaScript gzip 999376 bytes. The Vite/PWA output remains 236 precache entries / 2903.98 KiB.
+- Production revision was stable during the expanded Chromium run. Desktop `/courses` measured LCP 3052 ms, CLS 0.1171 and TBT 1757 ms. Limited mobile `/courses` measured LCP 4652-5048 ms; `/sequences` 4072-4356 ms; `/cultura` 3820-3968 ms. All limited-mobile routes in the sample remained above the 2500 ms LCP target.
+- Observed route script transfer is 448-575 KiB. `/courses/lesti` transfers 575 KB of scripts and uses 5 API requests; `/courses/engenharia-civil/units/14491074` transfers 568 KB and uses 5 API requests.
+- The route script must now be treated as a trend baseline, not as completion. Next priorities:
+  - profile `/courses` React and network costs to identify why TBT is 1757 ms and CLS 0.1171;
+  - compare `/courses/lesti`, `/resources` and `/sequences` against the same route families before changing abstractions;
+  - add explicit route budgets only after the baseline and a comparable post-change rerun;
+  - verify the full build with real public Supabase/SEO credentials before deploying.
+
+### Evidence audit fixes — 2026-12-19 22:27 UTC
+
+- `/courses` now waits for `usePublicCourses()` to succeed before enabling community and school-starter queries. Community and school discovery move below the primary catalog result, avoiding an above-catalog insertion shift. A focused Vitest checks that both secondary hooks start disabled and enable only after the primary success.
+- SEO snapshots now use the real production host `https://wvkjainfwsyiyfcmbtid.supabase.co`. Direct large scans of `learning_objects` and `curricular_units` were found to hit SQLSTATE 57014. Resource snapshots are split by the nine live public object types instead of one global RPC/search scan. Course/unit/video rows and exact counts retain the existing bounded-keyset scan.
+- Final real-host build passed and generated 52 courses, 1775 units, 13673 learning objects and 546 sequences, 5 publications and 18 people across 13713 HTML snapshots and 13714 sitemap URLs. SEO read summary: 147 requests, 22 exact counts, 4 statement timeouts recovered by smaller pages, 0 gateway retries.
+- Final bundle budgets remain passing: entry gzip 118697 bytes, initial gzip 341161 bytes, initial CSS gzip 23240 bytes, all JavaScript gzip 999411 bytes. PWA remains 236 precache entries / 2904.05 KiB.
+- Pending: production deployment and a post-change Chromium rerun on `/courses` are required before claiming an LCP/TBT/CLS improvement.
+
 ### Related videos by channel — 2026-12-19 22:26 UTC
 
 - Migration `20261220121500` adds an indexed, stored projection of the video channel name. RLS prevented pushing the original JSON expression into an index scan. The public query retains its visibility filters, current-video exclusion and title/ID ordering; no timeout or access policy changed.

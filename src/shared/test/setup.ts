@@ -61,7 +61,13 @@ if (!window.scrollTo) {
 }
 
 beforeAll(() => {
-  server.listen();
+  server.listen({
+    onUnhandledRequest(request, print) {
+      if (new URL(request.url).hostname === 'test-project.supabase.co') {
+        print.error();
+      }
+    },
+  });
 });
 
 afterEach(() => {
