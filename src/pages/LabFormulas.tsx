@@ -19,7 +19,7 @@ export default function LabFormulas() {
   const references = (query.data ?? []).map(item => ({ ...item, formulas: readFormulas(item.metadata) })).filter(item => item.formulas.length > 0);
   const current = references.find(item => item.id === selected) ?? references[0];
   return <article>
-    <PageSeo title={title} description={description} />
+    <PageSeo path="/labs/formulas" title={title} description={description} />
     <header className="border-t-4 border-t-brand-cyan pt-6">
       <Link to="/labs" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('labs.title')}</Link>
       <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{title}</h1>
