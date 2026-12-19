@@ -1,0 +1,43 @@
+name: FACODI / Public resource topic facets
+on:
+  pull_request:
+    branches: [facodi]
+    paths:
+      - 'supabase/migrations/20261208215220_facodi_catalog_subjects.sql'
+      - 'supabase/migrations/*_facodi_resource_topic_facet_counts.sql'
+      - 'supabase/tests/public_resource_topic_facets.sql'
+      - '.github/workflows/facodi-resource-topic-facets.yml'
+  push:
+    branches: [facodi]
+    paths:
+      - 'supabase/migrations/20261208215220_facodi_catalog_subjects.sql'
+      - 'supabase/migrations/*_facodi_resource_topic_facet_counts.sql'
+      - 'supabase/tests/public_resource_topic_facets.sql'
+      - '.github/workflows/facodi-resource-topic-facets.yml'
+permissions:
+  contents: read
+jobs:
+  sql-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: local_ci_only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate topic facets as anon
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGPASSWORD: local_ci_only
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/public_resource_topic_facets.sql

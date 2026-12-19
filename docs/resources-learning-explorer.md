@@ -48,7 +48,12 @@ novas dependências, recomendações personalizadas nem alterações remotas.
   `SequenceList`. Não se consulta uma tabela editorial privada para criar
   destaques.
 - Temas: `list_public_resource_topics_v1`, carregada apenas ao abrir os
-  filtros; erros têm mensagem e ação de repetição.
+  filtros; erros têm mensagem e ação de repetição. A RPC cruza a lista curada
+  de facetas com os valores normalizados de `learning_objects.tags` que
+  satisfazem os filtros. Cada objeto conta uma só vez por tema, mesmo que
+  tenha variantes da mesma etiqueta. Esta lista de facetas não equivale ao
+  vocabulário relacional `tags` / `learning_object_tags`; não se inferem
+  associações entre os dois modelos.
 - `search`, `language`, `type`, `tag`, `area` e `page` continuam no URL.
   Alterar um filtro repõe a página inicial; limpar filtros repõe também
   o texto da pesquisa. Variantes de idioma continuam a ser tratadas no servidor.
