@@ -4697,6 +4697,10 @@ export type Database = {
         Args: { p_resource_id: string }
         Returns: Json
       }
+      get_public_resource_context_v2: {
+        Args: { p_resource_id: string }
+        Returns: Json
+      }
       get_public_science_path_v1: {
         Args: { p_playlist_slug: string }
         Returns: {

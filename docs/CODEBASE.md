@@ -72,9 +72,11 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   leituras públicas de recursos em [`entities/library`](../src/entities/library),
   com hooks em [`features/library`](../src/features/library). A leitura por
   slug é partilhada pelo detalhe, pelos percursos e pela área pessoal. No
-  detalhe, `get_public_resource_context_v1` (SECURITY INVOKER) lê numa única
-  chamada as UCs públicas associadas e a sequência de vídeos aprovados da
-  primeira UC. Os espelhos de cursos e UCs mantêm os destinos canónicos. A
+  detalhe, `get_public_resource_context_v2` (SECURITY INVOKER) lê numa única
+  chamada as UCs públicas associadas e, da trilha de vídeos aprovados da
+  primeira UC, só a janela de cinco lições à volta do recurso, com o total e a
+  posição (nula quando o recurso não está na trilha). A v1, com a trilha
+  completa, mantém-se para clientes anteriores. Os espelhos de cursos e UCs mantêm os destinos canónicos. A
   UC e a seleção de canais da página inicial usam a consulta de vídeos
   aprovados da Biblioteca. As relações agregadas da página de curso continuam
   no domínio Curso. A RPC
@@ -139,7 +141,7 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   com vínculo aprovado a uma UC e a um curso públicos, sem depender de IDs
   de cursos ou lotes de curadoria. Só as relações de lição que pedem o painel
   entram na lista de sequências; um vídeo pode ter reflexão sem essa lista.
-  No detalhe de recurso da Biblioteca, `get_public_resource_context_v1`
+  No detalhe de recurso da Biblioteca, `get_public_resource_context_v2`
   procura relações pelo ID do recurso antes de filtrar a aprovação. Só a
   primeira UC publicada e visível fornece o percurso de vídeos, na mesma
   leitura e sob as políticas de acesso do utilizador.

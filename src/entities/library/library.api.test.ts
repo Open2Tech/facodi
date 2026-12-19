@@ -81,13 +81,13 @@ describe('public resource details and video trails', () => {
       id: 'u', slug: null, title: 'Calculus', code: null, ects: 6, year: null, semester: 1,
       learning_object_id: 'unit-lo', courses: { slug: 'lei', title: 'Computing', code: null },
     };
-    const video = { id: 'video', slug: 'current', title: 'Current', object_type: 'video', language: 'pt', metadata: { duration_seconds: 100 }, source_url: null };
+    const video = { id: 'video', slug: 'current', title: 'Current', metadata: { duration_seconds: 100 } };
     const payload = {
       units: [unit, { ...unit, id: 'other', slug: 'geometry', title: 'Geometry', learning_object_id: 'other-lo' }],
-      sequence: [video, { ...video, id: 'next', slug: 'next', title: 'Next' }],
+      trail: { total: 12, position: 0, start: 0, items: [video, { ...video, id: 'next', slug: 'next', title: 'Next' }] },
     };
     let calls = 0;
-    server.use(http.post(`${endpoint}/rpc/get_public_resource_context_v1`, async ({ request }) => {
+    server.use(http.post(`${endpoint}/rpc/get_public_resource_context_v2`, async ({ request }) => {
       calls++;
       expect(request.headers.get('Content-Profile')).toBe('facodi');
       expect(await request.json()).toEqual({ p_resource_id: 'video' });
@@ -122,15 +122,16 @@ describe('public resource details and video trails', () => {
   });
 
   it('distinguishes empty context from backend errors and malformed rows', async () => {
-    const url = `${endpoint}/rpc/get_public_resource_context_v1`;
-    server.use(http.post(url, () => HttpResponse.json({ units: [], sequence: [] })));
-    expect(await getResourceContext({ id: 'v', object_type: 'video' })).toEqual({ redirect: null, units: [], sequence: [] });
+    const url = `${endpoint}/rpc/get_public_resource_context_v2`;
+    const empty = { units: [], trail: { total: 0, position: null, start: 0, items: [] } };
+    server.use(http.post(url, () => HttpResponse.json(empty)));
+    expect(await getResourceContext({ id: 'v', object_type: 'video' })).toEqual({ redirect: null, ...empty });
 
     server.use(http.post(url, () =>
       HttpResponse.json({ code: '42501', message: 'Permission denied' }, { status: 403 })));
     await expect(getResourceContext({ id: 'v', object_type: 'video' })).rejects.toThrow('Permission denied');
 
-    server.use(http.post(url, () => HttpResponse.json({ units: [], sequence: [{ id: 'v' }] })));
+    server.use(http.post(url, () => HttpResponse.json({ units: [], trail: { total: 1, position: null, start: 0, items: [{ id: 'v' }] } })));
     await expect(getResourceContext({ id: 'v', object_type: 'video' })).rejects.toHaveProperty('name', 'ZodError');
   });
 

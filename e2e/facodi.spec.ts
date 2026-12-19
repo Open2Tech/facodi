@@ -24,9 +24,9 @@ test.beforeEach(async ({ page }) => {
     expect(route.request().headers()['content-profile']).toBe('facodi');
     return route.fulfill({ json: [{ courses: 0, units: 0, resources: 0, videos: 0 }] });
   });
-  await page.route('**/rest/v1/rpc/get_public_resource_context_v1', route => {
+  await page.route('**/rest/v1/rpc/get_public_resource_context_v2', route => {
     expect(route.request().headers()['content-profile']).toBe('facodi');
-    return route.fulfill({ json: { units: [], sequence: [] } });
+    return route.fulfill({ json: { units: [], trail: { total: 0, position: null, start: 0, items: [] } } });
   });
   await page.route('**/rest/v1/rpc/list_my_editorial_sequences_v1', route =>
     route.fulfill({ json: [{ total: 0, items: [] }] }));
@@ -1112,11 +1112,15 @@ test('video page loads YouTube only on demand and places the video in its unit t
   const contextLookups: unknown[] = [];
   let releaseInitialContext = () => {};
   const initialContextGate = new Promise<void>(resolve => { releaseInitialContext = resolve; });
-  await page.route('**/rest/v1/rpc/get_public_resource_context_v1', async route => {
+  await page.route('**/rest/v1/rpc/get_public_resource_context_v2', async route => {
     expect(route.request().headers()['content-profile']).toBe('facodi');
-    contextLookups.push(route.request().postDataJSON());
+    const lookup = route.request().postDataJSON();
+    contextLookups.push(lookup);
     await initialContextGate;
-    await route.fulfill({ json: { units, sequence } });
+    // Three lessons fit in one window, so the server returns all of them with the requested position.
+    const position = sequence.findIndex(item => item.id === lookup.p_resource_id);
+    const items = sequence.map(({ id, slug, title, metadata }) => ({ id, slug, title, metadata: { duration_seconds: metadata.duration_seconds, channel_name: metadata.channel_name } }));
+    await route.fulfill({ json: { units, trail: { total: sequence.length, position: position < 0 ? null : position, start: 0, items } } });
   });
   for (const table of ['learning_object_relations', 'curricular_units']) {
     await page.route(`**/rest/v1/${table}*`, route => {
@@ -1168,6 +1172,27 @@ test('video page loads YouTube only on demand and places the video in its unit t
   await expect(page.getByRole('heading', { level: 1, name: 'Integrals' })).toBeVisible();
   await expect(page.getByText('Video 3 of 3')).toBeVisible();
   expect(contextLookups).toEqual([{ p_resource_id: 'v2' }, { p_resource_id: 'v2' }, { p_resource_id: 'v3' }]);
+});
+
+test('video page renders the server window of a long unit trail', async ({ page }) => {
+  const lesson = (n: number) => ({ id: `l${n}`, slug: `lesson-${n}`, title: `Lesson ${n}`, metadata: { duration_seconds: 60 * n } });
+  const current = {
+    ...lesson(8), object_type: 'video', language: 'en', source_url: null, description: null, objectives: [], tags: [], keywords: [], status: 'active', published: true,
+    metadata: { duration_seconds: 480, channel_name: 'Fixture Channel' },
+  };
+  await page.route('**/rest/v1/learning_objects*', route => route.fulfill({ json: new URL(route.request().url()).searchParams.get('slug') ? current : [] }));
+  await page.route('**/rest/v1/rpc/get_public_resource_context_v2', route => route.fulfill({ json: {
+    units: [{ id: 'u1', slug: 'calculus-1', title: 'Calculus I', code: null, ects: null, year: null, semester: null, learning_object_id: 'unit-lo', courses: { slug: 'test-course', title: 'Test course', code: null } }],
+    trail: { total: 12, position: 7, start: 5, items: [6, 7, 8, 9, 10].map(lesson) },
+  } }));
+
+  await page.goto('/resources/lesson-8');
+  const trail = page.getByRole('region', { name: 'Unit trail' });
+  await expect(trail).toContainText('Video 8 of 12');
+  await expect(trail.getByRole('listitem')).toHaveText([/^06Lesson 6/, /^07Lesson 7/, /^08Lesson 8/, /^09Lesson 9/, /^10Lesson 10/]);
+  await expect(trail.getByRole('link', { name: 'View all 12 videos in this unit' })).toHaveAttribute('href', '/courses/test-course/units/calculus-1#unit-resources');
+  await expect(page.getByRole('link', { name: /Previous video\s*Lesson 7/ })).toHaveAttribute('href', '/resources/lesson-7');
+  await expect(page.getByRole('link', { name: /Next video\s*Lesson 9/ })).toHaveAttribute('href', '/resources/lesson-9');
 });
 
 test('study notebook keeps private, timed notes beside the video and exports them', async ({ page }) => {
@@ -1781,9 +1806,9 @@ async function mockSequenceJourney(page: Page, showReflection = false) {
     if (url.pathname.endsWith('/rpc/list_public_sequences_for_video_v1')) return route.fulfill({ json: [{
       playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', lesson_position: 2, item_count: 2,
     }] });
-    if (url.pathname.endsWith('/rpc/get_public_resource_context_v1')) {
+    if (url.pathname.endsWith('/rpc/get_public_resource_context_v2')) {
       expect(request.postDataJSON()).toEqual({ p_resource_id: 'v2' });
-      return route.fulfill({ json: { units: [], sequence: [] } });
+      return route.fulfill({ json: { units: [], trail: { total: 0, position: null, start: 0, items: [] } } });
     }
     if (url.pathname.endsWith('/rpc/get_public_catalog_counts_v1')) return route.fulfill({ json: [{ courses: 1, units: 2, resources: 2, videos: 2 }] });
     if (url.pathname.endsWith('/rpc/list_my_editorial_sequences_v1')) return route.fulfill({ json: [{ total: 0, items: [] }] });
