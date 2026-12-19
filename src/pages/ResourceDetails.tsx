@@ -2,7 +2,7 @@ import { citationFiles } from '@/entities/course/citation';
 import { isPublicLearningObject } from '@/entities/facodi/publication';
 import { nativeStudyModulePath } from '@/entities/course/course.paths';
 import { AcademicSource } from '@/components/course/AcademicSource';
-import { CULTURE_SOURCE_TYPES, cultureInfo, culturePublicCredit } from '@/entities/course/culture';
+import { CULTURE_SOURCE_TYPES, cultureInfo, culturePublicCredit } from '@/entities/culture/culture';
 import { CultureWorkFacts } from '@/components/resource/CultureWorkFacts';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader, LearningSectionHeading } from '@/components/layout/LearningDetailHeader';

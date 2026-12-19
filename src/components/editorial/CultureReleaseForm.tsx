@@ -5,7 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/components/auth/FormField';
 import { cultureReleaseDecisionSchema } from '@/shared/lib/validation';
-import { CULTURE_REVIEW_CHECKS, cultureReleasePayload, cultureReleaseSnapshotKey, type CultureReleasePayload, type CultureReleaseSnapshot } from '@/entities/course/cultureRelease';
+import { CULTURE_REVIEW_CHECKS, cultureReleasePayload, cultureReleaseSnapshotKey, type CultureReleasePayload, type CultureReleaseSnapshot } from '@/entities/culture/cultureRelease';
 
 type Props = {
   snapshot: CultureReleaseSnapshot;

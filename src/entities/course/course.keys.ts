@@ -1,7 +1,8 @@
 import type { CatalogParams, ContentKind } from '@/entities/course/course.types';
+import { facodiQueryKey } from '@/entities/facodi/queryKey';
 
 export const courseKeys = {
-  all: ['facodi'] as const,
+  all: facodiQueryKey,
   studyYears: (courseCode: string) => ['facodi', courseCode, 'study-years'] as const,
   creatorPlaylists: (courseCode: string) => ['facodi', courseCode, 'creator-playlists'] as const,
   playlistCompanion: (slug: string) => ['facodi', 'playlist-companion', slug] as const,
@@ -20,10 +21,6 @@ export const courseKeys = {
   communityProgress: (userId: string, courseId: string, ids: string[]) => ['facodi', 'community-progress', userId, courseId, ids] as const,
   communityProgressOverview: (userId: string, ids: string[]) => ['facodi', 'community-progress', userId, 'overview', ids] as const,
   publicCourses: () => ['facodi', 'courses', 'public'] as const,
-  cultureFacets: () => ['facodi', 'culture', 'facets', 'public'] as const,
-  culture: (params: { page: number; search: string; theme: string; country?: string; collection?: string }) => ['facodi', 'culture', 'public', params] as const,
-  culturePathsReview: (userId: string) => ['facodi', 'private', userId, 'culture-path-review'] as const,
-  cultureReview: (userId: string, page: number) => ['facodi', 'private', userId, 'culture-review', page] as const,
   units: (params: CatalogParams) => ['facodi', 'units', 'public', params] as const,
   unitFacets: () => ['facodi', 'units', 'facets', 'public'] as const,
   unit: (courseSlug: string, unitSlug: string) => ['facodi', 'unit', courseSlug, unitSlug] as const,

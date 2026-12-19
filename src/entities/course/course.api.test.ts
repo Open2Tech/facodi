@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getObjectTypeFacets, changePublication, getCatalogCounts, getOverview, getCourse, listCourseUnits, getCourseCoverage, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listUnitOutcomes, listEditorial, listUnits, saveContent } from '@/entities/course/course.api';
 import { getEnv } from '@/shared/config/env';
-import { listCultureFacets, listCultureResources, listCommunityProgress, listCommunityReviewResults, saveCommunityReviewResult, setCommunityProgress } from '@/entities/course/course.api';
+import { listCommunityProgress, listCommunityReviewResults, saveCommunityReviewResult, setCommunityProgress } from '@/entities/course/course.api';
 
 const endpoint = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
 describe('FACODI Data API contract', () => {
@@ -267,45 +267,6 @@ describe('FACODI Data API contract', () => {
     expect(result?.outline.map(item => item.id)).toEqual(['u1', 'u2', 'u3']);
     expect(result?.outline.map(item => item.ects_pending)).toEqual([true, null, false]);
     expect(requests).toBe(3);
-  });
-  it('includes both cultural video sources without widening the public publication boundary', async () => {
-    server.use(http.get(`${endpoint}/learning_objects`, ({ request }) => {
-      const params = new URL(request.url).searchParams;
-      expect(params.get('source_type')).toBe('in.(tube,youtube)');
-      expect(params.get('object_type')).toBe('eq.video');
-      expect(params.get('published')).toBe('eq.true');
-      expect(params.get('status')).toBe('in.(active,published)');
-      expect(params.get('metadata')).toBe('cs.{"culture":{"version":1,"theme":"lusophony"}}');
-      expect(params.get('or')).toContain('title.ilike.');
-      return HttpResponse.json([{ id: 'tube-1' }, { id: 'youtube-1' }], {
-        headers: { 'Content-Range': '0-1/2' },
-      });
-    }));
-    expect(await listCultureResources({ page: 1, search: 'morna', theme: 'lusophony' }))
-      .toEqual({ items: [{ id: 'tube-1' }, { id: 'youtube-1' }], total: 2 });
-  });
-  it('applies country and collection to the public query before pagination', async () => {
-    server.use(http.get(`${endpoint}/learning_objects`, ({ request }) => {
-      const params = new URL(request.url).searchParams;
-      expect(params.get('metadata')).toBe('cs.{"culture":{"version":1,"theme":"arts","country_codes":["PT"],"collection_title":"A, B"}}');
-      expect(params.get('published')).toBe('eq.true');
-      expect(params.get('offset')).toBe('12');
-      return HttpResponse.json([], { headers: { 'Content-Range': '*/0' } });
-    }));
-    expect(await listCultureResources({ page: 2, search: '', theme: 'arts', country: 'PT', collection: 'A, B' })).toEqual({items: [], total: 0});
-  });
-  it('reads only public cultural facet projections', async () => {
-    server.use(http.get(`${endpoint}/learning_objects`, ({request}) => {
-      const p = new URL(request.url).searchParams;
-      expect(p.get('source_type')).toBe('in.(tube,youtube)');
-      expect(p.get('published')).toBe('eq.true');
-      expect(p.get('status')).toBe('in.(active,published)');
-      expect(p.get('object_type')).toBe('eq.video');
-      expect(p.get('metadata')).toBe('cs.{"culture":{"version":1}}');
-      expect(p.get('select')).toBe('country_codes:metadata->culture->country_codes,collection:metadata->culture->>collection_title');
-      return HttpResponse.json([{ country_codes: ['PT'], collection: 'UNESCO' }]);
-    }));
-    expect(await listCultureFacets()).toEqual({ countries: ['PT'], collections: ['UNESCO'] });
   });
   it('loads all four catalogue counts in one RPC', async () => {
     let requests = 0;

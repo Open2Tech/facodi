@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/components/auth/FormField';
-import { cultureReleaseSnapshotKey, type CultureReleaseSnapshot } from '@/entities/course/cultureRelease';
-import { cultureWithdrawalPayload, type CultureWithdrawalPayload } from '@/entities/course/cultureWithdrawal';
+import { cultureReleaseSnapshotKey, type CultureReleaseSnapshot } from '@/entities/culture/cultureRelease';
+import { cultureWithdrawalPayload, type CultureWithdrawalPayload } from '@/entities/culture/cultureWithdrawal';
 
 type Props = { snapshot: CultureReleaseSnapshot; title: string;
   onWithdraw: (payload: CultureWithdrawalPayload) => Promise<void>; onCancel: () => void };

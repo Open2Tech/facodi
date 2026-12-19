@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { PageState } from '@/components/layout/PageState';
 import { Pagination } from '@/components/course/Pagination';
 import { SequenceList } from '@/components/sequence/SequenceList';
-import { cultureSequences } from '@/entities/course/culture';
+import { cultureSequences } from '@/entities/culture/culture';
 import { PAGE_SIZE } from '@/entities/course/course.types';
 import { useCultureSequences } from '@/features/sequences/useSequences';
 

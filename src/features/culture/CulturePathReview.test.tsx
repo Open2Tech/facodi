@@ -5,12 +5,12 @@ import i18n from '@/i18n/config';
 import { CulturePathReview } from './CulturePathReview';
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), decide: vi.fn(), edit: vi.fn(), catalogue: vi.fn() }));
-vi.mock('@/entities/course/culturePath.api', async importOriginal => ({
-  ...await importOriginal<typeof import('@/entities/course/culturePath.api')>(),
+vi.mock('@/entities/culture/culturePath.api', async importOriginal => ({
+  ...await importOriginal<typeof import('@/entities/culture/culturePath.api')>(),
   listCulturalPathReview: mocks.list, decideCulturalPath: mocks.decide, editCulturalPathDraft: mocks.edit,
 }));
-vi.mock('@/entities/course/course.api', async importOriginal => ({
-  ...await importOriginal<typeof import('@/entities/course/course.api')>(), listCultureResources: mocks.catalogue,
+vi.mock('@/entities/culture/culture.api', async importOriginal => ({
+  ...await importOriginal<typeof import('@/entities/culture/culture.api')>(), listCultureResources: mocks.catalogue,
 }));
 const path = {
   id: 'path-a', slug: 'cultura-percurso-test', title: 'Synthetic path',
