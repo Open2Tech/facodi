@@ -45,7 +45,7 @@ const STATIC_ROUTES = new Set([
   ...Object.values(MY_ROUTES), ...Object.keys(LEGACY_MY_ROUTES),
   '/courses', '/cultura', '/editor', '/editor/community', '/editor/culture', '/editor/course-quality', '/editor/email-templates', '/editor/knowledge-factory',
   '/editor/playlists', '/editor/project-credits', '/editor/publications', '/editor/sequence-order', '/editor/study-paths', '/editor/suggestions',
-  '/facodi', '/how-it-works', '/labs', '/login', '/modules', '/news', '/notes', '/playlists/submit', '/resources',
+  '/facodi', '/how-it-works', '/labs', '/labs/formulas', '/login', '/modules', '/news', '/notes', '/playlists/submit', '/resources',
   '/sequences', '/suggest', '/units',
   ...LEGAL_DOCUMENTS.map(document => `/${document}`),
 ]);

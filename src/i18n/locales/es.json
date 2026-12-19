@@ -4428,6 +4428,22 @@
     "bubbleSortNotice": "Algoritmo estable con parada anticipada. Mejor caso O(n); peor caso O(n²). Cada paso muestra el estado tras la comparación; los contadores excluyen la preparación de la visualización."
   },
   "labs": {
+    "formulas": {
+      "noMatches": "No hay fórmulas que coincidan. Prueba otros términos o borra los filtros.",
+      "title": "Fórmulas útiles",
+      "description": "Consulta formularios por asignatura y encuentra expresiones para resolver ejercicios.",
+      "search": "Buscar fórmulas",
+      "category": "Categoría",
+      "count": "{{count}} / {{total}} fórmulas",
+      "count_one": "{{count}} / {{total}} fórmula",
+      "count_other": "{{count}} / {{total}} fórmulas",
+      "copied": "Copiado",
+      "copy": "Copiar LaTeX",
+      "copyError": "No se pudo copiar. Selecciona la expresión manualmente.",
+      "reference": "Formulario",
+      "openModule": "Abrir módulo y contexto curricular",
+      "notice": "Material complementario de FACODI. Comprueba las condiciones de aplicación y las orientaciones de tu asignatura."
+    },
     "searchLabel": "Buscar laboratorios",
     "searchPlaceholder": "Ej.: derivadas, energía, gestión",
     "areaFilter": "Disciplina",

@@ -10,6 +10,7 @@ import { STATIC_SEO_PATHS, staticRouteMeta } from '../src/shared/seo/staticPages
 import { HOME_SNAPSHOT_FILE } from '../src/worker/routes.ts';
 import { snapshotSequenceObjects } from './seo-catalog-pagination.mjs';
 import { createPublicCatalogueReader } from './seo-public-catalogue-reader.mjs';
+import { compileFormulaMathSnapshot } from './formula-math-snapshot.mjs';
 import { writeSocialCover } from './generate-facodi-social-covers.mjs';
 import {
   catalogPreviewLinks, renderLlmsTxt, renderRssFeed, renderSitemap, renderSnapshotHtml, snapshotFilePath,
@@ -228,6 +229,10 @@ await mapLimit(generatedCovers, 4, async page => {
     throw new Error(`Invalid ${width}x${height} PNG social cover for ${page.path}: ${generatedCover.filename}`);
 });
 
+// Compile a derived rendering asset from the public catalogue; no extra DB scan.
+const formulaMath = compileFormulaMathSnapshot(catalogue?.resources ?? []);
+await writeFile(path.join(outputDirectory, 'lab-formulas-mathml.json'), JSON.stringify(formulaMath.snapshot), 'utf8');
+console.log(`FACODI Lab MathML: ${formulaMath.snapshot.entries.length} expressions compiled; ${formulaMath.skipped} unsupported expressions use the LaTeX fallback.`);
 const shell = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
 for (const page of pages.values()) {
   if (page.path !== '/') await writeSnapshot(shell, page, mergeSections(sections.get(page.path)));

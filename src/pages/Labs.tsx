@@ -38,6 +38,7 @@ export default function Labs() {
         <h1 className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] sm:text-5xl">{t('labs.title')}</h1>
       </div>
       <p className="mt-3 max-w-prose text-lg text-muted-foreground">{t('labs.description')}</p>
+      <Link to="/labs/formulas" className="mt-5 inline-flex min-h-11 items-center gap-2 border border-input bg-card px-4 py-2 font-semibold hover:bg-muted">{t('labs.formulas.title', { defaultValue: 'Fórmulas úteis' })}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
       <p className="mt-3 font-mono text-sm text-muted-foreground">{t('labs.count',{count:LAB_KINDS.length})}</p>
     </header>
     <div className="mt-8 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">

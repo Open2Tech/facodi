@@ -4428,6 +4428,22 @@
     "bubbleSortNotice": "Stable algorithm with early exit. Best case O(n); worst case O(n²). Each step shows the state after a comparison; counters exclude visualization setup."
   },
   "labs": {
+    "formulas": {
+      "noMatches": "No formulas match. Try different terms or clear the filters.",
+      "title": "Formula reference",
+      "description": "Browse formula sheets by subject and find expressions for solving exercises.",
+      "search": "Search formulas",
+      "category": "Category",
+      "count": "{{count}} / {{total}} formulas",
+      "count_one": "{{count}} / {{total}} formula",
+      "count_other": "{{count}} / {{total}} formulas",
+      "copied": "Copied",
+      "copy": "Copy LaTeX",
+      "copyError": "Could not copy. Select the expression manually.",
+      "reference": "Formula sheet",
+      "openModule": "Open module and curricular context",
+      "notice": "Supplementary FACODI material. Check the conditions and guidance of your course."
+    },
     "searchLabel": "Search laboratories",
     "searchPlaceholder": "E.g. derivatives, energy, management",
     "areaFilter": "Discipline",

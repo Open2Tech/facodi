@@ -7,6 +7,7 @@ const privateRoutes = ['/my', '/my/profile', '/my/notes', '/my/barbarizadores',
   '/dashboard', '/profile', '/notes', '/barbarizador', '/community/join',
   '/editor/email-templates', '/editor/course-quality', '/auth/callback', '/auth/reset-password'];
 const routes = ['/', '/about', '/community', '/courses', '/modules', '/how-it-works',
+  '/labs/formulas',
   ...privateRoutes,
   // The Workers build must support the real FACODI SPA deep links, not just its home page.
   '/courses/ifes-cariacica-administracao-integrado-2026',
@@ -56,6 +57,17 @@ for (const route of ['/pagina-que-nao-existe', '/courses/lesti/extra', '/my/nao-
   assert.match(text, /<div id="root">/i, `Missing SPA error shell at ${route}`);
   console.log('OK', route, response.status, '(noindex)');
 }
+
+const formulaMath = await get('/lab-formulas-mathml.json','application/json');
+assert.equal(formulaMath.response.status, 200);
+assert.match(formulaMath.response.headers.get('content-type') ?? '', /application\/json/i);
+const formulaSnapshot = JSON.parse(formulaMath.text);
+assert.equal(formulaSnapshot.version, 1);
+assert.ok(Array.isArray(formulaSnapshot.entries) && formulaSnapshot.entries.length > 0, 'Public formula renderings are missing');
+assert.ok(formulaSnapshot.entries.every(entry => typeof entry.latex === 'string' && typeof entry.mathml === 'string' && entry.mathml.startsWith('<math')));
+assert.ok(formulaMath.response.headers.get('x-robots-tag')?.includes('noindex'));
+assert.equal(new Set(formulaSnapshot.entries.map(entry => entry.latex)).size, formulaSnapshot.entries.length);
+console.log('FACODI Lab MathML:', formulaSnapshot.entries.length, 'unique expressions');
 
 const robots = await get('/robots.txt','text/plain');
 assert.equal(robots.response.status, 200);
