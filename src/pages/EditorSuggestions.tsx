@@ -9,7 +9,7 @@ import { safeExternalUrl } from '@/shared/lib/navigation';
 import {
   useAutoPublishedSuggestions, useRetrySuggestionAnalysis, useReviewSuggestion, useSuggestionQueue,
 } from '@/features/suggestions/queries/useSuggestions';
-import { LANGUAGES } from '@/components/catalog/CatalogToolbar';
+import { languageName as nameOf } from '@/i18n/languages';
 import { TypeBadge } from '@/components/catalog/TypeBadge';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
 import { RecommendationBadge } from '@/components/suggestion/RecommendationBadge';
@@ -45,7 +45,7 @@ export default function EditorSuggestions() {
   // Units proposed by the analysis that differ from the learner's choice; the editor picks one explicitly.
   const proposedUnits = analysis?.matches.filter(match => match.unitId !== learnerUnit?.id) ?? [];
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
-  const languageName = (code: string | null) => LANGUAGES.find(([value]) => value === code)?.[1] ?? code ?? '—';
+  const languageName = (code: string | null) => code ? nameOf(code) : '—';
   const provider = (value: string) => t(`suggest.providers.${value}`, { defaultValue: value });
   const source = selected ? safeExternalUrl(selected.canonical_url) : null;
   // A duplicate's approval links the existing learning object instead of creating a draft.

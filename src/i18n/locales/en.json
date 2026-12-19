@@ -1214,7 +1214,47 @@
     "debit": "Debit",
     "credit": "Credit",
     "total": "Total",
-    "position": "Lesson {{number}} of {{total}}"
+    "position": "Lesson {{number}} of {{total}}",
+    "visualChallenge": "Visual challenge",
+    "visualChallengeHint": "Review the screenshots and their captions before answering.",
+    "review": {
+      "title": "Review your knowledge",
+      "intro": "Review the pathway questions at your own pace. This review does not change lesson progress.",
+      "questions_one": "{{count}} question",
+      "questions_other": "{{count}} questions",
+      "begin": "Start review",
+      "hide": "Hide review",
+      "resume": "Resume review",
+      "question": "Question {{current}}/{{total}}",
+      "firstAttempt": "Correct on the first attempt",
+      "next": "Next question",
+      "finish": "View results",
+      "result": "Review complete",
+      "retry": "Restart review",
+      "revisit": "Revisit lesson",
+      "topics": "Topics to revisit",
+      "allCorrect": "You answered every question correctly on the first attempt.",
+      "saving": "Saving result…",
+      "saved": "Result saved to dashboard.",
+      "saveError": "Could not save. Try again."
+    },
+    "gallery": {
+      "title": "Image gallery",
+      "previous": "Previous image",
+      "next": "Next image",
+      "enlarge": "Enlarge image",
+      "original": "Open original",
+      "unavailable": "The image could not be loaded.",
+      "instructions": "Use the arrow keys to navigate and Escape to close.",
+      "position": "Image {{current}}/{{total}}"
+    },
+    "exo": {
+      "heading": "EXO documentation screenshots",
+      "show": "Show EXO images",
+      "hide": "Hide images",
+      "note": "Images loaded directly from the original documentation. The interface may be from an earlier version.",
+      "version": "Screenshot identified as v{{version}}"
+    }
   },
   "catalog": {
     "title": "Find your next step.",
@@ -5008,5 +5048,23 @@
       "saving": "Saving…",
       "confirm": "Confirm and save"
     }
+  },
+  "creatorLearning": {
+    "sequenceLabel": "Learning pathway",
+    "sequenceEyebrow": "FACODI · Editorial sequence",
+    "sequenceTitle": "Learn with this sequence",
+    "openSequence": "View organised lessons",
+    "guideLoading": "Loading the guide…",
+    "guideError": "The guide is not available right now. The video sequence is still accessible.",
+    "guideEyebrow": "Original study guide",
+    "guidingQuestions": "Guiding questions",
+    "activity": "Activity:",
+    "deliverable": "Suggested deliverable:",
+    "guideNotice": "Supplementary FACODI material, not yet validated by teachers. The videos belong to their creators.",
+    "videoLabel": "Guided video study",
+    "videoEyebrow": "FACODI · Independent activity",
+    "videoTitle": "After watching",
+    "partOf": "This video is part of",
+    "videoNotice": "This activity was created from the topic and external sources; it is not an official Ifes transcript or assessment."
   }
 }

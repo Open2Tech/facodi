@@ -5,7 +5,7 @@ applyTo: "{supabase/**/*,src/shared/api/supabase/**/*.ts,src/integrations/supaba
 ---
 # Supabase Backend Rules
 
-- FACODI uses only the `facodi` schema through the single client in [src/integrations/supabase/client.ts](../../src/integrations/supabase/client.ts) (`db.schema = 'facodi'`). Do not query `public`, call legacy Edge Functions, or integrate Odoo from the frontend.
+- FACODI uses only the `facodi` schema through the single client in [src/shared/api/supabase/supabaseClient.ts](../../src/shared/api/supabase/supabaseClient.ts) (`db.schema = 'facodi'`). Do not query `public`, call legacy Edge Functions, or integrate Odoo from the frontend.
 - The frontend requires only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (validated in [src/shared/config/env.ts](../../src/shared/config/env.ts)). No fallbacks, alternate keys, or feature flags.
 - Regenerate types read-only with `bun run db:types > src/integrations/supabase/types.ts`.
 - Authorization is enforced by existing RLS in `facodi`; roles come only from `app_metadata.role` (`editor`, `admin`). React route guards control navigation only. Never promote accounts or alter shared `auth` triggers.

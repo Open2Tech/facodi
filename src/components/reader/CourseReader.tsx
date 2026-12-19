@@ -72,8 +72,8 @@ function Lesson({ detail }: { detail: Pick<StudyModuleDetail, 'module' | 'items'
     <DocumentationScreens key={`${module.id}-documentation`} screens={documentationScreens} language={module.language} />
     <ExoDocumentationGallery key={`${module.id}-exo`} screens={exoScreens} language={module.language} />
     {visualCheckpoint && (screen || documentationScreens.length > 0 || exoScreens.length > 0) && <section className="space-y-2">
-      <h3 className="text-lg font-semibold">{module.language === 'pt' ? 'Desafio visual' : 'Visual challenge'}</h3>
-      <p className="text-sm text-muted-foreground">{module.language === 'pt' ? 'Consulta as capturas e as respetivas legendas antes de responder.' : 'Review the screenshots and their captions before answering.'}</p>
+      <h3 className="text-lg font-semibold">{t('reader.visualChallenge')}</h3>
+      <p className="text-sm text-muted-foreground">{t('reader.visualChallengeHint')}</p>
       <LessonCheckpoint key={module.id + '-visual'} checkpoint={visualCheckpoint} language={module.language} />
     </section>}
     {video && videoId && <section className="space-y-3">

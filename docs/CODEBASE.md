@@ -197,6 +197,10 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   verifica a separação dos chunks e a política de precache/preload.
   A separação reduz o JS inicial do HTML, mas visitantes PT continuam a
   carregar o português e o fallback inglês; não implica melhoria de LCP.
+- [src/i18n/languages.ts](../src/i18n/languages.ts): fonte única dos quatro
+  idiomas (interface e conteúdo), com endónimos, `isLanguage()` e
+  `resolveLanguage()`. O leitor de cursos traduz a sua interface no idioma do
+  curso com `useTranslation(undefined, { lng })`, não com dicionários locais.
 
 Consultas públicas têm filtros explícitos mesmo em sessões editoriais.
 Consultas editoriais têm keys com identidade, cancelamento e limpeza de cache.

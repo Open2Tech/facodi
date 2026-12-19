@@ -62,7 +62,7 @@ Never expose service-role or other secrets through `VITE_*`.
 - `src/components/*`: UI by domain (`ui`, `layout`, `auth`, `course`, `editorial`)
 - `src/shared/*`: config, validation, navigation helpers, shared Supabase client, test utilities
 - `src/pages/*`: route-level pages, lazy-loaded in [src/App.tsx](src/App.tsx)
-- `src/i18n/*`: localization (pt, en, es, fr kept aligned)
+- `src/i18n/*`: localization (pt, en, es, fr kept aligned); `languages.ts` is the only list of supported languages
 
 ## Auth & Permissions
 

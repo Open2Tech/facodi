@@ -5,6 +5,7 @@ import { ArrowRight, BookOpenCheck, CheckCircle2, ListVideo, PlayCircle } from '
 import { Link } from 'react-router-dom';
 import { moduleInUnitPath, sequenceInUnitPath } from '@/entities/course/course.paths';
 import { useTranslation } from 'react-i18next';
+import { resolveLanguage } from '@/i18n/languages';
 import { PageState } from '@/components/layout/PageState';
 import { useSequence, useSequenceProgress } from '@/features/sequences/useSequences';
 import { completedCount, nextItem, type SequenceSummary } from '@/entities/sequence/sequence';
@@ -31,8 +32,7 @@ export function UnitStudyPath({
     : '/sequences/' + encodeURIComponent(slug) + (videoId ? '?v=' + encodeURIComponent(videoId) : '');
   const notebook = useNotebook();
   const noteCounts = noteCountsByResource(notebook.all);
-  const locale = (['pt', 'en', 'es', 'fr'] as const)
-    .find(candidate => i18n.language.toLowerCase().startsWith(candidate)) ?? 'pt';
+  const locale = resolveLanguage(i18n.language);
   const sequence = useSequence(config.sequenceSlug);
   const progress = useSequenceProgress(sequence.data?.id);
   const extraSequences = [...new Set([...config.supplementarySequenceSlugs, ...sequences.map(item => item.slug)])]
