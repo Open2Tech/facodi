@@ -1,0 +1,53 @@
+name: FACODI / Public unit coverage SQL contract
+on:
+  pull_request:
+    branches: [facodi]
+    paths:
+      - 'scripts/fixtures/public_unit_coverage_contract.sql'
+      - 'supabase/migrations/*facodi_public_unit_coverage_contract_v1.sql'
+      - 'supabase/tests/public_unit_coverage_contract.sql'
+      - '.github/workflows/facodi-public-unit-coverage-contract.yml'
+  push:
+    branches: [facodi]
+    paths:
+      - 'scripts/fixtures/public_unit_coverage_contract.sql'
+      - 'supabase/migrations/*facodi_public_unit_coverage_contract_v1.sql'
+      - 'supabase/tests/public_unit_coverage_contract.sql'
+      - '.github/workflows/facodi-public-unit-coverage-contract.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-unit-coverage-contract-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sql-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: coverage_contract_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d coverage_contract_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: local_ci_only
+      PGDATABASE: coverage_contract_ci
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate public coverage contract
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/public_unit_coverage_contract.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261219021500_facodi_public_unit_coverage_contract_v1.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/public_unit_coverage_contract.sql

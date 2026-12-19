@@ -2,6 +2,48 @@
 
 Access: /dashboard?view=coverage (editor/admin). No learner data or frontend Odoo calls. Uses a role-gated read-only RPC, reusing kf_curricular_depth_rows_v1 and the live editorial role guard. The UI distinguishes unmeasured units from zero materials; course rows include published courses without units. Scope filters affect curricular metrics only; inventory is global.
 
+## Shared public coverage contract
+
+`facodi.public_unit_coverage_v1` is the stable read-only contract for external
+catalogue consumers. It delegates to the existing RLS-aware
+`facodi.course_unit_content_coverage` view; it does not calculate or persist a
+second metric. The contract is available to `anon` and `authenticated` with
+caller RLS intact. It reports published-unit course and unit identifiers,
+year/semester and existing curricular dimensions, plus the canonical counts
+of approved, visible videos, external resources and collections. This includes
+any playlist-derived video coverage already admitted by the source view.
+
+`coverage_status` is limited to the presence of videos and external-resource
+readings. A zero there does not establish that the unit has no other resource
+type, lacks curricular alignment, or is pedagogically incomplete. Collection
+counts remain independent and do not change that status. The contract is live,
+not a historical snapshot; it makes no quality or adequacy claim.
+
+The Control Center's existing `get_public_unit_coverage_v1()` is a separate,
+backward-compatible contract that counts approved published child objects
+across more types, including modules, playlists and documents. Its `resources`
+total and the Control Center's `< 3` grouping are not comparable to this
+contract's video/reading/collection counts, and neither count nor threshold
+measures pedagogical quality. The existing editor Coverage Center uses a
+third, explicitly editorial depth model from `kf_curricular_depth_rows_v1`;
+it must not be presented as the same public metric. Consumers should choose
+the contract that matches their purpose instead of combining these measures.
+
+Production read-only audit on 2026-12-19 found 1,775 public units in both
+public views. The Control Center contract reported 16,443 associations and 51
+units with no associated objects in its broader type scope. The FACODI public
+coverage source reported 9,664 video/reading/collection associations and 192
+units with none of those measured types. The difference is expected from the
+distinct resource scopes; these figures are a point-in-time audit, not a
+historical trend or quality comparison. Contract regression checks are in
+`supabase/tests/public_unit_coverage_contract.sql`.
+
+The anonymous full-catalogue `EXPLAIN ANALYZE` took 2.51 s for 1,775 rows
+against the production source view; filtering to LESTI returned 44 rows in
+1.17 s. These are point-in-time observations, not latency guarantees. Because
+the public statement timeout is 3 s, consumers should filter by `course_id`
+and paginate rather than request the complete view in one call.
+
 Basic coverage is not quality or proof of curriculum alignment. Counts are direct recognized relations, not unique institution-wide objects. Structured means module/document; AV means video/playlist. The editorial dimension follows the existing KF-owned nonempty sequence rule. Outcomes count actual learning_outcomes rows only. No public parent counts published materials without an incoming public contains relation, not necessarily orphans or inaccessible objects. Priorities are suggested, not authorizations. Specific modalities do not require AV for the suggested priority.
 
 Migration applied to Supabase under name kf_educational_coverage_v1; SQL in supabase/ops/knowledge-factory/history/kf_educational_coverage_v1.sql. Refresh is manual with a 60-second client stale time. Future work: historical coverage, finer type-per-UC counts, objective mapping, source health, and independent quality evidence. Validate with an authorized editor session before calling deployment complete.
