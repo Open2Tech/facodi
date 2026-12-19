@@ -69,10 +69,18 @@ const addPage = page => {
   pages.set(page.path, page);
 };
 
+// A full walk reads ~14k public rows; routine local builds against production
+// starved learner requests into statement timeouts, so only deploy builds,
+// local Supabase stacks and explicit opt-ins read the live catalogue.
+const localProject = ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(process.env.VITE_SUPABASE_URL).hostname);
+const readsLiveCatalogue = process.env.WORKERS_CI === '1' || process.env.FACODI_SEO_LIVE === '1' || localProject;
+
 let catalogue;
 let editorial;
 if (isBuildPlaceholder) {
   console.warn('FACODI SEO snapshots: Supabase environment is a CI placeholder; generating static pages only.');
+} else if (!readsLiveCatalogue) {
+  console.warn('FACODI SEO snapshots: local build; generating static pages only. Set FACODI_SEO_LIVE=1 to read the live catalogue.');
 } else {
   catalogue = await readPublicPages();
   editorial = await readPublications();
