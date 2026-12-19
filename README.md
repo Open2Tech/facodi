@@ -1,5 +1,7 @@
 # FACODI
 
+[![CI](https://github.com/Open2Tech/facodi/actions/workflows/ci.yml/badge.svg)](https://github.com/Open2Tech/facodi/actions/workflows/ci.yml)
+
 Um campus digital aberto: cursos, unidades curriculares e objetos educativos.
 Frontend React + Vite, TypeScript, Tailwind/shadcn, TanStack Query e Supabase.
 Usa Bun 1.5 como gestor de pacotes, runtime de scripts e ferramenta nativa de
