@@ -1,18 +1,40 @@
 import type { MaintenanceFilters } from '@/entities/course/educationalCoverage';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
 import { courseKeys } from '@/entities/course/course.keys';
-import { fetchEducationalCoverage, fetchEducationalCoverageUnit, fetchResourceMaintenance } from '@/entities/course/educationalCoverage.api';
+import { fetchEducationalCoverage, refreshEducationalCoverageDepth, fetchEducationalCoverageUnit, fetchResourceMaintenance } from '@/entities/course/educationalCoverage.api';
 
 export function useEducationalCoverage() {
   const { user, role } = useAuth();
-  return useQuery({
-    queryKey: courseKeys.educationalCoverage(user?.id),
+  const queryClient = useQueryClient();
+  const enabled = Boolean(user && canAccessFacodiRoute(role, 'editor'));
+  const userId = user?.id;
+  const query = useQuery({
+    queryKey: courseKeys.educationalCoverage(userId),
     queryFn: fetchEducationalCoverage,
-    enabled: Boolean(user && canAccessFacodiRoute(role, 'editor')),
+    enabled,
     staleTime: 60_000,
   });
+  // The summary serves the last depth snapshot at once; a refresh runs alongside and only
+  // triggers a refetch when it produced newer depth rows.
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    const queryKey = courseKeys.educationalCoverage(userId);
+    void Promise.all([
+      refreshEducationalCoverageDepth(),
+      queryClient.ensureQueryData({ queryKey, queryFn: fetchEducationalCoverage }),
+    ]).then(([measuredAt, summary]) => {
+      const previous = summary.depth_measured_at;
+      if (active && measuredAt && previous && Date.parse(measuredAt) > Date.parse(previous)) {
+        void queryClient.invalidateQueries({ queryKey, exact: true });
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [enabled, userId, queryClient]);
+  return query;
 }
 
 export function useEducationalCoverageUnit(unitId: string, open: boolean) {
