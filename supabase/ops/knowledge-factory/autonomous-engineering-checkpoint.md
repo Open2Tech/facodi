@@ -1447,3 +1447,11 @@ worktree or production data was removed.
   standalone reflection (`55elVJZexVg`) that has no sequence placement.
   Do not use placement as a substitute for the reflection's own eligibility
   or infer editorial approval from the backfill.
+
+### Integration health review — 2026-12-19 19:30 UTC
+
+- Edge logs since the 15:10 deploy: course, catalogue and editorial reads p50 0.17–0.45 s; no recurring 4xx/5xx in application traffic.
+- `kf_refresh_curricular_depth_snapshot_v1` timed out at the 8 s `authenticated` limit (500/57014, an editor at 18:12). #837 adds a function-level `statement_timeout = 30s`, which PostgREST applies; live editor refresh 200 in 7.8 s, anon denied. Its cost comes from the public relation predicate (the 24 policies), which stays documented debt.
+- 18:58–18:59: four 500s on unrelated endpoints coincided with ad-hoc maintenance SQL (45 s timeout) and a full Bun catalogue scan. Run heavy manual audits outside peak use and keep them bounded.
+- Postgres logs repeat `database "postgres" has a collation version mismatch` (recorded 153.120, actual 153.121). The fix is a database-wide reindex of collation-dependent indexes followed by `ALTER DATABASE postgres REFRESH COLLATION VERSION`; it locks tables shared with Tube O2, so it needs an explicit owner decision and a quiet window.
+- Build-time SEO export (`scripts/seo-public-catalogue-reader.mjs`) is the main source of full `courses`/`curricular_units` scans (one per build, ~0.25 s per page); bounded and intentional.
