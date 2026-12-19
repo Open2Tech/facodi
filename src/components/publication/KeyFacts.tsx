@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ArrowUpRight } from 'lucide-react';
 import * as stylex from '@stylexjs/stylex';
 import type { PublicationFact, PublicationSource } from '@/entities/publication/publication';
 import { dimensions, fonts, spacing } from '@/shared/design/constants.stylex';
@@ -19,6 +20,7 @@ const styles = stylex.create({
     fontFamily: fonts.mono, fontSize: { default: '1.75rem', '@media (min-width: 640px)': '2.125rem' }, lineHeight: 1.1,
     fontWeight: 500, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', color: colors.foreground,
   },
+  noteIcon: { display: 'inline', width: '0.75rem', height: '0.75rem' },
   label: { fontSize: '1rem', lineHeight: 1.45, color: colors.foreground, textWrap: 'pretty' },
   note: {
     marginInlineStart: spacing.xxs, fontFamily: fonts.mono, fontSize: '0.75rem', fontWeight: 600, color: colors.mutedForeground,
@@ -44,7 +46,7 @@ export function KeyFacts({ facts, sources, lang }: { facts: PublicationFact[]; s
             {fact.label}
             {fact.source && <a href={fact.source} target="_blank" rel="noopener noreferrer" {...stylex.props(styles.note)}
               aria-label={index >= 0 ? t('news.sourceNumber', { number: index + 1 }) : t('news.source')}>
-              {index >= 0 ? index + 1 : '↗'}
+              {index >= 0 ? index + 1 : <ArrowUpRight aria-hidden="true" {...stylex.props(styles.noteIcon)} />}
             </a>}
           </dd>
         </div>;

@@ -130,10 +130,24 @@ export function linesToSources(text: string): PublicationSource[] {
   }));
 }
 
+export function factsToLines(value: unknown) {
+  return parseKeyFacts(value).map(fact => [fact.value, fact.label, fact.source].filter(Boolean).join(' | ')).join('\n');
+}
+
+/** One figure per line as `value | label` or `value | label | https://source`. */
+export function linesToFacts(text: string): PublicationFact[] {
+  return parseKeyFacts(text.split('\n').flatMap(line => {
+    const parts = line.split('|').map(part => part.trim());
+    if (parts.length < 2) return [];
+    const source = parts.length > 2 && /^https?:\/\//i.test(parts[parts.length - 1]) ? parts.pop()! : null;
+    return [{ value: parts[0], label: parts.slice(1).join(' | '), source }];
+  }));
+}
+
 type EditablePublication = {
   slug: string; category: string; original_language: string; title: string; summary: string; body_html: string;
   published_on: string; date_precision: string; cover_image_url: string | null; cover_image_alt: string | null;
-  tags: string[]; sources: Json; seo_title: string | null; seo_description: string | null; translations: Json;
+  tags: string[]; sources: Json; key_facts?: Json; seo_title: string | null; seo_description: string | null; translations: Json;
   people?: { profile_id: string; role: string; sort_order: number }[];
 };
 
@@ -151,6 +165,7 @@ export function publicationFormDefaults(row: EditablePublication | null, today: 
     published_on: row?.published_on ?? today, date_precision: (row?.date_precision ?? 'day') as PublicationFormValues['date_precision'],
     cover_image_url: row?.cover_image_url ?? '', cover_image_alt: row?.cover_image_alt ?? '',
     tags: row?.tags.join(', ') ?? '', sources: row ? sourcesToLines(row.sources) : '',
+    key_facts: row ? factsToLines(row.key_facts) : '',
     seo_title: row?.seo_title ?? '', seo_description: row?.seo_description ?? '',
     translations: row
       ? { pt: translation('pt'), en: translation('en'), es: translation('es'), fr: translation('fr') }
@@ -162,7 +177,7 @@ export function publicationFormDefaults(row: EditablePublication | null, today: 
 
 /**
  * Form values back to columns. Existing per-locale fields the form does not edit (sources,
- * provenance) are kept, and the original language never carries a translation of itself.
+ * key facts, provenance) are kept, and the original language never carries a translation of itself.
  */
 export function publicationFormToRow(values: PublicationFormValues, previous: Json | null) {
   const translations: Record<string, Record<string, unknown>> = {};
@@ -181,6 +196,7 @@ export function publicationFormToRow(values: PublicationFormValues, previous: Js
     cover_image_url: blank(values.cover_image_url), cover_image_alt: blank(values.cover_image_alt),
     tags: [...new Set(values.tags.split(',').map(tag => tag.trim().toLowerCase()).filter(Boolean))],
     sources: linesToSources(values.sources) as unknown as Json,
+    key_facts: linesToFacts(values.key_facts) as unknown as Json,
     seo_title: blank(values.seo_title), seo_description: blank(values.seo_description),
     translations: translations as Json,
   };

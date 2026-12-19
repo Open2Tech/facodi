@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linesToSources, localizedPublication, publicationFormDefaults, publicationFormToRow, publicationGaps } from './publication';
+import { factsToLines, linesToFacts, linesToSources, localizedPublication, publicationFormDefaults, publicationFormToRow, publicationGaps } from './publication';
 
 const original = { original_language: 'pt', title: 'Título', summary: 'Resumo', body_html: '<p>Texto</p>', sources: [{ label: 'Fonte', url: 'https://example.org' }] };
 
@@ -36,6 +36,15 @@ describe('editorial form conversion', () => {
   it('parses "label | url" lines and drops unsafe or malformed references', () => {
     expect(linesToSources('Odoo | archive | https://facodi.odoo.com/blog\nlocal | /about\nbad | javascript:alert(1)\nno pipe'))
       .toEqual([{ label: 'Odoo | archive', url: 'https://facodi.odoo.com/blog' }, { label: 'local', url: '/about' }]);
+  });
+
+  it('reads figures as "value | label | url" lines and writes them back the same way', () => {
+    const facts = linesToFacts('≈300 | participantes | https://sea-eu.org/x\n9 | universidades | parceiras\nsem rótulo\n | vazio');
+    expect(facts).toEqual([
+      { value: '≈300', label: 'participantes', source: 'https://sea-eu.org/x' },
+      { value: '9', label: 'universidades | parceiras', source: null },
+    ]);
+    expect(factsToLines(facts)).toBe('≈300 | participantes | https://sea-eu.org/x\n9 | universidades | parceiras');
   });
 
   it('keeps untouched translation fields, skips the original locale and untitled translations', () => {

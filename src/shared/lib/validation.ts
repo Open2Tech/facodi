@@ -128,6 +128,15 @@ export const sourceLinesSchema = z.string().max(20000, 'validation.tooLong').ref
   return at > 0 && !!line.slice(0, at).trim() && sitePathOrUrl(line.slice(at + 1).trim());
 }), 'editorPublications.errors.sources');
 
+/** One figure per line as `value | label` with an optional trailing `| https://source`. */
+export const keyFactLinesSchema = z.string().max(5000, 'validation.tooLong').refine(text => text.split('\n').every(line => {
+  if (!line.trim()) return true;
+  const parts = line.split('|').map(part => part.trim());
+  if (parts.length < 2 || !parts[0] || !parts[1]) return false;
+  const last = parts[parts.length - 1];
+  return parts.length === 2 || !/^https?:/i.test(last) || !!safeExternalUrl(last);
+}), 'editorPublications.errors.keyFacts');
+
 const translationSchema = z.object({
   title: z.string().trim().max(220, 'validation.tooLong').refine(value => !value || value.length >= 3, 'validation.tooShort'),
   summary: z.string().max(600, 'validation.tooLong'),
@@ -147,6 +156,7 @@ export const publicationSchema = z.object({
   cover_image_alt: z.string().trim().max(300, 'validation.tooLong'),
   tags: z.string().max(500, 'validation.tooLong'),
   sources: sourceLinesSchema,
+  key_facts: keyFactLinesSchema,
   seo_title: z.string().trim().max(70, 'validation.tooLong'),
   seo_description: z.string().trim().max(170, 'validation.tooLong'),
   translations: z.object({ pt: translationSchema, en: translationSchema, es: translationSchema, fr: translationSchema }),

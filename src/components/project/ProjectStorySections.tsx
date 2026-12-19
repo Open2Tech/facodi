@@ -1,20 +1,13 @@
-import { ArrowRight, ArrowUpRight, Compass, Globe2, HeartHandshake, Linkedin, Sparkles, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Linkedin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useProjectDirectory, projectText, type ProjectProfilePublic } from '@/entities/project/project.api';
+import { useProjectDirectory, projectText } from '@/entities/project/project.api';
 import { parseProfileLinks } from '@/entities/publication/publication.api';
 import { projectSourceUrl, safeExternalUrl } from '@/shared/lib/navigation';
 import { personPath } from '@/shared/seo/seo';
 import { ProjectChronology } from './ProjectChronology';
+import { ProjectDirectory } from './ProjectDirectory';
 
-const relationship: Record<string, { icon: LucideIcon; tone: string }> = {
-  academic_reference: { icon: Compass, tone: 'bg-brand-cyan' },
-  student_led_program: { icon: Globe2, tone: 'bg-brand-mint' },
-  technology_collaboration: { icon: HeartHandshake, tone: 'bg-brand-orange' },
-  code_repository: { icon: Compass, tone: 'bg-brand-pink' },
-  creative_influence: { icon: Sparkles, tone: 'bg-primary' },
-  candidate_contributor: { icon: HeartHandshake, tone: 'bg-brand-mint' },
-};
 const groups = [
   { id: 'context', kinds: ['academic_reference', 'student_led_program'] },
   { id: 'collaboration', kinds: ['technology_collaboration', 'code_repository'] },
@@ -31,37 +24,6 @@ function ExternalSource({ url, label }: { url: string | null; label: string }) {
     {label}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
   </a>;
 }
-function IdentityCard({ profile, language }: { profile: ProjectProfilePublic; language: string }) {
-  const { t } = useTranslation();
-  const config = relationship[profile.relationship_kind] ?? { icon: Compass, tone: 'bg-muted' };
-  const Icon = config.icon;
-  const photo = profile.photo_url;
-  const isPerson = profile.entity_kind === 'person';
-  return <li className="flex min-w-0 flex-col border border-input bg-background p-6">
-    <div className="mb-6 flex items-start justify-between gap-3">
-      {photo
-        ? <img src={photo} alt={profile.display_name} width={64} height={64} loading="lazy" decoding="async"
-          className="h-16 w-16 shrink-0 border border-foreground object-cover" />
-        : <span className={`grid h-12 w-12 shrink-0 place-items-center border border-foreground text-ink ${config.tone}`}>
-          <Icon className="h-6 w-6" aria-hidden="true" />
-        </span>}
-      <span className="max-w-40 text-right font-mono text-xs uppercase leading-relaxed text-muted-foreground">
-        {projectText(profile, language, 'role_label', profile.role_label)}
-      </span>
-    </div>
-    <h4 className="text-xl font-semibold">
-      {isPerson ? <Link to={personPath(profile.slug)} className="underline decoration-input underline-offset-4 hover:decoration-foreground">{profile.display_name}</Link> : profile.display_name}
-    </h4>
-    <p className="mt-3 text-base font-medium">{projectText(profile, language, 'headline', profile.headline)}</p>
-    <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
-      {projectText(profile, language, 'description', profile.description)}
-    </p>
-    <div className="mt-6 border-t border-input pt-4">
-      <ExternalSource url={profile.public_source_url} label={t('projectStory.source')} />
-    </div>
-  </li>;
-}
-
 /** The most recent milestone carries the single sun marker on About. */
 function latestMilestone(milestones: { slug: string; event_date: string | null }[]) {
   return [...milestones].sort((a, b) => (b.event_date ?? '').localeCompare(a.event_date ?? ''))[0]?.slug ?? null;
@@ -140,18 +102,8 @@ export default function ProjectStorySections() {
         <h3 id="ecosystem-title" className="text-3xl font-semibold sm:text-4xl">{t('projectStory.ecosystemTitle')}</h3>
         <p className="mt-4 leading-relaxed text-muted-foreground">{t('projectStory.ecosystemDescription')}</p>
       </div>
-      {groups.map(group => {
-        const items = profiles.filter(p => (group.kinds as readonly string[]).includes(p.relationship_kind));
-        if (!items.length) return null;
-        return <div key={group.id} className="mb-10">
-          <h4 className="mb-4 font-mono text-sm font-semibold uppercase tracking-widest">
-            {t(`projectStory.groups.${group.id}`)}
-          </h4>
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {items.map(profile => <IdentityCard key={profile.id} profile={profile} language={i18n.language} />)}
-          </ul>
-        </div>;
-      })}
+      {groups.map(group => <ProjectDirectory key={group.id} title={t(`projectStory.groups.${group.id}`)}
+        profiles={profiles.filter(p => (group.kinds as readonly string[]).includes(p.relationship_kind))} />)}
       <p className="max-w-3xl border-t border-input pt-4 text-sm text-muted-foreground">{t('projectStory.boundary')}</p>
     </section>}
 

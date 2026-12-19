@@ -5216,7 +5216,8 @@
       "coverAlt": "Texte alternatif de la couverture",
       "translationLanguage": "Langue de la traduction",
       "seoTitle": "Titre SEO",
-      "seoDescription": "Description SEO"
+      "seoDescription": "Description SEO",
+      "keyFacts": "Chiffres clés"
     },
     "hints": {
       "summary": "Une ou deux phrases ; affichées dans les listes et lors du partage.",
@@ -5227,12 +5228,14 @@
       "sources": "Une par ligne : « Description | https://… » ou un chemin du site.",
       "tags": "Séparés par des virgules.",
       "cover": "URL https:// ou chemin du site (/…). Utilisez uniquement des images autorisées.",
-      "translation": "Une traduction n’est affichée que lorsqu’elle a un titre. Les noms propres et les désignations officielles ne se traduisent pas."
+      "translation": "Une traduction n’est affichée que lorsqu’elle a un titre. Les noms propres et les désignations officielles ne se traduisent pas.",
+      "keyFacts": "Un par ligne : « valeur | ce qu’il compte | https://source ». Uniquement des chiffres sourcés ; ajoutez aussi la source ci-dessus pour obtenir une note numérotée."
     },
     "errors": {
       "sources": "Chaque ligne doit contenir une description, « | » et une URL valide.",
       "duplicateCredit": "Une même personne ne peut pas avoir deux fois le même rôle.",
-      "coverAlt": "Décrivez l’image de couverture."
+      "coverAlt": "Décrivez l’image de couverture.",
+      "keyFacts": "Chaque ligne doit contenir une valeur, « | », une description et, en option, « | » et une URL https valide."
     }
   }
 }

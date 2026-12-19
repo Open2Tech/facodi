@@ -126,6 +126,9 @@ export function PublicationForm({ defaults, profiles, saving, error, onSave, onC
       <FormField label={t('editorPublications.fields.sources')} hint={t('editorPublications.hints.sources')} error={errors.sources?.message}>
         {props => <Textarea {...props} rows={4} className="font-mono" spellCheck={false} {...form.register('sources')} />}
       </FormField>
+      <FormField label={t('editorPublications.fields.keyFacts')} hint={t('editorPublications.hints.keyFacts')} error={errors.key_facts?.message}>
+        {props => <Textarea {...props} rows={4} className="font-mono" spellCheck={false} {...form.register('key_facts')} />}
+      </FormField>
       <FormField label={t('editorPublications.fields.tags')} hint={t('editorPublications.hints.tags')} error={errors.tags?.message}>
         {props => <Input {...props} {...form.register('tags')} />}
       </FormField>
