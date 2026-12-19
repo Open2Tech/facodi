@@ -1332,3 +1332,27 @@ worktree or production data was removed.
   use the hosted link rather than rehosting, and require independent editorial
   review before publication. Remeasure the same UC after actual publication;
   no increase has been verified.
+- Follow-up: FACODI classifies CC BY-NC-SA as restricted, so the MIT lecture is
+  ineligible and was not submitted.
+- Coverage correction: the `public_links` filter in
+  `kf_curricular_depth_rows_v1` copied about 7 of 24 public RLS policies on
+  `learning_object_relations`. Published units with zero materials were
+  reported as 184; anonymous Data API checks showed 101 of them had 369 visible
+  relations. Migration `20261219150000_facodi_public_relation_truth` derives
+  the relation filter from live policies (event-trigger refreshed): 83 zero
+  units, depth query 3.2 s → 0.9 s with identical output hash for the rewritten
+  editorial join.
+- Discovery batch 1 (3 suggestions via `/suggest`, test editor account): one
+  auto-published (`Ofktsne-utM` → Ibatiba Banco de Dados) and two left in
+  review (`not_confirmed`, `no_strong_match_in_course`). The published one hit
+  an existing approved relation from batch `ifes_av_reuse_20261203_v1` that no
+  public policy admits; `on conflict do nothing` reported publication while the
+  unit stayed publicly empty. The same migration promotes such hidden relations
+  on suggestion approval and returns `review` for an existing rejected
+  relation. Historical hidden batches stay hidden unless individually approved.
+- Applied to production 2026-12-19 with its ledger entry; the event trigger is
+  present. Of the 3 resource-suggestion decisions ever recorded as
+  `published`, only `c1f41517` was hidden; it was promoted with
+  `promote_hidden_relation_v1` (metadata cites the suggestion and this
+  migration). Anonymous Data API now returns the relation; Ibatiba Banco de
+  Dados has 1 material and zero-material published units fell 83 → 82.

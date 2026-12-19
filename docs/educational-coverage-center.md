@@ -19,6 +19,28 @@ type, lacks curricular alignment, or is pedagogically incomplete. Collection
 counts remain independent and do not change that status. The contract is live,
 not a historical snapshot; it makes no quality or adequacy claim.
 
+## Public relation source of truth
+
+Material counts in `kf_curricular_depth_rows_v1`, and therefore the coverage
+center, triage and reuse discovery, derive from
+`facodi.public_learning_object_relations_v1`. That view is generated from the
+live anon/PUBLIC read policies on `learning_object_relations`, so a relation
+counts exactly when an anonymous visitor can see it on the unit page. An event
+trigger regenerates it on `CREATE`, `ALTER` or `DROP POLICY`; it is readable
+only by `service_role` and definer functions. Children count when published
+with status `active` or `published`, matching the catalogue rule.
+
+The previous hand-copied filter mirrored only part of the policies and
+reported 184 published units with zero materials; the policy-derived source
+reports 83 (2026-12-19, 1,775 units, materials 16,316 → 18,223), matching
+anonymous Data API checks on the 101 corrected units.
+
+Approved resource suggestions that hit an existing relation hidden from the
+public (for example, a historical batch never admitted by a policy) are
+promoted with `promote_hidden_relation_v1`, which records the previous
+mechanism and metadata. An existing rejected relation sends the suggestion back
+to review instead of reporting it as published.
+
 The Control Center's existing `get_public_unit_coverage_v1()` is a separate,
 backward-compatible contract that counts approved published child objects
 across more types, including modules, playlists and documents. Its `resources`
