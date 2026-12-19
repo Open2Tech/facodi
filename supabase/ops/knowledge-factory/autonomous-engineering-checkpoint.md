@@ -1616,3 +1616,10 @@ worktree or production data was removed.
   - `project_milestones.date_label` is PT-only.
   - The About ecosystem cards are still legacy Tailwind.
 - Next: `key_facts` fields in the editor form, localized milestone dates, and migrating the ecosystem grid to a ruled StyleX directory.
+
+## Editorial gaps closed — 2026-12-20
+
+- PR #855 (merged, deployed `37a6efde`): key facts editable in the publication form (`value | label | https://source` lines, translated facts preserved); milestone dates read `translations.<lang>.date_label`; About partners/contributors are a ruled StyleX directory; KeyFacts uses a lucide icon; team portraits re-encoded (5 MB → 250 KB).
+- Prod data: EN/ES/FR `date_label` added to milestones `being-sea-eu-gdansk` and `open-catalog-2026`.
+- Not gaps: ES/FR articles fall back to the full PT text (figures consistent); the other three articles have no sourced figures, so none were added.
+- Open: no licensed event photography (SEA-EU photos are copyrighted; articles link to the official gallery); editor form not visually verified (test account is not an editor); migration drift `20261219204756`, `20261219205456`, `20261219233000`, `20261219224500` belongs to other sessions.
