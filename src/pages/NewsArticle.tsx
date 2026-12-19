@@ -7,12 +7,15 @@ import { PageState } from '@/components/layout/PageState';
 import { BackLink } from '@/components/layout/BackLink';
 import { ArticleBody } from '@/components/publication/ArticleBody';
 import { PublicationList } from '@/components/publication/PublicationList';
+import { PublicationCover } from '@/components/publication/PublicationCover';
+import { KeyFacts } from '@/components/publication/KeyFacts';
+import { ProjectChronology } from '@/components/project/ProjectChronology';
 import { usePublication, usePublishedPublications } from '@/features/publications/usePublications';
 import type { PublicationCredit } from '@/entities/publication/publication.api';
 import {
   formatPublicationDate, languageName, localizedPublication, publicationLocale, translationFor,
 } from '@/entities/publication/publication';
-import { projectText } from '@/entities/project/project.api';
+import { projectText, useProjectDirectory } from '@/entities/project/project.api';
 import { personPath, publicationMeta } from '@/shared/seo/seo';
 import { safeExternalUrl } from '@/shared/lib/navigation';
 import { dimensions, fonts, spacing } from '@/shared/design/constants.stylex';
@@ -25,8 +28,18 @@ const styles = stylex.create({
     fontWeight: 600,
   },
   header: {
+    display: 'grid', gap: { default: spacing.lg, '@media (min-width: 1024px)': spacing.xxl },
+    gridTemplateColumns: { default: 'minmax(0, 1fr)', '@media (min-width: 1024px)': 'minmax(0, 1fr) 22rem' }, alignItems: 'end',
     paddingBottom: spacing.xl, borderBottomWidth: dimensions.borderThin, borderBottomStyle: 'solid', borderBottomColor: colors.foreground,
   },
+  cover: { maxWidth: { default: '28rem', '@media (min-width: 1024px)': 'none' }, aspectRatio: { default: '16 / 9', '@media (min-width: 1024px)': '4 / 3' } },
+  credit: { display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', columnGap: spacing.sm, alignItems: 'center' },
+  creditText: { gridColumn: 2 },
+  portrait: {
+    width: '2.75rem', height: '2.75rem', objectFit: 'cover', filter: 'grayscale(0.15)',
+    borderWidth: dimensions.borderThin, borderStyle: 'solid', borderColor: colors.foreground,
+  },
+  chronology: { paddingBottom: spacing.xxl },
   title: {
     maxWidth: '24ch', fontSize: { default: '2.25rem', '@media (min-width: 640px)': '3.5rem' }, lineHeight: 1.04,
     fontWeight: 600, letterSpacing: '-0.035em', textWrap: 'balance', overflowWrap: 'anywhere',
@@ -84,15 +97,19 @@ function Credit({ credit, language }: { credit: PublicationCredit; language: str
   const { profile } = credit;
   const role = projectText(profile, language, 'role_label', profile.role_label);
   const external = profile.entity_kind === 'person' ? undefined : safeExternalUrl(profile.website_url);
-  return <li>
-    {profile.entity_kind === 'person'
-      ? <Link to={personPath(profile.slug)} {...stylex.props(styles.creditLink)}>{profile.display_name}</Link>
-      : external
-        ? <a href={external} target="_blank" rel="noopener noreferrer" {...stylex.props(styles.creditLink)}>
-          {profile.display_name}<ArrowUpRight aria-hidden="true" {...stylex.props(styles.icon)} /><span className="sr-only">{t('common.opensInNewTab')}</span>
-        </a>
-        : <span {...stylex.props(styles.creditName)}>{profile.display_name}</span>}
-    <span {...stylex.props(styles.creditRole)}>{t(`news.roles.${credit.role}`)} · {role}</span>
+  const photo = profile.entity_kind === 'person' ? profile.photo_url : null;
+  return <li {...stylex.props(photo ? styles.credit : null)}>
+    {photo && <img src={photo} alt="" width={44} height={44} loading="lazy" decoding="async" {...stylex.props(styles.portrait)} />}
+    <span {...stylex.props(photo ? styles.creditText : null)}>
+      {profile.entity_kind === 'person'
+        ? <Link to={personPath(profile.slug)} {...stylex.props(styles.creditLink)}>{profile.display_name}</Link>
+        : external
+          ? <a href={external} target="_blank" rel="noopener noreferrer" {...stylex.props(styles.creditLink)}>
+            {profile.display_name}<ArrowUpRight aria-hidden="true" {...stylex.props(styles.icon)} /><span className="sr-only">{t('common.opensInNewTab')}</span>
+          </a>
+          : <span {...stylex.props(styles.creditName)}>{profile.display_name}</span>}
+      <span {...stylex.props(styles.creditRole)}>{t(`news.roles.${credit.role}`)} · {role}</span>
+    </span>
   </li>;
 }
 
@@ -101,6 +118,7 @@ export default function NewsArticle() {
   const { t, i18n } = useTranslation();
   const query = usePublication(slug);
   const more = usePublishedPublications({ limit: 4, enabled: !!query.data });
+  const directory = useProjectDirectory();
   if (query.isPending) return <PageState loading />;
   if (query.error) return <PageState title={t('common.error')} description={query.error.message} retry={() => void query.refetch()} />;
   const publication = query.data;
@@ -132,17 +150,22 @@ export default function NewsArticle() {
     <BackLink to="/news">{t('news.title')}</BackLink>
     {!published && <p role="status" {...stylex.props(styles.preview)}>{t('news.preview', { state: t(`editorPublications.states.${publication.publication_state}`) })}</p>}
     <header {...stylex.props(styles.header)}>
-      <h1 lang={lang} {...stylex.props(styles.title)}>{text.title}</h1>
-      <p lang={lang} {...stylex.props(styles.standfirst)}>{text.summary}</p>
-      <p {...stylex.props(styles.meta)}>
-        <time dateTime={publication.published_on}>{date}</time>
-        <span>{t(`news.categories.${publication.category}`)}</span>
-        {lang && <span>{languageName(text.language, i18n.language)}</span>}
-      </p>
-      {text.fallback && <p {...stylex.props(styles.notice)}>
-        {t('news.fallback', { language: languageName(text.language, i18n.language) })}
-      </p>}
+      <div>
+        <h1 lang={lang} {...stylex.props(styles.title)}>{text.title}</h1>
+        <p lang={lang} {...stylex.props(styles.standfirst)}>{text.summary}</p>
+        <p {...stylex.props(styles.meta)}>
+          <time dateTime={publication.published_on}>{date}</time>
+          <span>{t(`news.categories.${publication.category}`)}</span>
+          {lang && <span>{languageName(text.language, i18n.language)}</span>}
+        </p>
+        {text.fallback && <p {...stylex.props(styles.notice)}>
+          {t('news.fallback', { language: languageName(text.language, i18n.language) })}
+        </p>}
+      </div>
+      <PublicationCover slug={publication.slug} category={publication.category} xstyle={styles.cover} eager
+        image={{ url: publication.cover_image_url, alt: publication.cover_image_alt }} />
     </header>
+    <KeyFacts facts={text.keyFacts} sources={text.sources} lang={text.keyFactsLanguage === locale ? undefined : text.keyFactsLanguage} />
 
     <div {...stylex.props(styles.layout)}>
       <ArticleBody html={text.bodyHtml} lang={lang} />
@@ -157,17 +180,6 @@ export default function NewsArticle() {
           <h2 {...stylex.props(styles.asideTitle)}>{t('news.institutions')}</h2>
           <ul {...stylex.props(styles.creditList)}>
             {institutions.map(credit => <Credit key={credit.profile.id} credit={credit} language={i18n.language} />)}
-          </ul>
-        </section>}
-        {!!publication.milestones.length && <section {...stylex.props(styles.asideBlock)}>
-          <h2 {...stylex.props(styles.asideTitle)}>{t('news.milestones')}</h2>
-          <ul {...stylex.props(styles.creditList)}>
-            {publication.milestones.map(milestone => <li key={milestone.slug}>
-              <Link to="/about#project-story" {...stylex.props(styles.creditLink)}>
-                {projectText(milestone, i18n.language, 'title', milestone.title)}
-              </Link>
-              <span {...stylex.props(styles.creditRole)}>{milestone.date_label}</span>
-            </li>)}
           </ul>
         </section>}
         {!!text.sources.length && <section {...stylex.props(styles.asideBlock)}>
@@ -195,6 +207,11 @@ export default function NewsArticle() {
         </section>}
       </aside>
     </div>
+
+    {!!publication.milestones.length && !!directory.data?.milestones.length && <section aria-labelledby="chronology" {...stylex.props(styles.chronology)}>
+      <h2 id="chronology" {...stylex.props(styles.moreTitle)}>{t('news.chronology')}</h2>
+      <ProjectChronology milestones={directory.data.milestones} currentSlug={publication.slug} labelledBy="chronology" />
+    </section>}
 
     {!!others.length && <section aria-labelledby="more-news" {...stylex.props(styles.more)}>
       <h2 id="more-news" {...stylex.props(styles.moreTitle)}>{t('news.more')}</h2>

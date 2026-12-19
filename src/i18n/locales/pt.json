@@ -2402,19 +2402,15 @@
     }
   },
   "projectStory": {
-    "eyebrow": "FACODI / O COMEÇO",
     "title": "Uma pergunta. Mil abas. Um campus aberto.",
     "origin": "Já aconteceu contigo? Precisas de entender uma matéria, abres um vídeo, depois uma documentação, mais uma explicação… e, de repente, tens 37 separadores abertos e nenhum mapa.",
     "mission": "A FACODI nasceu para dar contexto a essas descobertas: ligar recursos públicos a temas, cursos e unidades curriculares, com espaço para a comunidade melhorar os percursos. Aberta para aprender, séria na curadoria.",
     "line": "O conhecimento fica ainda melhor quando alguém deixa o caminho mais claro para quem vem a seguir.",
-    "founderEyebrow": "Quem puxou o primeiro fio",
     "authorSource": "Conhecer a história",
-    "timelineEyebrow": "CAPÍTULOS / 2026",
     "timelineTitle": "Pequenos passos, horizontes grandes.",
     "timelineUpdated": "Marcos documentados",
     "allNews": "Todas as notícias da FACODI",
     "source": "Ver fonte",
-    "ecosystemEyebrow": "LIGAÇÕES COM CONTEXTO",
     "ecosystemTitle": "Uma rede, vários papéis. Sem confusões.",
     "ecosystemDescription": "Referência académica não é acreditação. Colaboração técnica não é propriedade do projeto. E inspiração criativa não é parceria formal. Aqui mostramos cada relação pelo que ela realmente é.",
     "groups": {
@@ -2424,11 +2420,9 @@
       "contributors": "Pessoas com crédito confirmado"
     },
     "boundary": "Os nomes e relações desta secção foram selecionados a partir de fontes públicas. Propostas, conversas e potenciais colaboradores não são apresentados como parcerias confirmadas.",
-    "communityEyebrow": "A FACODI também é tua",
     "communityTitle": "Gostas de descobrir coisas? A gente precisa de ti.",
     "communityDescription": "Não precisas de um cargo para ajudar. Uma boa referência, uma correção ou uma ideia bem contextualizada já faz a diferença.",
-    "communityCta": "Conhecer a comunidade",
-    "readNews": "Ler a notícia"
+    "communityCta": "Conhecer a comunidade"
   },
   "projectCommunity": {
     "nav": "Comunidade",
@@ -5110,7 +5104,6 @@
     "details": "Detalhes da publicação",
     "people": "Pessoas",
     "institutions": "Instituições",
-    "milestones": "Marco do projeto",
     "sources": "Fontes",
     "tags": "Etiquetas",
     "provenance": "Proveniência",
@@ -5138,7 +5131,12 @@
       "maintainer": "Manutenção",
       "subject": "Em destaque",
       "institution": "Instituição"
-    }
+    },
+    "keyFacts": "Em números",
+    "source": "Fonte",
+    "sourceNumber": "Fonte {{number}}",
+    "chronology": "Na cronologia do projeto",
+    "youAreHere": "Estás a ler este capítulo"
   },
   "people": {
     "links": "Ligações",

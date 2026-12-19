@@ -13,7 +13,10 @@ export type PublicationState = typeof PUBLICATION_STATES[number];
 export const DATE_PRECISIONS = ['day', 'month', 'year'] as const;
 
 export type PublicationSource = { label: string; url: string };
-export type PublicationTranslation = { title?: string | null; summary?: string | null; body_html?: string | null; sources?: Json };
+export type PublicationTranslation = {
+  title?: string | null; summary?: string | null; body_html?: string | null; sources?: Json; key_facts?: Json;
+};
+export type PublicationFact = { value: string; label: string; source: string | null };
 
 export function publicationLocale(language: string): PublicationLocale {
   const locale = language.split(/[-_]/)[0].toLowerCase();
@@ -33,6 +36,17 @@ export function parseSources(value: unknown): PublicationSource[] {
   });
 }
 
+/** Sourced figures; a fact without a value or label is dropped, a malformed source is shown unsourced. */
+export function parseKeyFacts(value: unknown): PublicationFact[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap(item => {
+    if (!isRecord(item) || typeof item.value !== 'string' || typeof item.label !== 'string') return [];
+    if (!item.value.trim() || !item.label.trim()) return [];
+    const source = typeof item.source === 'string' ? safeExternalUrl(item.source) : null;
+    return [{ value: item.value.trim(), label: item.label.trim(), source: source ?? null }];
+  });
+}
+
 export function translationFor(translations: Json | null | undefined, locale: PublicationLocale): PublicationTranslation | null {
   if (!isRecord(translations)) return null;
   const entry = translations[locale];
@@ -47,13 +61,16 @@ const filled = (value: unknown): value is string => typeof value === 'string' &&
  * page can say which language the reader is looking at instead of pretending it was translated.
  */
 export function localizedPublication(
-  publication: { original_language: string; title: string; summary: string; body_html?: string | null; sources?: Json },
+  publication: {
+    original_language: string; title: string; summary: string; body_html?: string | null; sources?: Json; key_facts?: Json;
+  },
   translation: PublicationTranslation | null,
   locale: PublicationLocale,
 ) {
   const original = publication.original_language;
   const useTranslation = locale !== original && !!translation && filled(translation.title);
   const translatedSources = useTranslation ? parseSources(translation?.sources) : [];
+  const translatedFacts = useTranslation ? parseKeyFacts(translation?.key_facts) : [];
   return {
     language: useTranslation ? locale : original,
     fallback: locale !== original && !useTranslation,
@@ -61,6 +78,9 @@ export function localizedPublication(
     summary: useTranslation && filled(translation?.summary) ? translation!.summary! : publication.summary,
     bodyHtml: useTranslation && filled(translation?.body_html) ? translation!.body_html! : publication.body_html ?? '',
     sources: translatedSources.length ? translatedSources : parseSources(publication.sources),
+    keyFacts: translatedFacts.length ? translatedFacts : parseKeyFacts(publication.key_facts),
+    // Untranslated figures keep their original labels, so they carry their own language.
+    keyFactsLanguage: translatedFacts.length ? locale : original,
   };
 }
 

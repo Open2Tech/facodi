@@ -11,6 +11,25 @@ describe('localizedPublication', () => {
       .toMatchObject({ language: 'pt', fallback: true, title: 'Título', summary: 'Resumo' });
     expect(localizedPublication(original, null, 'pt')).toMatchObject({ language: 'pt', fallback: false });
   });
+
+  it('keeps sourced figures, drops malformed ones and labels untranslated figures with their own language', () => {
+    const withFacts = {
+      ...original,
+      key_facts: [
+        { value: '≈300', label: 'participantes', source: 'https://sea-eu.org/x' },
+        { value: '9', label: 'universidades', source: 'javascript:alert(1)' },
+        { value: ' ', label: 'vazio' }, 'texto',
+      ],
+    };
+    const pt = localizedPublication(withFacts, null, 'pt');
+    expect(pt.keyFacts).toEqual([
+      { value: '≈300', label: 'participantes', source: 'https://sea-eu.org/x' },
+      { value: '9', label: 'universidades', source: null },
+    ]);
+    expect(localizedPublication(withFacts, { title: 'Title' }, 'en')).toMatchObject({ language: 'en', keyFactsLanguage: 'pt' });
+    expect(localizedPublication(withFacts, { title: 'Title', key_facts: [{ value: '≈300', label: 'participants' }] }, 'en'))
+      .toMatchObject({ keyFacts: [{ value: '≈300', label: 'participants', source: null }], keyFactsLanguage: 'en' });
+  });
 });
 
 describe('editorial form conversion', () => {

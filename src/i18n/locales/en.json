@@ -2402,19 +2402,15 @@
     }
   },
   "projectStory": {
-    "eyebrow": "FACODI / HOW IT BEGAN",
     "title": "One question. Too many tabs. One open campus.",
     "origin": "Sound familiar? You need to understand something, open a video, find the docs, watch another lesson and suddenly have dozens of tabs with no clear map.",
     "mission": "FACODI adds context to those discoveries by connecting public resources with topics, courses and curricular units. Everyone can help improve the trail; editorial review keeps it useful.",
     "line": "Good knowledge gets even better when someone leaves a clearer route behind.",
-    "founderEyebrow": "Who started the thread",
     "authorSource": "Read the story",
-    "timelineEyebrow": "CHAPTERS / 2026",
     "timelineTitle": "Small steps. Big horizons.",
     "timelineUpdated": "Documented milestones",
     "allNews": "All FACODI news",
     "source": "View source",
-    "ecosystemEyebrow": "CONNECTIONS WITH CONTEXT",
     "ecosystemTitle": "One network. Different roles. No blurred lines.",
     "ecosystemDescription": "Academic references are not accreditation. Technical collaborators are not automatically owners. Creative inspiration is not a formal partnership. Each relationship is named for what it is.",
     "groups": {
@@ -2424,11 +2420,9 @@
       "contributors": "Verified individual contributors"
     },
     "boundary": "All public credits and relationships are backed by public sources. Unverified proposals and potential contributors are not displayed as confirmed partners.",
-    "communityEyebrow": "FACODI is yours too",
     "communityTitle": "Curious minds welcome.",
     "communityDescription": "You don't need a title to contribute. A good reference, a thoughtful correction or a helpful idea can make a difference.",
-    "communityCta": "Meet the community",
-    "readNews": "Read the story"
+    "communityCta": "Meet the community"
   },
   "projectCommunity": {
     "nav": "Community",
@@ -5110,7 +5104,6 @@
     "details": "Publication details",
     "people": "People",
     "institutions": "Institutions",
-    "milestones": "Project milestone",
     "sources": "Sources",
     "tags": "Tags",
     "provenance": "Provenance",
@@ -5138,7 +5131,12 @@
       "maintainer": "Maintainer",
       "subject": "Featured",
       "institution": "Institution"
-    }
+    },
+    "keyFacts": "In numbers",
+    "source": "Source",
+    "sourceNumber": "Source {{number}}",
+    "chronology": "In the project timeline",
+    "youAreHere": "You are reading this chapter"
   },
   "people": {
     "links": "Links",

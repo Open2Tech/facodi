@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useProjectDirectory, projectText, type ProjectProfilePublic } from '@/entities/project/project.api';
 import { parseProfileLinks } from '@/entities/publication/publication.api';
 import { projectSourceUrl, safeExternalUrl } from '@/shared/lib/navigation';
-import { newsPath, personPath } from '@/shared/seo/seo';
+import { personPath } from '@/shared/seo/seo';
+import { ProjectChronology } from './ProjectChronology';
 
 const relationship: Record<string, { icon: LucideIcon; tone: string }> = {
   academic_reference: { icon: Compass, tone: 'bg-brand-cyan' },
@@ -61,6 +62,11 @@ function IdentityCard({ profile, language }: { profile: ProjectProfilePublic; la
   </li>;
 }
 
+/** The most recent milestone carries the single sun marker on About. */
+function latestMilestone(milestones: { slug: string; event_date: string | null }[]) {
+  return [...milestones].sort((a, b) => (b.event_date ?? '').localeCompare(a.event_date ?? ''))[0]?.slug ?? null;
+}
+
 export default function ProjectStorySections() {
   const { t, i18n } = useTranslation();
   const query = useProjectDirectory();
@@ -71,7 +77,6 @@ export default function ProjectStorySections() {
   return <div id="project-story" className="scroll-mt-28 space-y-14 py-12 sm:space-y-20 sm:py-20">
     <section aria-labelledby="story-title" className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
       <div>
-        <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">{t('projectStory.eyebrow')}</p>
         <h2 id="story-title" className="max-w-xl text-4xl font-semibold leading-[1.1] tracking-[-0.04em] sm:text-5xl">
           {t('projectStory.title')}
         </h2>
@@ -84,7 +89,7 @@ export default function ProjectStorySections() {
       <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-muted-foreground">
         <p>{t('projectStory.origin')}</p>
         <p>{t('projectStory.mission')}</p>
-        <p className="border-l-4 border-primary pl-5 font-semibold text-foreground">{t('projectStory.line')}</p>
+        <p className="max-w-xl pt-2 text-2xl font-semibold leading-snug tracking-[-0.02em] text-foreground">{t('projectStory.line')}</p>
       </div>
     </section>
 
@@ -95,22 +100,16 @@ export default function ProjectStorySections() {
       className="grid gap-0 border border-foreground bg-brand-mint text-ink md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
       <div className="flex items-center justify-center border-b border-ink/25 bg-brand-cyan p-8 sm:p-10 md:border-b-0 md:border-r">
         <div className="relative w-full max-w-60">
-          <span aria-hidden="true" className="absolute inset-0 translate-x-2 translate-y-2 border-2 border-ink bg-primary" />
           <div className="relative grid aspect-square place-items-center overflow-hidden border-2 border-ink bg-brand-pink">
             {founderPhoto
               ? <img src={founderPhoto} alt={founder.display_name} width={512} height={512}
                 loading="lazy" decoding="async" className="h-full w-full object-cover object-center" />
               : <span aria-hidden="true" className="select-none font-mono text-7xl font-bold tracking-tighter">MS.</span>}
           </div>
-          <span aria-hidden="true"
-            className="absolute -bottom-3 -left-3 -rotate-3 border-2 border-ink bg-primary px-3 py-1 font-mono text-xs font-bold tracking-wider">
-            FACODI / 01
-          </span>
         </div>
       </div>
       <div className="p-7 sm:p-10">
-        <p className="font-mono text-xs uppercase tracking-widest">{t('projectStory.founderEyebrow')}</p>
-        <h3 id="founder-title" className="mt-3 text-3xl font-semibold sm:text-4xl">
+        <h3 id="founder-title" className="text-3xl font-semibold sm:text-4xl">
           <Link to={personPath(founder.slug)} className="underline decoration-ink/30 underline-offset-[6px] hover:decoration-ink">{founder.display_name}</Link>
         </h3>
         <p className="mt-2 font-semibold">{projectText(founder, i18n.language, 'role_label', founder.role_label)}</p>
@@ -128,37 +127,17 @@ export default function ProjectStorySections() {
     </section>}
 
     {!!query.data?.milestones.length && <section aria-labelledby="timeline-title">
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{t('projectStory.timelineEyebrow')}</p>
-          <h3 id="timeline-title" className="mt-2 text-3xl font-semibold">{t('projectStory.timelineTitle')}</h3>
-        </div>
-        <span className="font-mono text-xs text-muted-foreground">{t('projectStory.timelineUpdated')}</span>
+      <div className="mb-10 flex flex-wrap items-baseline justify-between gap-4">
+        <h3 id="timeline-title" className="text-3xl font-semibold">{t('projectStory.timelineTitle')}</h3>
+        <span className="text-sm text-muted-foreground">{t('projectStory.timelineUpdated')}</span>
       </div>
-      <ol className="grid gap-px border border-foreground bg-foreground md:grid-cols-3">
-        {query.data.milestones.map((event, index) => <li key={event.id}
-          className="flex flex-col bg-background p-6 sm:p-8">
-          <div className="mb-7 flex items-center justify-between gap-3">
-            <span className="font-mono text-xs uppercase text-muted-foreground">{event.date_label}</span>
-            <span className="font-mono text-sm font-bold">{String(index + 1).padStart(2, '0')}</span>
-          </div>
-          <h4 className="text-xl font-semibold">{projectText(event, i18n.language, 'title', event.title)}</h4>
-          <p className="mt-4 flex-1 leading-relaxed text-muted-foreground">{projectText(event, i18n.language, 'summary', event.summary)}</p>
-          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-input pt-4">
-            {event.publication && <Link to={newsPath(event.publication.slug)}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
-              {t('projectStory.readNews')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>}
-            <ExternalSource url={event.public_source_url} label={t('projectStory.source')} />
-          </div>
-        </li>)}
-      </ol>
+      <ProjectChronology milestones={query.data.milestones} labelledBy="timeline-title" showSummary
+        currentSlug={latestMilestone(query.data.milestones)} />
     </section>}
 
     {!!profiles.length && <section aria-labelledby="ecosystem-title" id="ecosystem" className="scroll-mt-28">
       <div className="mb-8 max-w-3xl">
-        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{t('projectStory.ecosystemEyebrow')}</p>
-        <h3 id="ecosystem-title" className="mt-2 text-3xl font-semibold sm:text-4xl">{t('projectStory.ecosystemTitle')}</h3>
+        <h3 id="ecosystem-title" className="text-3xl font-semibold sm:text-4xl">{t('projectStory.ecosystemTitle')}</h3>
         <p className="mt-4 leading-relaxed text-muted-foreground">{t('projectStory.ecosystemDescription')}</p>
       </div>
       {groups.map(group => {
@@ -178,8 +157,7 @@ export default function ProjectStorySections() {
 
     <section aria-labelledby="community-invite-title" className="flex flex-col gap-8 border border-foreground bg-brand-pink p-7 text-ink md:flex-row md:items-end md:justify-between sm:p-10">
       <div>
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest">{t('projectStory.communityEyebrow')}</p>
-        <h3 id="community-invite-title" className="mt-3 max-w-xl text-3xl font-semibold sm:text-4xl">
+        <h3 id="community-invite-title" className="max-w-xl text-3xl font-semibold sm:text-4xl">
           {t('projectStory.communityTitle')}
         </h3>
         <p className="mt-4 max-w-xl leading-relaxed">{t('projectStory.communityDescription')}</p>
