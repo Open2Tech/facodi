@@ -126,10 +126,75 @@ async function fetchById(request, exactSnapshotCount, table, filters, projection
   return rows;
 }
 
-export async function fetchSnapshotResources(request, exactSnapshotCount, pageSize = 500) {
-  const rows = await fetchById(request, exactSnapshotCount, 'learning_objects', filters, projection,
-    row => typeof row.slug === 'string', pageSize);
-  return rows.sort((a, b) => a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : a.id.localeCompare(b.id));
+export async function fetchSnapshotResourcesRpc(request, pageSize = 50, pause = delay) {
+  const pageSizes = [...new Set([pageSize, 50, 25, 10, 5, 2, 1]
+    .filter(value => Number.isSafeInteger(value) && value > 0 && value <= pageSize))]
+    .sort((a, b) => b - a);
+  let lastTimeout;
+  for (const size of pageSizes) {
+    try {
+      const rows = [];
+      const seen = new Set();
+      let expectedTotal;
+      let page = 1;
+      while (true) {
+        const { data } = await request('rpc/search_public_resources_v4', {
+          method: 'POST',
+          body: { p_search: '', p_page: page, p_page_size: size },
+        });
+        if (!data || !Array.isArray(data.items) || !Number.isSafeInteger(data.total) || data.total < 0) {
+          throw new Error('Unexpected public resource RPC response.');
+        }
+        if (expectedTotal === undefined) expectedTotal = data.total;
+        if (data.total !== expectedTotal) throw new Error('Public learning_objects changed during snapshot generation; retry the build.');
+        for (const row of data.items) {
+          if (!uuidPattern.test(row?.id ?? '') || typeof row.slug !== 'string' || seen.has(row.id)) {
+            throw new Error('Invalid or repeated public resource while reading snapshot.');
+          }
+          seen.add(row.id);
+          rows.push(row);
+        }
+        if (rows.length >= expectedTotal) break;
+        if (data.items.length === 0 || page >= 1000) {
+          throw new Error('Incomplete response while reading public learning_objects.');
+        }
+        page++;
+      }
+      const { data: verification } = await request('rpc/search_public_resources_v4', {
+        method: 'POST',
+        body: { p_search: '', p_page: 1, p_page_size: size },
+      });
+      if (!verification || !Number.isSafeInteger(verification.total) || verification.total !== expectedTotal) {
+        throw new Error('Public learning_objects changed during snapshot generation; retry the build.');
+      }
+      return rows.sort((a, b) => a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : a.id.localeCompare(b.id));
+    } catch (error) {
+      if (error?.code !== '57014') throw error;
+      lastTimeout = error;
+      await pause(750);
+      console.warn(`SEO learning-object RPC timed out at page size ${size}; reducing page size.`);
+    }
+  }
+  throw lastTimeout;
+}
+
+export async function fetchSnapshotResources(request, exactSnapshotCount, pageSize = 500, pause = delay) {
+  const pageSizes = [...new Set([pageSize, 250, 100, 50, 25, 10, 5, 2, 1].filter(value => Number.isSafeInteger(value) && value > 0 && value <= pageSize))]
+    .sort((a, b) => b - a);
+  let lastTimeout;
+  for (const size of pageSizes) {
+    try {
+      const rows = await fetchById(request, exactSnapshotCount, 'learning_objects', filters, projection,
+        row => typeof row.slug === 'string', size);
+      return rows.sort((a, b) => a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : a.id.localeCompare(b.id));
+    } catch (error) {
+      if (error?.code !== '57014') throw error;
+      lastTimeout = error;
+      await pause(750);
+      console.warn(`SEO learning-object scan timed out at page size ${size}; reducing page size.`);
+    }
+  }
+  throw lastTimeout;
 }
 
 /** Other public SEO tables use the same stable UUID cursor. A one-page
@@ -144,13 +209,26 @@ export async function fetchSnapshotRows(request, exactSnapshotCount, table, filt
   }
   const fields = select.split(',');
   const projection = fields.includes('id') ? select : 'id,' + select;
-  const rows = await fetchById(request, exactSnapshotCount, table, scope, projection,
-    row => order !== 'slug.asc' || typeof row.slug === 'string', pageSize, {
-      verifyAfter: 'multiPage',
-      // PostgREST requires the embedded relationship for courses.* filters.
-      // Keep the original inner-join semantics in the count verification.
-      verificationProjection: table === 'curricular_units' ? 'id,courses!inner(id)' : 'id',
-    });
+  const pageSizes = [...new Set([pageSize, 250, 100, 50, 25, 10, 5, 2, 1].filter(value => Number.isSafeInteger(value) && value > 0 && value <= pageSize))]
+    .sort((a, b) => b - a);
+  let rows;
+  let lastTimeout;
+  for (const size of pageSizes) {
+    try {
+      rows = await fetchById(request, exactSnapshotCount, table, scope, projection,
+        row => order !== 'slug.asc' || typeof row.slug === 'string', size, {
+          verifyAfter: 'multiPage',
+          verificationProjection: table === 'curricular_units' ? 'id,courses!inner(id)' : 'id',
+        });
+      break;
+    } catch (error) {
+      if (error?.code !== '57014') throw error;
+      lastTimeout = error;
+      await delay(750);
+      console.warn(`SEO ${table} scan timed out at page size ${size}; reducing page size.`);
+    }
+  }
+  if (!rows) throw lastTimeout;
   if (order === 'slug.asc') rows.sort((a, b) => a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : a.id.localeCompare(b.id));
   return rows;
 }
@@ -160,6 +238,7 @@ export async function fetchSnapshotRows(request, exactSnapshotCount, table, filt
  * Retain existing retry behavior for singleton scopes and other reads. */
 export function shouldRetrySnapshotTimeout(pathname, method, query = {}, retryStatementTimeout = false) {
   if (method !== 'GET') return retryStatementTimeout;
+  if (['learning_objects', 'courses', 'curricular_units', 'youtube_videos'].includes(pathname)) return false;
   if (pathname !== 'learning_object_relations') return true;
   return /^in\.\([^,()]+\)$/.test(query.parent_object_id ?? '');
 }

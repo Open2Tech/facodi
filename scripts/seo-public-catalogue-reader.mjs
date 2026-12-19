@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import {
-  fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, fetchSnapshotSequences, snapshotRelationParents,
+  fetchSnapshotResourcesRpc, fetchSnapshotRelations, fetchSnapshotRows, fetchSnapshotSequences, snapshotRelationParents,
   shouldRetrySnapshotTimeout, isSnapshotGatewayFailure, snapshotGatewayRetryDelay, createSnapshotReadBudget,
 } from './seo-catalog-pagination.mjs';
 import { exactSnapshotCount } from '../src/shared/seo/snapshots.ts';
@@ -105,7 +105,7 @@ export function createPublicCatalogueReader(env = process.env) {
       select: 'slug,title,summary,description_html,code,language,ects,learning_object_id,courses!inner(slug,title,institution,published,status)',
       slug: 'not.is.null', published: 'eq.true', status: 'eq.active', 'courses.published': 'eq.true', 'courses.status': 'eq.active', order: 'slug.asc',
     });
-    const resources = await retryCatalogScan('learning_objects', () => fetchSnapshotResources(request, exactSnapshotCount));
+    const resources = await retryCatalogScan('learning_objects', () => fetchSnapshotResourcesRpc(request));
     if (!courses.length && !units.length && !resources.length) {
       throw new Error('Supabase returned no public catalogue rows; refusing to publish a static-only sitemap for a configured project.');
     }

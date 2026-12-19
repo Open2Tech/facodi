@@ -1636,3 +1636,11 @@ worktree or production data was removed.
   - compare `/courses/lesti`, `/resources` and `/sequences` against the same route families before changing abstractions;
   - add explicit route budgets only after the baseline and a comparable post-change rerun;
   - verify the full build with real public Supabase/SEO credentials before deploying.
+
+### Evidence audit fixes — 2026-12-19 22:27 UTC
+
+- `/courses` now waits for `usePublicCourses()` to succeed before enabling community and school-starter queries. Community and school discovery move below the primary catalog result, avoiding an above-catalog insertion shift. A focused Vitest checks that both secondary hooks start disabled and enable only after the primary success.
+- SEO snapshots now use the real production host `https://wvkjainfwsyiyfcmbtid.supabase.co`. Direct large scans of `learning_objects` and `curricular_units` were found to hit SQLSTATE 57014; resource snapshots use the existing public `search_public_resources_v4` RPC in bounded 50-row pages with exact totals and drift verification. The generic course/unit/video scans reduce page size instead of repeating timed-out reads.
+- Final real-host build passed and generated 52 courses, 1775 units, 13672 learning objects, 5 publications and 18 people across 13712 HTML snapshots and 13713 sitemap URLs. SEO read summary: 283 requests, 3 exact counts, 0 statement timeouts, 0 gateway retries.
+- Final bundle budgets remain passing: entry gzip 118697 bytes, initial gzip 341161 bytes, initial CSS gzip 23240 bytes, all JavaScript gzip 999411 bytes. PWA remains 236 precache entries / 2904.05 KiB.
+- Pending: production deployment and a post-change Chromium rerun on `/courses` are required before claiming an LCP/TBT/CLS improvement.

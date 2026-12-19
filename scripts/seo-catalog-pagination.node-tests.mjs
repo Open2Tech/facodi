@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSnapshotSequences, fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay, createSnapshotReadBudget } from './seo-catalog-pagination.mjs';
+import { fetchSnapshotResourcesRpc, fetchSnapshotSequences, fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, assembleSnapshotSequenceItems, snapshotRelationParents, shouldRetrySnapshotTimeout, snapshotGatewayRetryDelay, createSnapshotReadBudget } from './seo-catalog-pagination.mjs';
 
 const row = (n, slug) => ({ id: `00000000-0000-0000-0000-${String(n).padStart(12,'0')}`, slug });
 const count = value => Number(value);
@@ -32,6 +32,31 @@ test('rejects concurrent count changes', async () => {
 });
 test('handles empty public catalogue', async () => {
   assert.deepEqual(await fetchSnapshotResources(async()=>({data:[],contentRange:'0'}),count,2),[]);
+});
+
+test('reads public resources through the bounded search RPC with exact totals', async () => {
+  const resources = [row(1,'z'), row(2,'a')];
+  const request = async (_path, opts) => {
+    assert.equal(opts.method, 'POST');
+    assert.equal(opts.body.p_search, '');
+    const items = opts.body.p_page === 1 ? resources.slice(0, opts.body.p_page_size) : [];
+    return { data: { total: resources.length, items } };
+  };
+  assert.deepEqual((await fetchSnapshotResourcesRpc(request, 50)).map(item => item.slug), ['a', 'z']);
+});
+
+test('reduces learning-object scan page sizes instead of repeating timed-out reads', async () => {
+  const calls = [];
+  let attempt = 0;
+  const request = async (_table, opts) => {
+    calls.push(Number(opts.query.limit));
+    attempt++;
+    if (attempt === 1) throw Object.assign(new Error('statement timeout'), { code: '57014' });
+    if (attempt === 2) throw Object.assign(new Error('statement timeout'), { code: '57014' });
+    return { data: [], contentRange: '0' };
+  };
+  assert.deepEqual(await fetchSnapshotResources(request, count, 500, async () => {}), []);
+  assert.deepEqual(calls, [500, 250, 100, 1]);
 });
 
 test('assembles only approved active published-video lessons in order', () => {
@@ -196,10 +221,13 @@ test('does not split permission errors or accept a timed-out single parent', asy
 test('avoids repeated timeouts before adaptive relation splits', () => {
   const parent = row(1, 'p').id;
   const other = row(2, 'p').id;
+  assert.equal(shouldRetrySnapshotTimeout('learning_objects','GET',{}),false);
+  assert.equal(shouldRetrySnapshotTimeout('courses','GET',{}),false);
+  assert.equal(shouldRetrySnapshotTimeout('curricular_units','GET',{}),false);
+  assert.equal(shouldRetrySnapshotTimeout('youtube_videos','GET',{}),false);
   assert.equal(shouldRetrySnapshotTimeout('learning_object_relations','GET',{parent_object_id:'in.('+parent+','+other+')'}),false);
   assert.equal(shouldRetrySnapshotTimeout('learning_object_relations','GET',{}),false);
   assert.equal(shouldRetrySnapshotTimeout('learning_object_relations','GET',{parent_object_id:'in.('+parent+')'}),true);
-  assert.equal(shouldRetrySnapshotTimeout('courses','GET',{}),true);
   assert.equal(shouldRetrySnapshotTimeout('rpc/list_public_editorial_sequences_v1','POST',{},true),true);
   assert.equal(shouldRetrySnapshotTimeout('rpc/other','POST',{}),false);
 });
@@ -222,6 +250,24 @@ test('backs off transient gateway failures only for bounded safe reads', () => {
   assert.equal(snapshotGatewayRetryDelay({...args, method: 'POST', pathname: 'rpc/other', retryStatementTimeout: true}), null);
 });
 
+
+test('reduces curricular row scans after SQL statement timeouts', async () => {
+  const calls = [];
+  let attempt = 0;
+  const request = async (_table, opts) => {
+    calls.push(Number(opts.query.limit));
+    attempt++;
+    if (attempt === 1) throw Object.assign(new Error('statement timeout'), { code: '57014' });
+    if (attempt === 2) throw Object.assign(new Error('statement timeout'), { code: '57014' });
+    return { data: [], contentRange: '0' };
+  };
+  assert.deepEqual(await fetchSnapshotRows(request, count, 'curricular_units', {
+    select: 'slug,title,courses!inner(slug)',
+    order: 'slug.asc',
+    status: 'eq.active',
+  }, 500), []);
+  assert.deepEqual(calls, [500, 250, 100]);
+});
 
 test('scans courses, units and videos by UUID with bounded exact counts', async () => {
   const rows = [row(1,'z'),row(2,'a'),row(3,'a'),row(4,'b'),row(5,'c')];
