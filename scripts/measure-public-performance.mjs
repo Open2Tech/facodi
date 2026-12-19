@@ -2,7 +2,20 @@ import { chromium, devices } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const origin = 'https://facodi.com';
-const routes = ['/', '/courses/lesti', '/courses/engenharia-civil/units/14491074', '/sequences/facodi-playlist-ifes-aladim-historia-brasil'];
+const routes = [
+  '/',
+  '/courses',
+  '/courses/lesti',
+  '/courses/engenharia-civil/units/14491074',
+  '/units',
+  '/resources',
+  '/labs',
+  '/sequences',
+  '/sequences/facodi-playlist-ifes-aladim-historia-brasil',
+  '/cultura',
+  '/news',
+  '/how-it-works',
+];
 const profiles = [
   { name: 'desktop', device: devices['Desktop Chrome'], samples: 1 },
   { name: 'mobile', device: devices['Pixel 7'], samples: 1 },
@@ -55,12 +68,15 @@ try {
           sizes.push(request.sizes().then(value => { api.responseBodyBytes += value.responseBodySize; }, () => { api.sizeFailures++; }));
         });
         await page.addInitScript(() => {
-          window.__facodiPerf = { lcp: null, cls: 0, session: 0, firstShift: 0, lastShift: 0 };
+          window.__facodiPerf = { lcp: null, cls: 0, session: 0, firstShift: 0, lastShift: 0, longTasks: [] };
           const p = window.__facodiPerf;
           try {
             new PerformanceObserver(list => {
               for (const e of list.getEntries()) p.lcp = e.startTime;
             }).observe({ type: 'largest-contentful-paint', buffered: true });
+            new PerformanceObserver(list => {
+              for (const e of list.getEntries()) p.longTasks.push({ startTime: e.startTime, duration: e.duration });
+            }).observe({ type: 'longtask', buffered: true });
             new PerformanceObserver(list => {
               for (const e of list.getEntries()) {
                 if (e.hadRecentInput) continue;
@@ -84,6 +100,8 @@ try {
           const nav = performance.getEntriesByType('navigation')[0];
           const resources = performance.getEntriesByType('resource');
           const scripts = resources.filter(e => e.initiatorType === 'script' || new URL(e.name).pathname.endsWith('.js'));
+          const longTasks = window.__facodiPerf.longTasks;
+          const tbtMs = longTasks.reduce((total, task) => total + Math.max(0, task.duration - 50), 0);
           return {
             title: document.querySelector('main#main h1')?.textContent?.trim().slice(0, 150),
             ttfbMs: Math.round(nav.responseStart),
@@ -91,6 +109,9 @@ try {
             fcpMs: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0) || null,
             lcpMs: window.__facodiPerf.lcp === null ? null : Math.round(window.__facodiPerf.lcp),
             cls: Number(window.__facodiPerf.cls.toFixed(4)),
+            tbtMs: Math.round(tbtMs),
+            longTaskCount: longTasks.length,
+            jsHeapBytes: performance.memory?.usedJSHeapSize ?? null,
             scriptRequests: scripts.length,
             scriptTransferBytes: scripts.reduce((n, e) => n + e.transferSize, 0),
             resourceRequests: resources.length,
