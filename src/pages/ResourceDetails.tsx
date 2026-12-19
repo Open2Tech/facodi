@@ -17,7 +17,7 @@ import { PageSeo, NoIndex } from '@/components/layout/PageSeo';
 import { resourceMeta } from '@/shared/seo/seo';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Clock, MessageSquarePlus, NotebookPen } from 'lucide-react';
-import { useChannelVideos, useResource, useResourceContext } from '@/features/courses/queries/useCourses';
+import { useChannelVideos, useResource, useResourceContext } from '@/features/library/useLibrary';
 import { useLinkedCatalogAssetGroups, useModuleProgression } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { useContributePath } from '@/features/auth/useContributePath';
 import { unitPath } from '@/entities/course/course.paths';

@@ -20,7 +20,7 @@ import { PageState } from '@/components/layout/PageState';
 import { LearningContext } from '@/components/learning/LearningPathGuide';
 import { ShareButton } from '@/components/share/ShareButton';
 import { ShareAchievementButton } from '@/components/share/ShareAchievementButton';
-import { useResource } from '@/features/courses/queries/useCourses';
+import { useResource } from '@/features/library/useLibrary';
 import { useLinkedCatalogAssets } from '@/features/courses/queries/useLinkedCatalogAssets';
 import { TypeBadge } from '@/components/catalog/TypeBadge';
 import { VideoThumbnail } from '@/components/resource/VideoCard';

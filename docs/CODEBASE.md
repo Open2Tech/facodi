@@ -53,7 +53,7 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   [suggest-ai-analysis-plan.md](suggest-ai-analysis-plan.md).
 - [src/entities/course](../src/entities/course): tipos, APIs e keys do catálogo
   público, incluindo unidades e objetos educativos associados.
-  `getCourseCoverage`, `listUnitOutcomes` e `listPublicResourceTopics` mantêm
+  `getCourseCoverage` e `listUnitOutcomes` mantêm
   o acesso ao Supabase nesta camada; os hooks apenas configuram execução,
   cache e cancelamento. As respetivas keys estão em `course.keys.ts`, sem
   alterar os formatos anteriores. A RLS pública atual exige também
@@ -68,9 +68,13 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   cliente com `course.catalog.ts`: pesquisa sem acentos em título, código,
   resumo, instituição e escola; idioma-base; e facetas de instituição e tipo de
   curso contadas com os restantes filtros. `degree_type` é texto livre e é
-  mostrado tal como está. Para `/resources`, a pesquisa pública e as facetas
-  pertencem a [`entities/library`](../src/entities/library), com hooks em
-  [`features/library`](../src/features/library). A RPC
+  mostrado tal como está. A Biblioteca mantém a pesquisa, as facetas e as
+  leituras públicas de recursos em [`entities/library`](../src/entities/library),
+  com hooks em [`features/library`](../src/features/library). A leitura por
+  slug é partilhada pelo detalhe, pelos percursos e pela área pessoal. A
+  consulta de vídeos aprovados serve tanto a UC como o contexto do recurso
+  e a seleção de canais da página inicial. As relações agregadas da página
+  de curso continuam no domínio Curso. A RPC
   `search_public_resources_v4` (SECURITY INVOKER) oferece pesquisa sem
   acentos em título, descrição e temas, com relevância; idioma-base (`pt`
   inclui `pt-BR`); todos os tipos públicos (`published` e estado `active` ou

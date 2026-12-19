@@ -12,8 +12,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/features/auth/useAuth', () => ({ useAuth: () => ({ user: mocks.user, loading: false }) }));
 vi.mock('@/features/courses/queries/useCourses', () => ({
   usePublicCourses: () => ({ data: [] }),
-  useResource: (slug: string, enabled: boolean) => mocks.resource(slug, enabled),
   useUnits: () => ({ isSuccess: !mocks.unitsError, isError: mocks.unitsError, refetch: mocks.retryUnits, isPending: false, isPlaceholderData: mocks.placeholder, data: { items: mocks.units, total: mocks.units.length } }),
+}));
+vi.mock('@/features/library/useLibrary', () => ({
+  useResource: (slug: string, enabled: boolean) => mocks.resource(slug, enabled),
 }));
 vi.mock('@/entities/course/curricularProgress.api', () => ({ listCurricularProgress: mocks.read, setCurricularProgress: vi.fn() }));
 
