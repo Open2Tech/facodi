@@ -20,3 +20,16 @@ export function filterFormulas(formulas: Formula[], search: string, category = '
   const terms = normalize(search).split(/\s+/).filter(Boolean);
   return formulas.filter(item => (!category || item.category === category) && terms.every(term => normalize([item.title, item.category, item.notes, item.latex].join(' ')).includes(term)));
 }
+
+
+/** Search across the whole library, including the reference title, without losing the source module. */
+export function filterFormulaReferences<T extends { title: string; formulas: Formula[] }>(references: T[], search: string): T[] {
+  const terms = normalize(search).split(/\s+/).filter(Boolean);
+  return references.flatMap(reference => {
+    const formulas = reference.formulas.filter(formula => {
+      const text = normalize([reference.title, formula.title, formula.category, formula.notes, formula.latex].join(' '));
+      return terms.every(term => text.includes(term));
+    });
+    return formulas.length ? [{ ...reference, formulas }] : [];
+  });
+}

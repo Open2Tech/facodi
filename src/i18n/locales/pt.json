@@ -4429,6 +4429,9 @@
   },
   "labs": {
     "formulas": {
+      "searchAll": "Pesquisar em todos os formulários",
+      "libraryCount_one": "{{count}} fórmulas em {{references}} formulários",
+      "libraryCount_other": "{{count}} fórmulas em {{references}} formulários",
       "noMatches": "Nenhuma fórmula corresponde à pesquisa. Experimenta outros termos ou limpa os filtros.",
       "title": "Fórmulas úteis",
       "description": "Consulta formulários por disciplina e encontra expressões para resolver exercícios.",
