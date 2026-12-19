@@ -1506,3 +1506,77 @@ worktree or production data was removed.
   student-facing units after a real release. Then prioritize mandatory
   foundations of Cachoeiro and the remaining Ibatiba UC gaps; treat
   Cariacica electives and non-teaching placeholders separately.
+
+
+### Source-first IFES practical validation and cross-course reuse — 2026-12-19 (cycle 2)
+
+- Previous batch: tested original C17 and Python OOP reference exercises,
+  not the external courses in full. GCC 14.2.0 with `-Wall -Wextra -Werror
+  -pedantic -fsanitize=undefined`: four groups passed (input/discount
+  boundaries, matrices, functions/pointers, file statistics including
+  invalid/empty input and missing stream). Python 3.12.16: four unittest
+  groups passed (invariants, contracts, JSON persistence invalid/missing,
+  shared repository contract). Evidence: [C](./ifes-ibatiba-practice-logic.c),
+  [Python](./ifes-ibatiba-practice-poo.py). Readback confirmed all eight
+  draft module evidence records; overall execution_verified remains false
+  because external assignments, interactive menu and theoretical diagram
+  were not executed. Confirmed Cookie Jar original licence CC BY-NC-SA 4.0.
+- Reuse batch `facodi_ifes_reuse_20261219_v2` persisted in production
+  using existing learning_objects and learning_object_relations:
+  one new draft case module, 14 ordered pending relations (13 UC→module,
+  one case→existing scientific-paper object), 11 distinct existing objects
+  reused including the paper, no duplicate source objects.
+  | Campus / UC | Pending UC→module links |
+  | --- | ---: |
+  | Ibatiba / Inteligência Artificial | 5 |
+  | Ibatiba / Banco de Dados | 2 |
+  | Ibatiba / Computação Aplicada | 1 |
+  | Cachoeiro / Programação I | 2 |
+  | Cachoeiro / Programação II | 1 |
+  | Cachoeiro / Banco de Dados | 2 |
+- Ibatiba official 2025 PPC pp. 41, 56, 58 anchors DB, applied computing and AI.
+  Cachoeiro exact concomitante curricular matrix confirms subjects, but
+  full official ementário was not located: pedagogical mapping remains
+  provisional, not verified equivalence or complete coverage. AI follows
+  foundations, supervised learning, neural networks, generative evaluation
+  and a real empirical case. Case source: Brynjolfsson, Li and Raymond,
+  [Generative AI at Work](https://doi.org/10.1093/qje/qjae044), QJE 2025;
+  original-link only (CC BY-NC 4.0), 5,172 customer-support agents, average
+  15% increase in issues resolved/hour and heterogeneous effects.
+  Includes critical interpretation, privacy, limits, original calculation,
+  deliverable and rubric. No claim to reproduce the empirical study.
+- [Reuse executable checks](./ifes-ibatiba-practice-reuse.py): SQLite
+  3.55.0 / scikit-learn 1.8.0 / NumPy 2.3.5, four groups passed:
+  foreign key/duplicate constraints, SQLite and NumPy Iris aggregation
+  (150 observations, four features, 50 per class), fixed train/test split
+  120/30 with five-fold CV 0.95833, holdout accuracy 0.93333 versus
+  majority baseline 0.33333 (no test-set tuning), hypothetical case
+  arithmetic. Uses packaged Iris dataset; no external source installation.
+  Four edge metadata evidence updates and one case metadata update
+  confirmed. No claim to have executed FashionMNIST or full external
+  assignments. Published objects unchanged.
+- Replay of the same insertion returned zero new objects/edges;
+  fresh readback confirmed 14 pending relations in ordered positions
+  11001+. Transaction-local anon role saw zero batch relations and
+  zero new modules. Six public coverage rows remain unchanged: one
+  existing material for Ibatiba DB, zero for the other five; all six
+  currently zero counted modules and playlists. Live browser confirmed
+  Ibatiba public course 1/20 UCs with video, zero with complementary
+  readings; AI detail says resources and objectives are in preparation.
+  No student authenticated progress or post-publication UI test claimed.
+- Cumulative actual draft pipeline: 8 UCs, 9 new draft modules and
+  30 relations; no public coverage increase yet. No DDL, RLS or auth
+  changes; no retired infrastructure used.
+- Concrete release bottleneck: production
+  `list_editor_course_review_queue_v1` and
+  `record_editor_course_review_v1` are scoped to
+  `IFES-CAR-ADM-INT-2026`, not these two courses.
+  `review_study_blueprint` is scoped to deterministic
+  `generated_structures`, not these learning_object drafts.
+  Other authorized editorial workflows may exist; no claim that
+  all paths are absent. Next: reuse/extend the existing editor
+  queue with explicit course scope, independent reviewer and
+  exact candidate version checks; negative permission and stale
+  version tests, then genuine independent review and public student
+  verification. Do not accumulate unreviewable batches or directly
+  toggle publication flags to bypass the workflow.
