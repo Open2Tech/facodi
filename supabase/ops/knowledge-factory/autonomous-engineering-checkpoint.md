@@ -1306,3 +1306,24 @@ worktree or production data was removed.
 - Next action: real photographs for the five articles, only with a
   documented licence, and links between articles and courses/units only
   when a real relationship exists.
+
+## Coverage triage and discovery pilot — 2026-12-19
+
+- The editorial coverage center drills from summary and matrix counts into the
+  filtered UC queue, with objective evidence loaded only on expansion. The
+  unit link to resource suggestions reuses the existing contribution pipeline.
+  No database, permission, publishing rule or scheduled job was changed.
+- Production baseline for UAlg LESTI UC `19411011` (Algoritmos e Estruturas de
+  Dados): 9 recognized materials, 3 external references, 3 playlists and 0
+  direct videos in `kf_curricular_depth_rows_v1`. This is a direct-video gap,
+  not absence of audiovisual support or proof of missing objective alignment.
+- The [official UAlg course-unit sheet](https://academico.ualg.pt/netpa/doc?codeDiscip=19411011&anoLectivo=202425&codInstituic=7&stage=FichaUnidadeCurricular&_event=publicacaoFUC&docIsAttachment=false)
+  includes binary search trees. MIT OpenCourseWare's
+  [Lecture 5](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-5-binary-search-trees-bst-sort/)
+  by Srini Devadas provides a candidate in English, with an official hosted
+  embed and CC BY-NC-SA 4.0 terms. Next: check the canonical video ID against
+  existing catalogue entries and pending candidates, then use the existing
+  contribution workflow if eligible. Keep attribution and license evidence,
+  use the hosted link rather than rehosting, and require independent editorial
+  review before publication. Remeasure the same UC after actual publication;
+  no increase has been verified.

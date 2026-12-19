@@ -40,10 +40,10 @@ historical trend or quality comparison. Contract regression checks are in
 
 The anonymous full-catalogue `EXPLAIN ANALYZE` took 2.51 s for 1,775 rows
 against the production source view; filtering to LESTI returned 44 rows in
-1.17 s. These are point-in-time observations, not latency guarantees. Because
-the anonymous role's production `statement_timeout` was 2 minutes at audit
-time, consumers should still filter by `course_id` and paginate to keep
-requests bounded rather than fetch the complete catalogue in one call.
+1.17 s. These are point-in-time observations, not latency guarantees.
+Production `pg_roles.rolconfig` sets `statement_timeout=3s` for `anon`.
+The management SQL session's 2-minute timeout after `SET ROLE` is not
+the anonymous role default. Filter by `course_id` and paginate.
 
 Basic coverage is not quality or proof of curriculum alignment. Counts are direct recognized relations, not unique institution-wide objects. Structured means module/document; AV means video/playlist. The editorial dimension follows the existing KF-owned nonempty sequence rule. Outcomes count actual learning_outcomes rows only. No public parent counts published materials without an incoming public contains relation, not necessarily orphans or inaccessible objects. Priorities are suggested, not authorizations. Specific modalities do not require AV for the suggested priority.
 
@@ -106,5 +106,15 @@ Reviewed existing catalogue summaries, recorded editorial outcomes and structure
 All ten identified slots have existing catalogue summaries explaining choice rather than a unique syllabus. Seven LESTI slots have a recognized shared institutional external reference; Biology, Civil Engineering and Mathematics Applied to Economics and Management have zero recognized direct materials, but each has a catalogue summary and institutional plan link. The bounded client-side guidance map exposes the existing orientation and distinguishes guidance from counted material. No new links are published, no eligibility or current offer is verified, no automatic baseline is assigned. Exact course/code/title identity and measured flagged choice required. No academic or backend changes. The preceding Cloudflare build failed after successful Vite/PWA compilation because the SEO snapshot RPC `list_public_editorial_sequences_v1` returned 57014 statement timeout after two retries; not a demonstrated frontend regression. Fresh CI required.
 
 ## Filtered coverage export
+
+Indicator and matrix actions open the existing enrichment queue at the
+matching scope and reset the queue's text search and page. A measured zero
+can be investigated without treating unknown type counts as gaps. Opening
+an objective detail under a textual-candidate filter shows only outcomes
+that match that filter; it still uses the existing on-demand detail RPC
+and does not assert pedagogical alignment or create a candidate. Measured
+rows link to the existing resource suggestion flow with the unit preselected
+after URL analysis. Submission still requires provenance and licensing
+declarations and follows the existing screening and editorial rules.
 
 The editorial Coverage Center exports the complete current filtered unit queue (not the displayed page), using only the already authorized snapshot. CSV has stable machine-readable headers, UTF-8 BOM, CRLF and quoted cells; spreadsheet formula prefixes in strings are neutralized. It includes snapshot time, filter, course/unit identities, measured coverage and material counts, evidence counts, lexical candidate signals, resource-health aggregates, advisory profile/state/missing criteria, and existing priority code. Unknown material/health/alignment fields remain blank, not zero. No learner data, additional RPC, or server storage. The exported advisory state is not pedagogical approval. UI in four locales and regression tests.

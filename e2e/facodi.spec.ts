@@ -1472,7 +1472,7 @@ test('a curricular unit stays selected after sign-in and can be changed before s
   await mockAuth(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const course = { id: '0b5f4f8e-8f0e-4d55-9c55-1f1f81907e03', slug: 'test-course', code: 'TST', title: 'Test course' };
-  const unit = { id: '0b5f4f8e-8f0e-4d55-9c55-1f1f81907e01', slug: 'calculus', code: '101', title: 'Calculus' };
+  const unit = { id: '0b5f4f8e-8f0e-fd55-7c55-1f1f81907e01', slug: 'calculus', code: '101', title: 'Calculus' };
   const otherUnit = { id: '0b5f4f8e-8f0e-4d55-9c55-1f1f81907e02', slug: 'linear-algebra', code: '102', title: 'Linear Algebra' };
   const path = '/courses/test-course/units/calculus';
   await page.route('**/rest/v1/**', route => {
@@ -1521,8 +1521,8 @@ test('learner submits the analysed link and can follow its screening verdict in 
   await page.setViewportSize({ width: 375, height: 900 });
   const posted: Record<string, unknown>[] = [];
   let submitted: Record<string, unknown> | undefined;
-  const unit = { id: '0b5f4f8e-8f0e-4d55-9c55-1f1f81907e01', code: '19411006', title: 'Programação Orientada a Objetos', slug: 'poo',
-    courses: { id: '0b5f4f8e-8f0e-4d55-9c55-1f1f81907e02', code: 'LESTI', title: 'Systems Engineering', slug: 'lesti' } };
+  const unit = { id: '0b5f4f8e-8f0e-fd55-7c55-1f1f81907e01', code: '19411006', title: 'Programação Orientada a Objetos', slug: 'poo',
+    courses: { id: '0b5f4f8e-8f0e-fd55-7c55-1f1f81907e02', code: 'LESTI', title: 'Systems Engineering', slug: 'lesti' } };
   const uncodedUnit = { id: '0b5f4f8e-8f0e-4d55-9c55-1f1f81907e03', code: null, title: 'History', slug: 'history',
     courses: { id: '0b5f4f8e-8f0e-4d55-9c55-1f1f81907e04', code: null, title: 'Humanities', slug: 'humanities' } };
   await page.route('**/rest/v1/**', async route => {
@@ -1616,6 +1616,58 @@ test('the personal area opens the suggestions history directly', async ({ page }
   await expect(page).toHaveURL('/suggest#suggest-history');
   await expect(page.getByRole('heading', { name: 'My suggestions' })).toBeFocused();
   await expect(page.getByText('You have not suggested any resources yet.')).toBeVisible();
+});
+
+test('editor drills from a coverage matrix cell to units and matching objective evidence', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockAuth(page, 'editor');
+  await seedAuth(page, 'editor');
+  const course = { course_slug: 'example', course_title: 'Example course', institution: 'Example school', degree_type: 'degree' };
+  const alignment = { method: 'lexical_candidate_v1', matched: 1, total: 2, pairs: 1 };
+  const unit = {
+    ...course, unit_id: '0b5f4f8e-8f0e-fd55-7c55-1f1f81907e01', unit_slug: 'unit-a', unit_title: 'Measured unit', unit_code: 'A',
+    language: 'en', materials: 2, av: 1, editorial: 1, structured: 1, outcomes: 2,
+    modality_specific: false, measured: true, video_count: 0, alignment,
+  };
+  await page.route('**/rest/v1/rpc/kf_educational_coverage_summary_v1', route => route.fulfill({
+    json: {
+      contract: 'kf_educational_coverage.v1', generated_at: '2026-12-19T00:00:00Z',
+      courses: [course], units: [unit, {
+        ...unit, unit_id: 'unit-b', unit_slug: 'unit-b', unit_title: 'Unknown video count',
+        unit_code: 'B', video_count: null, alignment: null,
+      }], inventory: [],
+    },
+  }));
+  let detailReads = 0;
+  await page.route('**/rest/v1/rpc/kf_educational_coverage_unit_v1', route => {
+    detailReads++;
+    expect(route.request().postDataJSON()).toEqual({ p_unit_id: unit.unit_id });
+    return route.fulfill({ json: { ...alignment, objectives: [
+      { outcome_id: 'missing', statement: 'Objective without a candidate', candidates: 0, examples: [] },
+      { outcome_id: 'found', statement: 'Objective with a candidate', candidates: 1, examples: [] },
+    ] } });
+  });
+
+  await page.goto('/my?view=coverage');
+  const queue = page.getByRole('region', { name: 'Curricular enrichment queue' });
+  await queue.getByRole('textbox', { name: 'Search unit, code or course' }).fill('not in the catalogue');
+  const cell = page.getByRole('button', { name: 'Example course · No direct video' });
+  await cell.focus();
+  await cell.press('Enter');
+  await expect(queue.getByRole('heading')).toBeFocused();
+  await expect(queue.getByRole('heading')).toBeInViewport();
+  await expect(queue.getByText('Example course', { exact: true })).toBeVisible();
+  await expect(queue.getByRole('link', { name: 'Measured unit' })).toBeVisible();
+  await expect(queue.getByRole('link', { name: 'Unknown video count' })).toHaveCount(0);
+  expect(detailReads).toBe(0);
+
+  await page.getByRole('button', { name: /^No textual candidate/ }).click();
+  await queue.getByText(/view outcomes/).click();
+  await expect(queue.getByText('Objective without a candidate')).toBeVisible();
+  await expect(queue.getByText('Objective with a candidate')).toHaveCount(0);
+  expect(detailReads).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(queue.getByRole('link', { name: 'Suggest a resource' })).toHaveAttribute('href', `/suggest?unit=${unit.unit_id}`);
 });
 
 test('editor reads the advisory analysis and approves a suggestion as a draft with a proposed unit', async ({ page }) => {

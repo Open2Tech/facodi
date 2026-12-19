@@ -11,6 +11,10 @@ export const LEGACY_MY_ROUTES = {
   '/barbarizador': MY_ROUTES.barbarizers,
 } as const;
 
+export function resourceSuggestionPath(unitId?: string) {
+  return unitId ? `/suggest?${new URLSearchParams({ unit: unitId })}` : '/suggest';
+}
+
 const privateDestinations = [
   ...Object.values(MY_ROUTES),
   '/playlists/submit',

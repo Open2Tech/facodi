@@ -95,8 +95,9 @@ export const resourceSuggestionSchema = z.object({
   objectType: z.enum(['video', 'document', 'external_resource']),
   language: z.union([z.enum(LANGUAGE_CODES), z.literal('')]),
   tags: z.string().max(400, 'validation.tooLong'),
-  courseId: z.union([z.uuid(), z.literal('')]),
-  unitId: z.union([z.uuid(), z.literal('')]),
+  // Catalogue IDs may be deterministically derived PostgreSQL UUIDs.
+  courseId: z.union([z.guid(), z.literal('')]),
+  unitId: z.union([z.guid(), z.literal('')]),
   note: z.string().max(500, 'validation.tooLong'),
   licenseDeclared: z.literal(true, 'suggest.errors.declaration'),
   attributionDeclared: z.literal(true, 'suggest.errors.declaration'),

@@ -3,6 +3,7 @@ import { ArrowUpRight, Lightbulb } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { resourceSuggestionPath } from '@/shared/lib/navigation';
 import { cn } from '@/lib/utils';
 
 type Props = { context: 'library' | 'search' | 'sequences' | 'guide'; unitId?: never }
@@ -19,7 +20,7 @@ const CONTEXT_FILLS: Record<Props['context'], string> = {
 export function SuggestResourceCallout({ context, unitId }: Props) {
   const { t } = useTranslation();
   const titleId = useId();
-  const to = unitId ? `/suggest?${new URLSearchParams({ unit: unitId })}` : '/suggest';
+  const to = resourceSuggestionPath(unitId);
 
   return <section aria-labelledby={titleId} className={cn(
     'flex flex-col gap-4 border border-foreground p-5 text-brand-ink sm:flex-row sm:items-center sm:gap-5 sm:p-6',
