@@ -1629,6 +1629,7 @@ test('editor drills from a coverage matrix cell to units and matching objective 
     language: 'en', materials: 2, av: 1, editorial: 1, structured: 1, outcomes: 2,
     modality_specific: false, measured: true, video_count: 0, alignment,
   };
+  await page.route('**/rest/v1/rpc/kf_refresh_curricular_depth_snapshot_v1', route => route.fulfill({ json: '2026-12-19T00:00:00Z' }));
   await page.route('**/rest/v1/rpc/kf_educational_coverage_summary_v1', route => route.fulfill({
     json: {
       contract: 'kf_educational_coverage.v1', generated_at: '2026-12-19T00:00:00Z',

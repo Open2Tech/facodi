@@ -59,6 +59,9 @@ async function fixture(page: Page, role: 'user' | 'editor' | 'admin', width: num
       expect(await req.headerValue('content-profile')).toBe('facodi');
       return route.fulfill({ json: coverage, headers: cors });
     }
+    if (path.endsWith('/rpc/kf_refresh_curricular_depth_snapshot_v1') && role !== 'user') {
+      return route.fulfill({ json: coverage.generated_at, headers: cors });
+    }
     if (path.endsWith('/rpc/get_admin_content_overview_v1') && role === 'admin') {
       expect(await req.headerValue('content-profile')).toBe('facodi');
       return route.fulfill({ json: ['courses', 'curricular_units', 'learning_objects'].map(kind => ({
