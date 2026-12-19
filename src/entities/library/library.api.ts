@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { unitPath } from '@/entities/course/course.paths';
 import { PAGE_SIZE, type LearningObject } from '@/entities/course/course.types';
 import { videoInfo } from '@/entities/course/video';
@@ -66,6 +67,29 @@ export async function getResource(slug: string, signal?: AbortSignal) {
 const VIDEO_FIELDS = 'id, slug, title, object_type, language, metadata, source_url';
 const APPROVED = ['metadata->>review_status', 'eq', 'approved'] as const;
 
+const resourceContextSchema = z.object({
+  units: z.array(z.object({
+    id: z.string(),
+    slug: z.string().nullable(),
+    title: z.string(),
+    code: z.string().nullable(),
+    ects: z.number().nullable(),
+    year: z.number().nullable(),
+    semester: z.number().nullable(),
+    learning_object_id: z.string(),
+    courses: z.object({ slug: z.string(), title: z.string(), code: z.string().nullable() }),
+  })),
+  sequence: z.array(z.object({
+    id: z.string(),
+    slug: z.string(),
+    title: z.string(),
+    object_type: z.literal('video'),
+    language: z.string(),
+    metadata: z.json(),
+    source_url: z.string().nullable(),
+  })),
+});
+
 function approvedVideoRelations() {
   return supabase.from('learning_object_relations')
     .select(`position, child:learning_objects!learning_object_relations_child_object_id_fkey!inner(${VIDEO_FIELDS})`)
@@ -89,26 +113,19 @@ export async function getResourceContext(resource: Pick<LearningObject, 'id' | '
     if (error) throw new Error(getSupabaseErrorMessage(error));
     return { redirect: data ? `/courses/${encodeURIComponent(data.slug)}` : null, units: [], sequence: [] };
   }
-  const unitFields = 'id, slug, title, code, ects, year, semester, learning_object_id, courses!inner(slug, title, code)';
-  const publicUnits = () => supabase.from('curricular_units').select(unitFields)
-    .eq('published', true).eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active');
   if (resource.object_type === 'curricular_unit') {
-    const { data, error } = await publicUnits().eq('learning_object_id', resource.id).limit(1).abortSignal(signal);
+    const { data, error } = await supabase.from('curricular_units').select('slug, courses!inner(slug)')
+      .eq('published', true).eq('status', 'active').eq('courses.published', true).eq('courses.status', 'active')
+      .eq('learning_object_id', resource.id).limit(1).abortSignal(signal);
     if (error) throw new Error(getSupabaseErrorMessage(error));
     const unit = data[0];
     return { redirect: unit ? unitPath(unit.courses.slug, unit.slug) : null, units: [], sequence: [] };
   }
-  const { data: links, error } = await supabase.from('learning_object_relations').select('parent_object_id')
-    .eq('child_object_id', resource.id).eq('relation_type', 'contains').filter(...APPROVED).abortSignal(signal);
+  const { data, error } = await supabase.rpc('get_public_resource_context_v1', {
+    p_resource_id: resource.id,
+  }).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
-  const parents = [...new Set(links.map(link => link.parent_object_id))];
-  if (!parents.length) return { redirect: null, units: [], sequence: [] };
-  const { data: units, error: unitError } = await publicUnits().in('learning_object_id', parents)
-    .order('title').order('id').abortSignal(signal);
-  if (unitError) throw new Error(getSupabaseErrorMessage(unitError));
-  const primary = units.find(unit => unit.learning_object_id);
-  const sequence = primary?.learning_object_id ? await listContainedVideos(primary.learning_object_id, signal) : [];
-  return { redirect: null, units, sequence };
+  return { redirect: null, ...resourceContextSchema.parse(data) };
 }
 
 /** Opening videos of curated unit trails, one per channel. */

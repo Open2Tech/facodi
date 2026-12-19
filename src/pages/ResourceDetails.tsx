@@ -13,6 +13,7 @@ import type { LearningObject } from '@/entities/course/course.types';
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ZodError } from 'zod';
 import { PageSeo, NoIndex } from '@/components/layout/PageSeo';
 import { resourceMeta } from '@/shared/seo/seo';
 import { toast } from 'sonner';
@@ -382,7 +383,9 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
       </div>
       <aside aria-label={t('video.context')} className="space-y-6 self-start lg:col-start-2 lg:row-span-2 lg:row-start-1">
         {context.isPending ? <div className="space-y-3"><Skeleton shape="details" /><Skeleton shape="related" /></div>
-          : context.error ? <PageState compact className="my-0" description={context.error.message} retry={() => void context.refetch()} />
+          : context.error ? <PageState compact className="my-0"
+            description={context.error instanceof ZodError ? t('common.error') : context.error.message}
+            retry={() => void context.refetch()} />
           : primary && unitHref ? <>
             <section aria-labelledby="video-unit" className="border border-foreground bg-primary p-5 text-brand-ink">
               <h2 id="video-unit" className="text-sm font-semibold">{t('video.unit')}</h2>
