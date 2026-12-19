@@ -36,8 +36,9 @@ bun run test:workers:smoke
 O teste de Workers verifica disponibilidade, fallback SPA e cabeçalhos,
 **mas não substitui um teste em navegador** que confirme os dados da API
 e a navegação efetiva. No GitHub, o smoke aguarda o deploy do commit e confirma
-a revisão servida antes de testar as rotas; o comando local verifica apenas o
-build atualmente disponível. Ver [detalhes da verificação](docs/CODEBASE.md#verificação).
+a revisão servida em `https://facodi.com` antes de testar as rotas e a indexação.
+O comando local testa o build atualmente disponível no preview por omissão.
+Ver [detalhes da verificação](docs/CODEBASE.md#verificação).
 A documentação de configuração e o estado de builds
 na Cloudflare devem ser consultados diretamente no painel de Workers & Pages;
 este repositório não contém uma chave de gestão Cloudflare.
