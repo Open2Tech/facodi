@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/rpc/list_public_course_catalog_v1', route =>
     route.fulfill({ json: { code: 'PGRST202' }, status: 404 }));
   // Read-only side panels call these on every visit; tests that need rows route them themselves.
-  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_course_creator_video_study_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequences_v2', 'list_public_editorial_sequences_for_unit_path_v1', 'get_public_unit_facet_groups_v1', 'list_public_resource_topics_v1', 'list_course_learning_assets_v2']) {
+  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_video_study_reflection_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequences_v2', 'list_public_editorial_sequences_for_unit_path_v1', 'get_public_unit_facet_groups_v1', 'list_public_resource_topics_v1', 'list_course_learning_assets_v2']) {
     await page.route(`**/rest/v1/rpc/${rpc}`, async route => {
       expect(route.request().headers()['content-profile']).toBe('facodi');
       await route.fulfill({ json: [] });
@@ -1885,12 +1885,11 @@ test('focus mode preserves the selected lesson and the live embed', async ({ pag
 test('native study guide and video reflection follow the selected lesson placement', async ({ page }) => {
   const reads: unknown[] = [];
   await mockSequenceJourney(page, true);
-  await page.route('**/rest/v1/rpc/get_public_course_creator_video_study_v1', async route => {
+  await page.route('**/rest/v1/rpc/get_public_video_study_reflection_v1', async route => {
     reads.push(route.request().postDataJSON());
     await route.fulfill({ json: [{
-      video_id: 'abcdefghij1', video_title: 'Variables', study_topic_slug: 'reflection',
       guiding_question: 'When does a variable change?', practice_activity: 'Change its value.',
-      editorial_playlists: [], syllabus_links: [], teacher_approved: false,
+      editorial_playlists: [],
     }] });
   });
   await page.goto('/sequences/python-basics?v=v2');

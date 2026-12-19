@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { courseKeys } from '@/entities/course/course.keys';
 import {
-  courseCreatorPlaylistSchema, creatorVideoReflectionSchema,
+  courseCreatorPlaylistSchema,
   journeyYearSchema, publicLearningRows,
 } from '@/entities/course/publicLearning.api';
 
@@ -19,17 +19,4 @@ export function useCourseLearningJourney(courseCode: string) {
     staleTime: 5 * 60_000,
   });
   return { years, playlists };
-}
-
-export function useCreatorVideoReflection(youtubeId: string | null) {
-  return useQuery({
-    queryKey: courseKeys.creatorVideoReflection(youtubeId),
-    queryFn: ({ signal }) => {
-      if (!youtubeId) throw new Error('A YouTube identifier is required for video reflection');
-      return publicLearningRows('get_public_course_creator_video_study_v1',
-        { p_youtube_id: youtubeId }, creatorVideoReflectionSchema, signal);
-    },
-    enabled: !!youtubeId,
-    staleTime: 5 * 60_000,
-  });
 }

@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
-import { useCreatorVideoReflection } from '@/features/courses/queries/usePublicLearning';
+import { useVideoStudyReflection } from '@/features/library/useLibrary';
+import { PageState } from '@/components/layout/PageState';
 
 export function CreatorVideoReflection({ youtubeId }: { youtubeId: string }) {
   const { t } = useTranslation();
-  const { data } = useCreatorVideoReflection(youtubeId);
-  const reflection = data?.[0];
+  const { data: reflection, isError, refetch } = useVideoStudyReflection(youtubeId);
+  if (isError && !reflection) return <PageState compact level="h2" title={t('creatorLearning.videoLabel')}
+    description={t('common.error')} retry={() => void refetch()} />;
   if (!reflection) return null;
 
   return <section aria-label={t('creatorLearning.videoLabel')} className="border border-foreground p-6">

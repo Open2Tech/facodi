@@ -64,6 +64,20 @@ export async function getResource(slug: string, signal?: AbortSignal) {
   return data;
 }
 
+const videoStudyReflectionSchema = z.object({
+  guiding_question: z.string(),
+  practice_activity: z.string(),
+  editorial_playlists: z.array(z.object({ playlist_slug: z.string(), playlist_title: z.string() })),
+});
+
+export async function getVideoStudyReflection(youtubeId: string, signal?: AbortSignal) {
+  const { data, error } = await supabase.rpc('get_public_video_study_reflection_v1', {
+    p_youtube_id: youtubeId,
+  }).abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return z.array(videoStudyReflectionSchema).max(1).parse(data)[0] ?? null;
+}
+
 const VIDEO_FIELDS = 'id, slug, title, object_type, language, metadata, source_url';
 const APPROVED = ['metadata->>review_status', 'eq', 'approved'] as const;
 

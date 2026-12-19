@@ -4767,6 +4767,14 @@ export type Database = {
           video_playlists: Json
         }[]
       }
+      get_public_video_study_reflection_v1: {
+        Args: { p_youtube_id: string }
+        Returns: {
+          editorial_playlists: Json
+          guiding_question: string
+          practice_activity: string
+        }[]
+      }
       is_facodi_editor: { Args: Record<PropertyKey, never>; Returns: boolean }
       kf_assemble_quality_lesson_v1: {
         Args: { p_receipt: string }

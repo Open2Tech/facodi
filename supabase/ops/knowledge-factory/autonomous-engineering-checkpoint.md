@@ -1440,13 +1440,19 @@ worktree or production data was removed.
   Live Chromium at both widths: 4 → 3 reads on the unmarked lesson and no
   text change on the marked one. Supabase CLI verified zero drift across
   106 versions and unchanged generated types.
-- Next: investigate intermittent HTTP 500 responses in the unchanged
-  `get_public_course_creator_video_study_v1` and resource context reads.
-  Compare the legacy reflection content with a compact, relation-backed
-  projection under `anon` and regular `authenticated`, keeping the
-  standalone reflection (`55elVJZexVg`) that has no sequence placement.
-  Do not use placement as a substitute for the reflection's own eligibility
-  or infer editorial approval from the backfill.
+- [Reflection content (#843)](https://github.com/Open2Tech/facodi/pull/843):
+  the invoker read uses the published video and its reflection relation,
+  with approved public curricular context. Placement only controls the
+  links shown. The 57 legacy reflections, including standalone
+  `55elVJZexVg`, match under `anon` and regular `authenticated`; the
+  projected JSON is 66,334 → 22,619 bytes. The optimized plan reads
+  relations once per video, preserving RLS; on three examples in a
+  rolled-back run the warm medians fell from 74–77 ms to 26–27 ms.
+  Legacy bundles retain the old RPC.
+- Next: investigate intermittent `get_public_resource_context_v1` timeouts
+  separately. Rehearse a narrower plan for the approved resource relations
+  and first unit trail, comparing exact payloads and cold plans under
+  both public roles. Do not weaken policies or globally raise timeouts.
 
 ### Integration health review — 2026-12-19 19:30 UTC
 
