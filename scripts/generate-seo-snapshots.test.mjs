@@ -138,6 +138,8 @@ describe('static SEO build', () => {
     const news = await read('news/lancamento.html');
     expect(news).toContain('"@type":"NewsArticle"');
     expect(news).toContain('href="/people/ana"');
+    expect(news).toContain('property="og:image" content="https://facodi.com/og/news-lancamento.png"');
+    expect((await read('og/news-lancamento.png')).length).toBeGreaterThan(0);
     expect(await read('people/ana.html')).toContain('href="/news/lancamento"');
     expect(await read('people/ana.html')).not.toContain('javascript:');
     const feed = await read('news/feed.xml');
