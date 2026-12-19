@@ -10,6 +10,28 @@
     },
     "originalLinkNotice": "Material complementario: consulta la fuente original. La referencia no constituye una evaluación oficial ni una validación docente."
   },
+  "curricularReview": {
+    "tab": "Curricular",
+    "nav": "Áreas de revisión editorial",
+    "title": "Revisión editorial curricular",
+    "notice": "Revisa la adecuación a la asignatura, las fuentes, las actividades y la versión exacta del módulo. La decisión no constituye homologación docente ni publicación.",
+    "course": "Curso",
+    "chooseCourse": "Elegir curso publicado",
+    "association": "Asociación curricular",
+    "chooseAssociation": "Elegir asociación",
+    "count": "{{pending}} sin revisión vigente · {{total}} asociaciones",
+    "empty": "No hay asociaciones elegibles en este estado.",
+    "mapping": "Fundamentación curricular",
+    "sources": "Fuentes y materiales vinculados",
+    "starterCode": "Código inicial",
+    "attribution": "Autoría y atribución",
+    "license": "Licencia y condiciones",
+    "fullSnapshot": "Consultar los datos completos de revisión",
+    "current": "Revisión vigente",
+    "stale": "Revisión de una versión anterior",
+    "ineligible": "Esta asociación requiere otro editor independiente.",
+    "confirm": "Confirmo que he revisado esta versión, la adecuación curricular, las actividades y las fuentes. Esta decisión no publica el contenido."
+  },
   "schoolReview": {
     "openActivity": "Actividad abierta",
     "openActivityNotice": "Este módulo utiliza una entrega fundamentada y criterios de autocorrección, sin cuestionario obligatorio. Revisa la actividad, la resolución y los criterios antes de decidir.",

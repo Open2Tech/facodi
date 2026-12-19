@@ -10,6 +10,28 @@
     },
     "originalLinkNotice": "Supplementary material: consult the original source. This reference is not an official assessment or teacher approval."
   },
+  "curricularReview": {
+    "tab": "Curricular",
+    "nav": "Editorial review areas",
+    "title": "Curricular editorial review",
+    "notice": "Review the unit alignment, sources, activities and exact module version. A decision is not teacher approval or publication.",
+    "course": "Course",
+    "chooseCourse": "Choose a published course",
+    "association": "Curricular association",
+    "chooseAssociation": "Choose an association",
+    "count": "{{pending}} without a current review · {{total}} associations",
+    "empty": "No eligible associations in this state.",
+    "mapping": "Curricular rationale",
+    "sources": "Sources and linked materials",
+    "starterCode": "Starter code",
+    "attribution": "Authorship and attribution",
+    "license": "Licence and terms",
+    "fullSnapshot": "View the full review data snapshot",
+    "current": "Current review",
+    "stale": "Review of a previous version",
+    "ineligible": "This association requires another independent editor.",
+    "confirm": "I have reviewed this version, curricular alignment, activities and sources. This decision does not publish the content."
+  },
   "schoolReview": {
     "openActivity": "Open-ended activity",
     "openActivityNotice": "This module uses an evidence-based deliverable and self-review criteria, with no required quiz. Review the activity, worked solution and criteria before deciding.",
