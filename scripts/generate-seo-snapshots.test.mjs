@@ -128,7 +128,8 @@ describe('static SEO build', () => {
         { role: 'author', sort_order: 0, profile: { slug: 'ana', entity_kind: 'person', display_name: 'Ana Lopes', website_url: null } },
         { role: 'reviewer', sort_order: 1, profile: null },
       ] };
-    const { url, requests } = await serve({ learning_objects: [sequence], publications: [article], project_profiles: [person] }, { cap: 10 });
+    const creator = { ...person, id: id(303), slug: 'rita', display_name: 'Rita Realizadora', relationship_kind: 'cultural_credit', links: [] };
+    const { url, requests } = await serve({ learning_objects: [sequence], publications: [article], project_profiles: [person, creator] }, { cap: 10 });
     await run(url);
     expect(requests.find(({ table }) => table === 'publications')?.query).toMatchObject({ publication_state: 'eq.published' });
     expect(requests.find(({ table }) => table === 'project_profiles')?.query)
@@ -146,6 +147,11 @@ describe('static SEO build', () => {
     expect(feed).toContain('<title>FACODI &amp; Gdańsk</title>');
     expect(feed).toContain('<link>https://facodi.com/news/lancamento</link>');
     expect(await read('llms.txt')).toContain('https://facodi.com/people/ana');
+    const about = await read('about.html');
+    expect(about).toContain('href="/people/ana"');
+    expect(about).not.toContain('href="/people/rita"');
+    expect(await read('cultura.html')).toContain('href="/people/rita"');
+    expect(await read('people/rita.html')).not.toContain('memberOf');
   });
 
   it('has no 500-sequence RPC ceiling and follows truncated API pages to completion', async () => {
