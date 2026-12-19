@@ -113,3 +113,70 @@ sql("""do $$ begin
   then raise exception 'Unexpected local review/publication state'; end if;
 end $$;""")
 print("school_editorial_real_auth_local_passed")
+
+# Exercise the exact case-study extension with genuine local editor, reader and guest JWTs.
+# Reuse the same synthetic source and module as the SQL contract.
+sql((root / "scripts/fixtures/school_source_first_case_seed.sql").read_text()
+    + "\n" + (root / "supabase/ops/escola/editorial-review/source-first-cases.sql").read_text()
+    + "\nnotify pgrst, 'reload schema';")
+case_slug = "facodi-escola-caso-atividade-fixture"
+br_course = str(uuid.UUID(hashlib.md5(b"school-br").hexdigest()))
+
+def case_queue(token, pathway=course):
+    return request("/rest/v1/rpc/list_editor_school_review_queue_v1", token, {"p_course_id": pathway})
+
+def case_item(pathway=course):
+    rows = ok(case_queue(editor, pathway), "local editor case queue")
+    matches = [row for row in rows if row["module_slug"] == case_slug]
+    assert len(matches) == 1, "Expected exactly one case-study row"
+    return matches[0]
+
+def case_save(token, fingerprint, pathway=course):
+    return request("/rest/v1/rpc/record_editor_school_review_v1", token,
+        {"p_course_id": pathway, "p_module_slug": case_slug,
+         "p_expected_fingerprint": fingerprint, "p_decision": "editorial_verified",
+         "p_review_note": "Synthetic local case-study review"})
+
+pt_case, br_case = case_item(), case_item(br_course)
+case_hash = pt_case["content_fingerprint"]
+assert len(case_hash) == 64 and case_hash != br_case["content_fingerprint"]
+assert pt_case["school_years"] == [10] and br_case["school_years"] == [1]
+assert pt_case["latest_editorial_decision"] is None
+assert pt_case["review_content"]["formative_quiz"] is None
+evidence = pt_case["review_content"]["source_first_case"]
+assert evidence["source_url"] == "https://example.invalid/report"
+assert evidence["citation"] == "Synthetic institution (2026)"
+assert evidence["license_verified"] is False
+assert len(evidence["rubric"]) == 4 and sum(row[1] for row in evidence["rubric"]) == 100
+assert case_queue(anon_key)[0] in (401, 403, 404)
+assert case_save(anon_key, case_hash)[0] in (401, 403, 404)
+for token in (reader, guest):
+    assert ok(case_queue(token), "non-editor case queue") == []
+    assert case_save(token, case_hash)[0] in (401, 403)
+assert case_save(editor, case_hash, br_course)[0] == 400
+assert case_save(editor, "stale")[0] == 400
+uuid.UUID(ok(case_save(editor, case_hash), "local case-study decision"))
+assert case_item()["latest_editorial_decision"] == "editorial_verified"
+assert case_item(br_course)["latest_editorial_decision"] is None
+sql("""update facodi.learning_objects set metadata=metadata||'{"license_scope_note":"Changed local rights scope"}'::jsonb
+where id=md5('source-first-case-source')::uuid;""")
+revised = case_item()
+assert revised["content_fingerprint"] != case_hash
+assert revised["latest_editorial_decision"] is None
+assert case_save(editor, case_hash)[0] == 400
+for token in (anon_key, reader, guest):
+    for slug in (case_slug, "facodi-escola-caso-ref-fixture"):
+        assert ok(request("/rest/v1/learning_objects?select=id&slug=eq." + slug, token),
+                  "source-first draft isolation") == []
+sql("""do $$ begin
+  if (select count(*) from facodi.course_editorial_review_decisions
+       where issue_key='escola-v1:module:facodi-escola-caso-atividade-fixture')<>1
+  or exists(select 1 from facodi.learning_objects
+       where id in (md5('source-first-case-module')::uuid,md5('source-first-case-source')::uuid)
+       and (published or status<>'draft'))
+  or exists(select 1 from facodi.learning_object_relations
+       where child_object_id in (md5('source-first-case-module')::uuid,md5('source-first-case-source')::uuid)
+       and metadata->>'review_status'='approved')
+  then raise exception 'Unexpected local source-first review/publication state'; end if;
+end $$;""")
+print("school_source_first_case_real_auth_local_passed")
