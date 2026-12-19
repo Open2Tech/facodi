@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/rpc/list_public_course_catalog_v1', route =>
     route.fulfill({ json: { code: 'PGRST202' }, status: 404 }));
   // Read-only side panels call these on every visit; tests that need rows route them themselves.
-  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_video_study_reflection_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequences_v2', 'list_public_editorial_sequences_for_unit_path_v1', 'get_public_unit_facet_groups_v1', 'list_public_resource_topics_v1', 'list_course_learning_assets_v2']) {
+  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_video_study_reflection_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequence_directory_page_v1', 'list_public_editorial_sequences_v2', 'list_public_editorial_sequences_for_unit_path_v1', 'get_public_unit_facet_groups_v1', 'list_public_resource_topics_v1', 'list_course_learning_assets_v2']) {
     await page.route(`**/rest/v1/rpc/${rpc}`, async route => {
       expect(route.request().headers()['content-profile']).toBe('facodi');
       await route.fulfill({ json: [] });
