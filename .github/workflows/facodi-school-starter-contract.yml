@@ -4,14 +4,14 @@ on:
     branches: [facodi]
     paths:
       - 'scripts/fixtures/school_starter_recommendations_fixture.sql'
-      - 'supabase/migrations/20261219024500_facodi_public_school_starter_recommendations.sql'
+      - 'supabase/migrations/20261219040000_facodi_public_school_starter_recommendations.sql'
       - 'supabase/tests/public_school_starter_recommendations.sql'
       - '.github/workflows/facodi-school-starter-contract.yml'
   push:
     branches: [facodi]
     paths:
       - 'scripts/fixtures/school_starter_recommendations_fixture.sql'
-      - 'supabase/migrations/20261219024500_facodi_public_school_starter_recommendations.sql'
+      - 'supabase/migrations/20261219040000_facodi_public_school_starter_recommendations.sql'
       - 'supabase/tests/public_school_starter_recommendations.sql'
       - '.github/workflows/facodi-school-starter-contract.yml'
 permissions:
@@ -49,6 +49,6 @@ jobs:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: |
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/school_starter_recommendations_fixture.sql
-          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261219024500_facodi_public_school_starter_recommendations.sql
-          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261219024500_facodi_public_school_starter_recommendations.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261219040000_facodi_public_school_starter_recommendations.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261219040000_facodi_public_school_starter_recommendations.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/public_school_starter_recommendations.sql
