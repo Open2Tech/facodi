@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-15T18:46:32+00:00",
+  "generatedAt": "2026-12-19T20:38:52+00:00",
   "title": "Design System: FACODI",
   "extensions": {
     "colorMeta": {
@@ -328,7 +328,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Home hero only; 2.6rem on phones up to 4.5rem."
+        "purpose": "Home hero; 1.875rem on phones, 3.75rem at small screens, and 4.15rem at extra-large screens."
       },
       "headline": {
         "displayName": "Headline",
@@ -340,39 +340,39 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Reading prose capped at 65–75 characters."
+        "purpose": "Base reading text in Space Grotesk."
       },
       "body-ui": {
         "displayName": "Body UI",
-        "purpose": "Controls, tables, dense editorial lists."
+        "purpose": "Compact controls and dense interface copy."
       },
       "label": {
         "displayName": "Mono Label",
-        "purpose": "Badges, eyebrows, counts and metadata; uppercase with tabular figures."
+        "purpose": "Badges, counts and metadata, using tabular figures when numeric alignment matters."
       }
     },
     "shadows": [
       {
-        "name": "soft-sm",
+        "name": "control",
         "value": "0 2px 4px rgba(0,0,0,0.08)",
-        "purpose": "Focused input lift."
+        "purpose": "Subtle button depth and focus-state treatment."
       },
       {
-        "name": "soft-md",
+        "name": "panel",
         "value": "0 4px 8px rgba(0,0,0,0.12)",
         "purpose": "Filled buttons and popovers."
       },
       {
-        "name": "soft-lg",
+        "name": "dialog",
         "value": "0 8px 16px rgba(0,0,0,0.16)",
         "purpose": "Button hover and dialogs."
       }
     ],
     "motion": [
       {
-        "name": "state",
-        "value": "150ms ease",
-        "purpose": "Colour, border and shadow state transitions."
+        "name": "fast",
+        "value": "150ms",
+        "purpose": "Component state-transition duration; timing functions are set by the component."
       },
       {
         "name": "rise",
@@ -400,6 +400,10 @@
         "value": "768px"
       },
       {
+        "name": "header",
+        "value": "800px"
+      },
+      {
         "name": "lg",
         "value": "1024px"
       },
@@ -418,9 +422,9 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Sun-filled main action; one per view.",
+      "description": "The default sun-filled Button variant, rendered at the 44px touch height.",
       "html": "<button class=\"ds-btn-primary\" type=\"button\">Explorar cursos</button>",
-      "css": ".ds-btn-primary{font-family:'Space Grotesk',system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;height:40px;padding:8px 20px;border:0;border-radius:0;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:.875rem;font-weight:600;box-shadow:0 4px 8px rgba(0,0,0,.12);cursor:pointer;transition:background-color .15s,box-shadow .15s,transform .15s}.ds-btn-primary:hover{background:hsl(var(--primary-hover));box-shadow:0 8px 16px rgba(0,0,0,.16)}.ds-btn-primary:active{transform:scale(.98)}.ds-btn-primary:focus-visible{outline:2px solid hsl(var(--foreground));outline-offset:4px}"
+      "css": ".ds-btn-primary{font-family:'Space Grotesk',system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 20px;border:1.5px solid hsl(var(--foreground));background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:.75rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 2px 4px rgba(0,0,0,.08);cursor:pointer;transition:background-color .15s,box-shadow .15s,filter .15s}.ds-btn-primary:hover{background:hsl(var(--primary-hover));box-shadow:0 4px 8px rgba(0,0,0,.12)}.ds-btn-primary:active{filter:brightness(.95)}.ds-btn-primary:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}"
     },
     {
       "name": "Outline Button",
@@ -428,133 +432,106 @@
       "refersTo": "button-outline",
       "description": "Secondary action on paper; fills with sun on hover.",
       "html": "<button class=\"ds-btn-outline\" type=\"button\">Ver unidades</button>",
-      "css": ".ds-btn-outline{font-family:'Space Grotesk',system-ui,sans-serif;display:inline-flex;align-items:center;height:40px;padding:8px 20px;border:2px solid hsl(var(--input));border-radius:0;background:hsl(var(--background));color:hsl(var(--foreground));font-size:.875rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s}.ds-btn-outline:hover{background:hsl(var(--accent));border-color:hsl(var(--accent));color:hsl(var(--accent-foreground))}.ds-btn-outline:focus-visible{outline:2px solid hsl(var(--foreground));outline-offset:4px}"
+      "css": ".ds-btn-outline{font-family:'Space Grotesk',system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border:1.5px solid hsl(var(--foreground));background:transparent;color:hsl(var(--foreground));font-size:.75rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 2px 4px rgba(0,0,0,.08);cursor:pointer;transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}.ds-btn-outline:hover{background:hsl(var(--primary));border-color:hsl(var(--foreground));color:hsl(var(--primary-foreground));box-shadow:0 4px 8px rgba(0,0,0,.12)}.ds-btn-outline:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}"
     },
     {
       "name": "Search Input",
       "kind": "input",
       "refersTo": "input-text",
-      "description": "Square white field with a visible edge; sun border on focus.",
-      "html": "<label class=\"ds-search\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-input\" type=\"search\" placeholder=\"Pesquisar cursos e unidades\" aria-label=\"Pesquisar\"></label>",
-      "css": ".ds-search{position:relative;display:flex;align-items:center;max-width:360px;color:hsl(var(--muted-foreground))}.ds-search svg{position:absolute;left:12px}.ds-input{font-family:'Space Grotesk',system-ui,sans-serif;width:100%;height:40px;padding:8px 12px 8px 36px;border:1.5px solid hsl(var(--input));border-radius:0;background:hsl(var(--card));color:hsl(var(--foreground));font-size:.875rem;transition:border-color .15s,box-shadow .15s}.ds-input::placeholder{color:hsl(var(--muted-foreground));opacity:1}.ds-input:focus-visible{outline:2px solid hsl(var(--foreground));outline-offset:4px;border-color:hsl(var(--primary));box-shadow:0 2px 4px rgba(0,0,0,.08)}"
+      "description": "The shared Input field: square, 44px high, with visible focus treatment.",
+      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"Pesquisar cursos e unidades\" aria-label=\"Pesquisar\">",
+      "css": ".ds-input{font-family:'Space Grotesk',system-ui,sans-serif;display:flex;width:100%;min-width:0;max-width:100%;height:44px;padding:8px 12px;border:1.5px solid hsl(var(--input));background:hsl(var(--card));color:hsl(var(--foreground));font-size:1rem;line-height:1.5rem;outline:1px solid var(--control-outline);outline-offset:0;box-shadow:none;transition:border-color .15s,box-shadow .15s}.ds-input::placeholder{color:hsl(var(--muted-foreground));opacity:1}@media (min-width:768px){.ds-input{font-size:.875rem;line-height:1.25rem}}.ds-input:focus-visible{outline-color:transparent;border-color:hsl(var(--primary));box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--ring))}"
     },
     {
       "name": "Header Navigation",
       "kind": "nav",
       "refersTo": "nav-link-active",
-      "description": "Wordmark with cyan full stop; icon-and-label links, active link as a sun block.",
+      "description": "SiteHeader uses a sticky ruled frame, labeled links and a route-colored active link.",
       "html": "<nav class=\"ds-nav\" aria-label=\"Principal\"><a class=\"ds-brand\" href=\"#\">FACODI<span>.</span></a><a class=\"ds-nav-link is-active\" href=\"#\" aria-current=\"page\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg>Cursos</a><a class=\"ds-nav-link\" href=\"#\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"10 8 16 12 10 16 10 8\"/></svg>Recursos</a></nav>",
-      "css": ".ds-nav{font-family:'Space Grotesk',system-ui,sans-serif;display:flex;align-items:center;gap:4px;padding:12px 20px;border-bottom:1px solid hsl(var(--input));background:hsl(var(--background))}.ds-brand{margin-right:16px;font-size:1.5rem;font-weight:700;letter-spacing:-.025em;color:hsl(var(--foreground));text-decoration:none}.ds-brand span{color:hsl(var(--brand-cyan))}.ds-nav-link{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;font-size:.875rem;font-weight:600;color:hsl(var(--foreground));text-decoration:none;transition:background-color .15s}.ds-nav-link:hover{background:hsl(var(--muted))}.ds-nav-link.is-active{background:hsl(var(--primary));color:hsl(var(--primary-foreground))}.ds-nav-link:focus-visible{outline:2px solid hsl(var(--foreground));outline-offset:4px}"
+      "css": ".ds-nav{font-family:'Space Grotesk',system-ui,sans-serif;display:flex;align-items:center;gap:4px;padding:8px 20px;border-bottom:1px solid hsl(var(--border));background:hsl(var(--background))}.ds-brand{margin-right:16px;font-size:1.25rem;font-weight:700;letter-spacing:-.025em;color:hsl(var(--foreground));text-decoration:none}.ds-brand span{color:hsl(var(--brand-cyan))}.ds-nav-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;font-size:.875rem;font-weight:600;color:hsl(var(--foreground));text-decoration:none;transition:background-color .15s,color .15s}.ds-nav-link:hover{background:hsl(var(--muted))}.ds-nav-link.is-active{background:hsl(var(--primary));color:hsl(var(--primary-foreground))}.ds-nav-link:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}"
     },
     {
       "name": "Type Badge",
       "kind": "chip",
-      "refersTo": "type-badge",
-      "description": "Marker-tab fill per content type, navy mono label and icon.",
+      "refersTo": "type-badge-video",
+      "description": "TypeBadge pairs a content-tone fill with its icon and written mono label.",
       "html": "<span class=\"ds-badge ds-badge-video\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"10 8 16 12 10 16 10 8\"/></svg>Vídeo</span> <span class=\"ds-badge ds-badge-unit\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg>Unidade</span>",
-      "css": ".ds-badge{font-family:'IBM Plex Mono',ui-monospace,monospace;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-size:.75rem;font-weight:500;text-transform:uppercase;color:hsl(var(--ink))}.ds-badge-video{background:hsl(var(--brand-pink))}.ds-badge-unit{background:hsl(var(--brand-orange))}"
+      "css": ".ds-badge{font-family:'IBM Plex Mono',ui-monospace,monospace;display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 8px;font-size:.8125rem;font-weight:500;text-transform:uppercase;color:hsl(var(--brand-ink));overflow-wrap:anywhere}.ds-badge svg{width:14px;height:14px;flex-shrink:0}.ds-badge-video{background:hsl(var(--brand-pink))}.ds-badge-unit{background:hsl(var(--brand-orange))}"
     },
     {
       "name": "Active Filter Chip",
       "kind": "chip",
-      "refersTo": "nav-link-active",
-      "description": "Square removable chip for an applied facet.",
-      "html": "<button class=\"ds-chip\" type=\"button\" aria-label=\"Remover filtro idioma: Português\">Idioma: Português <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button>",
-      "css": ".ds-chip{font-family:'Space Grotesk',system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid hsl(var(--foreground));border-radius:0;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:.8125rem;font-weight:500;cursor:pointer;transition:background-color .15s}.ds-chip:hover{background:hsl(var(--primary-hover))}.ds-chip:focus-visible{outline:2px solid hsl(var(--foreground));outline-offset:4px}"
+      "refersTo": "filter-chip-active",
+      "description": "Active removable facet from the catalogue filter controls.",
+      "html": "<button class=\"ds-chip\" type=\"button\" aria-label=\"Remover filtro idioma: Português\"><span class=\"ds-chip-label\">Idioma</span><span class=\"ds-chip-value\">Português</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button>",
+      "css": ".ds-chip{font-family:'Space Grotesk',system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:min(18rem,100%);padding:0 12px;border:1px solid hsl(var(--foreground));background:hsl(var(--background));color:hsl(var(--foreground));font-size:.875rem;line-height:1.25rem;text-align:start;cursor:pointer;transition:background-color .15s,border-color .15s}.ds-chip:hover{background:hsl(var(--muted))}.ds-chip:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}.ds-chip-label{color:hsl(var(--muted-foreground))}.ds-chip-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}"
     },
     {
       "name": "Video Card",
       "kind": "card",
       "refersTo": "video-card",
       "description": "Bordered card with a real 16:9 thumbnail, mono duration tag and two-line title.",
-      "html": "<a class=\"ds-video-card\" href=\"#\"><span class=\"ds-thumb\"><span class=\"ds-duration\">12:48</span></span><span class=\"ds-video-body\"><strong>Introdução à contabilidade financeira</strong><span>Canal do autor original</span></span></a>",
-      "css": ".ds-video-card{font-family:'Space Grotesk',system-ui,sans-serif;display:flex;flex-direction:column;max-width:300px;border:1px solid hsl(var(--input));background:hsl(var(--background));color:hsl(var(--foreground));text-decoration:none;transition:border-color .15s}.ds-video-card:hover{border-color:hsl(var(--foreground))}.ds-video-card:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.ds-video-card:focus-visible{outline:none;box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--ring))}.ds-thumb{position:relative;display:block;aspect-ratio:16/9;background:hsl(var(--muted))}.ds-duration{font-family:'IBM Plex Mono',ui-monospace,monospace;position:absolute;right:8px;bottom:8px;padding:2px 6px;background:hsl(var(--ink));color:hsl(var(--ink-foreground));font-size:.75rem;font-variant-numeric:tabular-nums}.ds-video-body{display:flex;flex-direction:column;gap:8px;padding:16px}.ds-video-body strong{font-weight:600;line-height:1.35}.ds-video-body span{font-size:.875rem;color:hsl(var(--muted-foreground))}"
+      "html": "<a class=\"ds-video-card\" href=\"#\"><span class=\"ds-thumb\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 3v18M3 7h4M3 11h4M3 15h4M3 19h4M17 3v18M17 7h4M17 11h4M17 15h4M17 19h4\"/></svg><span class=\"ds-duration\">12:48</span></span><span class=\"ds-video-body\"><strong>Introdução à contabilidade financeira</strong><span>Canal do autor original</span></span></a>",
+      "css": ".ds-video-card{font-family:'Space Grotesk',system-ui,sans-serif;display:flex;min-width:0;width:100%;flex-direction:column;border:1px solid hsl(var(--input));background:hsl(var(--card));color:hsl(var(--card-foreground));text-decoration:none;transition:border-color .15s}.ds-video-card:hover{border-color:hsl(var(--foreground))}.ds-video-card:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.ds-video-card:focus-visible{outline:none;box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--ring))}.ds-thumb{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;background:hsl(var(--muted));color:hsl(var(--muted-foreground))}.ds-duration{font-family:'IBM Plex Mono',ui-monospace,monospace;position:absolute;right:8px;bottom:8px;padding:2px 6px;background:hsl(var(--ink));color:hsl(var(--ink-foreground));font-size:.8125rem;font-variant-numeric:tabular-nums}.ds-video-body{display:flex;flex-direction:column;gap:8px;padding:16px}.ds-video-body strong{font-weight:600;line-height:1.35}.ds-video-body span{font-size:.875rem;color:hsl(var(--muted-foreground))}"
     },
     {
       "name": "Ink Panel",
       "kind": "custom",
-      "refersTo": "ink-panel",
-      "description": "Navy band opened by a 4px sun rule; footer, AuthShell aside and legal related block.",
-      "html": "<aside class=\"ds-ink-panel\"><p class=\"ds-eyebrow\">Campus aberto</p><h3>Estudar nunca exige conta.</h3><p><span class=\"ds-count\">1718</span> objetos educativos publicados.</p></aside>",
-      "css": ".ds-ink-panel{font-family:'Space Grotesk',system-ui,sans-serif;max-width:420px;padding:32px 40px;border-top:4px solid hsl(var(--primary));background:hsl(var(--ink));color:hsl(var(--ink-foreground))}.ds-ink-panel h3{margin:8px 0;font-size:1.5rem;font-weight:600;letter-spacing:-.02em}.ds-eyebrow{font-family:'IBM Plex Mono',ui-monospace,monospace;margin:0;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:hsl(var(--primary))}.ds-count{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;color:hsl(var(--primary))}"
-    },
-    {
-      "name": "Marked Headline",
-      "kind": "custom",
-      "refersTo": "typography.display",
-      "description": "Headline with a sun <mark> on the key words, never gradient text.",
-      "html": "<h1 class=\"ds-marked\">Estude com o <mark>plano curricular</mark> real.</h1>",
-      "css": ".ds-marked{font-family:'Space Grotesk',system-ui,sans-serif;max-width:16ch;margin:0;font-size:2.6rem;font-weight:600;line-height:1.12;letter-spacing:-.04em;color:hsl(var(--foreground));text-wrap:balance}.ds-marked mark{-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 4px;background:hsl(var(--primary));color:hsl(var(--primary-foreground))}"
+      "refersTo": "auth-shell-panel",
+      "description": "AuthShell's ink aside, introduced by its six-color segmented marker rule.",
+      "html": "<aside class=\"ds-ink-panel\"><div class=\"ds-marker-rule\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"ds-panel-copy\"><h3>Estudar nunca exige conta.</h3><p>O campus aberto continua disponível.</p><span class=\"ds-count\">1 718</span></div></aside>",
+      "css": ".ds-ink-panel{font-family:'Space Grotesk',system-ui,sans-serif;max-width:448px;border:1px solid hsl(var(--foreground));background:hsl(var(--ink));color:hsl(var(--ink-foreground))}.ds-marker-rule{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:6px}.ds-marker-rule i:nth-child(1){background:hsl(var(--primary))}.ds-marker-rule i:nth-child(2){background:hsl(var(--brand-orange))}.ds-marker-rule i:nth-child(3){background:hsl(var(--brand-coral))}.ds-marker-rule i:nth-child(4){background:hsl(var(--brand-pink))}.ds-marker-rule i:nth-child(5){background:hsl(var(--brand-mint))}.ds-marker-rule i:nth-child(6){background:hsl(var(--brand-cyan))}.ds-panel-copy{padding:24px 16px}.ds-panel-copy h3{max-width:24rem;margin:0;font-size:1.5rem;font-weight:600;letter-spacing:-.02em}.ds-panel-copy p{margin:16px 0 0;line-height:1.625;color:hsl(var(--ink-foreground))}.ds-count{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;color:hsl(var(--primary))}@media (min-width:640px){.ds-panel-copy{padding:40px}}"
     }
   ],
   "narrative": {
     "northStar": "O caderno marcado",
-    "overview": "FACODI reads like a student's annotated notebook, not a streaming feed. The page is warm paper, the text is navy ink, and the sun-yellow marker is the one loud gesture: it highlights the word that matters, the active filter and the next action. Coloured tabs, like index stickers on a binder, tell content types apart without competing with the marker.\n\nLearners mostly arrive on a phone, wanting to find a unit and start studying, so the interface is calm, high-contrast and flat. Editorial and account pages use the same world with denser lists and typed forms. Real thumbnails of curated videos are the only imagery; the curriculum itself is the hero.",
+    "overview": "FACODI feels like an open-campus study notebook: calm paper surfaces, readable navy text, ruled divisions and small marker gestures. The academic, human voice stays clear and welcoming; resource thumbnails and curriculum context carry the content rather than decorative chrome. The sun marker is the strongest accent, while the colored tabs act like useful index marks.\n\nThe light theme leads with warm paper; dark mode shifts to a deep desk and sheet. Both retain square forms, visible borders and accessible focus. The implemented interface uses restrained soft shadows on controls, player chrome and transient surfaces, not hard offset depth or glass effects.",
     "keyCharacteristics": [
-      "Warm paper canvas with navy ink, light by default and with a deep-navy dark mode.",
-      "One sun-yellow marker for emphasis, active state and primary actions.",
-      "Square geometry everywhere; borders separate, shadows barely exist.",
-      "Coloured tabs encode content type, always with an icon and a written label.",
-      "Navy ink bands opened by a 4px sun rule mark the footer and key panels.",
-      "Space Grotesk for reading, IBM Plex Mono for labels, counts and metadata."
+      "Warm paper and navy ink in light mode; deep desk, sheet and ink in dark mode.",
+      "Sun marker for the primary action and the most important emphasis.",
+      "Colored, named tabs for content types; current navigation can inherit its section's marker color.",
+      "Ruled borders and mostly square surfaces; soft shadows are limited to controls, player chrome and transient surfaces.",
+      "Space Grotesk for interface and reading text; IBM Plex Mono for labels and numeric metadata."
     ],
     "rules": [
       {
         "name": "The One Marker Rule",
-        "body": "Sun yellow means \"look here\" or \"act here\". Never use it as a section background or a decorative wash.",
+        "body": "Use sun yellow to draw attention to the key action or emphasis, not as a broad decorative wash. Other marker colors remain available where content type or route tone gives them meaning.",
         "section": "colors"
       },
       {
         "name": "The Navy-on-Fill Rule",
-        "body": "Sun and every marker tab carry navy text, at least 5.7:1. White text never sits on a light fill; sun text is allowed only on ink.",
-        "section": "colors"
-      },
-      {
-        "name": "The Label Names It Rule",
-        "body": "Content-type and status colours are decoration. The badge text always names the type or state.",
-        "section": "colors"
-      },
-      {
-        "name": "The Neutral Status Rule",
-        "body": "Editorial states use a neutral ramp (`src/components/editorial/statusTone.ts`, `StatusBadge`) so they never compete with content-type tabs: active is solid ink, published translucent ink, draft sun, archived muted, unknown coral.",
+        "body": "Sun and marker-tab fills use navy text. Do not put white text on these light fills; keep labels explicit so color never carries meaning alone.",
         "section": "colors"
       },
       {
         "name": "The Mixed-Case Rule",
-        "body": "Headings stay mixed case; uppercase belongs to mono labels only.",
+        "body": "Keep headings mixed case. Reserve uppercase for compact metadata and established control treatments.",
         "section": "typography"
       },
       {
         "name": "The Tabular Count Rule",
-        "body": "Every count, duration and statistic uses mono with tabular figures so columns line up.",
+        "body": "When counts and durations are presented as aligned figures, use mono with tabular numerals.",
         "section": "typography"
       },
       {
-        "name": "The No Offset Rule",
-        "body": "No hard offset or \"brutalist\" shadows, no glass, no glows on surfaces. When a surface needs separation, give it a border.",
-        "section": "elevation & depth"
-      },
-      {
-        "name": "The Sun Rule",
-        "body": "Ink surfaces (footer, method band, thumbnail banners, `AuthShell` panel, legal related-policies block) open with a 4px sun top rule.",
-        "section": "elevation & depth"
+        "name": "The Ruled Surface Rule",
+        "body": "Let borders and tonal changes do the structural work; reserve soft shadows for the interactive or transient components that already use them.",
+        "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** use the sun marker for the one thing that matters on a view: the primary action, the active state or the emphasised word.",
-      "**Do** pair every content-type colour with its icon and written label.",
-      "**Do** separate surfaces with borders and ink bands.",
-      "**Do** show honest empty states, loading placeholders, explicit errors and retry controls.",
-      "**Do** keep focus visible on every interactive element, and let reduced-motion override all animation and transition durations.",
-      "**Do** use short, state-driven colour transitions (about 150ms) and the `rise` entrance (320ms) sparingly."
+      "**Do** use the sun marker for the primary action or key emphasis, and use other marker fills only when a content or route meaning supports them.",
+      "**Do** pair content-type color with an icon and written label.",
+      "**Do** separate paper surfaces with ruled borders and ink bands.",
+      "**Do** keep focus visible and honor reduced-motion preferences.",
+      "**Do** keep number-oriented metadata in mono with tabular numerals when it needs to scan as a count or duration."
     ],
     "donts": [
-      "**Don't** round corners or add offset shadows, glassmorphism or glows.",
-      "**Don't** use gradient text, side-stripe alerts or decorative card grids.",
-      "**Don't** use `bg-black`, `neutral-*` or `text-white` directly; use the ink and foreground tokens.",
-      "**Don't** put white text on sun or marker tabs, or text in Margin Blue.",
-      "**Don't** use placeholder, stock or AI-generated imagery; use only real thumbnails of curated videos.",
-      "**Don't** change generated shadcn primitives casually; compose domain UI under `src/components`."
+      "**Don't** use hard offset shadows or glass effects; the built system uses flat surfaces and restrained soft shadows.",
+      "**Don't** use white text on sun or marker-tab fills, or use Margin Blue as text.",
+      "**Don't** let status or content color replace its written label.",
+      "**Don't** invent components or token values beyond patterns evidenced in `src/`."
     ]
   }
 }
