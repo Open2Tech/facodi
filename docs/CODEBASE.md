@@ -90,6 +90,11 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   com erros e estados vazios independentes da biblioteca. Esta descoberta
   deixa de ocupar espaço ao pesquisar, filtrar ou paginar.
   Ver [proposta e limites do explorador](resources-learning-explorer.md).
+  Em `/cultura`, `metadata.culture.version = 1` identifica os metadados
+  culturais. Um tema fora do vocabulário dos filtros não recebe rótulo
+  traduzido nem impede a leitura de coleção e realização. No detalhe,
+  os créditos continuam reservados a referências públicas com o contrato,
+  o âmbito e a fonte válidos.
   O detalhe de curso inicia a informação principal e as UCs em paralelo,
   com cache, loading, erro e retry independentes. Materiais associados usam
   joins filtrados de `learning_object_relations` para filhos publicados,
