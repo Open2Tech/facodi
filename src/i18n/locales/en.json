@@ -5216,7 +5216,8 @@
       "coverAlt": "Cover alt text",
       "translationLanguage": "Translation language",
       "seoTitle": "SEO title",
-      "seoDescription": "SEO description"
+      "seoDescription": "SEO description",
+      "keyFacts": "Key figures"
     },
     "hints": {
       "summary": "One or two sentences; shown in listings and when shared.",
@@ -5227,12 +5228,14 @@
       "sources": "One per line: “Description | https://…” or a site path.",
       "tags": "Comma separated.",
       "cover": "An https:// URL or a site path (/…). Use authorised images only.",
-      "translation": "A translation is shown only once it has a title. Proper names and official designations are not translated."
+      "translation": "A translation is shown only once it has a title. Proper names and official designations are not translated.",
+      "keyFacts": "One per line: “value | what it counts | https://source”. Only figures with a verifiable source; list the source above too so it gets a numbered note."
     },
     "errors": {
       "sources": "Each line needs a description, “|” and a valid URL.",
       "duplicateCredit": "The same person cannot hold the same role twice.",
-      "coverAlt": "Describe the cover image."
+      "coverAlt": "Describe the cover image.",
+      "keyFacts": "Each line needs a value, “|”, a description and, optionally, “|” and a valid https URL."
     }
   }
 }

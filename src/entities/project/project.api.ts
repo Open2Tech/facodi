@@ -37,7 +37,7 @@ export function useProjectDirectory() {
 export function projectText(
   item: { translations: Json },
   language: string,
-  field: 'role_label' | 'headline' | 'description' | 'title' | 'summary',
+  field: 'role_label' | 'headline' | 'description' | 'title' | 'summary' | 'date_label',
   fallback: string,
 ): string {
   const translations = item.translations;

@@ -5216,7 +5216,8 @@
       "coverAlt": "Texto alternativo da capa",
       "translationLanguage": "Idioma da tradução",
       "seoTitle": "Título SEO",
-      "seoDescription": "Descrição SEO"
+      "seoDescription": "Descrição SEO",
+      "keyFacts": "Números-chave"
     },
     "hints": {
       "summary": "Uma ou duas frases; aparecem nas listagens e na partilha.",
@@ -5227,12 +5228,14 @@
       "sources": "Uma por linha: «Descrição | https://…» ou um caminho do site.",
       "tags": "Separadas por vírgulas.",
       "cover": "URL https:// ou caminho do site (/…). Use apenas imagens com autorização.",
-      "translation": "A tradução só é mostrada quando tem título. Nomes próprios e designações oficiais não se traduzem."
+      "translation": "A tradução só é mostrada quando tem título. Nomes próprios e designações oficiais não se traduzem.",
+      "keyFacts": "Um por linha: «valor | o que conta | https://fonte». Só números com fonte verificável; a fonte deve constar das fontes acima para receber nota numerada."
     },
     "errors": {
       "sources": "Cada linha deve ter uma descrição, «|» e um URL válido.",
       "duplicateCredit": "A mesma pessoa não pode ter o mesmo papel duas vezes.",
-      "coverAlt": "Descreva a imagem de capa."
+      "coverAlt": "Descreva a imagem de capa.",
+      "keyFacts": "Cada linha precisa de um valor, «|», uma descrição e, opcionalmente, «|» e um URL https válido."
     }
   }
 }

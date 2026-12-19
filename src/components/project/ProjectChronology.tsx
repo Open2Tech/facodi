@@ -54,10 +54,11 @@ export function ProjectChronology({ milestones, currentSlug, showSummary = false
       const slug = milestone.publication?.slug;
       const current = !!currentSlug && (slug === currentSlug || milestone.slug === currentSlug);
       const title = projectText(milestone, i18n.language, 'title', milestone.title);
+      const date = projectText(milestone, i18n.language, 'date_label', milestone.date_label);
       const source = projectSourceUrl(milestone.public_source_url, i18n.language);
       return <li key={milestone.id} aria-current={current ? 'step' : undefined} {...stylex.props(styles.item)}>
         <span aria-hidden="true" {...stylex.props(styles.marker, current && styles.current)} />
-        <span {...stylex.props(styles.date)}>{milestone.event_date ? <time dateTime={milestone.event_date}>{milestone.date_label}</time> : milestone.date_label}</span>
+        <span {...stylex.props(styles.date)}>{milestone.event_date ? <time dateTime={milestone.event_date}>{date}</time> : date}</span>
         <h3 {...stylex.props(styles.title)}>
           {slug && slug !== currentSlug ? <Link to={newsPath(slug)} {...stylex.props(styles.link)}>{title}</Link> : title}
         </h3>
