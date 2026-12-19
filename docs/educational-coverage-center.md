@@ -41,8 +41,9 @@ historical trend or quality comparison. Contract regression checks are in
 The anonymous full-catalogue `EXPLAIN ANALYZE` took 2.51 s for 1,775 rows
 against the production source view; filtering to LESTI returned 44 rows in
 1.17 s. These are point-in-time observations, not latency guarantees. Because
-the public statement timeout is 3 s, consumers should filter by `course_id`
-and paginate rather than request the complete view in one call.
+the anonymous role's production `statement_timeout` was 2 minutes at audit
+time, consumers should still filter by `course_id` and paginate to keep
+requests bounded rather than fetch the complete catalogue in one call.
 
 Basic coverage is not quality or proof of curriculum alignment. Counts are direct recognized relations, not unique institution-wide objects. Structured means module/document; AV means video/playlist. The editorial dimension follows the existing KF-owned nonempty sequence rule. Outcomes count actual learning_outcomes rows only. No public parent counts published materials without an incoming public contains relation, not necessarily orphans or inaccessible objects. Priorities are suggested, not authorizations. Specific modalities do not require AV for the suggested priority.
 
