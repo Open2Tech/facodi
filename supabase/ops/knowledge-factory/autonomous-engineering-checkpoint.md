@@ -1400,3 +1400,12 @@ worktree or production data was removed.
   500s were statement timeouts (SQLSTATE 57014, anon 3 s / authenticated 8 s).
 - FACODI Control Center is a separate academic dashboard; it has no ledger or
   latency monitoring to reuse, so no second monitoring stack was added.
+- Course page materials (20261219190000): the page fanned out up to 6
+  parallel `learning_object_relations` embeds (21 parents each), and they
+  timed out together (57014) during CPU bursts. They are now a single
+  SECURITY INVOKER RPC `list_course_learning_assets_v1(p_parent_ids)` with the
+  same row shape and ordering, under the same RLS. Rolled-back equivalence:
+  anon 1265 rows and editor 1527 rows (`ensino-secundario-portugal`), with
+  hashes identical to the direct query. DB time is 60–140 ms warm, against
+  6 × ~150 ms before. Test SQL functions per role in separate sessions,
+  because a cached plan keeps the first role's RLS.

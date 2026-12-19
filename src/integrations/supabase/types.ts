@@ -5181,6 +5181,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      list_course_learning_assets_v1: {
+        Args: { p_parent_ids: string[] }
+        Returns: Json
+      }
       list_cultural_path_review_v1: {
         Args: Record<PropertyKey, never>
         Returns: Json
