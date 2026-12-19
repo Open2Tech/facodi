@@ -4,7 +4,7 @@ import { CheckCircle2, ListVideo, ShieldCheck } from 'lucide-react';
 import { isYoutubePlaylistUrl } from '@/entities/facodi-playlists/playlistUtils';
 import type { PlaylistSubmission } from '@/entities/contribution/contribution.types';
 import { useCourseOptions, useSubmitPlaylist, useUnitOptions } from '@/features/contributions/queries/useContributions';
-import { LANGUAGES } from '@/components/catalog/CatalogToolbar';
+import { LANGUAGES, isLanguage } from '@/i18n/languages';
 import { Button } from '@/components/ui/button';
 import { BackLink } from '@/components/layout/BackLink';
 import { Input } from '@/components/ui/input';
@@ -23,7 +23,7 @@ export default function PlaylistSubmit() {
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [language, setLanguage] = useState(() => LANGUAGES.some(([code]) => code === i18n.language) ? i18n.language : 'pt');
+  const [language, setLanguage] = useState<string>(() => isLanguage(i18n.language) ? i18n.language : 'pt');
   const [maxVideos, setMaxVideos] = useState(50);
   const [idsText, setIdsText] = useState('');
   const [response, setResponse] = useState<PlaylistSubmission | null>(null);
@@ -105,7 +105,7 @@ export default function PlaylistSubmit() {
             <label className="min-w-0 space-y-2 text-sm font-medium">
               <span className="block">{t('playlistSubmit.language')}</span>
               <NativeSelect value={language} disabled={busy} onChange={e => setLanguage(e.target.value)}>
-                {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                {LANGUAGES.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
               </NativeSelect>
             </label>
             <label className="min-w-0 space-y-2 text-sm font-medium">

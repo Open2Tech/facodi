@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { safeExternalUrl } from '@/shared/lib/navigation';
+import { LANGUAGE_CODES } from '@/i18n/languages';
 
 /**
  * Shared validation schemas for consistent validation across the application
@@ -92,7 +93,7 @@ export const resourceSuggestionSchema = z.object({
   author: z.string().trim().max(160, 'validation.tooLong'),
   license: z.string().trim().max(80, 'validation.tooLong'),
   objectType: z.enum(['video', 'document', 'external_resource']),
-  language: z.union([z.enum(['pt', 'en', 'es', 'fr']), z.literal('')]),
+  language: z.union([z.enum(LANGUAGE_CODES), z.literal('')]),
   tags: z.string().max(400, 'validation.tooLong'),
   courseId: z.union([z.uuid(), z.literal('')]),
   unitId: z.union([z.uuid(), z.literal('')]),

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { usePublicResourceTopics } from '@/features/courses/queries/usePublicResourceTopics';
 import { StudyAreaFilters } from '@/components/catalog/StudyAreaFilters';
 import { FacetGroup, type Facet } from '@/components/catalog/FacetFilters';
-import { LANGUAGES } from '@/components/catalog/CatalogToolbar';
+import { LANGUAGES, isLanguage } from '@/i18n/languages';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { PageState } from '@/components/layout/PageState';
@@ -27,8 +27,8 @@ export function ResourceAdvancedFilters({ search, language, type, tag, area, opt
         <span className="block">{t('common.language')}</span>
         <NativeSelect value={language} onChange={event => onFilter('language', event.target.value)}>
           <option value="">{t('catalog.allLanguages')}</option>
-          {!['', ...LANGUAGES.map(([code]) => code)].includes(language) && <option value={language}>{language}</option>}
-          {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+          {language && !isLanguage(language) && <option value={language}>{language}</option>}
+          {LANGUAGES.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
         </NativeSelect>
       </label>
       <label className="space-y-2 text-sm font-medium">

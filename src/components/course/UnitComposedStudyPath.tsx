@@ -7,6 +7,7 @@ import { SequenceLink } from '@/components/sequence/SequenceLink';
 import { ArrowRight, BookOpenCheck, ListVideo, PlayCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { resolveLanguage } from '@/i18n/languages';
 import type { SequenceSummary } from '@/entities/sequence/sequence';
 import type { ComposedStudyPath } from '@/entities/course/composedStudyPath';
 import { moduleInUnitPath, sequenceInUnitPath } from '@/entities/course/course.paths';
@@ -26,8 +27,7 @@ export function UnitComposedStudyPath({
   modules: LinkedCatalogAsset[];
 }) {
   const { t, i18n } = useTranslation();
-  const locale = (['pt', 'en', 'es', 'fr'] as const)
-    .find(candidate => i18n.language.toLowerCase().startsWith(candidate)) ?? 'pt';
+  const locale = resolveLanguage(i18n.language);
   const bySlug = new Map(sequences.map(item => [item.slug, item]));
   const first = config.sections[0]?.sequenceSlugs[0];
   const overview = useMySequences(100);

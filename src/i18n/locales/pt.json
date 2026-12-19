@@ -1214,7 +1214,47 @@
     "debit": "Débito",
     "credit": "Crédito",
     "total": "Total",
-    "position": "Aula {{number}} de {{total}}"
+    "position": "Aula {{number}} de {{total}}",
+    "visualChallenge": "Desafio visual",
+    "visualChallengeHint": "Consulta as capturas e as respetivas legendas antes de responder.",
+    "review": {
+      "title": "Rever conhecimentos",
+      "intro": "Revê as perguntas do percurso, ao teu ritmo. Esta revisão não altera o progresso das aulas.",
+      "questions_one": "{{count}} pergunta",
+      "questions_other": "{{count}} perguntas",
+      "begin": "Começar revisão",
+      "hide": "Ocultar revisão",
+      "resume": "Retomar revisão",
+      "question": "Pergunta {{current}}/{{total}}",
+      "firstAttempt": "Respostas certas à primeira tentativa",
+      "next": "Próxima pergunta",
+      "finish": "Ver resultado",
+      "result": "Revisão concluída",
+      "retry": "Recomeçar revisão",
+      "revisit": "Rever aula",
+      "topics": "Temas a rever",
+      "allCorrect": "Acertaste todas as perguntas à primeira tentativa.",
+      "saving": "A guardar resultado…",
+      "saved": "Resultado guardado no dashboard.",
+      "saveError": "Não foi possível guardar. Tentar novamente."
+    },
+    "gallery": {
+      "title": "Galeria de imagens",
+      "previous": "Imagem anterior",
+      "next": "Próxima imagem",
+      "enlarge": "Ampliar imagem",
+      "original": "Abrir original",
+      "unavailable": "Não foi possível carregar a imagem.",
+      "instructions": "Usa as setas para navegar e Escape para fechar.",
+      "position": "Imagem {{current}}/{{total}}"
+    },
+    "exo": {
+      "heading": "Capturas da documentação EXO",
+      "show": "Ver imagens da EXO",
+      "hide": "Ocultar imagens",
+      "note": "Imagens carregadas diretamente da documentação original. A interface pode pertencer a uma versão anterior.",
+      "version": "Captura identificada como v{{version}}"
+    }
   },
   "catalog": {
     "title": "Encontra o teu próximo passo.",
@@ -5008,5 +5048,23 @@
       "saving": "A guardar…",
       "confirm": "Confirmar e guardar"
     }
+  },
+  "creatorLearning": {
+    "sequenceLabel": "Percurso de aprendizagem",
+    "sequenceEyebrow": "FACODI · Sequência editorial",
+    "sequenceTitle": "Aprende com esta sequência",
+    "openSequence": "Ver aulas organizadas",
+    "guideLoading": "A carregar o guia…",
+    "guideError": "O guia não está disponível neste momento. A sequência de vídeos continua acessível.",
+    "guideEyebrow": "Guia original de estudo",
+    "guidingQuestions": "Questões orientadoras",
+    "activity": "Atividade:",
+    "deliverable": "Entrega sugerida:",
+    "guideNotice": "Material complementar da FACODI, ainda sem validação docente. Os vídeos pertencem aos seus criadores.",
+    "videoLabel": "Estudo orientado do vídeo",
+    "videoEyebrow": "FACODI · Atividade independente",
+    "videoTitle": "Depois de assistir",
+    "partOf": "Este vídeo faz parte de",
+    "videoNotice": "Esta atividade foi criada a partir do tema e de fontes externas; não é uma transcrição ou avaliação oficial do Ifes."
   }
 }

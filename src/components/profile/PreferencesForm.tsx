@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/shared/theme/theme';
 import { Moon, Sun } from 'lucide-react';
-import { INTERFACE_LANGUAGES, setInterfaceLanguage } from '@/i18n/config';
+import { setInterfaceLanguage } from '@/i18n/config';
+import { LANGUAGES } from '@/i18n/languages';
 import { RememberPreferences } from './RememberPreferences';
 
 const option = 'flex min-h-11 min-w-0 cursor-pointer items-center gap-2 border border-input px-3 py-3 [overflow-wrap:anywhere] text-sm font-medium transition-colors motion-reduce:transition-none hover:bg-muted has-[:checked]:border-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring';
@@ -16,7 +17,7 @@ export function PreferencesForm() {
     <fieldset>
       <legend className="mb-3 text-sm font-semibold">{t('common.language')}</legend>
       <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
-        {INTERFACE_LANGUAGES.map(({ code, label }) => <label key={code} lang={code} className={option}>
+        {LANGUAGES.map(({ code, label }) => <label key={code} lang={code} className={option}>
           <input type="radio" name="interface-language" value={code} checked={language === code} onChange={() => setInterfaceLanguage(code)} className="sr-only" />
           {label}
         </label>)}

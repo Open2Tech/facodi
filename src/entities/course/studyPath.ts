@@ -1,9 +1,10 @@
+import { LANGUAGE_CODES, type Language } from '@/i18n/languages';
 import type { Json } from '@/integrations/supabase/types';
 import type { Sequence, SequenceItem } from '@/entities/sequence/sequence';
 
 export interface StudyPathSection {
   id: string;
-  labels: Record<'pt' | 'en' | 'es' | 'fr', string>;
+  labels: Record<Language, string>;
   youtubeIds: string[];
 }
 
@@ -39,7 +40,7 @@ export function parseStudyPath(metadata: Json | null): StudyPathConfig | null {
     if (!isRecord(entry) || !isSlug(entry.id) || seenIds.has(entry.id)
       || !isRecord(entry.labels) || !Array.isArray(entry.youtube_ids) || entry.youtube_ids.length === 0) return null;
     const labels = entry.labels;
-    if (!['pt', 'en', 'es', 'fr'].every(locale => typeof labels[locale] === 'string' && (labels[locale] as string).trim())) return null;
+    if (!LANGUAGE_CODES.every(locale => typeof labels[locale] === 'string' && (labels[locale] as string).trim())) return null;
     if (!entry.youtube_ids.every(isYoutubeId)) return null;
     const youtubeIds = entry.youtube_ids as string[];
     if (youtubeIds.some(id => seenVideos.has(id))) return null;

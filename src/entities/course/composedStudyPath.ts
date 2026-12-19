@@ -1,8 +1,9 @@
+import { LANGUAGE_CODES, type Language } from '@/i18n/languages';
 import type { Json } from '@/integrations/supabase/types';
 
 export interface ComposedStudySection {
   id: string;
-  labels: Record<'pt' | 'en' | 'es' | 'fr', string>;
+  labels: Record<Language, string>;
   sequenceSlugs: string[];
 }
 
@@ -39,7 +40,7 @@ export function parseComposedStudyPath(metadata: Json | null): ComposedStudyPath
       || !isRecord(value.labels) || !validSlugs(value.sequence_slugs, 10)
       || value.sequence_slugs.length === 0) return null;
     const labels = value.labels;
-    if (!['pt', 'en', 'es', 'fr'].every(key =>
+    if (!LANGUAGE_CODES.every(key =>
       typeof labels[key] === 'string' && (labels[key] as string).trim())) return null;
     const slugs = value.sequence_slugs;
     if (slugs.some(slug => assigned.has(slug))) return null;

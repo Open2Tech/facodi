@@ -5,6 +5,7 @@ import { SearchInput } from '@/components/catalog/SearchInput';
 import { dimensions, fonts, spacing } from '@/shared/design/constants.stylex';
 import { colors } from '@/shared/design/tokens.stylex';
 import { NativeSelect } from '@/components/ui/native-select';
+import { LANGUAGES, isLanguage } from '@/i18n/languages';
 
 const styles = stylex.create({
   toolbar: {
@@ -77,8 +78,6 @@ const styles = stylex.create({
   resourceCount: { backgroundColor: colors.brandMint },
 });
 
-export const LANGUAGES = [['pt', 'Português'], ['en', 'English'], ['es', 'Español'], ['fr', 'Français']] as const;
-
 const accents = {
   courses: { rule: styles.courseRule, count: styles.courseCount },
   units: { rule: styles.unitRule, count: styles.unitCount },
@@ -100,8 +99,8 @@ export function CatalogToolbar({ search, language, onFilter, withLanguage = true
     {withLanguage && <label {...stylex.props(styles.field)}><span>{t('common.language')}</span>
       <NativeSelect xstyle={styles.select} value={language} onChange={e => onFilter('language', e.target.value)}>
         <option value="">{t('catalog.allLanguages')}</option>
-        {!['', ...LANGUAGES.map(([code]) => code)].includes(language) && <option value={language}>{language}</option>}
-        {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+        {language && !isLanguage(language) && <option value={language}>{language}</option>}
+        {LANGUAGES.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
       </NativeSelect>
     </label>}
   </div>;
