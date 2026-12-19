@@ -203,7 +203,7 @@ export async function fetchSnapshotResources(request, exactSnapshotCount, pageSi
  */
 export async function fetchSnapshotRows(request, exactSnapshotCount, table, filters, pageSize = 500) {
   const { select, order, ...scope } = filters;
-  if (!['courses', 'curricular_units', 'youtube_videos'].includes(table)
+  if (!['courses', 'curricular_units', 'learning_objects', 'youtube_videos'].includes(table)
       || !['slug.asc', 'id.asc'].includes(order) || typeof select !== 'string') {
     throw new Error('Unsupported public SEO row scan.');
   }

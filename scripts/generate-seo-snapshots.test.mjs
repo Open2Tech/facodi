@@ -64,10 +64,12 @@ async function serve(catalogue = {}, { failure, cap = 1, failSequences = false }
     }
     const source = [...tables[table]].sort((a, b) => a.id.localeCompare(b.id));
     const cursor = url.searchParams.get('id')?.slice(3);
+    const objectType = url.searchParams.get('object_type')?.replace(/^eq[.]/, '');
+    const scopedSource = objectType ? source.filter(row => row.object_type === objectType) : source;
     const limit = Math.min(Number(url.searchParams.get('limit') ?? 500), cap);
-    const rows = source.filter(row => !cursor || row.id > cursor).slice(0, limit);
+    const rows = scopedSource.filter(row => !cursor || row.id > cursor).slice(0, limit);
     if (request.headers.prefer === 'count=exact') {
-      response.setHeader('Content-Range', rows.length ? `0-${rows.length - 1}/${source.length}` : `*/${source.length}`);
+      response.setHeader('Content-Range', rows.length ? `0-${rows.length - 1}/${scopedSource.length}` : `*/${scopedSource.length}`);
     }
     response.end(JSON.stringify(rows));
   });
