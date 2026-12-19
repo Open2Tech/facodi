@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
-import { getModule, getModuleItems, getModuleUnits, moduleResourcePath } from '@/entities/module/module.api';
+import { getModule, getModuleItems, getModuleUnits, listPublicFormulaReferences, moduleResourcePath } from '@/entities/module/module.api';
 
 const endpoint = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
 
@@ -60,6 +60,18 @@ describe('public module visibility', () => {
     );
     expect(await getModule('missing')).toBeNull();
     expect(requestedRelations).toBe(false);
+  });
+
+  it('only lists published formula reference modules', async () => {
+    server.use(http.get(`${endpoint}/learning_objects`, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      expect(params.get('published')).toBe('eq.true');
+      expect(params.get('object_type')).toBe('eq.module');
+      expect(params.get('status')).toBe('in.(active,published)');
+      expect(params.get('metadata->>resource_kind')).toBe('eq.formula_reference');
+      return HttpResponse.json([{ id: 'm', slug: 'formulas', title: 'Formulas', metadata: { resource_kind: 'formula_reference', formulas: [{ id: 'f', title: 'Area', category: 'Geometry', latex: 'A=1' }] } }]);
+    }));
+    expect(await listPublicFormulaReferences()).toEqual([{ id: 'm', slug: 'formulas', title: 'Formulas', formulas: [{ id: 'f', title: 'Area', category: 'Geometry', latex: 'A=1' }] }]);
   });
 
   it('preserves deep links for module and ordinary resource URLs', () => {

@@ -1,3 +1,6 @@
+import { FormulaReferences } from '@/components/course/FormulaReference';
+import { useFormulaReferences } from '@/features/modules/useModules';
+import { PageState } from '@/components/layout/PageState';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, FlaskConical, Search } from 'lucide-react';
@@ -11,6 +14,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 
 export default function Labs() {
   const {t}=useTranslation();
+  const references = useFormulaReferences();
   const {user,loading}=useAuth();
   const userId=!loading&&!user?.is_anonymous?user?.id:undefined;
   const [params,setParams]=useSearchParams();
@@ -39,6 +43,7 @@ export default function Labs() {
       </div>
       <p className="mt-3 max-w-prose text-lg text-muted-foreground">{t('labs.description')}</p>
       <p className="mt-3 font-mono text-sm text-muted-foreground">{t('labs.count',{count:LAB_KINDS.length})}</p>
+      <a href="#lab-formulas" className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4">{t('formulaReference.title')}</a>
     </header>
     <div className="mt-8 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <nav aria-label={t('labs.choose')} className="min-w-0 space-y-5">
@@ -81,5 +86,11 @@ export default function Labs() {
         <Link to="/sequences" className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4">{t('sequences.title')}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
       </section>
     </div>
+    <section id="lab-formulas" aria-labelledby="lab-formulas-heading" className="mt-12 scroll-mt-24 border-t border-input pt-8">
+      <h2 id="lab-formulas-heading" className="mb-4 text-2xl font-semibold">{t('formulaReference.title')}</h2>
+      {references.isPending ? <PageState compact loading /> : references.isError
+        ? <PageState compact title={t('common.error')} retry={() => void references.refetch()} />
+        : <FormulaReferences references={references.data} showLinks />}
+    </section>
   </>;
 }

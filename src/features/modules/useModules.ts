@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { getModule, getModuleItems, getModuleUnits } from '@/entities/module/module.api';
+import { getModule, getModuleItems, getModuleUnits, listPublicFormulaReferences } from '@/entities/module/module.api';
 
 export function useModule(slug: string) {
   const module = useQuery({
@@ -23,6 +23,14 @@ export function useModuleContext(id: string | undefined) {
     queryKey: ['facodi','modules','units',id],
     queryFn: ({ signal }) => getModuleUnits(id!, signal),
     enabled: !!id,
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useFormulaReferences() {
+  return useQuery({
+    queryKey: ['facodi','modules','formula-references'],
+    queryFn: ({ signal }) => listPublicFormulaReferences(signal),
     staleTime: 10 * 60_000,
   });
 }

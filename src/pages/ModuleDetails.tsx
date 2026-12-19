@@ -1,3 +1,5 @@
+import { FormulaReferences } from '@/components/course/FormulaReference';
+import { readFormulas } from '@/entities/module/formulas';
 import { groupReadingsByPriority } from '@/entities/course/readingPriority';
 import { AcademicSource } from '@/components/course/AcademicSource';
 import { readGuidedAssessment, studyDescription, resolveAssessmentReferences, readAssessmentVideo, assessmentVideoPath } from '@/entities/module/guidedAssessment';
@@ -58,6 +60,7 @@ export default function ModuleDetails() {
   if (!query.data) return <><NoIndex /><PageState title={t('common.notFound')} description={t('common.notFoundDescription')} /></>;
 
   const module = query.data;
+  const formulas = readFormulas(module.metadata);
   const items = contents.data ?? [];
   const units = context.data ?? [];
   const objectives = [...new Set(stringList(module.objectives).map(objective => objective.trim()))];
@@ -102,17 +105,18 @@ export default function ModuleDetails() {
         </span>
         {contents.isSuccess && <span className="font-mono text-xs text-muted-foreground">{t('studyModules.resourceCount',{count:items.length})}</span>}
       </div></>}>
-      {module.description && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground">
+      {module.description && !formulas.length && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground">
         {plainText(studyDescription(module.description, guidedAssessment))}
       </p>}
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Button asChild layout="contextual"><SectionLink hash="#module-materials">
-          <BookOpen className="h-4 w-4" aria-hidden="true" />{t('studyModules.materials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+        <Button asChild layout="contextual"><SectionLink hash={formulas.length ? "#module-formulas" : "#module-materials"}>
+          <BookOpen className="h-4 w-4" aria-hidden="true" />{t(formulas.length ? 'formulaReference.title' : 'studyModules.materials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink></Button>
         <ShareButton title={module.title} /><StudyNotesAction scope="module" resource={{ id: module.id, slug: module.slug, title: module.title, type: 'module', href: `/modules/${encodeURIComponent(module.slug)}` }} /></div>
     </LearningDetailHeader>
     {contents.isSuccess && <ModuleCurricularProgress module={module} units={units} />}
     <StudySectionIndex label={t('studyModules.title')} sections={[
+      { hash: '#module-formulas', label: t('formulaReference.title'), icon: BookOpen, count: formulas.length, visible: formulas.length > 0 },
       { hash: '#module-objectives', label: t('resource.objectives'), icon: BookOpenCheck, visible: objectives.length > 0 },
       { hash: '#module-concept', label: t('studyModules.conceptNote'), icon: BookOpen, visible: Boolean(conceptNote) },
       { hash: '#module-practice', label: t('studyModules.practice'), icon: ClipboardList, visible: Boolean(activity || deliverable || selfReview || workedSolution || guidedAssessment) },
@@ -128,6 +132,10 @@ export default function ModuleDetails() {
           <span className="min-w-0 break-words">{objective}</span>
         </li>)}
       </ol>
+    </section>}
+    {!!formulas.length && <section aria-labelledby="module-formulas" className="mt-10 border-t border-input pt-9">
+      <LearningSectionHeading id="module-formulas">{t('formulaReference.title')}</LearningSectionHeading>
+      <div className="mt-4"><FormulaReferences references={[{ id: module.id, slug: module.slug, title: module.title, formulas }]} /></div>
     </section>}
     <ModuleConceptNote note={conceptNote} />
     {(activity || deliverable || selfReview || workedSolution || guidedAssessment) && <section aria-labelledby="module-practice" className="mt-10 border border-foreground border-t-4 border-t-primary bg-card p-6 sm:p-8">

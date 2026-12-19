@@ -1,3 +1,4 @@
+import { readFormulas, type FormulaReference } from '@/entities/module/formulas';
 import { readReadingPriority } from '@/entities/course/readingPriority';
 import { PUBLIC_LEARNING_OBJECT_STATUSES } from '@/entities/facodi/publication';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
@@ -24,6 +25,18 @@ export async function getModule(slug: string, signal?: AbortSignal) {
     .abortSignal(signal).maybeSingle();
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return module;
+}
+
+export async function listPublicFormulaReferences(signal?: AbortSignal): Promise<FormulaReference[]> {
+  const rows = await readAllPages((from, to) => supabase.from('learning_objects')
+    .select('id,slug,title,metadata')
+    .eq('object_type', 'module').eq('metadata->>resource_kind', 'formula_reference')
+    .eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES)
+    .order('title').order('id').range(from, to).abortSignal(signal));
+  return rows.flatMap(row => {
+    const formulas = readFormulas(row.metadata);
+    return formulas.length ? [{ id: row.id, slug: row.slug, title: row.title, formulas }] : [];
+  });
 }
 
 export async function getModuleItems(moduleId: string, signal?: AbortSignal) {

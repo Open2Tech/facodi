@@ -1,4 +1,14 @@
 {
+  "formulaReference": {
+    "title": "Fórmulas útiles",
+    "notice": "Referencia complementaria, no homologada por la institución educativa. Comprueba las condiciones de aplicación.",
+    "search": "Buscar fórmulas",
+    "subject": "Área de estudio",
+    "all": "Todas las áreas",
+    "count_one": "{{count}} fórmula",
+    "count_other": "{{count}} fórmulas",
+    "empty": "No se encontraron fórmulas."
+  },
   "academicSource": {
     "kinds": {
       "practice": "Práctica y ejercicios",

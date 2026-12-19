@@ -1,4 +1,14 @@
 {
+  "formulaReference": {
+    "title": "Useful formulas",
+    "notice": "Supplementary reference, not endorsed by the educational institution. Check the conditions of use.",
+    "search": "Search formulas",
+    "subject": "Study area",
+    "all": "All areas",
+    "count_one": "{{count}} formula",
+    "count_other": "{{count}} formulas",
+    "empty": "No formulas found."
+  },
   "academicSource": {
     "kinds": {
       "practice": "Practice and exercises",
