@@ -15,6 +15,7 @@ import { NotebookOverview } from '@/components/notes/NotebookOverview';
 import { SequenceOverview } from '@/components/sequence/SequenceOverview';
 import { StudyMilestones } from '@/components/sequence/StudyMilestones';
 import { ContinueLearning } from '@/components/sequence/ContinueLearning';
+import { PreparationGoalOverview } from '@/components/preparation/PreparationGoalOverview';
 import { MonthlyChallenge } from '@/components/sequence/MonthlyChallenge';
 import { LearnerDiscoveryOverview } from '@/components/dashboard/LearnerDiscoveryOverview';
 import { MyCourse } from '@/components/dashboard/MyCourse';
@@ -263,6 +264,7 @@ function LearnerDashboard() {
       <ArrowUpRight {...stylex.props(styles.coverageArrow)} aria-hidden="true"/>
     </Link>}
     <ContinueLearning xstyle={styles.section} />
+    <PreparationGoalOverview />
     <InstallAppPrompt variant="card" xstyle={styles.installPrompt} />
     <Link to="/my/barbarizadores" {...stylex.props(styles.barbarizadorLink)}>
       <span aria-hidden="true" {...stylex.props(styles.barbarizadorIcon)}><Target {...stylex.props(styles.icon)} /></span>

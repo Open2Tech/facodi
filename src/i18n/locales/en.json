@@ -1030,6 +1030,7 @@
     "footer": "Open knowledge. Meaningful connections."
   },
   "nav": {
+    "prepara": "Prepara",
     "courses": "Explore courses",
     "dashboard": "My FACODI",
     "personalOverview": "Overview",
@@ -1056,6 +1057,92 @@
     "back": "Back",
     "paths": "Paths",
     "news": "News"
+  },
+  "preparationGoal": {
+    "title": "Set my goal",
+    "description": "Choose a concrete target. The plan reuses courses and sequences already available on campus.",
+    "signIn": "Sign in to save",
+    "target": "Goal",
+    "targetDate": "Target date",
+    "weeklyTime": "Weekly availability",
+    "knowledgeLevel": "Existing knowledge",
+    "priorityAreas": "Priority subjects",
+    "save": "Save goal",
+    "saving": "Saving…",
+    "saved": "Goal saved.",
+    "edit": "Edit preparation goal",
+    "dashboardTitle": "My preparation goal",
+    "dashboardEmpty": "Choose a goal in FACODI Prepara.",
+    "minutesPerWeek": "minutes per week",
+    "levels": {
+      "starting": "I am starting",
+      "developing": "I have some foundation",
+      "advanced": "I have a solid foundation"
+    },
+    "areas": {
+      "languages": "Languages",
+      "humanities": "Human sciences",
+      "naturalSciences": "Natural sciences",
+      "math": "Mathematics",
+      "writing": "Writing",
+      "technology": "Technology",
+      "administrative": "Administration"
+    }
+  },
+  "prepara": {
+    "identity": "FACODI Prepara",
+    "title": "Preparation to enter, change direction and serve",
+    "description": "Concrete goals, reusable content and tracking in the same FACODI campus.",
+    "homeTitle": "FACODI Prepara",
+    "homeDescription": "Study for the ENEM, entrance exams, national exams or public-service exams with paths built from the open library.",
+    "homeCta": "Choose a goal",
+    "searchPlaceholder": "Search a learning sequence",
+    "searchButton": "Search sequences",
+    "modeLabel": "Preparation modes",
+    "modes": { "enem": "ENEM", "vestibulares": "Entrance exams", "portugal": "Exams in Portugal", "concursos": "Public-service exams" },
+    "areas": { "languages": "Languages", "humanities": "Human sciences", "naturalSciences": "Natural sciences", "math": "Mathematics", "writing": "Writing" },
+    "enem": {
+      "title": "ENEM",
+      "description": "An organized route through Brazilian upper-secondary subjects and the areas currently covered by the FACODI library.",
+      "sourceNotice": "The official exam and previous papers are published by INEP. FACODI organises complementary references; it does not simulate official results or TRI."
+    },
+    "officialSources": "Official sources",
+    "officialExamPage": "Official exam page",
+    "previousPapers": "Previous papers and answer keys",
+    "officialPage": "Consult the official source",
+    "openBrCourse": "Open Brazilian upper secondary",
+    "openPtCourse": "Open Portuguese upper secondary",
+    "availableSequences": "Available sequences",
+    "sequenceNotice": "Sequences already published in the FACODI library, reused as complementary support.",
+    "browseSequences": "Browse all sequences",
+    "lessonCount": "{{count}} lessons",
+    "noSequences": "No public sequences are mapped to this mode yet.",
+    "vestibulares": {
+      "title": "Brazilian entrance exams",
+      "description": "Start with each selection process's official programme; this area distinguishes entrance exams from selection mechanisms such as SiSU.",
+      "fuvest": "FUVEST — USP",
+      "unicamp": "Comvest — Unicamp",
+      "unesp": "Vunesp — Unesp",
+      "uerj": "Entrance exam — UERJ",
+      "ita": "Entrance exam — ITA",
+      "ime": "Entrance exam — IME"
+    },
+    "sourceNotice": "Edition, date and documents must be confirmed in the official source before using them for admission planning.",
+    "portugal": {
+      "title": "National exams and access in Portugal",
+      "description": "National secondary exams, higher-education entrance tests and the 23+ route are kept separate from application mechanisms."
+    },
+    "concursos": {
+      "title": "Public-service exams",
+      "description": "Permanent preparation by professional area, without assuming that a selection process is currently open.",
+      "official": "Consult official opportunities",
+      "notice": "Notices, amendments and dates must be checked with the responsible institution.",
+      "areas": { "administrative": "Administrative", "technology": "Information Technology", "education": "Education", "management": "Accounting and management" }
+    },
+    "progressTitle": "Track your study",
+    "progressDescription": "Reuse your notebook, started sequences and progress already available in your personal area.",
+    "progressCta": "Open My FACODI",
+    "browseResources": "Browse resources"
   },
   "common": {
     "close": "Close",

@@ -10,6 +10,7 @@ const STATIC_COPY = {
   '/labs/formulas': ['labs.formulas.title', 'labs.formulas.description'],
   '/resources': ['resources.title', 'resources.description'],
   '/cultura': ['culture.title', 'culture.description'],
+  '/prepara': ['prepara.title', 'prepara.description'],
   '/sequences': ['sequences.title', 'sequences.description'],
   '/about': ['projectSeo.about.title', 'projectSeo.about.description'],
   '/community': ['projectSeo.community.title', 'projectSeo.community.description'],

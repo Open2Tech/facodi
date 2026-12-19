@@ -1030,6 +1030,7 @@
     "footer": "Savoir ouvert. Des liens porteurs de sens."
   },
   "nav": {
+    "prepara": "Prepara",
     "courses": "Explorer les cours",
     "dashboard": "Ma FACODI",
     "personalOverview": "Vue d’ensemble",
@@ -1056,6 +1057,92 @@
     "back": "Retour",
     "paths": "Parcours",
     "news": "Actualités"
+  },
+  "preparationGoal": {
+    "title": "Définir mon objectif",
+    "description": "Choisissez une cible concrète. Le plan réutilise les cours et séquences déjà disponibles sur le campus.",
+    "signIn": "Se connecter pour enregistrer",
+    "target": "Objectif",
+    "targetDate": "Date prévue",
+    "weeklyTime": "Disponibilité hebdomadaire",
+    "knowledgeLevel": "Connaissances préalables",
+    "priorityAreas": "Matières prioritaires",
+    "save": "Enregistrer l’objectif",
+    "saving": "Enregistrement…",
+    "saved": "Objectif enregistré.",
+    "edit": "Modifier l’objectif de préparation",
+    "dashboardTitle": "Mon objectif de préparation",
+    "dashboardEmpty": "Choisissez un objectif dans FACODI Prepara.",
+    "minutesPerWeek": "minutes par semaine",
+    "levels": {
+      "starting": "Je commence",
+      "developing": "J’ai quelques bases",
+      "advanced": "J’ai des bases solides"
+    },
+    "areas": {
+      "languages": "Langues",
+      "humanities": "Sciences humaines",
+      "naturalSciences": "Sciences naturelles",
+      "math": "Mathématiques",
+      "writing": "Rédaction",
+      "technology": "Technologie",
+      "administrative": "Administration"
+    }
+  },
+  "prepara": {
+    "identity": "FACODI Prepara",
+    "title": "Se préparer pour entrer, changer de voie et servir",
+    "description": "Des objectifs concrets, des contenus réutilisables et un suivi dans le même campus FACODI.",
+    "homeTitle": "FACODI Prepara",
+    "homeDescription": "Préparez l’ENEM, les concours d’entrée, les examens nationaux ou les concours publics avec des parcours issus de la bibliothèque ouverte.",
+    "homeCta": "Choisir un objectif",
+    "searchPlaceholder": "Rechercher une séquence",
+    "searchButton": "Rechercher des séquences",
+    "modeLabel": "Modes de préparation",
+    "modes": { "enem": "ENEM", "vestibulares": "Concours d’entrée", "portugal": "Examens au Portugal", "concursos": "Concours publics" },
+    "areas": { "languages": "Langues", "humanities": "Sciences humaines", "naturalSciences": "Sciences naturelles", "math": "Mathématiques", "writing": "Rédaction" },
+    "enem": {
+      "title": "ENEM",
+      "description": "Une entrée organisée selon l’enseignement secondaire brésilien et les domaines actuellement couverts par la bibliothèque FACODI.",
+      "sourceNotice": "L’examen officiel et les épreuves précédentes sont publiés par l’INEP. FACODI organise des références complémentaires ; elle ne simule aucun résultat officiel ni TRI."
+    },
+    "officialSources": "Sources officielles",
+    "officialExamPage": "Page officielle de l’examen",
+    "previousPapers": "Épreuves et corrigés",
+    "officialPage": "Consulter la source officielle",
+    "openBrCourse": "Ouvrir le secondaire brésilien",
+    "openPtCourse": "Ouvrir le secondaire portugais",
+    "availableSequences": "Séquences disponibles",
+    "sequenceNotice": "Séquences déjà publiées dans la bibliothèque FACODI, réutilisées comme soutien complémentaire.",
+    "browseSequences": "Voir toutes les séquences",
+    "lessonCount": "{{count}} leçons",
+    "noSequences": "Aucune séquence publique n’est encore associée à ce mode.",
+    "vestibulares": {
+      "title": "Concours d’entrée brésiliens",
+      "description": "Commencez par le programme officiel de chaque processus ; cette zone distingue le concours des mécanismes de sélection comme SiSU.",
+      "fuvest": "FUVEST — USP",
+      "unicamp": "Comvest — Unicamp",
+      "unesp": "Vunesp — Unesp",
+      "uerj": "Concours d’entrée — UERJ",
+      "ita": "Concours d’entrée — ITA",
+      "ime": "Concours d’entrée — IME"
+    },
+    "sourceNotice": "L’édition, la date et les documents doivent être confirmés auprès de la source officielle avant toute candidature.",
+    "portugal": {
+      "title": "Examens nationaux et accès au Portugal",
+      "description": "Examens finaux nationaux, épreuves d’entrée et parcours pour plus de 23 ans restent séparés des mécanismes de candidature."
+    },
+    "concursos": {
+      "title": "Concours publics",
+      "description": "Préparation permanente par domaine professionnel, sans supposer qu’un processus est actuellement ouvert.",
+      "official": "Consulter les opportunités officielles",
+      "notice": "Avis, rectificatifs et dates doivent être vérifiés auprès de l’établissement responsable.",
+      "areas": { "administrative": "Administration", "technology": "Technologies de l’information", "education": "Éducation", "management": "Comptabilité et gestion" }
+    },
+    "progressTitle": "Suivre les études",
+    "progressDescription": "Réutilisez le carnet, les séquences commencées et la progression déjà disponible dans votre espace personnel.",
+    "progressCta": "Ouvrir Ma FACODI",
+    "browseResources": "Explorer les ressources"
   },
   "common": {
     "close": "Fermer",

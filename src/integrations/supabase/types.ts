@@ -2486,6 +2486,52 @@ export type Database = {
           },
         ]
       }
+      preparation_goals: {
+        Row: {
+          created_at: string
+          goal_type: string
+          id: string
+          knowledge_level: string
+          priority_areas: string[]
+          status: string
+          target_date: string | null
+          target_label: string
+          target_slug: string | null
+          updated_at: string
+          user_id: string
+          weekly_minutes: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          goal_type: string
+          id?: string
+          knowledge_level: string
+          priority_areas?: string[]
+          status?: string
+          target_date?: string | null
+          target_label: string
+          target_slug?: string | null
+          updated_at?: string
+          user_id?: string
+          weekly_minutes: number
+        }
+        Update: {
+          created_at?: string
+          goal_type?: string
+          id?: string
+          knowledge_level?: string
+          priority_areas?: string[]
+          status?: string
+          target_date?: string | null
+          target_label?: string
+          target_slug?: string | null
+          updated_at?: string
+          user_id?: string
+          weekly_minutes?: number
+        }
+        Relationships: []
+      }
       project_credit_approvals: {
         Row: {
           consent_basis: string

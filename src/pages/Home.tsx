@@ -71,6 +71,17 @@ export default function Home() {
     {/* Signed-in learners with a sequence in progress get straight back to it. */}
     <ContinueLearning xstyle={styles.continueLearning} />
     <HomeHero counts={counts.data} />
+    <section aria-labelledby="prepara-home" className="mt-8 border-y border-foreground py-6">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 id="prepara-home" className="text-2xl font-semibold">{t('prepara.homeTitle')}</h2>
+          <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('prepara.homeDescription')}</p>
+        </div>
+        <Link to="/prepara" className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start border border-brand-ink bg-primary px-4 py-2 text-sm font-semibold text-brand-ink hover:brightness-95">
+          {t('prepara.homeCta')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </section>
     <div className="my-8 flex flex-wrap items-start gap-3"><CampusDiscovery discovery="compass" /><DiscoveryAlbum xstyle={styles.album} /></div>
 
     <section aria-labelledby="paths" className="border-t border-foreground pt-10">

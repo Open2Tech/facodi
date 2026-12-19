@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowUpRight, BookOpen, Clapperboard, LayoutDashboard, Layers, Lightbulb, ListOrdered, ListVideo, LogOut, Menu, Moon, PenSquare, Search, ShieldCheck, Sun, UserRound, UsersRound, Info, PlayCircle, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Clapperboard, LayoutDashboard, Layers, Lightbulb, ListOrdered, ListVideo, LogOut, Menu, Moon, PenSquare, Search, ShieldCheck, Sun, Target, UserRound, UsersRound, Info, PlayCircle, X, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -64,6 +64,7 @@ export function SiteHeader() {
     { to: '/units', title: t('nav.units'), icon: Layers, tone: 'units' },
     { to: '/resources', title: t('nav.resources'), icon: PlayCircle, tone: 'resources' },
     { to: '/sequences', title: t('nav.sequences'), icon: ListOrdered, tone: 'paths' },
+    { to: '/prepara', title: t('nav.prepara'), icon: Target, tone: 'suggest' },
     { to: hasAccount ? '/cultura' : '/about', title: t(hasAccount ? 'culture.nav' : 'nav.about'), icon: hasAccount ? Clapperboard : Info, tone: 'project' },
     ...(!hasAccount ? [{ to: '/community', title: t('projectCommunity.nav'), icon: UsersRound, tone: 'resources' as const }] : []),
     { to: '/suggest', title: t('suggest.nav'), icon: Lightbulb, tone: 'suggest' },

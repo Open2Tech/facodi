@@ -1030,6 +1030,7 @@
     "footer": "Conhecimento aberto. Ligações com contexto."
   },
   "nav": {
+    "prepara": "Prepara",
     "courses": "Explorar cursos",
     "dashboard": "A minha FACODI",
     "personalOverview": "Visão geral",
@@ -1056,6 +1057,92 @@
     "back": "Voltar",
     "paths": "Caminhos",
     "news": "Notícias"
+  },
+  "preparationGoal": {
+    "title": "Definir o meu objetivo",
+    "description": "Escolhe uma meta concreta. O plano reutiliza cursos e sequências já disponíveis no campus.",
+    "signIn": "Entrar para guardar",
+    "target": "Objetivo",
+    "targetDate": "Data prevista",
+    "weeklyTime": "Disponibilidade semanal",
+    "knowledgeLevel": "Conhecimentos prévios",
+    "priorityAreas": "Disciplinas prioritárias",
+    "save": "Guardar objetivo",
+    "saving": "A guardar…",
+    "saved": "Objetivo guardado.",
+    "edit": "Editar objetivo de preparação",
+    "dashboardTitle": "Meu objetivo de preparação",
+    "dashboardEmpty": "Escolhe um objetivo na área FACODI Prepara.",
+    "minutesPerWeek": "minutos por semana",
+    "levels": {
+      "starting": "Estou a começar",
+      "developing": "Tenho alguma base",
+      "advanced": "Tenho uma base sólida"
+    },
+    "areas": {
+      "languages": "Linguagens",
+      "humanities": "Ciências humanas",
+      "naturalSciences": "Ciências da natureza",
+      "math": "Matemática",
+      "writing": "Redação",
+      "technology": "Tecnologia",
+      "administrative": "Administrativa"
+    }
+  },
+  "prepara": {
+    "identity": "FACODI Prepara",
+    "title": "Preparação para entrar, mudar de rumo e servir",
+    "description": "Objetivos concretos, conteúdos reutilizáveis e acompanhamento no mesmo campus FACODI.",
+    "homeTitle": "FACODI Prepara",
+    "homeDescription": "Estuda para o ENEM, vestibulares, exames nacionais ou concursos com percursos feitos a partir da biblioteca aberta.",
+    "homeCta": "Escolher objetivo",
+    "searchPlaceholder": "Pesquisar uma sequência",
+    "searchButton": "Pesquisar sequências",
+    "modeLabel": "Modalidades de preparação",
+    "modes": { "enem": "ENEM", "vestibulares": "Vestibulares", "portugal": "Exames em Portugal", "concursos": "Concursos públicos" },
+    "areas": { "languages": "Linguagens", "humanities": "Ciências humanas", "naturalSciences": "Ciências da natureza", "math": "Matemática", "writing": "Redação" },
+    "enem": {
+      "title": "ENEM",
+      "description": "Uma entrada organizada pelo Ensino Médio brasileiro e pelas áreas efetivamente cobertas pela biblioteca FACODI.",
+      "sourceNotice": "O exame oficial e as provas anteriores são publicados pelo INEP. A FACODI organiza referências complementares; não simula resultados oficiais nem TRI."
+    },
+    "officialSources": "Fontes oficiais",
+    "officialExamPage": "Página oficial do exame",
+    "previousPapers": "Provas e gabaritos",
+    "officialPage": "Consultar fonte oficial",
+    "openBrCourse": "Abrir o Ensino Médio brasileiro",
+    "openPtCourse": "Abrir o Ensino Secundário português",
+    "availableSequences": "Sequências disponíveis",
+    "sequenceNotice": "Sequências já publicadas na biblioteca FACODI, reutilizadas como apoio complementar.",
+    "browseSequences": "Ver todas as sequências",
+    "lessonCount": "{{count}} aulas",
+    "noSequences": "Ainda não há sequências públicas mapeadas nesta modalidade.",
+    "vestibulares": {
+      "title": "Vestibulares brasileiros",
+      "description": "Começa pelos programas oficiais de cada processo; esta área distingue o vestibular do uso de mecanismos de seleção como o SiSU.",
+      "fuvest": "FUVEST — USP",
+      "unicamp": "Comvest — Unicamp",
+      "unesp": "Vunesp — Unesp",
+      "uerj": "Vestibular — UERJ",
+      "ita": "Vestibular — ITA",
+      "ime": "Vestibular — IME"
+    },
+    "sourceNotice": "Edição, data e documentos devem ser confirmados na fonte oficial antes de orientar a candidatura.",
+    "portugal": {
+      "title": "Exames nacionais e acesso em Portugal",
+      "description": "Exames finais nacionais, provas de ingresso e maiores de 23 anos aparecem separados das vias de candidatura."
+    },
+    "concursos": {
+      "title": "Concursos públicos",
+      "description": "Preparação permanente por área profissional, sem assumir que exista um processo aberto.",
+      "official": "Consultar oportunidades oficiais",
+      "notice": "Editais, retificações e datas devem ser verificadas na instituição responsável.",
+      "areas": { "administrative": "Área administrativa", "technology": "Tecnologia da Informação", "education": "Educação", "management": "Contabilidade e gestão" }
+    },
+    "progressTitle": "Acompanhar o estudo",
+    "progressDescription": "Reutiliza o caderno, as sequências iniciadas e o progresso já disponível na área pessoal.",
+    "progressCta": "Abrir a minha FACODI",
+    "browseResources": "Explorar recursos"
   },
   "common": {
     "close": "Fechar",
