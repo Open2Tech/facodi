@@ -11,6 +11,9 @@ const course = { ...module, id: 'c1', slug: 'algebra-course', title: 'Algebra co
 const rows = [module, ...videos, course];
 const fold = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
+const algebraSequence = { playlist_id: '00000000-0000-4000-8000-000000000051', playlist_slug: 'algebra-sequence', playlist_title: 'Algebra lesson sequence',
+  playlist_description: 'Ordered lessons by their original authors.', language: 'pt', item_count: 4, unit_codes: ['ALG1'], cover_youtube_id: null };
+
 async function catalogue(page: Page) {
   const calls: { rpc: string; params: Record<string, string | number> }[] = [];
   await page.addInitScript(() => sessionStorage.setItem('i18nextLng', 'en'));
@@ -34,9 +37,11 @@ async function catalogue(page: Page) {
       { tag: 'Algebra', item_count: 16 }, { tag: 'Matemática', item_count: 2 }, { tag: 'Programming', item_count: 1 },
     ] });
     if (rpc === 'get_public_resource_context_v2') return route.fulfill({ json: { units: [], trail: { total: 0, position: null, start: 0, items: [] } } });
-    if (rpc === 'list_public_editorial_sequences_v1') return route.fulfill({ json: [
-      { playlist_id: 's1', playlist_slug: 'algebra-sequence', playlist_title: 'Algebra lesson sequence', playlist_description: 'Ordered lessons by their original authors.', language: 'pt', item_count: 4, unit_codes: ['ALG1'], cover_youtube_id: null },
+    if (rpc === 'list_public_editorial_sequence_directory_page_v1') return route.fulfill({ json: [
+      { playlist_id: algebraSequence.playlist_id, playlist_slug: algebraSequence.playlist_slug, playlist_title: algebraSequence.playlist_title,
+        playlist_description: algebraSequence.playlist_description, language: algebraSequence.language, unit_codes: algebraSequence.unit_codes },
     ] });
+    if (rpc === 'get_public_editorial_sequence_summaries_v1' || rpc === 'list_public_editorial_sequences_v1') return route.fulfill({ json: [algebraSequence] });
     return route.fulfill({ json: [] });
   });
   return calls;
@@ -297,12 +302,12 @@ test('a resource returns to the filtered library, with a fallback for direct vis
 
 test('optional discovery and topic failures remain visible and retryable without hiding the library', async ({ page }) => {
   await catalogue(page);
-  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v1', route => route.fulfill({ status: 500, json: { message: 'Sequence service unavailable' } }));
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequence_directory_page_v1', route => route.fulfill({ status: 500, json: { message: 'Sequence service unavailable' } }));
   await page.goto('/resources');
   await expect(page.getByText('Sequence service unavailable')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Algebra lesson 01' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
-  await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v1', route => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/rpc/list_public_editorial_sequence_directory_page_v1', route => route.fulfill({ json: [] }));
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('No sequences with published lessons yet.')).toBeVisible();
   await page.route('**/rest/v1/rpc/list_public_resource_topics_v1', route => route.fulfill({ status: 500, json: { message: 'Topics service unavailable' } }));
