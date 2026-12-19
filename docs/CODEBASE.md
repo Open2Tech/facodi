@@ -71,10 +71,13 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   mostrado tal como está. A Biblioteca mantém a pesquisa, as facetas e as
   leituras públicas de recursos em [`entities/library`](../src/entities/library),
   com hooks em [`features/library`](../src/features/library). A leitura por
-  slug é partilhada pelo detalhe, pelos percursos e pela área pessoal. A
-  consulta de vídeos aprovados serve tanto a UC como o contexto do recurso
-  e a seleção de canais da página inicial. As relações agregadas da página
-  de curso continuam no domínio Curso. A RPC
+  slug é partilhada pelo detalhe, pelos percursos e pela área pessoal. No
+  detalhe, `get_public_resource_context_v1` (SECURITY INVOKER) lê numa única
+  chamada as UCs públicas associadas e a sequência de vídeos aprovados da
+  primeira UC. Os espelhos de cursos e UCs mantêm os destinos canónicos. A
+  UC e a seleção de canais da página inicial usam a consulta de vídeos
+  aprovados da Biblioteca. As relações agregadas da página de curso continuam
+  no domínio Curso. A RPC
   `search_public_resources_v4` (SECURITY INVOKER) oferece pesquisa sem
   acentos em título, descrição e temas, com relevância; idioma-base (`pt`
   inclui `pt-BR`); todos os tipos públicos (`published` e estado `active` ou

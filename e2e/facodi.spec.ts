@@ -24,6 +24,10 @@ test.beforeEach(async ({ page }) => {
     expect(route.request().headers()['content-profile']).toBe('facodi');
     return route.fulfill({ json: [{ courses: 0, units: 0, resources: 0, videos: 0 }] });
   });
+  await page.route('**/rest/v1/rpc/get_public_resource_context_v1', route => {
+    expect(route.request().headers()['content-profile']).toBe('facodi');
+    return route.fulfill({ json: { units: [], sequence: [] } });
+  });
   await page.route('**/rest/v1/rpc/list_my_editorial_sequences_v1', route =>
     route.fulfill({ json: [{ total: 0, items: [] }] }));
   await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({ json: [] }));
@@ -1102,14 +1106,25 @@ test('video page loads YouTube only on demand and places the video in its unit t
     if (url.searchParams.has('metadata->>channel_name')) return route.fulfill({ json: [video('v9', 'series', 'Series', 'ddddddddddd', 300)] });
     await route.fulfill({ json: [], headers: { 'content-range': '*/0', 'access-control-expose-headers': 'content-range' } });
   });
-  await page.route('**/rest/v1/learning_object_relations*', async route => {
-    const url = new URL(route.request().url());
-    if (url.searchParams.get('child_object_id')) return route.fulfill({ json: [{ parent_object_id: 'unit-lo' }] });
-    await route.fulfill({ json: sequence.map((child, index) => ({ position: index + 1, child })) });
-  });
-  await page.route('**/rest/v1/curricular_units*', route => route.fulfill({ json: [{
+  const units = [{
     id: 'u1', slug: 'calculus-1', title: 'Calculus I', code: '1001', ects: 6, year: 1, semester: 1, learning_object_id: 'unit-lo', courses: { slug: 'test-course', title: 'Test course', code: 'TST' },
-  }] }));
+  }];
+  const contextLookups: unknown[] = [];
+  let releaseInitialContext = () => {};
+  const initialContextGate = new Promise<void>(resolve => { releaseInitialContext = resolve; });
+  await page.route('**/rest/v1/rpc/get_public_resource_context_v1', async route => {
+    expect(route.request().headers()['content-profile']).toBe('facodi');
+    contextLookups.push(route.request().postDataJSON());
+    await initialContextGate;
+    await route.fulfill({ json: { units, sequence } });
+  });
+  for (const table of ['learning_object_relations', 'curricular_units']) {
+    await page.route(`**/rest/v1/${table}*`, route => {
+      const filters = new URL(route.request().url()).searchParams;
+      expect(filters.has('child_object_id') || filters.has('parent_object_id') || filters.has('learning_object_id')).toBe(false);
+      return route.fallback();
+    });
+  }
   const sequenceLookups: unknown[] = [];
   await page.route('**/rest/v1/rpc/list_public_sequences_for_video_v1', route => {
     sequenceLookups.push(route.request().postDataJSON());
@@ -1122,6 +1137,11 @@ test('video page loads YouTube only on demand and places the video in its unit t
     await page.goto('/resources/derivatives');
     await expect(page.getByRole('heading', { level: 1, name: 'Derivatives' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
+    if (width === 375) {
+      await expect.poll(() => contextLookups.length).toBe(1);
+      await expect(page.getByRole('link', { name: 'Calculus I' })).toHaveCount(0);
+      releaseInitialContext();
+    }
     await expect(page.getByRole('link', { name: 'Calculus I' }).first()).toBeVisible();
     await expect(page.getByText('Video 2 of 3')).toBeVisible();
     await expect(page.locator('[aria-current="true"]')).toContainText('Derivatives');
@@ -1146,6 +1166,8 @@ test('video page loads YouTube only on demand and places the video in its unit t
   await page.getByRole('link', { name: /Next video/ }).click();
   await expect(page).toHaveURL(/\/resources\/integrals$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Integrals' })).toBeVisible();
+  await expect(page.getByText('Video 3 of 3')).toBeVisible();
+  expect(contextLookups).toEqual([{ p_resource_id: 'v2' }, { p_resource_id: 'v2' }, { p_resource_id: 'v3' }]);
 });
 
 test('study notebook keeps private, timed notes beside the video and exports them', async ({ page }) => {

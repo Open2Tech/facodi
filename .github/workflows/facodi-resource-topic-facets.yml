@@ -5,14 +5,18 @@ on:
     paths:
       - 'supabase/migrations/20261208215220_facodi_catalog_subjects.sql'
       - 'supabase/migrations/*_facodi_resource_topic_facet_counts.sql'
+      - 'supabase/migrations/*_facodi_public_resource_context.sql'
       - 'supabase/tests/public_resource_topic_facets.sql'
+      - 'supabase/tests/public_resource_context.sql'
       - '.github/workflows/facodi-resource-topic-facets.yml'
   push:
     branches: [facodi]
     paths:
       - 'supabase/migrations/20261208215220_facodi_catalog_subjects.sql'
       - 'supabase/migrations/*_facodi_resource_topic_facet_counts.sql'
+      - 'supabase/migrations/*_facodi_public_resource_context.sql'
       - 'supabase/tests/public_resource_topic_facets.sql'
+      - 'supabase/tests/public_resource_context.sql'
       - '.github/workflows/facodi-resource-topic-facets.yml'
 permissions:
   contents: read
@@ -41,3 +45,10 @@ jobs:
           PGPASSWORD: local_ci_only
           PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/public_resource_topic_facets.sql
+      - name: Validate resource context and invoker RLS
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGPASSWORD: local_ci_only
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/public_resource_context.sql

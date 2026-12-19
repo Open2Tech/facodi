@@ -76,32 +76,26 @@ describe('public resource details and video trails', () => {
     expect(scopes).toEqual([['eq.unit-lo', null], [null, '120']]);
   });
 
-  it('resolves a video to its public units and the first unit sequence', async () => {
-    server.use(
-      http.get(`${endpoint}/learning_object_relations`, ({ request }) => {
-        const params = new URL(request.url).searchParams;
-        if (params.has('child_object_id')) {
-          expect(params.get('child_object_id')).toBe('eq.video');
-          expect(params.get('metadata->>review_status')).toBe('eq.approved');
-          return HttpResponse.json([{ parent_object_id: 'unit-lo' }, { parent_object_id: 'unit-lo' }]);
-        }
-        expect(params.get('parent_object_id')).toBe('eq.unit-lo');
-        return HttpResponse.json([{ position: 1, child: { id: 'video' } }, { position: 2, child: { id: 'next' } }]);
-      }),
-      http.get(`${endpoint}/curricular_units`, ({ request }) => {
-        const params = new URL(request.url).searchParams;
-        expect(params.get('learning_object_id')).toBe('in.(unit-lo)');
-        expect(params.get('published')).toBe('eq.true');
-        expect(params.get('status')).toBe('eq.active');
-        expect(params.get('courses.published')).toBe('eq.true');
-        expect(params.get('courses.status')).toBe('eq.active');
-        return HttpResponse.json([{ id: 'u', slug: 'calc', learning_object_id: 'unit-lo', courses: { slug: 'lei' } }]);
-      }),
-    );
+  it('resolves units and their first trail in one read, preserving order and nullable fields', async () => {
+    const unit = {
+      id: 'u', slug: null, title: 'Calculus', code: null, ects: 6, year: null, semester: 1,
+      learning_object_id: 'unit-lo', courses: { slug: 'lei', title: 'Computing', code: null },
+    };
+    const video = { id: 'video', slug: 'current', title: 'Current', object_type: 'video', language: 'pt', metadata: { duration_seconds: 100 }, source_url: null };
+    const payload = {
+      units: [unit, { ...unit, id: 'other', slug: 'geometry', title: 'Geometry', learning_object_id: 'other-lo' }],
+      sequence: [video, { ...video, id: 'next', slug: 'next', title: 'Next' }],
+    };
+    let calls = 0;
+    server.use(http.post(`${endpoint}/rpc/get_public_resource_context_v1`, async ({ request }) => {
+      calls++;
+      expect(request.headers.get('Content-Profile')).toBe('facodi');
+      expect(await request.json()).toEqual({ p_resource_id: 'video' });
+      return HttpResponse.json(payload);
+    }));
     const context = await getResourceContext({ id: 'video', object_type: 'video' });
-    expect(context.redirect).toBeNull();
-    expect(context.units).toHaveLength(1);
-    expect(context.sequence.map(item => item.id)).toEqual(['video', 'next']);
+    expect(context).toEqual({ redirect: null, ...payload });
+    expect(calls).toBe(1);
   });
 
   it('redirects public course and unit mirrors to their own pages', async () => {
@@ -127,14 +121,17 @@ describe('public resource details and video trails', () => {
     expect((await getResourceContext({ id: 'u', object_type: 'curricular_unit' })).redirect).toBe('/courses/lei/units/calc');
   });
 
-  it('does not request units or a trail for unlinked videos', async () => {
-    const requests: string[] = [];
-    server.use(http.get(`${endpoint}/:table`, ({ params }) => {
-      requests.push(String(params.table));
-      return HttpResponse.json([]);
-    }));
+  it('distinguishes empty context from backend errors and malformed rows', async () => {
+    const url = `${endpoint}/rpc/get_public_resource_context_v1`;
+    server.use(http.post(url, () => HttpResponse.json({ units: [], sequence: [] })));
     expect(await getResourceContext({ id: 'v', object_type: 'video' })).toEqual({ redirect: null, units: [], sequence: [] });
-    expect(requests).toEqual(['learning_object_relations']);
+
+    server.use(http.post(url, () =>
+      HttpResponse.json({ code: '42501', message: 'Permission denied' }, { status: 403 })));
+    await expect(getResourceContext({ id: 'v', object_type: 'video' })).rejects.toThrow('Permission denied');
+
+    server.use(http.post(url, () => HttpResponse.json({ units: [], sequence: [{ id: 'v' }] })));
+    await expect(getResourceContext({ id: 'v', object_type: 'video' })).rejects.toHaveProperty('name', 'ZodError');
   });
 
   it('finds other public videos by the same channel in stable order', async () => {

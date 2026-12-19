@@ -33,6 +33,7 @@ async function catalogue(page: Page) {
     if (rpc === 'list_public_resource_topics_v1') return route.fulfill({ json: [
       { tag: 'Algebra', item_count: 16 }, { tag: 'Matemática', item_count: 2 }, { tag: 'Programming', item_count: 1 },
     ] });
+    if (rpc === 'get_public_resource_context_v1') return route.fulfill({ json: { units: [], sequence: [] } });
     if (rpc === 'list_public_editorial_sequences_v1') return route.fulfill({ json: [
       { playlist_id: 's1', playlist_slug: 'algebra-sequence', playlist_title: 'Algebra lesson sequence', playlist_description: 'Ordered lessons by their original authors.', language: 'pt', item_count: 4, unit_codes: ['ALG1'], cover_youtube_id: null },
     ] });
