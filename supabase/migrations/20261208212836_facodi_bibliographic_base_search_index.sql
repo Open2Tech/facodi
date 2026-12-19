@@ -1,0 +1,1 @@
+create index facodi_bibliographic_base_search_gin on facodi.learning_objects using gin (to_tsvector('facodi.bibliographic'::regconfig, coalesce(title,'') || ' ' || coalesce(description,''))) where published and status in ('active','published') and nullif(metadata->>'canonical_playlist_slug','') is null;

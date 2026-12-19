@@ -1356,3 +1356,40 @@ worktree or production data was removed.
   `promote_hidden_relation_v1` (metadata cites the suggestion and this
   migration). Anonymous Data API now returns the relation; Ibatiba Banco de
   Dados has 1 material and zero-material published units fell 83 → 82.
+
+
+## Supabase integration audit — 2026-12-19
+
+- Ledger drift: 31 FACODI migrations applied after the 2026-12-01 alignment
+  had no versioned SQL. Their exact ledger statements were exported without
+  replay: 15 to `supabase/migrations`, 16 retired `kf_*` to
+  `ops/knowledge-factory/history`. Remote-only Tube/Open2 migrations in the
+  shared project are out of scope. `bun run db:drift` now compares the ledger
+  read-only (0 unversioned, 0 unapplied after this change). Generated types
+  had no drift; every `.from()`/`.rpc()` in `src`, `scripts` and FACODI Edge
+  Functions exists in the live schema. `supabase/.temp/cli-latest` is untracked.
+- Featured videos (`listFeaturedVideos`, anon): 21k approved relations
+  scanned and sorted (DB ~1.07 s, PostgREST 1.6–2.0 s, intermittent 3 s
+  timeouts). Partial index `facodi_relations_contains_approved_order_idx`
+  (20261219141000): ~0.55 s warm through PostgREST, 556 rows scanned.
+- Editorial coverage summary (`kf_educational_coverage_summary_v1`):
+  regular-expression normalization ran 3× per outcome/material pair (44,871
+  pairs). Materials are normalized once and arrays joined through `unnest`
+  (20261219141100). Same editor JWT, rolled-back comparison: 7.6–10.3 s →
+  3.4–4.0 s, identical JSON hash (1.67 MB). Previously failed cold at 8 s.
+- Sequence directory: 546 sequences needed 11 sequential RPC round trips
+  (~0.3 s each, DB ~10 ms per page). Continuation pages now request up to 200
+  (20261219141200; first page stays 50): 1 + 3 calls, identical ordered hash.
+- Not changed, documented debt: `learning_object_relations` has 24 PERMISSIVE
+  public SELECT policies (per-pilot `ualg_*`, `kf_quality19`, `usp_*`,
+  `school_starter`, `lab_formula`, …). Their OR evaluation dominates anon
+  relation reads (course page batches 29–640 ms DB, 2–3 s under 6-way
+  parallel load on the shared micro instance, max 60 connections). Merging
+  them changes public visibility semantics and needs a dedicated, hash-verified
+  migration. `facodi_search_internal.title_norm/content_vector` keep a mutable
+  search path on purpose: they are inlined into expression indexes.
+- Logs: anon 401s on `study_notes`/`editorial_playlist_progress` were an
+  isolated expired-session burst; all private queries are gated on the user.
+  500s were statement timeouts (SQLSTATE 57014, anon 3 s / authenticated 8 s).
+- FACODI Control Center is a separate academic dashboard; it has no ledger or
+  latency monitoring to reuse, so no second monitoring stack was added.

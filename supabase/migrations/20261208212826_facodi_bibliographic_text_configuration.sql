@@ -1,0 +1,1 @@
+create text search configuration facodi.bibliographic (copy = pg_catalog.simple); alter text search configuration facodi.bibliographic alter mapping for asciiword, asciihword, hword_asciipart, word, hword, hword_part with extensions.unaccent, pg_catalog.simple;
