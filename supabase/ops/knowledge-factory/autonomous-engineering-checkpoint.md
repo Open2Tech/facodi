@@ -1623,3 +1623,8 @@ worktree or production data was removed.
 - Prod data: EN/ES/FR `date_label` added to milestones `being-sea-eu-gdansk` and `open-catalog-2026`.
 - Not gaps: ES/FR articles fall back to the full PT text (figures consistent); the other three articles have no sourced figures, so none were added.
 - Open: no licensed event photography (SEA-EU photos are copyrighted; articles link to the official gallery); editor form not visually verified (test account is not an editor); migration drift `20261219204756`, `20261219205456`, `20261219233000`, `20261219224500` belongs to other sessions.
+
+### Related videos by channel — 2026-12-19 22:26 UTC
+
+- Migration `20261220121500` adds an indexed, stored projection of the video channel name. RLS prevented pushing the original JSON expression into an index scan. The public query retains its visibility filters, current-video exclusion and title/ID ordering; no timeout or access policy changed.
+- Production checks for `Mestra Ligeira`: exact same three ordered IDs as the previous query under `anon`; SQL execution went from 2.50 s and 3,890 buffer hits to 0.20 ms and six buffer hits. Before the change, three anonymous requests across two channels reproduced `57014`; the new filter returned HTTP 200 for both channels and an empty result for an unknown channel. Older bundles still use the JSON filter.

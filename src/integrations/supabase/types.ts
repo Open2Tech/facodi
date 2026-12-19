@@ -2191,6 +2191,7 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          video_channel_name: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2212,6 +2213,7 @@ export type Database = {
           tags?: string[]
           title: string
           updated_at?: string
+          video_channel_name?: never
         }
         Update: {
           created_at?: string
@@ -2232,6 +2234,7 @@ export type Database = {
           tags?: string[]
           title?: string
           updated_at?: string
+          video_channel_name?: never
         }
         Relationships: []
       }
@@ -4322,6 +4325,7 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          video_channel_name: string | null
         }
         SetofOptions: {
           from: "*"
@@ -4368,6 +4372,7 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          video_channel_name: string | null
         }
         SetofOptions: {
           from: "*"
@@ -4406,6 +4411,7 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          video_channel_name: string | null
         }
         SetofOptions: {
           from: "*"
@@ -4444,6 +4450,7 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          video_channel_name: string | null
         }
         SetofOptions: {
           from: "*"
@@ -6077,6 +6084,7 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          video_channel_name: string | null
         }
         SetofOptions: {
           from: "*"

@@ -1115,7 +1115,7 @@ test('video page loads YouTube only on demand and places the video in its unit t
   await page.route('**/rest/v1/learning_objects*', async route => {
     const url = new URL(route.request().url());
     if (url.searchParams.get('slug')) return route.fulfill({ json: url.searchParams.get('slug') === 'eq.derivatives' ? current : { ...current, ...sequence[2] } });
-    if (url.searchParams.has('metadata->>channel_name')) return route.fulfill({ json: [video('v9', 'series', 'Series', 'ddddddddddd', 300)] });
+    if (url.searchParams.get('video_channel_name') === 'eq.Fixture Channel') return route.fulfill({ json: [video('v9', 'series', 'Series', 'ddddddddddd', 300)] });
     await route.fulfill({ json: [], headers: { 'content-range': '*/0', 'access-control-expose-headers': 'content-range' } });
   });
   const units = [{

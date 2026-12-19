@@ -160,7 +160,7 @@ export async function listFeaturedVideos(limit = 8, signal?: AbortSignal) {
 export async function listChannelVideos(channel: string, excludeId: string, signal?: AbortSignal) {
   const { data, error } = await supabase.from('learning_objects').select(VIDEO_FIELDS)
     .eq('object_type', 'video').eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES)
-    .filter('metadata->>channel_name', 'eq', channel).neq('id', excludeId)
+    .eq('video_channel_name', channel).neq('id', excludeId)
     .order('title').order('id').limit(4).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return data;
