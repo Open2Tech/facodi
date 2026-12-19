@@ -34,13 +34,15 @@ export async function listSequences(unitCode: string | null, signal?: AbortSigna
 }
 
 export const SEQUENCE_DIRECTORY_PAGE_SIZE = 50;
-export async function listSequenceDirectoryPage(cursor?: Pick<SequenceDirectoryEntry, 'id' | 'title'>, signal?: AbortSignal): Promise<SequenceDirectoryEntry[]> {
+/** Continuation pages are larger (RPC maximum) so the full directory needs few round trips. */
+const SEQUENCE_DIRECTORY_CONTINUATION_SIZE = 200;
+export async function listSequenceDirectoryPage(cursor?: Pick<SequenceDirectoryEntry, 'id' | 'title'>, signal?: AbortSignal, limit = SEQUENCE_DIRECTORY_PAGE_SIZE): Promise<SequenceDirectoryEntry[]> {
   const { data, error } = await supabase.rpc('list_public_editorial_sequence_directory_page_v1', {
-    p_limit: SEQUENCE_DIRECTORY_PAGE_SIZE,
+    p_limit: limit,
     ...(cursor ? { p_after_id: cursor.id, p_after_title: cursor.title } : {}),
   }).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
-  if (!Array.isArray(data) || data.length > SEQUENCE_DIRECTORY_PAGE_SIZE) throw new Error('Invalid sequence directory page');
+  if (!Array.isArray(data) || data.length > limit) throw new Error('Invalid sequence directory page');
   return data.map(row => ({ id: row.playlist_id, slug: row.playlist_slug, title: row.playlist_title,
     description: row.playlist_description ?? '', language: row.language || null, unitCodes: row.unit_codes ?? [] }));
 }
@@ -51,9 +53,11 @@ export async function completeSequenceDirectory(first: SequenceDirectoryEntry[],
   const seen = new Set(rows.map(row => row.id));
   if (seen.size !== rows.length) throw new Error('Repeated sequence directory entry');
   let current = first;
-  for (let i = 0; current.length === SEQUENCE_DIRECTORY_PAGE_SIZE; i++) {
+  let requested = SEQUENCE_DIRECTORY_PAGE_SIZE;
+  for (let i = 0; current.length === requested; i++) {
     if (i >= 200) throw new Error('Sequence directory read limit exceeded');
-    current = await listSequenceDirectoryPage(current[current.length - 1], signal);
+    requested = SEQUENCE_DIRECTORY_CONTINUATION_SIZE;
+    current = await listSequenceDirectoryPage(current[current.length - 1], signal, requested);
     for (const row of current) {
       if (seen.has(row.id)) throw new Error('Repeated sequence directory cursor');
       seen.add(row.id);

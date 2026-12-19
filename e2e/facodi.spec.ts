@@ -2239,7 +2239,7 @@ test('study sequence catalogue searches, filters regional languages and paginate
       expect(body).toEqual({ p_limit: 50 });
       return route.fulfill({ json: rows.slice(0, 50) });
     }
-    expect(body).toEqual({ p_limit: 50, p_after_id: 'p50', p_after_title: 'Study sequence 50' });
+    expect(body).toEqual({ p_limit: 200, p_after_id: 'p50', p_after_title: 'Study sequence 50' });
     continuationRequests++;
     await continuationReleased;
     return route.fulfill({ json: rows.slice(50) });

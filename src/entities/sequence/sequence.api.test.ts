@@ -221,7 +221,7 @@ describe('bounded sequence catalogue', () => {
     const all = await completeSequenceDirectory(first);
     expect(all).toHaveLength(51);
     expect(filterSequences(all, 'UC51', 'pt')).toEqual([all[50]]);
-    expect(calls).toEqual([{p_limit:50},{p_limit:50,p_after_id:'p50',p_after_title:'Title 50'}]);
+    expect(calls).toEqual([{p_limit:50},{p_limit:200,p_after_id:'p50',p_after_title:'Title 50'}]);
   });
   it('rejects repeated directory rows rather than returning an incomplete index', async () => {
     const first = Array.from({length:50},(_,i)=>({id:'p'+(i+1),slug:'s'+(i+1),title:'Title '+(i+1),description:'',language:'pt',unitCodes:[]}));
