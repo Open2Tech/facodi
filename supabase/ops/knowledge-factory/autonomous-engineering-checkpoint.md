@@ -1635,6 +1635,16 @@ worktree or production data was removed.
 - Operations Strategy public RPC now returns 3 sequences: supply chain, quality and production planning.
 - The 48-association batch remains editorial: `teacher_reviewed=false`, source preservation enabled and explicit complementary-scope metadata.
 - Verified: public contract SQL test passed, 42 targeted Vitest assertions passed, typecheck passed, lint passed and live production build passed.
+### Evidence-driven engineering audit — 2026-12-19 21:38 UTC
+
+- CI artifact: the latest successful build used 378,293 bytes for the main index chunk, 224,550–255,710 bytes for locale chunks, 202,628 bytes for Supabase, and 112,750 bytes for `supabaseErrors`. A 998 KB bundle visualizer is available for dependency-graph review.
+- PWA bundle artifact: 237 precache entries, with locale and route exclusions already implemented in the Workbox configuration.
+- Internationalization: English remains the eager fallback and Portuguese, Spanish and French are loaded on demand; secondary locales are not precached except English/Portuguese. This already avoids extra runtime downloads for a single selected locale, but full namespace-level splitting remains a later optimization if route profiling justifies it.
+- Coverage: full Vitest run passed 239/239 files and 1257/1257 tests after adding an explicit 10-second timeout to the instrumented HomeHero interaction test. Results: statements 81.50%, branches 76.25%, functions 74.86%, lines 84.68%.
+- The prior full coverage run had one 5-second timeout in `HomeHero.test.tsx`; isolated execution passed 4/4 in 1.51 seconds. The failure was reproducible only under whole-suite coverage instrumentation, so the test now gets a bounded 10-second contract instead of an implementation change.
+- E2E: 30 representative Chromium route tests passed, covering home, catalogue, course, UC, sequence, video, notebook, editor and mobile/desktop navigation.
+- Supabase advisors: 125 warnings fell to 123 after migration `20261220095000`; the two mutable `facodi_search_internal` search-path findings disappeared. The migration keeps immutable search indexes and grants unchanged, and a public search RPC returned 4 results in validation.
+- Remaining FACODI-scoped warnings: no bulk RLS rewrite was made because many reported policies are already optimized or the linter result is stale; protected data and retired `public` schema findings remain separate governance work.
 ### Curricular sequence reuse audit — 2026-12-19 21:18 UTC
 
 - Remote audit used Supabase CLI against production project `wvkjainfwsyiyfcmbtid`.
