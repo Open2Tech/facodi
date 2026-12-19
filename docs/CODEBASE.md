@@ -139,6 +139,10 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   com vínculo aprovado a uma UC e a um curso públicos, sem depender de IDs
   de cursos ou lotes de curadoria. Só as relações de lição que pedem o painel
   entram na lista de sequências; um vídeo pode ter reflexão sem essa lista.
+  No detalhe de recurso da Biblioteca, `get_public_resource_context_v1`
+  procura relações pelo ID do recurso antes de filtrar a aprovação. Só a
+  primeira UC publicada e visível fornece o percurso de vídeos, na mesma
+  leitura e sob as políticas de acesso do utilizador.
   A RPC devolve só a pergunta, a atividade e os links apresentados. Reutiliza
   uma leitura das relações do vídeo, mantendo as políticas de publicação.
   As sequências da UC reutilizam `unitQueryOptions` (incluindo o prefetch),

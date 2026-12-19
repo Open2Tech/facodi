@@ -65,8 +65,11 @@ FROM (VALUES
   ('parent-draft', 'current', 1, '{"review_status":"approved"}'),
   ('parent-other', 'current', 1, '{"review_status":"approved"}')
 ) AS links(parent, child, position, evidence);
+INSERT INTO facodi.learning_object_relations (parent_object_id, child_object_id, relation_type, metadata) VALUES
+  (md5('parent-b')::uuid, md5('pending')::uuid, 'references', '{"review_status":"approved"}');
 
 \ir ../migrations/20261219201500_facodi_public_resource_context.sql
+\ir ../migrations/20261219223000_facodi_public_resource_context_membership.sql
 
 DO $test$
 BEGIN
@@ -95,6 +98,10 @@ BEGIN
   IF facodi.get_public_resource_context_v1(md5('missing')::uuid)
       IS DISTINCT FROM '{"units":[],"sequence":[]}'::jsonb THEN
     RAISE EXCEPTION 'An unknown resource must have empty context';
+  END IF;
+  IF facodi.get_public_resource_context_v1(md5('pending')::uuid)
+      IS DISTINCT FROM '{"units":[],"sequence":[]}'::jsonb THEN
+    RAISE EXCEPTION 'Pending containment and approved references do not grant curricular membership';
   END IF;
 END
 $test$;
