@@ -4429,6 +4429,9 @@
   },
   "labs": {
     "formulas": {
+      "searchAll": "Search all references",
+      "libraryCount_one": "{{count}} formulas in {{references}} references",
+      "libraryCount_other": "{{count}} formulas in {{references}} references",
       "noMatches": "No formulas match. Try different terms or clear the filters.",
       "title": "Formula reference",
       "description": "Browse formula sheets by subject and find expressions for solving exercises.",
