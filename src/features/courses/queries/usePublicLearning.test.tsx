@@ -4,10 +4,10 @@ import { http, HttpResponse } from 'msw';
 import { getEnv } from '@/shared/config/env';
 import { server } from '@/shared/test/mswServer';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
-import { useCreatorLearning } from '@/features/courses/queries/usePublicLearning';
+import { useCreatorVideoReflection } from '@/features/courses/queries/usePublicLearning';
 
-function Reflection({ kind, youtubeId }: { kind: string; youtubeId: string | null }) {
-  const { video } = useCreatorLearning(kind, 'ordinary-resource', youtubeId);
+function Reflection({ youtubeId }: { youtubeId: string | null }) {
+  const video = useCreatorVideoReflection(youtubeId);
   if (video.isError) return <p role="alert">Reflection unavailable</p>;
   return <p role="status">{video.data?.[0]?.guiding_question ?? 'No reflection'}</p>;
 }
@@ -20,16 +20,13 @@ const reflection = {
 };
 
 describe('creator learning query boundary', () => {
-  it.each([
-    ['video', null],
-    ['document', 'abcdefghijk'],
-  ])('does not read a video reflection for %s with identifier %s', async (kind, youtubeId) => {
+  it('does not read a video reflection without an identifier', () => {
     const request = vi.fn();
     server.use(http.post(endpoint, () => {
       request();
       return HttpResponse.json([reflection]);
     }));
-    renderWithProviders(<Reflection kind={kind} youtubeId={youtubeId} />);
+    renderWithProviders(<Reflection youtubeId={null} />);
     expect(screen.getByRole('status')).toHaveTextContent('No reflection');
     expect(request).not.toHaveBeenCalled();
   });
@@ -40,11 +37,11 @@ describe('creator learning query boundary', () => {
       expect(await request.json()).toEqual({ p_youtube_id: 'abcdefghijk' });
       return HttpResponse.json([reflection]);
     }));
-    const { unmount } = renderWithProviders(<Reflection kind="video" youtubeId="abcdefghijk" />);
+    const { unmount } = renderWithProviders(<Reflection youtubeId="abcdefghijk" />);
     expect(await screen.findByText('What did you learn?')).toBeVisible();
     unmount();
     server.use(http.post(endpoint, () => HttpResponse.json([{ ...reflection, guiding_question: 42 }])));
-    renderWithProviders(<Reflection kind="video" youtubeId="abcdefghijk" />);
+    renderWithProviders(<Reflection youtubeId="abcdefghijk" />);
     expect(await screen.findByRole('alert')).toHaveTextContent('Reflection unavailable');
     expect(screen.queryByText('What did you learn?')).not.toBeInTheDocument();
   });

@@ -120,10 +120,10 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     test(`shared catalogue controls at ${width}px / ${theme}`, async ({ page }, testInfo) => {
       await catalogue(page);
       await page.clock.setFixedTime(new Date('2026-12-15T12:00:00Z'));
-      await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({ json: [{
+      await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v3', route => route.fulfill({ json: [{
         playlist_id: 'challenge', playlist_slug: 'facodi-gestao-sequencia-estatistica-i',
         playlist_title: 'Statistics for management — data and probability', playlist_description: '',
-        language: 'en', verified_metadata_count: 0, items: [], curricular_units: [],
+        language: 'en', verified_metadata_count: 0, items: [], curricular_units: [], companion_guide: null,
       }] }));
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });

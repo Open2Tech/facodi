@@ -124,6 +124,13 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   As RPCs JSON de estudo passam por
   [publicLearning.api.ts](../src/entities/course/publicLearning.api.ts),
   com nomes/argumentos gerados, validação Zod e cancelamento.
+  No detalhe da sequência, `get_public_editorial_playlist_v3` reaproveita a
+  leitura canónica v2 e inclui, sob RLS, o documento publicado ligado por
+  `original_facodi_study_guide`. O guia não depende de prefixo de slug nem de
+  lote de curadoria e não volta a descarregar as lições. Ligações aprovadas
+  e importações históricas já públicas são elegíveis; o estado de revisão
+  não é inferido nem reescrito. Sem guia, não há painel; um guia malformado
+  não impede a reprodução da sequência.
   As sequências da UC reutilizam `unitQueryOptions` (incluindo o prefetch),
   sem repetir a identificação da unidade, e chamam diretamente
   `list_public_editorial_sequences_v2`. O wrapper SQL por caminho executa

@@ -29,7 +29,7 @@ import { PageState } from '@/components/layout/PageState';
 import { LearningContext } from '@/components/learning/LearningPathGuide';
 import { ShareButton } from '@/components/share/ShareButton';
 import { VideoCard } from '@/components/resource/VideoCard';
-import { CreatorLearningPanel } from '@/components/resource/CreatorLearningPanel';
+import { CreatorVideoReflection } from '@/components/resource/CreatorVideoReflection';
 import { VideoSequences } from '@/components/sequence/VideoSequences';
 import { YouTubePlayer } from '@/components/resource/YouTubePlayer';
 import { StudyVideo } from '@/components/resource/StudyVideo';
@@ -241,7 +241,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
           </Link>}
         </nav>}
 
-        {(resource.object_type === 'playlist' || isVideo) && <CreatorLearningPanel kind={resource.object_type} slug={resource.slug} youtubeId={isVideo ? info.youtubeId : null} />}
+        {isVideo && info.youtubeId && <CreatorVideoReflection youtubeId={info.youtubeId} />}
         {playlistId && (playlistLessons.isPending || playlistLessons.isError || !!playlistLessons.data?.length) && (
           <section aria-labelledby="known-playlist-lessons" className="border-t border-foreground pt-8">
             <div className="flex flex-wrap items-baseline justify-between gap-3">

@@ -30,7 +30,8 @@ import { StudyVideo } from '@/components/resource/StudyVideo';
 import { StudyNotesReview } from '@/components/notes/StudyNotesReview';
 import { useNotebook } from '@/features/notes/useNotebook';
 import { noteCountsByResource, type StudyNoteContextResource } from '@/entities/notes/studyNoteContext';
-import { CreatorLearningPanel } from '@/components/resource/CreatorLearningPanel';
+import { CreatorVideoReflection } from '@/components/resource/CreatorVideoReflection';
+import { SequenceCompanionGuide } from '@/components/sequence/SequenceCompanionGuide';
 import { SequenceProgress } from '@/components/sequence/SequenceProgress';
 import { SequenceLabs } from '@/components/sequence/SequenceLabs';
 import { VisualSchematic } from '@/components/sequence/VisualSchematic';
@@ -364,7 +365,7 @@ export default function SequenceDetails() {
             {selected.youtubeUrl && !(selected.youtubeId && (progressReady || progress.isError || keepPlaying)) && <a href={selected.youtubeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 underline underline-offset-4">{t('video.watchOnYoutube')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>}
           </p>
           {!focusMode && selected.youtubeId && sequence.slug.startsWith('facodi-playlist-ifes-') &&
-            <div className="mt-7"><CreatorLearningPanel kind="video" slug={selected.slug ?? ''} youtubeId={selected.youtubeId} /></div>}
+            <div className="mt-7"><CreatorVideoReflection youtubeId={selected.youtubeId} /></div>}
         </div>
         <div className={cn('flex min-w-0 flex-col gap-3', !focusMode && 'lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:self-start')}>
           <div className="space-y-1 border border-input bg-card p-3 text-xs">
@@ -470,7 +471,7 @@ export default function SequenceDetails() {
     {!!sequenceLabKinds(resourceMetadata).length && <div id="sequence-labs" tabIndex={-1} className="scroll-mt-28"><SequenceLabs key={sequence.id} metadata={resourceMetadata} userId={labUserId} /></div>}
     {!activeUnit && <LearningContext focus="sequence" />}
 
-    <div className="pt-8"><CreatorLearningPanel kind="playlist" slug={sequence.slug} youtubeId={null} inlineSequence /></div>
+    {sequence.companionGuide !== null && <div className="pt-8"><SequenceCompanionGuide guide={sequence.companionGuide} /></div>}
 
     <div id="sequence-notes" tabIndex={-1} className="mt-4 scroll-mt-28"><StudyNotesReview kind="sequence" resources={noteResources} /></div>
 
