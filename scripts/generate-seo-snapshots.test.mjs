@@ -202,6 +202,15 @@ describe('static SEO build', () => {
     expect(await read('sitemap.xml')).toContain('https://facodi.com/about');
     expect(await read('llms-full.txt')).not.toContain('/sequences/historia');
   });
+
+  it('keeps local builds against a remote project off the live catalogue unless opted in', async () => {
+    await prepare();
+    const remote = 'https://unreachable-project.supabase.test';
+    const { stderr } = await run(remote, { WORKERS_CI: '' });
+    expect(stderr).toContain('FACODI_SEO_LIVE=1');
+    expect(await read('llms-full.txt')).not.toContain('/sequences/historia');
+    await expect(run(remote, { WORKERS_CI: '', FACODI_SEO_LIVE: '1' })).rejects.toThrow();
+  }, 20000);
 });
 
 describe('independent SEO catalogue export', () => {
