@@ -11,13 +11,15 @@ export interface CourseLearningAsset {
   sourceUrl: string | null;
   /** Video metadata is used only to render an existing, validated YouTube thumbnail. */
   metadata?: Json | null;
+  /** Preserve the underlying learning-object type so modules use their native route. */
+  objectType?: CourseLearningAssetType;
   /** Unit names where the same object appears, without duplicate cards. */
   unitTitles: string[];
   /** Exact curricular-unit learning object IDs for scoped filtering. */
   unitIds: string[];
 }
 
-export type CourseLearningAssetType = 'playlist' | 'external_resource' | 'document' | 'video';
+export type CourseLearningAssetType = 'playlist' | 'external_resource' | 'document' | 'video' | 'module';
 
 export interface CourseLearningAssets {
   videos: CourseLearningAsset[];
@@ -86,7 +88,7 @@ export function composeCourseLearningAssets(
       group = item.source_type === 'generated' ? result.guides : result.playlists;
     }
     else if (item.object_type === 'external_resource') group = result.references;
-    else if (item.object_type === 'document') group = result.guides;
+    else if (item.object_type === 'document' || item.object_type === 'module') group = result.guides;
     if (!group) continue;
 
     let asset = buckets.get(item.id);
@@ -95,6 +97,7 @@ export function composeCourseLearningAssets(
         id: item.id, slug: item.slug, title: item.title,
         description: item.description, sourceUrl: item.source_url,
         metadata: item.metadata ?? (item.object_type === 'video' ? sparseVideoMetadata(item) : undefined),
+        objectType: item.object_type as CourseLearningAssetType,
         unitTitles: [], unitIds: [],
       };
       buckets.set(item.id, asset);

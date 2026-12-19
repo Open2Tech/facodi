@@ -136,8 +136,11 @@ export function CourseLearningMaterials({
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
           </>;
+          const internalPath = asset.objectType === 'module'
+            ? `/modules/${encodeURIComponent(asset.slug)}`
+            : `/resources/${encodeURIComponent(asset.slug)}`;
           return <li key={asset.id} className="min-w-0">
-            <LearningCard tone={tone} to={`/resources/${encodeURIComponent(asset.slug)}`} external={external} className={cardClass}>{content}</LearningCard>
+            <LearningCard tone={tone} to={internalPath} external={external} className={cardClass}>{content}</LearningCard>
           </li>;
         })}
       </ul>
