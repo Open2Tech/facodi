@@ -8,7 +8,7 @@ import { videoInfo } from '@/entities/course/video';
 import { PUBLIC_LEARNING_OBJECT_STATUSES } from '@/entities/facodi/publication';
 import { unitPath } from '@/entities/course/course.paths';
 import { EDITORIAL_STATUSES, PAGE_SIZE, type CatalogParams, type ContentKind, type EditorialStatus, type Course, type CurricularUnit, type CourseInsert, type UnitInsert, type ResourceInsert, type LearningObject, type PublicCourse } from '@/entities/course/course.types';
-import type { CommunityReviewResult, ResourceTopicFacet, ResourceTopicParams, ReviewSummary, UnitOutcome } from '@/entities/course/course.types';
+import type { CommunityReviewResult, ReviewSummary, UnitOutcome } from '@/entities/course/course.types';
 import type { Json } from '@/integrations/supabase/types';
 
 export async function listCommunityReviewResults(userId: string, signal?: AbortSignal): Promise<CommunityReviewResult[]> {
@@ -60,17 +60,6 @@ export async function listUnitOutcomes(learningObjectId: string, signal?: AbortS
     .abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return data ?? [];
-}
-
-export async function listPublicResourceTopics(params: ResourceTopicParams, signal?: AbortSignal): Promise<ResourceTopicFacet[]> {
-  const { data, error } = await supabase.rpc('list_public_resource_topics_v1', {
-    p_search: params.search,
-    p_language: params.language || null,
-    p_object_type: params.objectType || null,
-    p_area: params.area || null,
-  }).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  return (data ?? []).map(row => ({ value: row.tag, count: row.item_count }));
 }
 
 export function searchPattern(search: string) {
@@ -223,33 +212,6 @@ export async function getUnitFacets(signal?: AbortSignal) {
   })));
 }
 
-type ResourceRow = Pick<LearningObject,
-  'id' | 'slug' | 'title' | 'description' | 'object_type' | 'language' | 'tags' | 'metadata' | 'source_url'>;
-export interface ResourceTypeFacet { value: string; count: number }
-
-/**
- * Public resource catalogue through one SECURITY INVOKER RPC: accent-insensitive ranked search and thematic area filtering,
- * base-language matching (pt includes pt-BR) and exact type counts for the current search,
- * language and tag (the type filter itself is excluded so every type stays reachable).
- */
-export async function listResources({ search, language, page, tag, area, objectType }: CatalogParams, signal?: AbortSignal) {
-  const { data, error } = await supabase.rpc('search_public_resources_v4', {
-    p_search: search.trim(),
-    p_language: language || undefined,
-    p_object_type: objectType || undefined,
-    p_tag: tag || undefined,
-    p_area: area || undefined,
-    p_page: page,
-    p_page_size: PAGE_SIZE,
-  }).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  const payload = data as { total?: unknown; items?: unknown; types?: unknown } | null;
-  if (!payload || typeof payload.total !== 'number' || !Array.isArray(payload.items) || !Array.isArray(payload.types)) {
-    throw new Error('Formato de resposta de pesquisa inválido.');
-  }
-  return { items: payload.items as ResourceRow[], total: payload.total, types: payload.types as ResourceTypeFacet[] };
-}
-
 export async function getCatalogCounts(signal?: AbortSignal) {
   const { data, error } = await supabase.rpc('get_public_catalog_counts_v1').abortSignal(signal);
   if (!error) {
@@ -275,17 +237,6 @@ async function getCatalogCountsLegacy(signal?: AbortSignal) {
   ]);
   for (const result of [courses, units, resources, videos]) if (result.error) throw new Error(getSupabaseErrorMessage(result.error));
   return { courses: courses.count ?? 0, units: units.count ?? 0, resources: resources.count ?? 0, videos: videos.count ?? 0 };
-}
-
-/**
- * Most frequent study topics in the public library. Uses the same curated vocabulary as the library's topic
- * filter, so bookkeeping tags (source, institution, year, format) never appear as themes on the home page.
- */
-export async function listTopics(limit = 6, signal?: AbortSignal) {
-  const { data, error } = await supabase.rpc('list_public_resource_topics_v1', { p_search: '' }).abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
-  return [...(data ?? [])].sort((a, b) => b.item_count - a.item_count || a.tag.localeCompare(b.tag))
-    .slice(0, limit).map(row => ({ tag: row.tag, count: row.item_count }));
 }
 
 export async function getCourse(slug: string, signal?: AbortSignal) {

@@ -1,4 +1,4 @@
-import type { CatalogParams, ContentKind, ResourceTopicParams } from '@/entities/course/course.types';
+import type { CatalogParams, ContentKind } from '@/entities/course/course.types';
 
 export const courseKeys = {
   all: ['facodi'] as const,
@@ -25,7 +25,6 @@ export const courseKeys = {
   culturePathsReview: (userId: string) => ['facodi', 'private', userId, 'culture-path-review'] as const,
   cultureReview: (userId: string, page: number) => ['facodi', 'private', userId, 'culture-review', page] as const,
   units: (params: CatalogParams) => ['facodi', 'units', 'public', params] as const,
-  resources: (params: CatalogParams) => ['facodi', 'resources', 'public', params] as const,
   unitFacets: () => ['facodi', 'units', 'facets', 'public'] as const,
   unit: (courseSlug: string, unitSlug: string) => ['facodi', 'unit', courseSlug, unitSlug] as const,
   counts: () => ['facodi', 'counts', 'public'] as const,
@@ -34,12 +33,10 @@ export const courseKeys = {
   educationalCoverageUnit: (userId: string | undefined, unitId: string) => ['facodi', 'educational-coverage-unit', userId, unitId] as const,
   resourceMaintenance: (userId: string | undefined, course: string, institution: string, status: string, type: string, page: number) => ['facodi', 'resource-maintenance', userId, course, institution, status, type, page] as const,
   outcomes: (learningObjectId: string) => ['facodi', 'published-study-outcomes', learningObjectId] as const,
-  resourceTopics: (params: ResourceTopicParams) => ['facodi', 'public-resource-topic-facets', params] as const,
   resourceContext: (id: string) => ['facodi', 'resource-context', id] as const,
   unitVideos: (learningObjectId: string) => ['facodi', 'unit-videos', learningObjectId] as const,
   channelVideos: (channel: string, excludeId: string) => ['facodi', 'channel-videos', channel, excludeId] as const,
   featuredVideos: (limit: number) => ['facodi', 'featured-videos', limit] as const,
-  topics: () => ['facodi', 'topics', 'public'] as const,
   detail: (slug: string) => ['facodi', 'course', slug] as const,
   courseUnits: (slug: string) => ['facodi', 'course-units', slug] as const,
   linkedAssets: (parentId: string, types: readonly string[]) => ['facodi', 'linked-catalog-assets', parentId, [...types].sort()] as const,

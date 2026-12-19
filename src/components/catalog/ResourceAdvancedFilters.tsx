@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { usePublicResourceTopics } from '@/features/courses/queries/usePublicResourceTopics';
+import { usePublicResourceTopics } from '@/features/library/useLibrary';
 import { StudyAreaFilters } from '@/components/catalog/StudyAreaFilters';
 import { FacetGroup, type Facet } from '@/components/catalog/FacetFilters';
 import { LANGUAGES, isLanguage } from '@/i18n/languages';

@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUpRight, BookOpenCheck, FlaskConical, ChevronDown, Sear
 import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useResources } from '@/features/courses/queries/useCourses';
+import { useResources } from '@/features/library/useLibrary';
 import { Pagination } from '@/components/course/Pagination';
 import { PageState } from '@/components/layout/PageState';
 import { SearchInput } from '@/components/catalog/SearchInput';

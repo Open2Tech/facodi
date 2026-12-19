@@ -20,8 +20,6 @@ export interface CatalogParams {
   course?: string; year?: number; semester?: number; sort?: UnitSort;
   status?: EditorialStatus; objectType?: string;
 }
-export type ResourceTopicParams = Pick<CatalogParams, 'search' | 'language'> & { objectType: string; area: string };
-export type ResourceTopicFacet = { value: string; count: number };
 /** Editorial study objectives, not institutional learning outcomes. */
 export type UnitOutcome = Pick<Tables['learning_outcomes']['Row'], 'id' | 'statement' | 'position'> & { metadata?: Tables['learning_outcomes']['Row']['metadata'] };
 export type CommunityReviewResult = Omit<Tables['community_review_results']['Row'], 'user_id'>;

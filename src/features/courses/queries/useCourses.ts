@@ -6,7 +6,7 @@ import { listCourseCurriculumArchives } from '@/entities/course/curriculumArchiv
 import type { CultureWithdrawalPayload } from '@/entities/course/cultureWithdrawal';
 import type { CultureReleasePayload } from '@/entities/course/cultureRelease';
 import type { CultureParams } from '@/entities/course/culture';
-import { listCommunityCourses, getResourceContext, listChannelVideos, listFeaturedVideos, listContainedVideos, changePublication, findContentOptions, getCatalogCounts, getCourse, listCourseUnits, getObjectTypeFacets, getOverview, getUnitFacets, getResource, listPublicCourses, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
+import { listCommunityCourses, getResourceContext, listChannelVideos, listFeaturedVideos, listContainedVideos, changePublication, findContentOptions, getCatalogCounts, getCourse, listCourseUnits, getObjectTypeFacets, getOverview, getUnitFacets, getResource, listPublicCourses, listEditorial, listUnits, saveContent } from '@/entities/course/course.api';
 import type { CatalogParams, ContentKind } from '@/entities/course/course.types';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
@@ -63,9 +63,6 @@ export function useCultureFacets(enabled = true) {
 export function useCultureResources(params: CultureParams, enabled = true) {
   return useQuery({ queryKey: courseKeys.culture(params), queryFn: ({ signal }) => listCultureResources(params, signal), enabled });
 }
-export function useResources(params: CatalogParams) {
-  return useQuery({ queryKey: courseKeys.resources(params), queryFn: ({ signal }) => listResources(params, signal), placeholderData: keepPreviousData });
-}
 export function useResourceContext(resource: { id: string; object_type: string } | null | undefined) {
   return useQuery({
     queryKey: courseKeys.resourceContext(resource?.id ?? ''),
@@ -97,9 +94,6 @@ export function useFeaturedVideos(limit = 8, enabled = true) {
 }
 export function useCatalogCounts() {
   return useQuery({ queryKey: courseKeys.counts(), queryFn: ({ signal }) => getCatalogCounts(signal), staleTime: 5 * 60_000 });
-}
-export function useTopics(enabled = true) {
-  return useQuery({ queryKey: courseKeys.topics(), queryFn: ({ signal }) => listTopics(6, signal), enabled, staleTime: 5 * 60_000 });
 }
 export function useCourseUnits(slug: string) {
   return useQuery({ queryKey: courseKeys.courseUnits(slug), queryFn: ({ signal }) => listCourseUnits(slug, signal), enabled: !!slug, staleTime: 5 * 60_000 });

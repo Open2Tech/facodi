@@ -6,6 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
 import { courseKeys } from '@/entities/course/course.keys';
+import { libraryKeys } from '@/entities/library/library.keys';
 import { contributionKeys } from '@/entities/contribution/contribution.keys';
 import { suggestionKeys } from '@/entities/suggestion/suggestion.keys';
 import { notesKeys } from '@/entities/notes/notes.keys';
@@ -29,7 +30,7 @@ describe.each(['playlist', 'suggestion'] as const)('%s review cache', kind => {
       ? [contributionKeys.pendingPlaylists('editor-a'), contributionKeys.myPlaylists('editor-a'), contributionKeys.playlistItems('editor-a', id)]
       : [suggestionKeys.queue('editor-a'), suggestionKeys.mine('editor-a'), suggestionKeys.autoPublished('editor-a')];
     const unrelatedKeys = [
-      courseKeys.resources({ search: '', language: '', page: 1 }),
+      libraryKeys.search({ search: '', language: '', page: 1 }),
       courseKeys.curricularProgress('editor-a', 'course-a'),
       notesKeys.mine('editor-a'),
       courseKeys.editor('editor-a', 'learning_objects', { search: '', language: '', page: 1 }),

@@ -6,7 +6,8 @@ import { useNearViewport } from '@/shared/hooks/useNearViewport';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
-import { useCatalogCounts, useCommunityCourses, usePublicCourses, useFeaturedVideos, useTopics } from '@/features/courses/queries/useCourses';
+import { useCatalogCounts, useCommunityCourses, usePublicCourses, useFeaturedVideos } from '@/features/courses/queries/useCourses';
+import { useFeaturedResourceTopics } from '@/features/library/useLibrary';
 import { VideoMosaic } from '@/components/resource/VideoMosaic';
 import { cn } from '@/lib/utils';
 import { SchoolPathways } from '@/components/course/SchoolPathways';
@@ -55,7 +56,7 @@ export default function Home() {
   const topicSection = useNearViewport(hash === '#topics');
   const communitySection = useNearViewport(hash === '#community-pathways-heading');
   const communityCourses = useCommunityCourses(communitySection.enabled);
-  const topics = useTopics(topicSection.enabled);
+  const topics = useFeaturedResourceTopics(topicSection.enabled);
   const videos = useFeaturedVideos(6, videoSection.enabled);
   const newsSection = useNearViewport(hash === '#latest-news');
   const news = usePublishedPublications({ limit: 3, enabled: newsSection.enabled });
@@ -149,7 +150,7 @@ export default function Home() {
         <h2 id="topics" className="text-3xl font-semibold tracking-[-0.02em]">{t('home.topicsTitle')}</h2>
         <p className="mt-3 max-w-prose text-brand-ink/85">{t('home.topicsDescription')}</p>
         <ul className="mt-7 flex flex-wrap gap-2.5">
-          {topics.data.map(({ tag, count }, index) => <li key={tag}>
+          {topics.data.map(({ value: tag, count }, index) => <li key={tag}>
             <Link to={`/resources?tag=${encodeURIComponent(tag)}`} className={cn(
               'inline-flex items-center gap-3 border border-brand-ink bg-brand-paper px-4 py-2 text-sm font-semibold text-brand-ink transition-colors',
               TOPIC_HOVER_TONES[index % TOPIC_HOVER_TONES.length],
