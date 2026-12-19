@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { getFormulaMathSnapshot } from '@/entities/module/formulaMathSnapshot';
 import { FormulaMath } from './FormulaMath';
 import { useTranslation } from 'react-i18next';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -10,6 +12,13 @@ export function FormulaReference({ formulas }: { formulas: Formula[] }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [copied, setCopied] = useState('');
+  const math = useQuery({
+    queryKey: ['facodi', 'labs', 'formula-mathml', 1],
+    queryFn: ({ signal }) => getFormulaMathSnapshot(signal),
+    enabled: formulas.length > 0,
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
   if (!formulas.length) return null;
   const categories = [...new Set(formulas.map(item => item.category))].sort();
   const visible = filterFormulas(formulas, search, category);
@@ -27,7 +36,7 @@ export function FormulaReference({ formulas }: { formulas: Formula[] }) {
     <ul className="mt-4 grid gap-3 sm:grid-cols-2">{visible.map(item => <li key={item.id} className="min-w-0 border border-input bg-card p-4">
       <p className="text-xs text-muted-foreground">{item.category}</p>
       <h3 className="mt-1 font-semibold">{item.title}</h3>
-      <FormulaMath latex={item.latex} />
+      <FormulaMath latex={item.latex} mathml={math.data?.get(item.latex)} />
       {item.notes && <p className="mt-3 text-sm text-muted-foreground">{item.notes}</p>}
       <button type="button" className="mt-3 min-h-11 text-sm font-semibold underline" onClick={async () => { try { await navigator.clipboard.writeText(item.latex); setCopied(item.id); } catch { setCopied('error'); } }}>{copied === item.id ? t('labs.formulas.copied', { defaultValue: 'Copiado' }) : t('labs.formulas.copy', { defaultValue: 'Copiar LaTeX' })}</button>
     </li>)}</ul>
