@@ -364,7 +364,7 @@ export default function SequenceDetails() {
               className="inline-flex items-center gap-2 underline underline-offset-4">{t('unit.openVideoPage')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
             {selected.youtubeUrl && !(selected.youtubeId && (progressReady || progress.isError || keepPlaying)) && <a href={selected.youtubeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 underline underline-offset-4">{t('video.watchOnYoutube')}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>}
           </p>
-          {!focusMode && selected.youtubeId && sequence.slug.startsWith('facodi-playlist-ifes-') &&
+          {!focusMode && selected.youtubeId && selected.showStudyReflection &&
             <div className="mt-7"><CreatorVideoReflection youtubeId={selected.youtubeId} /></div>}
         </div>
         <div className={cn('flex min-w-0 flex-col gap-3', !focusMode && 'lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:self-start')}>

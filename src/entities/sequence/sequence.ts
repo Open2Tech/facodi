@@ -45,6 +45,7 @@ export interface SequenceItem {
   durationSeconds?: number | null;
   /** Optional FACODI editorial exercise associated with this lesson. */
   activity?: string | null;
+  showStudyReflection?: boolean;
 }
 
 export interface SequenceUnit {
@@ -129,6 +130,7 @@ export function parseSequenceItems(value: Json): SequenceItem[] {
       videoId,
       slug: text(item.slug),
       activity: text(item.activity),
+      ...(item.show_study_reflection === true && { showStudyReflection: true }),
       youtubeId,
       title,
       channel: text(item.channel),

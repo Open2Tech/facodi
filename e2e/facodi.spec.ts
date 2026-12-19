@@ -1740,7 +1740,7 @@ test('editor reads the advisory analysis and approves a suggestion as a draft wi
   await expect(page.getByRole('heading', { name: 'No pending suggestions' })).toBeVisible();
 });
 
-async function mockSequenceJourney(page: Page) {
+async function mockSequenceJourney(page: Page, showReflection = false) {
   await mockAuth(page);
   const item = (position: number, id: string, title: string) => ({
     position, video_id: id, youtube_id: `abcdefghij${position}`, title, channel: 'Canal Aberto', language: 'pt',
@@ -1767,7 +1767,10 @@ async function mockSequenceJourney(page: Page) {
       if (request.postDataJSON().p_slug !== 'python-basics') return route.fulfill({ json: [] });
       return route.fulfill({ json: [{
         playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', playlist_description: 'Variables to functions.',
-        language: 'pt', verified_metadata_count: 2, items: [item(1, 'v1', 'Variables'), item(2, 'v2', 'Functions')],
+        language: 'pt', verified_metadata_count: 2, items: [
+          { ...item(1, 'v1', 'Variables'), show_study_reflection: showReflection },
+          item(2, 'v2', 'Functions'),
+        ],
         curricular_units: [{ unit_code: '101', unit_slug: 'programming-i', unit_title: 'Programming I', course_code: 'LESTI', course_slug: 'lesti' }],
         companion_guide: {
           slug: 'python-guide', title: 'Guide to Python basics', learningGoal: null, guidingQuestions: ['How do variables change?'],
@@ -1877,6 +1880,31 @@ test('focus mode preserves the selected lesson and the live embed', async ({ pag
   await expect(focus).toHaveAttribute('aria-pressed', 'false');
   await expect(iframe).toHaveAttribute('data-test-session', 'original');
   await expect(page).toHaveURL('/sequences/python-basics?v=v1');
+});
+
+test('native study guide and video reflection follow the selected lesson placement', async ({ page }) => {
+  const reads: unknown[] = [];
+  await mockSequenceJourney(page, true);
+  await page.route('**/rest/v1/rpc/get_public_course_creator_video_study_v1', async route => {
+    reads.push(route.request().postDataJSON());
+    await route.fulfill({ json: [{
+      video_id: 'abcdefghij1', video_title: 'Variables', study_topic_slug: 'reflection',
+      guiding_question: 'When does a variable change?', practice_activity: 'Change its value.',
+      editorial_playlists: [], syllabus_links: [], teacher_approved: false,
+    }] });
+  });
+  await page.goto('/sequences/python-basics?v=v2');
+  await expect(page.getByText('How do variables change?')).toBeVisible();
+  await expect(page.getByText('Lesson 2 of 2')).toBeVisible();
+  const panel = page.getByRole('region', { name: 'Guided video study' });
+  await expect(panel).toHaveCount(0);
+  expect(reads).toEqual([]);
+
+  await page.getByRole('list', { name: 'Lessons in this sequence' }).getByRole('button', { name: /Variables.*Canal Aberto/ }).click();
+  await expect(panel.getByText('When does a variable change?')).toBeVisible();
+  expect(reads).toEqual([{ p_youtube_id: 'abcdefghij1' }]);
+  await page.getByRole('button', { name: 'Focus mode' }).click();
+  await expect(panel).toHaveCount(0);
 });
 
 for (const width of [375, 1280]) {
