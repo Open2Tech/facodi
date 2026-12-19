@@ -58,6 +58,17 @@ for (const route of ['/pagina-que-nao-existe', '/courses/lesti/extra', '/my/nao-
   console.log('OK', route, response.status, '(noindex)');
 }
 
+const formulaMath = await get('/lab-formulas-mathml.json','application/json');
+assert.equal(formulaMath.response.status, 200);
+assert.match(formulaMath.response.headers.get('content-type') ?? '', /application\/json/i);
+const formulaSnapshot = JSON.parse(formulaMath.text);
+assert.equal(formulaSnapshot.version, 1);
+assert.ok(Array.isArray(formulaSnapshot.entries) && formulaSnapshot.entries.length > 0, 'Public formula renderings are missing');
+assert.ok(formulaSnapshot.entries.every(entry => typeof entry.latex === 'string' && typeof entry.mathml === 'string' && entry.mathml.startsWith('<math')));
+assert.ok(formulaMath.response.headers.get('x-robots-tag')?.includes('noindex'));
+assert.equal(new Set(formulaSnapshot.entries.map(entry => entry.latex)).size, formulaSnapshot.entries.length);
+console.log('FACODI Lab MathML:', formulaSnapshot.entries.length, 'unique expressions');
+
 const robots = await get('/robots.txt','text/plain');
 assert.equal(robots.response.status, 200);
 assert.ok(robots.text.includes(`Sitemap: ${canonical}/sitemap.xml`));

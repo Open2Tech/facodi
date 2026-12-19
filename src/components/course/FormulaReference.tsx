@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { getFormulaMathSnapshot } from '@/entities/module/formulaMathSnapshot';
+import { useFormulaMathSnapshot } from '@/features/modules/useModules';
 import { FormulaMath } from './FormulaMath';
 import { useTranslation } from 'react-i18next';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -12,13 +11,7 @@ export function FormulaReference({ formulas }: { formulas: Formula[] }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [copied, setCopied] = useState('');
-  const math = useQuery({
-    queryKey: ['facodi', 'labs', 'formula-mathml', 1],
-    queryFn: ({ signal }) => getFormulaMathSnapshot(signal),
-    enabled: formulas.length > 0,
-    staleTime: 10 * 60_000,
-    retry: false,
-  });
+  const math = useFormulaMathSnapshot(formulas.length > 0);
   if (!formulas.length) return null;
   const categories = [...new Set(formulas.map(item => item.category))].sort();
   const visible = filterFormulas(formulas, search, category);
