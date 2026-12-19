@@ -8,7 +8,7 @@ import { useSchoolStarterRecommendations } from '@/features/sequences/useSequenc
 import { usePreparationGoal } from '@/features/preparation/usePreparationGoal';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Button } from '@/components/ui/button';
-import type { PreparationGoalType, PreparationKnowledgeLevel } from '@/entities/preparation/preparation';
+import type { PreparationKnowledgeLevel } from '@/entities/preparation/preparation';
 
 type PreparationMode = 'enem' | 'vestibulares' | 'portugal' | 'concursos';
 
@@ -24,19 +24,29 @@ const ITA = 'https://www.ita.br/vestibular';
 const IME = 'https://vestibular.ime.eb.br';
 const CPNU = 'https://www.gov.br/gestao/pt-br/concursonacional';
 
+const PREPARATION_TARGETS = [
+  { key: 'enem', label: 'ENEM', slug: 'ensino-medio-brasil', goalType: 'enem' },
+  { key: 'fuvest', label: 'FUVEST', slug: null, goalType: 'vestibular' },
+  { key: 'unicamp', label: 'Vestibular da Unicamp', slug: null, goalType: 'vestibular' },
+  { key: 'unesp', label: 'Vestibular da Unesp', slug: null, goalType: 'vestibular' },
+  { key: 'uerj', label: 'Vestibular da UERJ', slug: null, goalType: 'vestibular' },
+  { key: 'ita', label: 'Vestibular do ITA', slug: null, goalType: 'vestibular' },
+  { key: 'ime', label: 'Vestibular do IME', slug: null, goalType: 'vestibular' },
+  { key: 'portugal', label: 'Exames nacionais — Portugal', slug: 'ensino-secundario-portugal', goalType: 'national_exam' },
+  { key: 'cpnu', label: 'CPNU', slug: null, goalType: 'public_exam' },
+] as const;
+
 export default function Prepara() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const preparation = usePreparationGoal();
   const [mode, setMode] = useState<PreparationMode>('enem');
   const [search, setSearch] = useState('');
-  const [goalType, setGoalType] = useState<PreparationGoalType>('enem');
-  const [targetSlug, setTargetSlug] = useState<string | null>('ensino-medio-brasil');
-  const [targetLabel, setTargetLabel] = useState('ENEM');
+  const [targetKey, setTargetKey] = useState<(typeof PREPARATION_TARGETS)[number]['key']>('enem');
   const [targetDate, setTargetDate] = useState('');
   const [weeklyMinutes, setWeeklyMinutes] = useState(300);
   const [knowledgeLevel, setKnowledgeLevel] = useState<PreparationKnowledgeLevel>('starting');
-  const [priorityAreas, setPriorityAreas] = useState<string[]>([]);
+  const [priorityAreas, setPriorityAreas] = useState('');
   const courses = usePublicCourses();
   const recommendations = useSchoolStarterRecommendations(true);
   const brSequences = (recommendations.data ?? []).filter(item => item.country === 'BR' && item.itemCount > 0).slice(0, 8);
@@ -46,13 +56,12 @@ export default function Prepara() {
   useEffect(() => {
     if (!preparation.data) return;
     const goal = preparation.data;
-    setGoalType(goal.goalType);
-    setTargetSlug(goal.targetSlug);
-    setTargetLabel(goal.targetLabel);
+    const target = PREPARATION_TARGETS.find(item => item.slug === goal.targetSlug || item.label === goal.targetLabel);
+    setTargetKey(target?.key ?? 'enem');
     setTargetDate(goal.targetDate ?? '');
     setWeeklyMinutes(goal.weeklyMinutes);
     setKnowledgeLevel(goal.knowledgeLevel);
-    setPriorityAreas(goal.priorityAreas);
+    setPriorityAreas(goal.priorityAreas.join(', '));
   }, [preparation.data]);
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -61,46 +70,18 @@ export default function Prepara() {
   };
   const submitGoal = (event: FormEvent) => {
     event.preventDefault();
+    const target = PREPARATION_TARGETS.find(item => item.key === targetKey) ?? PREPARATION_TARGETS[0];
     preparation.save.mutate({
-      goalType,
-      targetSlug,
-      targetLabel,
+      goalType: target.goalType,
+      targetSlug: target.slug,
+      targetLabel: target.label,
       targetDate: targetDate || null,
       weeklyMinutes,
       knowledgeLevel,
-      priorityAreas,
+      priorityAreas: priorityAreas.split(',').map(area => area.trim()).filter(Boolean).slice(0, 10),
     });
   };
-  const selectTarget = (value: string) => {
-    const targets: Record<string, { label: string; slug: string | null }> = {
-      enem: { label: 'ENEM', slug: 'ensino-medio-brasil' },
-      fuvest: { label: 'FUVEST', slug: null },
-      unicamp: { label: 'Vestibular da Unicamp', slug: null },
-      unesp: { label: 'Vestibular da Unesp', slug: null },
-      uerj: { label: 'Vestibular da UERJ', slug: null },
-      ita: { label: 'Vestibular do ITA', slug: null },
-      ime: { label: 'Vestibular do IME', slug: null },
-      portugal: { label: 'Exames nacionais — Portugal', slug: 'ensino-secundario-portugal' },
-      cpnu: { label: 'CPNU', slug: null },
-    };
-    const target = targets[value] ?? targets.enem;
-    setGoalType(value === 'enem' ? 'enem'
-      : value === 'portugal' ? 'national_exam'
-      : value === 'cpnu' ? 'public_exam'
-      : 'vestibular');
-    setTargetSlug(target.slug);
-    setTargetLabel(target.label);
-  };
   const modes: PreparationMode[] = ['enem', 'vestibulares', 'portugal', 'concursos'];
-  const targetValue = targetLabel === 'FUVEST' ? 'fuvest'
-    : targetLabel === 'Vestibular da Unicamp' ? 'unicamp'
-    : targetLabel === 'Vestibular da Unesp' ? 'unesp'
-    : targetLabel === 'Vestibular da UERJ' ? 'uerj'
-    : targetLabel === 'Vestibular do ITA' ? 'ita'
-    : targetLabel === 'Vestibular do IME' ? 'ime'
-    : targetLabel === 'Exames nacionais — Portugal' ? 'portugal'
-    : targetLabel === 'CPNU' ? 'cpnu'
-    : 'enem';
   return <>
     <StaticPageSeo path="/prepara" />
     <section className="border border-foreground bg-ink text-ink-foreground" aria-labelledby="prepara-title">
@@ -145,16 +126,8 @@ export default function Prepara() {
       {preparation.signedIn && <form onSubmit={submitGoal} className="grid gap-4 border-t border-foreground px-5 py-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <label className="grid gap-2 text-sm font-semibold">
           {t('preparationGoal.target')}
-          <NativeSelect value={targetValue} onChange={event => selectTarget(event.target.value)} aria-label={t('preparationGoal.target')}>
-            <option value="enem">ENEM</option>
-            <option value="fuvest">FUVEST</option>
-            <option value="unicamp">Vestibular da Unicamp</option>
-            <option value="unesp">Vestibular da Unesp</option>
-            <option value="uerj">Vestibular da UERJ</option>
-            <option value="ita">Vestibular do ITA</option>
-            <option value="ime">Vestibular do IME</option>
-            <option value="portugal">Exames nacionais — Portugal</option>
-            <option value="cpnu">CPNU</option>
+          <NativeSelect value={targetKey} onChange={event => setTargetKey(event.target.value as typeof targetKey)} aria-label={t('preparationGoal.target')}>
+            {PREPARATION_TARGETS.map(target => <option key={target.key} value={target.key}>{target.label}</option>)}
           </NativeSelect>
         </label>
         <label className="grid gap-2 text-sm font-semibold">
@@ -174,18 +147,11 @@ export default function Prepara() {
             {(['starting', 'developing', 'advanced'] as const).map(level => <option key={level} value={level}>{t(`preparationGoal.levels.${level}`)}</option>)}
           </NativeSelect>
         </label>
-        <fieldset className="sm:col-span-2 lg:col-span-3">
-          <legend className="text-sm font-semibold">{t('preparationGoal.priorityAreas')}</legend>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {['languages', 'humanities', 'naturalSciences', 'math', 'writing', 'technology', 'administrative'].map(area => {
-              const selected = priorityAreas.includes(area);
-              return <label key={area} className={`inline-flex min-h-11 items-center gap-2 border px-3 text-sm ${selected ? 'border-brand-ink bg-primary text-brand-ink' : 'border-input'}`}>
-                <input type="checkbox" checked={selected} onChange={event => setPriorityAreas(values => event.target.checked ? [...values, area] : values.filter(value => value !== area))} />
-                {t(`preparationGoal.areas.${area}`)}
-              </label>;
-            })}
-          </div>
-        </fieldset>
+        <label className="grid gap-2 text-sm font-semibold sm:col-span-2 lg:col-span-3">
+          {t('preparationGoal.priorityAreas')}
+          <input type="text" value={priorityAreas} onChange={event => setPriorityAreas(event.target.value)}
+            placeholder={t('prepara.areas.math')} className="h-11 border border-foreground bg-background px-3" />
+        </label>
         <div className="flex items-end">
           <button type="submit" disabled={preparation.save.isPending} className="min-h-11 w-full border border-brand-ink bg-primary px-4 text-sm font-semibold text-brand-ink hover:brightness-95 disabled:cursor-wait disabled:opacity-60">
             {preparation.save.isPending ? t('preparationGoal.saving') : t('preparationGoal.save')}

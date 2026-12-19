@@ -1078,15 +1078,6 @@
       "starting": "Je commence",
       "developing": "J’ai quelques bases",
       "advanced": "J’ai des bases solides"
-    },
-    "areas": {
-      "languages": "Langues",
-      "humanities": "Sciences humaines",
-      "naturalSciences": "Sciences naturelles",
-      "math": "Mathématiques",
-      "writing": "Rédaction",
-      "technology": "Technologie",
-      "administrative": "Administration"
     }
   },
   "prepara": {
