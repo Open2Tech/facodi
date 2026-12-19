@@ -7,7 +7,7 @@ Fast-start guide for AI coding agents in this repository. Keep changes small, fo
 - Product: FACODI, an open digital campus (courses, curricular units, learning objects).
 - Organization: Open 2 Technology (Open2 / O2T).
 - Stack: React, TypeScript, Vite, StyleX, Radix, legacy Tailwind, Supabase (Auth + `facodi` schema), TanStack Query.
-- Package manager: Bun only (`bun install`, `bun run <script>`, `bunx <tool>`). If missing from PATH: `export PATH="$HOME/.bun/bin:$PATH"`.
+- Package manager/runtime: Bun 1.5 (`bun install`, `bun run <script>`, `bunx <tool>`). If missing from PATH: `export PATH="$HOME/.bun/bin:$PATH"`.
 - Source of truth: [README.md](README.md), [AI_RULES.md](AI_RULES.md), [docs/CODEBASE.md](docs/CODEBASE.md), and scoped rules in [.github/instructions](.github/instructions).
 - Supabase project ref: `wvkjainfwsyiyfcmbtid`. No Odoo integration, no `public` schema data. FACODI Edge Functions: `facodi-submit-playlist` and `facodi-email-notifications` (invoked from `src/entities/contribution`); `facodi-email-notifications` also drains the private contributor outbox every minute via authenticated cron, independently of the cron-driven analysis worker `facodi-suggestion-analysis`; never call legacy Tube O2 functions.
 
@@ -40,7 +40,7 @@ For autonomous FACODI maintenance, consult the [operational checkpoint](supabase
 | E2E tests | `bun run test:e2e` |
 | Regenerate `facodi` types | `bun run db:types > src/integrations/supabase/types.ts` |
 
-- Targeted tests: `bunx vitest run <path-or-pattern>`; full `test`/`test:coverage` also run Node tests, so do not forward Vitest filters to those chained scripts.
+- Targeted UI tests: `bunx vitest run <path-or-pattern>`; Node-compatible script tests use `bun test` through `test:node`. Full `test`/`test:coverage` run both suites, so do not forward Vitest filters to those chained scripts.
 - Keep `bun.lock` as the only lockfile.
 - Never run `supabase config push --yes`; inspect the diff and preserve remote Auth/API settings (see [.github/instructions/backend.instructions.md](.github/instructions/backend.instructions.md)).
 
@@ -57,12 +57,12 @@ Never expose service-role or other secrets through `VITE_*`.
 
 ## Architecture Boundaries
 
-- `src/entities/*`: domain types, query keys, and Supabase API functions (`course`, `auth`, `facodi` access rules)
+- `src/entities/*`: domain types, query keys, and Supabase API functions; shared FACODI access and publication rules live in `src/entities/facodi`
 - `src/features/*`: TanStack Query hooks and orchestration (`auth`, `courses`)
 - `src/components/*`: UI by domain (`ui`, `layout`, `auth`, `course`, `editorial`)
 - `src/shared/*`: config, validation, navigation helpers, shared Supabase client, test utilities
 - `src/pages/*`: route-level pages, lazy-loaded in [src/App.tsx](src/App.tsx)
-- `src/i18n/*`: localization (pt, en, es, fr kept aligned)
+- `src/i18n/*`: localization (pt, en, es, fr kept aligned); `languages.ts` is the only list of supported languages
 
 ## Auth & Permissions
 
@@ -83,7 +83,7 @@ Never expose service-role or other secrets through `VITE_*`.
 
 - Reuse schemas from [src/shared/lib/validation.ts](src/shared/lib/validation.ts); forms use React Hook Form + Zod.
 - Server state via TanStack Query hooks in `src/features/*/queries`, keys from `src/entities/*/*.keys.ts` (covered by [src/entities/queryKeys.test.ts](src/entities/queryKeys.test.ts)).
-- ESLint forbids TanStack query/mutation hook imports in non-test components; cache prefetch via `useQueryClient` remains allowed.
+- The Bun-native lint command applies the ESLint-compatible project rules, including the ban on TanStack query/mutation hook imports in non-test components; cache prefetch via `useQueryClient` remains allowed.
 - Supabase access only in `src/entities/*/*.api.ts`, through [src/shared/api/supabase/supabaseClient.ts](src/shared/api/supabase/supabaseClient.ts); use `getSupabaseErrorMessage()` for errors.
 - Reuse FACODI primitives in `src/components/ui`. Use StyleX for new shared primitives and migrated components; reserve Tailwind and `cn()` for unmigrated surfaces.
 - Native choices use `NativeSelect` (`@/components/ui/native-select`); lint rejects raw `<select>`.

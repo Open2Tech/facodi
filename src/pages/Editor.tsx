@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, BookOpenCheck, ClipboardCheck, Lightbulb, ListVideo, UsersRound, HeartHandshake, MailCheck, Plus, ListOrdered } from 'lucide-react';
+import { ArrowUpRight, BookOpenCheck, ClipboardCheck, Lightbulb, ListVideo, UsersRound, HeartHandshake, MailCheck, Plus, ListOrdered, Newspaper } from 'lucide-react';
 import { EDITORIAL_STATUSES, type Content, type ContentKind, type EditorialStatus } from '@/entities/course/course.types';
+import { isPublicLearningObject } from '@/entities/facodi/publication';
 import { useContentMutations, useEditorial, useObjectTypeFacets } from '@/features/courses/queries/useCourses';
 import { ContentForm } from '@/components/editorial/ContentForm';
 import { StateSwatch, StatusBadge } from '@/components/editorial/StatusBadge';
@@ -30,7 +31,7 @@ type EditorParam = 'kind' | 'status' | 'type' | 'search' | 'page';
 function publicPath(kind: ContentKind, item: Content) {
   if (!item.published) return null;
   if (kind === 'courses' && item.status === 'active') return `/courses/${item.slug}`;
-  if (kind === 'learning_objects' && (item.status === 'active' || item.status === 'published')) return `/resources/${item.slug}`;
+  if (kind === 'learning_objects' && isPublicLearningObject(item)) return `/resources/${item.slug}`;
   return null;
 }
 
@@ -70,7 +71,7 @@ export default function Editor() {
   return <>
     <div className="mb-8 flex flex-wrap items-start justify-between gap-5">
       <div className="min-w-0"><h1 className="text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t('editor.heading')}</h1><p className="mt-3 max-w-prose text-muted-foreground">{t('editor.descriptionText')}</p></div>
-      {!editing && <div className="flex flex-wrap gap-2"><Button layout="contextual" variant="outline" asChild><Link to="/editor/culture"><ClipboardCheck className="h-4 w-4" aria-hidden="true" />{t('culture.review.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/study-paths"><BookOpenCheck className="h-4 w-4" />{t('studyReview.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/sequence-order"><ListOrdered className="h-4 w-4" />{t('editorSequenceOrder.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/course-quality"><ClipboardCheck className="h-4 w-4" />Revisão Ifes</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/playlists"><ListVideo className="h-4 w-4" />{t('playlistReview.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/suggestions"><Lightbulb className="h-4 w-4" />{t('suggestReview.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/project-credits"><UsersRound className="h-4 w-4" />{t('projectCredits.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/email-templates"><MailCheck className="h-4 w-4" />{t('editorEmails.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/community"><HeartHandshake className="h-4 w-4" />{t('communityJoin.openEditor')}</Link></Button><Button layout="contextual" disabled={publish.isPending} onClick={() => { save.reset(); setEditing('new'); }}><Plus />{t('editor.create')}</Button></div>}
+      {!editing && <div className="flex flex-wrap gap-2"><Button layout="contextual" variant="outline" asChild><Link to="/editor/culture"><ClipboardCheck className="h-4 w-4" aria-hidden="true" />{t('culture.review.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/study-paths"><BookOpenCheck className="h-4 w-4" />{t('studyReview.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/sequence-order"><ListOrdered className="h-4 w-4" />{t('editorSequenceOrder.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/course-quality"><ClipboardCheck className="h-4 w-4" />Revisão Ifes</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/playlists"><ListVideo className="h-4 w-4" />{t('playlistReview.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/suggestions"><Lightbulb className="h-4 w-4" />{t('suggestReview.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/project-credits"><UsersRound className="h-4 w-4" />{t('projectCredits.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/publications"><Newspaper className="h-4 w-4" />{t('editorPublications.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/email-templates"><MailCheck className="h-4 w-4" />{t('editorEmails.open')}</Link></Button><Button layout="contextual" variant="outline" asChild><Link to="/editor/community"><HeartHandshake className="h-4 w-4" />{t('communityJoin.openEditor')}</Link></Button><Button layout="contextual" disabled={publish.isPending} onClick={() => { save.reset(); setEditing('new'); }}><Plus />{t('editor.create')}</Button></div>}
     </div>
     <Tabs value={kind} onValueChange={value => {
       const selectedKind = kinds.find(kind => kind === value);

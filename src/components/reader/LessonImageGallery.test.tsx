@@ -41,6 +41,11 @@ describe('LessonImageGallery', () => {
     expect(screen.getByRole('link', { name: 'Abrir original' })).toHaveAttribute('href', images[0].originalUrl);
     expect(screen.queryByRole('button', { name: 'Próxima imagem' })).not.toBeInTheDocument();
   });
+  it('follows the content language instead of falling back to English', () => {
+    render(<LessonImageGallery images={images} language="es" />);
+    expect(screen.getByRole('button', { name: 'Imagen siguiente' })).toBeEnabled();
+    expect(screen.getByText('Imagen 1/2')).toBeVisible();
+  });
   it('does not load EXO images until the learner opts in', () => {
     render(<ExoDocumentationGallery language="pt" screens={[{ url: 'https://documentation.exosoftware.pt/20.0/pt_PT/_images/v19_edi_settings.png', alt: 'EDI', version: '19' }]} />);
     expect(screen.queryByRole('img')).not.toBeInTheDocument();

@@ -1276,3 +1276,33 @@ worktree or production data was removed.
   integration, repeat the per-endpoint browser sample on the served
   revision. Do not infer that this fixes the intermittent timeout or
   improves field LCP; physical PWA checks also remain pending.
+
+## Institutional and editorial activation — 2026-12-19
+
+- One common editorial model, `facodi.publications`, with categories,
+  per-locale `translations`, sources, SEO and cover fields, plus
+  `publication_people` (author, contributor, reviewer, translator,
+  curator, mentioned). Anon reads published rows only; editors manage
+  everything through `facodi.is_facodi_editor()`. There is no hard
+  delete: archiving is the retirement path.
+- The five recovered Odoo articles are published in PT with EN
+  translations and origin `recovered`. Their PT `seo_title` and
+  `seo_description` were written from each article's own text
+  (migration `20261219032707`, fills empty fields only). The Odoo
+  originals have no photographs, so there is no editorial cover; until an
+  editor adds one, published articles share a build-time FACODI title
+  card (`/og/news-<slug>.png`, same renderer as course and sequence
+  covers). Drafts get no generated card.
+- Public routes `/news`, `/news/:slug` and `/people/:slug`; a draft
+  preview is noindex and visible to editors only. The Home strip, About,
+  Footer and the Editor hub link to them. SEO snapshots, the sitemap,
+  llms, NewsArticle/Article/Person JSON-LD and `/news/feed.xml` (RSS)
+  come from published rows only.
+- Gustavo Scheidt was approved through `/editor/project-credits`, with
+  written confirmation from the founder on 2026-12-19 of the role
+  self-declared in PR #110. Bilal, Andreia, Sofia and Tércio remain
+  pending: no verified public source or authorization. Corvanis is
+  unchanged (no evidence of a formal partnership).
+- Next action: real photographs for the five articles, only with a
+  documented licence, and links between articles and courses/units only
+  when a real relationship exists.

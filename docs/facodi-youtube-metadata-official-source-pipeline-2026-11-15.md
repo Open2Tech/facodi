@@ -59,9 +59,9 @@ Tentei criar uma issue de manutenção no repositório, mas a API GitHub devolve
 Definir `YOUTUBE_API_KEY`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` **apenas em ambiente seguro**, nunca no React/Cloudflare cliente ou no repositório. Utilizar:
 
 ```bash
-node --test scripts/enrichment/youtube-data-api-utils.test.mjs
-node scripts/enrichment/youtube-data-api-sync.mjs --limit=50
-node scripts/enrichment/youtube-data-api-sync.mjs --apply --limit=50
+bun test ./scripts/enrichment/youtube-data-api-utils.test.mjs
+bun scripts/enrichment/youtube-data-api-sync.mjs --limit=50
+bun scripts/enrichment/youtube-data-api-sync.mjs --apply --limit=50
 ```
 
 A primeira execução é **somente leitura**. A terceira linha faz a sincronização, mas **não foi executada nesta sessão**. O código verifica `updated_at` antes de alterar um registo, preserva `status`, keywords, organização editorial e progresso e não despublica vídeos ausentes de uma resposta. Atualiza campos de publicação/duração/descrição apenas com dados presentes na resposta oficial e regista o tipo de licença e a permissão de incorporação numa estrutura `metadata.youtube_data_api_v3` separada. **Não** trata uma incorporação permitida como prova de reprodução em todos os países ou dispositivos.

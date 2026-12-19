@@ -24,6 +24,10 @@ const Sequences = lazy(() => import('@/pages/Sequences'));
 const SequenceDetails = lazy(() => import('@/pages/SequenceDetails'));
 const About = lazy(() => import('@/pages/About'));
 const Community = lazy(() => import('@/pages/Community'));
+const News = lazy(() => import('@/pages/News'));
+const NewsArticle = lazy(() => import('@/pages/NewsArticle'));
+const Person = lazy(() => import('@/pages/Person'));
+const EditorPublications = lazy(() => import('@/pages/EditorPublications'));
 const CommunityJoin = lazy(() => import('@/pages/CommunityJoin'));
 const EditorCommunity = lazy(() => import('@/pages/EditorCommunity'));
 const Notebook = lazy(() => import('@/pages/Notebook'));
@@ -87,6 +91,9 @@ export function AppRoutes() {
       {Object.entries(LEGACY_MY_ROUTES).map(([from, to]) => <Route key={from} path={from} element={<PersonalRedirect to={to} />} />)}
       <Route path="/about" element={<About />} />
       <Route path="/community" element={<Community />} />
+      <Route path="/news" element={<News key={sessionKey} />} />
+      <Route path="/news/:slug" element={<NewsArticle key={sessionKey} />} />
+      <Route path="/people/:slug" element={<Person key={sessionKey} />} />
       {LEGAL_DOCUMENTS.map(document => <Route key={document} path={legalPath(document)} element={<LegalPage document={document} />} />)}
       <Route path="/login" element={<Login />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
@@ -107,6 +114,7 @@ export function AppRoutes() {
       <Route element={<ProtectedRoute key={sessionKey} required="editor" />}>
         <Route path="/editor" element={<Editor />} />
         <Route path="/editor/culture" element={<EditorCulture />} />
+        <Route path="/editor/publications" element={<EditorPublications />} />
         <Route path="/editor/study-paths" element={<EditorStudyPaths />} />
         <Route path="/editor/sequence-order" element={<EditorSequenceOrder />} />
         <Route path="/editor/course-quality" element={<EditorCourseQuality />} />

@@ -1047,7 +1047,8 @@
     "explore": "Explorer",
     "tabs": "Espaces principaux",
     "back": "Retour",
-    "paths": "Parcours"
+    "paths": "Parcours",
+    "news": "Actualités"
   },
   "common": {
     "close": "Fermer",
@@ -1068,7 +1069,8 @@
     "shareFailed": "Impossible de partager le lien.",
     "yes": "Oui",
     "no": "Non",
-    "notFoundPaths": "Autres points de départ"
+    "notFoundPaths": "Autres points de départ",
+    "opensInNewTab": "(s’ouvre dans un nouvel onglet)"
   },
   "home": {
     "campus": "Un campus numérique ouvert",
@@ -1185,7 +1187,10 @@
     "ctaText": "Ce cours qui a tout éclairé à 23 h ou ce guide ouvert limpide ? Laisse une carte plus claire à la prochaine personne qui passera par là.",
     "videosTitle": "Des cours pour commencer tout de suite",
     "videosText": "Premiers cours des parcours éditoriaux, prêts à lancer avec le contexte de l’unité juste à côté.",
-    "videosCta": "Voir toutes les vidéos"
+    "videosCta": "Voir toutes les vidéos",
+    "newsTitle": "Actualités du projet",
+    "newsText": "Ce qui a changé dans FACODI, où elle a été présentée et qui la construit.",
+    "newsLink": "Toutes les actualités"
   },
   "reader": {
     "communityKicker": "Apprendre au-delà de la salle de classe",
@@ -1214,7 +1219,47 @@
     "debit": "Débit",
     "credit": "Crédit",
     "total": "Total",
-    "position": "Leçon {{number}} sur {{total}}"
+    "position": "Leçon {{number}} sur {{total}}",
+    "visualChallenge": "Défi visuel",
+    "visualChallengeHint": "Consulte les captures et leurs légendes avant de répondre.",
+    "review": {
+      "title": "Réviser tes connaissances",
+      "intro": "Révise les questions du parcours à ton rythme. Cette révision ne modifie pas la progression des leçons.",
+      "questions_one": "{{count}} question",
+      "questions_other": "{{count}} questions",
+      "begin": "Commencer la révision",
+      "hide": "Masquer la révision",
+      "resume": "Reprendre la révision",
+      "question": "Question {{current}}/{{total}}",
+      "firstAttempt": "Bonnes réponses du premier coup",
+      "next": "Question suivante",
+      "finish": "Voir le résultat",
+      "result": "Révision terminée",
+      "retry": "Recommencer la révision",
+      "revisit": "Revoir la leçon",
+      "topics": "Sujets à revoir",
+      "allCorrect": "Tu as répondu correctement à toutes les questions du premier coup.",
+      "saving": "Enregistrement du résultat…",
+      "saved": "Résultat enregistré dans le tableau de bord.",
+      "saveError": "Échec de l'enregistrement. Réessayer."
+    },
+    "gallery": {
+      "title": "Galerie d'images",
+      "previous": "Image précédente",
+      "next": "Image suivante",
+      "enlarge": "Agrandir l'image",
+      "original": "Ouvrir l'original",
+      "unavailable": "Impossible de charger l'image.",
+      "instructions": "Utilise les flèches pour naviguer et Échap pour fermer.",
+      "position": "Image {{current}}/{{total}}"
+    },
+    "exo": {
+      "heading": "Captures de la documentation EXO",
+      "show": "Voir les images EXO",
+      "hide": "Masquer les images",
+      "note": "Images chargées directement depuis la documentation d'origine. L'interface peut correspondre à une version antérieure.",
+      "version": "Capture identifiée comme v{{version}}"
+    }
   },
   "catalog": {
     "title": "Trouvez votre prochaine étape.",
@@ -2375,7 +2420,8 @@
     "communityEyebrow": "FACODI t'appartient aussi",
     "communityTitle": "Curieux et curieuses, bienvenue !",
     "communityDescription": "Nul besoin d'un titre pour aider : une bonne référence ou une correction réfléchie suffit pour commencer.",
-    "communityCta": "Découvrir la communauté"
+    "communityCta": "Découvrir la communauté",
+    "readNews": "Lire l’article"
   },
   "projectCommunity": {
     "nav": "Communauté",
@@ -5022,6 +5068,163 @@
       "error": "Impossible d'enregistrer la révision. Actualise la file et confirme les données.",
       "saving": "Enregistrement…",
       "confirm": "Confirmer et enregistrer"
+    }
+  },
+  "creatorLearning": {
+    "sequenceLabel": "Parcours d’apprentissage",
+    "sequenceEyebrow": "FACODI · Séquence éditoriale",
+    "sequenceTitle": "Apprendre avec cette séquence",
+    "openSequence": "Voir les cours organisés",
+    "guideLoading": "Chargement du guide…",
+    "guideError": "Le guide n’est pas disponible pour le moment. La séquence vidéo reste accessible.",
+    "guideEyebrow": "Guide d’étude original",
+    "guidingQuestions": "Questions directrices",
+    "activity": "Activité :",
+    "deliverable": "Livrable suggéré :",
+    "guideNotice": "Matériel complémentaire FACODI, pas encore validé par des enseignants. Les vidéos appartiennent à leurs créateurs.",
+    "videoLabel": "Étude guidée de la vidéo",
+    "videoEyebrow": "FACODI · Activité indépendante",
+    "videoTitle": "Après le visionnage",
+    "partOf": "Cette vidéo fait partie de",
+    "videoNotice": "Cette activité a été créée à partir du thème et de sources externes ; ce n’est ni une transcription ni une évaluation officielle de l’Ifes."
+  },
+  "news": {
+    "title": "Actualités",
+    "description": "Lancements, événements et récits de FACODI, racontés à partir de faits documentés, sources à l’appui.",
+    "feed": "S’abonner par RSS",
+    "filter": "Catégorie",
+    "allCategories": "Toutes",
+    "archive": "Archives",
+    "read": "Lire l’article",
+    "more": "Autres actualités",
+    "details": "Détails de la publication",
+    "people": "Personnes",
+    "institutions": "Institutions",
+    "milestones": "Étape du projet",
+    "sources": "Sources",
+    "tags": "Mots-clés",
+    "provenance": "Provenance",
+    "recovered": "Récupérée des anciennes archives éditoriales de FACODI, avec le texte et la date d’origine.",
+    "fallback": "Cette publication n’a pas encore de version dans votre langue. Vous lisez l’édition originale en {{language}}.",
+    "preview": "Aperçu éditorial : cette publication est à l’état « {{state}} » et n’est pas publique.",
+    "empty": "Aucune actualité publiée pour le moment.",
+    "emptyDescription": "Quand l’équipe publiera une actualité vérifiée, elle apparaîtra ici.",
+    "error": "Impossible de charger les actualités.",
+    "categories": {
+      "update": "Mise à jour",
+      "milestone": "Étape",
+      "event": "Événement",
+      "partnership": "Partenariat",
+      "initiative": "Initiative",
+      "story": "Récit",
+      "announcement": "Communiqué"
+    },
+    "roles": {
+      "author": "Auteur·rice",
+      "contributor": "Contribution",
+      "reviewer": "Relecture",
+      "translator": "Traduction",
+      "curator": "Curation",
+      "maintainer": "Maintenance",
+      "subject": "À la une",
+      "institution": "Institution"
+    }
+  },
+  "people": {
+    "links": "Liens",
+    "publications": "Dans FACODI",
+    "linkKinds": {
+      "linkedin": "LinkedIn",
+      "github": "GitHub",
+      "website": "Site web",
+      "orcid": "ORCID"
+    }
+  },
+  "editorPublications": {
+    "open": "Actualités et publications",
+    "title": "Actualités et publications",
+    "description": "Rédigez, traduisez et publiez les actualités de FACODI. Chaque publication commence en brouillon ; seuls les faits sourcés doivent atteindre le public.",
+    "create": "Nouvelle publication",
+    "new": "Nouvelle publication",
+    "newDraft": "Elle sera enregistrée comme brouillon manuel. Vous pourrez la prévisualiser avant de la publier.",
+    "empty": "Aucune publication pour le moment.",
+    "summary_one": "{{count}} publication · {{incomplete}} avec des lacunes",
+    "summary_other": "{{count}} publications · {{incomplete}} avec des lacunes",
+    "complete": "Aucune lacune éditoriale.",
+    "gapsLabel": "Lacunes éditoriales",
+    "recovered": "récupérée",
+    "view": "Voir",
+    "preview": "Prévisualiser",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "translated": "traduite",
+    "confirmArchive": "Archiver « {{title}} » ? Elle ne sera plus publique, mais ne sera pas supprimée.",
+    "addCredit": "Ajouter une personne ou une institution",
+    "removeCredit": "Retirer le crédit",
+    "chooseProfile": "Choisissez un profil",
+    "states": {
+      "draft": "Brouillon",
+      "published": "Publiée",
+      "archived": "Archivée"
+    },
+    "actions": {
+      "published": "Publier",
+      "draft": "Dépublier",
+      "archived": "Archiver"
+    },
+    "gaps": {
+      "translation": "Sans traduction",
+      "cover": "Sans image de couverture",
+      "sources": "Sans sources",
+      "seo": "Sans métadonnées SEO",
+      "people": "Sans personnes associées"
+    },
+    "precision": {
+      "day": "Jour exact",
+      "month": "Mois seulement",
+      "year": "Année seulement"
+    },
+    "sections": {
+      "edition": "Édition originale",
+      "people": "Personnes et institutions",
+      "sources": "Sources, mots-clés et couverture",
+      "translation": "Traductions",
+      "seo": "Recherche et partage"
+    },
+    "fields": {
+      "title": "Titre",
+      "summary": "Résumé",
+      "body": "Texte (HTML simple)",
+      "slug": "Slug",
+      "category": "Catégorie",
+      "language": "Langue d’origine",
+      "date": "Date",
+      "precision": "Précision de la date",
+      "profile": "Profil",
+      "role": "Rôle",
+      "sources": "Sources",
+      "tags": "Mots-clés",
+      "cover": "Image de couverture",
+      "coverAlt": "Texte alternatif de la couverture",
+      "translationLanguage": "Langue de la traduction",
+      "seoTitle": "Titre SEO",
+      "seoDescription": "Description SEO"
+    },
+    "hints": {
+      "summary": "Une ou deux phrases ; affichées dans les listes et lors du partage.",
+      "body": "Paragraphes, listes, h2/h3, citations et liens. Tout le reste est supprimé à la publication.",
+      "slug": "Adresse stable sous /news/… ; évitez de la modifier après publication.",
+      "precision": "Utilisez le mois ou l’année quand la source ne précise pas le jour.",
+      "people": "Seuls les profils publics et vérifiés sont proposés. Une personne peut avoir plusieurs rôles.",
+      "sources": "Une par ligne : « Description | https://… » ou un chemin du site.",
+      "tags": "Séparés par des virgules.",
+      "cover": "URL https:// ou chemin du site (/…). Utilisez uniquement des images autorisées.",
+      "translation": "Une traduction n’est affichée que lorsqu’elle a un titre. Les noms propres et les désignations officielles ne se traduisent pas."
+    },
+    "errors": {
+      "sources": "Chaque ligne doit contenir une description, « | » et une URL valide.",
+      "duplicateCredit": "Une même personne ne peut pas avoir deux fois le même rôle.",
+      "coverAlt": "Décrivez l’image de couverture."
     }
   }
 }

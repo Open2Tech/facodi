@@ -1047,7 +1047,8 @@
     "explore": "Explore",
     "tabs": "Main areas",
     "back": "Back",
-    "paths": "Paths"
+    "paths": "Paths",
+    "news": "News"
   },
   "common": {
     "close": "Close",
@@ -1068,7 +1069,8 @@
     "shareFailed": "Could not share the link.",
     "yes": "Yes",
     "no": "No",
-    "notFoundPaths": "Other starting points"
+    "notFoundPaths": "Other starting points",
+    "opensInNewTab": "(opens in a new tab)"
   },
   "home": {
     "campus": "An open digital campus",
@@ -1185,7 +1187,10 @@
     "ctaText": "That lecture that finally made things click at 11pm, or the open guide that explained it better than a dozen slides? Leave a clearer map for whoever comes next.",
     "videosTitle": "Lessons to start right away",
     "videosText": "Opening lessons from curated study trails, ready to play with full curricular unit context right beside you.",
-    "videosCta": "See all videos"
+    "videosCta": "See all videos",
+    "newsTitle": "Project news",
+    "newsText": "What changed in FACODI, where it was presented, and who is building it.",
+    "newsLink": "All news"
   },
   "reader": {
     "communityKicker": "Learning beyond the classroom",
@@ -1214,7 +1219,47 @@
     "debit": "Debit",
     "credit": "Credit",
     "total": "Total",
-    "position": "Lesson {{number}} of {{total}}"
+    "position": "Lesson {{number}} of {{total}}",
+    "visualChallenge": "Visual challenge",
+    "visualChallengeHint": "Review the screenshots and their captions before answering.",
+    "review": {
+      "title": "Review your knowledge",
+      "intro": "Review the pathway questions at your own pace. This review does not change lesson progress.",
+      "questions_one": "{{count}} question",
+      "questions_other": "{{count}} questions",
+      "begin": "Start review",
+      "hide": "Hide review",
+      "resume": "Resume review",
+      "question": "Question {{current}}/{{total}}",
+      "firstAttempt": "Correct on the first attempt",
+      "next": "Next question",
+      "finish": "View results",
+      "result": "Review complete",
+      "retry": "Restart review",
+      "revisit": "Revisit lesson",
+      "topics": "Topics to revisit",
+      "allCorrect": "You answered every question correctly on the first attempt.",
+      "saving": "Saving result…",
+      "saved": "Result saved to dashboard.",
+      "saveError": "Could not save. Try again."
+    },
+    "gallery": {
+      "title": "Image gallery",
+      "previous": "Previous image",
+      "next": "Next image",
+      "enlarge": "Enlarge image",
+      "original": "Open original",
+      "unavailable": "The image could not be loaded.",
+      "instructions": "Use the arrow keys to navigate and Escape to close.",
+      "position": "Image {{current}}/{{total}}"
+    },
+    "exo": {
+      "heading": "EXO documentation screenshots",
+      "show": "Show EXO images",
+      "hide": "Hide images",
+      "note": "Images loaded directly from the original documentation. The interface may be from an earlier version.",
+      "version": "Screenshot identified as v{{version}}"
+    }
   },
   "catalog": {
     "title": "Find your next step.",
@@ -2375,7 +2420,8 @@
     "communityEyebrow": "FACODI is yours too",
     "communityTitle": "Curious minds welcome.",
     "communityDescription": "You don't need a title to contribute. A good reference, a thoughtful correction or a helpful idea can make a difference.",
-    "communityCta": "Meet the community"
+    "communityCta": "Meet the community",
+    "readNews": "Read the story"
   },
   "projectCommunity": {
     "nav": "Community",
@@ -5022,6 +5068,163 @@
       "error": "Could not record the review. Refresh the queue and confirm the data.",
       "saving": "Saving…",
       "confirm": "Confirm and save"
+    }
+  },
+  "creatorLearning": {
+    "sequenceLabel": "Learning pathway",
+    "sequenceEyebrow": "FACODI · Editorial sequence",
+    "sequenceTitle": "Learn with this sequence",
+    "openSequence": "View organised lessons",
+    "guideLoading": "Loading the guide…",
+    "guideError": "The guide is not available right now. The video sequence is still accessible.",
+    "guideEyebrow": "Original study guide",
+    "guidingQuestions": "Guiding questions",
+    "activity": "Activity:",
+    "deliverable": "Suggested deliverable:",
+    "guideNotice": "Supplementary FACODI material, not yet validated by teachers. The videos belong to their creators.",
+    "videoLabel": "Guided video study",
+    "videoEyebrow": "FACODI · Independent activity",
+    "videoTitle": "After watching",
+    "partOf": "This video is part of",
+    "videoNotice": "This activity was created from the topic and external sources; it is not an official Ifes transcript or assessment."
+  },
+  "news": {
+    "title": "News",
+    "description": "Releases, events and stories from FACODI, told from documented facts with their sources.",
+    "feed": "Subscribe via RSS",
+    "filter": "Category",
+    "allCategories": "All",
+    "archive": "Archive",
+    "read": "Read the story",
+    "more": "More news",
+    "details": "Publication details",
+    "people": "People",
+    "institutions": "Institutions",
+    "milestones": "Project milestone",
+    "sources": "Sources",
+    "tags": "Tags",
+    "provenance": "Provenance",
+    "recovered": "Recovered from the previous FACODI editorial archive, with its original text and date.",
+    "fallback": "This publication has no version in your language yet. You are reading the original edition in {{language}}.",
+    "preview": "Editorial preview: this publication is {{state}} and not public.",
+    "empty": "No news published yet.",
+    "emptyDescription": "When the team publishes a verified story, it will appear here.",
+    "error": "The news could not be loaded.",
+    "categories": {
+      "update": "Update",
+      "milestone": "Milestone",
+      "event": "Event",
+      "partnership": "Partnership",
+      "initiative": "Initiative",
+      "story": "Story",
+      "announcement": "Announcement"
+    },
+    "roles": {
+      "author": "Author",
+      "contributor": "Contributor",
+      "reviewer": "Reviewer",
+      "translator": "Translator",
+      "curator": "Curator",
+      "maintainer": "Maintainer",
+      "subject": "Featured",
+      "institution": "Institution"
+    }
+  },
+  "people": {
+    "links": "Links",
+    "publications": "At FACODI",
+    "linkKinds": {
+      "linkedin": "LinkedIn",
+      "github": "GitHub",
+      "website": "Website",
+      "orcid": "ORCID"
+    }
+  },
+  "editorPublications": {
+    "open": "News and publications",
+    "title": "News and publications",
+    "description": "Write, translate and publish FACODI news. Every publication starts as a draft; only sourced facts should reach the public.",
+    "create": "New publication",
+    "new": "New publication",
+    "newDraft": "It will be saved as a manual draft. You can preview it before publishing.",
+    "empty": "No publications yet.",
+    "summary_one": "{{count}} publication · {{incomplete}} with gaps",
+    "summary_other": "{{count}} publications · {{incomplete}} with gaps",
+    "complete": "No editorial gaps.",
+    "gapsLabel": "Editorial gaps",
+    "recovered": "recovered",
+    "view": "View",
+    "preview": "Preview",
+    "save": "Save",
+    "saving": "Saving…",
+    "translated": "translated",
+    "confirmArchive": "Archive “{{title}}”? It stops being public but is not deleted.",
+    "addCredit": "Add a person or institution",
+    "removeCredit": "Remove credit",
+    "chooseProfile": "Choose a profile",
+    "states": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "actions": {
+      "published": "Publish",
+      "draft": "Unpublish",
+      "archived": "Archive"
+    },
+    "gaps": {
+      "translation": "No translation",
+      "cover": "No cover image",
+      "sources": "No sources",
+      "seo": "No SEO metadata",
+      "people": "No people linked"
+    },
+    "precision": {
+      "day": "Exact day",
+      "month": "Month only",
+      "year": "Year only"
+    },
+    "sections": {
+      "edition": "Original edition",
+      "people": "People and institutions",
+      "sources": "Sources, tags and cover",
+      "translation": "Translations",
+      "seo": "Search and sharing"
+    },
+    "fields": {
+      "title": "Title",
+      "summary": "Summary",
+      "body": "Text (simple HTML)",
+      "slug": "Slug",
+      "category": "Category",
+      "language": "Original language",
+      "date": "Date",
+      "precision": "Date precision",
+      "profile": "Profile",
+      "role": "Role",
+      "sources": "Sources",
+      "tags": "Tags",
+      "cover": "Cover image",
+      "coverAlt": "Cover alt text",
+      "translationLanguage": "Translation language",
+      "seoTitle": "SEO title",
+      "seoDescription": "SEO description"
+    },
+    "hints": {
+      "summary": "One or two sentences; shown in listings and when shared.",
+      "body": "Paragraphs, lists, h2/h3, quotes and links. Anything else is removed when published.",
+      "slug": "Stable address under /news/…; avoid changing it after publishing.",
+      "precision": "Use month or year when the source does not give the day.",
+      "people": "Only public, verified profiles are listed. One person can hold several roles.",
+      "sources": "One per line: “Description | https://…” or a site path.",
+      "tags": "Comma separated.",
+      "cover": "An https:// URL or a site path (/…). Use authorised images only.",
+      "translation": "A translation is shown only once it has a title. Proper names and official designations are not translated."
+    },
+    "errors": {
+      "sources": "Each line needs a description, “|” and a valid URL.",
+      "duplicateCredit": "The same person cannot hold the same role twice.",
+      "coverAlt": "Describe the cover image."
     }
   }
 }

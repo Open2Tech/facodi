@@ -13,6 +13,7 @@ const STATIC_COPY = {
   '/sequences': ['sequences.title', 'sequences.description'],
   '/about': ['projectSeo.about.title', 'projectSeo.about.description'],
   '/community': ['projectSeo.community.title', 'projectSeo.community.description'],
+  '/news': ['news.title', 'news.description'],
 } as const;
 
 export type StaticSeoPath = keyof typeof STATIC_COPY | `/${LegalDocumentId}`;

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { safeExternalUrl } from '@/shared/lib/navigation';
+import { LANGUAGE_CODES } from '@/i18n/languages';
 
 /**
  * Shared validation schemas for consistent validation across the application
@@ -92,7 +93,7 @@ export const resourceSuggestionSchema = z.object({
   author: z.string().trim().max(160, 'validation.tooLong'),
   license: z.string().trim().max(80, 'validation.tooLong'),
   objectType: z.enum(['video', 'document', 'external_resource']),
-  language: z.union([z.enum(['pt', 'en', 'es', 'fr']), z.literal('')]),
+  language: z.union([z.enum(LANGUAGE_CODES), z.literal('')]),
   tags: z.string().max(400, 'validation.tooLong'),
   courseId: z.union([z.uuid(), z.literal('')]),
   unitId: z.union([z.uuid(), z.literal('')]),
@@ -117,3 +118,40 @@ export const cultureReleaseDecisionSchema = z.object({
   note: z.string().trim().min(20, 'validation.tooShort').max(2000, 'validation.tooLong'),
 });
 export type CultureReleaseDecision = z.infer<typeof cultureReleaseDecisionSchema>;
+
+const sitePathOrUrl = (value: string) => (value.startsWith('/') && !value.startsWith('//')) || !!safeExternalUrl(value);
+/** One reference per line as `label | url`; the last `|` separates the URL so labels may contain one. */
+export const sourceLinesSchema = z.string().max(20000, 'validation.tooLong').refine(text => text.split('\n').every(line => {
+  if (!line.trim()) return true;
+  const at = line.lastIndexOf('|');
+  return at > 0 && !!line.slice(0, at).trim() && sitePathOrUrl(line.slice(at + 1).trim());
+}), 'editorPublications.errors.sources');
+
+const translationSchema = z.object({
+  title: z.string().trim().max(220, 'validation.tooLong').refine(value => !value || value.length >= 3, 'validation.tooShort'),
+  summary: z.string().max(600, 'validation.tooLong'),
+  body_html: z.string().max(200000, 'validation.tooLong'),
+});
+
+export const publicationSchema = z.object({
+  title: z.string().trim().min(3, 'validation.tooShort').max(220, 'validation.tooLong'),
+  slug: contentSchema.shape.slug,
+  category: z.enum(['update', 'milestone', 'event', 'partnership', 'initiative', 'story', 'announcement']),
+  original_language: z.enum(['pt', 'en', 'es', 'fr']),
+  summary: z.string().trim().min(1, 'validation.required').max(600, 'validation.tooLong'),
+  body_html: z.string().max(200000, 'validation.tooLong'),
+  published_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'validation.required'),
+  date_precision: z.enum(['day', 'month', 'year']),
+  cover_image_url: z.string().trim().refine(value => !value || (sitePathOrUrl(value) && !value.startsWith('http:')), 'validation.url'),
+  cover_image_alt: z.string().trim().max(300, 'validation.tooLong'),
+  tags: z.string().max(500, 'validation.tooLong'),
+  sources: sourceLinesSchema,
+  seo_title: z.string().trim().max(70, 'validation.tooLong'),
+  seo_description: z.string().trim().max(170, 'validation.tooLong'),
+  translations: z.object({ pt: translationSchema, en: translationSchema, es: translationSchema, fr: translationSchema }),
+  people: z.array(z.object({
+    profile_id: z.uuid('validation.required'),
+    role: z.enum(['author', 'contributor', 'reviewer', 'translator', 'curator', 'maintainer', 'subject', 'institution']),
+  })).max(30).refine(rows => new Set(rows.map(row => `${row.profile_id}:${row.role}`)).size === rows.length, 'editorPublications.errors.duplicateCredit'),
+}).refine(values => !values.cover_image_url || !!values.cover_image_alt, { message: 'editorPublications.errors.coverAlt', path: ['cover_image_alt'] });
+export type PublicationFormValues = z.infer<typeof publicationSchema>;

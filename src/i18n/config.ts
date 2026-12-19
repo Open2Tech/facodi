@@ -1,6 +1,7 @@
 import i18n, { type BackendModule } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { PREFERENCE_KEYS, readPreference, writePreference } from '@/shared/lib/preferenceStorage';
+import { LANGUAGE_CODES } from './languages';
 
 import translation_en from './locales/en.json';
 
@@ -33,7 +34,7 @@ export const i18nReady = i18n
   .init({
     resources,
     partialBundledLanguages: true,
-    supportedLngs: ['pt', 'en', 'es', 'fr'],
+    supportedLngs: [...LANGUAGE_CODES],
     load: 'languageOnly',
     initAsync: false,
     lng: readPreference(PREFERENCE_KEYS.language) || 'pt', // default language
@@ -43,13 +44,6 @@ export const i18nReady = i18n
       escapeValue: false, // react already safes from xss
     },
   });
-
-export const INTERFACE_LANGUAGES = [
-  { code: 'pt', label: 'Português' },
-  { code: 'en', label: 'English' },
-  { code: 'es', label: 'Español' },
-  { code: 'fr', label: 'Français' },
-] as const;
 
 export function setInterfaceLanguage(code: string) {
   writePreference(PREFERENCE_KEYS.language, code);

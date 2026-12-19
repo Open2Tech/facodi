@@ -8,7 +8,9 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
 - [src/app/providers](../src/app/providers): QueryClient, i18n, Auth, tema, metadata e notificações.
 - [src/integrations/supabase](../src/integrations/supabase): cliente único e tipos
   gerados do schema remoto `facodi`, reexportados pelo módulo shared.
-- [src/entities/facodi](../src/entities/facodi): autorização por `app_metadata.role`.
+- [src/entities/facodi](../src/entities/facodi): autorização por `app_metadata.role`
+  e a regra partilhada de visibilidade de learning objects; RLS continua a ser
+  a autoridade de publicação no Supabase.
 - [src/entities/auth](../src/entities/auth): chamadas ao Supabase Auth nativo
   (conta, mudança de email com reenvio, sessões noutros dispositivos) e
   `authErrorKey()`, que converte códigos de erro Auth em keys i18n; mensagens
@@ -195,6 +197,10 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   verifica a separação dos chunks e a política de precache/preload.
   A separação reduz o JS inicial do HTML, mas visitantes PT continuam a
   carregar o português e o fallback inglês; não implica melhoria de LCP.
+- [src/i18n/languages.ts](../src/i18n/languages.ts): fonte única dos quatro
+  idiomas (interface e conteúdo), com endónimos, `isLanguage()` e
+  `resolveLanguage()`. O leitor de cursos traduz a sua interface no idioma do
+  curso com `useTranslation(undefined, { lng })`, não com dicionários locais.
 
 Consultas públicas têm filtros explícitos mesmo em sessões editoriais.
 Consultas editoriais têm keys com identidade, cancelamento e limpeza de cache.
@@ -347,7 +353,8 @@ contratos Data API, validação, navegação e HTML. MSW simula respostas HTTP,
 sem necessidade de utilizadores remotos. Playwright cobre navegação e
 responsividade. Estes testes não substituem a matriz RLS com sessões reais.
 
-O workflow `CI` concentra lint, tipos, cobertura Vitest, testes Node, emails e
+O workflow `CI` concentra `bun lint`, `bun check`, cobertura Vitest, testes
+Node-compatíveis em `bun test`, emails e
 orçamentos do bundle. Corre em todos os PRs e nos pushes para `facodi`, evitando
 repetir a mesma suite no push da branch de um PR. `test` e `test:coverage`
 partilham `test:node`; a cobertura substitui, em vez de duplicar, a execução
@@ -355,6 +362,15 @@ unitária no CI. Para um teste isolado usa `bunx vitest run <caminho>`.
 O workflow Cloudflare mantém o build e toda a matriz Playwright, sem repetir
 lint, tipos e testes unitários. O antigo workflow `FACODI validation` foi
 retirado porque todos os seus checks já estão cobertos por estes dois.
+
+Bun 1.5 é a versão definida em `package.json`, no Docker e em todos os
+workflows. `bun test` executa os testes de scripts que usam APIs compatíveis
+com Node. A suite React/StyleX permanece em Vitest: a sonda de migração
+demonstrou que `bun test` sem o plugin StyleX falha em `stylex.defineVars`.
+Vite, StyleX, Vitest e Playwright continuam no frontend especializado; Cloudflare
+Workers e Supabase Edge Functions mantêm os respetivos runtimes. A matriz,
+as decisões e as métricas estão em
+[facodi-bun-first.md](facodi-bun-first.md).
 
 Após cada push em `facodi`, o workflow de smoke espera pelo check bem-sucedido
 da Cloudflare para o mesmo commit e confirma que `/build-revision.txt` serve

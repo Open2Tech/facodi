@@ -15,7 +15,8 @@ import { navigationClass, styles, type NavigationTone } from './SiteHeader.style
 import { useStandalone } from '@/shared/lib/pwa';
 import { useAuth } from '@/features/auth/useAuth';
 import { canAccessFacodiRoute } from '@/entities/facodi/access';
-import { INTERFACE_LANGUAGES, setInterfaceLanguage } from '@/i18n/config';
+import { setInterfaceLanguage } from '@/i18n/config';
+import { LANGUAGES } from '@/i18n/languages';
 import { useTheme } from '@/shared/theme/theme';
 import { MY_ROUTES, mobileTabs } from '@/shared/lib/navigation';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -28,7 +29,7 @@ function LanguageSelect({ compact = false }: { compact?: boolean }) {
     {!compact && <span>{t('common.language')}</span>}
     <NativeSelect aria-label={compact ? t('common.language') : undefined} xstyle={[styles.languageSelect, compact && styles.compactLanguageSelect]}
       value={i18n.language.split('-')[0]} onChange={event => setInterfaceLanguage(event.target.value)}>
-      {INTERFACE_LANGUAGES.map(({ code, label }) => <option key={code} value={code}>{compact ? code.toUpperCase() : label}</option>)}
+      {LANGUAGES.map(({ code, label }) => <option key={code} value={code}>{compact ? code.toUpperCase() : label}</option>)}
     </NativeSelect>
   </label>;
 }

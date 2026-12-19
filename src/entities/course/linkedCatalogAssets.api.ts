@@ -1,4 +1,5 @@
 import type { Json } from '@/integrations/supabase/types';
+import { isPublicLearningObject, PUBLIC_LEARNING_OBJECT_STATUSES } from '@/entities/facodi/publication';
 import { readReadingPriority, type ReadingPriority } from './readingPriority';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { readAllPages } from '@/shared/api/supabase/pagination';
@@ -25,7 +26,7 @@ export async function listCommunityOverviewData(courseIds: string[], signal?: Ab
     const batch = await readAllPages((from, to) => supabase.from('learning_object_relations')
       .select('parent_object_id,child_object_id,position,child:learning_objects!learning_object_relations_child_object_id_fkey!inner(id)')
       .in('parent_object_id', ids.slice(offset, offset + 60)).eq('relation_type', 'contains')
-      .eq('child.object_type', 'module').eq('child.published', true).in('child.status', ['active', 'published'])
+      .eq('child.object_type', 'module').eq('child.published', true).in('child.status', PUBLIC_LEARNING_OBJECT_STATUSES)
       .order('parent_object_id').order('position', { nullsFirst: false }).order('child_object_id')
       .range(from, to).abortSignal(signal));
     relations.push(...batch);
@@ -51,8 +52,7 @@ export async function listModuleProgression(moduleId: string, signal?: AbortSign
   for (const relation of relations) {
     const incoming = relation.child_object_id === moduleId;
     const object = incoming ? relation.parent : relation.child;
-    if (!object || object.id === moduleId || object.object_type !== 'module' || !object.published
-      || !['active', 'published'].includes(object.status)) continue;
+    if (!object || object.id === moduleId || object.object_type !== 'module' || !isPublicLearningObject(object)) continue;
     const group = relation.relation_type === 'correlates_with' ? groups.relatedModules
       : incoming ? groups.prerequisites : groups.nextModules;
     group.set(object.id, { id: object.id, slug: object.slug, title: object.title,
@@ -75,7 +75,7 @@ export async function listLinkedCatalogAssetGroups(parentId: string, types: read
     .eq('relation_type', 'contains')
     .in('child.object_type', [...types])
     .eq('child.published', true)
-    .in('child.status', ['active', 'published'])
+    .in('child.status', PUBLIC_LEARNING_OBJECT_STATUSES)
     .order('position', { nullsFirst: false })
     .order('child_object_id')
     .range(from, to).abortSignal(signal));

@@ -13,7 +13,7 @@ import { parseScreening } from '@/entities/suggestion/suggestion.api';
 import { PROVIDERS, SUGGESTION_TYPES, type SuggestionSummary } from '@/entities/suggestion/suggestion.types';
 import { useMySuggestions, usePublicMetadata, useSubmitSuggestion, useSuggestionUnits } from '@/features/suggestions/queries/useSuggestions';
 import { resourceSuggestionSchema, type ResourceSuggestionFormValues } from '@/shared/lib/validation';
-import { LANGUAGES } from '@/components/catalog/CatalogToolbar';
+import { LANGUAGES, isLanguage } from '@/i18n/languages';
 import { TypeBadge } from '@/components/catalog/TypeBadge';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
 import { FormField } from '@/components/auth/FormField';
@@ -99,7 +99,7 @@ export default function SuggestResource() {
     form.reset({
       ...EMPTY,
       title: extracted.title, author: extracted.author, license: extracted.license, objectType: extracted.objectType,
-      language: (LANGUAGES.some(([code]) => code === extracted.language) ? extracted.language : '') as ResourceSuggestionFormValues['language'],
+      language: (isLanguage(extracted.language) ? extracted.language : '') as ResourceSuggestionFormValues['language'],
       tags: extracted.tags.join(', '), courseId: preselect?.course.id ?? '', unitId: preselect?.id ?? '',
     });
   }, [run, extracted, contextUnit, units.isPending, units.data, form]);
@@ -242,7 +242,7 @@ export default function SuggestResource() {
             <FormField label={t('suggest.fields.language')}>
               {props => <NativeSelect {...props} {...form.register('language')}>
                 <option value="">{t('suggest.languageUnknown')}</option>
-                {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                {LANGUAGES.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
               </NativeSelect>}
             </FormField>
             <FormField label={t('suggest.fields.tags')} hint={t('suggest.tagsHint')} error={errors.tags?.message}>

@@ -1,0 +1,54 @@
+name: FACODI / School starter data contract
+on:
+  pull_request:
+    branches: [facodi]
+    paths:
+      - 'scripts/fixtures/school_starter_recommendations_fixture.sql'
+      - 'supabase/migrations/20261219040000_facodi_public_school_starter_recommendations.sql'
+      - 'supabase/tests/public_school_starter_recommendations.sql'
+      - '.github/workflows/facodi-school-starter-contract.yml'
+  push:
+    branches: [facodi]
+    paths:
+      - 'scripts/fixtures/school_starter_recommendations_fixture.sql'
+      - 'supabase/migrations/20261219040000_facodi_public_school_starter_recommendations.sql'
+      - 'supabase/tests/public_school_starter_recommendations.sql'
+      - '.github/workflows/facodi-school-starter-contract.yml'
+permissions:
+  contents: read
+concurrency:
+  group: school-starter-contract-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sql-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: school_starter_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d school_starter_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: local_ci_only
+      PGDATABASE: school_starter_ci
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate curated recommendations and public RLS
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/school_starter_recommendations_fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261219040000_facodi_public_school_starter_recommendations.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261219040000_facodi_public_school_starter_recommendations.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/public_school_starter_recommendations.sql

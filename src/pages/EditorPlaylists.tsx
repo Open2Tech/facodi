@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { isYoutubePlaylistUrl, isYoutubeVideoId } from '@/entities/facodi-playlists/playlistUtils';
 import type { PlaylistDecision } from '@/entities/contribution/contribution.types';
 import { usePendingPlaylists, usePlaylistItems, useReviewPlaylist } from '@/features/contributions/queries/useContributions';
-import { LANGUAGES } from '@/components/catalog/CatalogToolbar';
+import { languageName } from '@/i18n/languages';
 import { StatusBadge } from '@/components/editorial/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { BackLink } from '@/components/layout/BackLink';
@@ -32,7 +32,6 @@ export default function EditorPlaylists() {
   const unresolved = accepted.filter(i => !i.video_id);
   const canApprove = !items.isPending && !items.error && accepted.length > 0 && unresolved.length === 0;
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
-  const languageName = (code: string) => LANGUAGES.find(([value]) => value === code)?.[1] ?? code;
 
   const select = (id: string) => {
     if (review.isPending || decision) return;

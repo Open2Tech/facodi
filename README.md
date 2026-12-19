@@ -2,7 +2,9 @@
 
 Um campus digital aberto: cursos, unidades curriculares e objetos educativos.
 Frontend React + Vite, TypeScript, Tailwind/shadcn, TanStack Query e Supabase.
-Usa Bun como único gestor de pacotes.
+Usa Bun 1.5 como gestor de pacotes, runtime de scripts e ferramenta nativa de
+lint e type checking. Vite, Vitest e Playwright permanecem onde os seus plugins
+e ambientes especializados são necessários.
 
 ## Frontend em desenvolvimento — Cloudflare Workers (15/11/2026)
 
@@ -40,6 +42,23 @@ A documentação de configuração e o estado de builds
 na Cloudflare devem ser consultados diretamente no painel de Workers & Pages;
 este repositório não contém uma chave de gestão Cloudflare.
 
+### Runtime por ambiente
+
+| Ambiente | Runtime/ferramenta | Limite deliberado |
+|---|---|---|
+| Dependências e scripts locais | Bun 1.5.0 | `bun.lock` é o único lockfile |
+| Aplicação web e PWA | Browser + Vite/StyleX | Nenhuma API exclusiva de Bun no cliente |
+| Routing e assets públicos | Cloudflare Workers | APIs Web e compatibilidade Cloudflare |
+| Dados, Auth e permissões | Supabase/PostgreSQL | RLS e RPCs continuam autoritativos |
+| Edge Functions | Runtime suportado pelo Supabase | Sem APIs exclusivas de Bun |
+| Lint e type checking | `bun lint` e `bun check` | Configuração ESLint existente preservada |
+| Testes de UI/StyleX | Vitest + Vite | Bun não executa os plugins StyleX de `vitest.config.ts` |
+| E2E | Playwright | Browser real/emulado, separado do runner unitário |
+
+O comando `bun test` executa a suite Node-compatível dos scripts; a suite React
+continua em Vitest para manter a transformação StyleX. Ver a
+[arquitetura Bun-first](docs/facodi-bun-first.md), as medidas e as decisões.
+
 ### Descoberta por motores de busca e IA
 
 `bun run build` gera automaticamente o sitemap completo, os snapshots HTML
@@ -58,6 +77,7 @@ Indexação e presença em respostas de IA dependem dos motores, não são garan
 
 ```sh
 export PATH="$HOME/.bun/bin:$PATH"
+bun --version # 1.5.0 recomendado e validado
 cp .env.example .env
 # Preencher as duas variáveis em .env
 bun install --frozen-lockfile
@@ -80,8 +100,8 @@ variáveis no build; alterações exigem novo build.
 |---|---|
 | Desenvolvimento (porta 8080) | `bun run dev` |
 | Testes | `bun run test` |
-| Lint | `bun run lint` |
-| TypeScript (app e Vite) | `bun run typecheck` |
+| Lint nativo Bun | `bun run lint` |
+| TypeScript nativo Bun (app e Vite) | `bun run typecheck` |
 | Build | `bun run build` |
 | Preview Vite (porta 4173) | `bun run preview` |
 | Navegador responsivo | `bun run test:e2e` |

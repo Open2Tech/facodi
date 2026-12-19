@@ -18,6 +18,16 @@ export interface SequenceSummary extends SequenceDirectoryEntry {
   cover: string | null;
 }
 
+export const SCHOOL_STARTER_GROUPS = ['math', 'science', 'humanities', 'languages'] as const;
+export type SchoolStarterGroup = typeof SCHOOL_STARTER_GROUPS[number];
+
+export interface SchoolStarterRecommendation extends SequenceSummary {
+  country: 'PT' | 'BR';
+  groupKey: SchoolStarterGroup;
+  schoolYear: number | null;
+  position: number;
+}
+
 export interface SequenceItem {
   position: number;
   videoId: string;

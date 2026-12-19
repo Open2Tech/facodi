@@ -10,7 +10,7 @@ export const DEFAULT_IMAGE = {
   url: `${SITE_ORIGIN}/social-preview-default.png?v=20261115`, width: 1200, height: 630, alt: 'FACODI — Um campus digital aberto',
 };
 
-type GeneratedCover = { kind: 'course' | 'sequence'; filename: string; theme?: 'campus' };
+type GeneratedCover = { kind: 'course' | 'sequence' | 'news'; filename: string; theme?: 'campus' };
 
 function generatedImage(cover: GeneratedCover, alt: string) {
   return {
@@ -361,6 +361,94 @@ export function sequenceMeta(
         items: sequence.items?.map(item => ({ name: item.title, path: item.slug ? resourcePath(item.slug) : null })),
       }),
       breadcrumbJsonLd([{ name: labels.sequences, path: '/sequences' }, { name: sequence.title, path }]),
+    ],
+  };
+}
+
+export const newsPath = (slug: string) => `/news/${enc(slug)}`;
+export const NEWS_FEED_PATH = '/news/feed.xml';
+export const personPath = (slug: string) => `/people/${enc(slug)}`;
+
+/** ISO 8601 truncated to what the source establishes (`2026-09` for a month). */
+export function precisionDate(date: string, precision: string) {
+  return precision === 'year' ? date.slice(0, 4) : precision === 'month' ? date.slice(0, 7) : date.slice(0, 10);
+}
+
+export interface PublicationSeoInput {
+  slug: string; title: string; summary: string; category: string; language: string;
+  published_on: string; date_precision: string; updated_at?: string | null;
+  seo_title?: string | null; seo_description?: string | null;
+  cover?: { url: string; alt?: string | null } | null; tags?: string[] | null;
+  /** Credited people and institutions as published on the page. */
+  people?: { name: string; role: string; kind: string; path?: string | null; url?: string | null }[];
+  noindex?: boolean;
+}
+
+/** Stories are features; every other category reports something that happened. */
+export function publicationMeta(publication: PublicationSeoInput, labels: { news: string }): PageMeta {
+  const path = newsPath(publication.slug);
+  const description = metaDescription(publication.seo_description || publication.summary, publication.title);
+  // Without an editorial photograph, published articles share a title card rendered at build time.
+  const cover = publication.cover?.url
+    ? { url: publication.cover.url.startsWith('/') ? `${SITE_ORIGIN}${publication.cover.url}` : publication.cover.url, alt: publication.cover.alt ?? publication.title }
+    : !publication.noindex && safeCoverSlug(publication.slug)
+      ? generatedImage({ kind: 'news', filename: `news-${publication.slug}.png`, theme: 'campus' }, `${SITE_NAME} — ${plainLine(publication.seo_title || publication.title)}`)
+      : null;
+  const entity = (person: NonNullable<PublicationSeoInput['people']>[number]) => compact({
+    '@type': person.kind === 'person' ? 'Person' : 'Organization', name: person.name,
+    url: person.path ? canonicalUrl(person.path) : person.url ?? undefined,
+  });
+  const people = publication.people ?? [];
+  const authors = people.filter(person => person.role === 'author').map(entity);
+  const about = people.filter(person => person.role === 'subject').map(entity);
+  const mentions = people.filter(person => person.role === 'institution').map(entity);
+  return {
+    title: publication.seo_title || publication.title, description, path, type: 'article', language: publication.language,
+    image: cover, noindex: publication.noindex,
+    jsonLd: [
+      compact({
+        '@context': 'https://schema.org', '@type': publication.category === 'story' ? 'Article' : 'NewsArticle',
+        '@id': canonicalUrl(path), url: canonicalUrl(path), mainEntityOfPage: canonicalUrl(path),
+        headline: plainLine(publication.title).slice(0, 110), description, inLanguage: publication.language,
+        datePublished: precisionDate(publication.published_on, publication.date_precision),
+        dateModified: publication.updated_at ?? undefined,
+        image: cover ? [cover.url] : undefined,
+        author: authors.length ? authors : { '@id': `${SITE_ORIGIN}/#organization` },
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+        about: about.length ? about : undefined,
+        mentions: mentions.length ? mentions : undefined,
+        keywords: publication.tags?.length ? publication.tags.join(', ') : undefined,
+      }),
+      breadcrumbJsonLd([{ name: labels.news, path: '/news' }, { name: publication.title, path }]),
+    ],
+  };
+}
+
+export interface PersonSeoInput {
+  slug: string; name: string; role: string; description: string; language?: string | null;
+  affiliation?: string | null; photo?: string | null; links?: string[];
+}
+
+/** Only credited, publicly verified profiles reach this builder; drafts never get a page. */
+export function personMeta(person: PersonSeoInput, labels: { about: string }): PageMeta {
+  const path = personPath(person.slug);
+  const description = metaDescription(person.description, `${person.name} — ${person.role}`);
+  const image = person.photo ? `${person.photo.startsWith('/') ? SITE_ORIGIN : ''}${person.photo}` : undefined;
+  return {
+    title: `${person.name} · ${person.role}`, description, path, type: 'website', language: person.language ?? 'pt',
+    image: image ? { url: image, alt: person.name } : null,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org', '@type': 'ProfilePage', url: canonicalUrl(path),
+        mainEntity: compact({
+          '@type': 'Person', '@id': `${canonicalUrl(path)}#person`, name: person.name, jobTitle: person.role,
+          description, image, url: canonicalUrl(path),
+          affiliation: person.affiliation ? { '@type': 'Organization', name: person.affiliation } : undefined,
+          memberOf: { '@id': `${SITE_ORIGIN}/#organization` },
+          sameAs: person.links?.length ? person.links : undefined,
+        }),
+      },
+      breadcrumbJsonLd([{ name: labels.about, path: '/about' }, { name: person.name, path }]),
     ],
   };
 }

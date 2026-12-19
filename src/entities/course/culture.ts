@@ -1,5 +1,6 @@
 /// <reference lib="es2021.intl" />
 import type { Json } from '@/integrations/supabase/types';
+import { isPublicLearningObject } from '@/entities/facodi/publication';
 
 export const CULTURE_SOURCE_TYPES = ['tube', 'youtube'] as const;
 export const CULTURE_THEMES = ['cinema', 'history', 'lusophony', 'arts', 'society'] as const;
@@ -105,7 +106,7 @@ export function culturePublicationState(object: { published: boolean; status: st
     && object.source_url === 'https://www.youtube.com/watch?v=' + object.source_id;
   if (!identity || rows.length !== 1 || rows[0].youtube_video_id !== object.source_id || rows[0].canonical_url !== object.source_url) return 'identityMismatch';
   const video = rows[0];
-  const objectPublic = object.published && (object.status === 'active' || object.status === 'published');
+  const objectPublic = isPublicLearningObject(object);
   if (object.published !== objectPublic) return 'partial';
   if (objectPublic && video.status === 'published') return 'published';
   if (objectPublic || video.status === 'published' || video.status === 'processed') return 'partial';

@@ -156,3 +156,37 @@ export function renderSitemap(paths: string[]) {
   }
   return xml;
 }
+
+export type FeedItem = { title: string; path: string; description: string; date: string; category?: string; language?: string };
+
+/** RSS 2.0 for published news. Dates are the editorial publication dates, newest first. */
+export function renderRssFeed(channel: { title: string; description: string; path: string; feedPath: string; language: string }, items: FeedItem[]) {
+  const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date) || a.path.localeCompare(b.path));
+  const rfc822 = (date: string) => new Date(`${date.slice(0, 10)}T00:00:00Z`).toUTCString();
+  const entries = sorted.map(item => [
+    '    <item>',
+    `      <title>${escapeXml(item.title)}</title>`,
+    `      <link>${escapeXml(canonicalUrl(item.path))}</link>`,
+    `      <guid isPermaLink="true">${escapeXml(canonicalUrl(item.path))}</guid>`,
+    `      <description>${escapeXml(item.description)}</description>`,
+    `      <pubDate>${rfc822(item.date)}</pubDate>`,
+    item.category ? `      <category>${escapeXml(item.category)}</category>` : '',
+    item.language ? `      <dc:language>${escapeXml(item.language)}</dc:language>` : '',
+    '    </item>',
+  ].filter(Boolean).join('\n'));
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">',
+    '  <channel>',
+    `    <title>${escapeXml(channel.title)}</title>`,
+    `    <link>${escapeXml(canonicalUrl(channel.path))}</link>`,
+    `    <atom:link href="${escapeXml(canonicalUrl(channel.feedPath))}" rel="self" type="application/rss+xml"/>`,
+    `    <description>${escapeXml(channel.description)}</description>`,
+    `    <language>${escapeXml(channel.language)}</language>`,
+    sorted[0] ? `    <lastBuildDate>${rfc822(sorted[0].date)}</lastBuildDate>` : '',
+    ...entries,
+    '  </channel>',
+    '</rss>',
+    '',
+  ].filter(Boolean).join('\n');
+}

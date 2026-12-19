@@ -5,8 +5,7 @@ import { useLocation } from 'react-router-dom';
 import { ArrowDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SectionLink } from '@/components/layout/SectionLink';
-import { useSequenceSummariesBySlug } from '@/features/sequences/useSequences';
-import { schoolStarterSequenceSlugs } from '@/entities/sequence/schoolStarterSequences';
+import { useSchoolStarterRecommendations } from '@/features/sequences/useSequences';
 import { SchoolPathways } from '@/components/course/SchoolPathways';
 import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
 import { useTranslation } from 'react-i18next';
@@ -29,7 +28,7 @@ export default function Courses() {
   const { page, search, language, institution, degree, filter, reset } = useCatalogParams();
   const query = usePublicCourses();
   const showSchool = page === 1 && !search && !language && !institution && !degree;
-  const schoolSequences = useSequenceSummariesBySlug(schoolStarterSequenceSlugs, showSchool);
+  const schoolRecommendations = useSchoolStarterRecommendations(showSchool);
   useEffect(() => {
     if (hash !== '#facodi-escola' || !showSchool) return;
     const section = document.getElementById('facodi-escola');
@@ -75,7 +74,8 @@ export default function Courses() {
         <SectionLink hash="#course-search">{t('catalog.searchCourses')}<ArrowDown aria-hidden="true" /></SectionLink>
       </Button>} />
     {showCommunity && <CommunityPathways editions={editions} courses={matching} />}
-    {showSchool && <div className="mb-6"><SchoolPathways courses={courses} catalogueReady={query.isSuccess && !query.isError} sequences={schoolSequences.isSuccess && !schoolSequences.isError ? schoolSequences.data : []} /></div>}
+    {showSchool && <div className="mb-6"><SchoolPathways courses={courses} catalogueReady={query.isSuccess && !query.isError}
+      recommendations={schoolRecommendations.isSuccess && !schoolRecommendations.isError ? schoolRecommendations.data : []} /></div>}
     <LearningContext focus="course" />
     <CatalogToolbar searchId="course-search" search={search} language={language} onFilter={filter}
       searchLabel={t('catalog.searchCourses')} searchPlaceholder={t('catalog.searchCoursesPlaceholder')} />

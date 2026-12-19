@@ -113,6 +113,22 @@ export function createPublicCatalogueReader(env = process.env) {
     return { courses, units, resources };
   }
 
+  // Small editorial tables: one bounded read each, embedded credits avoid N+1 lookups.
+  // RLS returns only published rows; embedded drafts come back null and are dropped.
+  async function readPublications() {
+    const { data: publications } = await request('publications', { query: {
+      select: 'slug,category,tags,original_language,title,summary,published_on,date_precision,seo_title,seo_description,cover_image_url,cover_image_alt,updated_at,'
+        + 'people:publication_people(role,sort_order,profile:project_profiles(slug,entity_kind,display_name,website_url))',
+      publication_state: 'eq.published', order: 'published_on.desc,slug.asc', limit: '1000',
+    } });
+    const { data: people } = await request('project_profiles', { query: {
+      select: 'slug,display_name,role_label,headline,description,affiliation,photo_url,links',
+      entity_kind: 'eq.person', publication_state: 'eq.published', verification_state: 'eq.verified_public',
+      order: 'slug.asc', limit: '1000',
+    } });
+    return { publications, people };
+  }
+
   // The independent staging export still verifies the full learning graph.
   // Public page discovery needs no relation scan or second video catalogue.
   async function readPublicCatalogue() {
@@ -126,5 +142,5 @@ export function createPublicCatalogueReader(env = process.env) {
     });
     return { courses, units, sequences, resources, relations, videos };
   }
-  return { isBuildPlaceholder, readPublicPages, readPublicCatalogue, summary: () => readBudget.summary() };
+  return { isBuildPlaceholder, readPublicPages, readPublications, readPublicCatalogue, summary: () => readBudget.summary() };
 }
