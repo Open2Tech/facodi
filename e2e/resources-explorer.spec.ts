@@ -41,6 +41,46 @@ async function catalogue(page: Page) {
   return calls;
 }
 
+test('cultural collection and credits remain visible without a supported filter theme', async ({ page }) => {
+  await catalogue(page);
+  const collection = 'Cultural memory';
+  const director = 'Example director';
+  const resource = {
+    ...videos[0], id: 'cultural-video', slug: 'cultural-memory', title: 'Recording cultural memory',
+    source_type: 'youtube', published: true, status: 'active', keywords: [],
+    metadata: {
+      culture: { version: 1, theme: 'patrimonio-indigena', collection_title: collection, director },
+      culture_release_contract: 'owner_authorized_reference_v1',
+      publication_scope: 'original_youtube_reference',
+      culture_credit: { attribution: 'Example archive', source_url: 'https://example.invalid/film' },
+    },
+  };
+  await page.route('**/rest/v1/learning_objects?**', route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.has('slug')) return route.fulfill({ json: [resource] });
+    if (params.get('select')?.startsWith('country_codes:')) {
+      return route.fulfill({ json: [{ country_codes: null, collection }] });
+    }
+    return route.fulfill({ json: [resource], headers: { 'content-range': '0-0/1' } });
+  });
+  const listing = '/cultura?collection=Cultural+memory';
+  await page.goto(listing);
+  const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: resource.title }) });
+  await expect(card.getByText(collection, { exact: true })).toBeVisible();
+  await expect(card.getByText(director, { exact: true })).toBeVisible();
+  await expect(card.getByText(/culture\.theme\.|patrimonio-indigena/)).toHaveCount(0);
+  await card.getByRole('link', { name: resource.title }).click();
+  await expect(page).toHaveURL(`/resources/${resource.slug}`);
+  const facts = page.getByRole('region', { name: 'Cultural details' });
+  await expect(facts.getByText(director, { exact: true })).toBeVisible();
+  await expect(facts.getByRole('link', { name: collection })).toHaveAttribute('href', listing);
+  const credits = page.getByRole('region', { name: 'Work credits' });
+  await expect(credits.getByText('Example archive')).toBeVisible();
+  await expect(credits.getByText(/Publisher's stated licence/)).toHaveCount(0);
+  await facts.getByRole('link', { name: collection }).click();
+  await expect(page).toHaveURL(listing);
+});
+
 test('home reuses the unfiltered library topics without mixing filtered results', async ({ page }) => {
   await catalogue(page);
   const requests: unknown[] = [];

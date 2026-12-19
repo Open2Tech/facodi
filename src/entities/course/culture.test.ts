@@ -21,6 +21,13 @@ describe('FACODI Cultura', () => {
     expect(cultureInfo({ culture: { version: 1, theme: 'cinema', playlist_id: 'ed876a6f-f44e-452a-b653-7c293a128d02', production_year: 1959 } })?.playlist)
       .toBe('https://open2.tech/playlists/ed876a6f-f44e-452a-b653-7c293a128d02');
   });
+  it.each(['patrimonio-indigena', undefined])('keeps recorded facts when the filter theme is unavailable (%s)', theme => {
+    const culture = { version: 1, theme, collection_title: 'Cultural memory', director: 'Example director', production_year: 2024 };
+    expect(cultureInfo({ culture })).toEqual({
+      theme: null, collection: 'Cultural memory', director: 'Example director', year: 2024, playlist: null,
+    });
+    expect(cultureWorkFacts({ culture })).toMatchObject({ collection: 'Cultural memory', director: 'Example director' });
+  });
 });
 
 it('distinguishes source observations from editorial approval and rejects unsafe provenance links', () => {
@@ -87,6 +94,11 @@ describe('public cultural credits', () => {
       .toEqual({ licence: null, attribution: 'UNESCO', url: 'https://ich.unesco.org/' });
     expect(culturePublicCredit({ ...owner, publication_scope: 'other' })).toBeNull();
     expect(culturePublicCredit({ ...owner, culture_credit: { attribution: 'UNESCO', source_url: 'javascript:alert(1)' } })).toBeNull();
+  });
+  it('requires an authorized credit regardless of whether a theme can be displayed', () => {
+    const uncategorized = { ...metadata, culture: { version: 1, theme: 'patrimonio-indigena' } };
+    expect(culturePublicCredit(uncategorized)).toEqual({ licence: 'CC BY 4.0', attribution: 'Example producer', url: 'https://example.invalid/licence' });
+    expect(culturePublicCredit({ ...uncategorized, culture_release_contract: undefined })).toBeNull();
   });
   it('rejects missing credits, unsafe schemes, credentials and oversized values', () => {
     for (const source_url of ['javascript:alert(1)', 'http://example.invalid', 'https://user:pass@example.invalid', 'not a URL']) {

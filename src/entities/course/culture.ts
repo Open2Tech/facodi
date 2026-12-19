@@ -62,8 +62,8 @@ export function readCultureParams(params: URLSearchParams): CultureParams {
 
 export function cultureInfo(metadata: Json | null | undefined) {
   const culture = record(record(metadata).culture);
-  const theme = typeof culture.theme === 'string' ? readCultureTheme(culture.theme) : '';
-  if (culture.version !== 1 || !theme) return null;
+  if (culture.version !== 1) return null;
+  const theme = typeof culture.theme === 'string' ? readCultureTheme(culture.theme) || null : null;
   const collection = typeof culture.collection_title === 'string' ? culture.collection_title.slice(0, 240) : null;
   const director = typeof culture.director === 'string' ? culture.director.slice(0, 240) : null;
   const year = typeof culture.production_year === 'number' && Number.isInteger(culture.production_year) && culture.production_year >= 1888 && culture.production_year <= 2100 ? culture.production_year : null;

@@ -97,7 +97,7 @@ export default function Culture() {
               return <li key={item.id} className="group relative isolate flex min-w-0 flex-col overflow-hidden border border-input bg-card transition-colors hover:border-foreground motion-reduce:transition-none">
                 <VideoThumbnail info={info} zoom sizes="(max-width: 639px) 90vw, (max-width: 1023px) 45vw, 320px" />
                 <div className="flex flex-1 flex-col gap-3 p-5">
-                  {culture && <span className="w-fit border border-foreground bg-brand-cyan px-2 py-1 font-mono text-xs font-semibold uppercase text-brand-ink">{t('culture.theme.' + culture.theme)}</span>}
+                  {culture?.theme && <span className="w-fit border border-foreground bg-brand-cyan px-2 py-1 font-mono text-xs font-semibold uppercase text-brand-ink">{t('culture.theme.' + culture.theme)}</span>}
                   <LearningCardTitle as="h3" className="text-lg"><Link to={'/resources/' + encodeURIComponent(item.slug)} state={{ catalogReturn: location.pathname + location.search }} className={learningCardPrimaryLink}>{item.title}</Link></LearningCardTitle>
                   {(culture?.director || culture?.year) && <p className="text-sm text-muted-foreground">{[culture.director, culture.year].filter(Boolean).join(' · ')}</p>}
                   {item.description && <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{plainText(item.description)}</p>}

@@ -73,7 +73,7 @@ export default function EditorCulture() {
               <div className="flex flex-wrap gap-2"><StatusBadge status={item.status} label={t('states.' + item.status, { defaultValue: item.status })} />
                 <span className="border border-foreground px-2 py-1 font-mono text-xs">{t(evidence.observed ? 'culture.review.observed' : 'culture.review.pending')}</span></div>
               <h2 className="break-words text-lg font-semibold">{item.title}</h2>
-              {info && <p className="text-xs font-mono uppercase text-muted-foreground">{t('culture.theme.' + info.theme)}</p>}
+              {info?.theme && <p className="text-xs font-mono uppercase text-muted-foreground">{t('culture.theme.' + info.theme)}</p>}
               {evidence.title && <p className="break-words text-sm"><strong>{t('culture.review.observedTitle')}:</strong> {evidence.title}</p>}
               {evidence.author && <p className="break-words text-sm"><strong>{t('culture.review.observedAuthor')}:</strong> {evidence.author}</p>}
               <div className="space-y-2 border border-input p-3 text-sm">
