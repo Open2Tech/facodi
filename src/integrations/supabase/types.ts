@@ -1516,6 +1516,76 @@ export type Database = {
         }
         Relationships: []
       }
+      kf_curricular_depth_snapshot: {
+        Row: {
+          av: number | null
+          course_slug: string | null
+          course_title: string | null
+          document_count: number | null
+          editorial: number | null
+          external_resource_count: number | null
+          generated_at: string
+          language: string | null
+          learning_object_id: string | null
+          material_ids: string[] | null
+          materials: number | null
+          modality_specific: boolean | null
+          module_count: number | null
+          playlist_count: number | null
+          source_url: string | null
+          structured: number | null
+          unit_code: string | null
+          unit_id: string
+          unit_title: string | null
+          video_count: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          av?: number | null
+          course_slug?: string | null
+          course_title?: string | null
+          document_count?: number | null
+          editorial?: number | null
+          external_resource_count?: number | null
+          generated_at: string
+          language?: string | null
+          learning_object_id?: string | null
+          material_ids?: string[] | null
+          materials?: number | null
+          modality_specific?: boolean | null
+          module_count?: number | null
+          playlist_count?: number | null
+          source_url?: string | null
+          structured?: number | null
+          unit_code?: string | null
+          unit_id: string
+          unit_title?: string | null
+          video_count?: number | null
+        }
+        Update: {
+          av?: number | null
+          course_slug?: string | null
+          course_title?: string | null
+          document_count?: number | null
+          editorial?: number | null
+          external_resource_count?: number | null
+          generated_at?: string
+          language?: string | null
+          learning_object_id?: string | null
+          material_ids?: string[] | null
+          materials?: number | null
+          modality_specific?: boolean | null
+          module_count?: number | null
+          playlist_count?: number | null
+          source_url?: string | null
+          structured?: number | null
+          unit_code?: string | null
+          unit_id?: string
+          unit_title?: string | null
+          video_count?: number | null
+        }
+        Relationships: []
+      }
       kf_daily_indicators: {
         Row: {
           automatically_released: number
@@ -3980,6 +4050,77 @@ export type Database = {
         }
         Relationships: []
       }
+      public_learning_object_relations_v1: {
+        Row: {
+          child_object_id: string | null
+          created_by_mechanism: string | null
+          id: string | null
+          metadata: Json | null
+          parent_object_id: string | null
+          relation_type: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          child_object_id?: string | null
+          created_by_mechanism?: string | null
+          id?: string | null
+          metadata?: Json | null
+          parent_object_id?: string | null
+          relation_type?: string | null
+        }
+        Update: {
+          child_object_id?: string | null
+          created_by_mechanism?: string | null
+          id?: string | null
+          metadata?: Json | null
+          parent_object_id?: string | null
+          relation_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_object_relations_child_object_id_fkey"
+            columns: ["child_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_child_object_id_fkey"
+            columns: ["child_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_child_object_id_fkey"
+            columns: ["child_object_id"]
+            isOneToOne: false
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_parent_object_id_fkey"
+            columns: ["parent_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_parent_object_id_fkey"
+            columns: ["parent_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "learning_object_relations_parent_object_id_fkey"
+            columns: ["parent_object_id"]
+            isOneToOne: false
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       public_unit_coverage_v1: {
         Row: {
           collection_count: number | null
@@ -4866,6 +5007,10 @@ export type Database = {
         Args: { p_since?: string }
         Returns: Json
       }
+      kf_refresh_curricular_depth_snapshot_v1: {
+        Args: { p_max_age?: string }
+        Returns: string
+      }
       kf_refresh_production_demands_v1: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -5401,6 +5546,10 @@ export type Database = {
         }[]
       }
       normalize_resource_url: { Args: { p_url: string }; Returns: string }
+      promote_hidden_relation_v1: {
+        Args: { p_child: string; p_metadata: Json; p_parent: string }
+        Returns: boolean
+      }
       queue_analysis_job: {
         Args: {
           p_current_step?: string
@@ -5548,6 +5697,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      refresh_public_learning_object_relations_v1: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       release_reviewed_cultural_path_v1: {
         Args: {

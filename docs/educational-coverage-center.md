@@ -41,6 +41,21 @@ promoted with `promote_hidden_relation_v1`, which records the previous
 mechanism and metadata. An existing rejected relation sends the suggestion back
 to review instead of reporting it as published.
 
+## Depth snapshot for the dashboard
+
+The summary RPC reads `facodi.kf_curricular_depth_snapshot`, a private cache of
+`kf_curricular_depth_rows_v1` (one row per published unit, no history). The
+dashboard first calls `kf_refresh_curricular_depth_snapshot_v1()`, which
+recomputes it only when older than 10 minutes (minimum 1 minute), skips when
+another refresh holds the advisory lock, and requires an editor or
+`service_role`. There is no scheduled job. The payload adds
+`depth_measured_at`, shown as the observation time and used for CSV exports;
+other sections stay live. Before the cache the summary exceeded the 8 s
+authenticated timeout on most cold calls (57014); with identical output it
+measured 1.1 s warm and 5.4 s cold on 2026-12-19. The retired YouTube audit
+worker no longer triggers a full scan of `cron.job_run_details` while inactive;
+its 24-hour run counts are reported only while the job is active.
+
 The Control Center's existing `get_public_unit_coverage_v1()` is a separate,
 backward-compatible contract that counts approved published child objects
 across more types, including modules, playlists and documents. Its `resources`
