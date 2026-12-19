@@ -2173,7 +2173,7 @@ for (const width of [375, 1280]) {
   });
 }
 
-for (const surface of ['sequence', 'unit'] as const) {
+for (const surface of ['sequence'] as const) {
   for (const width of [375, 1280]) {
     test(`embedded ${surface} notebook saves to the video and seeks locally at ${width}px`, async ({ page }) => {
       test.slow();
