@@ -2,40 +2,42 @@ import { useState } from 'react';
 import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import type { SequenceSummary } from '@/entities/sequence/sequence';
-import { schoolYearSuggestions, starterGroups } from '@/entities/sequence/schoolStarterSequences';
+import { SCHOOL_STARTER_GROUPS, type SchoolStarterRecommendation } from '@/entities/sequence/sequence';
 
-export type StarterSequence = Pick<SequenceSummary, 'slug' | 'title' | 'itemCount'>;
-
-export function SchoolYearSuggestions({ country, sequences }: { country: keyof typeof schoolYearSuggestions; sequences: StarterSequence[] }) {
+export function SchoolYearSuggestions({ country, recommendations }: {
+  country: 'PT' | 'BR';
+  recommendations: SchoolStarterRecommendation[];
+}) {
   const { t } = useTranslation();
-  const bySlug = new Map(sequences.filter(s => s.itemCount > 0).map(s => [s.slug, s]));
-  const suggestions = schoolYearSuggestions[country].flatMap(([year, slug]) => {
-    const item = bySlug.get(slug);
-    return item ? [{ year, item }] : [];
-  });
+  const suggestions = recommendations
+    .filter((item): item is SchoolStarterRecommendation & { schoolYear: number } =>
+      item.country === country && item.schoolYear !== null && item.itemCount > 0)
+    .sort((a, b) => a.schoolYear - b.schoolYear);
   if (!suggestions.length) return null;
   return <div className="mt-3">
     <p className="text-xs font-medium text-muted-foreground">{t('schoolPathways.starter.yearSuggestion')}</p>
     <ul className="mt-2 flex flex-wrap gap-2">
-      {suggestions.map(({ year, item }) => <li key={year}><Link
+      {suggestions.map(item => <li key={item.schoolYear}><Link
         to={'/sequences/' + encodeURIComponent(item.slug)}
-        aria-label={t('schoolPathways.starter.yearLink', { year, title: item.title })}
+        aria-label={t('schoolPathways.starter.yearLink', { year: item.schoolYear, title: item.title })}
         title={item.title}
         className="inline-flex min-h-11 items-center gap-1 border border-input px-3 text-sm font-semibold hover:border-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
-        {t('schoolPathways.starter.yearLabel', { year })}<ArrowUpRight className="size-3.5" aria-hidden="true" />
+        {t('schoolPathways.starter.yearLabel', { year: item.schoolYear })}<ArrowUpRight className="size-3.5" aria-hidden="true" />
       </Link></li>)}
     </ul>
   </div>;
 }
 
-export function SchoolStarterResources({ sequences }: { sequences: StarterSequence[] }) {
+export function SchoolStarterResources({ recommendations }: { recommendations: SchoolStarterRecommendation[] }) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string>('math');
-  const bySlug = new Map(sequences.filter(s => s.itemCount > 0).map(s => [s.slug, s]));
-  const groups = starterGroups.map(group => ({
-    key: group.key, items: group.slugs.flatMap(slug => { const item = bySlug.get(slug); return item ? [item] : []; }),
-  })).filter(group => group.items.length > 0);
+  const groups = SCHOOL_STARTER_GROUPS.map(key => {
+    const items = new Map(recommendations
+      .filter(item => item.groupKey === key && item.itemCount > 0)
+      .sort((a, b) => a.position - b.position)
+      .map(item => [item.id, item]));
+    return { key, items: [...items.values()] };
+  }).filter(group => group.items.length > 0);
   if (!groups.length) return null;
   const active = groups.find(group => group.key === selected) ?? groups[0];
   return <section aria-labelledby="school-starter-title" className="mt-5 border border-input bg-card p-4 sm:p-5">

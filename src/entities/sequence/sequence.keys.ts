@@ -4,6 +4,7 @@ export const sequenceKeys = {
   public: publicSequenceKey,
   directory: [...publicSequenceKey, 'directory'] as const,
   culture: [...publicSequenceKey, 'culture'] as const,
+  schoolStarterRecommendations: [...publicSequenceKey, 'school-starter-recommendations'] as const,
   list: (unitCode: string | null) => ['facodi', 'sequences', 'public', unitCode ?? 'all'] as const,
   bySlugs: (slugs: readonly string[]) => ['facodi', 'sequences', 'public', 'slugs', slugs] as const,
   forUnitPath: (courseSlug: string, unitSlug: string) => ['facodi', 'sequences', 'public', 'unit-path', courseSlug, unitSlug] as const,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 import { getEnv } from '@/shared/config/env';
-import { listCultureSequences, completeSequenceDirectory, listSequenceDirectoryPage, listSequenceSummaries, listPublishedSequenceSummaries, getSequence, listMySequences, listMyCompletions, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
+import { listCultureSequences, completeSequenceDirectory, listSequenceDirectoryPage, listSequenceSummaries, listPublishedSequenceSummaries, listSchoolStarterRecommendations, getSequence, listMySequences, listMyCompletions, listMyCompletedSequencesForVideo, listSequences, listSequencesForUnit, listSequencesForVideo, saveProgress } from '@/entities/sequence/sequence.api';
 import { completionPercent, filterSequences, nextItem, sequenceStudyDuration, validLessonDuration, type SequenceItem, type SequenceSummary, type VideoProgress } from '@/entities/sequence/sequence';
 
 const base = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
@@ -256,6 +256,46 @@ describe('bounded sequence catalogue', () => {
       ['p26', 'unavailable'],
     ]);
     expect(result.map(row => row.id)).toEqual(Array.from({ length: 26 }, (_, index) => `p${index + 1}`));
+  });
+  it('loads public school recommendations from relations and hydrates unique published sequences', async () => {
+    server.use(
+      http.get(`${base}/learning_object_relations`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        expect(params.get('select')).toBe('child_object_id,position,metadata');
+        expect(params.get('relation_type')).toBe('eq.recommended_for');
+        expect(params.get('created_by_mechanism')).toBe('eq.facodi_school_starter_curation_v1');
+        expect(params.get('metadata')).toBe('cs.{"recommendation_set":"facodi_school_starter_v1"}');
+        return HttpResponse.json([
+          {
+            child_object_id: 'p1', position: 1,
+            metadata: { recommendation_set: 'facodi_school_starter_v1', country: 'PT', group_key: 'math', school_year: 10, editorial_scope: 'supplementary_study_not_curriculum_mapping' },
+          },
+          {
+            child_object_id: 'p1', position: 1,
+            metadata: { recommendation_set: 'facodi_school_starter_v1', country: 'BR', group_key: 'math', school_year: null, editorial_scope: 'supplementary_study_not_curriculum_mapping' },
+          },
+        ]);
+      }),
+      http.post(`${base}/rpc/get_public_editorial_sequence_summaries_v1`, async ({ request }) => {
+        expect(await request.json()).toEqual({ p_ids: ['p1'] });
+        return HttpResponse.json([{
+          playlist_id: 'p1', playlist_slug: 'math', playlist_title: 'Math',
+          playlist_description: null, language: 'pt', item_count: 4, unit_codes: [], cover_youtube_id: null,
+        }]);
+      }),
+    );
+    expect(await listSchoolStarterRecommendations()).toEqual([
+      {
+        id: 'p1', slug: 'math', title: 'Math', description: '', language: 'pt',
+        itemCount: 4, unitCodes: [], cover: null, country: 'PT', groupKey: 'math',
+        schoolYear: 10, position: 1,
+      },
+      {
+        id: 'p1', slug: 'math', title: 'Math', description: '', language: 'pt',
+        itemCount: 4, unitCodes: [], cover: null, country: 'BR', groupKey: 'math',
+        schoolYear: null, position: 1,
+      },
+    ]);
   });
 });
 

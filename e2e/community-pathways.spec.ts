@@ -183,11 +183,12 @@ test('signed-in community learner starts, completes, reloads and resumes a lesso
   expect(duplicateKeyErrors).toEqual([]);
 });
 
-test('the course catalogue renders while school sequence summaries are pending', async ({ page }) => {
+test('the course catalogue renders while school recommendations are pending', async ({ page }) => {
   const slug = 'facodi-math-funcoes-graficos';
   const playlist = { id: 'playlist-1', slug };
   let releaseSummaries!: () => void;
   const summariesReady = new Promise<void>(resolve => { releaseSummaries = resolve; });
+  let recommendationsRequested = false;
   let summariesRequested = false;
   await page.route('**/rest/v1/rpc/list_public_course_catalog_v1', route => route.fulfill({
     json: [{ course: { id: 'course-1', slug: 'logic', title: 'Logic', published: true, status: 'active' }, unit_count: 2 }],
@@ -195,22 +196,45 @@ test('the course catalogue renders while school sequence summaries are pending',
   await page.route('**/rest/v1/rpc/list_public_editorial_sequences_v1', () => {
     throw new Error('Courses must never request the full sequence catalogue');
   });
-  await page.route('**/rest/v1/learning_objects*', route => {
+  await page.route('**/rest/v1/learning_object_relations*', route => {
     const params = new URL(route.request().url()).searchParams;
-    return params.get('slug')?.includes(slug)
-      ? route.fulfill({ json: [playlist] })
-      : route.fallback();
+    expect(params.get('relation_type')).toBe('eq.recommended_for');
+    expect(params.get('created_by_mechanism')).toBe('eq.facodi_school_starter_curation_v1');
+    recommendationsRequested = true;
+    return route.fulfill({
+      json: [{
+        child_object_id: playlist.id,
+        position: 1,
+        metadata: {
+          recommendation_set: 'facodi_school_starter_v1',
+          country: 'PT',
+          group_key: 'math',
+          school_year: 10,
+          editorial_scope: 'supplementary_study_not_curriculum_mapping',
+        },
+      }],
+    });
   });
   await page.route('**/rest/v1/rpc/get_public_editorial_sequence_summaries_v1', async route => {
     expect(route.request().postDataJSON()).toEqual({ p_ids: [playlist.id] });
     summariesRequested = true;
     await summariesReady;
     await route.fulfill({
-      json: [{ playlist_id: playlist.id, playlist_slug: slug, playlist_title: 'Functions and graphs', item_count: 2 }],
+      json: [{
+        playlist_id: playlist.id,
+        playlist_slug: slug,
+        playlist_title: 'Functions and graphs',
+        playlist_description: null,
+        language: 'en',
+        item_count: 2,
+        unit_codes: [],
+        cover_youtube_id: null,
+      }],
     });
   });
   try {
     await page.goto('/courses');
+    await expect.poll(() => recommendationsRequested).toBe(true);
     await expect.poll(() => summariesRequested).toBe(true);
     await expect(page.getByRole('link', { name: 'Logic', exact: true })).toBeVisible();
     await expect(page.getByText('2 units', { exact: true })).toBeVisible();

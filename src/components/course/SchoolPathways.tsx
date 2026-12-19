@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { SchoolPilotNotice } from './SchoolPilotNotice';
 import { SchoolStarterResources, SchoolYearSuggestions } from './SchoolStarterResources';
-import type { SequenceSummary } from '@/entities/sequence/sequence';
+import type { SchoolStarterRecommendation } from '@/entities/sequence/sequence';
 import type { PublicCourse } from '@/entities/course/course.types';
 
 const countries = ['PT', 'BR'] as const;
@@ -11,8 +11,8 @@ type SchoolCourse = Pick<PublicCourse, 'slug' | 'school' | 'metadata' | 'publish
 
 // Only public catalogue data can enable a course link; the initiative announcement
 // never fetches editorial drafts or assumes that a course has been published.
-export function SchoolPathways({ courses, compact = false, catalogueReady, sequences = [] }: {
-  courses: SchoolCourse[]; compact?: boolean; catalogueReady: boolean; sequences?: Pick<SequenceSummary, 'slug' | 'title' | 'itemCount'>[];
+export function SchoolPathways({ courses, compact = false, catalogueReady, recommendations = [] }: {
+  courses: SchoolCourse[]; compact?: boolean; catalogueReady: boolean; recommendations?: SchoolStarterRecommendation[];
 }) {
   const { t } = useTranslation();
   const id = compact ? 'school-preview' : 'facodi-escola';
@@ -36,12 +36,12 @@ export function SchoolPathways({ courses, compact = false, catalogueReady, seque
             {course ? <Link to={`/courses/${encodeURIComponent(course.slug)}`} className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline underline-offset-4">{t('schoolPathways.open', { country: t(`schoolPathways.countries.${country}.name`) })}<ArrowUpRight className="size-4" aria-hidden="true" /></Link>
               : <p className="mt-2 text-sm text-muted-foreground">{t(catalogueReady ? 'schoolPathways.preparing' : 'schoolPathways.unconfirmed')}</p>}
             {course && <SchoolPilotNotice course={course} compact />}
-            {!compact && !course && <SchoolYearSuggestions country={country} sequences={sequences} />}
+            {!compact && !course && <SchoolYearSuggestions country={country} recommendations={recommendations} />}
           </div>
         </li>;
       })}
     </ul>
-    {!compact && <SchoolStarterResources sequences={sequences} />}
+    {!compact && <SchoolStarterResources recommendations={recommendations} />}
     <p className="mt-3 text-xs text-muted-foreground">{t('schoolPathways.note')}</p>
   </section>;
 }
