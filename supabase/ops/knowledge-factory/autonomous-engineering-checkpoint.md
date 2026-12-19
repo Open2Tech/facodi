@@ -1590,3 +1590,11 @@ worktree or production data was removed.
   version tests, then genuine independent review and public student
   verification. Do not accumulate unreviewable batches or directly
   toggle publication flags to bypass the workflow.
+
+### Resource trail window — 2026-12-19 21:00 UTC
+
+- `get_public_resource_context_v2` (migration `20261219233000`, applied with its exact ledger entry via Supabase CLI) returns the units, trail total, current position (null when the resource is not in the first unit's video trail), window start and only the five lessons the page shows, with the duration and creator keys read by each row. v1 stays for older bundles; the SQL fixture checks v2 against the v1-derived window for every fixture resource under both public roles.
+- Rolled-back production comparison, 121 resources under `anon` and regular `authenticated`: 0 mismatches; projected JSON 2,093,702 → 147,379 bytes, largest 431,858 → 7,150. Warm DB medians: 180-lesson trail 21.2 → 11.1 ms, short trails unchanged (~2.5 ms).
+- Live Chromium, five resources at 390 and 1366 px: identical trail text, links and previous/next targets versus `facodi.com`; the largest response went from 433,570 to 1,598 bytes.
+- One transient 57014 on v2 during that comparison happened while the SQL function was being planned, after the collation recovery and isolated (earlier sporadic timeouts on other public RPCs at 18:12 and 19:32–19:33 preceded it); the same request and the full rerun succeeded. Watch for recurrence of planning-time 57014s; do not raise public timeouts.
+- Next: once no supported bundle calls v1, drop `get_public_resource_context_v1` in a later migration.

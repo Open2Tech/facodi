@@ -93,15 +93,12 @@ const resourceContextSchema = z.object({
     learning_object_id: z.string(),
     courses: z.object({ slug: z.string(), title: z.string(), code: z.string().nullable() }),
   })),
-  sequence: z.array(z.object({
-    id: z.string(),
-    slug: z.string(),
-    title: z.string(),
-    object_type: z.literal('video'),
-    language: z.string(),
-    metadata: z.json(),
-    source_url: z.string().nullable(),
-  })),
+  trail: z.object({
+    total: z.number().int().nonnegative(),
+    position: z.number().int().nonnegative().nullable(),
+    start: z.number().int().nonnegative(),
+    items: z.array(z.object({ id: z.string(), slug: z.string(), title: z.string(), metadata: z.json() })),
+  }),
 });
 
 function approvedVideoRelations() {
@@ -119,13 +116,15 @@ export async function listContainedVideos(parentObjectId: string, signal?: Abort
   return data.map(row => row.child);
 }
 
-/** Public units containing a resource and the curated trail of its first unit. */
+const EMPTY_TRAIL = { total: 0, position: null, start: 0, items: [] };
+
+/** Public units containing a resource and the window of its first unit's curated trail around it. */
 export async function getResourceContext(resource: Pick<LearningObject, 'id' | 'object_type'>, signal?: AbortSignal) {
   if (resource.object_type === 'course') {
     const { data, error } = await supabase.from('courses').select('slug')
       .eq('learning_object_id', resource.id).eq('published', true).eq('status', 'active').abortSignal(signal).maybeSingle();
     if (error) throw new Error(getSupabaseErrorMessage(error));
-    return { redirect: data ? `/courses/${encodeURIComponent(data.slug)}` : null, units: [], sequence: [] };
+    return { redirect: data ? `/courses/${encodeURIComponent(data.slug)}` : null, units: [], trail: EMPTY_TRAIL };
   }
   if (resource.object_type === 'curricular_unit') {
     const { data, error } = await supabase.from('curricular_units').select('slug, courses!inner(slug)')
@@ -133,9 +132,9 @@ export async function getResourceContext(resource: Pick<LearningObject, 'id' | '
       .eq('learning_object_id', resource.id).limit(1).abortSignal(signal);
     if (error) throw new Error(getSupabaseErrorMessage(error));
     const unit = data[0];
-    return { redirect: unit ? unitPath(unit.courses.slug, unit.slug) : null, units: [], sequence: [] };
+    return { redirect: unit ? unitPath(unit.courses.slug, unit.slug) : null, units: [], trail: EMPTY_TRAIL };
   }
-  const { data, error } = await supabase.rpc('get_public_resource_context_v1', {
+  const { data, error } = await supabase.rpc('get_public_resource_context_v2', {
     p_resource_id: resource.id,
   }).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));

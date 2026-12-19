@@ -188,4 +188,103 @@ BEGIN
   END IF;
 END
 $test$;
+
+-- v2 returns the five-lesson window of v1's trail, its total and the current position.
+RESET ROLE;
+INSERT INTO facodi.learning_objects (id, slug, title, object_type, metadata)
+SELECT md5(slug)::uuid, slug, initcap(slug), kind, details::jsonb
+FROM (VALUES
+  ('t1', 'video', '{"duration_seconds":600,"channel_name":"Channel","youtube_video_id":"aaaaaaaaaaa"}'),
+  ('t2', 'video', '{"publisher":"Publisher","duration_seconds":null}'),
+  ('t3', 'video', '{"source_creator":"Creator","description":"Not used by the trail"}'),
+  ('t4', 'video', '{"publisher_channel":"Publisher channel"}'),
+  ('t5', 'video', '{}'),
+  ('t6', 'video', '{}'),
+  ('t7', 'video', '{}'),
+  ('doc-a', 'document', '{}'),
+  ('doc-z', 'document', '{}')
+) AS objects(slug, kind, details);
+INSERT INTO facodi.curricular_units (id, slug, title, learning_object_id, course_id) VALUES
+  (md5('unit-alg')::uuid, 'unit-alg', 'Algebra', md5('parent-alg')::uuid, md5('course')::uuid),
+  (md5('unit-z')::uuid, 'unit-z', 'Zeta', md5('parent-z')::uuid, md5('course')::uuid);
+INSERT INTO facodi.learning_object_relations (parent_object_id, child_object_id, position, metadata)
+SELECT md5(parent)::uuid, md5(child)::uuid, position, '{"review_status":"approved"}'::jsonb
+FROM (VALUES ('parent-alg', 't1', 1), ('parent-alg', 'hidden-video', 2), ('parent-alg', 't2', 2),
+  ('parent-alg', 't3', 3), ('parent-alg', 't4', 4), ('parent-alg', 't5', 4), ('parent-alg', 't6', NULL),
+  ('parent-alg', 't7', NULL), ('parent-alg', 'doc-a', 0), ('parent-z', 'doc-z', 1)) AS links(parent, child, position);
+
+\ir ../migrations/20261219233000_facodi_public_resource_context_window.sql
+
+CREATE FUNCTION facodi.test_window_from_v1(p_id uuid) RETURNS jsonb LANGUAGE sql STABLE AS $$
+  WITH ctx AS (SELECT facodi.get_public_resource_context_v1(p_id) AS v1),
+  items AS (SELECT item, (n - 1)::integer AS idx FROM ctx, jsonb_array_elements(v1->'sequence') WITH ORDINALITY AS e(item, n)),
+  frame AS (SELECT jsonb_array_length(v1->'sequence') AS total,
+    (SELECT idx FROM items WHERE item->>'id' = p_id::text) AS position FROM ctx),
+  framed AS (SELECT total, position, greatest(0, least(coalesce(position, -1) - 2, total - 5)) AS start FROM frame)
+  SELECT jsonb_build_object('units', (SELECT v1->'units' FROM ctx), 'trail', jsonb_build_object(
+    'total', total, 'position', position, 'start', start,
+    'items', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', item->'id', 'slug', item->'slug', 'title', item->'title',
+      'metadata', jsonb_strip_nulls(jsonb_build_object(
+        'duration_seconds', item->'metadata'->'duration_seconds', 'channel_name', item->'metadata'->'channel_name',
+        'publisher_channel', item->'metadata'->'publisher_channel', 'source_creator', item->'metadata'->'source_creator',
+        'publisher', item->'metadata'->'publisher'))) ORDER BY idx), '[]'::jsonb)
+      FROM items WHERE idx >= start AND idx < start + 5)))
+  FROM framed;
+$$;
+GRANT EXECUTE ON FUNCTION facodi.test_window_from_v1(uuid) TO anon, authenticated;
+
+DO $test$
+BEGIN
+  IF has_function_privilege('service_role', 'facodi.get_public_resource_context_v2(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Unexpected service_role or PUBLIC execute grant on v2';
+  END IF;
+END
+$test$;
+
+SET LOCAL ROLE anon;
+DO $test$
+DECLARE
+  mismatch uuid;
+BEGIN
+  SELECT id INTO mismatch FROM (SELECT id FROM facodi.learning_objects UNION ALL SELECT md5('missing')::uuid) ids
+  WHERE facodi.get_public_resource_context_v2(id) IS DISTINCT FROM facodi.test_window_from_v1(id) LIMIT 1;
+  IF mismatch IS NOT NULL THEN
+    RAISE EXCEPTION 'Anonymous v2 differs from the v1 window for %: %', mismatch, facodi.get_public_resource_context_v2(mismatch);
+  END IF;
+  -- Equal and missing positions keep v1's child-ID tie order (t4 < t5, t7 < t6).
+  IF jsonb_path_query_array(facodi.get_public_resource_context_v2(md5('t6')::uuid), '$.trail.items[*].slug')
+      IS DISTINCT FROM '["t3","t4","t5","t7","t6"]'::jsonb
+    OR facodi.get_public_resource_context_v2(md5('t6')::uuid)->'trail'->'position' IS DISTINCT FROM '6'::jsonb
+    OR facodi.get_public_resource_context_v2(md5('t1')::uuid)->'trail'->'items'->0->'metadata'
+      IS DISTINCT FROM '{"duration_seconds":600,"channel_name":"Channel"}'::jsonb
+    OR facodi.get_public_resource_context_v2(md5('doc-a')::uuid)->'trail'
+      IS DISTINCT FROM jsonb_build_object('total', 7, 'position', null, 'start', 0,
+        'items', facodi.get_public_resource_context_v2(md5('t1')::uuid)->'trail'->'items')
+    OR facodi.get_public_resource_context_v2(md5('doc-z')::uuid)->'trail'
+      IS DISTINCT FROM '{"total":0,"position":null,"start":0,"items":[]}'::jsonb
+    OR facodi.get_public_resource_context_v2(md5('missing')::uuid)
+      IS DISTINCT FROM '{"units":[],"trail":{"total":0,"position":null,"start":0,"items":[]}}'::jsonb THEN
+    RAISE EXCEPTION 'Unexpected anonymous trail windows';
+  END IF;
+END
+$test$;
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+DO $test$
+DECLARE
+  mismatch uuid;
+BEGIN
+  SELECT id INTO mismatch FROM (SELECT id FROM facodi.learning_objects UNION ALL SELECT md5('missing')::uuid) ids
+  WHERE facodi.get_public_resource_context_v2(id) IS DISTINCT FROM facodi.test_window_from_v1(id) LIMIT 1;
+  IF mismatch IS NOT NULL THEN
+    RAISE EXCEPTION 'Authenticated v2 differs from the v1 window for %: %', mismatch, facodi.get_public_resource_context_v2(mismatch);
+  END IF;
+  IF jsonb_path_query_array(facodi.get_public_resource_context_v2(md5('t2')::uuid), '$.trail.items[*].slug')
+      IS DISTINCT FROM '["t1","t2","hidden-video","t3","t4"]'::jsonb
+    OR facodi.get_public_resource_context_v2(md5('t2')::uuid)->'trail'->'total' IS DISTINCT FROM '8'::jsonb THEN
+    RAISE EXCEPTION 'Expected invoker visibility in the authenticated trail window';
+  END IF;
+END
+$test$;
 ROLLBACK;

@@ -50,7 +50,6 @@ const actionStyles = stylex.create({
   afterContent: { marginTop: spacing.md },
 });
 
-const SEQUENCE_WINDOW = 5;
 const MIRRORS = ['course', 'curricular_unit'];
 
 /** Breadcrumb links keep at least a 24px target (WCAG 2.2 target size). */
@@ -129,12 +128,14 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
   const typeLabel = t(`objectTypes.${resource.object_type}`, { defaultValue: resource.object_type });
   const units = context.data?.units ?? [];
   const primary = units[0];
-  const sequence = context.data?.sequence ?? [];
-  const position = sequence.findIndex(item => item.id === resource.id);
-  const previous = position > 0 ? sequence[position - 1] : null;
-  const next = position >= 0 && position < sequence.length - 1 ? sequence[position + 1] : null;
-  const windowStart = Math.max(0, Math.min(position - 2, sequence.length - SEQUENCE_WINDOW));
-  const visibleSequence = sequence.slice(windowStart, windowStart + SEQUENCE_WINDOW);
+  // The server returns the lessons around the current one; previous and next are always inside it.
+  const trail = context.data?.trail;
+  const position = trail?.position ?? -1;
+  const total = trail?.total ?? 0;
+  const windowStart = trail?.start ?? 0;
+  const visibleSequence = trail?.items ?? [];
+  const previous = position > 0 ? visibleSequence[position - 1 - windowStart] ?? null : null;
+  const next = position >= 0 && position < total - 1 ? visibleSequence[position + 1 - windowStart] ?? null : null;
   const player = isVideo && info.youtubeId;
   const playlistId = resource.object_type === 'playlist' && resource.source_type === 'youtube'
     ? youtubePlaylistIdFromUrl(resource.source_url) : null;
@@ -400,16 +401,16 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
               <Link to={`${unitHref}#unit-resources`} className="mt-5 flex items-center justify-between gap-3 bg-brand-ink px-4 py-3 text-sm font-semibold text-ink-foreground transition-opacity hover:opacity-90">{t('video.openUnit')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             </section>
 
-            {!!sequence.length && <section aria-labelledby="video-sequence" className="border border-foreground border-t-4 border-t-brand-pink bg-card">
+            {total > 0 && <section aria-labelledby="video-sequence" className="border border-foreground border-t-4 border-t-brand-pink bg-card">
               <div className="flex items-baseline justify-between gap-3 border-b border-input bg-muted px-5 py-3">
                 <h2 id="video-sequence" className="text-sm font-semibold">{t('video.sequence')}</h2>
-                {position >= 0 && <p className="font-mono text-xs tabular-nums text-muted-foreground">{t('video.position', { current: position + 1, total: sequence.length })}</p>}
+                {position >= 0 && <p className="font-mono text-xs tabular-nums text-muted-foreground">{t('video.position', { current: position + 1, total })}</p>}
               </div>
-              {position >= 0 && <div aria-hidden="true" className="h-1 bg-muted"><div className="h-full bg-foreground" style={{ width: `${((position + 1) / sequence.length) * 100}%` }} /></div>}
+              {position >= 0 && <div aria-hidden="true" className="h-1 bg-muted"><div className="h-full bg-foreground" style={{ width: `${((position + 1) / total) * 100}%` }} /></div>}
               <ol className="divide-y divide-input">
                 {visibleSequence.map((item, offset) => {
                   const current = item.id === resource.id;
-                  const itemInfo = videoInfo(item.metadata, item.source_url);
+                  const itemInfo = videoInfo(item.metadata);
                   const body = <>
                     <span className="w-7 shrink-0 pt-0.5 font-mono text-xs tabular-nums">{String(windowStart + offset + 1).padStart(2, '0')}</span>
                     <span className="min-w-0 flex-1">
@@ -426,7 +427,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
                   </li>;
                 })}
               </ol>
-              {sequence.length > SEQUENCE_WINDOW && <Link to={`${unitHref}#unit-resources`} className="flex items-center justify-between gap-2 border-t border-input px-5 py-3 text-sm font-semibold transition-colors hover:bg-primary hover:text-primary-foreground">{t('video.allInUnit', { count: sequence.length })}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
+              {total > visibleSequence.length && <Link to={`${unitHref}#unit-resources`} className="flex items-center justify-between gap-2 border-t border-input px-5 py-3 text-sm font-semibold transition-colors hover:bg-primary hover:text-primary-foreground">{t('video.allInUnit', { count: total })}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
             </section>}
 
             {units.length > 1 && <section aria-labelledby="video-also" className="border border-input p-5">
