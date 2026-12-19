@@ -1623,3 +1623,16 @@ worktree or production data was removed.
 - Prod data: EN/ES/FR `date_label` added to milestones `being-sea-eu-gdansk` and `open-catalog-2026`.
 - Not gaps: ES/FR articles fall back to the full PT text (figures consistent); the other three articles have no sourced figures, so none were added.
 - Open: no licensed event photography (SEA-EU photos are copyrighted; articles link to the official gallery); editor form not visually verified (test account is not an editor); migration drift `20261219204756`, `20261219205456`, `20261219233000`, `20261219224500` belongs to other sessions.
+### Curricular sequence reuse audit — 2026-12-19 21:18 UTC
+
+- Remote audit used Supabase CLI against production project `wvkjainfwsyiyfcmbtid`.
+- Root cause: 88 approved editorial playlist objects existed for the Ifes Cariacica Engineering Production course, but public sequence consumption restricted relation scopes and presentation indicators were not aligned. The public unit coverage view counted resources but did not expose sequence counts reliably.
+- Before: the target course had 66 public UCs, only 1 UC with a nonzero collection indicator and 65 UCs with no visible editorial sequence count. Of 88 target-linked playlist objects, 52 used `editorial_topic_and_existing_catalog_availability`, 12 used existing playlist mappings, 7 used title/channel scope and 3 remained thematic candidates.
+- Migration `20261220093000` generalizes public sequence eligibility for approved editorial topic and existing catalogue mappings while retaining playlist publication, canonical ownership and approved lesson-item checks.
+- Migration `20261220093500` aligns `course_unit_content_coverage` and `public_unit_coverage_v1` with the same public sequence RPC used by the frontend, avoiding anon/RLS and database-superuser metric divergence.
+- Verified by public REST:
+  - Cálculo I: 2 public sequences (`facodi-math-limites-continuidade`, `facodi-playlist-calculo-limites-derivadas`);
+  - Ifes Engineering Production: 66 public UCs, 46 UCs with sequences, 20 UCs without sequences, 57 sequence assignments.
+- Verified frontend/model tests: 42 targeted Vitest assertions passed; 711 app TypeScript files and 1 Node TypeScript file passed typecheck; lint passed 799 files; full production build passed with live public Supabase configuration.
+- Both migrations have exact production ledger entries and no data rows were deleted or repurposed. No new sequence content was fabricated and no learner progress was changed.
+- Remaining real gaps require editorial/academic work: 20 of 66 public UCs still have no eligible sequence. Priority examples include Estrategia de Produção e Operações, Produção Metalúrgica, Física Geral III, Aspectos Profissionais de Engenharia, Laboratório de Física, Engenharia de Métodos, Planejamento de Instalações, Simulação II, Gestão do Conhecimento, Tecnologia e Inovação, and several optative topics. Official ementas/detailed objectives remain incomplete for 51 regular units.
