@@ -25,6 +25,6 @@ Outras UCs com dois percursos e alguns vídeos diretos exclusivos incluem `MNCN:
 
 - `bun run lint`, `bun run typecheck`, `bun run test`, `bun run build`.
 - Abertura de `/courses/gestao/units/14181196` e `14181197` com rede lenta: nunca mostrar o layout antigo antes do novo percurso.
-- Abertura de `/courses/gestao/units/14181187` e das unidades LESTI com v2: conferir fallback e biblioteca.
-- Preservar `?v=<id>` e `#unit-resources`, e secções antigas nas UCs sem configuração v2.
+- Abertura de `/courses/gestao/units/14181187` e das unidades LESTI com v2: conferir fallback e sequências.
+- Preservar compatibilidade legada de `?v=<id>` e `#unit-resources`, redirecionando o hash para o percurso ou descriçao da UC sem criar uma biblioteca paralela.
 - Sem bloqueio de navegação quando a obtenção das playlists falha: fallback para o catálogo antigo.

@@ -12,14 +12,14 @@ describe('UnitLearningHighlights', () => {
       <UnitLearningHighlights
         courseSlug="bioquimica" unitSlug="biologia-celular"
         highlights={[
-          { kind: 'video', title: 'Introdução à biologia', href: '/courses/bioquimica/units/biologia-celular?v=video-1#unit-resources' },
+          { kind: 'video', title: 'Introdução à biologia', href: '/resources/video-1' },
           { kind: 'reading', title: 'OpenStax Biology 2e', href: '/resources/openstax-biology' },
         ]}
       />,
     );
     expect(screen.getByRole('heading', { name: 'Começa por aqui' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Introdução à biologia/i })).toHaveAttribute(
-      'href', '/courses/bioquimica/units/biologia-celular?v=video-1#unit-resources');
+      'href', '/resources/video-1');
     expect(screen.getByRole('link', { name: /OpenStax Biology 2e/i })).toHaveAttribute('href', '/resources/openstax-biology');
     expect(screen.getByRole('link', { name: /Ver todos os materiais/i })).toHaveAttribute(
       'href', '/courses/bioquimica?materialsUnit=biologia-celular#course-materials');
