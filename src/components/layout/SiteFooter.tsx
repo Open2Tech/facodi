@@ -1,13 +1,13 @@
 import * as stylex from '@stylexjs/stylex';
 import { ArrowUpRight } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { BrandRule } from '@/components/layout/BrandRule';
 import { LEGAL_DOCUMENTS, legalPath } from '@/components/legal/legalDocuments';
 import { dimensions, fonts, spacing, timings } from '@/shared/design/constants.stylex';
 import { colors } from '@/shared/design/tokens.stylex';
 import { MY_ROUTES } from '@/shared/lib/navigation';
-import { SOCIAL_PROFILES } from '@/shared/seo/seo';
+import { personPath, SOCIAL_PROFILES } from '@/shared/seo/seo';
 
 const styles = stylex.create({
   footer: { marginTop: spacing.xxl, backgroundColor: colors.ink, color: colors.inkForeground },
@@ -133,6 +133,11 @@ const styles = stylex.create({
     lineHeight: '1rem',
   },
   note: { color: `color-mix(in srgb, ${colors.inkForeground} 70%, transparent)` },
+  creditLink: {
+    color: colors.inkForeground,
+    textDecorationLine: 'underline',
+    textUnderlineOffset: '3px',
+  },
   legalLinks: { display: 'flex', flexWrap: 'wrap', columnGap: spacing.pageGutter, rowGap: spacing.xs },
   legalLink: {
     color: { default: `color-mix(in srgb, ${colors.inkForeground} 80%, transparent)`, ':hover': colors.primary },
@@ -142,9 +147,9 @@ const styles = stylex.create({
 export function SiteFooter({ hasAccount }: { hasAccount: boolean }) {
   const { t } = useTranslation();
   const columns = {
-    learn: [{ to: '/courses', title: t('content.courses') }, { to: '/units', title: t('content.curricular_units') }, { to: '/resources', title: t('nav.resources') }, { to: '/cultura', title: t('culture.nav') }, { to: '/sequences', title: t('nav.sequences') }],
-    project: [{ to: '/about', title: t('nav.about') }, { to: '/news', title: t('nav.news') }, { to: '/how-it-works', title: t('learningGuide.nav') }, { to: '/community', title: t('projectCommunity.nav') }, { to: '/about#contribute', title: t('footer.contribute') }],
-    account: hasAccount ? [{ to: MY_ROUTES.overview, title: t('nav.dashboard') }] : [{ to: '/login', title: t('nav.login') }, { to: '/notes', title: t('nav.notes') }],
+    learn: [{ to: '/courses', title: t('content.courses') }, { to: '/units', title: t('content.curricular_units') }, { to: '/resources', title: t('nav.resources') }, { to: '/cultura', title: t('culture.nav') }, { to: '/sequences', title: t('nav.sequences') }, { to: '/labs', title: t('labs.open') }],
+    project: [{ to: '/about', title: t('nav.about') }, { to: '/news', title: t('nav.news') }, { to: '/how-it-works', title: t('learningGuide.nav') }, { to: '/community', title: t('projectCommunity.nav') }, { to: '/about#contribute', title: t('footer.contribute') }, { to: '/community/join', title: t('communityJoin.cta') }, { to: '/playlists/submit', title: t('playlistSubmit.send') }],
+    account: hasAccount ? [{ to: MY_ROUTES.overview, title: t('nav.dashboard') }, { to: MY_ROUTES.notes, title: t('nav.notes') }] : [{ to: '/login', title: t('nav.login') }, { to: '/notes', title: t('nav.notes') }],
   };
 
   return <footer {...stylex.props(styles.footer)}>
@@ -173,7 +178,9 @@ export function SiteFooter({ hasAccount }: { hasAccount: boolean }) {
     </div>
     <div {...stylex.props(styles.lower)}>
       <div {...stylex.props(styles.container, styles.lowerContent)}>
-        <p {...stylex.props(styles.metadata, styles.note)}>{t('footer.note')}</p>
+        <p {...stylex.props(styles.metadata, styles.note)}>
+          <Trans i18nKey="footer.note" components={{ founder: <Link to={personPath('marcelo-santos')} {...stylex.props(styles.creditLink, styles.focus)} /> }} />
+        </p>
         <nav aria-label={t('footer.legal')}>
           <ul {...stylex.props(styles.legalLinks)}>{LEGAL_DOCUMENTS.map(document => <li key={document}>
             <Link to={legalPath(document)} {...stylex.props(styles.link, styles.legalLink, styles.focus)}>{t(`legal.nav.${document}`)}</Link>
