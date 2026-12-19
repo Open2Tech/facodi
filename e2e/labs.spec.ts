@@ -357,6 +357,9 @@ test('formula library uses published references and native MathML at phone width
   await page.getByRole('searchbox',{name:'Search formulas'}).fill('square');
   await expect(page.getByRole('heading',{name:'Sum rule'})).toHaveCount(0);
   await page.getByRole('button',{name:'Clear filters'}).click();
+  await expect(page.getByRole('searchbox',{name:'Search formulas'})).toHaveValue('');
+  await expect(page.getByRole('heading',{name:'Square power'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Sum rule'})).toBeVisible();
   await page.getByRole('combobox',{name:'Category'}).selectOption('Calculus');
   await expect(page.getByRole('heading',{name:'Square power'})).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Sum rule'})).toBeVisible();

@@ -4429,6 +4429,7 @@
   },
   "labs": {
     "formulas": {
+      "noMatches": "No formulas match. Try different terms or clear the filters.",
       "title": "Formula reference",
       "description": "Browse formula sheets by subject and find expressions for solving exercises.",
       "search": "Search formulas",

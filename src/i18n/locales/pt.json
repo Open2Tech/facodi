@@ -4429,6 +4429,7 @@
   },
   "labs": {
     "formulas": {
+      "noMatches": "Nenhuma fórmula corresponde à pesquisa. Experimenta outros termos ou limpa os filtros.",
       "title": "Fórmulas úteis",
       "description": "Consulta formulários por disciplina e encontra expressões para resolver exercícios.",
       "search": "Pesquisar fórmulas",
