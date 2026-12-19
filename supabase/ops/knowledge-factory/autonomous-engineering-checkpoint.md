@@ -1301,8 +1301,13 @@ worktree or production data was removed.
 - Gustavo Scheidt was approved through `/editor/project-credits`, with
   written confirmation from the founder on 2026-12-19 of the role
   self-declared in PR #110. Bilal, Andreia, Sofia and Tércio remain
-  pending: no verified public source or authorization. Corvanis is
-  unchanged (no evidence of a formal partnership).
+  pending: no verified public source or authorization. Corvanis stays
+  published as a technology collaboration: its former source
+  (`/partnerships`) no longer existed, the founder confirmed the
+  relationship on 2026-12-19, and its source is now `/about`, like the
+  founder's own (migration `20261219134500`, previous URL kept in
+  `editorial_metadata`). A link check of every editorial and profile URL
+  found no other broken link (LinkedIn answers bots with 999).
 - Next action: real photographs for the five articles, only with a
   documented licence, and links between articles and courses/units only
   when a real relationship exists.

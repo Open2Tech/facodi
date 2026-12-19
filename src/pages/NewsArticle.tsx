@@ -137,7 +137,7 @@ export default function NewsArticle() {
       <p {...stylex.props(styles.meta)}>
         <time dateTime={publication.published_on}>{date}</time>
         <span>{t(`news.categories.${publication.category}`)}</span>
-        <span>{languageName(text.language, i18n.language)}</span>
+        {lang && <span>{languageName(text.language, i18n.language)}</span>}
       </p>
       {text.fallback && <p {...stylex.props(styles.notice)}>
         {t('news.fallback', { language: languageName(text.language, i18n.language) })}
