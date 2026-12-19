@@ -119,6 +119,18 @@ for (const width of [375, 1280]) {
     await expect(page.locator('#contribute-title')).toBeInViewport();
     await expect(page.getByRole('contentinfo').locator('a[href="/suggest"]')).toHaveCount(1);
   });
+
+  test(`footer exposes the founder and ways to contribute at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByRole('link', { name: 'Marcelo Santos' })).toHaveAttribute('href', '/people/marcelo-santos');
+    await expect(footer.getByRole('link', { name: 'Submit playlist' })).toHaveAttribute('href', '/playlists/submit');
+    await expect(footer.getByRole('link', { name: "I'd like to help" })).toHaveAttribute('href', '/community/join');
+    await expect(footer.getByRole('link', { name: 'Explore interactive laboratories' })).toHaveAttribute('href', '/labs');
+    await footer.getByRole('link', { name: "I'd like to help" }).click();
+    await expect(page).toHaveURL(/\/login\?next=%2Fcommunity%2Fjoin$/);
+  });
 }
 
 test('course catalogue searches without accents, filters by language, institution and type, and paginates', async ({ page }) => {
