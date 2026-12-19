@@ -4951,7 +4951,8 @@
     "creator": {
       "note": "Credits gathered from the works' original sources. This person is not a FACODI collaborator and has no affiliation with the project.",
       "source": "See the credit source",
-      "works": "Works on FACODI"
+      "works": "Works on FACODI",
+      "directory": "Creators credited in FACODI Cultura works"
     }
   },
   "coverageCsv": {

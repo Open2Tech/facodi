@@ -159,6 +159,7 @@ if (catalogue) {
 
 const llmsNews = [];
 const llmsPeople = [];
+const llmsCreators = [];
 const feedItems = [];
 if (editorial) {
   const personLinks = new Map();
@@ -170,8 +171,8 @@ if (editorial) {
       creator: person.relationship_kind === 'cultural_credit',
     }, { about: pt.nav.about, culture: pt.culture.nav });
     addPage(page);
-    personLinks.set(person.slug, { name: person.display_name, path: page.path });
-    llmsPeople.push({ name: person.display_name, path: page.path, note: person.role_label });
+    personLinks.set(person.slug, { name: person.display_name, path: page.path, creator: person.relationship_kind === 'cultural_credit' });
+    (person.relationship_kind === 'cultural_credit' ? llmsCreators : llmsPeople).push({ name: person.display_name, path: page.path, note: person.role_label });
   }
   const credited = new Map();
   for (const publication of editorial.publications) {
@@ -201,7 +202,10 @@ if (editorial) {
     });
   }
   for (const [personPage, links] of credited) addSection(personPage, { title: pt.people.publications, links });
-  addSection('/about', { title: pt.news.people, links: [...personLinks.values()] });
+  // Credited creators are not FACODI people; they belong to the culture showcase, not the project team.
+  const directory = [...personLinks.values()];
+  addSection('/about', { title: pt.news.people, links: directory.filter(person => !person.creator).map(({ name, path: href }) => ({ name, path: href })) });
+  addSection('/cultura', { title: pt.culture.creator.directory, links: directory.filter(person => person.creator).map(({ name, path: href }) => ({ name, path: href })) });
   console.log(`FACODI SEO snapshots: ${editorial.publications.length} publications, ${editorial.people.length} public people.`);
 }
 // The feed always exists so the advertised alternate link never 404s.
@@ -265,6 +269,7 @@ const llmsTxt = renderLlmsTxt(
     { title: pt.footer.project, links: staticPages.filter(page => ['/about', '/news', '/community'].includes(page.path)).map(staticLink) },
     { title: pt.news.title, links: llmsNews },
     { title: pt.news.people, links: llmsPeople },
+    { title: pt.culture.creator.directory, links: llmsCreators },
   ],
 );
 const llmsFull = renderLlmsTxt(
