@@ -1,4 +1,5 @@
 import { readReadingPriority } from '@/entities/course/readingPriority';
+import { PUBLIC_LEARNING_OBJECT_STATUSES } from '@/entities/facodi/publication';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import { readAllPages } from '@/shared/api/supabase/pagination';
@@ -10,9 +11,6 @@ const PUBLIC_CHILD_FIELDS: string = 'id,slug,title,description,object_type,sourc
 type PublicModuleChild = Pick<Tables<{ schema: 'facodi' }, 'learning_objects'>, 'id' | 'slug' | 'title' | 'description' | 'object_type' | 'source_url' | 'language'>
   & Record<'source_first' | 'resource_kind' | 'publisher' | 'author' | 'publication_year' | 'publication_scope', Json>;
 type PublicModuleRelation = { child: PublicModuleChild | null; metadata: Tables<{ schema: 'facodi' }, 'learning_object_relations'>['metadata'] };
-// Match the public resource catalogue: a published object may be active or published.
-const PUBLIC_RESOURCE_STATUSES = ['active', 'published'];
-
 export function moduleResourcePath(type: string, slug: string): string {
   const encoded = encodeURIComponent(slug);
   return type === 'module' ? `/modules/${encoded}` : `/resources/${encoded}`;
@@ -22,7 +20,7 @@ export async function getModule(slug: string, signal?: AbortSignal) {
   const { data: module, error } = await supabase.from('learning_objects')
     .select(PUBLIC_MODULE_FIELDS)
     .eq('object_type', 'module').eq('slug', slug)
-    .eq('published', true).in('status', PUBLIC_RESOURCE_STATUSES)
+    .eq('published', true).in('status', PUBLIC_LEARNING_OBJECT_STATUSES)
     .abortSignal(signal).maybeSingle();
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return module;
@@ -33,7 +31,7 @@ export async function getModuleItems(moduleId: string, signal?: AbortSignal) {
     supabase.from('learning_object_relations')
       .select(`child_object_id,position,metadata,child:learning_objects!learning_object_relations_child_object_id_fkey!inner(${PUBLIC_CHILD_FIELDS})`)
       .eq('parent_object_id', moduleId).eq('relation_type','contains')
-      .eq('child.published', true).in('child.status', PUBLIC_RESOURCE_STATUSES)
+      .eq('child.published', true).in('child.status', PUBLIC_LEARNING_OBJECT_STATUSES)
       .order('position', { nullsFirst: false }).order('child_object_id')
       .range(from, to).abortSignal(signal)
       .overrideTypes<PublicModuleRelation[], { merge: false }>());

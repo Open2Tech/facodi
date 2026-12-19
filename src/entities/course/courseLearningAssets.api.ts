@@ -1,5 +1,6 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { readAllPages } from '@/shared/api/supabase/pagination';
+import { PUBLIC_LEARNING_OBJECT_STATUSES } from '@/entities/facodi/publication';
 import {
   composeCourseLearningAssets, emptyCourseLearningAssets, pickCourseFeaturedVideos,
   type CourseAssetRelation, type CourseAssetObject,
@@ -41,7 +42,7 @@ export async function getCourseLearningAssets(
       .eq('relation_type', 'contains')
       .in('child.object_type', ['video', 'playlist', 'external_resource', 'document'])
       .eq('child.published', true)
-      .in('child.status', ['active', 'published'])
+      .in('child.status', PUBLIC_LEARNING_OBJECT_STATUSES)
       .order('position', { nullsFirst: false })
       .order('parent_object_id').order('child_object_id')
       .range(from, to)

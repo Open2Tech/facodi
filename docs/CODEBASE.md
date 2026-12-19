@@ -8,7 +8,9 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
 - [src/app/providers](../src/app/providers): QueryClient, i18n, Auth, tema, metadata e notificações.
 - [src/integrations/supabase](../src/integrations/supabase): cliente único e tipos
   gerados do schema remoto `facodi`, reexportados pelo módulo shared.
-- [src/entities/facodi](../src/entities/facodi): autorização por `app_metadata.role`.
+- [src/entities/facodi](../src/entities/facodi): autorização por `app_metadata.role`
+  e a regra partilhada de visibilidade de learning objects; RLS continua a ser
+  a autoridade de publicação no Supabase.
 - [src/entities/auth](../src/entities/auth): chamadas ao Supabase Auth nativo
   (conta, mudança de email com reenvio, sessões noutros dispositivos) e
   `authErrorKey()`, que converte códigos de erro Auth em keys i18n; mensagens

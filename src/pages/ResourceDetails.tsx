@@ -1,4 +1,5 @@
 import { citationFiles } from '@/entities/course/citation';
+import { isPublicLearningObject } from '@/entities/facodi/publication';
 import { nativeStudyModulePath } from '@/entities/course/course.paths';
 import { AcademicSource } from '@/components/course/AcademicSource';
 import { CULTURE_SOURCE_TYPES, cultureInfo, culturePublicCredit } from '@/entities/course/culture';
@@ -119,7 +120,7 @@ function ResourceContent({ resource, slug }: { resource: LearningObject; slug: s
   if (MIRRORS.includes(resource.object_type) && context.isPending) return <PageState loading />;
 
   const cultural = isVideo && CULTURE_SOURCE_TYPES.some(type => type === resource.source_type) ? cultureInfo(resource.metadata) : null;
-  const culturalCredit = cultural && resource.published && ['active', 'published'].includes(resource.status) ? culturePublicCredit(resource.metadata) : null;
+  const culturalCredit = cultural && isPublicLearningObject(resource) ? culturePublicCredit(resource.metadata) : null;
   const source = safeExternalUrl(resource.source_url);
   const citations = source && resource.object_type === 'external_resource'
     ? citationFiles(resource.title, source, resource.metadata) : [];

@@ -93,8 +93,10 @@ reference; its former Odoo implementation is not.
 
 ## Evidence on Hand
 
-- Public catalogue (Data API with the publishable key, 2026-11-15): 7 courses,
-  266 active units and 1,718 published learning objects.
+- Public catalogue (Supabase `get_public_catalog_counts_v1`, 2026-12-19):
+  52 active courses, 1,775 active units, 13,663 published learning objects,
+  including 2,816 videos. Counts are a dated snapshot and should be rechecked
+  before publication.
 - Curated programmes are documented under `docs/` (for example UAlg
   Management, CTeSP STI, UFES English Letters, GACS Astronomy).
 - Imagery: real YouTube thumbnails of published, approved videos, plus the
