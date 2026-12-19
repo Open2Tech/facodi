@@ -1598,3 +1598,21 @@ worktree or production data was removed.
 - Live Chromium, five resources at 390 and 1366 px: identical trail text, links and previous/next targets versus `facodi.com`; the largest response went from 433,570 to 1,598 bytes.
 - One transient 57014 on v2 during that comparison happened while the SQL function was being planned, after the collation recovery and isolated (earlier sporadic timeouts on other public RPCs at 18:12 and 19:32–19:33 preceded it); the same request and the full rerun succeeded. Watch for recurrence of planning-time 57014s; do not raise public timeouts.
 - Next: once no supported bundle calls v1, drop `get_public_resource_context_v1` in a later migration.
+
+### Editorial layer for news and About — 2026-12-20
+
+- Migration `20261220090000` adds `facodi.publications.key_facts`, a jsonb array of `{value, label, source}` (with per-locale `translations.<lang>.key_facts`). It was applied with its exact ledger entry. The Gdańsk and SEA-EU call articles carry sourced figures in PT and EN, a real attributed quote from rector Piotr Stepnowski linked to SEA-EU, and the official call PDF.
+- PR #851, deployed as `f53937d1`:
+  - `PublicationCover` draws one media-kit v03 motif per category; a licensed `cover_image_url` always wins.
+  - `KeyFacts` renders a ledger whose footnotes resolve against the displayed sources.
+  - `ProjectChronology` is shared by articles and About and replaces the 01/02/03 cards.
+  - Articles show portraits in their credits, and the archive shows thumbnails.
+  - About drops its eyebrows, offset shadow and side stripe.
+- Live check: in PT, EN and FR the article shows its 5 figures (FR falls back to PT with `lang="pt"`), the 3-milestone chronology and 1 portrait; `/news` shows 5 covers.
+- Batch 2 of the YouTube reuse suggestions: 3 approved, 6 duplicate.
+- Gaps:
+  - No licensed event photographs. SEA-EU photos belong to SEA-EU, so the articles link to the official gallery.
+  - The editor form does not edit `key_facts` yet (SQL only).
+  - `project_milestones.date_label` is PT-only.
+  - The About ecosystem cards are still legacy Tailwind.
+- Next: `key_facts` fields in the editor form, localized milestone dates, and migrating the ecosystem grid to a ruled StyleX directory.
