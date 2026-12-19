@@ -49,5 +49,5 @@ jobs:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: |
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/public_unit_coverage_contract.sql
-          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261219021500_facodi_public_unit_coverage_contract_v1.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261219022711_facodi_public_unit_coverage_contract_v1.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/public_unit_coverage_contract.sql
