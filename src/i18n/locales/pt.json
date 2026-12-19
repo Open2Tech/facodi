@@ -4818,9 +4818,11 @@
       }
     },
     "credit": {
-      "title": "Créditos da obra",
+      "title": "Fonte, direitos e reutilização",
       "licence": "Licença indicada pelo produtor",
-      "scope": "Consulta as condições e exclusões na fonte original. A FACODI apresenta uma referência cultural, não uma certificação dos direitos de reutilização."
+      "scope": "Consulta as condições e exclusões na fonte original. A FACODI apresenta uma referência cultural, não uma certificação dos direitos de reutilização.",
+      "publisher": "Publicado por {{publisher}}",
+      "attribution": "Atribuição de direitos documentada: {{attribution}}"
     },
     "release": {
       "title": "Estado de publicação",
@@ -4862,7 +4864,8 @@
       "institution": "Instituição",
       "studio": "Localização do estúdio",
       "runtime": "Duração da obra (referência)",
-      "runtimeScope": "Não corresponde necessariamente à duração do vídeo."
+      "runtimeScope": "Não corresponde necessariamente à duração do vídeo.",
+      "exhibition": "Exibição"
     },
     "pathReview": {
       "videos": "Revisão de vídeos",
@@ -4939,7 +4942,32 @@
     "aboutTitle": "Cultura, curiosidade e aprendizagem",
     "about": "Referências culturais complementares, sem equivalência curricular automática. Os vídeos permanecem nas fontes originais; a curadoria não certifica a revisão integral nem concede créditos académicos.",
     "back": "Voltar à Cultura",
-    "originalCollection": "Coleção original no Tube O2"
+    "originalCollection": "Coleção original no Tube O2",
+    "credits": {
+      "title": "Quem fez esta obra",
+      "profile": "Ver obras de {{name}}",
+      "crew": "Equipa artística e técnica",
+      "context": "Contexto académico e institucional",
+      "sources": "Créditos confirmados em"
+    },
+    "roles": {
+      "creator": "Criação",
+      "director": "Realização",
+      "screenwriter": "Argumento",
+      "producer": "Produção",
+      "performer": "Interpretação",
+      "crew": "Equipa",
+      "advisor": "Orientação académica",
+      "institution": "Instituição de ensino",
+      "promoter": "Entidade promotora",
+      "distributor": "Distribuição",
+      "rights_holder": "Titular de direitos"
+    },
+    "creator": {
+      "note": "Créditos reunidos a partir das fontes originais das obras. Esta pessoa não é colaboradora da FACODI nem tem afiliação com o projeto.",
+      "source": "Ver fonte dos créditos",
+      "works": "Obras na FACODI"
+    }
   },
   "coverageCsv": {
     "download": "Exportar CSV",

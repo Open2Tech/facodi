@@ -122,7 +122,7 @@ export function createPublicCatalogueReader(env = process.env) {
       publication_state: 'eq.published', order: 'published_on.desc,slug.asc', limit: '1000',
     } });
     const { data: people } = await request('project_profiles', { query: {
-      select: 'slug,display_name,role_label,headline,description,affiliation,photo_url,links',
+      select: 'slug,relationship_kind,display_name,role_label,headline,description,affiliation,photo_url,links',
       entity_kind: 'eq.person', publication_state: 'eq.published', verification_state: 'eq.verified_public',
       order: 'slug.asc', limit: '1000',
     } });

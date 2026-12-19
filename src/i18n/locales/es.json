@@ -4818,9 +4818,11 @@
       }
     },
     "credit": {
-      "title": "Créditos de la obra",
+      "title": "Fuente, derechos y reutilización",
       "licence": "Licencia indicada por el productor",
-      "scope": "Consulta las condiciones y exclusiones en la fuente original. FACODI ofrece una referencia cultural, no una certificación de los derechos de reutilización."
+      "scope": "Consulta las condiciones y exclusiones en la fuente original. FACODI ofrece una referencia cultural, no una certificación de los derechos de reutilización.",
+      "publisher": "Publicado por {{publisher}}",
+      "attribution": "Atribución de derechos documentada: {{attribution}}"
     },
     "release": {
       "title": "Estado de publicación",
@@ -4862,7 +4864,8 @@
       "institution": "Institución",
       "studio": "Ubicación del estudio",
       "runtime": "Duración de la obra (referencia)",
-      "runtimeScope": "Puede diferir de la duración del vídeo."
+      "runtimeScope": "Puede diferir de la duración del vídeo.",
+      "exhibition": "Exhibición"
     },
     "pathReview": {
       "videos": "Revisión de vídeos",
@@ -4939,7 +4942,32 @@
     "aboutTitle": "Cultura, curiosidad y aprendizaje",
     "about": "Referencias culturales complementarias, sin equivalencia curricular automática. Los vídeos permanecen en sus fuentes originales; la selección no certifica una revisión integral ni concede créditos académicos.",
     "back": "Volver a Cultura",
-    "originalCollection": "Colección original en Tube O2"
+    "originalCollection": "Colección original en Tube O2",
+    "credits": {
+      "title": "Quién hizo esta obra",
+      "profile": "Ver obras de {{name}}",
+      "crew": "Equipo artístico y técnico",
+      "context": "Contexto académico e institucional",
+      "sources": "Créditos confirmados en"
+    },
+    "roles": {
+      "creator": "Creación",
+      "director": "Dirección",
+      "screenwriter": "Guion",
+      "producer": "Producción",
+      "performer": "Interpretación",
+      "crew": "Equipo",
+      "advisor": "Tutoría académica",
+      "institution": "Institución educativa",
+      "promoter": "Entidad promotora",
+      "distributor": "Distribución",
+      "rights_holder": "Titular de derechos"
+    },
+    "creator": {
+      "note": "Créditos reunidos a partir de las fuentes originales de las obras. Esta persona no es colaboradora de FACODI ni tiene afiliación con el proyecto.",
+      "source": "Ver la fuente de los créditos",
+      "works": "Obras en FACODI"
+    }
   },
   "coverageCsv": {
     "download": "Exportar CSV",

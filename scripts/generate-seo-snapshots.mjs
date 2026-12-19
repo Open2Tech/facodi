@@ -167,7 +167,8 @@ if (editorial) {
       slug: person.slug, name: person.display_name, role: person.role_label,
       description: person.description || person.headline, affiliation: person.affiliation, photo: person.photo_url,
       links: (Array.isArray(person.links) ? person.links : []).map(link => link?.url).filter(url => typeof url === 'string' && url.startsWith('https://')),
-    }, { about: pt.nav.about });
+      creator: person.relationship_kind === 'cultural_credit',
+    }, { about: pt.nav.about, culture: pt.culture.nav });
     addPage(page);
     personLinks.set(person.slug, { name: person.display_name, path: page.path });
     llmsPeople.push({ name: person.display_name, path: page.path, note: person.role_label });

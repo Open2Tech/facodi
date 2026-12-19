@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cultureFacetOptions, cultureInfo, cultureWorkFacts, culturePublicCredit, culturePublicationState, cultureSequences, cultureSourceEvidence, readCultureParams, readCultureView } from './culture';
+import { cultureFacetOptions, groupCultureCredits, cultureInfo, cultureWorkFacts, culturePublicCredit, culturePublicationState, cultureSequences, cultureSourceEvidence, readCultureParams, readCultureView } from './culture';
 
 describe('FACODI Cultura', () => {
   it('accepts only supported facets and bounded pagination and search', () => {
@@ -82,22 +82,28 @@ describe('public cultural credits', () => {
     private_note: 'not rendered',
   };
   it('returns only public credit fields for the reviewed reference scope', () => {
-    expect(culturePublicCredit(metadata)).toEqual({ licence: 'CC BY 4.0', attribution: 'Example producer', url: 'https://example.invalid/licence' });
+    expect(culturePublicCredit(metadata)).toEqual({ licence: 'CC BY 4.0', attribution: 'Example producer', publisher: null, url: 'https://example.invalid/licence' });
     expect(culturePublicCredit({ ...metadata, publication_scope: 'other' })).toBeNull();
     expect(culturePublicCredit({ ...metadata, culture_release_contract: 'unknown' })).toBeNull();
     expect(culturePublicCredit({ ...metadata, culture: { version: 2, theme: 'arts' } })).toBeNull();
   });
   it('shows owner-authorized original-source attribution without claiming a reviewed licence', () => {
     const owner = { ...metadata, culture_release_contract: 'owner_authorized_reference_v1' };
-    expect(culturePublicCredit(owner)).toEqual({ licence: null, attribution: 'Example producer', url: 'https://example.invalid/licence' });
+    expect(culturePublicCredit(owner)).toEqual({ licence: null, attribution: 'Example producer', publisher: null, url: 'https://example.invalid/licence' });
     expect(culturePublicCredit({ ...owner, culture_credit: { attribution: 'UNESCO', source_url: 'https://ich.unesco.org/' } }))
-      .toEqual({ licence: null, attribution: 'UNESCO', url: 'https://ich.unesco.org/' });
+      .toEqual({ licence: null, attribution: 'UNESCO', publisher: null, url: 'https://ich.unesco.org/' });
     expect(culturePublicCredit({ ...owner, publication_scope: 'other' })).toBeNull();
+  });
+  it('keeps the uploading channel as publisher, never as the work attribution', () => {
+    const owner = { ...metadata, culture_release_contract: 'owner_authorized_reference_v1' };
+    expect(culturePublicCredit({ ...owner, culture_credit: { publisher: 'University channel', source_url: 'https://example.invalid/v' } }))
+      .toEqual({ licence: null, attribution: null, publisher: 'University channel', url: 'https://example.invalid/v' });
+    expect(culturePublicCredit({ ...owner, culture_credit: { source_url: 'https://example.invalid/v' } })).toBeNull();
     expect(culturePublicCredit({ ...owner, culture_credit: { attribution: 'UNESCO', source_url: 'javascript:alert(1)' } })).toBeNull();
   });
   it('requires an authorized credit regardless of whether a theme can be displayed', () => {
     const uncategorized = { ...metadata, culture: { version: 1, theme: 'patrimonio-indigena' } };
-    expect(culturePublicCredit(uncategorized)).toEqual({ licence: 'CC BY 4.0', attribution: 'Example producer', url: 'https://example.invalid/licence' });
+    expect(culturePublicCredit(uncategorized)).toEqual({ licence: 'CC BY 4.0', attribution: 'Example producer', publisher: null, url: 'https://example.invalid/licence' });
     expect(culturePublicCredit({ ...uncategorized, culture_release_contract: undefined })).toBeNull();
   });
   it('rejects missing credits, unsafe schemes, credentials and oversized values', () => {
@@ -127,5 +133,24 @@ describe('cultural work facts', () => {
       production_base_scope: 'studio_location_not_film_nationality' } })).toMatchObject({ countries: [], studio: 'NL' });
     expect(cultureWorkFacts({ culture: { ...culture, production_base_country_code: 'NL' } })?.studio).toBeNull();
     expect(cultureWorkFacts({ culture: { ...culture, version: 2 } })).toBeNull();
+  });
+});
+
+describe('cultural work credits', () => {
+  const person = (id: string) => ({ id });
+  const row = (role: string, id: string, sort_order: number, credit_label: string | null = null, source_url = 'https://example.invalid/a') =>
+    ({ role, credit_label, source_url, sort_order, profile: person(id) });
+  it('puts creators first, merges roles per person and keeps institutions as context', () => {
+    const groups = groupCultureCredits([
+      row('institution', 'school', 30, 'Degree'),
+      row('crew', 'editor', 20, 'Montagem'),
+      row('screenwriter', 'ana', 2, null, 'https://example.invalid/b'),
+      row('director', 'ana', 1),
+      row('unknown', 'ghost', 0),
+      { ...row('director', 'nobody', 3), profile: null },
+    ]);
+    expect(groups.leads).toEqual([{ profile: person('ana'), roles: [{ role: 'director', label: null }, { role: 'screenwriter', label: null }], sources: ['https://example.invalid/a', 'https://example.invalid/b'] }]);
+    expect(groups.crew.map(entry => entry.roles)).toEqual([[{ role: 'crew', label: 'Montagem' }]]);
+    expect(groups.context.map(entry => entry.profile.id)).toEqual(['school']);
   });
 });

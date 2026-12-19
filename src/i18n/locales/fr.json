@@ -4818,9 +4818,11 @@
       }
     },
     "credit": {
-      "title": "Crédits de l’œuvre",
+      "title": "Source, droits et réutilisation",
       "licence": "Licence indiquée par le producteur",
-      "scope": "Consultez les conditions et exclusions à la source originale. FACODI propose une référence culturelle, sans certification des droits de réutilisation."
+      "scope": "Consultez les conditions et exclusions à la source originale. FACODI propose une référence culturelle, sans certification des droits de réutilisation.",
+      "publisher": "Publié par {{publisher}}",
+      "attribution": "Attribution des droits documentée : {{attribution}}"
     },
     "release": {
       "title": "État de publication",
@@ -4862,7 +4864,8 @@
       "institution": "Institution",
       "studio": "Localisation du studio",
       "runtime": "Durée de l’œuvre (référence)",
-      "runtimeScope": "Peut différer de la durée de lecture."
+      "runtimeScope": "Peut différer de la durée de lecture.",
+      "exhibition": "Diffusion"
     },
     "pathReview": {
       "videos": "Révision des vidéos",
@@ -4939,7 +4942,32 @@
     "aboutTitle": "Culture, curiosité et apprentissage",
     "about": "Références culturelles complémentaires, sans équivalence curriculaire automatique. Les vidéos restent sur leurs sources originales ; la sélection ne certifie pas une révision intégrale et n'accorde aucun crédit académique.",
     "back": "Retour à Culture",
-    "originalCollection": "Collection originale sur Tube O2"
+    "originalCollection": "Collection originale sur Tube O2",
+    "credits": {
+      "title": "Qui a fait cette œuvre",
+      "profile": "Voir les œuvres de {{name}}",
+      "crew": "Équipe artistique et technique",
+      "context": "Contexte académique et institutionnel",
+      "sources": "Crédits confirmés sur"
+    },
+    "roles": {
+      "creator": "Création",
+      "director": "Réalisation",
+      "screenwriter": "Scénario",
+      "producer": "Production",
+      "performer": "Interprétation",
+      "crew": "Équipe",
+      "advisor": "Encadrement académique",
+      "institution": "Établissement d'enseignement",
+      "promoter": "Structure porteuse",
+      "distributor": "Distribution",
+      "rights_holder": "Titulaire des droits"
+    },
+    "creator": {
+      "note": "Crédits réunis à partir des sources originales des œuvres. Cette personne n'est pas collaboratrice de FACODI et n'a aucune affiliation avec le projet.",
+      "source": "Voir la source des crédits",
+      "works": "Œuvres sur FACODI"
+    }
   },
   "coverageCsv": {
     "download": "Exporter CSV",
