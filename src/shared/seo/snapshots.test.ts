@@ -161,6 +161,16 @@ describe('editorial SEO', () => {
     expect(publicationMeta({ ...article, noindex: true }, { news: 'Notícias' }).noindex).toBe(true);
   });
 
+  it('shares an editorial photo when present and a generated title card otherwise, never for drafts', () => {
+    expect(publicationMeta(article, { news: 'Notícias' }).image).toMatchObject({
+      url: 'https://facodi.com/og/news-facodi-apresentada-em-gdansk.png', width: 1200, height: 630,
+      generatedCover: { kind: 'news', filename: 'news-facodi-apresentada-em-gdansk.png', theme: 'campus' },
+    });
+    expect(publicationMeta({ ...article, cover: { url: '/media/gdansk.webp', alt: 'Painel' } }, { news: 'Notícias' }).image)
+      .toEqual({ url: 'https://facodi.com/media/gdansk.webp', alt: 'Painel' });
+    expect(publicationMeta({ ...article, noindex: true }, { news: 'Notícias' }).image).toBeNull();
+  });
+
   it('gives people a ProfilePage with only the links they authorised', () => {
     const meta = personMeta({ slug: 'marcelo-santos', name: 'Marcelo Santos', role: 'Fundador', description: 'Bio.', photo: '/team/m.jpeg', links: ['https://github.com/m'] }, { about: 'Sobre' });
     expect(meta.image?.url).toBe('https://facodi.com/team/m.jpeg');

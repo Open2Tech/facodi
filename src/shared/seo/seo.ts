@@ -10,7 +10,7 @@ export const DEFAULT_IMAGE = {
   url: `${SITE_ORIGIN}/social-preview-default.png?v=20261115`, width: 1200, height: 630, alt: 'FACODI — Um campus digital aberto',
 };
 
-type GeneratedCover = { kind: 'course' | 'sequence'; filename: string; theme?: 'campus' };
+type GeneratedCover = { kind: 'course' | 'sequence' | 'news'; filename: string; theme?: 'campus' };
 
 function generatedImage(cover: GeneratedCover, alt: string) {
   return {
@@ -388,9 +388,12 @@ export interface PublicationSeoInput {
 export function publicationMeta(publication: PublicationSeoInput, labels: { news: string }): PageMeta {
   const path = newsPath(publication.slug);
   const description = metaDescription(publication.seo_description || publication.summary, publication.title);
+  // Without an editorial photograph, published articles share a title card rendered at build time.
   const cover = publication.cover?.url
     ? { url: publication.cover.url.startsWith('/') ? `${SITE_ORIGIN}${publication.cover.url}` : publication.cover.url, alt: publication.cover.alt ?? publication.title }
-    : null;
+    : !publication.noindex && safeCoverSlug(publication.slug)
+      ? generatedImage({ kind: 'news', filename: `news-${publication.slug}.png`, theme: 'campus' }, `${SITE_NAME} — ${plainLine(publication.seo_title || publication.title)}`)
+      : null;
   const entity = (person: NonNullable<PublicationSeoInput['people']>[number]) => compact({
     '@type': person.kind === 'person' ? 'Person' : 'Organization', name: person.name,
     url: person.path ? canonicalUrl(person.path) : person.url ?? undefined,

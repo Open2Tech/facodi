@@ -40,12 +40,14 @@ test('generic campus covers are deterministic, title-driven and valid PNGs', () 
   const course = renderSocialCover(descriptor);
   const other = renderSocialCover({ ...descriptor, title: 'Biologia' });
   const sequence = renderSocialCover({ ...descriptor, kind: 'sequence' });
-  for (const png of [course, other, sequence]) {
+  const news = renderSocialCover({ ...descriptor, kind: 'news' });
+  for (const png of [course, other, sequence, news]) {
     const { width, height, size } = inspectPng(png);
     assert.equal(width, 1200); assert.equal(height, 630); assert.ok(size < 200000);
   }
   assert.ok(course.equals(renderSocialCover(descriptor)));
   assert.ok(!course.equals(other));
   assert.ok(!course.equals(sequence));
+  assert.ok(!news.equals(sequence));
   assert.throws(() => renderSocialCover({ ...descriptor, theme: 'unknown' }), /Unsupported/);
 });
