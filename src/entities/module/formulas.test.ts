@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterFormulas, readFormulas } from './formulas';
+import { filterFormulas, filterFormulaReferences, readFormulas } from './formulas';
 
 describe('formula references', () => {
   const item = { id: 'one', title: 'Integração por partes', category: 'Integrais', latex: 'uv', notes: 'Primitivas' };
@@ -13,5 +13,14 @@ describe('formula references', () => {
     expect(filterFormulas(formulas, 'integracao primitivas', 'Integrais')).toEqual([item]);
     expect(filterFormulas(formulas, 'nabla')).toEqual([{ ...second, notes: '' }]);
     expect(filterFormulas(formulas, 'integracao', 'Vetores')).toEqual([]);
+  });
+  it('searches across reference titles, categories and formula notes', () => {
+    const references = [
+      { title: 'Análise Matemática II', formulas: readFormulas({ formulas: [item] }) },
+      { title: 'Física', formulas: readFormulas({ formulas: [second] }) },
+    ];
+    expect(filterFormulaReferences(references, 'analise primitivas')).toEqual([references[0]]);
+    expect(filterFormulaReferences(references, 'fisica vetores')).toEqual([references[1]]);
+    expect(filterFormulaReferences(references, 'estatistica')).toEqual([]);
   });
 });

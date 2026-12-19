@@ -338,6 +338,7 @@ test('formula library uses published references and native MathML at phone width
   await page.setViewportSize({width:375,height:900});
   const formula = {id:'square',title:'Square power',category:'Algebra',latex:'x^2',notes:'Exponent two'};
   const second = {id:'sum',title:'Sum rule',category:'Calculus',latex:'a+b',notes:'Addition'};
+  const physics = {id:'energy',title:'Kinetic energy',category:'Mechanics',latex:'E=mv^2/2',notes:'Motion'};
   await page.route('**/rest/v1/learning_objects*',route=>{
     const request=route.request();
     const params=new URL(request.url()).searchParams;
@@ -345,7 +346,7 @@ test('formula library uses published references and native MathML at phone width
     expect(request.headers()['accept-profile']).toBe('facodi');
     expect(params.get('published')).toBe('eq.true');
     expect(params.get('object_type')).toBe('eq.module');
-    return route.fulfill({json:[{id:'00000000-0000-4000-8000-000000000003',slug:'formula-fixture',title:'Mathematics fixture',description:'Public reference',language:'en',metadata:{resource_kind:'formula_reference',formulas:[formula,second]}}],headers:{'content-range':'0-0/1','access-control-expose-headers':'content-range'}});
+    return route.fulfill({json:[{id:'00000000-0000-4000-8000-000000000003',slug:'formula-fixture',title:'Mathematics fixture',description:'Public reference',language:'en',metadata:{resource_kind:'formula_reference',formulas:[formula,second]}},{id:'00000000-0000-4000-8000-000000000004',slug:'physics-fixture',title:'Physics fixture',description:'Public reference',language:'en',metadata:{resource_kind:'formula_reference',formulas:[physics]}}],headers:{'content-range':'0-1/2','access-control-expose-headers':'content-range'}});
   });
   await page.route('**/lab-formulas-mathml.json',route=>route.fulfill({json:{version:1,entries:[{latex:'x^2',mathml:'<math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mn>2</mn></msup></math>'}]}}));
   await page.goto('/labs/formulas?reference=formula-fixture');
@@ -364,5 +365,13 @@ test('formula library uses published references and native MathML at phone width
   await expect(page.getByRole('heading',{name:'Square power'})).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Sum rule'})).toBeVisible();
   await expect(page.getByRole('link',{name:'Open module and curricular context'})).toHaveAttribute('href','/modules/formula-fixture');
+  await page.getByRole('searchbox',{name:'Search all references'}).fill('physics motion');
+  await expect(page.getByRole('heading',{name:'Kinetic energy'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Square power'})).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Open module and curricular context'})).toHaveAttribute('href','/modules/physics-fixture');
+  await page.getByRole('searchbox',{name:'Search all references'}).fill('no such formula');
+  await expect(page.getByRole('heading',{name:'Kinetic energy'})).toHaveCount(0);
+  await page.getByRole('searchbox',{name:'Search all references'}).clear();
+  await expect(page.getByRole('heading',{name:'Square power'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
