@@ -18,6 +18,8 @@ jobs:
     name: Verify deployed Cloudflare Workers build (read-only)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      FACODI_WORKERS_ORIGIN: https://facodi.com
     steps:
       - name: Require the production branch
         if: github.ref != 'refs/heads/facodi'
@@ -31,11 +33,8 @@ jobs:
       - name: Wait for the matching deployment
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          FACODI_WORKERS_ORIGIN: https://facodi.marcelo-0d6.workers.dev
         run: bun scripts/verify-workers-deployment.mjs
-      - name: Smoke test SPA routes, security headers, brand assets and social previews
-        env:
-          FACODI_WORKERS_ORIGIN: https://facodi.marcelo-0d6.workers.dev
+      - name: Smoke test canonical routes, indexing, security headers and metadata
         run: bun scripts/smoke-facodi-workers.mjs
       - name: Note scope
         run: |

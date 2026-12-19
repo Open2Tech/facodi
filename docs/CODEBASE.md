@@ -374,8 +374,9 @@ apresentar uma página de erro como sucesso ou como rota inexistente.
   tokens de verificação fictícios nem chaves de IndexNow no frontend.
 - Após alterações editoriais que precisem de descoberta imediata, executar um
   novo build/deploy; não há cron, ping externo ou atualização em runtime.
-- Validar `bun run test:workers:smoke` depois do deploy e acompanhar indexação,
-  exclusões, erros de rastreio e Core Web Vitals nas ferramentas dos motores.
+- Validar `FACODI_WORKERS_ORIGIN=https://facodi.com bun run test:workers:smoke`
+  depois do deploy e acompanhar indexação, exclusões, erros de rastreio e
+  Core Web Vitals nas ferramentas dos motores.
   Rollback: restaurar o deploy anterior completo; nunca copiar um sitemap antigo
   para um novo build nem publicar exportações cuja visibilidade não foi verificada.
 
@@ -407,11 +408,14 @@ as decisões e as métricas estão em
 
 Após cada push em `facodi`, o workflow de smoke espera pelo check bem-sucedido
 da Cloudflare para o mesmo commit e confirma que `/build-revision.txt` serve
-esse SHA antes de testar as rotas. O ficheiro é gerado apenas em Workers Builds
-com `WORKERS_CI_COMMIT_SHA`, injetado pela própria Cloudflare, e não é guardado
-em cache. Um check ausente, falhado ou uma revisão diferente não são sucesso.
-O comando local `bun run test:workers:smoke` testa apenas o Worker disponível;
-nenhum destes testes substitui a validação de dados no navegador.
+esse SHA no domínio canónico `https://facodi.com` antes de testar as rotas.
+Assim também deteta `noindex` indevido nas páginas públicas. O ficheiro é
+gerado apenas em Workers Builds com `WORKERS_CI_COMMIT_SHA`, injetado pela
+própria Cloudflare, e não é guardado em cache. Um check ausente, falhado ou
+uma revisão diferente não são sucesso.
+Sem override, o comando local `bun run test:workers:smoke` testa o preview
+disponível, onde `noindex` é esperado. Nenhum destes testes substitui a
+validação de dados no navegador.
 
 ## Histórico
 
