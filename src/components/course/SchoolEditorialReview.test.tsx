@@ -110,3 +110,38 @@ it('rejects duplicate form submissions while a decision is being recorded', asyn
  await waitFor(()=>expect(form).toHaveAttribute('aria-busy','false'));
  expect(screen.getByLabelText('Módulo')).toBeEnabled();
 });
+
+const caseEvidence = {
+ source_id:'00000000-0000-4000-8000-000000000004',
+ source_title:'Relatório institucional sintético',source_url:'https://example.invalid/report',
+ citation:'Instituição (2026). Relatório sintético.',rights_note:'Apenas referência externa.',
+ license:null,license_verified:false,locator:'Secção 1',
+ curriculum_summary:['Complemento curricular não homologado.'],units:[{slug:'unit-10',year:10}],
+ rubric:[['Método',25,'Descritor A'],['Dados',25,'Descritor B'],['Análise',25,'Descritor C'],['Fontes',25,'Descritor D']] as [string,number,string][],
+};
+it('previews source-first evidence and allows an open activity without a fabricated quiz',async()=>{
+ const sourceItem={...item,module_slug:'facodi-escola-caso-atividade-fixture',review_content:{...item.review_content,formative_quiz:null,source_first_case:caseEvidence}};
+ vi.mocked(listSchoolReviewQueue).mockResolvedValue([sourceItem]);
+ vi.mocked(recordSchoolReview).mockResolvedValue('00000000-0000-4000-8000-000000000003');
+ renderWithProviders(<SchoolEditorialReview userId="editor-a"/>);
+ fireEvent.change(await screen.findByLabelText('Módulo'),{target:{value:item.module_id}});
+ expect(screen.getByText('Relatório institucional sintético')).toBeInTheDocument();
+ expect(screen.getByText('Apenas referência externa.')).toBeInTheDocument();
+ expect(screen.getByText('Licença não confirmada')).toBeInTheDocument();
+ expect(screen.getByText('Método — 25%')).toBeInTheDocument();
+ expect(screen.getByRole('heading',{name:'Atividade aberta'})).toBeInTheDocument();
+ const verified=screen.getByRole('radio',{name:'Verificado editorialmente'});
+ expect(verified).toBeEnabled();
+ fireEvent.click(verified);
+ fireEvent.change(screen.getByLabelText('Justificação (8–2000 caracteres)'),{target:{value:'Revisão sintética das fontes e critérios'}});
+ fireEvent.click(screen.getByRole('checkbox'));
+ fireEvent.click(screen.getByRole('button',{name:'Registar decisão'}));
+ await waitFor(()=>expect(recordSchoolReview).toHaveBeenCalledWith(sourceItem,'editorial_verified','Revisão sintética das fontes e critérios'));
+});
+it('does not accept an invalid weighted source-first rubric',async()=>{
+ const sourceItem={...item,module_slug:'facodi-escola-caso-atividade-fixture',review_content:{...item.review_content,formative_quiz:null,source_first_case:{...caseEvidence,rubric:caseEvidence.rubric.slice(0,3)}}};
+ vi.mocked(listSchoolReviewQueue).mockResolvedValue([sourceItem]);
+ renderWithProviders(<SchoolEditorialReview userId="editor-a"/>);
+ fireEvent.change(await screen.findByLabelText('Módulo'),{target:{value:item.module_id}});
+ expect(screen.getByRole('radio',{name:'Verificado editorialmente'})).toBeDisabled();
+});
