@@ -9,7 +9,7 @@ import { SequenceLink } from './SequenceLink';
 describe('SequenceLink', () => {
   it('warms only the intended sequence without prefetching on mount or hover', async () => {
     const requests: string[] = [];
-    server.use(http.post(`${getEnv().VITE_SUPABASE_URL}/rest/v1/rpc/get_public_editorial_playlist_v2`, async ({ request }) => {
+    server.use(http.post(`${getEnv().VITE_SUPABASE_URL}/rest/v1/rpc/get_public_editorial_playlist_v3`, async ({ request }) => {
       const body = await request.json() as { p_slug: string };
       requests.push(body.p_slug);
       return HttpResponse.json([]);

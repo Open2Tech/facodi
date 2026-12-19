@@ -4647,6 +4647,21 @@ export type Database = {
           verified_metadata_count: number
         }[]
       }
+      get_public_editorial_playlist_v3: {
+        Args: { p_slug: string }
+        Returns: {
+          companion_guide: Json
+          curricular_units: Json
+          item_count: number
+          items: Json
+          language: string
+          playlist_description: string
+          playlist_id: string
+          playlist_slug: string
+          playlist_title: string
+          verified_metadata_count: number
+        }[]
+      }
       get_public_editorial_sequence_summaries_v1: {
         Args: { p_ids: string[] }
         Returns: {

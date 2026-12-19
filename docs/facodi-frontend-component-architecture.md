@@ -208,9 +208,11 @@ unchanged; Tailwind and its merge helper still have live consumers.
 The next increment starts at `de61676f`, including #791. All four remaining
 component-owned query/mutation sites now consume feature hooks:
 
-- `IfesLearningJourney` and `CreatorLearningPanel` use `usePublicLearning`.
+- `IfesLearningJourney` and `CreatorVideoReflection` use `usePublicLearning`.
   Nested educational response schemas live in `entities/course/publicLearning.api.ts`,
   alongside the generated-argument RPC reader.
+- `SequenceCompanionGuide` receives data from the sequence query; it does not
+  start another request for the guide.
 - `IfesStudyProgressPanel` uses `useSaveCourseGuideProgress`. Completion still
   requires a nonempty RPC response, invalidates the owner/course cache and
   reports success or failure through the existing localized notifications.

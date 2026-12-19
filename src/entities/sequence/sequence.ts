@@ -1,6 +1,7 @@
 import type { Json } from '@/integrations/supabase/types';
 import { matchesStudyArea } from '@/shared/catalog/studyAreas';
 import { plainText } from '@/shared/lib/text';
+import type { SequenceCompanionGuide } from './sequenceCompanion';
 
 /** A FACODI-owned editorial sequence: an ordered, reviewed list of external YouTube lessons. */
 export interface SequenceDirectoryEntry {
@@ -44,6 +45,7 @@ export interface SequenceItem {
   durationSeconds?: number | null;
   /** Optional FACODI editorial exercise associated with this lesson. */
   activity?: string | null;
+  showStudyReflection?: boolean;
 }
 
 export interface SequenceUnit {
@@ -63,6 +65,7 @@ export interface Sequence {
   verifiedCount: number;
   items: SequenceItem[];
   units: SequenceUnit[];
+  companionGuide: SequenceCompanionGuide | 'invalid' | null;
 }
 
 export interface VideoProgress {
@@ -127,6 +130,7 @@ export function parseSequenceItems(value: Json): SequenceItem[] {
       videoId,
       slug: text(item.slug),
       activity: text(item.activity),
+      ...(item.show_study_reflection === true && { showStudyReflection: true }),
       youtubeId,
       title,
       channel: text(item.channel),

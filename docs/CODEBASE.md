@@ -124,6 +124,17 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   As RPCs JSON de estudo passam por
   [publicLearning.api.ts](../src/entities/course/publicLearning.api.ts),
   com nomes/argumentos gerados, validação Zod e cancelamento.
+  No detalhe da sequência, `get_public_editorial_playlist_v3` reaproveita a
+  leitura canónica v2 e inclui, sob RLS, o documento publicado ligado por
+  `original_facodi_study_guide`. O guia não depende de prefixo de slug nem de
+  lote de curadoria e não volta a descarregar as lições. Ligações aprovadas
+  e importações históricas já públicas são elegíveis; o estado de revisão
+  não é inferido nem reescrito. Sem guia, não há painel; um guia malformado
+  não impede a reprodução da sequência.
+  A mesma leitura assinala `show_study_reflection` apenas nas lições
+  cuja relação aprovada e visível pede esse painel. Reutilizar o vídeo
+  noutra sequência não copia o painel. O conteúdo da reflexão continua
+  a ser consultado só quando a lição é selecionada fora do modo de foco.
   As sequências da UC reutilizam `unitQueryOptions` (incluindo o prefetch),
   sem repetir a identificação da unidade, e chamam diretamente
   `list_public_editorial_sequences_v2`. O wrapper SQL por caminho executa
@@ -363,8 +374,9 @@ apresentar uma página de erro como sucesso ou como rota inexistente.
   tokens de verificação fictícios nem chaves de IndexNow no frontend.
 - Após alterações editoriais que precisem de descoberta imediata, executar um
   novo build/deploy; não há cron, ping externo ou atualização em runtime.
-- Validar `bun run test:workers:smoke` depois do deploy e acompanhar indexação,
-  exclusões, erros de rastreio e Core Web Vitals nas ferramentas dos motores.
+- Validar `FACODI_WORKERS_ORIGIN=https://facodi.com bun run test:workers:smoke`
+  depois do deploy e acompanhar indexação, exclusões, erros de rastreio e
+  Core Web Vitals nas ferramentas dos motores.
   Rollback: restaurar o deploy anterior completo; nunca copiar um sitemap antigo
   para um novo build nem publicar exportações cuja visibilidade não foi verificada.
 
@@ -396,11 +408,14 @@ as decisões e as métricas estão em
 
 Após cada push em `facodi`, o workflow de smoke espera pelo check bem-sucedido
 da Cloudflare para o mesmo commit e confirma que `/build-revision.txt` serve
-esse SHA antes de testar as rotas. O ficheiro é gerado apenas em Workers Builds
-com `WORKERS_CI_COMMIT_SHA`, injetado pela própria Cloudflare, e não é guardado
-em cache. Um check ausente, falhado ou uma revisão diferente não são sucesso.
-O comando local `bun run test:workers:smoke` testa apenas o Worker disponível;
-nenhum destes testes substitui a validação de dados no navegador.
+esse SHA no domínio canónico `https://facodi.com` antes de testar as rotas.
+Assim também deteta `noindex` indevido nas páginas públicas. O ficheiro é
+gerado apenas em Workers Builds com `WORKERS_CI_COMMIT_SHA`, injetado pela
+própria Cloudflare, e não é guardado em cache. Um check ausente, falhado ou
+uma revisão diferente não são sucesso.
+Sem override, o comando local `bun run test:workers:smoke` testa o preview
+disponível, onde `noindex` é esperado. Nenhum destes testes substitui a
+validação de dados no navegador.
 
 ## Histórico
 

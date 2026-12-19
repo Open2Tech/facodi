@@ -1426,3 +1426,24 @@ worktree or production data was removed.
 - Rolled-back prod checks: v1 reconstructed from v2 is byte-identical for 6 courses as anon and as editor; warm DB time 13–28% lower.
 - Live anon Data API (gzip, warm): lesti 181.7 → 144.1 KB (0.70 → 0.66 s), biologia 128.2 → 74.0 KB (0.63 → 0.47 s), ensino-secundário-portugal 235.5 → 142.1 KB (0.69 → 0.59 s).
 - Ledger `20261219200000` statements equal the committed file (md5 a548d31a…).
+
+### Public sequence companions — 2026-12-19
+
+- [Study guides (#838)](https://github.com/Open2Tech/facodi/pull/838#issuecomment-7872832236):
+  v3 loads the persisted guide with the sequence. Live Chromium at 390 and
+  1366 px: 5 → 4 Data API reads and identical guide text; the two original
+  response bodies totalled 11,253 decoded bytes, versus 6,061 in v3.
+- [Reflection placement (#840)](https://github.com/Open2Tech/facodi/pull/840#issuecomment-7873018080):
+  the `show_study_reflection` flag belongs to the approved sequence lesson
+  relation. The idempotent backfill preserved 58 placements (56 videos, 12
+  sequences); 32 sequences and 170 lessons matched under both public roles.
+  Live Chromium at both widths: 4 → 3 reads on the unmarked lesson and no
+  text change on the marked one. Supabase CLI verified zero drift across
+  106 versions and unchanged generated types.
+- Next: investigate intermittent HTTP 500 responses in the unchanged
+  `get_public_course_creator_video_study_v1` and resource context reads.
+  Compare the legacy reflection content with a compact, relation-backed
+  projection under `anon` and regular `authenticated`, keeping the
+  standalone reflection (`55elVJZexVg`) that has no sequence placement.
+  Do not use placement as a substitute for the reflection's own eligibility
+  or infer editorial approval from the backfill.

@@ -11,7 +11,7 @@ const readOnlyRpcs = new Set([
   'get_my_community_progress_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1',
   'list_public_editorial_sequences_v2', 'list_public_resource_topics_v1',
   'list_public_course_catalog_v1', 'get_public_editorial_sequence_summaries_v1',
-  'list_my_editorial_sequences_v1', 'get_public_editorial_playlist_v2',
+  'list_my_editorial_sequences_v1', 'get_public_editorial_playlist_v3',
   'get_public_sequence_community_completions_v1',
 ]);
 
@@ -180,11 +180,11 @@ for (const width of [320, 390, 768, 1024, 1440]) {
           json: [{ total: 1, items: [{ slug: 'resume-example', title: 'A sequence with a deliberately long learning objective',
             total: 2, started: 1, completed: 1, updatedAt: '2026-01-01T00:00:00Z' }] }], headers: cors,
         });
-        if (path.endsWith('/get_public_editorial_playlist_v2')) return route.fulfill({
+        if (path.endsWith('/get_public_editorial_playlist_v3')) return route.fulfill({
           json: [{
             playlist_id: 'resume-playlist', playlist_slug: 'resume-example',
             playlist_title: 'A sequence with a deliberately long learning objective',
-            language: 'en', verified_metadata_count: 2, curricular_units: [],
+            language: 'en', verified_metadata_count: 2, curricular_units: [], companion_guide: null,
             items: [
               { position: 1, video_id: 'completed-video', youtube_id: null, title: 'Completed lesson', slug: null, activity: null },
               { position: 2, video_id: 'next-video', youtube_id: null, title: 'Next learning activity', slug: null, activity: null },

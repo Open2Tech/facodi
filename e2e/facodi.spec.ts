@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
   });
   await page.route('**/rest/v1/rpc/list_my_editorial_sequences_v1', route =>
     route.fulfill({ json: [{ total: 0, items: [] }] }));
-  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v3', route => route.fulfill({ json: [] }));
   await page.route('**/rest/v1/rpc/get_public_sequence_community_completions_v1', route => route.fulfill({ json: null }));
   await page.route('**/rest/v1/rpc/get_editorial_object_type_facets_v1', route => route.fulfill({ json: [] }));
   await page.route('**/rest/v1/rpc/get_editorial_status_counts_v1', route =>
@@ -951,7 +951,7 @@ test('a native study guide opens before the sequence lookup finishes and preserv
   const sequenceReleased = new Promise<void>(resolve => { releaseSequence = resolve; });
   let startSequence!: () => void;
   const sequenceStarted = new Promise<void>(resolve => { startSequence = resolve; });
-  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', async route => {
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v3', async route => {
     startSequence();
     await sequenceReleased;
     await route.fulfill({ json: [] });
@@ -979,7 +979,7 @@ test('a native study guide opens before the sequence lookup finishes and preserv
 });
 
 test('sequence loading errors remain visible when no native guide exists', async ({ page }) => {
-  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route =>
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v3', route =>
     route.fulfill({ status: 500, json: { code: '57014', message: 'statement timeout' } }));
   await page.route('**/rest/v1/learning_objects*', route => route.fulfill({ json: null }));
   await page.goto('/sequences/unavailable');
@@ -1740,7 +1740,7 @@ test('editor reads the advisory analysis and approves a suggestion as a draft wi
   await expect(page.getByRole('heading', { name: 'No pending suggestions' })).toBeVisible();
 });
 
-async function mockSequenceJourney(page: Page) {
+async function mockSequenceJourney(page: Page, showReflection = false) {
   await mockAuth(page);
   const item = (position: number, id: string, title: string) => ({
     position, video_id: id, youtube_id: `abcdefghij${position}`, title, channel: 'Canal Aberto', language: 'pt',
@@ -1763,17 +1763,28 @@ async function mockSequenceJourney(page: Page) {
       return route.fulfill({ json: [sequence] });
     }
     if (url.pathname.endsWith('/rpc/get_public_sequence_community_completions_v1')) return route.fulfill({ json: null });
-    if (url.pathname.endsWith('/rpc/get_public_editorial_playlist_v2')) {
+    if (url.pathname.endsWith('/rpc/get_public_editorial_playlist_v3')) {
       if (request.postDataJSON().p_slug !== 'python-basics') return route.fulfill({ json: [] });
       return route.fulfill({ json: [{
         playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', playlist_description: 'Variables to functions.',
-        language: 'pt', verified_metadata_count: 2, items: [item(1, 'v1', 'Variables'), item(2, 'v2', 'Functions')],
+        language: 'pt', verified_metadata_count: 2, items: [
+          { ...item(1, 'v1', 'Variables'), show_study_reflection: showReflection },
+          item(2, 'v2', 'Functions'),
+        ],
         curricular_units: [{ unit_code: '101', unit_slug: 'programming-i', unit_title: 'Programming I', course_code: 'LESTI', course_slug: 'lesti' }],
+        companion_guide: {
+          slug: 'python-guide', title: 'Guide to Python basics', learningGoal: null, guidingQuestions: ['How do variables change?'],
+          activity: null, deliverable: null, teacherApproved: false,
+        },
       }] });
     }
     if (url.pathname.endsWith('/rpc/list_public_sequences_for_video_v1')) return route.fulfill({ json: [{
       playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', lesson_position: 2, item_count: 2,
     }] });
+    if (url.pathname.endsWith('/rpc/get_public_resource_context_v1')) {
+      expect(request.postDataJSON()).toEqual({ p_resource_id: 'v2' });
+      return route.fulfill({ json: { units: [], sequence: [] } });
+    }
     if (url.pathname.endsWith('/rpc/get_public_catalog_counts_v1')) return route.fulfill({ json: [{ courses: 1, units: 2, resources: 2, videos: 2 }] });
     if (url.pathname.endsWith('/rpc/list_my_editorial_sequences_v1')) return route.fulfill({ json: [{ total: 0, items: [] }] });
     expect(url.pathname).not.toContain('/rpc/');
@@ -1797,6 +1808,9 @@ async function verifySequenceJourney(page: Page) {
   await page.getByRole('link', { name: /Python from scratch/ }).click();
   await expect(page).toHaveURL(/\/sequences\/python-basics$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Python from scratch' })).toBeVisible();
+  const companion = page.getByRole('region', { name: 'Learning pathway', exact: true });
+  await expect(companion.getByRole('heading', { name: 'Guide to Python basics' })).toBeVisible();
+  await expect(companion.getByText('How do variables change?')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
   await expect(page.getByText('Lesson 1 of 2')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Previous lesson' })).toBeDisabled();
@@ -1866,6 +1880,31 @@ test('focus mode preserves the selected lesson and the live embed', async ({ pag
   await expect(focus).toHaveAttribute('aria-pressed', 'false');
   await expect(iframe).toHaveAttribute('data-test-session', 'original');
   await expect(page).toHaveURL('/sequences/python-basics?v=v1');
+});
+
+test('native study guide and video reflection follow the selected lesson placement', async ({ page }) => {
+  const reads: unknown[] = [];
+  await mockSequenceJourney(page, true);
+  await page.route('**/rest/v1/rpc/get_public_course_creator_video_study_v1', async route => {
+    reads.push(route.request().postDataJSON());
+    await route.fulfill({ json: [{
+      video_id: 'abcdefghij1', video_title: 'Variables', study_topic_slug: 'reflection',
+      guiding_question: 'When does a variable change?', practice_activity: 'Change its value.',
+      editorial_playlists: [], syllabus_links: [], teacher_approved: false,
+    }] });
+  });
+  await page.goto('/sequences/python-basics?v=v2');
+  await expect(page.getByText('How do variables change?')).toBeVisible();
+  await expect(page.getByText('Lesson 2 of 2')).toBeVisible();
+  const panel = page.getByRole('region', { name: 'Guided video study' });
+  await expect(panel).toHaveCount(0);
+  expect(reads).toEqual([]);
+
+  await page.getByRole('list', { name: 'Lessons in this sequence' }).getByRole('button', { name: /Variables.*Canal Aberto/ }).click();
+  await expect(panel.getByText('When does a variable change?')).toBeVisible();
+  expect(reads).toEqual([{ p_youtube_id: 'abcdefghij1' }]);
+  await page.getByRole('button', { name: 'Focus mode' }).click();
+  await expect(panel).toHaveCount(0);
 });
 
 for (const width of [375, 1280]) {
@@ -2127,11 +2166,11 @@ for (const surface of ['sequence', 'unit'] as const) {
       });
       await page.route('**/rest/v1/**', async route => {
         const url = new URL(route.request().url());
-        if (url.pathname.endsWith('/rpc/get_public_editorial_playlist_v2')) return route.fulfill({ json: [{
+        if (url.pathname.endsWith('/rpc/get_public_editorial_playlist_v3')) return route.fulfill({ json: [{
           playlist_id: 'p1', playlist_slug: 'python-basics', playlist_title: 'Python from scratch', language: 'en',
           items: videos.map((video, index) => ({ position: index + 1, video_id: video.id, title: video.title,
             slug: video.slug, activity: null, youtube_id: video.metadata.youtube_video_id, youtube_url: video.source_url })),
-          curricular_units: [], verified_metadata_count: 2,
+          curricular_units: [], verified_metadata_count: 2, companion_guide: null,
         }] });
         if (url.pathname.endsWith('/courses')) {
           const select = url.searchParams.get('select') ?? '';
@@ -2220,7 +2259,7 @@ test('sequence directory remains usable while summaries time out and recovers au
     }
     return route.fulfill({ json: [row] });
   });
-  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v3', route => route.fulfill({ json: [] }));
   await page.route('**/rest/v1/rpc/get_public_sequence_community_completions_v1', route => route.fulfill({ json: null }));
 
   try {
@@ -2276,9 +2315,9 @@ test('study sequence catalogue searches, filters regional languages and paginate
     }
     return route.fulfill({ json: rows.filter(row => ids.includes(row.playlist_id)) });
   });
-  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v3', route => route.fulfill({
     json: route.request().postDataJSON().p_slug === 'sequence-10'
-      ? [{ ...rows[9], verified_metadata_count: 0, items: [], curricular_units: [] }] : [],
+      ? [{ ...rows[9], verified_metadata_count: 0, items: [], curricular_units: [], companion_guide: null }] : [],
   }));
   await page.route('**/rest/v1/rpc/get_public_sequence_community_completions_v1', route => route.fulfill({ json: null }));
 
@@ -2422,7 +2461,7 @@ test('unified resources catalogue searches every type with contextual facets, ta
 
 test('a legacy Odoo link opens the public YouTube playlist player', async ({ page }) => {
   const slug = 'external-playlist';
-  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v3', route => route.fulfill({ json: [] }));
   await page.route('**/rest/v1/learning_objects*', route => {
     const url = new URL(route.request().url());
     return url.searchParams.get('slug') === `eq.${slug}`

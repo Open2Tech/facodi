@@ -5,7 +5,7 @@ import type { Database } from '@/integrations/supabase/types';
 
 type LearningFunctions = Pick<Database['facodi']['Functions'],
   'get_public_course_year_journey_v1' | 'list_public_course_creator_playlists_v1'
-  | 'get_public_editorial_playlist_study_guide_v1' | 'get_public_course_creator_video_study_v1'
+  | 'get_public_course_creator_video_study_v1'
   | 'get_my_course_study_modules_v1'>;
 
 export const journeyYearSchema = z.object({
@@ -36,20 +36,6 @@ export const courseCreatorPlaylistSchema = z.object({
   item_count: z.number(),
   guide_slug: z.string().nullable().optional(),
   connected_curricular_units: z.array(z.object({ year: z.number() })),
-});
-
-export const editorialPlaylistGuideSchema = z.object({
-  playlist_id: z.string(),
-  playlist_title: z.string(),
-  item_count: z.number(),
-  guide_title: z.string(),
-  guide_slug: z.string(),
-  learning_goal: z.string().nullable().optional(),
-  guiding_questions: z.array(z.string()),
-  practical_activity: z.string().nullable().optional(),
-  suggested_deliverable: z.string().nullable().optional(),
-  self_review_criteria: z.string().nullable().optional(),
-  teacher_approved: z.boolean(),
 });
 
 export const creatorVideoReflectionSchema = z.object({

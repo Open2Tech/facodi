@@ -87,8 +87,8 @@ test('multiple editorial labs are switchable within a sequence without losing le
   const id='00000000-0000-4000-8000-000000000001';
   const videoId='00000000-0000-4000-8000-000000000002';
   const model=(kind:string)=>({version:1,kind});
-  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2',route=>route.fulfill({json:[{
-    playlist_id:id,playlist_slug:slug,playlist_title:'Thermodynamics fixture',playlist_description:'Test fixture',language:'en',verified_metadata_count:0,
+  await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v3',route=>route.fulfill({json:[{
+    playlist_id:id,playlist_slug:slug,playlist_title:'Thermodynamics fixture',playlist_description:'Test fixture',language:'en',verified_metadata_count:0,companion_guide:null,
     items:[{video_id:videoId,title:'Energy lesson',position:1,slug:null,activity:null,youtube_id:null}],curricular_units:[],
   }]}));
   await page.route('**/rest/v1/learning_objects*',route=>{
