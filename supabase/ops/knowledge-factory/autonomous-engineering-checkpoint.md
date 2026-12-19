@@ -1623,6 +1623,18 @@ worktree or production data was removed.
 - Prod data: EN/ES/FR `date_label` added to milestones `being-sea-eu-gdansk` and `open-catalog-2026`.
 - Not gaps: ES/FR articles fall back to the full PT text (figures consistent); the other three articles have no sourced figures, so none were added.
 - Open: no licensed event photography (SEA-EU photos are copyrighted; articles link to the official gallery); editor form not visually verified (test account is not an editor); migration drift `20261219204756`, `20261219205456`, `20261219233000`, `20261219224500` belongs to other sessions.
+### Engineering Production gap closure — 2026-12-19 21:29 UTC
+
+- Starting state after the structural reuse pass: 66 public UCs, 46 with visible sequences and 20 with no sequence count.
+- Migration `20261220094000` created 48 idempotent approved reuse associations for all 20 remaining UCs: 29 distinct existing public sequences, 20 target UCs. No new learning objects or videos were created.
+- Mappings cover production strategy, metallurgy, mechanics, Physics III, professional practice, physics laboratories, engineering methods, facilities, simulation, knowledge and innovation, and the 12 editorial elective topics.
+- Migration `20261220094600` added a bounded public definer sequence-count helper and aligned `course_unit_content_coverage` without exposing relation rows or bypassing the public course/unit predicates.
+- Public REST before/after:
+  - Before: 66 UCs, 46 with sequences, 20 without, 57 sequence assignments.
+  - After: 66 UCs, 66 with at least one visible sequence, 0 without, 105 sequence assignments.
+- Operations Strategy public RPC now returns 3 sequences: supply chain, quality and production planning.
+- The 48-association batch remains editorial: `teacher_reviewed=false`, source preservation enabled and explicit complementary-scope metadata.
+- Verified: public contract SQL test passed, 42 targeted Vitest assertions passed, typecheck passed, lint passed and live production build passed.
 ### Curricular sequence reuse audit — 2026-12-19 21:18 UTC
 
 - Remote audit used Supabase CLI against production project `wvkjainfwsyiyfcmbtid`.
