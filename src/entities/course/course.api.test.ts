@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
-import { getObjectTypeFacets, changePublication, getCatalogCounts, getOverview, getCourse, listCourseUnits, getCourseCoverage, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listPublicResourceTopics, listUnitOutcomes, listEditorial, listResources, listTopics, listUnits, saveContent } from '@/entities/course/course.api';
+import { getObjectTypeFacets, changePublication, getCatalogCounts, getOverview, getCourse, listCourseUnits, getCourseCoverage, getResource, getResourceContext, getUnit, getUnitFacets, listChannelVideos, listContainedVideos, listFeaturedVideos, listPublicCourses, listUnitOutcomes, listEditorial, listUnits, saveContent } from '@/entities/course/course.api';
 import { getEnv } from '@/shared/config/env';
 import { listCultureFacets, listCultureResources, listCommunityProgress, listCommunityReviewResults, saveCommunityReviewResult, setCommunityProgress } from '@/entities/course/course.api';
 
@@ -81,7 +81,7 @@ describe('FACODI Data API contract', () => {
       question_count: 1, correct_count: 1, missed_module_ids: [],
     })).rejects.toThrow('Review write denied');
   });
-  it('retains the coverage view, outcome bounds and topic RPC contracts through the shared client', async () => {
+  it('retains the coverage view and outcome bounds through the shared client', async () => {
     server.use(
       http.get(`${endpoint}/course_unit_content_coverage`, ({ request }) => {
         const params = new URL(request.url).searchParams;
@@ -99,15 +99,9 @@ describe('FACODI Data API contract', () => {
         expect(params.get('order')).toBe('position.asc.nullslast,id.asc');
         return HttpResponse.json([{ id: 'outcome-a', statement: 'Explain the topic', position: 1 }]);
       }),
-      http.post(`${endpoint}/rpc/list_public_resource_topics_v1`, async ({ request }) => {
-        expect(request.headers.get('Content-Profile')).toBe('facodi');
-        expect(await request.json()).toEqual({ p_search: 'algebra', p_language: null, p_object_type: 'video', p_area: null });
-        return HttpResponse.json([{ tag: 'mathematics', item_count: 4 }]);
-      }),
     );
     expect(await getCourseCoverage('course-a')).toEqual([{ curricular_unit_id: 'unit-a', video_count: 2, reading_count: 1, coverage_status: 'covered' }]);
     expect(await listUnitOutcomes('object-a')).toEqual([{ id: 'outcome-a', statement: 'Explain the topic', position: 1 }]);
-    expect(await listPublicResourceTopics({ search: 'algebra', language: '', objectType: 'video', area: '' })).toEqual([{ value: 'mathematics', count: 4 }]);
   });
   it('surfaces coverage failures instead of displaying an empty successful result', async () => {
     server.use(http.get(`${endpoint}/course_unit_content_coverage`, () =>
@@ -313,25 +307,6 @@ describe('FACODI Data API contract', () => {
     }));
     expect(await listCultureFacets()).toEqual({ countries: ['PT'], collections: ['UNESCO'] });
   });
-  it('searches public resources through the v4 RPC with area, search, type and tag', async () => {
-    let body: Record<string, unknown> = {};
-    server.use(http.post(`${endpoint}/rpc/search_public_resources_v4`, async ({ request }) => {
-      body = await request.json() as Record<string, unknown>;
-      return HttpResponse.json({ total: 1, items: [{ id: 'r1', slug: 'r1' }], types: [{ value: 'video', count: 849 }] });
-    }));
-    const result = await listResources({ search: '  análise ', language: 'pt', page: 2, tag: 'data, "science"', area: 'technology', objectType: 'video' });
-    expect(body).toEqual({ p_search: 'análise', p_language: 'pt', p_object_type: 'video', p_tag: 'data, "science"', p_area: 'technology', p_page: 2, p_page_size: 12 });
-    expect(result).toEqual({ total: 1, items: [{ id: 'r1', slug: 'r1' }], types: [{ value: 'video', count: 849 }] });
-  });
-  it('omits empty resource filters and rejects malformed search payloads', async () => {
-    let body: Record<string, unknown> = {};
-    server.use(http.post(`${endpoint}/rpc/search_public_resources_v4`, async ({ request }) => {
-      body = await request.json() as Record<string, unknown>;
-      return HttpResponse.json({ total: 0, items: [] });
-    }));
-    await expect(listResources({ search: '', language: '', page: 1 })).rejects.toThrow('inválido');
-    expect(body).toEqual({ p_search: '', p_page: 1, p_page_size: 12 });
-  });
   it('loads all four catalogue counts in one RPC', async () => {
     let requests = 0;
     let extraRequests = 0;
@@ -373,13 +348,6 @@ describe('FACODI Data API contract', () => {
     }));
     expect(await getCatalogCounts()).toEqual({ courses: 2, units: 5, resources: 9, videos: 4 });
     expect(seen.sort()).toEqual(['courses', 'curricular_units', 'learning_objects', 'learning_objects']);
-  });
-  it('reads home topics from the curated library vocabulary, most frequent first', async () => {
-    server.use(http.post(`${endpoint}/rpc/list_public_resource_topics_v1`, async ({ request }) => {
-      expect(await request.json()).toEqual({ p_search: '' });
-      return HttpResponse.json([{ tag: 'algebra', item_count: 1 }, { tag: 'logica', item_count: 2 }, { tag: 'etica', item_count: 1 }]);
-    }));
-    expect(await listTopics(2)).toEqual([{ tag: 'logica', count: 2 }, { tag: 'algebra', count: 1 }]);
   });
   it.each(['courses', 'curricular_units', 'learning_objects'] as const)('creates manual drafts in %s, never auto-publishing', async kind => {
     server.use(http.post(`${endpoint}/${kind}`, async ({ request }) => {

@@ -1,7 +1,7 @@
 import { ArrowRight, BookOpenCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useResources } from '@/features/courses/queries/useCourses';
+import { useResources } from '@/features/library/useLibrary';
 import { useSequences } from '@/features/sequences/useSequences';
 import { PageState } from '@/components/layout/PageState';
 import { SequenceList } from '@/components/sequence/SequenceList';

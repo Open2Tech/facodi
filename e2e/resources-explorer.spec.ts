@@ -41,6 +41,39 @@ async function catalogue(page: Page) {
   return calls;
 }
 
+test('home reuses the unfiltered library topics without mixing filtered results', async ({ page }) => {
+  await catalogue(page);
+  const requests: unknown[] = [];
+  await page.route('**/rest/v1/rpc/list_public_resource_topics_v1', async route => {
+    const params = route.request().postDataJSON();
+    requests.push(params);
+    return route.fulfill({ json: params.p_language ? [{ tag: 'Ecology', item_count: 5 }] : [
+      { tag: 'Robotics', item_count: 3 }, { tag: 'Astronomy', item_count: 3 },
+      { tag: 'Algebra', item_count: 16 }, { tag: 'Programming', item_count: 1 },
+      { tag: 'Geometry', item_count: 6 }, { tag: 'Networks', item_count: 8 },
+      { tag: 'Acoustics', item_count: 4 },
+    ] });
+  });
+  await page.goto('/#topics');
+  const homeTopics = page.locator('section[aria-labelledby="topics"]').getByRole('link');
+  await expect(homeTopics).toHaveText(['Algebra16', 'Networks8', 'Geometry6', 'Acoustics4', 'Astronomy3', 'Robotics3']);
+  await homeTopics.first().click();
+  await expect(page).toHaveURL(/\/resources\?tag=Algebra$/);
+  await page.getByRole('button', { name: /^More filters/ }).click();
+  const libraryTopics = page.getByRole('group', { name: 'Filter by topic', exact: true });
+  await expect(libraryTopics.getByRole('button').first()).toHaveAccessibleName('Robotics 3');
+  await expect(libraryTopics.getByRole('button', { name: 'Programming 1' })).toBeVisible();
+  expect(requests).toHaveLength(1);
+
+  await page.getByRole('main').getByRole('combobox', { name: 'Language', exact: true }).selectOption('pt');
+  await expect(libraryTopics.getByRole('button', { name: 'Ecology 5', exact: true })).toBeVisible();
+  await expect(libraryTopics.getByRole('button', { name: 'Robotics 3', exact: true })).toHaveCount(0);
+  expect(requests).toEqual([
+    { p_search: '', p_language: null, p_object_type: null, p_area: null },
+    { p_search: '', p_language: 'pt', p_object_type: null, p_area: null },
+  ]);
+});
+
 for (const width of [320, 390, 768, 1024, 1440]) {
   for (const theme of ['light', 'dark'] as const) {
     test(`shared catalogue controls at ${width}px / ${theme}`, async ({ page }, testInfo) => {

@@ -68,8 +68,10 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   cliente com `course.catalog.ts`: pesquisa sem acentos em título, código,
   resumo, instituição e escola; idioma-base; e facetas de instituição e tipo de
   curso contadas com os restantes filtros. `degree_type` é texto livre e é
-  mostrado tal como está. `/resources`
-  usa a RPC `search_public_resources_v4` (SECURITY INVOKER): pesquisa sem
+  mostrado tal como está. Para `/resources`, a pesquisa pública e as facetas
+  pertencem a [`entities/library`](../src/entities/library), com hooks em
+  [`features/library`](../src/features/library). A RPC
+  `search_public_resources_v4` (SECURITY INVOKER) oferece pesquisa sem
   acentos em título, descrição e temas, com relevância; idioma-base (`pt`
   inclui `pt-BR`); todos os tipos públicos (`published` e estado `active` ou
   `published`); e contagens exatas por tipo para a pesquisa, idioma e tema
@@ -78,7 +80,11 @@ React + Vite SPA, Bun, TypeScript e Supabase. Ver [operação e limites](../READ
   os formatos mais usados; todos os tipos continuam disponíveis em «Mais
   filtros». Idioma, área e temas pesquisáveis ficam nesse painel recolhido;
   os filtros ativos mantêm chips removíveis mesmo quando o painel está
-  fechado. A consulta de temas só é montada ao abrir o painel.
+  fechado. Na Biblioteca, a consulta de temas só é montada ao abrir o painel.
+  Sem pesquisa, idioma, tipo ou área, reutiliza a resposta de temas já
+  carregada pela página inicial enquanto estiver válida em cache. A página
+  inicial seleciona os seis temas mais frequentes; o painel mantém a lista
+  completa na ordem devolvida pela RPC.
   Na primeira página sem filtros, `ResourceDiscovery` reutiliza os hooks
   públicos de módulos e sequências para mostrar uma entrada de cada tipo,
   com erros e estados vazios independentes da biblioteca. Esta descoberta

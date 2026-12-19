@@ -136,7 +136,7 @@ const linkedAssets = read('src/features/courses/queries/useLinkedCatalogAssets.t
 for (const path of ['/modules','/modules/:slug','/how-it-works']) {
   assert.ok(routes.includes(`path="${path}"`), `Missing public learning route ${path}`);
 }
-assert.ok(read('src/entities/course/course.api.ts').includes("rpc('search_public_resources_v4'") &&
+assert.ok(read('src/entities/library/library.api.ts').includes("rpc('search_public_resources_v4'") &&
   /published\s+and\s+lo\.status\s+in\s+\('active',\s*'published'\)/i.test(read('supabase/migrations/20261115212207_facodi_search_resources_area_facets_v4.sql')),
   'Resource catalog (including modules) must use the published-only v4 area search RPC');
 assert.ok(moduleApi.includes(".eq('object_type', 'module').eq('slug', slug)"),
