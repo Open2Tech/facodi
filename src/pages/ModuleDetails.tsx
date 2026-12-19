@@ -110,8 +110,8 @@ export default function ModuleDetails() {
         {plainText(studyDescription(module.description, guidedAssessment))}
       </p>}
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Button asChild layout="contextual"><SectionLink hash="#module-materials">
-          <BookOpen className="h-4 w-4" aria-hidden="true" />{t('studyModules.materials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+        <Button asChild layout="contextual"><SectionLink hash={formulas.length ? "#module-formulas" : "#module-materials"}>
+          <BookOpen className="h-4 w-4" aria-hidden="true" />{t(formulas.length ? 'labs.formulas.title' : 'studyModules.materials')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink></Button>
         <ShareButton title={module.title} /><StudyNotesAction scope="module" resource={{ id: module.id, slug: module.slug, title: module.title, type: 'module', href: `/modules/${encodeURIComponent(module.slug)}` }} /></div>
     </LearningDetailHeader>

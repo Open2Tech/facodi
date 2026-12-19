@@ -15,6 +15,7 @@ export function FormulaReference({ formulas }: { formulas: Formula[] }) {
   const visible = filterFormulas(formulas, search, category);
   return <section aria-labelledby="module-formulas" className="mt-10 border-t border-input pt-9">
     <LearningSectionHeading id="module-formulas">{t('labs.formulas.title', { defaultValue: 'Fórmulas úteis' })}</LearningSectionHeading>
+    <p className="mt-2 text-sm text-muted-foreground">{t('labs.formulas.notice')}</p>
     <div className="mt-4 grid gap-3 sm:grid-cols-2">
       <label className="space-y-1 text-sm font-semibold"><span>{t('labs.formulas.search', { defaultValue: 'Pesquisar fórmulas' })}</span><input type="search" maxLength={120} value={search} onChange={event => setSearch(event.target.value)} className="block min-h-11 w-full border border-input bg-background px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" /></label>
       <label className="space-y-1 text-sm font-semibold"><span>{t('labs.formulas.category', { defaultValue: 'Categoria' })}</span><NativeSelect value={category} onChange={event => setCategory(event.target.value)}><option value="">{t('labs.allAreas')}</option>{categories.map(value => <option key={value} value={value}>{value}</option>)}</NativeSelect></label>
