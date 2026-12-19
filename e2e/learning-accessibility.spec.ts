@@ -47,9 +47,9 @@ for (const width of widths) {
     const courseCode = 'IFES-CAR-ADM-INT-2026';
     const unitCode = 'IFESCAR-ADM26-2-MATEMATICA-FINANCEIRA';
     await page.route('https://i.ytimg.com/**', route => route.fulfill({ status: 404, body: '' }));
-    await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v2', route => route.fulfill({ json: [{
+    await page.route('**/rest/v1/rpc/get_public_editorial_playlist_v3', route => route.fulfill({ json: [{
       playlist_id: 'p1', playlist_slug: 'finance-math', playlist_title: 'Financial mathematics', language: 'en',
-      verified_metadata_count: 1,
+      verified_metadata_count: 1, companion_guide: null,
       items: [{ position: 1, video_id: 'v1', youtube_id: 'abcdefghij1', title: 'Simple interest', slug: null, activity: null }],
       curricular_units: [{
         unit_code: unitCode, unit_slug: 'financial-mathematics', unit_title: 'Financial mathematics unit',

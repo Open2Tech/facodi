@@ -14,7 +14,6 @@ describe('FACODI query isolation', () => {
   it('separates public filters and pagination', () => {
     expect(courseKeys.studyYears('a')).not.toEqual(courseKeys.studyYears('b'));
     expect(courseKeys.studyYears('a')).not.toEqual(courseKeys.creatorPlaylists('a'));
-    expect(courseKeys.playlistCompanion('a')).not.toEqual(courseKeys.playlistCompanion('b'));
     expect(courseKeys.creatorVideoReflection('a')).not.toEqual(courseKeys.creatorVideoReflection('b'));
     expect(courseKeys.courseGuideProgress('alice', 'a')).not.toEqual(courseKeys.courseGuideProgress('bob', 'a'));
     expect(courseKeys.courseGuideProgress('alice', 'a')).not.toEqual(courseKeys.courseGuideProgress('alice', 'b'));

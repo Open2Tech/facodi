@@ -18,7 +18,7 @@ const meta = {
 
 const sequence: Sequence = {
   id: 'sequence-id', slug: 'stats-sequence', title: 'Statistics',
-  description: '', language: 'pt', verifiedCount: 2, units: [],
+  description: '', language: 'pt', verifiedCount: 2, units: [], companionGuide: null,
   items: [
     { position: 1, videoId: 'resource-1', slug: 'video-1', youtubeId: 'XE4UHson59Y',
       title: 'Intro', channel: 'Creator', language: 'pt', youtubeUrl: null, thumbnail: null, metadataVerified: true },

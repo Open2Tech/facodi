@@ -4,6 +4,7 @@ import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import { readAllPages } from '@/shared/api/supabase/pagination';
 import type { Completion } from './milestones';
 import { parseSequenceItems, parseSequenceUnits, SCHOOL_STARTER_GROUPS, youtubeThumbnail, type SchoolStarterRecommendation, type Sequence, type SequenceProgressSummary, type SequenceDirectoryEntry, type SequenceSummary, type VideoProgress, type VideoSequence } from './sequence';
+import { readSequenceCompanionGuide } from './sequenceCompanion';
 
 const PROGRESS_FIELDS = 'video_id, completed_at, last_position_seconds, updated_at';
 const SEQUENCE_SUMMARY_BATCH_SIZE = 25;
@@ -173,7 +174,7 @@ function mapSequenceSummaries(data: import('@/integrations/supabase/types').Data
 
 /** Public sequence with its reviewed lessons; null when it is unpublished, unknown or not editorial. */
 export async function getSequence(slug: string, signal?: AbortSignal): Promise<Sequence | null> {
-  const { data, error } = await supabase.rpc('get_public_editorial_playlist_v2', { p_slug: slug }).abortSignal(signal);
+  const { data, error } = await supabase.rpc('get_public_editorial_playlist_v3', { p_slug: slug }).abortSignal(signal);
   if (error) throw new Error(getSupabaseErrorMessage(error));
   const row = data?.[0];
   if (!row) return null;
@@ -188,6 +189,7 @@ export async function getSequence(slug: string, signal?: AbortSignal): Promise<S
     language: row.language || null, verifiedCount: row.verified_metadata_count,
     items: parseSequenceItems(row.items),
     units: parseSequenceUnits(row.curricular_units),
+    companionGuide: readSequenceCompanionGuide(row.companion_guide),
   };
 }
 

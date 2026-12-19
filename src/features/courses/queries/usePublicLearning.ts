@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { courseKeys } from '@/entities/course/course.keys';
 import {
-  courseCreatorPlaylistSchema, creatorVideoReflectionSchema, editorialPlaylistGuideSchema,
+  courseCreatorPlaylistSchema, creatorVideoReflectionSchema,
   journeyYearSchema, publicLearningRows,
 } from '@/entities/course/publicLearning.api';
 
@@ -21,25 +21,15 @@ export function useCourseLearningJourney(courseCode: string) {
   return { years, playlists };
 }
 
-export function useCreatorLearning(kind: string, slug: string, youtubeId: string | null) {
-  const isIfesPlaylist = kind === 'playlist' && slug.startsWith('facodi-playlist-ifes-');
-  const isVideo = kind === 'video' && !!youtubeId;
-  const playlist = useQuery({
-    queryKey: courseKeys.playlistCompanion(slug),
-    queryFn: ({ signal }) => publicLearningRows('get_public_editorial_playlist_study_guide_v1',
-      { p_playlist_slug: slug }, editorialPlaylistGuideSchema, signal),
-    enabled: isIfesPlaylist,
-    staleTime: 5 * 60_000,
-  });
-  const video = useQuery({
+export function useCreatorVideoReflection(youtubeId: string | null) {
+  return useQuery({
     queryKey: courseKeys.creatorVideoReflection(youtubeId),
     queryFn: ({ signal }) => {
       if (!youtubeId) throw new Error('A YouTube identifier is required for video reflection');
       return publicLearningRows('get_public_course_creator_video_study_v1',
         { p_youtube_id: youtubeId }, creatorVideoReflectionSchema, signal);
     },
-    enabled: isVideo,
+    enabled: !!youtubeId,
     staleTime: 5 * 60_000,
   });
-  return { isIfesPlaylist, isVideo, playlist, video };
 }
