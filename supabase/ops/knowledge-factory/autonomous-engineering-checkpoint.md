@@ -1350,3 +1350,9 @@ worktree or production data was removed.
   unit stayed publicly empty. The same migration promotes such hidden relations
   on suggestion approval and returns `review` for an existing rejected
   relation. Historical hidden batches stay hidden unless individually approved.
+- Applied to production 2026-12-19 with its ledger entry; the event trigger is
+  present. Of the 3 resource-suggestion decisions ever recorded as
+  `published`, only `c1f41517` was hidden; it was promoted with
+  `promote_hidden_relation_v1` (metadata cites the suggestion and this
+  migration). Anonymous Data API now returns the relation; Ibatiba Banco de
+  Dados has 1 material and zero-material published units fell 83 → 82.
