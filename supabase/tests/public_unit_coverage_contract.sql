@@ -82,7 +82,7 @@ $$;
 
 -- A matching row set is insufficient if both views count the wrong resources.
 -- The fixture has one usable sequence, plus pending, empty, private and alias cases.
-DO $
+DO $$
 BEGIN
   IF (SELECT count(*) FROM facodi.public_unit_coverage_v1) <> 2 THEN
     RAISE EXCEPTION 'Expected exactly two public units';
@@ -107,11 +107,11 @@ BEGIN
     RAISE EXCEPTION 'Private unit count leaked';
   END IF;
 END;
-$;
+$$;
 
 RESET ROLE;
 SET LOCAL ROLE authenticated;
-DO $
+DO $$
 BEGIN
   IF (SELECT count(*) FROM facodi.public_unit_coverage_v1) <> 2
     OR (SELECT sequence_count FROM facodi.public_unit_coverage_v1
@@ -120,6 +120,6 @@ BEGIN
     RAISE EXCEPTION 'Authenticated reader coverage or isolation changed';
   END IF;
 END;
-$;
+$$;
 
 ROLLBACK;
