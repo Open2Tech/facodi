@@ -25,7 +25,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, authSession) => {
+      // Anonymous Supabase identities are guests, not FACODI accounts. The
+      // SDK may still hold their session, but never expose it to private UI.
+      const nextSession = authSession?.user.is_anonymous ? null : authSession;
       const nextIdentity = nextSession ? `${nextSession.user.id}:${facodiRole(nextSession.user.app_metadata)}` : null;
       if (identity.current !== nextIdentity || event === 'SIGNED_OUT') {
         // Clear before rendering a different identity, including role downgrades.
