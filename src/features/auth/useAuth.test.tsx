@@ -145,6 +145,27 @@ describe('useAuth', () => {
     expect(screen.getByText('updated@example.com')).toBeInTheDocument();
   });
 
+  it('treats anonymous Supabase identities as guests and clears cache when account status changes', () => {
+    render(<AuthProvider><TestConsumer /></AuthProvider>);
+    const notify = onAuthStateChangeMock.mock.calls[0][0];
+    act(() => notify('INITIAL_SESSION', { user: { id: 'alice', is_anonymous: true, app_metadata: { role: 'admin' } }, access_token: 'guest-token' }));
+    expect(screen.getByText('no-user')).toBeInTheDocument();
+    expect(screen.getByText('no-token')).toBeInTheDocument();
+    expect(screen.getByText('user')).toBeInTheDocument();
+
+    queryClient.setQueryData(['guest'], 'guest data');
+    act(() => notify('USER_UPDATED', { user: { id: 'alice', email: 'alice@example.com', is_anonymous: false, app_metadata: {} }, access_token: 'account-token' }));
+    expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
+    expect(screen.getByText('alice@example.com')).toBeInTheDocument();
+    expect(screen.getByText('account-token')).toBeInTheDocument();
+
+    queryClient.setQueryData(['private'], 'account data');
+    act(() => notify('SIGNED_IN', { user: { id: 'alice', is_anonymous: true, app_metadata: {} }, access_token: 'guest-token' }));
+    expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
+    expect(screen.getByText('no-user')).toBeInTheDocument();
+    expect(screen.getByText('no-token')).toBeInTheDocument();
+  });
+
   it('unsubscribes from auth events when the provider unmounts', () => {
     const unsubscribe = vi.fn();
     onAuthStateChangeMock.mockReturnValue({ data: { subscription: { unsubscribe } } });

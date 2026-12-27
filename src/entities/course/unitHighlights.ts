@@ -121,7 +121,7 @@ export function pickUnitHighlights({
     else if (videos.length) highlights.push({
       ...unitHighlightFacts(videos[0]),
       kind: 'video', title: videos[0].title,
-      href: `${unitPath(courseSlug, unitSlug)}?v=${encodeURIComponent(videos[0].id)}#unit-resources`,
+      href: `/resources/${encodeURIComponent(videos[0].slug)}`,
       ...provenance(videos[0]),
     });
   }
@@ -140,7 +140,7 @@ export function pickUnitHighlights({
   if (!hasStudyPath && highlights.length < 3 && videos.length && !highlights.some(item => item.kind === 'video')) {
     highlights.push({
       kind: 'video', title: videos[0].title,
-      href: `${unitPath(courseSlug, unitSlug)}?v=${encodeURIComponent(videos[0].id)}#unit-resources`,
+      href: `/resources/${encodeURIComponent(videos[0].slug)}`,
       ...provenance(videos[0]),
     });
   }

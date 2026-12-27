@@ -42,7 +42,7 @@ describe('pickUnitHighlights', () => {
     const result = pickUnitHighlights({ ...base, videos: [asset('video-123', 'Aula de Contabilidade')] });
     expect(result).toEqual([{
       kind: 'video', title: 'Aula de Contabilidade',
-      href: '/courses/ctesp-contabilidade/units/contabilidade-de-gestao?v=video-123#unit-resources',
+      href: '/resources/video-123',
     }]);
   });
 
@@ -114,7 +114,7 @@ describe('real educational metadata on highlights', () => {
     });
     expect(result).toEqual([{
       kind: 'video', title: 'Regra da Cadeia',
-      href: '/courses/ctesp-contabilidade/units/contabilidade-de-gestao?v=video-1#unit-resources',
+      href: '/resources/video-1',
       language: 'pt-BR', publicationYear: 2019,
     }]);
   });

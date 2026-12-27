@@ -7,7 +7,7 @@ ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_PUBLISHABLE_KEY
 ENV VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
 ENV VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
-RUN bun run build
+RUN FACODI_SEO_LIVE=1 bun run build
 
 FROM nginx:stable-alpine AS runner
 COPY docker/nginx/nginx.conf /etc/nginx/conf.d/default.conf

@@ -19,6 +19,7 @@ export function CultureWorkFacts({ metadata }: { metadata: Json | null }) {
       {facts.publicationYear && <div><dt className="text-muted-foreground">{t('culture.workFacts.publicationYear')}</dt><dd>{facts.publicationYear}</dd></div>}
       {facts.company && <div><dt className="text-muted-foreground">{t('culture.workFacts.company')}</dt><dd className="break-words">{facts.company}</dd></div>}
       {facts.institution && <div><dt className="text-muted-foreground">{t('culture.workFacts.institution')}</dt><dd className="break-words">{facts.institution}</dd></div>}
+      {facts.exhibition && <div><dt className="text-muted-foreground">{t('culture.workFacts.exhibition')}</dt><dd className="break-words">{facts.exhibition}</dd></div>}
       {facts.countries.length > 0 && <div><dt className="text-muted-foreground">{t('culture.discovery.country')}</dt><dd className="flex flex-wrap gap-x-3 gap-y-1">
         {facts.countries.map(code => <Link className={linkClass} key={code} to={facetLink('country', code)}>{cultureCountryLabel(code, i18n.language)}</Link>)}
       </dd></div>}

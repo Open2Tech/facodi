@@ -64,10 +64,12 @@ async function serve(catalogue = {}, { failure, cap = 1, failSequences = false }
     }
     const source = [...tables[table]].sort((a, b) => a.id.localeCompare(b.id));
     const cursor = url.searchParams.get('id')?.slice(3);
+    const objectType = url.searchParams.get('object_type')?.replace(/^eq[.]/, '');
+    const scopedSource = objectType ? source.filter(row => row.object_type === objectType) : source;
     const limit = Math.min(Number(url.searchParams.get('limit') ?? 500), cap);
-    const rows = source.filter(row => !cursor || row.id > cursor).slice(0, limit);
+    const rows = scopedSource.filter(row => !cursor || row.id > cursor).slice(0, limit);
     if (request.headers.prefer === 'count=exact') {
-      response.setHeader('Content-Range', rows.length ? `0-${rows.length - 1}/${source.length}` : `*/${source.length}`);
+      response.setHeader('Content-Range', rows.length ? `0-${rows.length - 1}/${scopedSource.length}` : `*/${scopedSource.length}`);
     }
     response.end(JSON.stringify(rows));
   });
@@ -128,7 +130,8 @@ describe('static SEO build', () => {
         { role: 'author', sort_order: 0, profile: { slug: 'ana', entity_kind: 'person', display_name: 'Ana Lopes', website_url: null } },
         { role: 'reviewer', sort_order: 1, profile: null },
       ] };
-    const { url, requests } = await serve({ learning_objects: [sequence], publications: [article], project_profiles: [person] }, { cap: 10 });
+    const creator = { ...person, id: id(303), slug: 'rita', display_name: 'Rita Realizadora', relationship_kind: 'cultural_credit', links: [] };
+    const { url, requests } = await serve({ learning_objects: [sequence], publications: [article], project_profiles: [person, creator] }, { cap: 10 });
     await run(url);
     expect(requests.find(({ table }) => table === 'publications')?.query).toMatchObject({ publication_state: 'eq.published' });
     expect(requests.find(({ table }) => table === 'project_profiles')?.query)
@@ -146,6 +149,11 @@ describe('static SEO build', () => {
     expect(feed).toContain('<title>FACODI &amp; Gdańsk</title>');
     expect(feed).toContain('<link>https://facodi.com/news/lancamento</link>');
     expect(await read('llms.txt')).toContain('https://facodi.com/people/ana');
+    const about = await read('about.html');
+    expect(about).toContain('href="/people/ana"');
+    expect(about).not.toContain('href="/people/rita"');
+    expect(await read('cultura.html')).toContain('href="/people/rita"');
+    expect(await read('people/rita.html')).not.toContain('memberOf');
   });
 
   it('has no 500-sequence RPC ceiling and follows truncated API pages to completion', async () => {
@@ -194,6 +202,15 @@ describe('static SEO build', () => {
     expect(await read('sitemap.xml')).toContain('https://facodi.com/about');
     expect(await read('llms-full.txt')).not.toContain('/sequences/historia');
   });
+
+  it('keeps local builds against a remote project off the live catalogue unless opted in', async () => {
+    await prepare();
+    const remote = 'https://unreachable-project.supabase.test';
+    const { stderr } = await run(remote, { WORKERS_CI: '' });
+    expect(stderr).toContain('FACODI_SEO_LIVE=1');
+    expect(await read('llms-full.txt')).not.toContain('/sequences/historia');
+    await expect(run(remote, { WORKERS_CI: '', FACODI_SEO_LIVE: '1' })).rejects.toThrow();
+  }, 20000);
 });
 
 describe('independent SEO catalogue export', () => {

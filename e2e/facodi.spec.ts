@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/rpc/list_public_course_catalog_v1', route =>
     route.fulfill({ json: { code: 'PGRST202' }, status: 404 }));
   // Read-only side panels call these on every visit; tests that need rows route them themselves.
-  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_video_study_reflection_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequences_v2', 'list_public_editorial_sequences_for_unit_path_v1', 'get_public_unit_facet_groups_v1', 'list_public_resource_topics_v1', 'list_course_learning_assets_v2']) {
+  for (const rpc of ['list_public_sequences_for_video_v1', 'get_public_video_study_reflection_v1', 'get_my_course_study_modules_v1', 'list_public_editorial_sequences_v1', 'list_public_editorial_sequence_directory_page_v1', 'list_public_editorial_sequences_v2', 'list_public_editorial_sequences_for_unit_path_v1', 'get_public_unit_facet_groups_v1', 'list_public_resource_topics_v1', 'list_course_learning_assets_v2']) {
     await page.route(`**/rest/v1/rpc/${rpc}`, async route => {
       expect(route.request().headers()['content-profile']).toBe('facodi');
       await route.fulfill({ json: [] });
@@ -1115,7 +1115,7 @@ test('video page loads YouTube only on demand and places the video in its unit t
   await page.route('**/rest/v1/learning_objects*', async route => {
     const url = new URL(route.request().url());
     if (url.searchParams.get('slug')) return route.fulfill({ json: url.searchParams.get('slug') === 'eq.derivatives' ? current : { ...current, ...sequence[2] } });
-    if (url.searchParams.has('metadata->>channel_name')) return route.fulfill({ json: [video('v9', 'series', 'Series', 'ddddddddddd', 300)] });
+    if (url.searchParams.get('video_channel_name') === 'eq.Fixture Channel') return route.fulfill({ json: [video('v9', 'series', 'Series', 'ddddddddddd', 300)] });
     await route.fulfill({ json: [], headers: { 'content-range': '*/0', 'access-control-expose-headers': 'content-range' } });
   });
   const units = [{
@@ -1202,7 +1202,7 @@ test('video page renders the server window of a long unit trail', async ({ page 
   const trail = page.getByRole('region', { name: 'Unit trail' });
   await expect(trail).toContainText('Video 8 of 12');
   await expect(trail.getByRole('listitem')).toHaveText([/^06Lesson 6/, /^07Lesson 7/, /^08Lesson 8/, /^09Lesson 9/, /^10Lesson 10/]);
-  await expect(trail.getByRole('link', { name: 'View all 12 videos in this unit' })).toHaveAttribute('href', '/courses/test-course/units/calculus-1#unit-resources');
+  await expect(trail.getByRole('link', { name: 'View all 12 videos in this unit' })).toHaveAttribute('href', '/courses/test-course/units/calculus-1#unit-study-path');
   await expect(page.getByRole('link', { name: /Previous video\s*Lesson 7/ })).toHaveAttribute('href', '/resources/lesson-7');
   await expect(page.getByRole('link', { name: /Next video\s*Lesson 9/ })).toHaveAttribute('href', '/resources/lesson-9');
 });
@@ -2173,7 +2173,7 @@ for (const width of [375, 1280]) {
   });
 }
 
-for (const surface of ['sequence', 'unit'] as const) {
+for (const surface of ['sequence'] as const) {
   for (const width of [375, 1280]) {
     test(`embedded ${surface} notebook saves to the video and seeks locally at ${width}px`, async ({ page }) => {
       test.slow();
@@ -2227,7 +2227,7 @@ for (const surface of ['sequence', 'unit'] as const) {
         return route.fulfill({ json: [], headers: { 'content-range': '*/0', 'access-control-expose-headers': 'content-range' } });
       });
       const path = surface === 'sequence' ? '/sequences/python-basics' : '/courses/test-course/units/programming';
-      const hash = surface === 'sequence' ? '#sequence-progress' : '#unit-resources';
+      const hash = surface === 'sequence' ? '#sequence-progress' : '#unit-study-path';
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${path}?v=v1&t=12${hash}`);
       await page.getByRole('button', { name: 'Study notebook', exact: true }).click();
@@ -2599,13 +2599,11 @@ test('a curricular unit exposes its sequence while supplementary materials are p
     }
     await route.fulfill({ json: [] });
   });
-  const sequenceLink = page.locator('section[aria-labelledby="unit-resources"] a[href^="/sequences/logic-series?"]');
   try {
-    await page.goto('/courses/logic/units/intro#unit-resources');
+    await page.goto('/courses/logic/units/intro#unit-study-path');
     await expect.poll(() => materialsRequested).toBe(true);
     await expect(page.getByRole('heading', { name: unit.title, level: 1 })).toBeVisible();
     await expect(page.locator('#unit-study-path a[href^="/sequences/logic-series?"]').first()).toBeVisible();
-    await expect(sequenceLink).toBeVisible();
   } finally {
     releaseMaterials();
   }

@@ -27,8 +27,9 @@ export default function Courses() {
   const { hash } = useLocation();
   const { page, search, language, institution, degree, filter, reset } = useCatalogParams();
   const query = usePublicCourses();
+  const primaryReady = query.isSuccess && !query.isError;
   const showSchool = page === 1 && !search && !language && !institution && !degree;
-  const schoolRecommendations = useSchoolStarterRecommendations(showSchool);
+  const schoolRecommendations = useSchoolStarterRecommendations(showSchool && primaryReady);
   useEffect(() => {
     if (hash !== '#facodi-escola' || !showSchool) return;
     const section = document.getElementById('facodi-escola');
@@ -43,7 +44,7 @@ export default function Courses() {
     return () => cancelAnimationFrame(frame);
   }, [hash, showSchool]);
   const showCommunity = page === 1 && !institution && !degree;
-  const community = useCommunityCourses(showCommunity);
+  const community = useCommunityCourses(showCommunity && primaryReady);
   const editions = (community.data ?? []).filter(item =>
     (!language || item.language === language) && (!search || item.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())));
   const results = useRef<HTMLDivElement>(null);
@@ -73,9 +74,6 @@ export default function Courses() {
       action={<Button asChild layout="contextual" variant="outline">
         <SectionLink hash="#course-search">{t('catalog.searchCourses')}<ArrowDown aria-hidden="true" /></SectionLink>
       </Button>} />
-    {showCommunity && <CommunityPathways editions={editions} courses={matching} />}
-    {showSchool && <div className="mb-6"><SchoolPathways courses={courses} catalogueReady={query.isSuccess && !query.isError}
-      recommendations={schoolRecommendations.isSuccess && !schoolRecommendations.isError ? schoolRecommendations.data : []} /></div>}
     <LearningContext focus="course" />
     <CatalogToolbar searchId="course-search" search={search} language={language} onFilter={filter}
       searchLabel={t('catalog.searchCourses')} searchPlaceholder={t('catalog.searchCoursesPlaceholder')} />
@@ -99,5 +97,8 @@ export default function Courses() {
         : <PageState level="h2" title={t('catalog.empty')} description={t('catalog.emptyDescription')} />}
       {query.isSuccess && !query.isError && <Pagination page={page} total={matching.length} onChange={changePage} />}
     </div>
+    {showCommunity && <CommunityPathways editions={editions} courses={matching} />}
+    {showSchool && <div className="mt-6"><SchoolPathways courses={courses} catalogueReady={query.isSuccess && !query.isError}
+      recommendations={schoolRecommendations.isSuccess && !schoolRecommendations.isError ? schoolRecommendations.data : []} /></div>}
   </>;
 }

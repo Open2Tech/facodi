@@ -112,6 +112,8 @@ Never expose service-role or other secrets through `VITE_*`.
 
 Static SPA: `bun run build` → `dist/`. Cloudflare uses [wrangler.jsonc](wrangler.jsonc) with a small routing Worker ([src/worker](src/worker)) that only runs for `/` (home snapshot) and for paths no static file matches (SPA shell with 200 for app routes, real 404 otherwise; keep [src/worker/routes.ts](src/worker/routes.ts) in sync with `App.tsx`, the test checks it); Docker serves `dist/` via nginx ([Dockerfile](Dockerfile)). There is no runtime metadata server. The canonical origin is `https://facodi.com` (`SITE_ORIGIN` in [src/shared/seo/seo.ts](src/shared/seo/seo.ts)); Auth callbacks use the app origin.
 
+SEO snapshots read the full public catalogue (~14k rows) only in Workers Builds (`WORKERS_CI=1`), the Docker image, against a local Supabase, or with `FACODI_SEO_LIVE=1`; other local builds stay static-only so they do not load production. Opt in only to validate SEO output, never in loops.
+
 ## Generated Artifacts
 
 - Do not edit `dist/` by hand.

@@ -55,3 +55,37 @@ export async function withdrawReviewedCulturalVideo(payload: CultureWithdrawalPa
   if (!data) throw new Error('culture_withdrawal_receipt_missing');
   return data;
 }
+
+const CREDIT_PROFILE = 'profile:project_profiles(id,slug,entity_kind,display_name,role_label,headline,translations)';
+
+/** Documented credits of one work; RLS shows them only for a public work and a public profile. */
+export async function listCultureWorkCredits(learningObjectId: string, signal?: AbortSignal) {
+  const { data, error } = await supabase.from('learning_object_people')
+    .select(`role,credit_label,source_url,sort_order,${CREDIT_PROFILE}`)
+    .eq('learning_object_id', learningObjectId)
+    .order('sort_order').order('role').abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return data ?? [];
+}
+
+export type CultureWorkCredit = Awaited<ReturnType<typeof listCultureWorkCredits>>[number];
+export type CultureCreditProfile = NonNullable<CultureWorkCredit['profile']>;
+
+/** Public works a person or organisation is credited in, newest credits first. */
+export async function listCreditedCultureWorks(profileId: string, signal?: AbortSignal) {
+  const { data, error } = await supabase.from('learning_object_people')
+    .select('role,credit_label,sort_order,work:learning_objects!inner(id,slug,title,metadata,published,status)')
+    .eq('profile_id', profileId)
+    .eq('work.published', true).in('work.status', PUBLIC_LEARNING_OBJECT_STATUSES)
+    .order('created_at', { ascending: false }).abortSignal(signal);
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  const works = new Map<string, { id: string; slug: string; title: string; metadata: (typeof data)[number]['work']['metadata']; roles: { role: string; label: string | null }[] }>();
+  for (const row of data ?? []) {
+    const work = works.get(row.work.id) ?? { id: row.work.id, slug: row.work.slug, title: row.work.title, metadata: row.work.metadata, roles: [] };
+    work.roles.push({ role: row.role, label: row.credit_label });
+    works.set(work.id, work);
+  }
+  return [...works.values()];
+}
+
+export type CreditedCultureWork = Awaited<ReturnType<typeof listCreditedCultureWorks>>[number];
