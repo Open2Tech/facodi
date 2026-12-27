@@ -16,6 +16,12 @@ beforeEach(() => {
 });
 
 describe('Google sign-in entry', () => {
+  it('offers login to an anonymous Supabase identity instead of redirecting back to a protected page', () => {
+    vi.mocked(useAuth).mockReturnValue({ ...useAuth(), user: { id: 'guest', is_anonymous: true, aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' } });
+    renderWithProviders(<Login />, { route: '/login?next=%2Fmy%2Fprofile' });
+    expect(screen.getByLabelText('Email')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
+  });
   it('starts without requiring email fields and blocks duplicate or competing submissions', async () => {
     const user = userEvent.setup();
     vi.mocked(signInWithGoogle).mockReturnValue(new Promise(() => {}));

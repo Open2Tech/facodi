@@ -16,8 +16,8 @@ function LoginLocation() {
   const location = useLocation();
   return <p>login:{location.search}</p>;
 }
-function route({ role, signedIn = true, loading = false, required }: { role?: string; signedIn?: boolean; loading?: boolean; required?: 'editor' | 'admin' }) {
-  const account = signedIn ? user(role) : null;
+function route({ role, signedIn = true, anonymous = false, loading = false, required }: { role?: string; signedIn?: boolean; anonymous?: boolean; loading?: boolean; required?: 'editor' | 'admin' }) {
+  const account = signedIn ? { ...user(role), is_anonymous: anonymous } : null;
   vi.mocked(useAuth).mockReturnValue({ user: account, session: null, role: facodiRole(account?.app_metadata), loading, signUp: vi.fn(), signIn: vi.fn(), signOut: vi.fn() });
   render(<I18nextProvider i18n={i18n}><MemoryRouter initialEntries={['/editor?view=units']}><Routes>
     <Route path="/login" element={<LoginLocation />} />
@@ -34,6 +34,11 @@ describe('protected route entry', () => {
   it('preserves the internal destination for visitors entering directly', () => {
     route({ signedIn: false, required: 'editor' });
     expect(screen.getByText('login:?next=%2Feditor%3Fview%3Dunits')).toBeInTheDocument();
+  });
+  it.each([undefined, 'editor', 'admin'] as const)('redirects anonymous identities from %s routes even with a role claim', required => {
+    route({ anonymous: true, role: 'admin', required });
+    expect(screen.getByText('login:?next=%2Feditor%3Fview%3Dunits')).toBeInTheDocument();
+    expect(screen.queryByText('Protected workspace')).not.toBeInTheDocument();
   });
   it.each([
     { role: undefined, required: undefined, allowed: true },
