@@ -4031,6 +4031,12 @@
     "lessonNoteCount_other": "{{count}} notas"
   },
   "officialFuc": {
+    "referenceTopics": "Temas documentados",
+    "referenceKicker": "Fonte curricular · {{year}}",
+    "referenceKickerUnknown": "Fonte curricular · versão não confirmada",
+    "referenceTitle": "Programa curricular de referência",
+    "referenceDescription": "Resumo editorial dos tópicos documentados na fonte institucional consultada. Pode referir-se a uma edição anterior, a uma oferta diferente ou apenas a parte do programa; não confirma o programa vigente.",
+    "referenceSource": "Consultar fonte institucional",
     "topicsOnlyDescription": "Tópicos extraídos da FUC de 2026/27. Consulta a fonte oficial para confirmar o programa integral.",
     "kicker": "Ficha oficial UAlg · {{year}}",
     "title": "O que está previsto nesta UC",

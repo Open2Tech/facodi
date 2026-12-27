@@ -32,6 +32,20 @@ describe('OfficialFucStudyGuide', () => {
     expect(screen.getByText('Criar uma composição.')).toBeVisible();
   });
 
+  it('renders historical institutional topics as a reference, not the current FUC', () => {
+    const historical = 'https://academico.ualg.pt/netpa/doc?anoLectivo=202526&codeDiscip=14561505';
+    renderWithProviders(<OfficialFucStudyGuide {...props} metadata={{ curricular_programme_evidence: {
+      source_url: historical, source_version: '2025/26', verification_scope: 'historical PDF',
+      topics_are_editorial_summary: true, academic_endorsement: false, topics: ['Composição visual'],
+    } }} />);
+    expect(screen.getByRole('heading', { name: i18n.t('officialFuc.referenceTitle') })).toBeVisible();
+    expect(screen.getByText(i18n.t('officialFuc.referenceKicker', { year: '2025/26' }))).toBeVisible();
+    expect(screen.getByText(i18n.t('officialFuc.referenceDescription'))).toBeVisible();
+    expect(screen.getByRole('link', { name: i18n.t('officialFuc.referenceSource') })).toHaveAttribute('href', historical);
+    expect(screen.queryByText(i18n.t('officialFuc.assessmentNotice'))).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: i18n.t('officialFuc.studySteps') })).not.toBeInTheDocument();
+  });
+
   it('does not present a mismatched unit code as an official document', () => {
     renderWithProviders(<OfficialFucStudyGuide {...props} unitCode="14561501" metadata={metadata} />);
     expect(screen.queryByRole('region')).not.toBeInTheDocument();

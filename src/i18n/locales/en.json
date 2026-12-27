@@ -4031,6 +4031,12 @@
     "lessonNoteCount_other": "{{count}} notes"
   },
   "officialFuc": {
+    "referenceTopics": "Documented topics",
+    "referenceKicker": "Curriculum source · {{year}}",
+    "referenceKickerUnknown": "Curriculum source · version unconfirmed",
+    "referenceTitle": "Reference curriculum",
+    "referenceDescription": "Editorial summary of the topics documented in the institutional source. It may refer to an earlier edition, a different offering or only part of the syllabus; it does not confirm the current programme.",
+    "referenceSource": "View institutional source",
     "topicsOnlyDescription": "Topics extracted from the official 2026/27 unit syllabus. Consult the original source for the complete programme.",
     "kicker": "Official UAlg syllabus · {{year}}",
     "title": "What this course unit covers",
