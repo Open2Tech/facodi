@@ -1624,6 +1624,116 @@ worktree or production data was removed.
 - Not gaps: ES/FR articles fall back to the full PT text (figures consistent); the other three articles have no sourced figures, so none were added.
 - Open: no licensed event photography (SEA-EU photos are copyrighted; articles link to the official gallery); editor form not visually verified (test account is not an editor); migration drift `20261219204756`, `20261219205456`, `20261219233000`, `20261219224500` belongs to other sessions.
 
+### Curricular review ledger — 2026-12-19 (cycle 3)
+
+- #844 merged at `1d40fc4769d41578fea6f97de4b1eca425e63462` after both
+  CI and Cloudflare frontend quality passed; documents and tests only,
+  not a release of educational content.
+- Live ledger `course_editorial_review_decisions` currently has zero
+  decisions. Its issue-key constraint and INSERT policies originally
+  support Cariacica Administração and school-module workflow only.
+  Current candidates: 21 UC→module links (16 Ibatiba, 5 Cachoeiro);
+  9 additional module→source links are covered by the review payload,
+  not separate misleading UC review tasks. Source content stays separate.
+- Implementation proposal in [SQL](./proposals/curricular-review-ledger-v1.sql)
+  and [transactional regression](./proposals/curricular-review-ledger-v1.test.sql):
+  reuses existing append-only decision ledger, existing roles and
+  candidate relation metadata; per-course queue, per-association (not
+  just per-module) version-bound review receipt, no hardcoded course list
+  in executable logic. Candidate status, explicit review scopes,
+  published active course/UC and module state are required.
+  SHA-256 binds curriculum context, relation, module and direct contains
+  links/source objects. Review decisions remain editorial only, distinct
+  from teacher approval or release. SECURITY INVOKER, authenticated-only
+  RPC EXECUTE, role/uid and anonymous-sign-in checks; direct INSERT policy
+  rechecks exact current scope, target, actor, timestamp and hash.
+  Recorded authors cannot review their own associations; system-authored
+  objects have no recorded author, so genuine independent editorial
+  review is still required by policy. No privileged roles assigned.
+- Two bounded rollback rehearsals and the exact committed SQL/test
+  pair executed successfully against the live schema:
+  16 + 5 queue rows; old course queue remains available; unknown course
+  isolated; current receipt recorded and displayed in transaction;
+  stale hash, cross-course, forged direct insert, modified relation,
+  modified direct source and recorded-author self-review rejected;
+  student read/write, anonymous-auth read and anon execute rejected.
+  The simulated decision was revision_required solely inside rollback,
+  not editorial_verified. Fresh readback after rehearsal: zero
+  persisted decisions, no installed proposal, zero test mutations.
+  No public RLS change, deployment, or migration ledger addition.
+- Strengthened live source evidence for 5 pending Cachoeiro links
+  (Programação I/II and Banco de Dados): official [course profile](https://cachoeiro.ifes.edu.br/cursos/tecnicos/tecnico-em-informatica-para-internet),
+  [concomitante matrix](https://cachoeiro.ifes.edu.br/images/stories/direcao_ensino/matriz_curricular_dos_cursos/Matriz_curricular_curso_T%C3%A9cnico_em_Inform%C3%A1tica_para_Internet_Concomitante.pdf)
+  and [CONSUP/IFES 225/2024](https://ifes.edu.br/images/stories/Resolu%C3%A7%C3%A3o_CS_225_2024_-__Autoriza_a_oferta_do_Curso_T%C3%A9cnico_em_Inform%C3%A1tica_para_Internet_Concomitante_ao_Ensino_M%C3%A9dio_do_Campus_Cachoeiro.pdf);
+  three 60h subjects confirmed, profile supports coding/testing/Web DB.
+  Full ementário still unverified; integrated 3,000h PPC is not equivalent.
+  Idempotent exact replay returned zero updates, fresh read confirmed 5.
+  Anon still sees zero links from both batches. No new objects or links.
+- Next: security/code review of proposal before converting into an
+  exact versioned migration, regenerate server types from deployed schema,
+  integrate the existing protected editorial UI and validate authenticated
+  flow. The release step must compare the latest genuine independent
+  review's fingerprint to the current content/association and verify
+  the correct public visibility path; there is deliberately no auto-release
+  RPC here. Direct-source snapshot is not exhaustive recursive content or
+  live external link availability verification. No authenticated browser
+  progress test or new public coverage claimed.
+
+
+### Curricular editor migration — 2026-12-19 (cycle 4)
+
+- #846 proposal CI and Cloudflare frontend quality passed at 52b20535;
+  merged concurrent main checkpoint edits without overwriting them
+  (4d295e2e; comparison to main showed only the 3 intended files).
+- Re-ran full rollback regression on current live schema before deployment.
+  Applied named Supabase migration `facodi_curricular_review_ledger_v1`;
+  generated ledger version `20261219204756`, byte-exact SQL
+  (MD5 dd17b331dc3a2a4841ff4f3cdde7e1aa). Supabase CLI unavailable in
+  executor; remote migration connector assigned the exact ledger version.
+- Readback: three new SECURITY INVOKER functions, authenticated EXECUTE,
+  anon/service_role no EXECUTE; actual role-bound regression after
+  deployment passed in rollback. No publication or fake decision persisted.
+  Regenerated types directly using the Supabase generator for facodi.
+- Next: connect the existing editor course-quality view, test the
+  version-bound review submission and preserve independent human review.
+
+### Engineering Production gap closure — 2026-12-19 21:29 UTC
+
+- Starting state after the structural reuse pass: 66 public UCs, 46 with visible sequences and 20 with no sequence count.
+- Migration `20261220094000` created 48 idempotent approved reuse associations for all 20 remaining UCs: 29 distinct existing public sequences, 20 target UCs. No new learning objects or videos were created.
+- Mappings cover production strategy, metallurgy, mechanics, Physics III, professional practice, physics laboratories, engineering methods, facilities, simulation, knowledge and innovation, and the 12 editorial elective topics.
+- Migration `20261220094600` added a bounded public definer sequence-count helper and aligned `course_unit_content_coverage` without exposing relation rows or bypassing the public course/unit predicates.
+- Public REST before/after:
+  - Before: 66 UCs, 46 with sequences, 20 without, 57 sequence assignments.
+  - After: 66 UCs, 66 with at least one visible sequence, 0 without, 105 sequence assignments.
+- Operations Strategy public RPC now returns 3 sequences: supply chain, quality and production planning.
+- The 48-association batch remains editorial: `teacher_reviewed=false`, source preservation enabled and explicit complementary-scope metadata.
+- Verified: public contract SQL test passed, 42 targeted Vitest assertions passed, typecheck passed, lint passed and live production build passed.
+### Evidence-driven engineering audit — 2026-12-19 21:38 UTC
+
+- CI artifact: the latest successful build used 378,293 bytes for the main index chunk, 224,550–255,710 bytes for locale chunks, 202,628 bytes for Supabase, and 112,750 bytes for `supabaseErrors`. A 998 KB bundle visualizer is available for dependency-graph review.
+- PWA bundle artifact: 237 precache entries, with locale and route exclusions already implemented in the Workbox configuration.
+- Internationalization: English remains the eager fallback and Portuguese, Spanish and French are loaded on demand; secondary locales are not precached except English/Portuguese. This already avoids extra runtime downloads for a single selected locale, but full namespace-level splitting remains a later optimization if route profiling justifies it.
+- Coverage: full Vitest run passed 239/239 files and 1257/1257 tests after adding an explicit 10-second timeout to the instrumented HomeHero interaction test. Results: statements 81.50%, branches 76.25%, functions 74.86%, lines 84.68%.
+- The prior full coverage run had one 5-second timeout in `HomeHero.test.tsx`; isolated execution passed 4/4 in 1.51 seconds. The failure was reproducible only under whole-suite coverage instrumentation, so the test now gets a bounded 10-second contract instead of an implementation change.
+- E2E: 30 representative Chromium route tests passed, covering home, catalogue, course, UC, sequence, video, notebook, editor and mobile/desktop navigation.
+- Supabase advisors: 125 warnings fell to 123 after migration `20261220095000`; the two mutable `facodi_search_internal` search-path findings disappeared. The migration keeps immutable search indexes and grants unchanged, and a public search RPC returned 4 results in validation.
+- Remaining FACODI-scoped warnings: no bulk RLS rewrite was made because many reported policies are already optimized or the linter result is stale; protected data and retired `public` schema findings remain separate governance work.
+### Curricular sequence reuse audit — 2026-12-19 21:18 UTC
+
+- Remote audit used Supabase CLI against production project `wvkjainfwsyiyfcmbtid`.
+- Root cause: 88 approved editorial playlist objects existed for the Ifes Cariacica Engineering Production course, but public sequence consumption restricted relation scopes and presentation indicators were not aligned. The public unit coverage view counted resources but did not expose sequence counts reliably.
+- Before: the target course had 66 public UCs, only 1 UC with a nonzero collection indicator and 65 UCs with no visible editorial sequence count. Of 88 target-linked playlist objects, 52 used `editorial_topic_and_existing_catalog_availability`, 12 used existing playlist mappings, 7 used title/channel scope and 3 remained thematic candidates.
+- Migration `20261220093000` generalizes public sequence eligibility for approved editorial topic and existing catalogue mappings while retaining playlist publication, canonical ownership and approved lesson-item checks.
+- Migration `20261220093500` aligns `course_unit_content_coverage` and `public_unit_coverage_v1` with the same public sequence RPC used by the frontend, avoiding anon/RLS and database-superuser metric divergence.
+- Verified by public REST:
+  - Cálculo I: 2 public sequences (`facodi-math-limites-continuidade`, `facodi-playlist-calculo-limites-derivadas`);
+  - Ifes Engineering Production: 66 public UCs, 46 UCs with sequences, 20 UCs without sequences, 57 sequence assignments.
+- Verified frontend/model tests: 42 targeted Vitest assertions passed; 711 app TypeScript files and 1 Node TypeScript file passed typecheck; lint passed 799 files; full production build passed with live public Supabase configuration.
+- Both migrations have exact production ledger entries and no data rows were deleted or repurposed. No new sequence content was fabricated and no learner progress was changed.
+- Remaining real gaps require editorial/academic work: 20 of 66 public UCs still have no eligible sequence. Priority examples include Estrategia de Produção e Operações, Produção Metalúrgica, Física Geral III, Aspectos Profissionais de Engenharia, Laboratório de Física, Engenharia de Métodos, Planejamento de Instalações, Simulação II, Gestão do Conhecimento, Tecnologia e Inovação, and several optative topics. Official ementas/detailed objectives remain incomplete for 51 regular units.
+
+
 ## Evidence-based frontend and toolchain audit — 2026-12-19
 
 - PR #860 opens the cross-route evidence cycle. It expands production Playwright coverage to 12 public route families, records TBT, long tasks and JS heap observations, rejects unhandled Supabase MSW requests, and excludes generated reports from lint.
@@ -1697,3 +1807,13 @@ worktree or production data was removed.
 - CRP0457 current curriculum focuses systematic review and scientific writing. Annotated two accommodation/ADR/RevPAR relations as lower fit, retaining existing visibility and provenance until editor decision. Sebrae source creator Cláudio Afrânio Rosa and 2013 publication year checked in PDF credits; p.99 verified visually.
 - Draft batch `facodi_tourism_es_cases_20261222_r1`: two institutional source links to CRP0464 (Setur strategic tourism/marketing plan index and Prodest/Setur IDTM announcement). Both landing pages verified, underlying linked documents/dashboard not fully reviewed. Anon RPC returned zero draft links.
 - #846, #858 and #872 still open; updated #872 in place. Next: prioritize resolution of editorial and CI gates rather than increasing isolated references alone; identify reviewable pending modules in the 62 gaps, validate source and programme match, and preserve independent review. External playlist playback and browser E2E remain pending.
+
+
+
+### UAlg programme evidence and hidden-sequence audit — 2026-12-27
+
+- Live audit: 62 non-modality-specific UCs lack directly public modules/playlists. Among 40 Engenharia Alimentar/Agronomia UCs every unit has existing hidden module/playlist associations: 240 total (170 pending associations to published active objects, 48 pending draft associations, 8 active manual associations without explicit review, 14 historically approved associations to published active modules). These are associations, not distinct objects, and status alone is not independent review.
+- Production batch `facodi_ualg_programme_readings_20261227_r1`: 10 external landing-page links newly associated; anon list_course_learning_assets_v2 confirmed 8 in Agronomia 14591090 (1→9) and 2 in Engenharia Alimentar 14451005 (2→4). Eight OpenStax records corrected to John McMurry, OpenStax/Rice University, CC BY-NC-SA 4.0 (publisher preface verified). Links only, no copied textbook content, new objects or sequences released.
+- Added 77 editorial programme topic groups across 11 UCs using same-code official UAlg FUC page 3, academic versions 2021/22–2025/26; current 2026/27 FUC not confirmed. 14451005, 14451075, 14451067, 14451081, 14451083; 14591083, 14591090, 14591096, 14591105, 14591110, 14591213. Source URLs and versions stored per UC.
+- Annotated 11 existing hidden associations with programme comparison and practical review priorities without changing publication, provenance or review states. In 14591090, `facodi-depth-20261129-bio2-quimica-organica` and `facodi-depth-20261129-bio5-quimica-organica` have the same five child resources, exact exercises 3-1/3-2/3-4 and answer key; prefer one candidate pending independent review. Crop stages are partial fit for Culturas Arvenses, Horticultura and Produção Vegetal. Milk drying has weak fit for Processamento I (historical FUC focuses fruit/vegetables); FAO water balance is lower fit for Práticas Integradas III; other cases annotated as partial only.
+- #872 is closed and its checkpoint is in facodi. #858 was 18 commits behind and #846 19 behind at base 3286ad6e. Reconciled #858 and #846 locally by preserving the checkpoint narratives from both topic branches and facodi; no access-policy change and no editorial approval fabricated. Next: validate actual branch CI and independent review on #846, then release only version-bound approved associations. External playlist availability and full browser learner-path verification remain pending.

@@ -57,7 +57,7 @@ BEGIN
         course_id, course_code, curricular_unit_id, curricular_unit_object_id,
         curricular_unit_code, curricular_unit_title, year, semester,
         curricular_category, elective_group, official_hours,
-        video_count, reading_count, collection_count, coverage_status
+        video_count, reading_count, collection_count, coverage_status, sequence_count
       FROM facodi.course_unit_content_coverage
     )
     UNION ALL
@@ -66,7 +66,7 @@ BEGIN
         course_id, course_code, curricular_unit_id, curricular_unit_object_id,
         curricular_unit_code, curricular_unit_title, year, semester,
         curricular_category, elective_group, official_hours,
-        video_count, reading_count, collection_count, coverage_status
+        video_count, reading_count, collection_count, coverage_status, sequence_count
       FROM facodi.course_unit_content_coverage
       EXCEPT ALL
       SELECT * FROM facodi.public_unit_coverage_v1
@@ -75,6 +75,49 @@ BEGIN
 
   IF different_rows <> 0 THEN
     RAISE EXCEPTION 'Public coverage contract changed source rows: % differences', different_rows;
+  END IF;
+END;
+$$;
+
+
+-- A matching row set is insufficient if both views count the wrong resources.
+-- The fixture has one usable sequence, plus pending, empty, private and alias cases.
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM facodi.public_unit_coverage_v1) <> 2 THEN
+    RAISE EXCEPTION 'Expected exactly two public units';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM facodi.public_unit_coverage_v1
+    WHERE unit_id=md5('course-a-unit-a')::uuid
+      AND video_count=1 AND reading_count=1 AND sequence_count=1
+      AND coverage_status='video_and_reading'
+  ) THEN
+    RAISE EXCEPTION 'Incorrect approved sequence or resource count for A1';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM facodi.public_unit_coverage_v1
+    WHERE unit_id=md5('course-a-unit-b')::uuid
+      AND video_count=0 AND reading_count=0 AND sequence_count=0
+      AND coverage_status='no_approved_resources'
+  ) THEN
+    RAISE EXCEPTION 'Empty unit should have zero coverage';
+  END IF;
+  IF facodi.get_public_editorial_sequence_count_v1(md5('private-unit')::uuid) <> 0 THEN
+    RAISE EXCEPTION 'Private unit count leaked';
+  END IF;
+END;
+$$;
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM facodi.public_unit_coverage_v1) <> 2
+    OR (SELECT sequence_count FROM facodi.public_unit_coverage_v1
+        WHERE unit_id=md5('course-a-unit-a')::uuid) IS DISTINCT FROM 1
+    OR facodi.get_public_editorial_sequence_count_v1(md5('private-unit')::uuid) <> 0 THEN
+    RAISE EXCEPTION 'Authenticated reader coverage or isolation changed';
   END IF;
 END;
 $$;
