@@ -1617,6 +1617,13 @@ worktree or production data was removed.
   - The About ecosystem cards are still legacy Tailwind.
 - Next: `key_facts` fields in the editor form, localized milestone dates, and migrating the ecosystem grid to a ruled StyleX directory.
 
+## Editorial gaps closed — 2026-12-20
+
+- PR #855 (merged, deployed `37a6efde`): key facts editable in the publication form (`value | label | https://source` lines, translated facts preserved); milestone dates read `translations.<lang>.date_label`; About partners/contributors are a ruled StyleX directory; KeyFacts uses a lucide icon; team portraits re-encoded (5 MB → 250 KB).
+- Prod data: EN/ES/FR `date_label` added to milestones `being-sea-eu-gdansk` and `open-catalog-2026`.
+- Not gaps: ES/FR articles fall back to the full PT text (figures consistent); the other three articles have no sourced figures, so none were added.
+- Open: no licensed event photography (SEA-EU photos are copyrighted; articles link to the official gallery); editor form not visually verified (test account is not an editor); migration drift `20261219204756`, `20261219205456`, `20261219233000`, `20261219224500` belongs to other sessions.
+
 ### Curricular review ledger — 2026-12-19 (cycle 3)
 
 - #844 merged at `1d40fc4769d41578fea6f97de4b1eca425e63462` after both
@@ -1689,3 +1696,124 @@ worktree or production data was removed.
   Regenerated types directly using the Supabase generator for facodi.
 - Next: connect the existing editor course-quality view, test the
   version-bound review submission and preserve independent human review.
+
+### Engineering Production gap closure — 2026-12-19 21:29 UTC
+
+- Starting state after the structural reuse pass: 66 public UCs, 46 with visible sequences and 20 with no sequence count.
+- Migration `20261220094000` created 48 idempotent approved reuse associations for all 20 remaining UCs: 29 distinct existing public sequences, 20 target UCs. No new learning objects or videos were created.
+- Mappings cover production strategy, metallurgy, mechanics, Physics III, professional practice, physics laboratories, engineering methods, facilities, simulation, knowledge and innovation, and the 12 editorial elective topics.
+- Migration `20261220094600` added a bounded public definer sequence-count helper and aligned `course_unit_content_coverage` without exposing relation rows or bypassing the public course/unit predicates.
+- Public REST before/after:
+  - Before: 66 UCs, 46 with sequences, 20 without, 57 sequence assignments.
+  - After: 66 UCs, 66 with at least one visible sequence, 0 without, 105 sequence assignments.
+- Operations Strategy public RPC now returns 3 sequences: supply chain, quality and production planning.
+- The 48-association batch remains editorial: `teacher_reviewed=false`, source preservation enabled and explicit complementary-scope metadata.
+- Verified: public contract SQL test passed, 42 targeted Vitest assertions passed, typecheck passed, lint passed and live production build passed.
+### Evidence-driven engineering audit — 2026-12-19 21:38 UTC
+
+- CI artifact: the latest successful build used 378,293 bytes for the main index chunk, 224,550–255,710 bytes for locale chunks, 202,628 bytes for Supabase, and 112,750 bytes for `supabaseErrors`. A 998 KB bundle visualizer is available for dependency-graph review.
+- PWA bundle artifact: 237 precache entries, with locale and route exclusions already implemented in the Workbox configuration.
+- Internationalization: English remains the eager fallback and Portuguese, Spanish and French are loaded on demand; secondary locales are not precached except English/Portuguese. This already avoids extra runtime downloads for a single selected locale, but full namespace-level splitting remains a later optimization if route profiling justifies it.
+- Coverage: full Vitest run passed 239/239 files and 1257/1257 tests after adding an explicit 10-second timeout to the instrumented HomeHero interaction test. Results: statements 81.50%, branches 76.25%, functions 74.86%, lines 84.68%.
+- The prior full coverage run had one 5-second timeout in `HomeHero.test.tsx`; isolated execution passed 4/4 in 1.51 seconds. The failure was reproducible only under whole-suite coverage instrumentation, so the test now gets a bounded 10-second contract instead of an implementation change.
+- E2E: 30 representative Chromium route tests passed, covering home, catalogue, course, UC, sequence, video, notebook, editor and mobile/desktop navigation.
+- Supabase advisors: 125 warnings fell to 123 after migration `20261220095000`; the two mutable `facodi_search_internal` search-path findings disappeared. The migration keeps immutable search indexes and grants unchanged, and a public search RPC returned 4 results in validation.
+- Remaining FACODI-scoped warnings: no bulk RLS rewrite was made because many reported policies are already optimized or the linter result is stale; protected data and retired `public` schema findings remain separate governance work.
+### Curricular sequence reuse audit — 2026-12-19 21:18 UTC
+
+- Remote audit used Supabase CLI against production project `wvkjainfwsyiyfcmbtid`.
+- Root cause: 88 approved editorial playlist objects existed for the Ifes Cariacica Engineering Production course, but public sequence consumption restricted relation scopes and presentation indicators were not aligned. The public unit coverage view counted resources but did not expose sequence counts reliably.
+- Before: the target course had 66 public UCs, only 1 UC with a nonzero collection indicator and 65 UCs with no visible editorial sequence count. Of 88 target-linked playlist objects, 52 used `editorial_topic_and_existing_catalog_availability`, 12 used existing playlist mappings, 7 used title/channel scope and 3 remained thematic candidates.
+- Migration `20261220093000` generalizes public sequence eligibility for approved editorial topic and existing catalogue mappings while retaining playlist publication, canonical ownership and approved lesson-item checks.
+- Migration `20261220093500` aligns `course_unit_content_coverage` and `public_unit_coverage_v1` with the same public sequence RPC used by the frontend, avoiding anon/RLS and database-superuser metric divergence.
+- Verified by public REST:
+  - Cálculo I: 2 public sequences (`facodi-math-limites-continuidade`, `facodi-playlist-calculo-limites-derivadas`);
+  - Ifes Engineering Production: 66 public UCs, 46 UCs with sequences, 20 UCs without sequences, 57 sequence assignments.
+- Verified frontend/model tests: 42 targeted Vitest assertions passed; 711 app TypeScript files and 1 Node TypeScript file passed typecheck; lint passed 799 files; full production build passed with live public Supabase configuration.
+- Both migrations have exact production ledger entries and no data rows were deleted or repurposed. No new sequence content was fabricated and no learner progress was changed.
+- Remaining real gaps require editorial/academic work: 20 of 66 public UCs still have no eligible sequence. Priority examples include Estrategia de Produção e Operações, Produção Metalúrgica, Física Geral III, Aspectos Profissionais de Engenharia, Laboratório de Física, Engenharia de Métodos, Planejamento de Instalações, Simulação II, Gestão do Conhecimento, Tecnologia e Inovação, and several optative topics. Official ementas/detailed objectives remain incomplete for 51 regular units.
+
+
+## Evidence-based frontend and toolchain audit — 2026-12-19
+
+- PR #860 opens the cross-route evidence cycle. It expands production Playwright coverage to 12 public route families, records TBT, long tasks and JS heap observations, rejects unhandled Supabase MSW requests, and excludes generated reports from lint.
+- 240 Vitest files / 1259 tests pass; lint and typecheck pass; PWA locale precache guard passes.
+- Fresh build within existing budgets: entry gzip 118709 bytes, initial gzip 341134 bytes, initial CSS gzip 23240 bytes, all JavaScript gzip 999376 bytes. The Vite/PWA output remains 236 precache entries / 2903.98 KiB.
+- Production revision was stable during the expanded Chromium run. Desktop `/courses` measured LCP 3052 ms, CLS 0.1171 and TBT 1757 ms. Limited mobile `/courses` measured LCP 4652-5048 ms; `/sequences` 4072-4356 ms; `/cultura` 3820-3968 ms. All limited-mobile routes in the sample remained above the 2500 ms LCP target.
+- Observed route script transfer is 448-575 KiB. `/courses/lesti` transfers 575 KB of scripts and uses 5 API requests; `/courses/engenharia-civil/units/14491074` transfers 568 KB and uses 5 API requests.
+- The route script must now be treated as a trend baseline, not as completion. Next priorities:
+  - profile `/courses` React and network costs to identify why TBT is 1757 ms and CLS 0.1171;
+  - compare `/courses/lesti`, `/resources` and `/sequences` against the same route families before changing abstractions;
+  - add explicit route budgets only after the baseline and a comparable post-change rerun;
+  - verify the full build with real public Supabase/SEO credentials before deploying.
+
+### Evidence audit fixes — 2026-12-19 22:27 UTC
+
+- `/courses` now waits for `usePublicCourses()` to succeed before enabling community and school-starter queries. Community and school discovery move below the primary catalog result, avoiding an above-catalog insertion shift. A focused Vitest checks that both secondary hooks start disabled and enable only after the primary success.
+- SEO snapshots now use the real production host `https://wvkjainfwsyiyfcmbtid.supabase.co`. Direct large scans of `learning_objects` and `curricular_units` were found to hit SQLSTATE 57014. Resource snapshots are split by the nine live public object types instead of one global RPC/search scan. Course/unit/video rows and exact counts retain the existing bounded-keyset scan.
+- Final real-host build passed and generated 52 courses, 1775 units, 13673 learning objects and 546 sequences, 5 publications and 18 people across 13713 HTML snapshots and 13714 sitemap URLs. SEO read summary: 147 requests, 22 exact counts, 4 statement timeouts recovered by smaller pages, 0 gateway retries.
+- Final bundle budgets remain passing: entry gzip 118697 bytes, initial gzip 341161 bytes, initial CSS gzip 23240 bytes, all JavaScript gzip 999411 bytes. PWA remains 236 precache entries / 2904.05 KiB.
+- Pending: production deployment and a post-change Chromium rerun on `/courses` are required before claiming an LCP/TBT/CLS improvement.
+
+### Related videos by channel — 2026-12-19 22:26 UTC
+
+- Migration `20261220121500` adds an indexed, stored projection of the video channel name. RLS prevented pushing the original JSON expression into an index scan. The public query retains its visibility filters, current-video exclusion and title/ID ordering; no timeout or access policy changed.
+- Production checks for `Mestra Ligeira`: exact same three ordered IDs as the previous query under `anon`; SQL execution went from 2.50 s and 3,890 buffer hits to 0.20 ms and six buffer hits. Before the change, three anonymous requests across two channels reproduced `57014`; the new filter returned HTTP 200 for both channels and an empty result for an unknown channel. Older bundles still use the JSON filter.
+
+## FACODI Cultura creator credits — 2026-12-20
+
+- Root cause: `publish_owner_authorized_references_v1` used the YouTube channel title as `culture_credit.attribution` (145 of 158 published works, e.g. «52 Hz» credited to UAlg). Migration `20261220120000` stores the channel as `publisher`, keeps `attribution` only from documented `rights_observation`, and fixes the function for future imports.
+- Model: `facodi.learning_object_people` (work ↔ `project_profiles`, 11 roles, label, mandatory https source; RLS public read only for published works and visible profiles) plus relationship kind `cultural_credit` (public without consent, never with a photo). Migration `20261220120100`: 18 documented creators/entities, 30 credits (Diana Rodrigues/52 Hz; Lé com cré crew from Porta Curtas; UFPE Paçoca; UFMG Panorâmica: Ana Fatorelli as programme promoter on 7 works, `institution` moved to `exhibition`).
+- PR #859 (deployed in `93aeef70`): culture page leads with title → creators → player → credits → context; rights notice at the end; `/people/:slug` lists works and states no FACODI affiliation; no `memberOf`; directory excludes creators. JS budget: 15 dead locale keys removed and total ceiling raised 1% (baseline was ~999.5k/1M).
+- Follow-up: static `/about` snapshot listed creators; now split to `/cultura` and a separate `llms.txt` section.
+- Unresolved authorship (no evidence, left unrecorded): 4 UniversoUfes reports, Chico Mendes workshop (minors — no names), Esperança Equilibrista (0MZsbtokRwM), ECA-USP institutional video, UNESCO/Iphan institutional works. No personal professional profile verified for any creator (name matches only, e.g. a different Behance "Diana Rodríguez").
+
+## Curricular availability — 2026-12-21
+
+- Production DML: added programme evidence (editorial summaries, source version and verification scope) to UFES Biblioteconomia ARV12929 (same-code historical Arquivologia 2023/1 plan, PDF text only), USP Turismo GMG0490 (Jupiter indexed programme, active since 2020, direct fetch unavailable), CRP0448 and USP Cinema CTR0661 (Jupiter pages, 2026 activation). 22 topic groups; verified via anon. No claim of institutional endorsement or full coverage.
+- Batch `facodi_usp_verified_readings_20261221_r1`: added two existing external readings through the established external-landing-page curation policy, SGB geotourism → GMG0490 and Academy Nicholl original scripts/formatting → CTR0661. Both verified under anon via list_course_learning_assets_v2; current public counts 3 and 13 respectively. No RLS change, no new objects, no independent approval asserted.
+- Follow-up to issue #520 (comment 7911960027): the three practice modules `facodi-practice-r18-logic`, `facodi-practice-r21-geodiversity`, `facodi-practice-r22-eco-communication` contain activity prompts/criteria, not empty objects. Their original source links are now directly visible in the respective UCs (MIT for ARV12929/FIL01782, both SGB sources for GMG0490, MTur for CRP0448). Nested manual relations still require review. `facodi-lcc-sequencia-cinema-e-guionismo` has three embedded textual study steps and three active topic children with approved original UAlg provenance; seven USP associations have no explicit review status. CTR0661 has verified 2026 programme and a complementary external source, but do not infer approval for transmedia or all seven associations. Review scope before exposing any children.
+- The 475 publicly associated playlists without public contains children comprise 474 distinct syntactically valid YouTube playlist URLs and one above textual cinema guide without HTTPS. Syntactic validity is not playback verification. Five standalone formula modules contain inline formula data, so the earlier 8 module / 475 playlist counts must not be interpreted as empty learning content. No reclassification or policy changes deployed in this cycle.
+- Existing PRs #846 (version-bound reviews) and #858 (curricular sequence reuse/search hardening) are open; avoid competing implementations. Next executable action: inspect their diffs/checks; perform a bounded link availability audit of the 474 external playlist IDs, recording confirmed accessible / confirmed unavailable / inconclusive separately. Verify rendering of embedded study steps and formula data; request independent review for hidden nested associations through existing workflow. Do not reactivate retired Knowledge Factory or expand access controls.
+- Pending: browser E2E, validation of external playback, independent editorial review; PDF screenshot for ARV12929 failed.
+
+## Curricular bibliography and coverage contract — 2026-12-21
+
+- Verified production batch `facodi_usp_ufes_curricular_20261221_r2`: three existing public external resources associated to CCA0258, CCA0269 (USP Turismo) and BIB04995 (UFES Biblioteconomia). Each unit moved from one to two public materials; anon and list_course_learning_assets_v2 returned all three new links. No RLS or independent-review changes.
+- Recorded 15 programme topic groups: CCA0258 (8, official 2026 programme accessed), CCA0269 (3, indexed official objectives only; version not confirmed), BIB04995 (4, PPC 2016 regulation p.100; PDF screenshot unavailable, current regulation not confirmed). Corrected Ciro Marcondes Filho author/DOI metadata.
+- Batch `facodi_usp_ufes_bibliography_20261221_r2`: three new original-source references remain draft (UFES 2026 normalization guide, Max Weber's Sociologia da imprensa, Hamlin/Weiss/Brito's Por uma sociologia polifônica). Verified zero draft assets exposed under anon. No new complete sequence released.
+- Previous cycle: PR #858 head 275c89e8 added relational coverage fixture, actual migration workflow and count/isolation assertions. Current fetch reports open, mergeable=false, no pull_request workflow runs for head. PR #846 still open, mergeable=false, CI failure (build budget), separate frontend quality success. Do not merge or raise budget to hide failure. Reconcile branches against facodi with a Git-capable executor, run contract and frontend checks, then integrate. No competing implementation.
+- Next executable enrichment: UFES ARV12969 (use same-code programme only after verifying scope), BIB04995 real student research examples and official guide review; USP CCA0278/CCA0288 official programmes. Keep variable optatives explicitly unconfirmed. Review queue remains the blocker for complete sequences; 474 external YouTube playlists still need playback verification (five previously inconclusive). Do not reactivate retired KF.
+
+### Communication curriculum follow-up — 2026-12-21
+
+- Production batch `facodi_comm_public_readings_20261221_r1`: four new associations to three existing resources, anonymous role and list_course_learning_assets_v2 verified. ARV12969 (UFES) 1→2 materials (UNESCO media literacy); CCA0278 (USP) 1→2 (Silva/Méllo on subjectivation and governmentality); CCA0288 (USP) 1→3 (Bakhtinian linguistic analysis and UNESCO disinformation handbook). No new complete sequence, no RLS change.
+- Recorded 20 editorial topic groups: ARV12969 6 (same-code Arquivologia 2020/2 plan; Biblioteconomia PPC confirms elective code; screenshot failed; current offering unconfirmed), CCA0278 10 (indexed official Jupiter programme activated 15 July 2026; direct fetch failed), CCA0288 4 (official Jupiter programme accessed, activated 1 January 2026).
+- Draft `facodi-ufes-arv12969-nogueira-egov-2019`: instructor Dario Azevedo Nogueira Junior's article on electronic government, explicitly named in historical syllabus; verified publisher landing page https://periodicos.ufs.br/eptic/article/view/10909; zero public draft links. Three existing source records received verified author/DOI/publisher landing URL metadata (UFES cultural activities, university library YouTube management, Silva/Méllo).
+- ARV12969 has two existing complementary_reference approved editorial_curation links still hidden: `facodi-biblio-av2-ref-acao-ufes` and `facodi-biblio-av2-ref-gestao-canais`. Both journal landing pages accessible; do not relabel mechanism or call protected promotion without legitimate review authority. Prioritise editorial resolution and the original course bibliography. CCA0288 hidden typography module is lower fit than verbal-language resources; inspect before any release.
+- Next: reconcile #846/#858 and verify CI; review these hidden reference links and drafts with the authorised editor; select real TCC case studies, confirm exact programme for remaining non-variable electives, validate external playlist playback. Existing #872 is updated rather than opening another documentation PR.
+
+### Economics, advertising and undergraduate research — 2026-12-21
+
+- Production batch `facodi_usp_econ_ad_20261221_r1`: four new external reference associations; anonymous list_course_learning_assets_v2 verified 2 each for CRP0350 and CRP0481. Live depth view confirms 1→3 public materials for both. Official Júpiter 2026 programmes indexed in full, 12 and 8 editorial topic groups recorded. CORE The Economy 2.0 and Doing Economics cover economic foundations and original empirical projects; the Nike dissertation and Google Ads documentation complement campaign analysis/planning, without asserting tourism-specific case or requiring ad spend.
+- Corrected source creator for Mariana Cruz Diniz de Andrade Viegas (2021 ESCS master's dissertation; original handle 10400.21/14248).
+- Draft `facodi-biblio-unb-tayane-silva-tcc-2023` (batch `facodi_biblio_real_tcc_20261221_r1`): Tayane Dourado Silva, 2023 UnB Biblioteconomia undergraduate final project on Biblioteca Nacional history and services, repository https://bdm.unb.br/handle/10483/36193. Original landing/abstract verified; full PDF not reviewed. Associated to UFES BIB04995 as cross-institutional example, not UFES-authored work; anon RPC zero draft visibility and unchanged two public materials. A UFES SERVQUAL master's dissertation was identified in indexed PDF text but direct document access failed; not newly associated. Keep original author attribution, source links and review gates.
+- #846/#858/#872 remain open per repository search; no new CI or conflict resolution in this cycle. #872 updated in place. Next: verify current offering and programme of Gestão de Organizações do Turismo and Projeto Interdisciplinar, prepare source-specific tourism campaign examples, review real TCC and draft bibliography through authorized workflow; resolve existing PR conflicts and validate audiovisual availability. No policy, schema, or retired KF changes.
+
+### Tourism research and interdisciplinary project — 2026-12-22
+
+- Live coverage recheck: 62 non-modality-specific units without directly public module/playlist across Engenharia Alimentar (20/31), Agronomia (20/38), USP Turismo (14/58), UFES Biblioteconomia (8/64); each has some public material. Counts do not imply complete curriculum coverage or actual playback.
+- Production batch `facodi_tourism_research_project_20261222_r1`: CRP0457 (PRISMA 2020) and CRP0464 (Sebrae business plan p.99 and Algarve sustainable tourism annual report 2025). Anon RPC verified new assets 1 and 2 respectively; total RPC assets 2 and 3. 14 editorial programme groups from Júpiter 2026 (CRP0457 indexed text; direct fetch failed; CRP0464 full page verified). No new sequence or access policy change.
+- CRP0457 current curriculum focuses systematic review and scientific writing. Annotated two accommodation/ADR/RevPAR relations as lower fit, retaining existing visibility and provenance until editor decision. Sebrae source creator Cláudio Afrânio Rosa and 2013 publication year checked in PDF credits; p.99 verified visually.
+- Draft batch `facodi_tourism_es_cases_20261222_r1`: two institutional source links to CRP0464 (Setur strategic tourism/marketing plan index and Prodest/Setur IDTM announcement). Both landing pages verified, underlying linked documents/dashboard not fully reviewed. Anon RPC returned zero draft links.
+- #846, #858 and #872 still open; updated #872 in place. Next: prioritize resolution of editorial and CI gates rather than increasing isolated references alone; identify reviewable pending modules in the 62 gaps, validate source and programme match, and preserve independent review. External playlist playback and browser E2E remain pending.
+
+
+
+### UAlg programme evidence and hidden-sequence audit — 2026-12-27
+
+- Live audit: 62 non-modality-specific UCs lack directly public modules/playlists. Among 40 Engenharia Alimentar/Agronomia UCs every unit has existing hidden module/playlist associations: 240 total (170 pending associations to published active objects, 48 pending draft associations, 8 active manual associations without explicit review, 14 historically approved associations to published active modules). These are associations, not distinct objects, and status alone is not independent review.
+- Production batch `facodi_ualg_programme_readings_20261227_r1`: 10 external landing-page links newly associated; anon list_course_learning_assets_v2 confirmed 8 in Agronomia 14591090 (1→9) and 2 in Engenharia Alimentar 14451005 (2→4). Eight OpenStax records corrected to John McMurry, OpenStax/Rice University, CC BY-NC-SA 4.0 (publisher preface verified). Links only, no copied textbook content, new objects or sequences released.
+- Added 77 editorial programme topic groups across 11 UCs using same-code official UAlg FUC page 3, academic versions 2021/22–2025/26; current 2026/27 FUC not confirmed. 14451005, 14451075, 14451067, 14451081, 14451083; 14591083, 14591090, 14591096, 14591105, 14591110, 14591213. Source URLs and versions stored per UC.
+- Annotated 11 existing hidden associations with programme comparison and practical review priorities without changing publication, provenance or review states. In 14591090, `facodi-depth-20261129-bio2-quimica-organica` and `facodi-depth-20261129-bio5-quimica-organica` have the same five child resources, exact exercises 3-1/3-2/3-4 and answer key; prefer one candidate pending independent review. Crop stages are partial fit for Culturas Arvenses, Horticultura and Produção Vegetal. Milk drying has weak fit for Processamento I (historical FUC focuses fruit/vegetables); FAO water balance is lower fit for Práticas Integradas III; other cases annotated as partial only.
+- #872 is closed and its checkpoint is in facodi. #858 was 18 commits behind and #846 19 behind at base 3286ad6e. Reconciled #858 and #846 locally by preserving the checkpoint narratives from both topic branches and facodi; no access-policy change and no editorial approval fabricated. Next: validate actual branch CI and independent review on #846, then release only version-bound approved associations. External playlist availability and full browser learner-path verification remain pending.

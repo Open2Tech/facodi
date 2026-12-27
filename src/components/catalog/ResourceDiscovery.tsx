@@ -2,7 +2,7 @@ import { ArrowRight, BookOpenCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useResources } from '@/features/library/useLibrary';
-import { useSequences } from '@/features/sequences/useSequences';
+import { useFirstSequenceSummaries } from '@/features/sequences/useSequenceDirectory';
 import { PageState } from '@/components/layout/PageState';
 import { SequenceList } from '@/components/sequence/SequenceList';
 import { plainText } from '@/shared/lib/text';
@@ -11,7 +11,7 @@ import { plainText } from '@/shared/lib/text';
 export function ResourceDiscovery() {
   const { t } = useTranslation();
   const modules = useResources({ search: '', language: '', page: 1, objectType: 'module' });
-  const sequences = useSequences();
+  const sequences = useFirstSequenceSummaries();
   const module = modules.data?.items[0];
   const sequence = sequences.data?.find(item => item.itemCount > 0);
 

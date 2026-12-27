@@ -1974,6 +1974,66 @@ export type Database = {
         }
         Relationships: []
       }
+      learning_object_people: {
+        Row: {
+          created_at: string
+          credit_label: string | null
+          learning_object_id: string
+          profile_id: string
+          role: string
+          sort_order: number
+          source_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          credit_label?: string | null
+          learning_object_id: string
+          profile_id: string
+          role: string
+          sort_order?: number
+          source_url: string
+        }
+        Update: {
+          created_at?: string
+          credit_label?: string | null
+          learning_object_id?: string
+          profile_id?: string
+          role?: string
+          sort_order?: number
+          source_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_object_people_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_odoo_mirror_objects_v1"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_object_people_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "kf_youtube_source_scope_v1"
+            referencedColumns: ["learning_object_id"]
+          },
+          {
+            foreignKeyName: "learning_object_people_learning_object_id_fkey"
+            columns: ["learning_object_id"]
+            isOneToOne: false
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_object_people_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "project_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       learning_object_relations: {
         Row: {
           child_object_id: string
@@ -2131,6 +2191,7 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          video_channel_name: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2152,6 +2213,7 @@ export type Database = {
           tags?: string[]
           title: string
           updated_at?: string
+          video_channel_name?: never
         }
         Update: {
           created_at?: string
@@ -2172,6 +2234,7 @@ export type Database = {
           tags?: string[]
           title?: string
           updated_at?: string
+          video_channel_name?: never
         }
         Relationships: []
       }
@@ -2422,6 +2485,52 @@ export type Database = {
             referencedColumns: ["course_id"]
           },
         ]
+      }
+      preparation_goals: {
+        Row: {
+          created_at: string
+          goal_type: string
+          id: string
+          knowledge_level: string
+          priority_areas: string[]
+          status: string
+          target_date: string | null
+          target_label: string
+          target_slug: string | null
+          updated_at: string
+          user_id: string
+          weekly_minutes: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          goal_type: string
+          id?: string
+          knowledge_level: string
+          priority_areas?: string[]
+          status?: string
+          target_date?: string | null
+          target_label: string
+          target_slug?: string | null
+          updated_at?: string
+          user_id?: string
+          weekly_minutes: number
+        }
+        Update: {
+          created_at?: string
+          goal_type?: string
+          id?: string
+          knowledge_level?: string
+          priority_areas?: string[]
+          status?: string
+          target_date?: string | null
+          target_label?: string
+          target_slug?: string | null
+          updated_at?: string
+          user_id?: string
+          weekly_minutes?: number
+        }
+        Relationships: []
       }
       project_credit_approvals: {
         Row: {
@@ -3789,6 +3898,7 @@ export type Database = {
           official_hours: number | null
           reading_count: number | null
           semester: number | null
+          sequence_count: number | null
           video_count: number | null
           year: number | null
         }
@@ -4135,6 +4245,7 @@ export type Database = {
           official_hours: number | null
           reading_count: number | null
           semester: number | null
+          sequence_count: number | null
           unit_code: string | null
           unit_id: string | null
           unit_object_id: string | null
@@ -4260,6 +4371,7 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          video_channel_name: string | null
         }
         SetofOptions: {
           from: "*"
@@ -4306,6 +4418,7 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          video_channel_name: string | null
         }
         SetofOptions: {
           from: "*"
@@ -4344,6 +4457,7 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          video_channel_name: string | null
         }
         SetofOptions: {
           from: "*"
@@ -4382,6 +4496,7 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          video_channel_name: string | null
         }
         SetofOptions: {
           from: "*"
@@ -4664,6 +4779,10 @@ export type Database = {
           playlist_title: string
           verified_metadata_count: number
         }[]
+      }
+      get_public_editorial_sequence_count_v1: {
+        Args: { p_unit_id: string }
+        Returns: number
       }
       get_public_editorial_sequence_summaries_v1: {
         Args: { p_ids: string[] }
@@ -6011,6 +6130,7 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          video_channel_name: string | null
         }
         SetofOptions: {
           from: "*"

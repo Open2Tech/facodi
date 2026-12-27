@@ -69,10 +69,18 @@ const addPage = page => {
   pages.set(page.path, page);
 };
 
+// A full walk reads ~14k public rows; routine local builds against production
+// starved learner requests into statement timeouts, so only deploy builds,
+// local Supabase stacks and explicit opt-ins read the live catalogue.
+const localProject = ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(process.env.VITE_SUPABASE_URL).hostname);
+const readsLiveCatalogue = process.env.WORKERS_CI === '1' || process.env.FACODI_SEO_LIVE === '1' || localProject;
+
 let catalogue;
 let editorial;
 if (isBuildPlaceholder) {
   console.warn('FACODI SEO snapshots: Supabase environment is a CI placeholder; generating static pages only.');
+} else if (!readsLiveCatalogue) {
+  console.warn('FACODI SEO snapshots: local build; generating static pages only. Set FACODI_SEO_LIVE=1 to read the live catalogue.');
 } else {
   catalogue = await readPublicPages();
   editorial = await readPublications();
@@ -159,6 +167,7 @@ if (catalogue) {
 
 const llmsNews = [];
 const llmsPeople = [];
+const llmsCreators = [];
 const feedItems = [];
 if (editorial) {
   const personLinks = new Map();
@@ -167,10 +176,11 @@ if (editorial) {
       slug: person.slug, name: person.display_name, role: person.role_label,
       description: person.description || person.headline, affiliation: person.affiliation, photo: person.photo_url,
       links: (Array.isArray(person.links) ? person.links : []).map(link => link?.url).filter(url => typeof url === 'string' && url.startsWith('https://')),
-    }, { about: pt.nav.about });
+      creator: person.relationship_kind === 'cultural_credit',
+    }, { about: pt.nav.about, culture: pt.culture.nav });
     addPage(page);
-    personLinks.set(person.slug, { name: person.display_name, path: page.path });
-    llmsPeople.push({ name: person.display_name, path: page.path, note: person.role_label });
+    personLinks.set(person.slug, { name: person.display_name, path: page.path, creator: person.relationship_kind === 'cultural_credit' });
+    (person.relationship_kind === 'cultural_credit' ? llmsCreators : llmsPeople).push({ name: person.display_name, path: page.path, note: person.role_label });
   }
   const credited = new Map();
   for (const publication of editorial.publications) {
@@ -200,7 +210,10 @@ if (editorial) {
     });
   }
   for (const [personPage, links] of credited) addSection(personPage, { title: pt.people.publications, links });
-  addSection('/about', { title: pt.news.people, links: [...personLinks.values()] });
+  // Credited creators are not FACODI people; they belong to the culture showcase, not the project team.
+  const directory = [...personLinks.values()];
+  addSection('/about', { title: pt.news.people, links: directory.filter(person => !person.creator).map(({ name, path: href }) => ({ name, path: href })) });
+  addSection('/cultura', { title: pt.culture.creator.directory, links: directory.filter(person => person.creator).map(({ name, path: href }) => ({ name, path: href })) });
   console.log(`FACODI SEO snapshots: ${editorial.publications.length} publications, ${editorial.people.length} public people.`);
 }
 // The feed always exists so the advertised alternate link never 404s.
@@ -264,6 +277,7 @@ const llmsTxt = renderLlmsTxt(
     { title: pt.footer.project, links: staticPages.filter(page => ['/about', '/news', '/community'].includes(page.path)).map(staticLink) },
     { title: pt.news.title, links: llmsNews },
     { title: pt.news.people, links: llmsPeople },
+    { title: pt.culture.creator.directory, links: llmsCreators },
   ],
 );
 const llmsFull = renderLlmsTxt(

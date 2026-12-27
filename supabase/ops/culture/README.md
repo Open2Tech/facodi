@@ -25,3 +25,9 @@ This bounded operational SQL is not a schema migration. Run only on the shared p
 ## Geography maintenance
 
 After a cultural batch is published, run `normalize-geography.sql` as a manual, scoped maintenance operation. Review the exact mapping and use a transaction with the final COMMIT replaced by ROLLBACK for a dry run. Existing country codes and studio locations are never overwritten, original labels are retained, and unknown labels are reported for editorial investigation. This only normalizes existing metadata; it neither verifies a film's nationality nor approves publication. A replay with unchanged data should report zero updated rows. No cron, schema change or automatic approval is introduced.
+
+## Work credits
+
+The uploading channel is never the author of a work. Imports store it as `culture_credit.publisher`; `culture_credit.attribution` only carries a rights attribution documented in `rights_observation`.
+
+People and entities credited in a work live in `facodi.learning_object_people` (role, optional `credit_label`, mandatory `https://` `source_url`), linked to a `project_profiles` row with `relationship_kind = 'cultural_credit'`. Reuse the profile across works instead of duplicating it. Add a credit only when the original description, festival page or institutional page names the person and role; otherwise leave authorship unrecorded. Credited creators have no photo without consent, are not FACODI collaborators, and only get professional links when the original credits point to them. Never add personal profiles of minors.

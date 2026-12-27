@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import {
-  fetchSnapshotResources, fetchSnapshotRelations, fetchSnapshotRows, fetchSnapshotSequences, snapshotRelationParents,
+  fetchSnapshotRelations, fetchSnapshotRows, fetchSnapshotSequences, snapshotRelationParents,
   shouldRetrySnapshotTimeout, isSnapshotGatewayFailure, snapshotGatewayRetryDelay, createSnapshotReadBudget,
 } from './seo-catalog-pagination.mjs';
 import { exactSnapshotCount } from '../src/shared/seo/snapshots.ts';
@@ -105,7 +105,18 @@ export function createPublicCatalogueReader(env = process.env) {
       select: 'slug,title,summary,description_html,code,language,ects,learning_object_id,courses!inner(slug,title,institution,published,status)',
       slug: 'not.is.null', published: 'eq.true', status: 'eq.active', 'courses.published': 'eq.true', 'courses.status': 'eq.active', order: 'slug.asc',
     });
-    const resources = await retryCatalogScan('learning_objects', () => fetchSnapshotResources(request, exactSnapshotCount));
+    const resourceTypes = ['topic', 'collection', 'course', 'external_resource', 'video', 'module', 'curricular_unit', 'document', 'playlist'];
+    const resources = [];
+    for (const objectType of resourceTypes) {
+      const typeRows = await retryCatalogScan(`learning_objects:${objectType}`, () => fetchSnapshotRows(request, exactSnapshotCount, 'learning_objects', {
+        select: 'id,slug,title,description,object_type,status,language,tags,metadata,source_url',
+        published: 'eq.true',
+        status: 'in.(active,published)',
+        object_type: `eq.${objectType}`,
+        order: 'slug.asc',
+      }));
+      resources.push(...typeRows);
+    }
     if (!courses.length && !units.length && !resources.length) {
       throw new Error('Supabase returned no public catalogue rows; refusing to publish a static-only sitemap for a configured project.');
     }
@@ -122,7 +133,7 @@ export function createPublicCatalogueReader(env = process.env) {
       publication_state: 'eq.published', order: 'published_on.desc,slug.asc', limit: '1000',
     } });
     const { data: people } = await request('project_profiles', { query: {
-      select: 'slug,display_name,role_label,headline,description,affiliation,photo_url,links',
+      select: 'slug,relationship_kind,display_name,role_label,headline,description,affiliation,photo_url,links',
       entity_kind: 'eq.person', publication_state: 'eq.published', verification_state: 'eq.verified_public',
       order: 'slug.asc', limit: '1000',
     } });

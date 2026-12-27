@@ -32,7 +32,7 @@ export default function Login() {
   const next = safeReturnPath(params.get('next'));
   const suggesting = next.split(/[?#]/, 1)[0] === '/suggest';
   if (loading) return <PageState loading />;
-  if (user) return <Navigate to={next} state={location.state} replace />;
+  if (user && !user.is_anonymous) return <Navigate to={next} state={location.state} replace />;
   return <AuthShell>
     <h1 className="text-3xl font-semibold tracking-tight [overflow-wrap:anywhere]">{t(signup ? 'auth.signup' : 'auth.login')}</h1>
     <p className="mb-8 mt-4 text-muted-foreground">

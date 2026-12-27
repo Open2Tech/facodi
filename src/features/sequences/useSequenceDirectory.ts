@@ -16,13 +16,31 @@ export function useSequenceSummaries(ids: string[], enabled = true) {
 
 /** Default page is independent of the remaining directory. Filtered/deep-linked
  * results wait for the full lightweight scan, never search only the first page. */
-export function useSequenceDirectory(requireComplete: boolean) {
+function useFirstDirectoryPage() {
   const first = useQuery({
     queryKey: [...sequenceKeys.directory, 'first'],
     queryFn: ({ signal }) => listSequenceDirectoryPage(undefined, signal),
     staleTime,
   });
-  const firstIds = (first.data ?? []).slice(0, PAGE_SIZE).map(row => row.id);
+  return { first, firstIds: (first.data ?? []).slice(0, PAGE_SIZE).map(row => row.id) };
+}
+
+/** Summaries of the first directory page only (shared with /sequences), for entry points that must not scan every sequence. */
+export function useFirstSequenceSummaries() {
+  const { first, firstIds } = useFirstDirectoryPage();
+  const summaries = useSequenceSummaries(firstIds, first.isSuccess);
+  const empty = first.isSuccess && firstIds.length === 0;
+  const error = first.error ?? summaries.error;
+  return {
+    data: empty ? [] : summaries.data,
+    error,
+    isPending: !error && !empty && summaries.isPending,
+    refetch: () => first.isError ? first.refetch() : summaries.refetch(),
+  };
+}
+
+export function useSequenceDirectory(requireComplete: boolean) {
+  const { first, firstIds } = useFirstDirectoryPage();
   const initial = useSequenceSummaries(firstIds, !requireComplete && first.isSuccess);
   const complete = useQuery({
     queryKey: [...sequenceKeys.directory, 'complete', first.dataUpdatedAt],

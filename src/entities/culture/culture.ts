@@ -113,7 +113,10 @@ export function culturePublicationState(object: { published: boolean; status: st
   return object.status === 'draft' && video.status === 'pending' ? 'draft' : 'other';
 }
 
-/** Public credit is scoped to the released original reference, not a licence certification. */
+/**
+ * Public source and rights notice, scoped to the released original reference; not a licence certification.
+ * `attribution` is only a documented rights attribution; the uploading channel is the `publisher`, never the author.
+ */
 export function culturePublicCredit(metadata: Json | null | undefined) {
   const root = record(metadata);
   const reviewed = root.culture_release_contract === 'reviewed_video_v1';
@@ -122,14 +125,50 @@ export function culturePublicCredit(metadata: Json | null | undefined) {
       || root.publication_scope !== 'original_youtube_reference') return null;
   const credit = record(root.culture_credit);
   const licence = reviewed && typeof credit.license === 'string' ? credit.license.trim() : null;
-  const attribution = typeof credit.attribution === 'string' ? credit.attribution.trim() : '';
-  if ((reviewed && (!licence || licence.length > 240)) || !attribution || attribution.length > 2048
+  const optional = (value: Json | undefined) => typeof value === 'string' && value.trim() ? value.trim() : null;
+  const attribution = optional(credit.attribution);
+  const publisher = optional(credit.publisher);
+  if ((reviewed && (!licence || licence.length > 240)) || (!attribution && !publisher)
+      || (attribution?.length ?? 0) > 2048 || (publisher?.length ?? 0) > 240
       || typeof credit.source_url !== 'string' || credit.source_url.length > 2048) return null;
   try {
     const url = new URL(credit.source_url);
     if (url.protocol !== 'https:' || url.username || url.password) return null;
-    return { licence, attribution, url: url.href };
+    return { licence, attribution, publisher, url: url.href };
   } catch { return null; }
+}
+
+export const CULTURE_CREDIT_ROLES = ['creator', 'director', 'screenwriter', 'producer', 'performer', 'crew',
+  'advisor', 'institution', 'promoter', 'distributor', 'rights_holder'] as const;
+export type CultureCreditRole = typeof CULTURE_CREDIT_ROLES[number];
+const LEAD_ROLES: readonly CultureCreditRole[] = ['creator', 'director', 'screenwriter', 'producer', 'performer'];
+const CONTEXT_ROLES: readonly CultureCreditRole[] = ['institution', 'promoter', 'distributor', 'rights_holder'];
+
+export type CultureCreditRow<P> = { role: string; credit_label: string | null; source_url: string; sort_order: number; profile: P | null };
+export type CultureCreditEntry<P> = { profile: P; roles: { role: CultureCreditRole; label: string | null }[]; sources: string[] };
+
+/**
+ * One entry per person or organisation, keeping every documented role in source order.
+ * Leads made the work; crew and advisors took part; context names the institution or programme around it.
+ */
+export function groupCultureCredits<P extends { id: string }>(rows: readonly CultureCreditRow<P>[]) {
+  const groups = { leads: [] as CultureCreditEntry<P>[], crew: [] as CultureCreditEntry<P>[], context: [] as CultureCreditEntry<P>[] };
+  const seen = new Map<string, CultureCreditEntry<P>>();
+  for (const row of [...rows].sort((a, b) => a.sort_order - b.sort_order)) {
+    const role = CULTURE_CREDIT_ROLES.find(known => known === row.role);
+    if (!role || !row.profile) continue;
+    const group = LEAD_ROLES.includes(role) ? 'leads' : CONTEXT_ROLES.includes(role) ? 'context' : 'crew';
+    const key = `${group}:${row.profile.id}`;
+    let entry = seen.get(key);
+    if (!entry) {
+      entry = { profile: row.profile, roles: [], sources: [] };
+      seen.set(key, entry);
+      groups[group].push(entry);
+    }
+    entry.roles.push({ role, label: row.credit_label?.trim() || null });
+    if (!entry.sources.includes(row.source_url)) entry.sources.push(row.source_url);
+  }
+  return groups;
 }
 
 /** Display only recorded cultural context; a work's runtime is not its playback duration. */
@@ -155,6 +194,6 @@ export function cultureWorkFacts(metadata: Json | null | undefined) {
   const studio = c.production_base_scope === 'studio_location_not_film_nationality'
     && typeof c.production_base_country_code === 'string' && /^[A-Z]{2}$/.test(c.production_base_country_code)
     ? c.production_base_country_code : null;
-  return { ...info, countries, studio, company: text(c.production_company), institution: text(c.institution),
+  return { ...info, countries, studio, company: text(c.production_company), institution: text(c.institution), exhibition: text(c.exhibition),
     workYear: year(c.work_year), publicationYear: year(c.video_publication_year), runtime };
 }

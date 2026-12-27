@@ -138,7 +138,7 @@ describe('public resource details and video trails', () => {
   it('finds other public videos by the same channel in stable order', async () => {
     server.use(http.get(`${endpoint}/learning_objects`, ({ request }) => {
       const params = new URL(request.url).searchParams;
-      expect(params.get('metadata->>channel_name')).toBe('eq.Khan Academy');
+      expect(params.get('video_channel_name')).toBe('eq.Khan Academy');
       expect(params.get('id')).toBe('neq.current');
       expect(params.get('object_type')).toBe('eq.video');
       expect(params.get('published')).toBe('eq.true');

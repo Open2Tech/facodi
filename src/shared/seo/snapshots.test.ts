@@ -172,9 +172,15 @@ describe('editorial SEO', () => {
   });
 
   it('gives people a ProfilePage with only the links they authorised', () => {
-    const meta = personMeta({ slug: 'marcelo-santos', name: 'Marcelo Santos', role: 'Fundador', description: 'Bio.', photo: '/team/m.jpeg', links: ['https://github.com/m'] }, { about: 'Sobre' });
+    const meta = personMeta({ slug: 'marcelo-santos', name: 'Marcelo Santos', role: 'Fundador', description: 'Bio.', photo: '/team/m.jpeg', links: ['https://github.com/m'] }, { about: 'Sobre', culture: 'Cultura' });
     expect(meta.image?.url).toBe('https://facodi.com/team/m.jpeg');
-    expect(meta.jsonLd?.[0]).toMatchObject({ '@type': 'ProfilePage', mainEntity: { '@type': 'Person', sameAs: ['https://github.com/m'] } });
+    expect(meta.jsonLd?.[0]).toMatchObject({ '@type': 'ProfilePage', mainEntity: { '@type': 'Person', sameAs: ['https://github.com/m'], memberOf: { '@id': 'https://facodi.com/#organization' } } });
+  });
+
+  it('does not present credited cultural creators as FACODI members', () => {
+    const meta = personMeta({ slug: 'diana', name: 'Diana', role: 'Realização', description: 'Curta.', creator: true }, { about: 'Sobre', culture: 'Cultura' });
+    expect(meta.jsonLd?.[0]).not.toHaveProperty('mainEntity.memberOf');
+    expect(JSON.stringify(meta.jsonLd?.[1])).toContain('/cultura');
   });
 
   it('renders an escaped RSS feed, newest first', () => {
