@@ -23,6 +23,12 @@ For autonomous FACODI maintenance, consult the [operational checkpoint](supabase
 - Prefer existing architecture, least privilege, reversible changes, small PRs and bounded retries. Preserve PULSE safeguards and independent editorial review; never self-assign protected roles, fabricate evidence or approvals, bypass controls, expand credentials or claim a chat agent continues after its session ends.
 - Before a session limit, update the existing checkpoint with evidence, pending gates, blockers and the next executable action.
 
+## PostgreSQL / Supabase engineering
+
+- Read [the PostgreSQL and Supabase engineering contract](docs/facodi-postgres-supabase-practices.md) and scoped backend instructions before database changes. Prefer native SQL, canonical relationships, measured indexes, server-side aggregates and atomic upserts; no ORM, duplicate persistence or speculative infrastructure.
+- Validate real schema/ledger and permissions before changes; require versioned SQL, isolated allow/deny tests, readback and evidence. RLS is authorization, not a substitute for explicit filters; keep private data out of public caches. Never change shared Auth/Tube/Open2 settings to fix FACODI.
+- Sequence-first coverage is an actual published course → unit → ordered sequence → approved material contract, aligned to official curriculum. Use exact aggregates when reporting coverage; distinguish estimates, drafts, and provisional matches.
+
 ## Dependency Notes
 
 - `tailwindcss@3.4.19` and `lucide-react@0.462.0` are intentional pins.

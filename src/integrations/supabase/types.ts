@@ -5985,6 +5985,38 @@ export type Database = {
         Args: { p_profile_id: string; p_reason: string }
         Returns: string
       }
+      save_preparation_goal_v1: {
+        Args: {
+          p_goal_type: string
+          p_knowledge_level: string
+          p_priority_areas: string[]
+          p_target_date?: string
+          p_target_label: string
+          p_target_slug?: string
+          p_user_id: string
+          p_weekly_minutes: number
+        }
+        Returns: {
+          created_at: string
+          goal_type: string
+          id: string
+          knowledge_level: string
+          priority_areas: string[]
+          status: string
+          target_date: string | null
+          target_label: string
+          target_slug: string | null
+          updated_at: string
+          user_id: string
+          weekly_minutes: number
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "preparation_goals"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       school_outcome_review_context_v1: {
         Args: { p_outcome_id: string }
         Returns: Json
