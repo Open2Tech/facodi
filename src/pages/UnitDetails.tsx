@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { LearningFacts } from '@/components/layout/LearningFacts';
 import { LearningDetailHeader } from '@/components/layout/LearningDetailHeader';
 import { UnitProgressOverview } from '@/components/course/UnitProgressOverview';
-import { readOfficialFuc } from '@/entities/course/officialFuc';
+import { readCurricularProgramme } from '@/entities/course/officialFuc';
 import { UnitMaterialCard, UnitSection } from '@/components/course/UnitSection';
 import { UnitClassroom } from '@/components/course/UnitClassroom';
 import { UnitStudyNavigation } from '@/components/course/UnitStudyNavigation';
@@ -91,7 +91,7 @@ export default function UnitDetails() {
   const hasLearningObject = Boolean(unit.learning_object_id);
   const hasDescription = Boolean(unit.description_html?.trim());
   const presentation = readCoursePresentation(course.metadata);
-  const officialFuc = unit.code ? readOfficialFuc(unit.metadata, unit.code) : null;
+  const officialFuc = readCurricularProgramme(unit.metadata, unit.code);
   const composedCandidate = !studyPath ? parseComposedStudyPath(unit.metadata) : null;
   const composedPath = !studyPath && !composedPending
     ? resolveClassroomPath(composedCandidate, unitSequences, playlistsQuery.data ?? [], modulesQuery.data ?? [])
@@ -170,9 +170,9 @@ export default function UnitDetails() {
         <ShareButton title={unit.title} />
         {unit.slug && <BarbarizadorLink course={course.slug} unit={unit.slug} />}
         {unit.learning_object_id && <StudyNotesAction scope="unit" resource={{ id: unit.learning_object_id, slug: unit.slug, title: unit.title, type: 'curricular_unit', href: unitPath(course.slug, unit.slug) }} />}
-        <Button asChild layout="contextual"><SectionLink hash={hasPath ? '#unit-study-path' : '#unit-description'}>
+        <Button asChild layout="contextual"><SectionLink hash={hasPath ? '#unit-study-path' : officialFuc ? '#official-fuc' : '#unit-description'}>
           <BookOpen className="h-4 w-4" aria-hidden="true" />
-          {t(hasPath ? 'sequences.forUnit' : 'unitNavigation.description')}
+          {t(hasPath ? 'sequences.forUnit' : officialFuc ? 'unitNavigation.officialFuc' : 'unitNavigation.description')}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SectionLink></Button>
       </div>
