@@ -88,7 +88,7 @@ describe('FACODI Data API contract', () => {
         expect(request.headers.get('Accept-Profile')).toBe('facodi');
         expect(params.get('course_id')).toBe('eq.course-a');
         expect(params.get('order')).toBe('curricular_unit_id.asc');
-        return HttpResponse.json([{ curricular_unit_id: 'unit-a', video_count: 2, reading_count: 1, coverage_status: 'covered' }]);
+        return HttpResponse.json([{ curricular_unit_id: 'unit-a', video_count: 2, reading_count: 1, sequence_count: 3, coverage_status: 'covered' }]);
       }),
       http.get(`${endpoint}/learning_outcomes`, ({ request }) => {
         const params = new URL(request.url).searchParams;
@@ -100,7 +100,7 @@ describe('FACODI Data API contract', () => {
         return HttpResponse.json([{ id: 'outcome-a', statement: 'Explain the topic', position: 1 }]);
       }),
     );
-    expect(await getCourseCoverage('course-a')).toEqual([{ curricular_unit_id: 'unit-a', video_count: 2, reading_count: 1, coverage_status: 'covered' }]);
+    expect(await getCourseCoverage('course-a')).toEqual([{ curricular_unit_id: 'unit-a', video_count: 2, reading_count: 1, sequence_count: 3, coverage_status: 'covered' }]);
     expect(await listUnitOutcomes('object-a')).toEqual([{ id: 'outcome-a', statement: 'Explain the topic', position: 1 }]);
   });
   it('surfaces coverage failures instead of displaying an empty successful result', async () => {

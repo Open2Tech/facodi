@@ -38,7 +38,7 @@ export async function setCommunityProgress(moduleId: string, completed?: boolean
 /** SECURITY INVOKER view: grouped counts retain the caller's resource RLS. */
 export async function getCourseCoverage(courseId: string, signal?: AbortSignal) {
   const { data, error } = await supabase.from('course_unit_content_coverage')
-    .select('curricular_unit_id, video_count, reading_count, coverage_status')
+    .select('curricular_unit_id, video_count, reading_count, sequence_count, coverage_status')
     .eq('course_id', courseId)
     .order('curricular_unit_id')
     .abortSignal(signal);

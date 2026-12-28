@@ -15,7 +15,7 @@ const rest = `${getEnv().VITE_SUPABASE_URL}/rest/v1`;
 const courseId = '00000000-0000-4000-8000-000000000001';
 const unit = { id: '00000000-0000-4000-8000-000000000002', course_id: courseId, learning_object_id: '00000000-0000-4000-8000-000000000003', title: 'Programação', code: 'P1', plan_url: null, source_url: null };
 const module = { id: '00000000-0000-4000-8000-000000000004', title: 'Exercício de funções', slug: 'fixture', description: 'Exemplo prático', objectives: ['Testar uma função'], source_url: null, metadata: { activity_prompt: 'Implemente e teste a função.', self_review_criteria: 'Cubra dois limites.' } };
-const relation = { id: '00000000-0000-4000-8000-000000000005', parent_object_id: unit.learning_object_id, child_object_id: module.id, metadata: { mapping_basis: 'Matriz curricular' } };
+const relation = { id: '00000000-0000-4000-8000-000000000005', parent_object_id: unit.learning_object_id, child_object_id: module.id, metadata: { mapping_basis: 'Matriz curricular', official_fuc_url: 'https://example.edu/programme.pdf' } };
 const item = {
   course_id: courseId, unit_id: unit.id, unit_title: unit.title, relation_id: relation.id,
   module_id: module.id, module_slug: module.slug, item_title: module.title, module_position: 1,
@@ -48,14 +48,19 @@ describe('curricular editorial review', () => {
     await selectCandidate();
     expect(screen.getByText('Implemente e teste a função.')).toBeInTheDocument();
     expect(screen.getByRole('link',{name:'https://example.edu/ppc.pdf'})).toHaveAttribute('href','https://example.edu/ppc.pdf');
+    expect(screen.getByRole('link',{name:'https://example.edu/programme.pdf'})).toHaveAttribute('href','https://example.edu/programme.pdf');
     const save = screen.getByRole('button',{name:'Registar decisão'});
     expect(save).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Justificação (8–2000 caracteres)'),{target:{value:'Exemplo sintético de revisão'}});
     expect(save).toBeDisabled();
     fireEvent.click(screen.getByRole('checkbox'));
     expect(save).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('Justificação (8–2000 caracteres)'),{target:{value:'Exemplo sintético de revisão atualizado'}});
+    expect(save).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(save).toBeEnabled();
     fireEvent.click(save);
-    await waitFor(()=>expect(body).toEqual({p_course_id:courseId,p_relation_id:relation.id,p_expected_fingerprint:item.content_fingerprint,p_decision:'revision_required',p_review_note:'Exemplo sintético de revisão'}));
+    await waitFor(()=>expect(body).toEqual({p_course_id:courseId,p_relation_id:relation.id,p_expected_fingerprint:item.content_fingerprint,p_decision:'revision_required',p_review_note:'Exemplo sintético de revisão atualizado'}));
   });
   it('does not allow a recorded author to submit a review', async () => {
     await i18n.changeLanguage('pt');

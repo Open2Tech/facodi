@@ -4,14 +4,20 @@ on:
     branches: [facodi]
     paths:
       - 'scripts/fixtures/public_unit_coverage_contract.sql'
-      - 'supabase/migrations/*facodi_public_unit_coverage_contract_v1.sql'
+      - 'supabase/migrations/*facodi_public_sequence_scope_and_coverage.sql'
+      - 'supabase/migrations/*facodi_sequence_coverage_rpc_alignment.sql'
+      - 'supabase/migrations/*facodi_sequence_coverage_set_based.sql'
+      - 'supabase/migrations/*facodi_sequence_count_definer_helper.sql'
       - 'supabase/tests/public_unit_coverage_contract.sql'
       - '.github/workflows/facodi-public-unit-coverage-contract.yml'
   push:
     branches: [facodi]
     paths:
       - 'scripts/fixtures/public_unit_coverage_contract.sql'
-      - 'supabase/migrations/*facodi_public_unit_coverage_contract_v1.sql'
+      - 'supabase/migrations/*facodi_public_sequence_scope_and_coverage.sql'
+      - 'supabase/migrations/*facodi_sequence_coverage_rpc_alignment.sql'
+      - 'supabase/migrations/*facodi_sequence_coverage_set_based.sql'
+      - 'supabase/migrations/*facodi_sequence_count_definer_helper.sql'
       - 'supabase/tests/public_unit_coverage_contract.sql'
       - '.github/workflows/facodi-public-unit-coverage-contract.yml'
 permissions:
@@ -49,5 +55,8 @@ jobs:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: |
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/public_unit_coverage_contract.sql
-          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261219022711_facodi_public_unit_coverage_contract_v1.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261220093000_facodi_public_sequence_scope_and_coverage.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261220093500_facodi_sequence_coverage_rpc_alignment.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261220094500_facodi_sequence_coverage_set_based.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261220094600_facodi_sequence_count_definer_helper.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/public_unit_coverage_contract.sql

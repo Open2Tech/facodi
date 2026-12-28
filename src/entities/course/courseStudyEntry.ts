@@ -17,6 +17,7 @@ export interface StudyEntryCoverage {
   curricular_unit_id: string;
   video_count: number;
   reading_count: number;
+  sequence_count?: number;
   playlist_count?: number;
   guide_count?: number;
 }

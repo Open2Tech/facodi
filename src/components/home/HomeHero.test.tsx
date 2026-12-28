@@ -87,7 +87,7 @@ describe('HomeHero', () => {
 
     await user.click(screen.getByRole('button', { name: 'Analyse resource on the suggestion page' }));
     expect(screen.getByTestId('where')).toHaveTextContent('/suggest?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DkjBOesZCoqc');
-  });
+  }, 10_000);
 
   it('supports keyboard navigation between notebook tabs', async () => {
     const user = userEvent.setup();

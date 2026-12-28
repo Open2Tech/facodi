@@ -44,7 +44,7 @@ export function mergeCourseMaterialCoverage(
       curricular_unit_id: unit.id,
       video_count: safeCount(row?.video_count),
       reading_count: safeCount(row?.reading_count),
-      playlist_count: playlists.get(unit.id) ?? 0,
+      playlist_count: playlists.get(unit.id) ?? safeCount(row?.sequence_count),
       guide_count: guides.get(unit.id) ?? 0,
     };
   });
