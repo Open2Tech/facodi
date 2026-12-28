@@ -25,6 +25,14 @@ describe('i18n locales', () => {
       expect(leafKeys(messages).sort(), locale).toEqual(reference);
     }
   });
+  it('preserves localized playback navigation for both sequence and video players', () => {
+    for (const messages of [pt, en, es, fr]) {
+      for (const kind of ['sequences', 'video'] as const) {
+        expect(messages[kind].previous.trim()).not.toBe('');
+        expect(messages[kind].next.trim()).not.toBe('');
+      }
+    }
+  });
   it('has localized labels for composed study-path section counts', () => {
     for (const messages of [pt, en, es, fr]) {
       expect(messages.composedPath.sequenceCount).toContain('{{count}}');

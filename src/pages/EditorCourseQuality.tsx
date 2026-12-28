@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SchoolEditorialReview } from '@/components/course/SchoolEditorialReview';
+import { CurricularEditorialReview } from '@/components/course/CurricularEditorialReview';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ClipboardCheck, ExternalLink, RefreshCcw } from 'lucide-react';
 import {
@@ -225,13 +226,14 @@ function IfesCourseQuality({ userId }: { userId: string }) {
 export default function EditorCourseQuality() {
   const { t } = useTranslation();
   const { user, role } = useAuth();
-  const [view,setView] = useState<'ifes'|'school'>('ifes');
+  const [view,setView] = useState<'ifes'|'school'|'curricular'>('ifes');
   if (!user || user.is_anonymous || !canAccessFacodiRoute(role,'editor')) return <PageState title={t('ifesQuality.accessTitle')} description={t('ifesQuality.accessDescription')} />;
   return <>
-    <div role="group" aria-label={t('schoolReview.title')} className="mb-5 flex flex-wrap gap-2">
+    <div role="group" aria-label={t('curricularReview.nav')} className="mb-5 flex flex-wrap gap-2">
       <Button type="button" layout="contextual" variant={view==='ifes' ? 'default' : 'outline'} aria-pressed={view==='ifes'} onClick={()=>setView('ifes')}>{t('schoolReview.legacy')}</Button>
       <Button type="button" layout="contextual" variant={view==='school' ? 'default' : 'outline'} aria-pressed={view==='school'} onClick={()=>setView('school')}>{t('schoolReview.tab')}</Button>
+      <Button type="button" layout="contextual" variant={view==='curricular' ? 'default' : 'outline'} aria-pressed={view==='curricular'} onClick={()=>setView('curricular')}>{t('curricularReview.tab')}</Button>
     </div>
-    {view==='school' ? <SchoolEditorialReview key={user.id} userId={user.id} /> : <IfesCourseQuality userId={user.id} />}
+    {view==='curricular' ? <CurricularEditorialReview key={user.id} userId={user.id} /> : view==='school' ? <SchoolEditorialReview key={user.id} userId={user.id} /> : <IfesCourseQuality userId={user.id} />}
   </>;
 }

@@ -10,6 +10,24 @@
     },
     "originalLinkNotice": "Supplementary material: consult the original source. This reference is not an official assessment or teacher approval."
   },
+  "curricularReview": {
+    "tab": "Curricular",
+    "nav": "Editorial review areas",
+    "title": "Curricular editorial review",
+    "notice": "Review the unit alignment, sources, activities and exact module version. A decision is not teacher approval or publication.",
+    "association": "Curricular association",
+    "chooseAssociation": "Choose an association",
+    "count": "{{pending}} without a current review · {{total}} associations",
+    "empty": "No eligible associations in this state.",
+    "starterCode": "Starter code",
+    "attribution": "Authorship and attribution",
+    "license": "Licence and terms",
+    "fullSnapshot": "View the full review data snapshot",
+    "current": "Current review",
+    "stale": "Review of a previous version",
+    "ineligible": "This association requires another independent editor.",
+    "confirm": "I have reviewed this version, curricular alignment, activities and sources. This decision does not publish the content."
+  },
   "schoolReview": {
     "sourceEvidence": "Source and terms of use",
     "sourceEvidenceNotice": "Check the original source and terms of use. Review does not authorize reproduction or publication.",
@@ -353,27 +371,6 @@
       "second": "Total cost (€)",
       "explanation": "In this fictional example, each unit earns €10, costs €7, and fixed costs are €300. Revenue equals costs at 100 units."
     },
-    "management": {
-      "title": "Break-even point",
-      "input": "Units sold",
-      "first": "Revenue (€)",
-      "second": "Total cost (€)",
-      "explanation": "In this fictional example, each unit earns €10, costs €7, and fixed costs are €300. Revenue equals costs at 100 units."
-    },
-    "businessManagement": {
-      "title": "Break-even point",
-      "input": "Units sold",
-      "first": "Revenue (€)",
-      "second": "Total cost (€)",
-      "explanation": "In this fictional example, each unit earns €10, costs €7, and fixed costs are €300. Revenue equals costs at 100 units."
-    },
-    "administration": {
-      "title": "Break-even point",
-      "input": "Units sold",
-      "first": "Revenue (€)",
-      "second": "Total cost (€)",
-      "explanation": "In this fictional example, each unit earns €10, costs €7, and fixed costs are €300. Revenue equals costs at 100 units."
-    },
     "marketing": {
       "title": "From reach to action",
       "input": "People taking action",
@@ -381,28 +378,7 @@
       "second": "No action (%)",
       "explanation": "Of 100 people exposed to a fictional message, the percentage taking action equals the selected count. This rate does not establish causal impact."
     },
-    "positioning": {
-      "title": "From reach to action",
-      "input": "People taking action",
-      "first": "Action completed (%)",
-      "second": "No action (%)",
-      "explanation": "Of 100 people exposed to a fictional message, the percentage taking action equals the selected count. This rate does not establish causal impact."
-    },
-    "communication": {
-      "title": "From reach to action",
-      "input": "People taking action",
-      "first": "Action completed (%)",
-      "second": "No action (%)",
-      "explanation": "Of 100 people exposed to a fictional message, the percentage taking action equals the selected count. This rate does not establish causal impact."
-    },
     "design": {
-      "title": "Image scale and area",
-      "input": "Linear scale (%)",
-      "first": "Relative width (%)",
-      "second": "Relative area (%)",
-      "explanation": "With uniform image resizing, area changes with the square of linear scale. At 50% width and height, 25% of the area remains."
-    },
-    "modeling": {
       "title": "Image scale and area",
       "input": "Linear scale (%)",
       "first": "Relative width (%)",
@@ -423,28 +399,7 @@
       "second": "Initial concentration (%)",
       "explanation": "Pure mathematical model: holding solute quantity constant, multiplying volume by a factor reduces concentration by the same factor. Not an experimental protocol."
     },
-    "biotechnology": {
-      "title": "Relative concentration",
-      "input": "Dilution factor",
-      "first": "Final concentration (%)",
-      "second": "Initial concentration (%)",
-      "explanation": "Pure mathematical model: holding solute quantity constant, multiplying volume by a factor reduces concentration by the same factor. Not an experimental protocol."
-    },
-    "bioengineering": {
-      "title": "Relative concentration",
-      "input": "Dilution factor",
-      "first": "Final concentration (%)",
-      "second": "Initial concentration (%)",
-      "explanation": "Pure mathematical model: holding solute quantity constant, multiplying volume by a factor reduces concentration by the same factor. Not an experimental protocol."
-    },
     "biomedicine": {
-      "title": "Signal sampling",
-      "input": "Sampling frequency (Hz)",
-      "first": "Samples in 10 s",
-      "second": "Reference at 20 Hz",
-      "explanation": "For this synthetic signal, sample count is frequency times duration. More samples do not guarantee biological interpretation or clinical quality."
-    },
-    "neuroscience": {
       "title": "Signal sampling",
       "input": "Sampling frequency (Hz)",
       "first": "Samples in 10 s",
@@ -465,13 +420,6 @@
       "second": "Other responses (%)",
       "explanation": "In 100 fictional responses, the percentage equals the count. Representativeness depends on recruitment and measurement, not just the proportion."
     },
-    "education": {
-      "title": "A sample is not the population",
-      "input": "Affirmative responses",
-      "first": "Affirmative (%)",
-      "second": "Other responses (%)",
-      "explanation": "In 100 fictional responses, the percentage equals the count. Representativeness depends on recruitment and measurement, not just the proportion."
-    },
     "sports": {
       "title": "Distance and speed",
       "input": "Constant speed (m/s)",
@@ -486,13 +434,6 @@
       "second": "Price if discounts were added (€)",
       "explanation": "Starting at €100, two equal discounts apply successively to the remaining price. Two 20% discounts give €64, not €60."
     },
-    "schoolPortugal": {
-      "title": "Successive discounts",
-      "input": "Discount at each step (%)",
-      "first": "Price after two discounts (€)",
-      "second": "Price if discounts were added (€)",
-      "explanation": "Starting at €100, two equal discounts apply successively to the remaining price. Two 20% discounts give €64, not €60."
-    },
     "hotelManagement": {
       "title": "Accommodation occupancy",
       "input": "Occupied rooms out of 50",
@@ -500,28 +441,7 @@
       "second": "Availability rate (%)",
       "explanation": "In this fictional hotel with 50 available rooms, occupancy = occupied rooms / available rooms. This measures neither profitability nor quality."
     },
-    "tourism": {
-      "title": "Accommodation occupancy",
-      "input": "Occupied rooms out of 50",
-      "first": "Occupancy rate (%)",
-      "second": "Availability rate (%)",
-      "explanation": "In this fictional hotel with 50 available rooms, occupancy = occupied rooms / available rooms. This measures neither profitability nor quality."
-    },
     "webInformatics": {
-      "title": "How long does a transfer take?",
-      "input": "Transfer rate (Mbit/s)",
-      "first": "Ideal time (s)",
-      "second": "Reference at 100 Mbit/s (s)",
-      "explanation": "A 100 MB decimal file contains 800 Mbit. Ideal time is 800 divided by the rate; protocols, latency and other losses are ignored."
-    },
-    "technicalInformatics": {
-      "title": "How long does a transfer take?",
-      "input": "Transfer rate (Mbit/s)",
-      "first": "Ideal time (s)",
-      "second": "Reference at 100 Mbit/s (s)",
-      "explanation": "A 100 MB decimal file contains 800 Mbit. Ideal time is 800 divided by the rate; protocols, latency and other losses are ignored."
-    },
-    "computerEngineering": {
       "title": "How long does a transfer take?",
       "input": "Transfer rate (Mbit/s)",
       "first": "Ideal time (s)",
@@ -1158,7 +1078,6 @@
     "opensInNewTab": "(opens in a new tab)"
   },
   "home": {
-    "campus": "An open digital campus",
     "title": "Knowledge is everywhere. <mark>Find your next step.</mark>",
     "description": "Fewer lost browser tabs, more context that clicks. Explore open courses, curricular units and study trails at your own pace — no paywall, no gatekeeping.",
     "explore": "Explore courses",
@@ -1361,7 +1280,6 @@
     "noUnitsDescription": "Active units for this course appear here as they are prepared.",
     "semester": "Semester {{value}}",
     "source": "Open original resource",
-    "tags": "Topics",
     "pagination": "Pagination",
     "page": "Page {{page}} of {{pages}} · {{total}} results",
     "previous": "Previous",
@@ -1542,7 +1460,6 @@
     "editor": "Prepare, publish and archive educational content.",
     "admin": "View catalogue states and counts.",
     "shortcuts": "Your shortcuts",
-    "welcomeAnonymous": "Hello.",
     "addName": "Add your name in your profile"
   },
   "profile": {
@@ -1693,7 +1610,6 @@
   "units": {
     "title": "Curricular units",
     "description": "Every published curricular unit on one map: filter by degree, year or semester and check the study materials linked to each unit.",
-    "inCourse": "Course: {{course}}",
     "empty": "No units to show yet.",
     "emptyDescription": "Units appear once the courses they belong to are published.",
     "noResults": "No units match this combination. Remove a filter or try another title or code.",
@@ -1729,7 +1645,6 @@
     "noResults": "Try different words, another language, or remove one of the filters above.",
     "filterType": "Resource type",
     "allTypes": "All",
-    "searchPlaceholder": "Title, description or topic",
     "results": "Resource results",
     "filterByTag": "Filter by topic",
     "noMatches": "No resources match these filters.",
@@ -1786,7 +1701,6 @@
       "publish": "Follow the review in your history. Approved resources may join the open catalogue."
     },
     "openEditor": "Open editorial workspace",
-    "openDashboard": "Go to my space",
     "faqTitle": "Frequently asked questions",
     "faq": {
       "free": "Is FACODI free? Do I need an account?",
@@ -1880,7 +1794,6 @@
   "unit": {
     "breadcrumb": "Breadcrumb",
     "resources": "Open resources",
-    "noResourcesText": "Suggested videos and materials stay in review until the editorial team confirms they match the unit’s objectives.",
     "sameTerm": "Also in year {{year}}, semester {{semester}}",
     "facts": "Unit facts",
     "allInCourse": "All units in this course",
@@ -1966,14 +1879,6 @@
     "licenseVerified": "Licence verified",
     "rights": "Video rights belong to its author on YouTube. FACODI neither hosts nor alters the content.",
     "moreFromChannel": "More from {{channel}}"
-  },
-  "unitVideos": {
-    "title": "Video lessons ({{count}})",
-    "note": "Supplementary resources selected by the topics indicated in their titles and channels. They do not replace the official syllabus or a full review of the lessons.",
-    "empty": "There are no sufficiently relevant video lessons for this unit yet.",
-    "channel": "Channel",
-    "openSource": "Watch original video on YouTube",
-    "playlist": "Video lessons for this unit"
   },
   "unitOutcomes": {
     "title": "Suggested study goals",
@@ -2671,7 +2576,6 @@
     "noLessonsText": "Lessons appear after editorial review.",
     "units": "Related curricular units",
     "forUnit": "Study sequences",
-    "forUnitText": "Ordered lesson paths for studying this unit’s topics.",
     "overviewTitle": "Sequences in progress",
     "overviewTotal_one": "{{count}} sequence started",
     "overviewTotal_many": "{{count}} sequences started",
@@ -2874,7 +2778,6 @@
     "title": "Study modules",
     "description": "Topic-focused FACODI guides linking resources and, in some cases, suggested practice activities.",
     "open": "Explore module",
-    "empty": "No published modules yet.",
     "disclaimer": "Modules are editorial resources for independent study. They are not official subjects, grant no ECTS credits and their activities are not formal assessments.",
     "resourceCount": "{{count}} linked materials",
     "linkedUnits": "Related curricular units",
@@ -3855,7 +3758,6 @@
     "title": "Recommended learning path",
     "intro": "One learning path with thematic sections. Videos belong to their original creators and supplement rather than replace institutional teaching.",
     "lessons": "{{count}} lessons",
-    "completed": "{{completed}} of {{total}} completed",
     "progressNote": "Sign in to track your progress.",
     "continue": "Continue learning",
     "done": "Lesson completed",
@@ -3879,9 +3781,7 @@
     "guides": "Related study guides and activities",
     "extra": "Further study and alternative paths",
     "extraDescription": "Optional material outside the recommended path.",
-    "progressNotice": "Progress is saved within each sequence when signed in. These materials supplement, rather than replace, official teaching.",
-    "library": "Full video library ({{count}})",
-    "libraryNote": "Includes every video directly linked to the unit, including those also used in the pathways above. Nothing has been removed."
+    "progressNotice": "Progress is saved within each sequence when signed in. These materials supplement, rather than replace, official teaching."
   },
   "ualgCurriculum": {
     "specialization": "Specialization",
@@ -5010,7 +4910,6 @@
     "open": "Explore reference",
     "aboutTitle": "Culture, curiosity and learning",
     "about": "Complementary cultural references, without automatic curricular equivalence. Videos remain at their original sources; curation does not certify full review or grant academic credits.",
-    "back": "Back to Culture",
     "originalCollection": "Original collection on Tube O2",
     "credits": {
       "title": "Who made this work",

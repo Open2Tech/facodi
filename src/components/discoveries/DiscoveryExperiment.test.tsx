@@ -5,7 +5,7 @@ import i18n from '@/i18n/config';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { DiscoveryExperiment } from '@/components/discoveries/DiscoveryExperiment';
 import { CourseEmblem } from '@/components/course/CourseEmblem';
-import { discoveryExperiments } from '@/features/discoveries/experiments';
+import { discoveryExperiments, discoveryExperimentTranslationKey, type ExperimentId } from '@/features/discoveries/experiments';
 
 it('computes the simplified models at their initial and boundary values', () => {
   expect(Object.keys(discoveryExperiments)).toHaveLength(38);
@@ -39,12 +39,21 @@ it('computes the simplified models at their initial and boundary values', () => 
   }
 });
 
+it('uses the same localized explanation only for shared models', () => {
+  const ids = Object.keys(discoveryExperiments) as ExperimentId[];
+  for (const id of ids) {
+    const key = discoveryExperimentTranslationKey(id) as ExperimentId;
+    expect(discoveryExperiments[key]).toBe(discoveryExperiments[id]);
+    expect(discoveryExperimentTranslationKey(key)).toBe(key);
+  }
+});
+
 it('provides complete localized experiment labels in all four languages', () => {
   for (const language of ['pt', 'en', 'es', 'fr']) {
     const translate = i18n.getFixedT(language);
-    for (const id of Object.keys(discoveryExperiments)) {
+    for (const id of Object.keys(discoveryExperiments) as ExperimentId[]) {
       for (const field of ['title', 'input', 'first', 'second', 'explanation']) {
-        const key = 'discoveryExperiments.' + id + '.' + field;
+        const key = 'discoveryExperiments.' + discoveryExperimentTranslationKey(id) + '.' + field;
         expect(translate(key)).not.toBe(key);
         expect(translate(key).trim()).not.toBe('');
       }

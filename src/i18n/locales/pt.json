@@ -10,6 +10,24 @@
     },
     "originalLinkNotice": "Material complementar: consulta a fonte original. A referência não constitui avaliação oficial nem validação docente."
   },
+  "curricularReview": {
+    "tab": "Curricular",
+    "nav": "Áreas de revisão editorial",
+    "title": "Revisão editorial curricular",
+    "notice": "Revê a correspondência com a UC, as fontes, as atividades e a versão exata do módulo. A decisão não constitui homologação docente nem publicação.",
+    "association": "Associação curricular",
+    "chooseAssociation": "Escolher associação",
+    "count": "{{pending}} sem revisão atual · {{total}} associações",
+    "empty": "Nenhuma associação elegível neste estado.",
+    "starterCode": "Código inicial",
+    "attribution": "Autoria e atribuição",
+    "license": "Licença e condições",
+    "fullSnapshot": "Consultar versão integral dos dados de revisão",
+    "current": "Revisão atual",
+    "stale": "Revisão de versão anterior",
+    "ineligible": "Esta associação requer outro editor independente.",
+    "confirm": "Confirmo que revi esta versão, a adequação curricular, as atividades e as fontes. Esta decisão não publica o conteúdo."
+  },
   "schoolReview": {
     "sourceEvidence": "Fonte e condições de utilização",
     "sourceEvidenceNotice": "Consulta a fonte original e as condições de uso. A revisão não autoriza reprodução nem publicação.",
@@ -353,27 +371,6 @@
       "second": "Custo total (€)",
       "explanation": "Num cenário fictício, cada unidade rende 10 €, custa 7 € e há 300 € de custos fixos. A receita iguala os custos a 100 unidades."
     },
-    "management": {
-      "title": "O ponto de equilíbrio",
-      "input": "Unidades vendidas",
-      "first": "Receita (€)",
-      "second": "Custo total (€)",
-      "explanation": "Num cenário fictício, cada unidade rende 10 €, custa 7 € e há 300 € de custos fixos. A receita iguala os custos a 100 unidades."
-    },
-    "businessManagement": {
-      "title": "O ponto de equilíbrio",
-      "input": "Unidades vendidas",
-      "first": "Receita (€)",
-      "second": "Custo total (€)",
-      "explanation": "Num cenário fictício, cada unidade rende 10 €, custa 7 € e há 300 € de custos fixos. A receita iguala os custos a 100 unidades."
-    },
-    "administration": {
-      "title": "O ponto de equilíbrio",
-      "input": "Unidades vendidas",
-      "first": "Receita (€)",
-      "second": "Custo total (€)",
-      "explanation": "Num cenário fictício, cada unidade rende 10 €, custa 7 € e há 300 € de custos fixos. A receita iguala os custos a 100 unidades."
-    },
     "marketing": {
       "title": "Do alcance à ação",
       "input": "Pessoas que realizam a ação",
@@ -381,28 +378,7 @@
       "second": "Sem ação (%)",
       "explanation": "De 100 pessoas expostas a uma mensagem fictícia, a percentagem que realiza a ação é o número selecionado. Esta taxa não demonstra impacto causal."
     },
-    "positioning": {
-      "title": "Do alcance à ação",
-      "input": "Pessoas que realizam a ação",
-      "first": "Ação concluída (%)",
-      "second": "Sem ação (%)",
-      "explanation": "De 100 pessoas expostas a uma mensagem fictícia, a percentagem que realiza a ação é o número selecionado. Esta taxa não demonstra impacto causal."
-    },
-    "communication": {
-      "title": "Do alcance à ação",
-      "input": "Pessoas que realizam a ação",
-      "first": "Ação concluída (%)",
-      "second": "Sem ação (%)",
-      "explanation": "De 100 pessoas expostas a uma mensagem fictícia, a percentagem que realiza a ação é o número selecionado. Esta taxa não demonstra impacto causal."
-    },
     "design": {
-      "title": "Escala e área da imagem",
-      "input": "Escala linear (%)",
-      "first": "Largura relativa (%)",
-      "second": "Área relativa (%)",
-      "explanation": "Ao redimensionar uniformemente uma imagem, a área varia com o quadrado da escala linear. A 50% da largura e altura, resta 25% da área."
-    },
-    "modeling": {
       "title": "Escala e área da imagem",
       "input": "Escala linear (%)",
       "first": "Largura relativa (%)",
@@ -423,28 +399,7 @@
       "second": "Concentração inicial (%)",
       "explanation": "Modelo puramente matemático: mantendo a quantidade de soluto, multiplicar o volume por um fator reduz a concentração pelo mesmo fator. Não é um protocolo experimental."
     },
-    "biotechnology": {
-      "title": "Concentração relativa",
-      "input": "Fator de diluição",
-      "first": "Concentração final (%)",
-      "second": "Concentração inicial (%)",
-      "explanation": "Modelo puramente matemático: mantendo a quantidade de soluto, multiplicar o volume por um fator reduz a concentração pelo mesmo fator. Não é um protocolo experimental."
-    },
-    "bioengineering": {
-      "title": "Concentração relativa",
-      "input": "Fator de diluição",
-      "first": "Concentração final (%)",
-      "second": "Concentração inicial (%)",
-      "explanation": "Modelo puramente matemático: mantendo a quantidade de soluto, multiplicar o volume por um fator reduz a concentração pelo mesmo fator. Não é um protocolo experimental."
-    },
     "biomedicine": {
-      "title": "Amostragem de sinais",
-      "input": "Frequência de amostragem (Hz)",
-      "first": "Amostras em 10 s",
-      "second": "Referência a 20 Hz",
-      "explanation": "Neste sinal sintético, o número de amostras é frequência vezes duração. Mais amostras não garantem interpretação biológica ou qualidade clínica."
-    },
-    "neuroscience": {
       "title": "Amostragem de sinais",
       "input": "Frequência de amostragem (Hz)",
       "first": "Amostras em 10 s",
@@ -465,13 +420,6 @@
       "second": "Outras respostas (%)",
       "explanation": "Em 100 respostas fictícias, a percentagem coincide com a contagem. A representatividade depende do recrutamento e do instrumento, não apenas da proporção."
     },
-    "education": {
-      "title": "Uma amostra não é toda a população",
-      "input": "Respostas afirmativas",
-      "first": "Afirmativas (%)",
-      "second": "Outras respostas (%)",
-      "explanation": "Em 100 respostas fictícias, a percentagem coincide com a contagem. A representatividade depende do recrutamento e do instrumento, não apenas da proporção."
-    },
     "sports": {
       "title": "Distância e velocidade",
       "input": "Velocidade constante (m/s)",
@@ -486,13 +434,6 @@
       "second": "Preço se somasses os descontos (€)",
       "explanation": "Partindo de 100 €, dois descontos iguais aplicam-se sucessivamente ao preço restante. Dois descontos de 20% dão 64 €, e não 60 €."
     },
-    "schoolPortugal": {
-      "title": "Descontos sucessivos",
-      "input": "Desconto em cada etapa (%)",
-      "first": "Preço após dois descontos (€)",
-      "second": "Preço se somasses os descontos (€)",
-      "explanation": "Partindo de 100 €, dois descontos iguais aplicam-se sucessivamente ao preço restante. Dois descontos de 20% dão 64 €, e não 60 €."
-    },
     "hotelManagement": {
       "title": "Ocupação do alojamento",
       "input": "Quartos ocupados de 50",
@@ -500,28 +441,7 @@
       "second": "Taxa de disponibilidade (%)",
       "explanation": "Neste hotel fictício de 50 quartos disponíveis, ocupação = quartos ocupados / quartos disponíveis. Não mede rentabilidade nem qualidade."
     },
-    "tourism": {
-      "title": "Ocupação do alojamento",
-      "input": "Quartos ocupados de 50",
-      "first": "Taxa de ocupação (%)",
-      "second": "Taxa de disponibilidade (%)",
-      "explanation": "Neste hotel fictício de 50 quartos disponíveis, ocupação = quartos ocupados / quartos disponíveis. Não mede rentabilidade nem qualidade."
-    },
     "webInformatics": {
-      "title": "Quanto demora a transferência?",
-      "input": "Taxa de transferência (Mbit/s)",
-      "first": "Tempo ideal (s)",
-      "second": "Referência a 100 Mbit/s (s)",
-      "explanation": "Um ficheiro de 100 MB decimais tem 800 Mbit. O tempo ideal é 800 dividido pela taxa; protocolos, latência e outras perdas não são considerados."
-    },
-    "technicalInformatics": {
-      "title": "Quanto demora a transferência?",
-      "input": "Taxa de transferência (Mbit/s)",
-      "first": "Tempo ideal (s)",
-      "second": "Referência a 100 Mbit/s (s)",
-      "explanation": "Um ficheiro de 100 MB decimais tem 800 Mbit. O tempo ideal é 800 dividido pela taxa; protocolos, latência e outras perdas não são considerados."
-    },
-    "computerEngineering": {
       "title": "Quanto demora a transferência?",
       "input": "Taxa de transferência (Mbit/s)",
       "first": "Tempo ideal (s)",
@@ -1158,7 +1078,6 @@
     "opensInNewTab": "(abre num novo separador)"
   },
   "home": {
-    "campus": "Um campus digital aberto",
     "title": "O conhecimento está em todo o lado. <mark>Encontra o teu próximo passo.</mark>",
     "description": "Menos 37 separadores perdidos, mais contexto que faz sentido. Explora cursos, unidades curriculares e aulas abertas ao teu ritmo — sem paywall e sem pose.",
     "explore": "Explorar cursos",
@@ -1361,7 +1280,6 @@
     "noUnitsDescription": "As unidades ativas deste curso aparecem aqui à medida que são preparadas.",
     "semester": "Semestre {{value}}",
     "source": "Abrir recurso original",
-    "tags": "Temas",
     "pagination": "Paginação",
     "page": "Página {{page}} de {{pages}} · {{total}} resultados",
     "previous": "Anterior",
@@ -1542,7 +1460,6 @@
     "editor": "Prepara, publica e arquiva conteúdos educativos.",
     "admin": "Consulta os estados e as contagens do catálogo.",
     "shortcuts": "Os teus atalhos",
-    "welcomeAnonymous": "Olá.",
     "addName": "Acrescenta o teu nome no perfil"
   },
   "profile": {
@@ -1693,7 +1610,6 @@
   "units": {
     "title": "Unidades curriculares",
     "description": "Todas as disciplinas publicadas num só mapa: filtra por curso, ano ou semestre e espreita os materiais ligados a cada UC.",
-    "inCourse": "Curso: {{course}}",
     "empty": "Ainda não há unidades para mostrar.",
     "emptyDescription": "As unidades aparecem quando os cursos a que pertencem são publicados.",
     "noResults": "Nenhuma UC corresponde a esta combinação. Retira um filtro ou experimenta outro título ou código.",
@@ -1729,7 +1645,6 @@
     "noResults": "Experimenta outras palavras, outro idioma, ou remove um dos filtros acima.",
     "filterType": "Tipo de recurso",
     "allTypes": "Todos",
-    "searchPlaceholder": "Título, descrição ou tema",
     "results": "Resultados de recursos",
     "filterByTag": "Filtrar por tema",
     "noMatches": "Nenhum recurso corresponde aos filtros.",
@@ -1786,7 +1701,6 @@
       "publish": "Acompanha a análise no teu histórico. Se for aprovado, o recurso pode entrar no catálogo aberto."
     },
     "openEditor": "Abrir gestão editorial",
-    "openDashboard": "Ir para a área pessoal",
     "faqTitle": "Perguntas frequentes",
     "faq": {
       "free": "A FACODI é gratuita? Preciso de conta?",
@@ -1880,7 +1794,6 @@
   "unit": {
     "breadcrumb": "Localização",
     "resources": "Recursos abertos",
-    "noResourcesText": "Os vídeos e materiais sugeridos ficam em revisão até a equipa editorial confirmar que correspondem aos objetivos da unidade.",
     "sameTerm": "Também no ano {{year}}, semestre {{semester}}",
     "facts": "Ficha da UC",
     "allInCourse": "Todas as UCs do curso",
@@ -1966,14 +1879,6 @@
     "licenseVerified": "Licença verificada",
     "rights": "Os direitos do vídeo pertencem ao respetivo autor no YouTube. A FACODI não aloja nem altera o conteúdo.",
     "moreFromChannel": "Mais de {{channel}}"
-  },
-  "unitVideos": {
-    "title": "Aulas em vídeo ({{count}})",
-    "note": "Recursos complementares selecionados pelo tema dos títulos e canais. Não substituem o programa oficial nem a revisão integral das aulas.",
-    "empty": "Ainda não há vídeos com correspondência temática suficiente para esta UC.",
-    "channel": "Canal",
-    "openSource": "Ver vídeo original no YouTube",
-    "playlist": "Lista de vídeos desta unidade curricular"
   },
   "unitOutcomes": {
     "title": "Objetivos de estudo sugeridos",
@@ -2671,7 +2576,6 @@
     "noLessonsText": "As aulas aparecem depois da revisão editorial.",
     "units": "Unidades curriculares relacionadas",
     "forUnit": "Sequências de estudo",
-    "forUnitText": "Percursos ordenados de aulas para estudar os temas desta unidade.",
     "overviewTitle": "Sequências em curso",
     "overviewTotal_one": "{{count}} sequência iniciada",
     "overviewTotal_many": "{{count}} sequências iniciadas",
@@ -2874,7 +2778,6 @@
     "title": "Módulos de estudo",
     "description": "Guias temáticos da FACODI com recursos relacionados e, em alguns casos, atividades sugeridas para praticar.",
     "open": "Explorar módulo",
-    "empty": "Ainda não existem módulos publicados.",
     "disclaimer": "Os módulos são recursos editoriais para estudo autónomo. Não são unidades curriculares oficiais, não conferem ECTS e as atividades propostas não equivalem a avaliações académicas.",
     "resourceCount": "{{count}} materiais associados",
     "linkedUnits": "Unidades curriculares relacionadas",
@@ -3855,7 +3758,6 @@
     "title": "Percurso recomendado",
     "intro": "Um único percurso com secções temáticas. Os vídeos são dos seus autores originais e servem de apoio, não substituem as aulas da instituição.",
     "lessons": "{{count}} aulas",
-    "completed": "{{completed}} de {{total}} concluídas",
     "progressNote": "O progresso fica disponível quando inicias sessão.",
     "continue": "Continuar a estudar",
     "done": "Aula concluída",
@@ -3879,9 +3781,7 @@
     "guides": "Guias e atividades relacionados",
     "extra": "Aprofundamento e percursos alternativos",
     "extraDescription": "Conteúdos opcionais, sem repetição na sequência recomendada.",
-    "progressNotice": "O progresso é guardado em cada sequência quando tens sessão iniciada. Estes materiais são complementares e não constituem aulas oficiais.",
-    "library": "Biblioteca completa de vídeos ({{count}})",
-    "libraryNote": "Inclui vídeos associados diretamente à unidade, mesmo que alguns também façam parte dos percursos acima. Esta lista não foi eliminada nem alterada."
+    "progressNotice": "O progresso é guardado em cada sequência quando tens sessão iniciada. Estes materiais são complementares e não constituem aulas oficiais."
   },
   "ualgCurriculum": {
     "specialization": "Especialização",
@@ -5010,7 +4910,6 @@
     "open": "Explorar referência",
     "aboutTitle": "Cultura, curiosidade e aprendizagem",
     "about": "Referências culturais complementares, sem equivalência curricular automática. Os vídeos permanecem nas fontes originais; a curadoria não certifica a revisão integral nem concede créditos académicos.",
-    "back": "Voltar à Cultura",
     "originalCollection": "Coleção original no Tube O2",
     "credits": {
       "title": "Quem fez esta obra",
