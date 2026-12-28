@@ -102,6 +102,7 @@ Never expose service-role or other secrets through `VITE_*`.
 ## Component Contract
 
 - Reuse the smallest existing primitive or composed component before creating an abstraction.
+- For Supabase UI examples, authentication, Storage or Realtime, follow [the adoption and rollout contract](docs/facodi-supabase-ui-adoption.md). Adapt source to existing FACODI components; do not install a parallel design system or copy permissive demo policies. Production changes require a verified target, scoped migration and release gates.
 - Use semantic props such as `variant`, `size`, `tone` and `state`; avoid visual names or multiple conflicting booleans.
 - Preserve native HTML props, refs, keyboard behavior and accessible names. Use Radix for complex focus, dismissal and modal behavior.
 - Keep data access in entities/features. A presentational component consumes typed data and never owns Supabase calls.

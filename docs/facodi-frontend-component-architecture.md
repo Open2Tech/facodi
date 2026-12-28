@@ -17,6 +17,11 @@ defaults and theme values;
 Radix primitives provide accessible behavior and are not a competing styling
 system.
 
+For Supabase UI registry examples, authentication, Storage and Realtime, follow
+[the FACODI adoption contract](facodi-supabase-ui-adoption.md): reuse our
+existing component and data boundaries, and adapt the relevant behaviors
+without installing a second UI system or copying tutorial access policies.
+
 ## Baseline and measured findings
 
 Baseline before the proof of concept:

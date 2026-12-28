@@ -13,6 +13,7 @@ applyTo: "{supabase/**/*,src/shared/api/supabase/**/*.ts,src/integrations/supaba
 - Do not run destructive migrations or alter remote tables, policies, or functions without an explicit task.
 - Treat [supabase/config.toml](../../supabase/config.toml) as deployment-as-code for hosted settings, including Auth email templates in [supabase/email-templates](../../supabase/email-templates).
 - Do not run `supabase config push --yes`. Push with `bunx supabase config push --project-ref wvkjainfwsyiyfcmbtid`, inspect every CLI prompt, and accept only the intended diff. Preserve the `facodi` API schema/search path, `site_url`, redirect URLs, manual linking, MFA TOTP, email confirmations, and OTP length.
+- Follow the [Supabase UI adoption contract](../../docs/facodi-supabase-ui-adoption.md) for Auth/Storage/Realtime. Storage changes must be explicitly FACODI-scoped and authorized per bucket, operation, owner/domain path or trusted role; audit existing permissive policy combinations. Never copy tutorial-wide authenticated SELECT/INSERT policies, change unrelated buckets, or mutate Storage metadata directly with SQL. Use Storage APIs; test cross-user and cross-bucket denial in isolation before release.
 - Keep service-role access out of the frontend. Never expose secrets through `VITE_*` variables.
 
 ## PostgreSQL decision rules
