@@ -2568,6 +2568,8 @@
     "markComplete": "Mark as done",
     "completeAndContinue": "Complete and continue",
     "started": "Started",
+    "previous": "Previous lesson",
+    "next": "Next lesson",
     "markItem": "Mark “{{title}}” as done",
     "unmarkItem": "Mark “{{title}}” as not done",
     "noLessons": "This sequence has no visible lessons yet.",

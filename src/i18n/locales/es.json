@@ -2568,6 +2568,8 @@
     "markComplete": "Marcar como completada",
     "completeAndContinue": "Completar y continuar",
     "started": "Iniciada",
+    "previous": "Lección anterior",
+    "next": "Clase siguiente",
     "markItem": "Marcar «{{title}}» como completada",
     "unmarkItem": "Desmarcar «{{title}}» como completada",
     "noLessons": "Esta secuencia todavía no tiene clases visibles.",

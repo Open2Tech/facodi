@@ -2568,6 +2568,8 @@
     "markComplete": "Marcar como concluída",
     "completeAndContinue": "Concluir e avançar",
     "started": "Iniciada",
+    "previous": "Aula anterior",
+    "next": "Aula seguinte",
     "markItem": "Marcar «{{title}}» como concluída",
     "unmarkItem": "Desmarcar «{{title}}» como concluída",
     "noLessons": "Esta sequência ainda não tem aulas visíveis.",

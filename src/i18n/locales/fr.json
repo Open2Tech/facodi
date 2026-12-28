@@ -2568,6 +2568,8 @@
     "markComplete": "Marquer comme terminé",
     "completeAndContinue": "Terminer et continuer",
     "started": "Commencé",
+    "previous": "Leçon précédente",
+    "next": "Cours suivant",
     "markItem": "Marquer « {{title}} » comme terminé",
     "unmarkItem": "Marquer « {{title}} » comme non terminé",
     "noLessons": "Cette séquence n’a pas encore de cours visibles.",
