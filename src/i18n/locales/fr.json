@@ -371,27 +371,6 @@
       "second": "Coût total (€)",
       "explanation": "Dans cet exemple fictif, chaque unité rapporte 10 €, coûte 7 € et les coûts fixes sont de 300 €. Les recettes égalent les coûts à 100 unités."
     },
-    "management": {
-      "title": "Seuil de rentabilité",
-      "input": "Unités vendues",
-      "first": "Chiffre d’affaires (€)",
-      "second": "Coût total (€)",
-      "explanation": "Dans cet exemple fictif, chaque unité rapporte 10 €, coûte 7 € et les coûts fixes sont de 300 €. Les recettes égalent les coûts à 100 unités."
-    },
-    "businessManagement": {
-      "title": "Seuil de rentabilité",
-      "input": "Unités vendues",
-      "first": "Chiffre d’affaires (€)",
-      "second": "Coût total (€)",
-      "explanation": "Dans cet exemple fictif, chaque unité rapporte 10 €, coûte 7 € et les coûts fixes sont de 300 €. Les recettes égalent les coûts à 100 unités."
-    },
-    "administration": {
-      "title": "Seuil de rentabilité",
-      "input": "Unités vendues",
-      "first": "Chiffre d’affaires (€)",
-      "second": "Coût total (€)",
-      "explanation": "Dans cet exemple fictif, chaque unité rapporte 10 €, coûte 7 € et les coûts fixes sont de 300 €. Les recettes égalent les coûts à 100 unités."
-    },
     "marketing": {
       "title": "De la portée à l’action",
       "input": "Personnes qui passent à l’action",
@@ -399,28 +378,7 @@
       "second": "Sans action (%)",
       "explanation": "Sur 100 personnes exposées à un message fictif, le pourcentage qui agit correspond au nombre choisi. Ce taux ne démontre pas un effet causal."
     },
-    "positioning": {
-      "title": "De la portée à l’action",
-      "input": "Personnes qui passent à l’action",
-      "first": "Action réalisée (%)",
-      "second": "Sans action (%)",
-      "explanation": "Sur 100 personnes exposées à un message fictif, le pourcentage qui agit correspond au nombre choisi. Ce taux ne démontre pas un effet causal."
-    },
-    "communication": {
-      "title": "De la portée à l’action",
-      "input": "Personnes qui passent à l’action",
-      "first": "Action réalisée (%)",
-      "second": "Sans action (%)",
-      "explanation": "Sur 100 personnes exposées à un message fictif, le pourcentage qui agit correspond au nombre choisi. Ce taux ne démontre pas un effet causal."
-    },
     "design": {
-      "title": "Échelle et aire de l’image",
-      "input": "Échelle linéaire (%)",
-      "first": "Largeur relative (%)",
-      "second": "Aire relative (%)",
-      "explanation": "Lors d’un redimensionnement uniforme, l’aire varie avec le carré de l’échelle linéaire. À 50 % de largeur et de hauteur, il reste 25 % de l’aire."
-    },
-    "modeling": {
       "title": "Échelle et aire de l’image",
       "input": "Échelle linéaire (%)",
       "first": "Largeur relative (%)",
@@ -441,28 +399,7 @@
       "second": "Concentration initiale (%)",
       "explanation": "Modèle purement mathématique : à quantité de soluté constante, multiplier le volume par un facteur réduit la concentration du même facteur. Ce n’est pas un protocole expérimental."
     },
-    "biotechnology": {
-      "title": "Concentration relative",
-      "input": "Facteur de dilution",
-      "first": "Concentration finale (%)",
-      "second": "Concentration initiale (%)",
-      "explanation": "Modèle purement mathématique : à quantité de soluté constante, multiplier le volume par un facteur réduit la concentration du même facteur. Ce n’est pas un protocole expérimental."
-    },
-    "bioengineering": {
-      "title": "Concentration relative",
-      "input": "Facteur de dilution",
-      "first": "Concentration finale (%)",
-      "second": "Concentration initiale (%)",
-      "explanation": "Modèle purement mathématique : à quantité de soluté constante, multiplier le volume par un facteur réduit la concentration du même facteur. Ce n’est pas un protocole expérimental."
-    },
     "biomedicine": {
-      "title": "Échantillonnage de signaux",
-      "input": "Fréquence d’échantillonnage (Hz)",
-      "first": "Échantillons en 10 s",
-      "second": "Référence à 20 Hz",
-      "explanation": "Pour ce signal synthétique, le nombre d’échantillons est la fréquence multipliée par la durée. Davantage d’échantillons ne garantit ni interprétation biologique ni qualité clinique."
-    },
-    "neuroscience": {
       "title": "Échantillonnage de signaux",
       "input": "Fréquence d’échantillonnage (Hz)",
       "first": "Échantillons en 10 s",
@@ -483,13 +420,6 @@
       "second": "Autres réponses (%)",
       "explanation": "Sur 100 réponses fictives, le pourcentage égale le nombre. La représentativité dépend du recrutement et de la mesure, pas seulement de la proportion."
     },
-    "education": {
-      "title": "Un échantillon n’est pas la population",
-      "input": "Réponses affirmatives",
-      "first": "Affirmatives (%)",
-      "second": "Autres réponses (%)",
-      "explanation": "Sur 100 réponses fictives, le pourcentage égale le nombre. La représentativité dépend du recrutement et de la mesure, pas seulement de la proportion."
-    },
     "sports": {
       "title": "Distance et vitesse",
       "input": "Vitesse constante (m/s)",
@@ -504,13 +434,6 @@
       "second": "Prix si les remises étaient additionnées (€)",
       "explanation": "En partant de 100 €, deux remises identiques s’appliquent successivement au prix restant. Deux remises de 20 % donnent 64 €, et non 60 €."
     },
-    "schoolPortugal": {
-      "title": "Remises successives",
-      "input": "Remise à chaque étape (%)",
-      "first": "Prix après deux remises (€)",
-      "second": "Prix si les remises étaient additionnées (€)",
-      "explanation": "En partant de 100 €, deux remises identiques s’appliquent successivement au prix restant. Deux remises de 20 % donnent 64 €, et non 60 €."
-    },
     "hotelManagement": {
       "title": "Occupation de l’hébergement",
       "input": "Chambres occupées sur 50",
@@ -518,28 +441,7 @@
       "second": "Taux de disponibilité (%)",
       "explanation": "Dans cet hôtel fictif de 50 chambres disponibles, occupation = chambres occupées / disponibles. Cela ne mesure ni rentabilité ni qualité."
     },
-    "tourism": {
-      "title": "Occupation de l’hébergement",
-      "input": "Chambres occupées sur 50",
-      "first": "Taux d’occupation (%)",
-      "second": "Taux de disponibilité (%)",
-      "explanation": "Dans cet hôtel fictif de 50 chambres disponibles, occupation = chambres occupées / disponibles. Cela ne mesure ni rentabilité ni qualité."
-    },
     "webInformatics": {
-      "title": "Combien de temps dure un transfert ?",
-      "input": "Débit (Mbit/s)",
-      "first": "Durée idéale (s)",
-      "second": "Référence à 100 Mbit/s (s)",
-      "explanation": "Un fichier de 100 Mo décimaux contient 800 Mbit. La durée idéale est 800 divisé par le débit ; protocoles, latence et autres pertes sont ignorés."
-    },
-    "technicalInformatics": {
-      "title": "Combien de temps dure un transfert ?",
-      "input": "Débit (Mbit/s)",
-      "first": "Durée idéale (s)",
-      "second": "Référence à 100 Mbit/s (s)",
-      "explanation": "Un fichier de 100 Mo décimaux contient 800 Mbit. La durée idéale est 800 divisé par le débit ; protocoles, latence et autres pertes sont ignorés."
-    },
-    "computerEngineering": {
       "title": "Combien de temps dure un transfert ?",
       "input": "Débit (Mbit/s)",
       "first": "Durée idéale (s)",
@@ -1176,7 +1078,6 @@
     "opensInNewTab": "(s’ouvre dans un nouvel onglet)"
   },
   "home": {
-    "campus": "Un campus numérique ouvert",
     "title": "Le savoir est partout. <mark>Trouvez votre prochaine étape.</mark>",
     "description": "Moins d’onglets perdus, plus de contexte qui fait tilt. Explore des cours, des unités d’enseignement et des parcours ouverts à ton rythme — sans paywall ni jargon.",
     "explore": "Explorer les cours",
@@ -1379,7 +1280,6 @@
     "noUnitsDescription": "Les unités actives de ce cours apparaissent ici au fur et à mesure de leur préparation.",
     "semester": "Semestre {{value}}",
     "source": "Ouvrir la ressource originale",
-    "tags": "Thèmes",
     "pagination": "Pagination",
     "page": "Page {{page}} sur {{pages}} · {{total}} résultats",
     "previous": "Précédent",
@@ -1560,7 +1460,6 @@
     "editor": "Préparez, publiez et archivez les contenus éducatifs.",
     "admin": "Consultez les états et les chiffres du catalogue.",
     "shortcuts": "Vos raccourcis",
-    "welcomeAnonymous": "Bonjour.",
     "addName": "Ajoute ton nom dans ton profil"
   },
   "profile": {
@@ -1711,7 +1610,6 @@
   "units": {
     "title": "Unités d’enseignement",
     "description": "Toutes les unités publiées sur une seule carte : filtre par cursus, année ou semestre et découvre les supports associés.",
-    "inCourse": "Cours : {{course}}",
     "empty": "Aucune unité à afficher pour l’instant.",
     "emptyDescription": "Les unités apparaissent lorsque les cours auxquels elles appartiennent sont publiés.",
     "noResults": "Aucune unité ne correspond à cette combinaison. Retirez un filtre ou essayez un autre titre ou code.",
@@ -1747,7 +1645,6 @@
     "noResults": "Essaie d’autres mots, une autre langue, ou retire l’un des filtres ci-dessus.",
     "filterType": "Type de ressource",
     "allTypes": "Tous",
-    "searchPlaceholder": "Titre, description ou thème",
     "results": "Résultats des ressources",
     "filterByTag": "Filtrer par thème",
     "noMatches": "Aucune ressource ne correspond aux filtres.",
@@ -1804,7 +1701,6 @@
       "publish": "Suis le traitement dans ton historique. Une ressource approuvée peut rejoindre le catalogue ouvert."
     },
     "openEditor": "Ouvrir l’espace éditorial",
-    "openDashboard": "Aller à mon espace",
     "faqTitle": "Questions fréquentes",
     "faq": {
       "free": "FACODI est-elle gratuite ? Faut-il un compte ?",
@@ -1898,7 +1794,6 @@
   "unit": {
     "breadcrumb": "Fil d’Ariane",
     "resources": "Ressources ouvertes",
-    "noResourcesText": "Les vidéos et supports suggérés restent en relecture jusqu’à ce que l’équipe éditoriale confirme qu’ils correspondent aux objectifs de l’unité.",
     "sameTerm": "Aussi en année {{year}}, semestre {{semester}}",
     "facts": "Fiche de l’unité",
     "allInCourse": "Toutes les unités du cursus",
@@ -1984,14 +1879,6 @@
     "licenseVerified": "Licence vérifiée",
     "rights": "Les droits de la vidéo appartiennent à son auteur sur YouTube. FACODI n’héberge ni ne modifie le contenu.",
     "moreFromChannel": "Plus de {{channel}}"
-  },
-  "unitVideos": {
-    "title": "Cours vidéo ({{count}})",
-    "note": "Ressources complémentaires sélectionnées d'après les sujets de leurs titres et de leurs chaînes. Elles ne remplacent ni le programme officiel ni une vérification complète.",
-    "empty": "Aucune vidéo suffisamment pertinente n'est encore disponible pour cette unité.",
-    "channel": "Chaîne",
-    "openSource": "Voir la vidéo originale sur YouTube",
-    "playlist": "Vidéos de cette unité"
   },
   "unitOutcomes": {
     "title": "Objectifs d'étude suggérés",
@@ -2681,15 +2568,12 @@
     "markComplete": "Marquer comme terminé",
     "completeAndContinue": "Terminer et continuer",
     "started": "Commencé",
-    "previous": "Leçon précédente",
-    "next": "Cours suivant",
     "markItem": "Marquer « {{title}} » comme terminé",
     "unmarkItem": "Marquer « {{title}} » comme non terminé",
     "noLessons": "Cette séquence n’a pas encore de cours visibles.",
     "noLessonsText": "Les cours apparaissent après la révision éditoriale.",
     "units": "Unités curriculaires liées",
     "forUnit": "Séquences d’étude",
-    "forUnitText": "Parcours ordonnés de cours pour étudier les sujets de cette unité.",
     "overviewTitle": "Séquences en cours",
     "overviewTotal_one": "{{count}} séquence commencée",
     "overviewTotal_many": "{{count}} séquences commencées",
@@ -2892,7 +2776,6 @@
     "title": "Modules d'étude",
     "description": "Guides thématiques FACODI avec ressources liées et parfois des activités proposées.",
     "open": "Explorer un module",
-    "empty": "Aucun module publié pour le moment.",
     "disclaimer": "Ces modules sont des ressources éditoriales d'étude autonome. Ce ne sont pas des matières officielles; ils n'octroient ni ECTS ni évaluation certifiée.",
     "resourceCount": "{{count}} ressources associées",
     "linkedUnits": "Unités associées",
@@ -3873,7 +3756,6 @@
     "title": "Parcours d’apprentissage recommandé",
     "intro": "Un seul parcours structuré en sections thématiques. Les vidéos appartiennent à leurs auteurs et complètent les cours sans remplacer l’enseignement institutionnel.",
     "lessons": "{{count}} leçons",
-    "completed": "{{completed}} sur {{total}} terminées",
     "progressNote": "Connectez-vous pour suivre votre progression.",
     "continue": "Continuer à apprendre",
     "done": "Leçon terminée",
@@ -3897,9 +3779,7 @@
     "guides": "Guides et activités associés",
     "extra": "Approfondissement et parcours alternatifs",
     "extraDescription": "Contenu facultatif hors du parcours principal.",
-    "progressNotice": "La progression est enregistrée pour chaque séquence après connexion. Ces ressources complètent les cours officiels sans les remplacer.",
-    "library": "Bibliothèque vidéo complète ({{count}})",
-    "libraryNote": "Comprend toutes les vidéos directement associées à l’unité, y compris celles déjà présentes dans les parcours ci-dessus. Aucun contenu n’a été supprimé."
+    "progressNotice": "La progression est enregistrée pour chaque séquence après connexion. Ces ressources complètent les cours officiels sans les remplacer."
   },
   "ualgCurriculum": {
     "specialization": "Spécialisation",
@@ -5028,7 +4908,6 @@
     "open": "Explorer la référence",
     "aboutTitle": "Culture, curiosité et apprentissage",
     "about": "Références culturelles complémentaires, sans équivalence curriculaire automatique. Les vidéos restent sur leurs sources originales ; la sélection ne certifie pas une révision intégrale et n'accorde aucun crédit académique.",
-    "back": "Retour à Culture",
     "originalCollection": "Collection originale sur Tube O2",
     "credits": {
       "title": "Qui a fait cette œuvre",

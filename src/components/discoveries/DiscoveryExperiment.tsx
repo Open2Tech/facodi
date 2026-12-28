@@ -2,14 +2,14 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlaskConical } from 'lucide-react';
 import type { CourseDiscovery } from '@/features/discoveries/catalog';
-import { discoveryExperiments, hasDiscoveryExperiment, type ExperimentId } from '@/features/discoveries/experiments';
+import { discoveryExperiments, discoveryExperimentTranslationKey, hasDiscoveryExperiment, type ExperimentId } from '@/features/discoveries/experiments';
 
 function ExperimentPanel({ id }: { id: ExperimentId }) {
   const { t, i18n } = useTranslation();
   const inputId = useId();
   const model = discoveryExperiments[id];
   const [value, setValue] = useState(model.initial);
-  const key = 'discoveryExperiments.' + id;
+  const key = 'discoveryExperiments.' + discoveryExperimentTranslationKey(id);
   const format = new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 2 });
   const results = model.values(value);
 
