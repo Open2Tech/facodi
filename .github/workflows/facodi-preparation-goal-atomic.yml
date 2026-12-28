@@ -1,0 +1,61 @@
+name: FACODI / Preparation goal atomic save
+on:
+  pull_request:
+    branches: [facodi]
+    paths:
+      - 'supabase/migrations/*_facodi_private_preparation_goals_v1.sql'
+      - 'supabase/migrations/*_facodi_preparation_atomic_save_and_fk_indexes.sql'
+      - 'supabase/tests/preparation_goal_atomic_save.sql'
+      - 'scripts/fixtures/preparation_goal_fixture.sql'
+      - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
+      - 'src/entities/preparation/**'
+      - '.github/workflows/facodi-preparation-goal-atomic.yml'
+  push:
+    branches: [facodi]
+    paths:
+      - 'supabase/migrations/*_facodi_private_preparation_goals_v1.sql'
+      - 'supabase/migrations/*_facodi_preparation_atomic_save_and_fk_indexes.sql'
+      - 'supabase/tests/preparation_goal_atomic_save.sql'
+      - 'scripts/fixtures/preparation_goal_fixture.sql'
+      - 'scripts/fixtures/lab_challenge_progress_fixture.sql'
+      - 'src/entities/preparation/**'
+      - '.github/workflows/facodi-preparation-goal-atomic.yml'
+permissions:
+  contents: read
+concurrency:
+  group: preparation-goal-sql-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sql-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: preparation_goal_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d preparation_goal_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: local_ci_only
+      PGDATABASE: preparation_goal_ci
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate atomic save, RLS, grants and constraints
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/lab_challenge_progress_fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/preparation_goal_fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261219240000_facodi_private_preparation_goals_v1.sql
+          psql -X -v ON_ERROR_STOP=1 --single-transaction -f supabase/migrations/20261228165917_facodi_preparation_atomic_save_and_fk_indexes.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/preparation_goal_atomic_save.sql

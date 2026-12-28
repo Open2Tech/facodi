@@ -44,36 +44,17 @@ export async function getMyPreparationGoal(userId: string, signal?: AbortSignal)
 }
 
 export async function saveMyPreparationGoal(userId: string, input: PreparationGoalInput): Promise<PreparationGoal> {
-  const patch = {
-    goal_type: input.goalType,
-    target_slug: input.targetSlug,
-    target_label: input.targetLabel,
-    target_date: input.targetDate,
-    weekly_minutes: input.weeklyMinutes,
-    knowledge_level: input.knowledgeLevel,
-    priority_areas: input.priorityAreas,
-    status: 'active',
-  };
-  const current = await supabase.from('preparation_goals')
-    .select('id')
-    .eq('user_id', userId)
-    .eq('status', 'active')
-    .maybeSingle();
-  if (current.error) throw new Error(getSupabaseErrorMessage(current.error));
-  if (current.data) {
-    const updated = await supabase.from('preparation_goals')
-      .update(patch)
-      .eq('id', current.data.id)
-      .eq('user_id', userId)
-      .select(FIELDS)
-      .single();
-    if (updated.error) throw new Error(getSupabaseErrorMessage(updated.error));
-    return mapGoal(updated.data);
-  }
-  const inserted = await supabase.from('preparation_goals')
-    .insert({ ...patch, user_id: userId })
-    .select(FIELDS)
-    .single();
-  if (inserted.error) throw new Error(getSupabaseErrorMessage(inserted.error));
-  return mapGoal(inserted.data);
+  const { data, error } = await supabase.rpc('save_preparation_goal_v1', {
+    p_user_id: userId,
+    p_goal_type: input.goalType,
+    p_target_label: input.targetLabel,
+    p_weekly_minutes: input.weeklyMinutes,
+    p_knowledge_level: input.knowledgeLevel,
+    p_priority_areas: input.priorityAreas,
+    // Omitted optional SQL arguments default to NULL, clearing previous values.
+    ...(input.targetSlug == null ? {} : { p_target_slug: input.targetSlug }),
+    ...(input.targetDate == null ? {} : { p_target_date: input.targetDate }),
+  }).select(FIELDS).single();
+  if (error) throw new Error(getSupabaseErrorMessage(error));
+  return mapGoal(data);
 }
