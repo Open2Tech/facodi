@@ -141,7 +141,7 @@ FROM (VALUES
   ('hidden-anchor','reading-a',2)
 ) v(parent,child,position);
 
-DO $ BEGIN
+DO $test$ BEGIN
   IF NOT has_function_privilege('facodi_control_center','facodi.get_public_unit_coverage_v1()','EXECUTE') OR EXISTS (
     SELECT 1 FROM pg_proc p CROSS JOIN LATERAL aclexplode(p.proacl) acl
     WHERE p.oid='facodi.get_public_unit_coverage_v1()'::regprocedure
@@ -149,10 +149,10 @@ DO $ BEGIN
   ) THEN
     RAISE EXCEPTION 'Public aggregate changed existing role grants';
   END IF;
-END $;
+END $test$;
 
 SET LOCAL ROLE anon;
-DO $ BEGIN
+DO $test$ BEGIN
   IF EXISTS (SELECT 1 FROM facodi.get_public_unit_coverage_v1() WHERE unit_id=md5('hidden-course-active-unit')::uuid)
     OR EXISTS (SELECT 1 FROM facodi.get_public_unit_coverage_v1() WHERE unit_id=md5('private-unit')::uuid)
     OR (SELECT resources FROM facodi.get_public_unit_coverage_v1() WHERE unit_id=md5('hidden-anchor-active-unit')::uuid) IS DISTINCT FROM 0
@@ -161,15 +161,15 @@ DO $ BEGIN
     OR facodi.get_public_editorial_sequence_count_v1(md5('hidden-anchor-active-unit')::uuid) <> 0
     OR facodi.get_public_editorial_sequence_count_v1(md5('course-a-unit-a')::uuid) <> 1
   THEN RAISE EXCEPTION 'Anonymous publication guard or valid coverage changed'; END IF;
-END $;
+END $test$;
 RESET ROLE;
 SET LOCAL ROLE authenticated;
-DO $ BEGIN
+DO $test$ BEGIN
   IF EXISTS (SELECT 1 FROM facodi.get_public_unit_coverage_v1() WHERE unit_id=md5('hidden-course-active-unit')::uuid)
     OR (SELECT resources FROM facodi.get_public_unit_coverage_v1() WHERE unit_id=md5('hidden-anchor-active-unit')::uuid) IS DISTINCT FROM 0
     OR facodi.get_public_editorial_sequence_count_v1(md5('hidden-anchor-active-unit')::uuid) <> 0
     OR facodi.get_public_editorial_sequence_count_v1(md5('course-a-unit-a')::uuid) <> 1
   THEN RAISE EXCEPTION 'Authenticated publication guard changed'; END IF;
-END $;
+END $test$;
 
 ROLLBACK;

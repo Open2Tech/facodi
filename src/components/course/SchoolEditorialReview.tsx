@@ -1,8 +1,9 @@
 import { StudyReferenceText } from '@/components/course/StudyReferenceText';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { EditorialDecisionForm } from '@/components/course/EditorialDecisionForm';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { type SchoolReviewDecision, type SchoolReviewItem } from '@/entities/course/schoolEditorialReview.api';
+import { type SchoolReviewItem } from '@/entities/course/schoolEditorialReview.api';
 import { useRecordSchoolReview, useSchoolReviewCourses, useSchoolReviewQueue } from '@/features/courses/queries/useSchoolEditorialReview';
 import { parseFormativeQuiz } from '@/entities/module/formativeQuiz';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -18,7 +19,6 @@ const pilotModules = new Set([
 ]);
 const isPilot = (item: SchoolReviewItem) => pilotModules.has(item.module_slug);
 
-const decisions: SchoolReviewDecision[] = ['revision_required','editorial_verified','not_suitable'];
 const contentFields = ['concept_note','activity_prompt','suggested_deliverable','self_review_criteria','worked_solution'] as const;
 // Mirror the narrow open-activity contract. The backend remains the authorization boundary.
 const openActivityYears = new Map<string, number>([
@@ -42,17 +42,11 @@ const isOpenActivity = (item: SchoolReviewItem) => {
 
 function ReviewForm({ item, userId, onBusyChange }: { item: SchoolReviewItem; userId: string; onBusyChange: (busy:boolean)=>void }) {
   const { t } = useTranslation();
-  const [decision,setDecision] = useState<SchoolReviewDecision>('revision_required');
-  const [note,setNote] = useState('');
-  const [confirmed,setConfirmed] = useState(false);
   const quiz = parseFormativeQuiz(item.review_content);
   const openActivity = isOpenActivity(item);
   const source = item.review_content.source_first_case;
   const assessmentValid = source ? openActivity : !!quiz || openActivity;
   const mutation = useRecordSchoolReview(userId, item);
-  const submitting = useRef(false);
-  const eligible = confirmed && note.trim().length >= 8 && note.trim().length <= 2000 &&
-    (decision !== 'editorial_verified' || assessmentValid);
   return <section aria-labelledby="school-review-content" className="mt-5 border border-input p-4 sm:p-6">
     <h3 id="school-review-content" className="text-xl font-semibold [overflow-wrap:anywhere]">{item.item_title}</h3>
     <p className="mt-2 text-sm text-muted-foreground">{t('schoolReview.fingerprint')}: <span className="break-all font-mono">{item.content_fingerprint}</span></p>
@@ -96,36 +90,7 @@ function ReviewForm({ item, userId, onBusyChange }: { item: SchoolReviewItem; us
       <p className="mt-2 text-sm text-muted-foreground">{q.explanation}</p>
     </li>)}</ol>}
     {item.latest_editorial_note && <blockquote className="mt-5 border-l-2 border-input pl-3 text-sm">{t('schoolReview.previousNote')}: {item.latest_editorial_note}</blockquote>}
-    <form aria-busy={mutation.isPending} className="mt-6 space-y-4 border-t border-input pt-4" onSubmit={async event => {
-      event.preventDefault();
-      if (!eligible || mutation.isPending || submitting.current) return;
-      submitting.current = true; onBusyChange(true);
-      try {
-        await mutation.mutateAsync({ decision, note });
-        setNote(''); setConfirmed(false);
-      }
-      catch { /* Mutation error is rendered below. */ }
-      finally { submitting.current = false; onBusyChange(false); }
-    }}>
-      <fieldset disabled={mutation.isPending} className="space-y-3">
-        <legend className="font-semibold">{t('schoolReview.decision')}</legend>
-        {decisions.map(value=><label key={value} className="flex min-h-11 items-start gap-3 py-2 text-sm [overflow-wrap:anywhere]">
-          <input type="radio" name="school-review-decision" value={value} checked={decision===value}
-            disabled={value==='editorial_verified' && !assessmentValid} onChange={()=>{setDecision(value);setConfirmed(false);}} />
-          {t('schoolReview.decisions.'+value)}
-        </label>)}
-        <label className="block text-sm font-medium">{t('schoolReview.note')}
-          <textarea className="mt-2 block w-full border border-input bg-background p-3" rows={4} maxLength={2000}
-            value={note} onChange={event=>{setNote(event.target.value);setConfirmed(false);}} required minLength={8}/>
-        </label>
-        <label className="flex min-h-11 items-start gap-3 py-2 text-sm [overflow-wrap:anywhere]"><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)} />
-          {t('schoolReview.confirm')}
-        </label>
-      </fieldset>
-      {mutation.error && <p role="alert" className="text-sm text-destructive">{t('schoolReview.saveError')}</p>}
-      {mutation.isSuccess && <p role="status" className="text-sm">{t('schoolReview.saved')}</p>}
-      <Button type="submit" layout="contextual" disabled={!eligible || mutation.isPending}>{t(mutation.isPending?'schoolReview.saving':'schoolReview.save')}</Button>
-    </form>
+    <EditorialDecisionForm mutation={mutation} onBusyChange={onBusyChange} confirmationKey="schoolReview.confirm" approvalAllowed={assessmentValid}/>
   </section>;
 }
 
