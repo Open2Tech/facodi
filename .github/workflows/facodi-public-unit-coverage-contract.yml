@@ -9,6 +9,7 @@ on:
       - 'supabase/migrations/*facodi_sequence_coverage_set_based.sql'
       - 'supabase/migrations/*facodi_sequence_count_definer_helper.sql'
       - 'supabase/tests/public_unit_coverage_contract.sql'
+      - 'supabase/ops/public-coverage-visibility-candidate.sql'
       - '.github/workflows/facodi-public-unit-coverage-contract.yml'
   push:
     branches: [facodi]
@@ -19,6 +20,7 @@ on:
       - 'supabase/migrations/*facodi_sequence_coverage_set_based.sql'
       - 'supabase/migrations/*facodi_sequence_count_definer_helper.sql'
       - 'supabase/tests/public_unit_coverage_contract.sql'
+      - 'supabase/ops/public-coverage-visibility-candidate.sql'
       - '.github/workflows/facodi-public-unit-coverage-contract.yml'
 permissions:
   contents: read
@@ -59,4 +61,5 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261220093500_facodi_sequence_coverage_rpc_alignment.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261220094500_facodi_sequence_coverage_set_based.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261220094600_facodi_sequence_count_definer_helper.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/ops/public-coverage-visibility-candidate.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/public_unit_coverage_contract.sql

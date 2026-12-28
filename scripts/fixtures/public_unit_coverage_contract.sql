@@ -2,6 +2,7 @@
 
 CREATE ROLE anon NOLOGIN;
 CREATE ROLE authenticated NOLOGIN;
+CREATE ROLE facodi_control_center NOLOGIN;
 CREATE SCHEMA facodi;
 
 -- Minimal relational fixture for the real coverage migrations, not a mocked view.
@@ -81,7 +82,7 @@ ALTER TABLE facodi.learning_objects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE facodi.learning_object_relations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE facodi.youtube_videos ENABLE ROW LEVEL SECURITY;
 CREATE POLICY fixture_public_courses ON facodi.courses FOR SELECT TO anon, authenticated USING (published AND status='active');
-CREATE POLICY fixture_public_units ON facodi.curricular_units FOR SELECT TO anon, authenticated USING (published AND status='active');
+CREATE POLICY fixture_public_units ON facodi.curricular_units FOR SELECT TO anon, authenticated USING (published AND status='active' AND EXISTS (SELECT 1 FROM facodi.courses c WHERE c.id=course_id AND c.published AND c.status='active'));
 CREATE POLICY fixture_public_objects ON facodi.learning_objects FOR SELECT TO anon, authenticated USING (published AND status='active');
 CREATE POLICY fixture_public_relations ON facodi.learning_object_relations FOR SELECT TO anon, authenticated USING (
   metadata->>'review_status'='approved'
@@ -91,3 +92,32 @@ CREATE POLICY fixture_public_relations ON facodi.learning_object_relations FOR S
 CREATE POLICY fixture_public_youtube ON facodi.youtube_videos FOR SELECT TO anon, authenticated USING (status='published');
 GRANT USAGE ON SCHEMA facodi TO anon, authenticated;
 GRANT SELECT ON ALL TABLES IN SCHEMA facodi TO anon, authenticated;
+
+-- Historical public aggregate with the same explicit ACL as production.
+CREATE OR REPLACE FUNCTION facodi.get_public_unit_coverage_v1()
+ RETURNS TABLE(unit_id uuid, course_id uuid, title text, resources integer, types jsonb)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'facodi', 'pg_temp'
+AS $function$
+  WITH links AS (
+    SELECT DISTINCT r.parent_object_id, lo.id, lo.object_type
+    FROM learning_object_relations r
+    JOIN learning_objects lo ON lo.id = r.child_object_id
+    WHERE r.relation_type = 'contains'
+      AND r.metadata->>'review_status' = 'approved'
+      AND lo.published AND lo.status IN ('active', 'published')
+      AND lo.object_type NOT IN ('course', 'curricular_unit')
+  ), per_unit AS (
+    SELECT parent_object_id, sum(n)::int AS resources, jsonb_object_agg(object_type, n) AS types
+    FROM (SELECT parent_object_id, object_type, count(*)::int AS n FROM links GROUP BY 1, 2) t
+    GROUP BY parent_object_id
+  )
+  SELECT u.id, u.course_id, u.title, coalesce(p.resources, 0), coalesce(p.types, '{}')
+  FROM curricular_units u
+  LEFT JOIN per_unit p ON p.parent_object_id = u.learning_object_id
+  WHERE u.published AND u.status = 'active'
+$function$
+;
+REVOKE ALL ON FUNCTION facodi.get_public_unit_coverage_v1() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION facodi.get_public_unit_coverage_v1() TO anon, authenticated, facodi_control_center;
