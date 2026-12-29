@@ -10,6 +10,7 @@ on:
       - 'supabase/migrations/*facodi_sequence_count_definer_helper.sql'
       - 'supabase/tests/public_unit_coverage_contract.sql'
       - 'supabase/migrations/20261228234737_facodi_public_coverage_visibility_guards.sql'
+      - 'supabase/migrations/20261229000405_facodi_control_center_units_public_course_guard.sql'
       - '.github/workflows/facodi-public-unit-coverage-contract.yml'
   push:
     branches: [facodi]
@@ -21,6 +22,7 @@ on:
       - 'supabase/migrations/*facodi_sequence_count_definer_helper.sql'
       - 'supabase/tests/public_unit_coverage_contract.sql'
       - 'supabase/migrations/20261228234737_facodi_public_coverage_visibility_guards.sql'
+      - 'supabase/migrations/20261229000405_facodi_control_center_units_public_course_guard.sql'
       - '.github/workflows/facodi-public-unit-coverage-contract.yml'
 permissions:
   contents: read
@@ -62,4 +64,5 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261220094500_facodi_sequence_coverage_set_based.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261220094600_facodi_sequence_count_definer_helper.sql
           psql -X -1 -v ON_ERROR_STOP=1 -f supabase/migrations/20261228234737_facodi_public_coverage_visibility_guards.sql
+          psql -X -1 -v ON_ERROR_STOP=1 -f supabase/migrations/20261229000405_facodi_control_center_units_public_course_guard.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/public_unit_coverage_contract.sql

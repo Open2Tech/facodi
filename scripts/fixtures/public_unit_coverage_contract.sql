@@ -121,3 +121,13 @@ $function$
 ;
 REVOKE ALL ON FUNCTION facodi.get_public_unit_coverage_v1() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION facodi.get_public_unit_coverage_v1() TO anon, authenticated, facodi_control_center;
+
+-- Existing optional Control Center bridge, installed separately from FACODI.
+ALTER TABLE facodi.curricular_units ADD COLUMN slug text;
+ALTER TABLE facodi.curricular_units ADD COLUMN updated_at timestamptz;
+CREATE SCHEMA facodi_control_center;
+CREATE VIEW facodi_control_center.cc_units WITH (security_barrier=true) AS
+SELECT id,course_id,learning_object_id,code,slug,title,metadata,updated_at
+FROM facodi.curricular_units WHERE published AND status='active';
+GRANT USAGE ON SCHEMA facodi_control_center TO facodi_control_center;
+GRANT SELECT ON facodi_control_center.cc_units TO facodi_control_center;

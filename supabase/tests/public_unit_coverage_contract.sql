@@ -129,7 +129,7 @@ INSERT INTO facodi.learning_objects (id,slug,title,language,object_type,metadata
 VALUES
   (md5('hidden-course-anchor')::uuid,'hidden-course-anchor','Hidden course anchor','pt','curricular_unit','{}',true,'active'),
   (md5('hidden-anchor')::uuid,'hidden-anchor','Hidden anchor','pt','curricular_unit','{}',false,'active');
-INSERT INTO facodi.curricular_units VALUES
+INSERT INTO facodi.curricular_units (id,course_id,learning_object_id,code,title,year,semester,metadata,published,status) VALUES
   (md5('hidden-course-active-unit')::uuid,md5('course-private')::uuid,md5('hidden-course-anchor')::uuid,'P2','Hidden parent',1,1,'{}',true,'active'),
   (md5('hidden-anchor-active-unit')::uuid,md5('course-a')::uuid,md5('hidden-anchor')::uuid,'A3','Hidden anchor',1,1,'{}',true,'active');
 INSERT INTO facodi.learning_object_relations
@@ -171,5 +171,44 @@ DO $test$ BEGIN
     OR facodi.get_public_editorial_sequence_count_v1(md5('course-a-unit-a')::uuid) <> 1
   THEN RAISE EXCEPTION 'Authenticated publication guard changed'; END IF;
 END $test$;
+
+RESET ROLE;
+
+-- Existing dedicated read-only bridge retains its grants and rejects hidden courses.
+-- A public UC with a hidden anchor remains a public UC, but its resource count is zero.
+DO $cc_acl$ BEGIN
+  IF NOT has_table_privilege('facodi_control_center','facodi_control_center.cc_units','SELECT')
+    OR has_table_privilege('facodi_control_center','facodi.curricular_units','SELECT')
+    OR has_table_privilege('facodi_control_center','facodi_control_center.cc_units','INSERT')
+    OR NOT EXISTS (
+      SELECT 1 FROM pg_class
+      WHERE oid='facodi_control_center.cc_units'::regclass
+        AND reloptions @> ARRAY['security_barrier=true']
+    )
+  THEN RAISE EXCEPTION 'Control Center bridge privileges or security barrier changed'; END IF;
+END $cc_acl$;
+SET LOCAL ROLE facodi_control_center;
+DO $cc_read$ BEGIN
+  IF (SELECT count(*) FROM facodi_control_center.cc_units) <> 3
+    OR EXISTS (SELECT 1 FROM facodi_control_center.cc_units WHERE id IN (md5('hidden-course-active-unit')::uuid,md5('private-unit')::uuid))
+    OR NOT EXISTS (SELECT 1 FROM facodi_control_center.cc_units WHERE id=md5('course-a-unit-a')::uuid)
+    OR NOT EXISTS (SELECT 1 FROM facodi_control_center.cc_units WHERE id=md5('hidden-anchor-active-unit')::uuid)
+  THEN RAISE EXCEPTION 'Control Center public course guard changed'; END IF;
+END $cc_read$;
+RESET ROLE;
+
+-- Fresh FACODI environments without the optional bridge must also replay safely.
+-- Creating the empty schema/view must not provision access for any application role.
+DROP VIEW facodi_control_center.cc_units;
+DROP SCHEMA facodi_control_center;
+\ir ../migrations/20261229000405_facodi_control_center_units_public_course_guard.sql
+DO $cc_fresh$ BEGIN
+  IF (SELECT count(*) FROM facodi_control_center.cc_units) <> 3
+    OR has_table_privilege('facodi_control_center','facodi_control_center.cc_units','SELECT')
+    OR has_schema_privilege('facodi_control_center','facodi_control_center','USAGE')
+    OR has_table_privilege('anon','facodi_control_center.cc_units','SELECT')
+    OR has_table_privilege('authenticated','facodi_control_center.cc_units','SELECT')
+  THEN RAISE EXCEPTION 'Fresh bridge replay created an unexpected grant or row'; END IF;
+END $cc_fresh$;
 
 ROLLBACK;
