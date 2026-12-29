@@ -220,3 +220,9 @@ Next: profile scoped existing query plans and reconcile the existing private
 on-demand depth projection with actual anonymous object and relation RLS;
 no public materialized view, weakening policy, new scheduled refresh or
 invented coverage. Eligibility is independent and deliberately cheap.
+
+Applied production migration: `20261229004658_facodi_curricular_coverage_eligibility_v1`.
+Anonymous and ordinary authenticated readback: 1,775 rows; 12 generic slots;
+1,763 eligible for review; zero unknown in the current catalogue. No direct
+base-table grant to the dedicated Control Center role. Keep legacy approved
+counts distinct; the ordered-graph measurement remains a performance task.
