@@ -29,8 +29,8 @@ describe('getCourseLearningAssets', () => {
   });
 
   it('surfaces RPC failures instead of rendering a partial course', async () => {
-    server.use(http.post(endpoint + '/rpc/list_course_learning_assets_v2', () => HttpResponse.json({ message: 'canceling statement due to statement timeout' }, { status: 500 })));
-    await expect(getCourseLearningAssets('course', [])).rejects.toThrow();
+    server.use(http.post(endpoint + '/rpc/list_course_learning_assets_v2', () => HttpResponse.json({ message: 'canceling statement due to statement timeout', code: '57014' }, { status: 500 })));
+    await expect(getCourseLearningAssets('course', [])).rejects.toMatchObject({ code: '57014', status: 500 });
   });
 
   it('features approved unit-trail videos by curated position without repeats', async () => {
