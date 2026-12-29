@@ -197,6 +197,68 @@ DO $cc_read$ BEGIN
 END $cc_read$;
 RESET ROLE;
 
+
+-- Canonical eligibility is independent of coverage and publication of an anchor.
+-- Use the same existing fixture UCs; no new data outside this isolated transaction.
+UPDATE facodi.curricular_units SET title='  Opção II UAlg/ISE ' WHERE id=md5('course-a-unit-a')::uuid;
+UPDATE facodi.curricular_units SET title='Tópicos Especiais em Biblioteconomia I',
+ metadata=metadata || '{"curricular_category":"elective"}'::jsonb WHERE id=md5('course-a-unit-b')::uuid;
+UPDATE facodi.curricular_units SET title='Optativa de Tecnologia' WHERE id=md5('hidden-anchor-active-unit')::uuid;
+DO $elig_acl$
+BEGIN
+ IF NOT EXISTS (SELECT 1 FROM pg_class WHERE oid='facodi.public_unit_curricular_eligibility_v1'::regclass AND reloptions @> ARRAY['security_invoker=true'])
+   OR EXISTS (SELECT 1 FROM pg_proc p CROSS JOIN LATERAL aclexplode(p.proacl) a
+              WHERE p.oid='facodi.curricular_coverage_eligibility_v1(text)'::regprocedure
+                AND a.grantee=0 AND a.privilege_type='EXECUTE')
+   OR EXISTS (SELECT 1 FROM pg_class c CROSS JOIN LATERAL aclexplode(c.relacl) a
+              WHERE c.oid='facodi.public_unit_curricular_eligibility_v1'::regclass
+                AND a.grantee=0 AND a.privilege_type='SELECT')
+   OR EXISTS (SELECT 1 FROM pg_proc WHERE oid='facodi.curricular_coverage_eligibility_v1(text)'::regprocedure AND prosecdef)
+   OR has_table_privilege('anon','facodi.public_unit_curricular_eligibility_v1','INSERT')
+   OR has_table_privilege('facodi_control_center','facodi.curricular_units','SELECT')
+   OR has_table_privilege('facodi_control_center','facodi.public_unit_curricular_eligibility_v1','SELECT')
+ THEN RAISE EXCEPTION 'Eligibility must use caller RLS and narrow read grants'; END IF;
+END
+$elig_acl$;
+SET LOCAL ROLE anon;
+DO $elig_anon$
+BEGIN
+ IF (SELECT count(*) FROM facodi.public_unit_curricular_eligibility_v1)<>3
+   OR (SELECT coverage_eligibility FROM facodi.public_unit_curricular_eligibility_v1 WHERE unit_id=md5('course-a-unit-a')::uuid) IS DISTINCT FROM 'generic_choice_slot'
+   OR (SELECT coverage_eligibility FROM facodi.public_unit_curricular_eligibility_v1 WHERE unit_id=md5('course-a-unit-b')::uuid) IS DISTINCT FROM 'eligible_for_review'
+   OR (SELECT curricular_category FROM facodi.public_unit_curricular_eligibility_v1 WHERE unit_id=md5('course-a-unit-b')::uuid) IS DISTINCT FROM 'elective'
+   OR (SELECT coverage_eligibility FROM facodi.public_unit_curricular_eligibility_v1 WHERE unit_id=md5('hidden-anchor-active-unit')::uuid) IS DISTINCT FROM 'eligible_for_review'
+   OR EXISTS(SELECT 1 FROM facodi.public_unit_curricular_eligibility_v1 WHERE unit_id IN (md5('private-unit')::uuid,md5('hidden-course-active-unit')::uuid))
+   OR facodi.curricular_coverage_eligibility_v1('OPÇÃO A ESCOLHER pelo aluno') <> 'generic_choice_slot'
+   OR facodi.curricular_coverage_eligibility_v1('Outra (definida anualmente pela UO)') <> 'generic_choice_slot'
+   OR facodi.curricular_coverage_eligibility_v1(U&'Opc\0327a\0303o IV UAlg/ISE') <> 'generic_choice_slot'
+   OR facodi.curricular_coverage_eligibility_v1('Opção por Gestão de Dados') <> 'eligible_for_review'
+   OR facodi.curricular_coverage_eligibility_v1('Tópicos Especiais em Tecnologia I') <> 'eligible_for_review'
+   OR facodi.curricular_coverage_eligibility_v1('  ') <> 'unknown'
+   OR facodi.curricular_coverage_eligibility_v1(NULL) <> 'unknown'
+ THEN RAISE EXCEPTION 'Anonymous eligibility classification or publication boundary changed'; END IF;
+END
+$elig_anon$;
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+DO $elig_auth$
+BEGIN
+ IF (SELECT count(*) FROM facodi.public_unit_curricular_eligibility_v1)<>3
+   OR (SELECT coverage_eligibility FROM facodi.public_unit_curricular_eligibility_v1 WHERE unit_id=md5('course-a-unit-a')::uuid) IS DISTINCT FROM 'generic_choice_slot'
+ THEN RAISE EXCEPTION 'Authenticated eligibility diverged'; END IF;
+END
+$elig_auth$;
+RESET ROLE;
+SET LOCAL ROLE facodi_control_center;
+DO $elig_cc$
+BEGIN
+ IF facodi.curricular_coverage_eligibility_v1('Opção I UAlg/ISE') <> 'generic_choice_slot'
+   OR facodi.curricular_coverage_eligibility_v1('Optativa concreta') <> 'eligible_for_review'
+ THEN RAISE EXCEPTION 'Dedicated read-only consumer classifier diverged'; END IF;
+END
+$elig_cc$;
+RESET ROLE;
+
 -- Fresh FACODI environments without the optional bridge must also replay safely.
 -- Creating the empty schema/view must not provision access for any application role.
 DROP VIEW facodi_control_center.cc_units;

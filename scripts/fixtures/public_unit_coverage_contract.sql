@@ -130,4 +130,6 @@ CREATE VIEW facodi_control_center.cc_units WITH (security_barrier=true) AS
 SELECT id,course_id,learning_object_id,code,slug,title,metadata,updated_at
 FROM facodi.curricular_units WHERE published AND status='active';
 GRANT USAGE ON SCHEMA facodi_control_center TO facodi_control_center;
+-- The production Control Center already has schema USAGE for its existing RPCs.
+GRANT USAGE ON SCHEMA facodi TO facodi_control_center;
 GRANT SELECT ON facodi_control_center.cc_units TO facodi_control_center;

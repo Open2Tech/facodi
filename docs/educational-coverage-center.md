@@ -193,3 +193,36 @@ classifier in the consumer is a temporary compatibility rule. Next: a shared,
 versioned coverage projection separating eligibility, visible ordered
 sequences and approved resources; compare it under the actual reader roles
 before replacing any consumer.
+
+## Curriculum eligibility: first canonical stage (2026-12-28)
+
+`facodi.curricular_coverage_eligibility_v1(text)` is a pure, invoker-rights
+classifier: `generic_choice_slot`, `eligible_for_review` or `unknown`.
+The RLS-invoker `public_unit_curricular_eligibility_v1` projects only unit/course
+IDs, curricular category and this triage state for published active UCs under
+published active courses. This is neither official syllabus verification nor
+a resource-presence or sequence-quality measurement. Named electives and
+historical special-topics UCs must not be excluded merely by title keywords.
+Missing/blank titles are unknown, not zero. No private learner data, cache or
+new persistence. The optional dedicated Control Center role may call the pure
+classifier on its existing authorized rows; it receives no underlying table
+grant. REST clients can consume the public eligibility projection in batches.
+
+Production read-only preflight: 1,775 UCs, 12 narrow generic choice slots,
+1,763 other review candidates, including 188 records classified as elective.
+The actual anonymous RLS includes a restrictive school-pilot fingerprint
+policy in addition to publication flags: never use only those flags to count
+visible material. A full catalogue per-unit ordered-graph candidate timed out
+at 12s, a set-based variant at 7s, and a UFES-only candidate at the real 3s
+anonymous budget. Even the legacy approved-direct RPC exceeded 3s in one
+bounded read. Do not ship those heavy queries as a new public endpoint.
+Next: profile scoped existing query plans and reconcile the existing private
+on-demand depth projection with actual anonymous object and relation RLS;
+no public materialized view, weakening policy, new scheduled refresh or
+invented coverage. Eligibility is independent and deliberately cheap.
+
+Applied production migration: `20261229004658_facodi_curricular_coverage_eligibility_v1`.
+Anonymous and ordinary authenticated readback: 1,775 rows; 12 generic slots;
+1,763 eligible for review; zero unknown in the current catalogue. No direct
+base-table grant to the dedicated Control Center role. Keep legacy approved
+counts distinct; the ordered-graph measurement remains a performance task.
