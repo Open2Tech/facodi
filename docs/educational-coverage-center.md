@@ -159,3 +159,37 @@ after URL analysis. Submission still requires provenance and licensing
 declarations and follows the existing screening and editorial rules.
 
 The editorial Coverage Center exports the complete current filtered unit queue (not the displayed page), using only the already authorized snapshot. CSV has stable machine-readable headers, UTF-8 BOM, CRLF and quoted cells; spreadsheet formula prefixes in strings are neutralized. It includes snapshot time, filter, course/unit identities, measured coverage and material counts, evidence counts, lexical candidate signals, resource-health aggregates, advisory profile/state/missing criteria, and existing priority code. Unknown material/health/alignment fields remain blank, not zero. No learner data, additional RPC, or server storage. The exported advisory state is not pedagogical approval. UI in four locales and regression tests.
+
+## Public coverage and Control Center reconciliation (2026-12-28)
+
+Production, under anonymous publication policy: 1,775 public active curricular units,
+1,770 with at least one visible direct material, 1,696 with at least one visible
+direct playlist or module, and 19,113 distinct visible unit–material pairs.
+These measure presence, not curriculum alignment, ordered lessons, playable
+sources, or independent editorial approval. A playlist or module alone is not
+a complete learning sequence. The legacy `get_public_unit_coverage_v1()`
+remains the backward-compatible **approved direct links** aggregate, not this
+visible-material indicator. Never treat an approved-only zero as proof that
+the learner has no materials.
+
+The current narrow generic-option-slot classification identifies 12 slots
+without a determined syllabus; five of them have no visible direct material.
+Excluding those slots, zero units have no visible direct material and 67
+have no visible direct module/playlist: Agronomia (21), Engenharia Alimentar
+(21), Turismo USP (16), Biblioteconomia UFES (9). These are investigation
+candidates; verify official syllabi, existing structured items and reuse before
+creating material. Concrete named electives remain eligible. Do not infer
+approval, autocertify alignment, or generate exercises merely to raise counts.
+
+The optional Control Center read-only bridge must consume FACODI's authoritative
+functions, not redefine them during installation. Its `cc_units` view includes
+only published/active units under published/active courses; the course guard
+preserves existing ACLs and security barrier. Fresh migration replay creates
+the schema/view without provisioning the dedicated role or grants; the optional
+installer handles access. Control Center PR #11 preserves the legacy RPC and
+labels its direct-approved metric accordingly. Until a common versioned
+eligibility/visibility contract is implemented, the narrow choice-slot
+classifier in the consumer is a temporary compatibility rule. Next: a shared,
+versioned coverage projection separating eligibility, visible ordered
+sequences and approved resources; compare it under the actual reader roles
+before replacing any consumer.
