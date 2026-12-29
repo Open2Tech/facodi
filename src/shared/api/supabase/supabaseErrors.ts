@@ -33,7 +33,7 @@ export function retryRead(failureCount: number, error: unknown): boolean {
 /** Expensive course reads own their retry budget in TanStack Query, not in both SDK and Query.
  * PostgreSQL cancellation/timeouts are not network failures. Recover manually instead of replaying
  * the same costly plan. Allow only one retry for a dropped connection or transient gateway. */
-export function retryExpensiveRead(failureCount: number, error: unknown): boolean {
+export function retryExpensiveRead(failureCount: number, error: Error): boolean {
   if (failureCount >= 1 || !(error instanceof Error) || error.name === 'AbortError') return false;
   if (('code' in error && error.code === '57014') || /statement timeout|timed out/i.test(error.message)) return false;
   return ('status' in error && (error.status === 0 || error.status === 503 || error.status === 520))
