@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { retryExpensiveRead } from '@/shared/api/supabase/supabaseErrors';
 import { getCourseCoverage } from '@/entities/course/course.api';
 import { courseKeys } from '@/entities/course/course.keys';
 
@@ -8,6 +9,8 @@ export function useCourseCoverage(courseId: string | undefined) {
     queryKey: courseKeys.coverage(courseId ?? ''),
     queryFn: ({ signal }) => getCourseCoverage(courseId!, signal),
     enabled: !!courseId,
+    retry: retryExpensiveRead,
+    retryOnMount: false,
     staleTime: 5 * 60_000,
   });
 }

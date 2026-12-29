@@ -1,5 +1,5 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
-import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
+import { toSupabaseReadError } from '@/shared/api/supabase/supabaseErrors';
 import {
   composeCourseLearningAssets, emptyCourseLearningAssets, pickCourseFeaturedVideos,
   type CourseAssetRelation, type CourseAssetObject,
@@ -36,9 +36,9 @@ export async function getCourseLearningAssets(
   const parentIds = [...labels.keys()];
   if (!parentIds.length) return { ...emptyCourseLearningAssets(), featured: [] };
 
-  const { data, error } = await supabase.rpc('list_course_learning_assets_v2', { p_parent_ids: parentIds })
+  const { data, error, status } = await supabase.rpc('list_course_learning_assets_v2', { p_parent_ids: parentIds })
     .abortSignal(signal);
-  if (error) throw new Error(getSupabaseErrorMessage(error));
+  if (error) throw toSupabaseReadError(error, status, signal);
   const objects = (data ?? []) as unknown as CourseAssetRow[];
   const relations = objects.flatMap(object => object.links.map(link => ({ ...link, child_object_id: object.id })))
     .sort(relationOrder);

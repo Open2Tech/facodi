@@ -49,3 +49,12 @@ Read together with [AGENTS.md](../AGENTS.md), [backend instructions](../.github/
 The public approved-resource RPC is not a complete learner-path coverage metric. Do not equate zero approved direct relations with zero public materials or zero public sequences. Public preview and reviewed reuse can be visible through distinct publication contracts. Check visibility as the intended reader (`anon` for the public catalogue), preserve restrictive policies, and report explicitly which approval/preview definition was used. Never broaden RLS or fabricate review metadata to make the metric green.
 
 Exclude generic elective/option placeholders from actionable gaps until the official plan specifies the chosen UC; retain the official curricular slot. A placeholder is not a discipline for which to invent a sequence. Distinguish a visible playlist or module from a usable, ordered, pedagogically validated sequence aligned with the actual UC programme. Measure learner access and alignment separately.
+
+
+## Retry budgets for expensive Data API reads (2026-12-29)
+
+Supabase JS >=2.102 automatically retries transient GET/HEAD network and gateway failures; TanStack Query also has a default retry policy. Do not stack the two budgets on expensive catalogue or coverage reads. [Supabase retry documentation](https://supabase.com/docs/guides/api/automatic-retries-in-supabase-js) and [error handling](https://supabase.com/docs/guides/api/handling-errors-in-supabase-js).
+
+- Course coverage GET disables the SDK retry per request; the existing course-assets POST RPC has no SDK automatic retry. Both hooks use the same bounded policy: one retry for network failure / 503 / 520, none for SQLSTATE 57014 (cancellation/timeout), AbortError or other deterministic errors. Preserve the stable error code and HTTP status when wrapping the SDK error. Do not increase role timeouts to hide expensive plans.
+- Keep the official curriculum navigable if coverage is unavailable; show unknown instead of zero and offer explicit retry of only the failed data sources. Do not automatically replay errored aggregates on remount. Preserve RLS, explicit filters and the canonical coverage view; this is a load-containment change, not a SQL speedup.
+- For new expensive reads, choose a single retry owner, test actual request counts (including gateway and cancellation), profile under the real consumer role, and prefer bounded query scope over new infrastructure.

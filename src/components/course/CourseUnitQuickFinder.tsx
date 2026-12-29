@@ -68,8 +68,8 @@ export function CourseUnitQuickFinder({
       </label>
     </div>
 
-    {(coverageLoading || coverageError) && <p role={coverageError ? 'alert' : 'status'} className="mt-3 text-xs text-muted-foreground">
-      {t(coverageError ? 'courseUnitFinder.coverageUnavailable' : 'courseUnitFinder.coverageLoading')}
+    {coverageLoading && !coverageError && <p role="status" className="mt-3 text-xs text-muted-foreground">
+      {t('courseUnitFinder.coverageLoading')}
     </p>}
 
     {active && <div className="mt-5 border-t border-input pt-4">

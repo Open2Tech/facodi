@@ -129,8 +129,13 @@ export default function CourseDetails() {
     })),
   ];
   const coverageById = new Map(enrichedCoverage.map(row => [row.curricular_unit_id, row]));
-  const coverageLoading = coverage.isPending || assetsPending;
   const coverageError = Boolean(query.units.error || coverage.error || courseAssets.error);
+  const coverageRetrying = Boolean((coverage.error || courseAssets.error) && (coverage.isFetching || courseAssets.isFetching));
+  const coverageLoading = coverage.isPending || assetsPending || coverageRetrying;
+  const retryCoverage = () => {
+    if (coverage.error) void coverage.refetch();
+    if (courseAssets.error) void courseAssets.refetch();
+  };
   return <article>
     <PageSeo {...courseMeta(course, { courses: t('nav.courses') })} />
     <Link className="mb-8 inline-flex items-center gap-2 text-sm underline underline-offset-4" to={catalogReturnPath(location.state, '/courses')} state={catalogReturnLinkState(location.state, '/courses')}><ArrowLeft className="h-4 w-4" />{t('nav.courses')}</Link>
@@ -158,6 +163,8 @@ export default function CourseDetails() {
         <LearningSectionHeading id="units" size="large">{studyPlanLabel}</LearningSectionHeading>
         {!!units.length && <Link to={`/units?course=${encodeURIComponent(course.slug)}`} className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{t('course.filterUnits')}<ArrowRight className="h-4 w-4" /></Link>}
       </div>
+      {(coverage.error || courseAssets.error) && (coverageRetrying ? <PageState compact loading /> :
+        <PageState compact level="h3" description={t('courseUnitFinder.coverageUnavailable')} retry={retryCoverage} />)}
       <CourseUnitQuickFinder courseSlug={course.slug} units={units} coverage={enrichedCoverage} coverageLoading={coverageLoading} coverageError={coverageError} />
       {!!coverage.data?.length && !coverageLoading && !coverageError && <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">
         {t('course.coverageSummary', { videos: enrichedCoverage.filter(unit => unit.video_count > 0).length, units: units.length, readings: enrichedCoverage.filter(unit => unit.reading_count > 0).length })}

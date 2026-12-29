@@ -106,7 +106,16 @@ describe('FACODI Data API contract', () => {
   it('surfaces coverage failures instead of displaying an empty successful result', async () => {
     server.use(http.get(`${endpoint}/course_unit_content_coverage`, () =>
       HttpResponse.json({ message: 'Coverage unavailable', code: '57014' }, { status: 500 })));
-    await expect(getCourseCoverage('course-a')).rejects.toThrow('Coverage unavailable');
+    await expect(getCourseCoverage('course-a')).rejects.toMatchObject({ message: 'Coverage unavailable', code: '57014', status: 500 });
+  });
+  it('does not let the SDK independently replay a costly coverage request', async () => {
+    let calls = 0;
+    server.use(http.get(`${endpoint}/course_unit_content_coverage`, () => {
+      calls += 1;
+      return HttpResponse.json({ message: 'Gateway unavailable', code: 'PGRST000' }, { status: 503 });
+    }));
+    await expect(getCourseCoverage('course-a')).rejects.toMatchObject({ status: 503 });
+    expect(calls).toBe(1);
   });
   it('uses the grouped public course catalogue with the FACODI profile', async () => {
     server.use(http.post(`${endpoint}/rpc/list_public_course_catalog_v1`, ({ request }) => {

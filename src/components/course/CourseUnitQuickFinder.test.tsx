@@ -72,6 +72,14 @@ describe('coverage loading and playlist-only UCs', () => {
     expect(screen.getByText(/3 playlists/)).toBeInTheDocument();
   });
 
+  it('does not present cached counts as known after a coverage failure', async () => {
+    renderWithProviders(<CourseUnitQuickFinder courseSlug="marketing" units={units} coverage={coverage} coverageError />);
+    expect(screen.getByRole('checkbox', { name: 'Só UCs com materiais' })).toBeDisabled();
+    await userEvent.setup().type(screen.getByRole('searchbox', { name: 'Nome ou código da UC' }), 'calculo');
+    expect(screen.getByRole('link', { name: 'Cálculo Avançado' })).toBeInTheDocument();
+    expect(screen.queryByText(/2 vídeos/)).not.toBeInTheDocument();
+  });
+
   it('disables material-only filtering while counts are loading or unavailable but keeps search working', async () => {
     renderWithProviders(<CourseUnitQuickFinder courseSlug="marketing" units={units} coverage={[]} coverageLoading />);
     expect(screen.getByRole('checkbox', { name: 'Só UCs com materiais' })).toBeDisabled();
